@@ -418,7 +418,7 @@ function AltSayfa({
       <div
         ref={kaydir}
         className={cn(
-          'alt-pencere-girisi flex w-full max-w-md flex-col rounded-t-[26px] bg-background shadow-[0_-12px_34px_rgba(54,33,112,0.2)]',
+          'alt-pencere-girisi flex w-full max-w-md flex-col rounded-t-[26px] bg-background shadow-[0_-12px_34px_rgba(27,26,25,0.2)]',
           yukseklik,
         )}
         onClick={(e) => e.stopPropagation()}
