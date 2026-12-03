@@ -519,6 +519,13 @@ body {
 
   /* Maskot artık bir görsel (`public/tavsan-yuz.png`); boyanacak bir çizim
      kalmadığı için maskot renk değişkenleri kaldırıldı. */
+
+  /* Alt ekranların yuvarlak cam geri düğmesi (`GeriDugmesi`, ui.tsx). Adı
+     `--cam-*` değil: o ad iOS'un camdan alt menüsünde başka değerlerle var. */
+  --geri-cam-zemin: rgba(255, 255, 255, 0.8);
+  --geri-cam-kenar: rgba(255, 255, 255, 0.94);
+  --geri-cam-golge: 0 4px 12px rgba(105, 62, 28, 0.09);
+  --geri-cam-basili: rgba(246, 235, 224, 0.96);
 }
 
 /* ---------------------------------------------------------------------------
@@ -590,6 +597,11 @@ body {
   --nokta-desen: rgba(255, 245, 235, 0.06);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
+
+  --geri-cam-zemin: rgba(45, 36, 29, 0.78);
+  --geri-cam-kenar: rgba(255, 236, 216, 0.13);
+  --geri-cam-golge: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --geri-cam-basili: rgba(62, 50, 40, 0.92);
 
   --yzm: #35221f;
   --yzm-kart: #3e2824;
@@ -911,6 +923,24 @@ body {
   */
   .golge-kart {
     box-shadow: var(--shadow-kart);
+  }
+  /*
+    Alt ekranların geri düğmesinin dairesi (`GeriDugmesi`, ui.tsx): yarı
+    saydam kart zemini, ince açık kenar, yumuşak gölge. Bulanıklık yok: Android'de
+    üstte duran öğede backdrop-blur takılma yapıyor (hareket-ve-gecisler.md). Basılınca dış düğme (`group`, 44 px dokunma alanı) içteki daireyi
+    küçültüyor; hover yok, telefonda yapışıp kalıyordu.
+  */
+  .geri-dugmesi {
+    background: var(--geri-cam-zemin);
+    border: 1px solid var(--geri-cam-kenar);
+    box-shadow: var(--geri-cam-golge);
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease;
+  }
+  .group:active > .geri-dugmesi {
+    transform: scale(0.92);
+    background: var(--geri-cam-basili);
   }
   /*
     Kaydırma çubuğunu gizler. Tekerleklerde (components/secici.tsx) çubuk hem
@@ -3176,6 +3206,29 @@ body {
 }
 
 /*
+  Sesli girişte mikrofon açıkken düğmenin etrafındaki hafif nabız halkası:
+  kullanıcı konuşurken mikrofonun gerçekten dinlediğini göz ucuyla görsün.
+  `prefers-reduced-motion` açıksa hareket susuyor, sabit hafif bir hale kalıyor.
+*/
+@keyframes sesNabiz {
+  0% { transform: scale(1); opacity: 0.45; }
+  70% { transform: scale(1.36); opacity: 0; }
+  100% { transform: scale(1.36); opacity: 0; }
+}
+
+.ses-nabiz {
+  animation: sesNabiz 1.7s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ses-nabiz {
+    animation: none;
+    transform: scale(1.14);
+    opacity: 0.22;
+  }
+}
+
+/*
   Soru Bankası: kitap sayfasındaki sorunun "Çöz" ile tam ekrana büyümesi
   (`components/soru-bankasi/soru-sayfasi.tsx`).
 
@@ -3200,6 +3253,54 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .soru-buyume {
+    animation: none;
+  }
+}
+
+/*
+  Rabi sohbeti (`components/sesli-giris.tsx`): canlı dikte balonunun sonundaki
+  yanıp sönen imleç, alt çubuktaki ses dalgası ve Rabi'nin "yazıyor" noktaları.
+  Hareket bilgi taşımıyor (metin ve süre zaten görünüyor); `prefers-reduced-motion`
+  altında hepsi durur, imleç ve çubuklar sabit kalır.
+*/
+@keyframes sohbetImlec {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.sohbet-imlec {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: sohbetImlec 0.85s steps(1, end) infinite;
+}
+
+@keyframes sohbetDalga {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1.15); }
+}
+
+.ses-dalga {
+  animation: sohbetDalga 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes sohbetNokta {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.sohbet-nokta {
+  animation: sohbetNokta 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sohbet-imlec,
+  .ses-dalga,
+  .sohbet-nokta {
     animation: none;
   }
 }

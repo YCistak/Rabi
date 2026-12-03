@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { App as CapacitorApp } from '@capacitor/app'
-import { ArrowLeft } from 'lucide-react'
 import type {
   Ayarlar,
   Deneme,
@@ -62,6 +61,7 @@ import { CokmeSorusu } from '@/components/cokme-sorusu'
 import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
+import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
 import { bugun, cn, gunKaydir, yeniId } from '@/lib/utils'
 import type { Ekran, Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
@@ -71,7 +71,7 @@ import { useBugun, useUygulamaGorunur } from '@/lib/gorunurluk'
 import { useTema } from '@/lib/tema-kancasi'
 import { katmanVarMi, tumKatmanlariKapat, ustKatmaniKapat } from '@/lib/geri'
 import { Acilis, GECIS_SOLMA_SURESI, GECIS_SURESI, KurulumGecisi } from '@/components/acilis'
-import { Buton } from '@/components/ui'
+import { GeriBaglami, GeriDugmesi } from '@/components/ui'
 import { BottomNav } from '@/components/bottom-nav'
 import { Kurulum } from '@/components/kurulum'
 import { AnaSayfa } from '@/components/ekranlar/ana-sayfa'
@@ -84,6 +84,7 @@ import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
+import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
 import { PomodoroEkrani, type PomodoroDurumu } from '@/components/ekranlar/pomodoro'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
@@ -196,7 +197,10 @@ function RabiUygulamasi() {
     }
   }, [pomodoroYuvasi, pomodoroKalici])
   /** Deneme ekleme/düzenleme, sekmenin üstünde açılan bir alt ekran. */
-  const [denemeFormu, setDenemeFormu] = useState<{ duzenlenen: Deneme | null } | null>(null)
+  const [denemeFormu, setDenemeFormu] = useState<{
+    duzenlenen: Deneme | null
+    baslangic?: DenemeBaslangici
+  } | null>(null)
 
   // Ana sayfadaki kısayolların sırası. Kaydı bu katman tutuyor: açılışı ekranlar
   // kendileri bildirseydi aynı olay birkaç yerden düşer, hangi yolun sayıldığı
@@ -696,6 +700,13 @@ function RabiUygulamasi() {
   // Tur ile aynı anda çıkabileceği koşullarda: kurulum ve açılış bitti, çökme sorusu yok.
   const tanitimSorusuAcik = ayarlarHazir && ayarlar.kurulumTamamlandi && acilisBitti && gecis === 'yok' && turBaslayabilir && tanitim.baslangic === 'sor' && !tanitim.tanitimdaMi
 
+  /* Kurulum sürerken açılış sayılmıyor; ilk iş iki pencereyle karşılamamak için
+     mağaza isteği ana ekrana dönüldükten sonra yapılır. */
+  useEffect(() => {
+    if (!ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok' || sekme !== 'ana' || ekran !== null) return
+    void acilistaDegerlendirmeyiYokla()
+  }, [ayarlarHazir, ayarlar.kurulumTamamlandi, acilisBitti, gecis, sekme, ekran])
+
   /*
     Mini turlar: ekran ilk kez açıldığında bir kez (`miniTurSec`). Ana tur
     bitmeden hiçbiri başlamıyor; ana turu eski sürümde bitirmiş kullanıcıda
@@ -1103,21 +1114,27 @@ function RabiUygulamasi() {
   const acilisKatmani = acilisGorunur ? <Acilis onBitti={acilisiKapat} /> : null
 
   /**
-   * Alt ekranların üstündeki "Geri". Kenardan kaydırma ve Android'in geri
+   * Alt ekranların geri düğmesi. Kenardan kaydırma ve Android'in geri
    * tuşuyla aynı sıra (`geriGit`): önce ekranın kendi açtığı katman, sonra
-   * ekran. Pomodoro'da onu kendi yuvası çiziyor (aşağıda).
+   * ekran.
+   *
+   * Düğmeyi ekranın başlığı çiziyor, başlığın solunda (`GeriBaglami` →
+   * `BaslikSatiri`, `components/ui.tsx`). Başlığı kendine özgü bir alt görünüm
+   * (Kaynak Takibi'nde açık kaynak…) düğmeyi almazsa `geriSahibi` sıfır kalıyor
+   * ve kabuk aynı düğmeyi ekranın en üstüne tek başına koyuyor.
    */
-  const geriDugmesi = (
-    <Buton
-      bicim="hayalet"
-      boy="kucuk"
-      onClick={() => {
+  const [geriSahibi, setGeriSahibi] = useState(0)
+  const geriBaglami = useMemo(
+    () => ({
+      geri: () => {
         if (!ustKatmaniKapat()) setEkran(null)
-      }}
-      className="-ml-2 mb-3"
-    >
-      <ArrowLeft size={16} aria-hidden /> Geri
-    </Buton>
+      },
+      sahiplen: () => {
+        setGeriSahibi((n) => n + 1)
+        return () => setGeriSahibi((n) => n - 1)
+      },
+    }),
+    [],
   )
 
   // Veri okunmadan ekran çizilirse "kayıt yok" bir an yanıp söner.
@@ -1151,6 +1168,7 @@ function RabiUygulamasi() {
         sinif={ayarlar.buYilSinif}
         puanTuru={ayarlar.puanTuru}
         duzenlenen={denemeFormu.duzenlenen}
+        baslangic={denemeFormu.baslangic}
         denemeSayisi={gorunenDenemeler.length}
         setYanlisSorular={setYanlisSorular}
         onKaydet={denemeKaydet}
@@ -1213,13 +1231,12 @@ function RabiUygulamasi() {
           da hep böyle yapıyordu). Her açılışta yeni kutu: giriş hareketi
           her seferinde baştan oynuyor.
 
-          Geri düğmesi de burada, Pomodoro'nun başlığının üstünde: diğer
-          araçlardaki gibi `SayfaGecisi`nin içinde dursaydı yuvanın, yani
-          bütün Pomodoro'nun altında kalırdı. */}
+          Geri düğmesini Pomodoro'nun kendi başlığı çiziyor: bileşen portalla
+          buraya geliyor ama bağlamı (`GeriBaglami`) aşağıda, portalın
+          kurulduğu yerde veriliyor. */}
       {ekran === 'pomodoro' && (
         // Tablette Pomodoro kurulumu iki sütun (`pomodoro.tsx`): geniş sayfa.
         <div data-geri-sayfa className="sayfa-girisi sayfa-ileri tablet:mx-auto tablet:max-w-[60rem]">
-          {geriDugmesi}
           <div ref={setPomodoroYuvasi} />
         </div>
       )}
@@ -1233,7 +1250,7 @@ function RabiUygulamasi() {
         genis={GENIS_SAYFALAR.has(ekran ?? `sekme:${sekme}`)}
       >
         {ekran !== null ? (
-          <>
+          <GeriBaglami.Provider value={geriBaglami}>
             {/*
               Ekranın içinde açılan bir alt görünüm varsa (Konu Takibi'nde bir
               ders) "Geri" önce onu kapatıyor — Android'in geri tuşu ve iOS'un
@@ -1241,9 +1258,14 @@ function RabiUygulamasi() {
               çizmek zorunda kalmıyor; üstte iki geri, hangisinin nereye
               götürdüğünü belirsiz bırakıyordu. Pencereler ve tam ekran
               katmanlar bu düğmeyi zaten örtüyor.
+
+              Düğmeyi başlık çiziyor (`BaslikSatiri`); başlığı almayan alt
+              görünümde yedeği burada. Pomodoro'da yedek yok, başlığı hep
+              `BaslikSatiri` (yuvası yukarıda).
             */}
-            {/* Pomodoro'nun geri düğmesi kendi yuvasında (yukarıda). */}
-            {ekran !== 'pomodoro' && geriDugmesi}
+            {ekran !== 'pomodoro' && geriSahibi === 0 && (
+              <GeriDugmesi onClick={geriBaglami.geri} className="mb-3" />
+            )}
 
             {ekran === 'okul' && (
               <OkulEkrani
@@ -1329,6 +1351,7 @@ function RabiUygulamasi() {
                 kayitlar={anaTurda ? tanitim.demo.soruKayitlari : gunlukKayitlar}
                 setKayitlar={anaTurda ? (g) => tanitim.demoGuncelle('soruKayitlari', g, 'soru') : setGunlukKayitlar}
                 ayarlar={ayarlar}
+                sablonlar={sablonlar}
                 tanitim={anaTurda ? turFormu('soru-form', 'soru-ekle') : undefined}
               />
             )}
@@ -1336,10 +1359,14 @@ function RabiUygulamasi() {
               <DenemelerEkrani
                 denemeler={gorunenDenemeler}
                 sablonlar={sablonlar}
+                ayarlar={ayarlar}
                 hazir={anaTurda || denemelerHazir}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
                 onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}
+                onDenemeAc={(baslangic) => {
+                  if (!anaTurda) setDenemeFormu({ duzenlenen: null, baslangic })
+                }}
                 // Turda örnek denemenin kartı adıma bağlı açılıyor (`deneme-detay`).
                 tanitim={anaTurda ? {
                   ornekAcik: tanitim.adim?.kimlik === 'deneme-detay',
@@ -1410,7 +1437,7 @@ function RabiUygulamasi() {
             {ekran === 'rabi-giydir' && (
               <RabiGiydirEkrani giyilenler={giyilenler} setGiyilenler={setGiyilenler} />
             )}
-          </>
+          </GeriBaglami.Provider>
         ) : (
           <>
             {sekme === 'ana' && (
@@ -1586,6 +1613,9 @@ function RabiUygulamasi() {
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(
+          // Geri yalnız ekran görünürken; arka planda süren Pomodoro'nun
+          // başlığı başka ekranın yedek düğmesini de susturmasın.
+          <GeriBaglami.Provider value={ekran === 'pomodoro' && denemeFormu === null ? geriBaglami : null}>
           <PomodoroEkrani
             demoVeri={tanitim.tanitimdaMi}
             ayar={pomodoroAyar}
@@ -1598,7 +1628,8 @@ function RabiUygulamasi() {
             // tam da bu çağrıyı yapan sahne — kendini yeniden çağırırdı.
             onArkaPlan={() => setEkran(null)}
             baslatIstegi={pomodoroIstegi}
-          />,
+          />
+          </GeriBaglami.Provider>,
           pomodoroKalici,
         )}
       {pomodoroDurumu?.canli && ekran !== 'pomodoro' && genelTest === null && !tanitim.tanitimdaMi && (

@@ -5,6 +5,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 ## Sıradaki sürüm
 
+- Allah Yazılı Kolye, Rabi'yi Giydir'den kaldırıldı.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 
 ## 1.0.6 (29 Ekim 2026)
