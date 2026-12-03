@@ -379,3 +379,58 @@ describe('denemeleriNormalize — toplu grup', () => {
     expect(yedek.denemeler[0]).toEqual(deneme)
   })
 })
+
+/*
+  Ana sayfa eşya özelliği bu sürümde yok (kod `ozellik/rabi-giydir-sonraki-surum`
+  dalında). Önceki sürümün yedeklerinde `giydir` alanı, cihazlarında
+  `rabi-giydir` kaydı olabilir; ikisi de sorunsuz yok sayılmalı.
+*/
+describe('kaldırılan eşya kaydıyla geri uyum', () => {
+  const eskiKayit = { bas: 'kep', boyun: 'atki', tam: 'astronot' }
+
+  function sahteDepo() {
+    const depo = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => depo.get(k) ?? null,
+      setItem: (k: string, v: string) => void depo.set(k, v),
+      removeItem: (k: string) => void depo.delete(k),
+      key: (i: number) => [...depo.keys()][i] ?? null,
+      get length() { return depo.size },
+    })
+    return depo
+  }
+
+  it('yedekteki giydir alanı hata vermeden atılır', () => {
+    const sonuc = yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), giydir: eskiKayit }))
+    expect('hata' in sonuc).toBe(false)
+    if ('hata' in sonuc) return
+    expect('giydir' in sonuc.yedek).toBe(false)
+  })
+
+  it('bozuk giydir alanı da hata vermez', () => {
+    for (const bozuk of [null, 'kep', 42, ['x'], { bas: { yanlis: true } }]) {
+      expect('hata' in yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), giydir: bozuk }))).toBe(false)
+    }
+  })
+
+  it('geri yüklemede giydir kaydı yazılmaz, cihazdaki eski kayda dokunulmaz', () => {
+    const depo = sahteDepo()
+    depo.set('rabi-giydir', '{"bas":"tac"}')
+    const yedek = coz({ ...yedekOlustur(bos), giydir: eskiKayit })
+    expect(() => yedegiUygula(yedek)).not.toThrow()
+    vi.unstubAllGlobals()
+    expect(depo.get('rabi-giydir')).toBe('{"bas":"tac"}')
+  })
+
+  it('ANAHTARLAR artık giydir anahtarı taşımıyor', () => {
+    expect(Object.values(ANAHTARLAR)).not.toContain('rabi-giydir')
+  })
+
+  it('tüm veriyi sil eski giydir kaydını da temizler', () => {
+    const depo = sahteDepo()
+    depo.set('rabi-giydir', '{"bas":"kep"}')
+    tumVeriyiSil()
+    vi.unstubAllGlobals()
+    expect(depo.has('rabi-giydir')).toBe(false)
+  })
+})

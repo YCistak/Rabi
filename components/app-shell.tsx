@@ -103,8 +103,6 @@ import { kaydiCoz } from '@/lib/soru-bankasi/mantik'
 import { testleriCoz } from '@/lib/soru-bankasi/testler'
 import type { SoruBankasiKaydi, SoruBankasiTestleri } from '@/lib/soru-bankasi/tip'
 import { SoruBankasiEkrani } from '@/components/ekranlar/soru-bankasi'
-import { BOS_GIYILENLER, giyilenleriCoz, type Giyilenler } from '@/lib/giydir'
-import { RabiGiydirEkrani } from '@/components/ekranlar/rabi-giydir'
 import { AylikOzetEkrani } from '@/components/ekranlar/aylik-ozet'
 import { okumaSeansiEkle, type OkumaSeansi } from '@/lib/konu/okuma-suresi'
 import {
@@ -342,13 +340,6 @@ function RabiUygulamasi() {
   const [konuSecimi, setKonuSecimi] = useYerelDepo<{ ders: KonuDersId; sinif: HaritaSinifi }>(
     ANAHTARLAR.konuSecimi,
     { ders: 'matematik', sinif: 9 },
-  )
-  /* Rabi'yi Giydir: aynı düzen, depodan geleni `giyilenleriCoz` süzüyor. */
-  const [giyilenlerHam, setGiyilenlerHam] = useYerelDepo<Giyilenler>(ANAHTARLAR.giydir, BOS_GIYILENLER)
-  const giyilenler = useMemo(() => giyilenleriCoz(giyilenlerHam), [giyilenlerHam])
-  const setGiyilenler = useCallback(
-    (guncelle: (onceki: Giyilenler) => Giyilenler) => setGiyilenlerHam((onceki) => guncelle(giyilenleriCoz(onceki))),
-    [setGiyilenlerHam],
   )
   /* Kaynak Takibi: depodan geleni her okumada `kaynaklariCoz` süzüyor. */
   const [kaynaklarHam, setKaynaklarHam] = useYerelDepo<Kaynak[]>(ANAHTARLAR.kaynakTakibi, [])
@@ -1391,9 +1382,6 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
-            {ekran === 'rabi-giydir' && (
-              <RabiGiydirEkrani giyilenler={giyilenler} setGiyilenler={setGiyilenler} />
-            )}
           </GeriBaglami.Provider>
         ) : (
           <>
@@ -1423,9 +1411,6 @@ function RabiUygulamasi() {
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
                 onDahaGit={() => setSekme('daha')}
-                // `aracAc` değil: Giydir bir araç değil, kısayol sırasına girmiyor.
-                // Tanıtım turu sürerken tur dışı bir ekran açılmıyor.
-                onGiydirAc={() => { if (!tanitim.tanitimdaMi) setEkran('rabi-giydir') }}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin
                   // başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
@@ -1509,7 +1494,6 @@ function RabiUygulamasi() {
                   kaynakTakibi: kaynaklar,
                   soruBankasi,
                   soruBankasiTestleri,
-                  giydir: giyilenler,
                   aylikOzetler,
                   okumaGecmisi,
                   pomodoroGecmis,

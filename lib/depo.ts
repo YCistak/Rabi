@@ -43,7 +43,6 @@ import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
 import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
-import { giyilenleriCoz } from './giydir'
 import { kaydiCoz } from './soru-bankasi/mantik'
 import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
@@ -103,14 +102,6 @@ export const ANAHTARLAR = {
    * geçici bir kaldığın yer kaydı.
    */
   soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
-  /**
-   * Rabi'yi Giydir: yuva → giyilen eşya (`lib/giydir.ts`). Okurken
-   * `giyilenleriCoz` süzüyor. Yedeğe giriyor: kullanıcının kendi seçimi.
-   *
-   * `ESKI_ANAHTARLAR`taki `rabi-magaza` ile karışmasın: o, kaldırılan
-   * havuçla alınan özelleştirmenin kaydıydı; bu kayıtta fiyat ve bakiye yok.
-   */
-  giydir: 'rabi-giydir',
   /**
    * Konu haritasında en son seçili ders ve sınıf.
    *
@@ -286,6 +277,13 @@ const ESKI_ANAHTARLAR = [
   'rabi-mini-tur-yapilacaklar-v1',
   // v3'e geçti: tur görevi gerçekten ekletiyor (v2 yalnız gösteriyordu).
   'rabi-mini-tur-yapilacaklar-v2',
+  /*
+    Ana sayfa eşya özelliği bu sürümde yok (kod `ozellik/rabi-giydir-sonraki-surum`
+    dalında). Önceki sürümü kullanan cihazlarda kayıt duruyor olabilir: hiçbir
+    yerde okunmuyor (çökme yok), yalnız "tüm veriyi sil" temizliyor. Açılışta
+    silinmiyor; özellik dönünce kullanıcının seçimi geri gelsin.
+  */
+  'rabi-giydir',
 ]
 
 /**
@@ -654,9 +652,6 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       // cihazdaki test sonuçlarına dokunulmuyor.
       soruBankasiTestleri:
         nesne.soruBankasiTestleri === undefined ? undefined : testleriCoz(nesne.soruBankasiTestleri),
-      // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
-      // Rabi'nin üstündekilere dokunulmuyor.
-      giydir: nesne.giydir === undefined ? undefined : giyilenleriCoz(nesne.giydir),
       bilinmeyenKartlar: Array.isArray(nesne.bilinmeyenKartlar)
         ? (nesne.bilinmeyenKartlar as BilinmeyenKart[])
         : undefined,
@@ -891,8 +886,6 @@ export function yedegiUygula(yedek: Yedek) {
   if (yedek.kaynakTakibi) yaz(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
   if (yedek.soruBankasi) yaz(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
   if (yedek.soruBankasiTestleri) yaz(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
-  // Eski yedeklerde alan yok; boş yazmak giydirilenleri çıkarırdı.
-  if (yedek.giydir) yaz(ANAHTARLAR.giydir, yedek.giydir)
   // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
   if (yedek.notlar) yaz(ANAHTARLAR.notlar, yedek.notlar)
   yaz(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
