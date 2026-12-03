@@ -113,7 +113,7 @@
 <p class="ust">
   Uygulama: <b>Rabi</b> (<code>com.fluxifyinteractive.rabi</code>) &middot;
   Geliştirici: <b>Fluxify Interactive</b><br>
-  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 7 Kasım 2026
+  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 3 Aralık 2026
 </p>
 
 <p>
@@ -129,9 +129,10 @@
   <b>(2)</b> Android'de uygulama çöktükten sonra çökme kaydını göndermeyi seçmen, <b>(3)</b> Ayarlar'daki
   &ldquo;Öneri ve hata bildir&rdquo; ekranından bize bir mesaj yazıp göndermen, <b>(4)</b> Soru Takibi'nde
   gününü sesle anlattığında konuşmanın telefonunun konuşma tanıma servisi (Google / Apple) tarafından
-  yazıya çevrilmesi (bkz. §4c). Bunların dışında Android'de uygulama açılırken telefonundaki Google Play,
+  yazıya çevrilmesi (bkz. §4d). Bunların dışında Android'de uygulama açılırken telefonundaki Google Play,
   Rabi'nin yeni bir sürümü olup olmadığına bakar; bu sorguyu Rabi değil Play yapar ve sana ait hiçbir bilgi
-  taşımaz (bkz. §4b). Reklam yok, analiz (analytics) yok, hesap yok, giriş yok.</p>
+  taşımaz (bkz. §4b). Üçüncü açılışta mağazanın kendi değerlendirme penceresi bir kez çıkabilir;
+  verdiğin puanı Rabi görmez (bkz. §4c). Reklam yok, analiz (analytics) yok, hesap yok, giriş yok.</p>
 </div>
 
 <h2>1. Telefonunda kalan veriler</h2>
@@ -373,7 +374,18 @@
   App Store yapar.
 </p>
 
-<h2>4c. Telefonundan çıkan dördüncü şey — sesli giriş (konuşmayı yazıya çevirme)</h2>
+<h2>4c. Mağaza değerlendirme penceresi</h2>
+
+<p>
+  Rabi'yi üçüncü kez açtığında, bir kez, Google Play'in ya da App Store'un kendi
+  &ldquo;değerlendir&rdquo; penceresi açılabilir. Pencereyi ve gönderimi mağaza yapar; Rabi'den
+  hiçbir bilgi gitmez. Verdiğin yıldızı ya da yazdığın yorumu Rabi görmez ve saklamaz;
+  istersen pencereyi kapatıp geçebilirsin. Mağaza pencereyi kendi kuralına göre hiç
+  göstermeyebilir. Rabi'nin telefonda tuttuğu tek şey kaç kez açıldığını sayan küçük bir
+  sayaçtır.
+</p>
+
+<h2>4d. Telefonundan çıkan dördüncü şey — sesli giriş (konuşmayı yazıya çevirme)</h2>
 
 <p>
   Soru Takibi ekranındaki <b>&ldquo;Sesle anlat&rdquo;</b> düğmesiyle gününü konuşarak
@@ -407,8 +419,8 @@
 <div class="sar">
 <table>
   <tr><th>İzin</th><th>Ne için</th><th>Veri dışarı çıkıyor mu</th></tr>
-  <tr><td>İnternet</td><td>§3, §4, §4a ve §4c'deki işlemler ile güncelleme denetimi (§4b)</td><td>Yalnızca izin verirsen</td></tr>
-  <tr><td>Mikrofon (<code>RECORD_AUDIO</code>, isteğe bağlı)</td><td>Soru Takibi'nde gününü sesle anlatırken konuşmanı dinlemek</td><td>Evet, yalnız konuştuğunda — ses telefonunun ses tanıma servisine (Google / Apple) gider; Rabi sesi ya da metni kaydetmez, kendine göndermez (bkz. §4c)</td></tr>
+  <tr><td>İnternet</td><td>§3, §4, §4a ve §4d'deki işlemler ile güncelleme denetimi (§4b)</td><td>Yalnızca izin verirsen</td></tr>
+  <tr><td>Mikrofon (<code>RECORD_AUDIO</code>, isteğe bağlı)</td><td>Soru Takibi'nde gününü sesle anlatırken konuşmanı dinlemek</td><td>Evet, yalnız konuştuğunda — ses telefonunun ses tanıma servisine (Google / Apple) gider; Rabi sesi ya da metni kaydetmez, kendine göndermez (bkz. §4d)</td></tr>
   <tr><td>Bildirim gönderme</td><td>Çalışma hatırlatması ve pomodoro sayacı</td><td>Hayır — bildirimler telefonunda üretilir</td></tr>
   <tr><td>Kamera / galeri (sistem seçicisi üzerinden; iPhone'da kamera izni)</td><td>Yanlış soru fotoğrafı ve deneme sonuç kâğıdını okutma</td><td>Hayır</td></tr>
   <tr><td>Kullanım verisi erişimi (<code>PACKAGE_USAGE_STATS</code>)</td><td>Odak kilidi sırasında hangi uygulamanın ön planda olduğunu anlamak</td><td>Hayır — okunan bilgi telefondan çıkmaz</td></tr>
@@ -427,7 +439,7 @@
 <div class="sar">
 <table>
   <tr><th>İzin (iPhone)</th><th>Ne için</th><th>Veri dışarı çıkıyor mu</th></tr>
-  <tr><td>Mikrofon ve Konuşma Tanıma (isteğe bağlı)</td><td>Soru Takibi'nde gününü sesle anlatırken konuşmanı dinlemek ve yazıya çevirmek</td><td>Evet, yalnız konuştuğunda — ses telefonunun ses tanıma servisine (Google / Apple) gider; Rabi sesi ya da metni kaydetmez, kendine göndermez (bkz. §4c)</td></tr>
+  <tr><td>Mikrofon ve Konuşma Tanıma (isteğe bağlı)</td><td>Soru Takibi'nde gününü sesle anlatırken konuşmanı dinlemek ve yazıya çevirmek</td><td>Evet, yalnız konuştuğunda — ses telefonunun ses tanıma servisine (Google / Apple) gider; Rabi sesi ya da metni kaydetmez, kendine göndermez (bkz. §4d)</td></tr>
   <tr><td>Ekran Süresi (Screen Time / Family Controls)</td><td>Odak kilidi: seçtiğin uygulamaları çalışma turu boyunca engellemek</td><td>Hayır</td></tr>
   <tr><td>Bildirimler</td><td>Çalışma hatırlatması ve pomodoro sayacı</td><td>Hayır — bildirimler telefonunda üretilir</td></tr>
   <tr><td>Kamera</td><td>Yanlış soru fotoğrafı ve deneme sonuç kâğıdını okutma</td><td>Hayır</td></tr>
@@ -470,7 +482,7 @@
   <li><b>Firebase Crashlytics</b> — gönderdiğin çökme raporlarının toplandığı yer (§4).</li>
 </ul>
 <p>
-  Sesli giriş özelliğinde (§4c) konuşmanın yazıya çevrilmesi için telefonundaki işletim
+  Sesli giriş özelliğinde (§4d) konuşmanın yazıya çevrilmesi için telefonundaki işletim
   sisteminin kendi ses tanıma hizmeti (Android'de Google LLC, iPhone'da Apple Inc.) kullanılır.
   Rabi bu sesi veya metni kendi sunucularına almaz; işletim sisteminin bu hizmetleri kendi
   gizlilik politikalarına tabidir.
@@ -566,7 +578,7 @@
   <a href="mailto:fluxifyinteractive@gmail.com">fluxifyinteractive@gmail.com</a>
 </p>
 <p>
-  <b>Hukuki sebep:</b> Telefonundan çıkan kayıtlar (§3, §4, §4a) ile sesli giriş özelliği (§4c) yalnızca
+  <b>Hukuki sebep:</b> Telefonundan çıkan kayıtlar (§3, §4, §4a) ile sesli giriş özelliği (§4d) yalnızca
   sen &ldquo;Gönder&rdquo; dediğinde ya da mikrofon düğmesine basıp konuştuğunda, yani <b>açık rızana</b>
   dayanarak işlenir (KVKK md. 5/1); yurt dışına aktarım da aynı açık rızaya dayanır (KVKK md. 9, bkz. §6).
   Rızanı her zaman geri alabilirsin: onay vermediğinde hiçbir şey gitmez, daha önce gönderdiklerinin

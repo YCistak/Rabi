@@ -54,7 +54,20 @@ Play Store / Apple; giden yalnız paket adı (Android'de sürüm de).
   "Güncelle" App Store sayfasını açar, indirme hâlleri yok. Uygulama mağazada
   değilse (yalnız TestFlight) şerit çıkmaz.
 
-**4. Sesli giriş (konuşmayı yazıya çevirme).** Soru Takibi'nde öğrencinin gününü
+**4. Mağaza içi değerlendirme isteği.** `lib/degerlendirme-istegi.ts` yalnız yerli
+mağaza penceresini çağırır; ağa çıkan bizim kodumuz değildir ve bizden veri gitmez.
+- Kullanıcının verdiği puan veya yorum mağazaya gider; Rabi bunları görmez, saklamaz
+  ve analiz etmez. Mağaza pencereyi kotasına göre hiç göstermeyebilir.
+- Sayaç `lib/degerlendirme.ts` (saf, testli), anahtar `rabi-degerlendirme` (yedeğe girmez);
+  3. açılışta, kurulum ve açılış bitip ana ekrandayken bir kez istenir, `istendi` çağrıdan
+  önce yazılır. Önce kendi "beğendin mi?" ekranımız yok (Emre istedi).
+- Yerli: `degerlendirme/DegerlendirmeEklentisi.kt` (Play In-App Review),
+  iOS `AnaDenetleyici.swift` içinde `DegerlendirmeEklentisi` (`AppStore.requestReview`, iOS 15te `SKStoreReviewController`).
+- Deneme: Play'de pencere yalnız mağazadan (iç test kanalı dahil) kurulmuş uygulamada
+  çıkar; iOS'ta TestFlight'ta hiç çıkmaz, geliştirme derlemesinde çıkar ama gönderilmez.
+  Bayrağı sıfırlamak için `rabi-degerlendirme` silinir.
+
+**5. Sesli giriş (konuşmayı yazıya çevirme).** Soru Takibi'nde öğrencinin gününü
 konuşarak anlatması ("80 matematik, 65 kimya sorusu çözdüm, TYT denemesinde 87 net yaptım").
 - Paket `@capgo/capacitor-speech-recognition` (MPL-2.0). Köprü `lib/ses-tanima.ts`, saf
   çözücü `lib/sesli-giris.ts`, onay arayüzü `components/sesli-giris.tsx`.
