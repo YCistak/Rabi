@@ -653,6 +653,7 @@ function OneriSatiri({ ad, alt, onSec }: { ad: string; alt?: string; onSec: () =
         role="option"
         aria-selected={false}
         onPointerDown={(olay) => olay.preventDefault()}
+        onMouseDown={(olay) => olay.preventDefault()}
         onClick={onSec}
         className="flex min-h-11 w-full items-center px-3.5 py-2.5 text-left transition active:bg-muted"
       >
@@ -699,6 +700,20 @@ function KaynakSayfasi({
   const adKutusu = useRef<HTMLInputElement>(null)
   /** Ad kutusu odakta mı: öneri listesi yalnız yazarken açık (Hedefim'deki arama gibi). */
   const [odakta, setOdakta] = useState(false)
+  /**
+   * Parmak öneri listesine basılı mı. Dokunmatikte `pointerdown`ı engellemek
+   * odak kaybını her zaman durdurmuyor: kutu blur olup liste `click`ten önce
+   * kapanınca öneriye dokunmak hiçbir şey yapmıyordu. Basılıyken blur
+   * listeyi kapatmaz; seçim `click`te yapılıp kutu yeniden odaklanır.
+   */
+  const listeBasili = useRef(false)
+  const listeBirakildi = () => {
+    listeBasili.current = false
+    // Seçim olmadan (kaydırma/iptal) bırakıldıysa ve kutu odakta değilse listeyi kapat.
+    window.setTimeout(() => {
+      if (document.activeElement !== adKutusu.current) setOdakta(false)
+    }, 400)
+  }
   const yayinevleri = yayineviOnerileri(ad)
   const oneriler = gecmisOneriler(
     oncekiler.filter((k) => k.id !== duzenlenen?.id),
@@ -773,7 +788,9 @@ function KaynakSayfasi({
           ref={adKutusu}
           value={ad}
           onFocus={() => setOdakta(true)}
-          onBlur={() => setOdakta(false)}
+          onBlur={() => {
+            if (!listeBasili.current) setOdakta(false)
+          }}
           autoComplete="off"
           onChange={(olay) => setAd(olay.target.value.slice(0, EN_UZUN_KAYNAK_ADI))}
           onKeyDown={(olay) => {
@@ -800,7 +817,12 @@ function KaynakSayfasi({
           Marka kuralları `lib/kaynak-takibi/yayinevleri.ts` başında.
         */}
         {listeAcik && (
-          <div className="mt-2 overflow-hidden rounded-xl border border-border">
+          <div
+            className="mt-2 overflow-hidden rounded-xl border border-border"
+            onPointerDownCapture={() => (listeBasili.current = true)}
+            onPointerUpCapture={listeBirakildi}
+            onPointerCancelCapture={listeBirakildi}
+          >
             <ul className="max-h-56 divide-y divide-border overflow-y-auto" role="listbox" aria-label="Öneriler">
               {oneriler.map((oneri) => (
                 <OneriSatiri key={`g-${oneri}`} ad={oneri} alt="Daha önce eklediğin" onSec={() => adiYaz(oneri)} />
