@@ -37,6 +37,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Şekil türü `svg` (`{ yol, aciklama, en, boy }`): dosya `public/soru-bankasi/<ders>/<sınıf>/`, ekranda `<img>` (satır içi
   SVG/`dangerouslySetInnerHTML` yok). Yol deseni `gorsel-denetim.ts`te, dosya içeriği izin listesiyle `svg-denetim.ts`te
   denetlenir (betik, olay, bağlantı, dış url, varlık kodu yok); sahipsiz dosya testten geçmez.
+- Soru metni en çok 800 karakter. Aynı cümle farklı şekillerle sorulabilir: tekrar denetimi cümle + şekil dosyasına bakar. `clipPath` izinli etikettir (`url(#kimlik)` ile sınırlı).
 - Renkleri anlamlı olduğundan koyu temada çevrilmez: `.sekil-kagidi` açık zemin, koyuda kısılmış parlaklık. Yazı okunsun
   diye sayfada 18rem sınırı uygulanmaz, soru görünümünde kenar boşluğuna taşar.
 

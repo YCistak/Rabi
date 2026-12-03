@@ -20,7 +20,7 @@ import { svgHatasi, svgOlcusu } from '../lib/soru-bankasi/svg-denetim.ts'
 const HARFLER = ['A', 'B', 'C', 'D', 'E']
 /** Bozuk kodlama, HTML/Markdown/LaTeX artığı, görünmez karakter. */
 const BOZUK = /\uFFFD|[ÃÄÅ]|<\/?[a-z]+[ >]|\*\*|\$|\\[a-z]|&(?:[a-z]+|#\d+);|[\u0000-\u0008\u000B-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/
-const KIMLIK = /^kim(9|10|11)-[a-z0-9]+-\d{3}$/
+const KIMLIK = /^kim(9|10|11)-[a-z0-9]+(?:-[a-z0-9]+)*-\d{3}$/
 
 /** Onaylanan içeriğin özeti: kök, şıklar, cevap, çözüm ve şeklin kendisi. */
 export function soruOzeti(s, svg) {

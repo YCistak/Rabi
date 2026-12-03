@@ -11,11 +11,11 @@ describe('Soru Bankası verisi', () => {
       if (!konu.yukle) continue
       const sorular = (await konu.yukle()).default
       expect(sorular).toHaveLength(konu.sayi)
-      expect(new Set(sorular.map((soru) => soru.soru)).size).toBe(sorular.length)
+      expect(new Set(sorular.map((soru) => `${soru.soru}|${soru.gorsel && 'yol' in soru.gorsel ? soru.gorsel.yol : ''}`)).size).toBe(sorular.length)
       for (const soru of sorular) {
         expect(konuKimlikleri.has(soru.konu)).toBe(true)
         expect(BANKA_DIZINLERI[konuDersi(soru.konu)].flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).some((k) => k.id === soru.konu)).toBe(true)
-        expect(soru.soru.length).toBeLessThanOrEqual(700)
+        expect(soru.soru.length).toBeLessThanOrEqual(800)
         expect(soru.cozum.trim()).not.toBe('')
         expect(soru.siklar).toHaveLength(5)
         expect(new Set(soru.siklar).size).toBe(5)

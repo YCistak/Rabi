@@ -6,7 +6,7 @@
   de dosyalar başka bir yoldan (doğrudan adresle) açılabildiğinden yalnız
   bilinen çizim etiketlerine izin veriliyor: yasak listesi değil izin listesi.
 */
-export const SVG_ETIKETLERI = new Set(['svg', 'defs', 'marker', 'g', 'path', 'rect', 'line', 'circle', 'ellipse', 'polygon', 'polyline', 'text', 'tspan'])
+export const SVG_ETIKETLERI = new Set(['svg', 'defs', 'clipPath', 'marker', 'g', 'path', 'rect', 'line', 'circle', 'ellipse', 'polygon', 'polyline', 'text', 'tspan'])
 const EN_COK_BOY = 64 * 1024
 const AD_ALANI = 'http://www.w3.org/2000/svg'
 const ETIKET = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[A-Za-z_:][\w:.-]*\s*=\s*"[^"<>]*")*)\s*(\/?)>/g

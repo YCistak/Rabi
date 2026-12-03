@@ -16,7 +16,7 @@ function soruGecerliMi(soru, dosya, sira) {
   if (!soru || typeof soru !== 'object') return hata('nesne değil')
   if (typeof soru.konu !== 'string' || !soru.konu) return hata('konu eksik')
   if (![1, 2, 3].includes(soru.zorluk)) return hata('zorluk 1–3 değil')
-  if (typeof soru.soru !== 'string' || !soru.soru.trim() || soru.soru.length > 700) return hata('soru metni geçersiz')
+  if (typeof soru.soru !== 'string' || !soru.soru.trim() || soru.soru.length > 800) return hata('soru metni geçersiz')
   if (!Array.isArray(soru.siklar) || soru.siklar.length !== 5 || new Set(soru.siklar).size !== 5 || !soru.siklar.every((s) => typeof s === 'string' && s.trim())) return hata('beş farklı şık yok')
   if (![0, 1, 2, 3, 4].includes(soru.dogru) || typeof soru.cozum !== 'string' || !soru.cozum.trim()) return hata('cevap ya da çözüm geçersiz')
   if (soru.onculler !== undefined && soru.onculler !== null && (!Array.isArray(soru.onculler) || !soru.onculler.every((a) => typeof a === 'string'))) return hata('öncüller geçersiz')
@@ -39,8 +39,10 @@ for (const sinif of await readdir(kok, { withFileTypes: true })) {
     if (!ONEKLER.some((onek) => id.startsWith(onek))) { hatalar.push(`${yol}: konu kimliğinin dersi tanınmıyor (önek ${ONEKLER.join('/')})`); continue }
     const sorular = ham.filter((soru, sira) => soruGecerliMi(soru, yol, sira)).filter((soru, sira) => {
       if (soru.konu !== id) { hatalar.push(`${yol} [${sira + 1}]: konu kimliği dosya adıyla uyuşmuyor`); return false }
-      if (gorulen.has(soru.soru)) { hatalar.push(`${yol} [${sira + 1}]: birebir aynı soru metni atlandı`); return false }
-      gorulen.add(soru.soru); return true
+      // Şekle bakan sorularda aynı cümle farklı şekillerle sorulabilir; anahtar cümle + şekil dosyası.
+      const anahtar = `${soru.soru}|${soru.gorsel?.yol ?? ''}`
+      if (gorulen.has(anahtar)) { hatalar.push(`${yol} [${sira + 1}]: birebir aynı soru metni atlandı`); return false }
+      gorulen.add(anahtar); return true
     }).map(({ tip, kontrol_py, gorsel, onculler, ...soru }) => ({ ...soru, ...(onculler?.length ? { onculler } : {}), ...(gorsel ? { gorsel } : {}) })).sort((a, b) => a.zorluk - b.zorluk)
     if (!sorular.length) continue
     aktarilan.push({ id, sayi: sorular.length, sorular })
