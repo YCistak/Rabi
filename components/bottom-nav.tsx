@@ -341,10 +341,10 @@ export function BottomNav({
         kapsül yine cam, bu kez dikey (aynı dosya, "Camdan ray").
       */
       className={cn(
-        'alt-menu guvenli-alt fixed inset-x-0 bottom-0 z-40 rounded-t-[26px] border-t border-border bg-card shadow-[0_-6px_22px_rgba(54,33,112,0.12)]',
+        'alt-menu guvenli-alt fixed inset-x-0 bottom-0 z-40 rounded-t-[26px] border-t border-border bg-card shadow-[0_-6px_22px_rgba(27,26,25,0.12)]',
         'tablet:inset-x-auto tablet:top-0 tablet:right-0 tablet:flex tablet:w-[calc(var(--ray)+var(--guvenli-sag))] tablet:items-center',
         'tablet:rounded-t-none tablet:rounded-l-[26px] tablet:border-t-0 tablet:border-l tablet:pt-[var(--guvenli-ust)] tablet:pr-[var(--guvenli-sag)]',
-        'tablet:shadow-[-6px_0_22px_rgba(54,33,112,0.10)]',
+        'tablet:shadow-[-6px_0_22px_rgba(27,26,25,0.10)]',
       )}
       style={
         {

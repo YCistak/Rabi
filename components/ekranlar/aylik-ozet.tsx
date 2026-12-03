@@ -78,7 +78,7 @@ const ALTIN_ACIK = '#fbe2a0'
 const KOYU_KAHVE = '#5c2410'
 
 /** Beyaz kutuların ortak kenarı ve gölgesi. */
-const KUTU_GOLGESI = '0 4px 14px -6px rgba(141,105,26,.4)'
+const KUTU_GOLGESI = 'none'
 
 /**
  * Tasarımdaki `font: 800 11px/1` kısayolunun karşılığı.
@@ -725,7 +725,6 @@ function soruKarti(ozet: AylikOzet): Kart {
                     style={{
                       height: `${Math.max(2, Math.round((h.soru / enYuksek) * 100))}%`,
                       background: zirveMi ? VURGU_PARLAK : 'rgba(208,155,52,.32)',
-                      boxShadow: zirveMi ? '0 8px 18px -8px rgba(179,73,31,.6)' : 'none',
                       animationDelay: `${240 + n * 90}ms`,
                     }}
                   />
@@ -793,7 +792,7 @@ function NetKarti({
   return (
     <div
       className={cn('flex flex-1 flex-col items-center gap-2.5 rounded-[22px] border-2 px-3 py-[18px]', tek && 'mx-auto max-w-[220px]')}
-      style={{ background: AMBER_ZEMIN, borderColor: AMBER, boxShadow: '0 6px 18px -8px rgba(141,105,26,.45)' }}
+      style={{ background: AMBER_ZEMIN, borderColor: AMBER }}
     >
       <Halka boyut={118} kalinlik={11} oran={neti.toplamSoru > 0 ? neti.net / neti.toplamSoru : 0} renk={renk} gecikme={gecikme}>
         <p className="rakam whitespace-nowrap" style={{ ...yz(900, 28, 1), letterSpacing: '-0.03em', color: VURGU }}>

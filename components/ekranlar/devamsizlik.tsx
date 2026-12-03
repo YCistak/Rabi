@@ -280,7 +280,7 @@ export function DevamsizlikEkrani({
         ) : (
           <Buton
             onClick={() => setPanelAcik(true)}
-            className="h-[54px] w-full rounded-[18px] text-base shadow-[0_8px_18px_rgba(217,98,47,0.24)]"
+            className="h-[54px] w-full rounded-[18px] text-base"
           >
             <Plus size={19} strokeWidth={2.8} aria-hidden />
             {kisaYaz(secili)} için devamsızlık ekle

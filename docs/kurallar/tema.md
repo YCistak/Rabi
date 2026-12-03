@@ -23,6 +23,7 @@ Yol haritası ve kalan işler: [koyu-tema-plani.md](../koyu-tema-plani.md).
   `--warning-dolu`, `--konu-<ders>-dolgu`; turuncu dolgu `--primary-parlak`/`-dolu`.
   Rabi balonu ve kısa bildirim `--ters`/`--ters-yazi`; perde `--perde`, tanıtım
   karartması `--karartma`; kart `bg-card`.
+- **Renkli gölge / parıltı yok:** `shadow-primary`, turuncu/amber `rgba` gölge, renkli `drop-shadow`, glow kullanma; gölge yalnız nötr (`golge-kart`, `27,26,25` tonu). `Buton` gölgesiz.
 - Dolgu üstündeki `text-white` ve yarı saydam beyazlar (`bg-white/20`), siyah perdeler
   ve gölgeler serbest: iki temada da doğru.
 - **Denetim:** `lib/renk-denetimi.test.ts` bileşende onaltılık renk, düz `bg-white`,

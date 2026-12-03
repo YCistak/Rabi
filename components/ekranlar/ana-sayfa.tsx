@@ -585,7 +585,7 @@ function OzetDaveti({ onAc }: { onAc: () => void }) {
     <button
       type="button"
       onClick={onAc}
-      className="relative mt-2 flex w-full items-center gap-3.5 overflow-hidden rounded-2xl tablet:col-span-full tablet:mt-0 px-4 py-4 text-left text-white shadow-[0_10px_26px_rgba(90,32,10,.28)] transition active:brightness-95"
+      className="relative mt-2 flex w-full items-center gap-3.5 overflow-hidden rounded-2xl tablet:col-span-full tablet:mt-0 px-4 py-4 text-left text-white transition active:brightness-95"
       style={{ background: 'linear-gradient(150deg,#E07A34 0%,#B3491F 56%,#83300F 100%)' }}
     >
       {/* Işıma maskotun arkasında: kartın soluna bakması için bir sebep. */}

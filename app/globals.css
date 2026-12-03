@@ -2051,9 +2051,9 @@ body {
   --sahne-cerceve-soluk: rgba(208, 155, 52, 0.2);
   --sahne-kapat-cizgi: rgba(208, 155, 52, 0.55);
   --sahne-dogru: var(--success);
-  --sahne-dogru-golge: rgba(79, 122, 74, 0.4);
+  --sahne-dogru-golge: rgba(27, 26, 25, 0.18);
   --sahne-yanlis: var(--danger);
-  --sahne-yanlis-golge: rgba(178, 59, 43, 0.4);
+  --sahne-yanlis-golge: rgba(27, 26, 25, 0.18);
 
   background-color: var(--sahne-zemin);
   /* Sekiz pikselde bir çizgi: defter kâğıdı. Kartın altında kayboluyor,
@@ -2804,7 +2804,7 @@ body {
   --cam-kenar: rgba(255, 255, 255, 0.9);
   --cam-cizgi: rgba(58, 38, 28, 0.1);
   --cam-parlama: rgba(255, 255, 255, 1);
-  --cam-golge: rgba(58, 38, 28, 0.22);
+  --cam-golge: rgba(27, 26, 25, 0.22);
   /* Dinlenen mercek: beyaz camın üstünde beyaz görünmüyordu, sıcak bir gri.
      Kullanıcı daha saydam istedi; 0,085'ten inceldi, seçili olduğunu artık
      merceğin parlak kenarı da söylüyor. */
@@ -3128,7 +3128,7 @@ body {
   max-height: 100%;
   border-radius: 26px;
   padding-bottom: 1.5rem;
-  box-shadow: 0 24px 60px rgba(54, 33, 40, 0.22);
+  box-shadow: 0 24px 60px rgba(27, 26, 25, 0.22);
 }
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;

@@ -876,7 +876,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
               if (mesaj.kim === 'kullanici') {
                 return (
                   <div key={mesaj.id} className="flex justify-end pt-1">
-                    <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white shadow-[0_4px_14px_rgba(217,98,47,0.28)]">
+                    <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white">
                       {mesaj.metin}
                     </p>
                   </div>
@@ -897,7 +897,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
             {canliBalon && (
               <div className="flex justify-end pt-1">
-                <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white shadow-[0_4px_14px_rgba(217,98,47,0.28)]">
+                <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white">
                   {durum.araMetin}
                   {durum.dinleme === 'dinliyor' && <span aria-hidden className="sohbet-imlec" />}
                 </p>
@@ -1225,7 +1225,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 className={cn(
                   'inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-colors disabled:opacity-60',
                   durum.araMetin.trim() !== ''
-                    ? 'bg-primary-parlak text-white shadow-[0_4px_14px_rgba(217,98,47,0.38)]'
+                    ? 'bg-primary-parlak text-white'
                     : 'bg-primary-soft text-primary',
                 )}
               >
