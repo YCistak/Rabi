@@ -51,15 +51,16 @@ describe('antlaşma havuzu', () => {
 
   it('antlaşma adları tuşa sığacak kadar kısa', () => {
     for (const es of ANTLASMA_HAVUZU) {
-      expect(es.antlasma.length, es.antlasma).toBeLessThanOrEqual(38)
+      expect(es.antlasma.length, es.antlasma).toBeLessThanOrEqual(40)
     }
   })
 
   it('her antlaşma adı yılıyla yazılmış', () => {
     // Yıl hem aynı adı taşıyan iki antlaşmayı ayırıyor (İstanbul 1700/1913,
-    // Ankara 1921/1926) hem de maddeyle birlikte tarihi öğretiyor.
+    // Ankara 1921/1926) hem de maddeyle birlikte tarihi öğretiyor; aynı adlılarda
+    // karşı taraf da yazılı.
     for (const es of ANTLASMA_HAVUZU) {
-      expect(es.antlasma, es.antlasma).toMatch(/\(\d{4}\)$/)
+      expect(es.antlasma, es.antlasma).toMatch(/\(\d{4}(, [^()]+)?\)$/)
     }
   })
 
