@@ -863,7 +863,7 @@ export function PomodoroEkrani({
         data-yuzen
         className="sticky bottom-[calc(4.5rem+var(--guvenli-alt))] -mx-4 bg-background/95 px-4 pt-2 pb-3 tablet:bottom-[calc(0.5rem+var(--guvenli-alt))] tablet:@min-[42rem]:col-start-1 tablet:@min-[42rem]:row-start-8 tablet:@min-[42rem]:mx-0 tablet:@min-[42rem]:px-0"
       >
-        <Buton className="h-[52px] w-full rounded-2xl text-[17px] shadow-[0_8px_18px_rgba(217,98,47,0.26)]" onClick={baslat}>
+        <Buton className="h-[52px] w-full rounded-2xl text-[17px]" onClick={baslat}>
           <Play size={20} fill="currentColor" aria-hidden />
           {turIcinde ? 'Devam et' : 'Başlat'}
         </Buton>
@@ -1025,7 +1025,7 @@ function CalismaSahnesi({
             <X size={20} aria-hidden />
           </SahneDugmesi>
           <Buton
-            className="h-[54px] flex-1 rounded-2xl text-[17px] shadow-[0_8px_18px_rgba(217,98,47,0.26)]"
+            className="h-[54px] flex-1 rounded-2xl text-[17px]"
             onClick={calisiyor ? onDuraklat : onBaslat}
           >
             {calisiyor ? (
