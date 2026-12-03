@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asamaSuresi, ilerlemeOrani, kalanSaniye, sonrakiAsama, sureYaz } from './pomodoro'
+import { asamaSuresi, canliMi, ilerlemeOrani, kalanSaniye, sonrakiAsama, sureYaz } from './pomodoro'
 import { VARSAYILAN_POMODORO } from './depo'
 
 const ayar = VARSAYILAN_POMODORO // 25/5/15, 4 tur
@@ -74,5 +74,24 @@ describe('ilerlemeOrani', () => {
 
   it('süre sıfırsa 1 döner, sıfıra bölme olmaz', () => {
     expect(ilerlemeOrani(Date.now() + 1000, 0)).toBe(1)
+  })
+})
+
+describe('canliMi (yüzen saat görünürlüğü)', () => {
+  it('dokunulmamış ilk çalışma turu canlı değildir', () => {
+    expect(canliMi(true, 1, 'calisma')).toBe(false)
+  })
+
+  it('başlamış tur canlıdır', () => {
+    expect(canliMi(false, 1, 'calisma')).toBe(true)
+  })
+
+  it('tur atlanıp aşama/tur ilerlediyse dokunulmamış olsa da canlıdır (hata senaryosu)', () => {
+    expect(canliMi(true, 1, 'kisa-mola')).toBe(true)
+    expect(canliMi(true, 2, 'calisma')).toBe(true)
+  })
+
+  it('Bitir sonrası tam sıfırlanmış durum (tur 1, çalışma, dokunulmamış) canlı değildir', () => {
+    expect(canliMi(true, 1, 'calisma')).toBe(false)
   })
 })

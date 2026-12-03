@@ -59,3 +59,13 @@ export function ilerlemeOrani(
   if (toplamSaniye <= 0) return 1
   return Math.min(1, Math.max(0, 1 - kalanSaniye(bitisZamani, simdi) / toplamSaniye))
 }
+
+/**
+ * Sayaç "canlı" mı — yani yüzen saat (baloncuk) gösterilmeli mi.
+ *
+ * Yalnızca hiç dokunulmamış ilk çalışma turu canlı sayılmaz. Tur sayısı ya da
+ * aşama başa dönmediyse (atlanmış bir tur, mola) sayaç dursa bile canlıdır.
+ */
+export function canliMi(dokunulmadi: boolean, tur: number, asama: Asama): boolean {
+  return !(dokunulmadi && tur === 1 && asama === 'calisma')
+}

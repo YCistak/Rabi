@@ -17,6 +17,7 @@ import {
 import type { PomodoroAyar, PomodoroSeans } from '@/lib/types'
 import {
   ASAMA_ADI,
+  canliMi,
   asamaSuresi,
   kalanSaniye,
   sonrakiAsama,
@@ -401,7 +402,7 @@ export function PomodoroEkrani({
     zamanından kendisi sayıyor; her tikte AppShell'i yeniden çizmek bütün
     uygulamayı saniyede iki kez çizmek olurdu.
   */
-  const canli = !(dokunulmadi && tur === 1 && asama === 'calisma')
+  const canli = canliMi(dokunulmadi, tur, asama)
   const molaDurumu = asama !== 'calisma'
   const donukKalan = calisiyor ? null : kalan
   const toplamSaniyeDurum = toplamDakika * 60
@@ -422,6 +423,18 @@ export function PomodoroEkrani({
     setDokunulmadi(true)
     baslangicRef.current = null
     setSahne(false)
+  }
+
+  /**
+   * "Turu bitir": döngünün tamamı başa dönüyor. `sifirla` yalnızca bu aşamayı
+   * baştan başlatır; atlanmış tur ya da mola kaldıysa `canli` true kalıyor ve
+   * yüzen saat ekranda asılı duruyordu.
+   */
+  const turuBitir = () => {
+    sifirla()
+    setAsama('calisma')
+    setTur(1)
+    setKalan(ayar.calisma * 60)
   }
 
   const atla = () => {
@@ -508,7 +521,7 @@ export function PomodoroEkrani({
     }
     // "Turu bitir": servis kendini çoktan durdurdu, burada sayaç başa dönüyor.
     // Atlanan turda olduğu gibi seans yazılmıyor — sayaç dolmadı.
-    sifirla()
+    turuBitir()
   }
   const komutRef = useRef<(veri: PomodoroKomutu) => void>(() => {})
   useEffect(() => {
@@ -890,7 +903,7 @@ export function PomodoroEkrani({
           turSayisi={ayar.turSayisi}
           turlarGizli={prova !== null}
           onGeri={sahnedenCik}
-          onBitir={sifirla}
+          onBitir={turuBitir}
           onBaslat={baslat}
           onDuraklat={duraklat}
           onAtla={atla}
