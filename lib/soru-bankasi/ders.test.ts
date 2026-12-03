@@ -3,9 +3,9 @@ import { BANKA_DERSLERI, bankaDersiCoz, dersAdi, konuDersi } from './ders'
 import { BANKA_DIZINLERI, bankaKonusuBul } from './dizin'
 
 describe('Soru Bankası dersleri', () => {
-  it('dört ders tanınır (matematik, fizik, kimya, biyoloji)', () => {
-    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji'])
-    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl'])
+  it('beş ders tanınır ve sıraları bellidir', () => {
+    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji', 'tarih'])
+    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl', 'trh'])
   })
 
   it('konu kimliğinden dersi önekle çözer', () => {
@@ -15,6 +15,9 @@ describe('Soru Bankası dersleri', () => {
     expect(konuDersi('byl9-onem')).toBe('biyoloji')
     expect(konuDersi('byl10-hucre')).toBe('biyoloji')
     expect(konuDersi('byl11-sinir')).toBe('biyoloji')
+    expect(konuDersi('trh9-fayda')).toBe('tarih')
+    expect(konuDersi('trh10-siyasi')).toBe('tarih')
+    expect(konuDersi('trh11-lale')).toBe('tarih')
     expect(konuDersi('bilinmeyen')).toBe('matematik')
     expect(konuDersi(undefined)).toBe('matematik')
   })
@@ -24,9 +27,11 @@ describe('Soru Bankası dersleri', () => {
     expect(dersAdi('fizik')).toBe('Fizik')
     expect(dersAdi('kimya')).toBe('Kimya')
     expect(dersAdi('biyoloji')).toBe('Biyoloji')
+    expect(dersAdi('tarih')).toBe('Tarih')
   })
 
   it('kayıttan ders tercihini çözer', () => {
+    expect(bankaDersiCoz('tarih')).toBe('tarih')
     expect(bankaDersiCoz('biyoloji')).toBe('biyoloji')
     expect(bankaDersiCoz('kimya')).toBe('kimya')
     expect(bankaDersiCoz('fizik')).toBe('fizik')
@@ -37,6 +42,21 @@ describe('Soru Bankası dersleri', () => {
 })
 
 describe('Soru Bankası dizinleri', () => {
+  it('9, 10 ve 11. sınıf Tarih konuları verisizken yakında görünür', () => {
+    const siniflar = BANKA_DIZINLERI.tarih
+    expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])
+    for (const sinif of siniflar) {
+      const konular = sinif.temalar.flatMap((tema) => tema.konular)
+      expect(konular.length).toBeGreaterThan(0)
+      for (const konu of konular) {
+        expect(konu.id).toMatch(new RegExp(`^trh${sinif.sinif}-`))
+        expect(bankaKonusuBul(konu.id)).toBe(konu)
+        expect(konu.sayi).toBe(0)
+        expect(konu.yukle).toBeUndefined()
+      }
+    }
+  })
+
   it('biyoloji 9, 10, 11 sınıfları dizinde yer alır', () => {
     const siniflar = BANKA_DIZINLERI.biyoloji
     expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])

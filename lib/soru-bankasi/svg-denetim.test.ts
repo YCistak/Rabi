@@ -41,6 +41,10 @@ describe('svg görsel türü', () => {
 
   it('geçerli şekli kabul eder', () => expect(gorselHatasi(gecerli)).toBeNull())
 
+  it.each(['9/trh9-fayda', '10/trh10-siyasi', '11/trh11-lale'])('Tarih şeklinin yolunu kabul eder: %s', (yol) => {
+    expect(gorselHatasi({ ...gecerli, yol: `soru-bankasi/tarih/${yol}.svg` })).toBeNull()
+  })
+
   it.each([
     '/soru-bankasi/kimya/9/a.svg',
     'https://ornek.com/a.svg',
