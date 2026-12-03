@@ -9,7 +9,6 @@ import type { AylikOzetArsivi } from './ozet'
 import type { OkumaSeansi } from './konu/okuma-suresi'
 import type { Kaynak } from './kaynak-takibi/kaynak'
 import type { TemaTercihi } from './tema'
-import type { Giyilenler } from './giydir'
 import type { SoruBankasiKaydi, SoruBankasiTestleri } from './soru-bankasi/tip'
 
 // ---------------------------------------------------------------------------
@@ -495,11 +494,6 @@ export type Yedek = {
    * yok — geri yüklemede yazılmıyor, cihazdaki sonuçlara dokunulmuyor.
    */
   soruBankasiTestleri?: SoruBankasiTestleri
-  /**
-   * Rabi'yi Giydir: yuva → eşya. Eski yedeklerde yok — geri yüklemede
-   * yazılmıyor, Rabi'nin üstündekilere dokunulmuyor.
-   */
-  giydir?: Giyilenler
   /**
    * Kapanmış ayların hesaplanmış özetleri. Eski yedeklerde yok; geri
    * yüklemede cihazdaki arşivle **birleştiriliyor**, üstüne yazılmıyor.
