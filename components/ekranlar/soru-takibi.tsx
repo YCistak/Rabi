@@ -341,7 +341,7 @@ export function SoruTakibiEkrani({
             <Buton
               data-tanitim="soru-ekle"
               onClick={() => (tanitim ? tanitim.formuAc() : setSayfaAcik(true))}
-              className="h-[54px] flex-1 rounded-[18px] text-base shadow-[0_8px_18px_rgba(217,98,47,0.24)]"
+              className="h-[54px] flex-1 rounded-[18px] text-base"
             >
               <Plus size={19} strokeWidth={2.8} aria-hidden />
               Soru ekle
