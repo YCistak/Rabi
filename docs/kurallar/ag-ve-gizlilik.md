@@ -2,7 +2,7 @@
 
 Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md](../../AGENTS.md).
 
-## Ağa çıkan dört istisna
+## Ağa çıkan beş istisna
 
 **1. Hatalı soru bildirimi ve öneri/hata bildirimi.** Soru havuzları elle yazıldı;
 hataları öğrenmenin başka yolu yok.
@@ -66,6 +66,29 @@ mağaza penceresini çağırır; ağa çıkan bizim kodumuz değildir ve bizden 
 - Deneme: Play'de pencere yalnız mağazadan (iç test kanalı dahil) kurulmuş uygulamada
   çıkar; iOS'ta TestFlight'ta hiç çıkmaz, geliştirme derlemesinde çıkar ama gönderilmez.
   Bayrağı sıfırlamak için `rabi-degerlendirme` silinir.
+
+**5. Sesli giriş (konuşmayı yazıya çevirme).** Soru Takibi'nde öğrencinin gününü
+konuşarak anlatması ("80 matematik, 65 kimya sorusu çözdüm, TYT denemesinde 87 net yaptım").
+- Paket `@capgo/capacitor-speech-recognition` (MPL-2.0). Köprü `lib/ses-tanima.ts`, saf
+  çözücü `lib/sesli-giris.ts`, onay arayüzü `components/sesli-giris.tsx`.
+- Konuşmayı yazıya **telefonun kendi işletim sistemi servisi** çevirir: Android'de
+  Google'ın ses tanıma hizmeti, iOS'ta Apple'ın Konuşma Tanıma'sı (Speech framework). Bu
+  servisler sesi çözümlemek için Google'a veya Apple'a gönderebilir.
+- **Rabi sesi veya metni hiçbir yere kendisi göndermez:** Rabi'nin bir sunucusu yoktur;
+  ses verisi ya da üretilen metin Rabi tarafından kaydedilmez, saklanmaz, hiçbir sunucuya
+  veya üçüncü tarafa aktarılmaz. Ses yalnız işletim sisteminin servisine gider.
+- **Onay ekranı zorunludur:** Yazıya dönüştürülen metin telefonda saf mantıkla
+  sayılara ayrılır (`lib/sesli-giris.ts`). Çıkarılan sonuçlar onay ekranında kullanıcıya
+  gösterilmeden doğrudan kaydedilemez. Kullanıcı "Kaydet" demeden hiçbir şey saklanmaz.
+  Kaydedilen veri de yalnızca ders, soru sayısı ve doğru/yanlış değerleridir (normal elle
+  girişle aynı yerel kayıt).
+- Mikrofon izni yalnız kullanıcı düğmeye ilk bastığında istenir. Google ses tanıması
+  olmayan Android cihazlarda düğme görünmez (`AndroidManifest.xml` içinde `<queries>`
+  RecognitionService girdisi bu yüzden silinmez).
+- **Birlikte değişenler:** `ios/App/App/Info.plist` izin metinleri
+  (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`), gizlilik
+  sayfaları (`public/gizlilik/index.html`, `public/gizlilik/veri-ozeti.html`), Play
+  Console Data Safety, App Store Connect App Privacy.
 
 ## Yasal metinler
 
