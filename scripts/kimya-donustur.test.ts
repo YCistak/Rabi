@@ -46,10 +46,10 @@ describe('kimya dönüştürme', () => {
     expect(soruOzeti({ ...ham, kazanim: 'başka' }, svg)).toBe(ozet)
   })
 
-  it('kimya dizininde yalnız 9. sınıf dolu', () => {
+  it('kimya dizininde 9. ve 10. sınıf dolu, 11. boş', () => {
     const sayi = (s: number) => BANKA_DIZINLERI.kimya.find((d) => d.sinif === s)!.temalar.flatMap((t) => t.konular).reduce((t, k) => t + k.sayi, 0)
-    expect(sayi(9)).toBeGreaterThan(0)
-    expect([sayi(10), sayi(11)]).toEqual([0, 0])
+    expect([sayi(9), sayi(10)]).toEqual([500, 500])
+    expect(sayi(11)).toBe(0)
     expect(BANKA_DIZINLERI.matematik.length && BANKA_DIZINLERI.fizik.length).toBe(3)
   })
 })
