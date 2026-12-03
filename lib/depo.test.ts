@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   ANAHTARLAR,
   ayarlariNormalize,
+  denemeleriNormalize,
   elenenSoruSayisi,
   tumVeriyiSil,
   yedegiDogrula,
@@ -52,6 +53,14 @@ function coz(veri: unknown) {
 }
 
 describe('yedegiDogrula', () => {
+  it('Soru Bankası kaydındaki bozuk dizileri atar', () => {
+    expect(coz({ ...yedekOlustur(bos), soruBankasi: { iyi: 'dy-', bozuk: 'dx' } }).soruBankasi).toEqual({ iyi: 'dy-' })
+  })
+  it('Soru Bankası test sonuçlarındaki bozuk değeri atar, eski yedekte alan yok kalır', () => {
+    const iyi = { sure: 480, dogru: 10, yanlis: 2, bos: 0, tarih: '2026-11-12T10:00:00.000Z' }
+    expect(coz({ ...yedekOlustur(bos), soruBankasiTestleri: { k: { '1': iyi, '2': { sure: 'x' } } } }).soruBankasiTestleri).toEqual({ k: { '1': iyi } })
+    expect(coz(yedekOlustur(bos)).soruBankasiTestleri).toBeUndefined()
+  })
   it('Rabi yedeği olmayan dosyayı reddeder', () => {
     expect(yedegiDogrula(JSON.stringify({ uygulama: 'ortala' }))).toEqual({
       hata: 'Bu dosya Rabi yedeği değil.',
@@ -248,6 +257,16 @@ describe('yedegiUygula — kaldırılan Konu Takibi', () => {
     vi.unstubAllGlobals()
     expect(depo.get('rabi-yks-konu-takibi')).toBe('{"surum":1,"konular":{"a":{"okul":"2026-10-01"}}}')
   })
+
+  it('Soru Bankası test sonuçlarını yazar; eski yedek mevcut sonuçlara dokunmaz', () => {
+    const depo = sahteDepo()
+    const sonuc = { k: { '3': { sure: 480, dogru: 10, yanlis: 2, bos: 0, tarih: '2026-11-12T10:00:00.000Z' } } }
+    yedegiUygula({ ...yedekOlustur(bos), soruBankasiTestleri: sonuc })
+    expect(JSON.parse(depo.get(ANAHTARLAR.soruBankasiTestleri)!)).toEqual(sonuc)
+    yedegiUygula(yedekOlustur(bos))
+    vi.unstubAllGlobals()
+    expect(JSON.parse(depo.get(ANAHTARLAR.soruBankasiTestleri)!)).toEqual(sonuc)
+  })
 })
 
 describe('elenenSoruSayisi', () => {
@@ -303,5 +322,60 @@ describe('tumVeriyiSil', () => {
     tumVeriyiSil()
     vi.unstubAllGlobals()
     expect(depo.size).toBe(0)
+  })
+})
+
+describe('denemeleriNormalize — toplu grup', () => {
+  const taban = { id: 'd', sablonId: 'tyt', ad: 'TYT', tarih: '2026-05-01' }
+
+  it('alanı olmayan eski kayıt aynen kalır', () => {
+    const eski = { ...taban, sonuclar: [{ dersId: 'turkce', dogru: 30, yanlis: 2 }] }
+    expect(denemeleriNormalize([eski], [])[0]).toBe(eski)
+  })
+
+  it('geçerli toplu satır kalır, grubun ders satırları çıkar', () => {
+    const [d] = denemeleriNormalize(
+      [
+        {
+          ...taban,
+          sonuclar: [
+            { dersId: 'turkce', dogru: 30, yanlis: 2 },
+            { dersId: 'tarih', dogru: 3, yanlis: 0 },
+          ],
+          toplu: [{ grup: 'sosyal', dogru: 15, yanlis: 3 }],
+        },
+      ],
+      [],
+    )
+    expect(d.toplu).toEqual([{ grup: 'sosyal', dogru: 15, yanlis: 3 }])
+    expect(d.sonuclar.map((s) => s.dersId)).toEqual(['turkce'])
+  })
+
+  it('bozuk satırlar atılır, hiçbiri kalmazsa alan silinir', () => {
+    const [d] = denemeleriNormalize(
+      [
+        {
+          ...taban,
+          sonuclar: [],
+          toplu: [
+            { grup: 'sosyal', dogru: 18, yanlis: 5 },
+            { grup: 'fen', dogru: -1, yanlis: 0 },
+            { grup: 'edebiyat' as never, dogru: 1, yanlis: 0 },
+          ],
+        },
+      ],
+      [],
+    )
+    expect('toplu' in d).toBe(false)
+  })
+
+  it('yedekten geri yüklemede toplu alan kaybolmaz', () => {
+    const deneme = {
+      ...taban,
+      sonuclar: [{ dersId: 'turkce', dogru: 30, yanlis: 2 }],
+      toplu: [{ grup: 'fen' as const, dogru: 12, yanlis: 4 }],
+    }
+    const yedek = coz({ ...yedekOlustur({ ...bos, denemeler: [deneme] }) })
+    expect(yedek.denemeler[0]).toEqual(deneme)
   })
 })

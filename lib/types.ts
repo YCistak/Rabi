@@ -10,6 +10,7 @@ import type { OkumaSeansi } from './konu/okuma-suresi'
 import type { Kaynak } from './kaynak-takibi/kaynak'
 import type { TemaTercihi } from './tema'
 import type { Giyilenler } from './giydir'
+import type { SoruBankasiKaydi, SoruBankasiTestleri } from './soru-bankasi/tip'
 
 // ---------------------------------------------------------------------------
 // Deneme
@@ -81,6 +82,18 @@ export type DersSonuc = {
   yanlis: number
 }
 
+/**
+ * Ders ders ayrılmadan girilebilen ders grubu. Üyelik şablon dersinin
+ * kimliğinden gelir, tek yerde: `lib/toplu-grup.ts`.
+ */
+export type TopluGrup = 'sosyal' | 'fen'
+
+/**
+ * Bir grubun toplu sonucu ("sosyalden 20 doğru 0 yanlış"). O grubun
+ * derslerinin `sonuclar`da satırı olmaz: grup ya toplu ya ders ders girilir.
+ */
+export type TopluSonuc = { grup: TopluGrup; dogru: number; yanlis: number }
+
 export type Deneme = {
   id: string
   sablonId: string
@@ -88,6 +101,12 @@ export type Deneme = {
   /** 'YYYY-AA-GG' */
   tarih: string
   sonuclar: DersSonuc[]
+  /**
+   * Toplu girilen gruplar. Eski kayıtlarda alan yok; varsa o grubun dersleri
+   * ders istatistiğinde bu deneme için boş kalır (toplu sonuç derslere
+   * bölünmez — bkz. `docs/kurallar/denemeler.md`).
+   */
+  toplu?: TopluSonuc[]
   not?: string
 }
 
@@ -469,6 +488,13 @@ export type Yedek = {
    * yüklemede yazılmıyor, kullanıcının mevcut kaydına dokunulmuyor.
    */
   kaynakTakibi?: Kaynak[]
+  /** Soru Bankası'nda soru sırasına göre tutulan doğru/yanlış dizileri. */
+  soruBankasi?: SoruBankasiKaydi
+  /**
+   * Soru Bankası'nda bitirilen testlerin süresi ve sonucu. Eski yedeklerde
+   * yok — geri yüklemede yazılmıyor, cihazdaki sonuçlara dokunulmuyor.
+   */
+  soruBankasiTestleri?: SoruBankasiTestleri
   /**
    * Rabi'yi Giydir: yuva → eşya. Eski yedeklerde yok — geri yüklemede
    * yazılmıyor, Rabi'nin üstündekilere dokunulmuyor.

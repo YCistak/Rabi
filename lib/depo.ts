@@ -21,6 +21,7 @@ import type {
   PomodoroAyar,
   PomodoroSeans,
   Sablon,
+  TopluSonuc,
   YanlisSoru,
   Yedek,
 } from './types'
@@ -31,7 +32,8 @@ import {
   type BankaKaydi,
   type BankaSorusu,
 } from './oyunlar/banka'
-import { VARSAYILAN_SABLON_ID } from './sablonlar'
+import { sablonlariBirlestir, VARSAYILAN_SABLON_ID } from './sablonlar'
+import { sablonGruplari, TOPLU_GRUPLAR, topluGecerliMi } from './toplu-grup'
 import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
@@ -42,6 +44,9 @@ import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
 import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
 import { giyilenleriCoz } from './giydir'
+import { kaydiCoz } from './soru-bankasi/mantik'
+import { testleriCoz } from './soru-bankasi/testler'
+import type { SoruBankasiKaydi } from './soru-bankasi/tip'
 
 export const ANAHTARLAR = {
   denemeler: 'rabi-denemeler',
@@ -77,6 +82,27 @@ export const ANAHTARLAR = {
    * giriyor.
    */
   kaynakTakibi: 'rabi-kaynak-takibi',
+  /** Soru Bankası: konu kimliği → sıra temelli doğru/yanlış dizisi. */
+  soruBankasi: 'rabi-soru-bankasi',
+  /**
+   * Soru Bankası'nda bitirilen testlerin son sonucu: konu → test no (1'den)
+   * → süre (sn), doğru/yanlış/boş, tarih (`lib/soru-bankasi/testler.ts`).
+   * Okurken `testleriCoz` süzüyor. Yedeğe giriyor.
+   */
+  soruBankasiTestleri: 'rabi-soru-bankasi-testler',
+  /**
+   * Soru Bankası'nın bu cihazdaki tercihleri: son seçilen çalışma modu, sayacın
+   * gizli olup olmadığı. Yedeğe **girmiyor**: veri değil, bu cihazdaki görünüm.
+   */
+  soruBankasiTercihi: 'rabi-soru-bankasi-tercih',
+  /**
+   * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
+   * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
+   * okurken `oturumlariCoz`). Çizimler burada değil, IndexedDB'de
+   * (`lib/soru-bankasi/cizim-depo.ts`). Yedeğe **girmiyor**: test bitince silinen
+   * geçici bir kaldığın yer kaydı.
+   */
+  soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
   /**
    * Rabi'yi Giydir: yuva → giyilen eşya (`lib/giydir.ts`). Okurken
    * `giyilenleriCoz` süzüyor. Yedeğe giriyor: kullanıcının kendi seçimi.
@@ -164,6 +190,13 @@ export const ANAHTARLAR = {
    * Yedeğe **girmiyor**: rıza cihaz başına verilir, başka telefona taşınmaz.
    */
   bildirimIzni: 'rabi-bildirim-izni',
+  /**
+   * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
+   *
+   * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına
+   * özgü; başka telefona taşınırsa doğru açılış sayısını söylemez.
+   */
+  degerlendirme: 'rabi-degerlendirme',
   /**
    * Yapılacaklar tahtasındaki not kâğıtları — metin, renk ve konum.
    *
@@ -504,6 +537,48 @@ function dizi<T>(deger: unknown): T[] {
 }
 
 /**
+ * Denemelerin toplu grup alanını (`Deneme.toplu`) doğrular; öteki alanlara
+ * dokunmaz. Bozuk satır atılır: grup tanınmıyorsa, sayılar ≥ 0 tam sayı
+ * değilse, doğru + yanlış grubun soru sayısını aşıyorsa ya da grup şablonda
+ * yoksa. Şablonu bulunamayan denemede soru sınırı denetlenemez, yalnız biçim
+ * denetlenir (şablon sonra gelebilir; hesaplar yine `gecerliToplu`yla süzer).
+ * Toplu girilen grubun ders satırları `sonuclar`dan çıkarılır: grup ya toplu
+ * ya ders ders. Alanı olmayan eski kayıt aynen döner.
+ */
+export function denemeleriNormalize(denemeler: Deneme[], sablonlar: Sablon[]): Deneme[] {
+  const tumSablonlar = sablonlariBirlestir(sablonlar)
+  return denemeler.map((deneme) => {
+    if (deneme?.toplu === undefined) return deneme
+    const { toplu: ham, ...geri } = deneme
+    const sablon = tumSablonlar.find((s) => s.id === deneme.sablonId)
+    const gruplar = sablon ? sablonGruplari(sablon) : null
+    const toplu: TopluSonuc[] = []
+    for (const satir of Array.isArray(ham) ? ham : []) {
+      if (typeof satir !== 'object' || satir === null) continue
+      if (!TOPLU_GRUPLAR.includes(satir.grup)) continue
+      if (toplu.some((t) => t.grup === satir.grup)) continue
+      const grup = gruplar?.find((g) => g.grup === satir.grup)
+      if (gruplar && !grup) continue
+      if (!topluGecerliMi(satir, grup ? grup.soruSayisi : Number.POSITIVE_INFINITY)) continue
+      toplu.push({ grup: satir.grup, dogru: satir.dogru, yanlis: satir.yanlis })
+    }
+    if (toplu.length === 0) return geri
+    const topluDersler = new Set(
+      (gruplar ?? [])
+        .filter((g) => toplu.some((t) => t.grup === g.grup))
+        .flatMap((g) => g.dersIdleri),
+    )
+    return {
+      ...geri,
+      sonuclar: dizi<Deneme['sonuclar'][number]>(geri.sonuclar).filter(
+        (s) => !topluDersler.has(s.dersId),
+      ),
+      toplu,
+    }
+  })
+}
+
+/**
  * Yedekten okul yıllarını çıkarır.
  *
  * Eski yedeklerde alan `gecmisYillar` adındaydı ve yalnızca bitmiş yılları
@@ -551,7 +626,7 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       uygulama: 'rabi',
       surum: 1,
       tarih: typeof nesne.tarih === 'string' ? nesne.tarih : new Date().toISOString(),
-      denemeler: dizi<Deneme>(nesne.denemeler),
+      denemeler: denemeleriNormalize(dizi<Deneme>(nesne.denemeler), dizi<Sablon>(nesne.sablonlar)),
       sablonlar: dizi<Sablon>(nesne.sablonlar),
       okulYillari: okulYillariniCoz(nesne),
       gunlukKayitlar: dizi<GunlukKayit>(nesne.gunlukKayitlar),
@@ -574,6 +649,11 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut kaynaklarına dokunulmuyor.
       kaynakTakibi: nesne.kaynakTakibi === undefined ? undefined : kaynaklariCoz(nesne.kaynakTakibi),
+      soruBankasi: nesne.soruBankasi === undefined ? undefined : kaydiCoz(nesne.soruBankasi),
+      // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
+      // cihazdaki test sonuçlarına dokunulmuyor.
+      soruBankasiTestleri:
+        nesne.soruBankasiTestleri === undefined ? undefined : testleriCoz(nesne.soruBankasiTestleri),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // Rabi'nin üstündekilere dokunulmuyor.
       giydir: nesne.giydir === undefined ? undefined : giyilenleriCoz(nesne.giydir),
@@ -809,6 +889,8 @@ export function yedegiUygula(yedek: Yedek) {
   if (yedek.bilinmeyenKartlar) yaz(ANAHTARLAR.bilinmeyenKartlar, yedek.bilinmeyenKartlar)
   // Eski yedeklerde kaynak yok; boş yazmak eklenmiş kitapları silerdi.
   if (yedek.kaynakTakibi) yaz(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
+  if (yedek.soruBankasi) yaz(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
+  if (yedek.soruBankasiTestleri) yaz(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
   // Eski yedeklerde alan yok; boş yazmak giydirilenleri çıkarırdı.
   if (yedek.giydir) yaz(ANAHTARLAR.giydir, yedek.giydir)
   // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.

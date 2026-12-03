@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { KeepAwake } from '@capacitor-community/keep-awake'
 import { Capacitor } from '@capacitor/core'
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import {
-  ChevronLeft,
   Clock,
   Pause,
   Play,
@@ -50,7 +51,7 @@ import { OdakAyarlari } from '@/components/odak/odak-ayarlari'
 import { IosOdakAyarlari } from '@/components/odak/ios-odak-ayarlari'
 import { iosMu } from '@/lib/platform'
 import { cn, yeniId } from '@/lib/utils'
-import { Anahtar, BaslikSatiri, Buton, Kart, Not, Onay } from '@/components/ui'
+import { Anahtar, BaslikSatiri, Buton, GeriDugmesi, Kart, Not, Onay } from '@/components/ui'
 
 export function PomodoroEkrani({
   ayar,
@@ -186,7 +187,8 @@ export function PomodoroEkrani({
   const asamayiBitir = useCallback(() => {
     const calar = calarAl()
     calar.durdur()
-    calar.zilCal()
+    calar.zilCal(asama === 'calisma')
+    void Haptics.notification({ type: NotificationType.Success }).catch(() => {})
     void pomodoroIptal()
     void odakKilidiniBitir()
 
@@ -249,6 +251,7 @@ export function PomodoroEkrani({
       yazılıyor, molada tur sayacı iki artıyordu.
     */
     let bitti = false
+    let sonTikSaniye = -1
     const guncelle = () => {
       if (bitti) return
       const yeni = kalanSaniye(bitisZamani)
@@ -256,6 +259,15 @@ export function PomodoroEkrani({
       if (yeni <= 0) {
         bitti = true
         asamayiBitir()
+        return
+      }
+      // Aşamanın son 3 saniyesinde saniyede bir kez nazik bir geri sayım tiki:
+      // derse dalmış ya da molada ekrana bakmayan öğrenci sürenin dolmak
+      // üzere olduğunu fark etsin.
+      if (yeni <= 3 && yeni !== sonTikSaniye) {
+        sonTikSaniye = yeni
+        calarAl().geriSayimTiki()
+        void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
       }
     }
 
@@ -270,7 +282,7 @@ export function PomodoroEkrani({
       window.clearInterval(zamanlayici)
       document.removeEventListener('visibilitychange', gorunurluk)
     }
-  }, [bitisZamani, asamayiBitir])
+  }, [bitisZamani, asamayiBitir, calarAl])
 
   const baslat = () => turuBaslat(kalan, asama, prova)
 
@@ -290,7 +302,9 @@ export function PomodoroEkrani({
     // turun ilk başlatıldığı an kalmalı, "Devam et"e basılan an değil.
     if (baslangicRef.current === null) baslangicRef.current = new Date().toISOString()
 
-    calarAl().sesSeviyesi(ayar.sesSeviyesi)
+    const calar = calarAl()
+    calar.sesSeviyesi(ayar.sesSeviyesi)
+    calar.hazirla()
 
     /*
       İzin turu başlatırken isteniyor, ayarlarda değil.
@@ -375,7 +389,9 @@ export function PomodoroEkrani({
     doğrudan sahne açılıyor: işleyen bir sayacın hazırlık ekranı, "Başlat"
     yazan bir düğmeyle yanlış bir şey söylerdi.
   */
-  useEffect(() => {
+  // `useLayoutEffect`: boyamadan önce. `useEffect`te bir kare hazırlık ekranı
+  // ("Başlat" düğmesiyle) görünüp ardından sahne açılıyordu.
+  useLayoutEffect(() => {
     if (gorunur && calisiyor) setSahne(true)
     // Yalnızca görünürlük değişince; sayaç her tikte buraya uğramasın.
   }, [gorunur])
@@ -481,7 +497,9 @@ export function PomodoroEkrani({
     if (veri.komut === 'devam') {
       setBitisZamani(veri.bitisZamani)
       setDokunulmadi(false)
-      calarAl().sesSeviyesi(ayar.sesSeviyesi)
+      const calar = calarAl()
+    calar.sesSeviyesi(ayar.sesSeviyesi)
+    calar.hazirla()
       void pomodoroPlanla(veri.bitisZamani, asama !== 'calisma')
       if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
         void KeepAwake.keepAwake().catch(() => {})
@@ -843,7 +861,16 @@ export function PomodoroEkrani({
         <SureAyarlari ayar={ayar} setAyar={setAyar} />
       </Cekmece>
 
-      {sahne && gorunur && (
+      {/*
+        Sahne `body`ye çiziliyor, Pomodoro'nun içine değil. Pomodoro, kayarak
+        giren sayfa yuvasının (`sayfa-girisi`) içinde duruyor ve o kutu geçiş
+        süresince transformlu: içindeki `fixed` katman ekrana değil kutuya göre
+        konumlanıyor, kutunun yığın bağlamında kaldığı için de alt menünün
+        altına düşüyordu. Saatten ya da Yapılacaklar'dan gelince sahne tam o
+        sırada açılıyor; sayaç sayfayla birlikte kayıp alt menünün arkasında
+        kalıyor, geçiş bitince yerine sıçrıyordu.
+      */}
+      {sahne && gorunur && createPortal(
         <CalismaSahnesi
           durum={prova ? 'DENEME PROVASI' : durumEtiketi.toLocaleUpperCase('tr-TR')}
           baslik={
@@ -867,7 +894,8 @@ export function PomodoroEkrani({
           onBaslat={baslat}
           onDuraklat={duraklat}
           onAtla={atla}
-        />
+        />,
+        document.body,
       )}
     </div>
   )
@@ -959,14 +987,9 @@ function CalismaSahnesi({
         }}
       >
         <div className="flex shrink-0 items-center justify-between">
-          <button
-            type="button"
-            onClick={onGeri}
-            aria-label="Ekrandan çık"
-            className="golge-kart flex size-10 items-center justify-center rounded-[13px] bg-card text-muted-foreground transition active:brightness-95"
-          >
-            <ChevronLeft size={19} aria-hidden />
-          </button>
+          {/* Alt ekranların geri düğmesiyle aynı yuvarlak cam düğme; davranışı
+              sahneye özgü (`onGeri`: tur arka planda sürer). */}
+          <GeriDugmesi onClick={onGeri} etiket="Ekrandan çık" />
           <span className="text-[12.5px] font-extrabold tracking-[0.1em] text-muted-foreground yatay:invisible">
             {durum}
           </span>

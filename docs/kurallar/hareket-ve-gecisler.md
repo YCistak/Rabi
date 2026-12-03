@@ -5,7 +5,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Altı ortak sınıf** (`globals.css`): `sayfa-girisi`, `katman-zemin`,
   `pencere-girisi`, `alt-pencere-girisi`, `tam-katman-girisi`, `acilir-giris`. Yeni
   pencere/katman bunlardan birini kullanır. Yalnız giriş, çıkış animasyonu yok;
-  160–260 ms.
+  160–260 ms. Tek istisna Soru Bankası'nın `soru-buyume`'si (kitap sayfasındaki
+  soru tam ekrana büyür, clip-path; [soru-bankasi.md](soru-bankasi.md)).
 - **Ekranları saran kutunun dolgusu `backwards`, `both` değil:** transform/opaklık
   animasyonu yürürlükteyken `fixed` katmanların kapsayıcısı ve yığın bağlamı değişir
   (alt menü taştı, onay penceresi menünün arkasında kaldı).
@@ -15,6 +16,10 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Alt sayfalar aşağı çekilince kapanır (`useAsagiKaydirKapat`, `lib/asagi-kaydir.ts`);
   yeni alt sayfa kancayı `ref` olarak alır. Kapatılması karar olan sonuç sayfaları
   almaz.
+- **Alt ekranlarda geri = başlığın solunda yuvarlak cam düğme** (`GeriDugmesi`,
+  `components/ui.tsx`; `BaslikSatiri` `GeriBaglami`ndan kendisi alır, kendi başlığını
+  çizen ekran `useGeriEylemi` ile); yazılı "Geri" düğmesi kullanma (kullanıcı istedi,
+  2026-11-26).
 - Izgara kartları sırayla gelir (`kart-girisi`, `components/ui.tsx` → `kartGirisi(sıra)`);
   gecikme tavanı JS'te (CSS `min()` eski WebView'de düşüyor), sekizinci kartta.
 - Bilgi taşımayan bütün hareketler `prefers-reduced-motion` altında susar (açılış
