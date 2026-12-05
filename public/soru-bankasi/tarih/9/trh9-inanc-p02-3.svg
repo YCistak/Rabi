@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 300" width="580" height="300" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="580" height="300" fill="#ffffff"/>
+  <text x="290" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#222222">Eski Çağ’da Bir Ege Kıyı Kentinin Şematik Yerleşim Düzeni</text>
+  <line x1="38" y1="268" x2="38" y2="76" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <text x="38" y="64" text-anchor="middle" font-size="13" fill="#6b7480">Yükselti</text>
+  <polygon points="65,136 205,136 365,244 505,244 518,276 65,276" fill="#eef5fb" stroke="none"/>
+  <polyline points="65,136 205,136 365,244 505,244 514,256" fill="none" stroke="#222222" stroke-width="2"/>
+  <line x1="65" y1="276" x2="564" y2="276" stroke="#6b7480" stroke-width="1.2"/>
+  <rect x="514" y="256" width="50" height="20" fill="#eef5fb"/>
+  <path d="M 514 256 Q 526 252 539 256 Q 552 260 564 256" fill="none" stroke="#1f5fa8" stroke-width="1.6"/>
+  <path d="M 518 265 Q 530 262 542 265 Q 554 268 564 265" fill="none" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="540" y="244" text-anchor="middle" font-size="13" fill="#1f5fa8">Kıyı</text>
+  <rect x="70" y="112" width="10" height="24" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+  <rect x="190" y="112" width="10" height="24" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+  <line x1="198" y1="115" x2="210" y2="106" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="224" y="108" text-anchor="middle" font-size="13" fill="#6b7480">Sur</text>
+  <rect x="96" y="128" width="78" height="8" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6"/>
+  <line x1="106" y1="96" x2="106" y2="128" stroke="#1f5fa8" stroke-width="2"/>
+  <line x1="125" y1="96" x2="125" y2="128" stroke="#1f5fa8" stroke-width="2"/>
+  <line x1="145" y1="96" x2="145" y2="128" stroke="#1f5fa8" stroke-width="2"/>
+  <line x1="164" y1="96" x2="164" y2="128" stroke="#1f5fa8" stroke-width="2"/>
+  <polygon points="92,96 135,74 178,96" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="135" y="60" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f5fa8">Ana Tapınak</text>
+  <text x="135" y="172" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">Akropolis</text>
+  <text x="135" y="190" text-anchor="middle" font-size="13" fill="#6b7480">(Yüksek Tepe)</text>
+  <polyline points="235,156 255,156 255,170 275,170 275,184 295,184 295,198 315,198 315,212 335,212 335,224 355,224 355,237" fill="none" stroke="#c8642a" stroke-width="2"/>
+  <line x1="312" y1="134" x2="282" y2="174" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="330" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#c8642a">Açık Hava Tiyatrosu</text>
+  <text x="268" y="248" text-anchor="middle" font-size="13" fill="#6b7480">Doğal Yamaç</text>
+  <rect x="380" y="238" width="110" height="6" fill="#1f5fa8"/>
+  <rect x="384" y="214" width="26" height="24" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6"/>
+  <polygon points="380,214 397,204 414,214" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <rect x="460" y="214" width="26" height="24" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6"/>
+  <polygon points="456,214 473,204 490,214" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="435" y="166" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f5fa8">Agora</text>
+  <text x="435" y="184" text-anchor="middle" font-size="13" fill="#6b7480">(Pazar ve Toplanma)</text>
+  <text x="435" y="266" text-anchor="middle" font-size="13" fill="#6b7480">Düzlük</text>
+</svg>

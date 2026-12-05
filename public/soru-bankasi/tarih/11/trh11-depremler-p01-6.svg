@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" width="600" height="180" font-family="Nunito, sans-serif">
+  <rect width="600" height="180" fill="#ffffff"/>
+  <text x="300" y="31" fill="#222222" font-size="20" font-weight="700" text-anchor="middle">Ölçeksiz zaman çizelgesi</text>
+  <line x1="30" y1="91" x2="569" y2="91" stroke="#6b7480" stroke-width="2"/>
+  <polyline points="561,85 569,91 561,97" fill="none" stroke="#6b7480" stroke-width="2"/>
+  <g fill="#1f5fa8">
+    <circle cx="65" cy="91" r="4"/>
+    <circle cx="179" cy="91" r="4"/>
+    <circle cx="293" cy="91" r="4"/>
+    <circle cx="407" cy="91" r="4"/>
+    <circle cx="521" cy="91" r="4"/>
+  </g>
+  <g fill="#222222" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="65" y="75">K</text>
+    <text x="179" y="75">L</text>
+    <text x="293" y="75">M</text>
+    <text x="407" y="75">N</text>
+    <text x="521" y="75">P</text>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="65" y="122">Deprem</text>
+    <text x="179" y="122">Acil su<tspan x="179" dy="21">dağıtımı</tspan></text>
+    <text x="293" y="122">Düzenli gıda<tspan x="293" dy="21">dağıtımı</tspan></text>
+    <text x="407" y="122">İmar planı</text>
+    <text x="521" y="122">Kalıcı konut<tspan x="521" dy="21">inşası</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 213" width="600" height="213" font-family="Nunito, sans-serif">
+<rect width="600" height="213" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="#222222"/></marker></defs>
+<text x="300" y="25" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">Meclis çalışmaları ve 93 Harbi</tspan></text>
+<line x1="28" y1="102" x2="570" y2="102" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<text x="110" y="47" text-anchor="middle" font-size="15" fill="#1f5fa8" font-weight="700"><tspan x="110" dy="0">M · 1877</tspan></text>
+<text x="110" y="68" text-anchor="middle" font-size="15" fill="#222222"><tspan x="110" dy="0">Meclisin açılması</tspan></text>
+<circle cx="110" cy="102" r="4" fill="#1f5fa8"/>
+<text x="300" y="47" text-anchor="middle" font-size="15" fill="#1f5fa8" font-weight="700"><tspan x="300" dy="0">K · 1878</tspan></text>
+<text x="300" y="68" text-anchor="middle" font-size="15" fill="#222222"><tspan x="300" dy="0">Meclis çalışmalarına</tspan><tspan x="300" dy="19">ara verilmesi</tspan></text>
+<circle cx="300" cy="102" r="4" fill="#1f5fa8"/>
+<text x="499" y="47" text-anchor="middle" font-size="15" fill="#1f5fa8" font-weight="700"><tspan x="499" dy="0">L · 1908</tspan></text>
+<text x="499" y="68" text-anchor="middle" font-size="15" fill="#222222"><tspan x="499" dy="0">Meclisin yeniden</tspan><tspan x="499" dy="19">açılması</tspan></text>
+<circle cx="499" cy="102" r="4" fill="#1f5fa8"/>
+<rect x="205" y="138" width="190" height="29" rx="5" fill="#eef5fb" stroke="#c8642a" stroke-width="1.4"/>
+<text x="300" y="158" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">93 Harbi (1877–1878)</tspan></text>
+<text x="300" y="199" text-anchor="middle" font-size="13" fill="#6b7480"><tspan x="300" dy="0">Tarih aralıkları ölçekli değildir.</tspan></text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 253" width="380" height="253" font-family="Nunito, sans-serif">
+  <rect width="380" height="253" fill="#ffffff"/>
+  <line x1="121" y1="19" x2="121" y2="236" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="116,229 126,229 121,238" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="121" cy="36" r="4"/>
+    <circle cx="121" cy="78" r="4"/>
+    <circle cx="121" cy="120" r="4"/>
+    <circle cx="121" cy="162" r="4"/>
+    <circle cx="121" cy="204" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17" font-weight="700">
+    <text x="25" y="42">K</text>
+    <text x="25" y="84">L</text>
+    <text x="25" y="126">M</text>
+    <text x="25" y="168">N</text>
+    <text x="25" y="210">P</text>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="end">
+    <text x="103" y="42">1040</text>
+    <text x="103" y="84">1048</text>
+    <text x="103" y="126">1071</text>
+    <text x="103" y="168">1097</text>
+    <text x="103" y="210">1176</text>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="140" y="42">Dandanakan Savaşı</text>
+    <text x="140" y="84">Pasinler Savaşı</text>
+    <text x="140" y="126">Malazgirt Savaşı</text>
+    <text x="140" y="168">İznik’in el değiştirmesi</text>
+    <text x="140" y="210">Miryokefalon Savaşı</text>
+  </g>
+</svg>

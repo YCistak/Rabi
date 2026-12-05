@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 258" width="420" height="258" font-family="Nunito, sans-serif">
+  <rect width="420" height="258" fill="#ffffff"/>
+  <rect x="18" y="67" width="384" height="66" rx="8" fill="#eef5fb"/>
+  <rect x="162" y="12" width="146" height="47" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="41" y="141" width="361" height="76" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="41" y="224" width="361" height="24" rx="8" fill="#eef5fb"/>
+  <g fill="#222222" font-size="16">
+    <text x="174" y="31" font-weight="700">Kırım</text>
+    <text x="252" y="49">Suğdak</text>
+    <text x="244" y="162">Sinop</text>
+    <text x="307" y="184" font-weight="700">Anadolu</text>
+    <text x="104" y="207">Antalya</text>
+    <text x="216" y="210">Alanya</text>
+  </g>
+  <g fill="#1f5fa8" font-size="17" text-anchor="middle">
+    <text x="210" y="105">Karadeniz</text>
+    <text x="221" y="242">Akdeniz</text>
+  </g>
+</svg>

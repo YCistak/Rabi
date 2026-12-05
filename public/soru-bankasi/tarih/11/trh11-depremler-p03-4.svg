@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 170" width="620" height="170" font-family="Nunito, sans-serif">
+  <rect width="620" height="170" fill="#ffffff"/>
+  <text x="30" y="32" fill="#222222" font-size="19" font-weight="700">Lizbon · 1755</text>
+  <line x1="30" y1="75" x2="590" y2="75" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="582,69 590,75 582,81" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.7">
+    <circle cx="59" cy="75" r="5"/>
+    <circle cx="155" cy="75" r="5"/>
+    <circle cx="252" cy="75" r="5"/>
+    <circle cx="349" cy="75" r="5"/>
+    <circle cx="446" cy="75" r="5"/>
+    <circle cx="543" cy="75" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="59" y="106">Deprem</text>
+    <text x="155" y="106">Acil barınaklar<tspan x="155" dy="19">kurulur</tspan></text>
+    <text x="252" y="106">Yapı yerleri<tspan x="252" dy="19">ölçülür</tspan></text>
+    <text x="349" y="106">Yeni sokaklar<tspan x="349" dy="19">belirlenir</tspan></text>
+    <text x="446" y="106">Ahşap taşıyıcı<tspan x="446" dy="19">denenir</tspan></text>
+    <text x="543" y="106">Konut inşasına<tspan x="543" dy="19">başlanır</tspan></text>
+  </g>
+  <text x="590" y="153" fill="#6b7480" text-anchor="end" font-size="13">Aralıklar ölçekli değildir.</text>
+</svg>

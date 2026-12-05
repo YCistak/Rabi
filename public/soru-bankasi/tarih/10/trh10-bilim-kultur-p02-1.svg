@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 192" width="470" height="192" font-family="Nunito, sans-serif">
+  <rect width="470" height="192" fill="#ffffff"/>
+  <rect x="23" y="17" width="423" height="72" rx="5" fill="#eef5fb"/>
+  <rect x="23" y="96" width="423" height="79" rx="5" fill="#eef5fb"/>
+  <line x1="48" y1="37" x2="48" y2="157" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="43,152 48,158 53,152" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="48" cy="43" r="4" fill="#1f5fa8"/>
+  <circle cx="48" cy="112" r="4" fill="#1f5fa8"/>
+  <circle cx="48" cy="143" r="4" fill="#1f5fa8"/>
+  <text x="66" y="48" font-size="15" fill="#222222">XV. yüzyılın ikinci yarısı</text>
+  <text x="246" y="48" font-size="15" fill="#222222">Sahn-ı Seman medreseleri</text>
+  <text x="66" y="128" font-size="15" fill="#222222">XVI. yüzyılın ikinci yarısı</text>
+  <text x="246" y="117" font-size="15" fill="#222222">Süleymaniye medreseleri</text>
+  <text x="246" y="148" font-size="15" fill="#222222">İstanbul Rasathanesi</text>
+</svg>

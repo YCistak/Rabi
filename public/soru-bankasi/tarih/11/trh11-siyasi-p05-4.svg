@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 184" width="540" height="184" font-family="Nunito, sans-serif">
+  <rect width="540" height="184" fill="#ffffff"/>
+  <text x="270" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">1913–1918 Osmanlı siyasi gelişmeleri</text>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="42" y1="89" x2="498" y2="89"/>
+    <polyline points="492,84 498,89 492,94"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8">
+    <circle cx="103" cy="89" r="5"/>
+    <circle cx="270" cy="89" r="5"/>
+    <circle cx="437" cy="89" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <text x="103" y="70">1913</text>
+    <text x="270" y="70">1918</text>
+    <text x="437" y="70">1918</text>
+    <text x="103" y="120">Bâbıâli Baskını</text>
+    <text x="270" y="120" font-weight="700">K</text>
+    <text x="437" y="120">Mondros Ateşkesi</text>
+  </g>
+  <text x="270" y="160" fill="#6b7480" text-anchor="middle" font-size="13">Tarih aralıkları ölçekli değildir.</text>
+</svg>

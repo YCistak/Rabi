@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 213" width="612" height="213" font-family="Nunito, sans-serif">
+  <rect width="612" height="213" fill="#ffffff"/>
+  <text x="20" y="29" font-size="19" font-weight="700" fill="#222222">XIX. yüzyılda bir fabrikanın liman bağlantısı</text>
+  <text x="20" y="51" font-size="14" fill="#6b7480">Temsili sıra. Zaman aralıkları ölçekli değildir.</text>
+  <line x1="22" y1="80" x2="590" y2="80" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="580,74 590,80 580,86" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#eef5fb">
+    <rect x="20" y="104" width="180" height="87" rx="4"/>
+    <rect x="216" y="104" width="180" height="87" rx="4"/>
+    <rect x="412" y="104" width="180" height="87" rx="4"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.5">
+    <line x1="110" y1="80" x2="110" y2="104"/>
+    <line x1="306" y1="80" x2="306" y2="104"/>
+    <line x1="502" y1="80" x2="502" y2="104"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="110" cy="80" r="4"/>
+    <circle cx="306" cy="80" r="4"/>
+    <circle cx="502" cy="80" r="4"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="14">
+    <text x="110" y="132"><tspan x="110">Demir kaplar fabrikadan</tspan><tspan x="110" dy="19">limana at arabasıyla</tspan><tspan x="110" dy="19">götürülür.</tspan></text>
+    <text x="306" y="132"><tspan x="306">Yük trenle istasyona,</tspan><tspan x="306" dy="19">oradan at arabasıyla</tspan><tspan x="306" dy="19">limana taşınır.</tspan></text>
+    <text x="502" y="132"><tspan x="502">Raylar rıhtıma uzatılır.</tspan><tspan x="502" dy="19">Yük vagondan gemiye</tspan><tspan x="502" dy="19">aktarılır.</tspan></text>
+  </g>
+</svg>

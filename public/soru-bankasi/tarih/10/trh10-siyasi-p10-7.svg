@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 302" width="390" height="302" font-family="Nunito, sans-serif">
+  <rect width="390" height="302" fill="#ffffff"/>
+  <line x1="105" y1="25" x2="105" y2="276" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="100,270 105,277 110,270" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="105" cy="44" r="5" fill="#1f5fa8"/>
+  <text x="82" y="50" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1621</text>
+  <text x="125" y="50" font-size="17" fill="#222222">Hotin Antlaşması</text>
+  <circle cx="105" cy="86" r="5" fill="#1f5fa8"/>
+  <text x="82" y="92" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1639</text>
+  <text x="125" y="92" font-size="17" fill="#222222">Kasr-ı Şirin Antlaşması</text>
+  <circle cx="105" cy="128" r="5" fill="#1f5fa8"/>
+  <text x="82" y="134" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1664</text>
+  <text x="125" y="134" font-size="17" fill="#222222">Vasvar Antlaşması</text>
+  <circle cx="105" cy="170" r="5" fill="#1f5fa8"/>
+  <text x="82" y="176" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1669</text>
+  <text x="125" y="176" font-size="17" fill="#222222">Kandiye’nin alınması</text>
+  <circle cx="105" cy="212" r="5" fill="#1f5fa8"/>
+  <text x="82" y="218" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1672</text>
+  <text x="125" y="218" font-size="17" fill="#222222">Bucaş Antlaşması</text>
+  <circle cx="105" cy="254" r="5" fill="#1f5fa8"/>
+  <text x="82" y="260" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1683</text>
+  <text x="125" y="260" font-size="17" fill="#222222">İkinci Viyana Kuşatması</text>
+</svg>

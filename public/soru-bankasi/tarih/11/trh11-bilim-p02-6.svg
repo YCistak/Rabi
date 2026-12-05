@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" width="600" height="270" font-family="Nunito, sans-serif">
+  <rect width="600" height="270" fill="#ffffff"/>
+  <text x="20" y="28" font-size="19" font-weight="700" fill="#222222">Tanzimat döneminde basın ve tiyatro</text>
+  <text x="20" y="51" font-size="14" fill="#222222">Soldan sağa zaman sırası. Yıl aralıkları ölçekli değildir.</text>
+  <rect x="20" y="94" width="560" height="140" fill="#eef5fb"/>
+  <path d="M112 82 H576 M568 77 L576 82 L568 87 M20 164 H580 M112 94 V234 M268 94 V234 M424 94 V234" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="190" y="75">1860</text>
+    <text x="346" y="75">1862</text>
+    <text x="502" y="75">1873</text>
+    <text x="190" y="123"><tspan x="190">Tercüman-ı Ahval</tspan><tspan x="190" dy="22">Yayına başladı</tspan></text>
+    <text x="346" y="123"><tspan x="346">Tasvir-i Efkâr</tspan><tspan x="346" dy="22">Yayına başladı</tspan></text>
+    <text x="190" y="193"><tspan x="190">Şair Evlenmesi</tspan><tspan x="190" dy="22">Yayımlandı</tspan></text>
+    <text x="502" y="193"><tspan x="502">Vatan yahut Silistre</tspan><tspan x="502" dy="22">Sahnelendi</tspan></text>
+  </g>
+  <g font-size="16" font-weight="700" fill="#222222">
+    <text x="34" y="135">Basın</text>
+    <text x="34" y="205">Tiyatro</text>
+  </g>
+</svg>

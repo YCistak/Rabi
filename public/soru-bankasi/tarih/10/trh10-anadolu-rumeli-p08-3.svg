@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 166" width="480" height="166" font-family="Nunito, sans-serif">
+  <rect width="480" height="166" fill="#ffffff"/>
+  <line x1="22" y1="85" x2="458" y2="85" stroke="#6b7480" stroke-width="1.8"/>
+  <polyline points="449,80 458,85 449,90" fill="none" stroke="#6b7480" stroke-width="1.8"/>
+  <g stroke="#1f5fa8" stroke-width="1.5">
+    <line x1="70" y1="77" x2="70" y2="94"/>
+    <line x1="174" y1="77" x2="174" y2="94"/>
+    <line x1="278" y1="77" x2="278" y2="94"/>
+    <line x1="395" y1="77" x2="395" y2="94"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="70" y="113"><tspan x="70">Bursa’nın</tspan><tspan x="70" dy="18">alınması</tspan></text>
+    <text x="174" y="113"><tspan x="174">İznik’in</tspan><tspan x="174" dy="18">alınması</tspan></text>
+    <text x="278" y="113"><tspan x="278">İzmit’in</tspan><tspan x="278" dy="18">alınması</tspan></text>
+    <text x="395" y="113"><tspan x="395">Karesioğullarının</tspan><tspan x="395" dy="18">Osmanlı’ya</tspan><tspan x="395" dy="18">katılması</tspan></text>
+  </g>
+  <g fill="#222222" font-size="17" font-weight="700" text-anchor="middle">
+    <text x="44" y="68">K</text>
+    <text x="122" y="68">M</text>
+    <text x="226" y="68">N</text>
+    <text x="336" y="68">P</text>
+    <text x="428" y="68">L</text>
+  </g>
+</svg>

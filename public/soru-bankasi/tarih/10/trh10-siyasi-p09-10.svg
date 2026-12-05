@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" font-family="Nunito, sans-serif">
+  <rect width="480" height="260" fill="#ffffff"/>
+  <g fill="none" stroke="#1f5fa8" stroke-width="2">
+    <path d="M118 166 L143 127 M178 104 Q213 85 225 52 M282 41 Q306 92 366 151"/>
+  </g>
+  <path d="M225 52 Q254 42 282 41" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M254 60 V82" fill="none" stroke="#6b7480" stroke-width="1.4"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <ellipse cx="90" cy="185" rx="70" ry="27"/>
+    <ellipse cx="138" cy="112" rx="55" ry="20"/>
+    <ellipse cx="389" cy="174" rx="72" ry="27"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <text x="90" y="191">Karadeniz</text>
+    <text x="138" y="118">Azak Denizi</text>
+    <text x="389" y="180">Hazar Denizi</text>
+    <text x="168" y="68">Don Nehri</text>
+    <text x="345" y="86">Volga Nehri</text>
+    <text x="255" y="102" font-size="14">Tasarlanan</text>
+    <text x="255" y="119" font-size="14">kanal</text>
+  </g>
+  <line x1="116" y1="231" x2="145" y2="231" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="155" y="236" font-size="14" fill="#222222">Mevcut su yolu</text>
+  <line x1="273" y1="231" x2="302" y2="231" stroke="#c8642a" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="312" y="236" font-size="14" fill="#222222">Kanal tasarısı</text>
+</svg>

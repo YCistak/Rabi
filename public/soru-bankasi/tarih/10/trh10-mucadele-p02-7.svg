@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-eksen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="250" fill="#ffffff"/>
+
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Anadolu’da Türk Siyasi Hâkimiyeti Zaman Çizelgesi (1071–1243)</text>
+
+  <path d="M 60 66 L 60 58 L 370 58 L 370 66" fill="none" stroke="#1f5fa8" stroke-width="1.6"/>
+  <rect x="168" y="45" width="92" height="24" rx="12" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="214" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">A Dönemi</text>
+
+  <path d="M 370 66 L 370 58 L 567 58 L 567 66" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+  <rect x="424" y="45" width="92" height="24" rx="12" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="470" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">B Dönemi</text>
+
+  <line x1="32" y1="156" x2="612" y2="156" stroke="#222222" stroke-width="2" marker-end="url(#ok-eksen)"/>
+
+  <line x1="60" y1="162" x2="60" y2="186" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="60" cy="156" r="5.5" fill="#1f5fa8"/>
+  <text x="60" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1071</text>
+  <text x="60" y="220" text-anchor="middle" font-size="13" fill="#222222">Malazgirt</text>
+
+  <line x1="134" y1="150" x2="134" y2="124" stroke="#6b7480" stroke-width="1.5"/>
+  <circle cx="134" cy="156" r="5" fill="#222222"/>
+  <text x="134" y="102" text-anchor="middle" font-size="13" fill="#222222">I. Haçlı Seferi</text>
+  <text x="134" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1096</text>
+
+  <line x1="370" y1="162" x2="370" y2="186" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="370" cy="156" r="6" fill="#222222"/>
+  <text x="370" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1176</text>
+  <text x="370" y="220" text-anchor="middle" font-size="13" fill="#222222">Miryokefalon</text>
+
+  <line x1="529" y1="150" x2="529" y2="124" stroke="#6b7480" stroke-width="1.5"/>
+  <circle cx="529" cy="156" r="5" fill="#222222"/>
+  <text x="529" y="102" text-anchor="middle" font-size="13" fill="#222222">Yassıçemen</text>
+  <text x="529" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1230</text>
+
+  <line x1="567" y1="162" x2="567" y2="186" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="567" cy="156" r="6" fill="#c8642a"/>
+  <text x="567" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1243</text>
+  <text x="567" y="220" text-anchor="middle" font-size="13" fill="#222222">Kösedağ</text>
+</svg>

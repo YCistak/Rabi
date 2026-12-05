@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="ok-turuncu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+    <marker id="ok-gri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="290" y="28" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">Bozkır Sahası ve Tarım Havzası (Şematik Harita)</text>
+  <line x1="560" y1="68" x2="560" y2="38" stroke="#6b7480" stroke-width="1.8" marker-end="url(#ok-gri)"/>
+  <text x="560" y="28" font-size="13" font-weight="700" text-anchor="middle" fill="#6b7480">K</text>
+  <rect x="20" y="48" width="256" height="244" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="148" y="70" font-size="13" font-weight="700" text-anchor="middle" fill="#1f5fa8">BOZKIR YAŞAM SAHASI</text>
+  <rect x="38" y="84" width="220" height="58" rx="10" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="148" y="108" font-size="14" font-weight="700" text-anchor="middle" fill="#222222">Yüksek Otlaklar (Yaylak)</text>
+  <text x="148" y="129" font-size="13" text-anchor="middle" fill="#6b7480">Yazlık sürü alanı</text>
+  <rect x="38" y="216" width="220" height="58" rx="10" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="148" y="240" font-size="14" font-weight="700" text-anchor="middle" fill="#222222">Korunaklı Vadiler (Kışlak)</text>
+  <text x="148" y="261" font-size="13" text-anchor="middle" fill="#6b7480">Kışlık barınma alanı</text>
+  <line x1="114" y1="214" x2="114" y2="147" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="74" y="184" font-size="13" text-anchor="middle" fill="#1f5fa8">İlkbahar</text>
+  <line x1="182" y1="144" x2="182" y2="211" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="224" y="184" font-size="13" text-anchor="middle" fill="#1f5fa8">Sonbahar</text>
+  <rect x="420" y="176" width="160" height="116" rx="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="500" y="210" font-size="14" font-weight="700" text-anchor="middle" fill="#c8642a">Komşu Tarım</text>
+  <text x="500" y="230" font-size="14" font-weight="700" text-anchor="middle" fill="#c8642a">Havzası</text>
+  <text x="500" y="256" font-size="13" text-anchor="middle" fill="#222222">Yerleşik tarım ve</text>
+  <text x="500" y="274" font-size="13" text-anchor="middle" fill="#222222">dokuma üretimi</text>
+  <line x1="280" y1="214" x2="414" y2="214" stroke="#c8642a" stroke-width="2" marker-end="url(#ok-turuncu)"/>
+  <text x="348" y="204" font-size="13" font-weight="700" text-anchor="middle" fill="#222222">At, hayvan, deri</text>
+  <text x="348" y="239" font-size="13" text-anchor="middle" fill="#6b7480">Sınır Pazarı</text>
+  <line x1="416" y1="254" x2="282" y2="254" stroke="#c8642a" stroke-width="2" marker-end="url(#ok-turuncu)"/>
+  <text x="348" y="274" font-size="13" font-weight="700" text-anchor="middle" fill="#222222">Tahıl, kumaş, ipek</text>
+  <line x1="20" y1="308" x2="580" y2="308" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="48" y1="334" x2="84" y2="334" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="96" y="339" font-size="13" fill="#222222">Mevsimlik otlak hareketi</text>
+  <line x1="316" y1="334" x2="352" y2="334" stroke="#c8642a" stroke-width="2" marker-end="url(#ok-turuncu)"/>
+  <text x="364" y="339" font-size="13" fill="#222222">Sınır pazarı ürün akışı</text>
+</svg>

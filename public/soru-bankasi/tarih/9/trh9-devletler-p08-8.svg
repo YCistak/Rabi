@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 274" width="600" height="274" font-family="Nunito, sans-serif">
+  <rect width="600" height="274" fill="#ffffff"/>
+  <text x="300" y="28" font-size="21" text-anchor="middle" fill="#222222" font-weight="700">Horasan ve Gazne'nin siyasi durumu</text>
+  <rect x="16" y="44" width="278" height="173" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="155" y="72" font-size="19" text-anchor="middle" fill="#222222" font-weight="700">1030</text>
+  <rect x="61" y="93" width="108" height="34" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="115" y="115" font-size="20" text-anchor="middle" fill="#222222">Horasan</text>
+  <rect x="149" y="150" width="88" height="34" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="193" y="172" font-size="20" text-anchor="middle" fill="#222222">Gazne</text>
+  <rect x="306" y="44" width="278" height="173" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="445" y="72" font-size="19" text-anchor="middle" fill="#222222" font-weight="700">1050</text>
+  <rect x="351" y="93" width="108" height="34" rx="5" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="405" y="115" font-size="20" text-anchor="middle" fill="#222222">Horasan</text>
+  <rect x="439" y="150" width="88" height="34" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="483" y="172" font-size="20" text-anchor="middle" fill="#222222">Gazne</text>
+  <rect x="56" y="235" width="30" height="23" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="98" y="253" font-size="18" text-anchor="start" fill="#222222">Gazneli egemenliği</text>
+  <rect x="306" y="235" width="30" height="23" rx="5" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="348" y="253" font-size="18" text-anchor="start" fill="#222222">Selçuklu egemenliği</text>
+</svg>

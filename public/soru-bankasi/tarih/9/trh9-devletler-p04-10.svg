@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="600" height="380" fill="#ffffff"/>
+  <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">570'li Yıllar — Şematik Siyasi Harita</text>
+  <rect x="20" y="44" width="560" height="252" rx="8" fill="#f7f9fc" stroke="#6b7480" stroke-width="1.2"/>
+  <g>
+    <text x="44" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">K</text>
+    <line x1="44" y1="92" x2="44" y2="72" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+  </g>
+  <rect x="74" y="60" width="106" height="40" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+  <text x="127" y="85" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Karadeniz</text>
+  <rect x="236" y="86" width="60" height="60" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+  <text x="266" y="113" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Hazar</text>
+  <text x="266" y="131" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Denizi</text>
+  <rect x="36" y="212" width="150" height="72" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+  <text x="111" y="256" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Akdeniz</text>
+  <rect x="226" y="248" width="174" height="36" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+  <text x="313" y="271" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Hint Okyanusu</text>
+  <rect x="36" y="110" width="176" height="102" rx="10" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="124" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Doğu Roma</text>
+  <text x="124" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">İmparatorluğu</text>
+  <text x="124" y="186" text-anchor="middle" font-size="13" fill="#6b7480">(Balkanlar - Anadolu)</text>
+  <rect x="212" y="156" width="184" height="84" rx="10" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="304" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Sasani İmparatorluğu</text>
+  <text x="304" y="211" text-anchor="middle" font-size="13" fill="#6b7480">(İran - Mezopotamya)</text>
+  <rect x="306" y="62" width="258" height="94" rx="10" fill="#f2f4f7" stroke="#222222" stroke-width="1.8"/>
+  <text x="435" y="103" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Kök Türk Kağanlığı</text>
+  <text x="435" y="123" text-anchor="middle" font-size="13" fill="#6b7480">(Orta Asya)</text>
+  <rect x="432" y="156" width="132" height="104" rx="10" fill="#e6ecf2" stroke="#6b7480" stroke-width="1.8"/>
+  <text x="498" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Kuzey Çin</text>
+  <text x="498" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Devletleri</text>
+  <text x="498" y="230" text-anchor="middle" font-size="13" fill="#6b7480">(Doğu Asya)</text>
+  <line x1="212" y1="164" x2="212" y2="204" stroke="#222222" stroke-width="3"/>
+  <line x1="314" y1="156" x2="388" y2="156" stroke="#222222" stroke-width="3"/>
+  <line x1="440" y1="156" x2="556" y2="156" stroke="#222222" stroke-width="3"/>
+  <rect x="20" y="308" width="560" height="58" rx="6" fill="#f7f9fc" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="36" y="331" font-size="13" font-weight="700" fill="#222222">Lejant:</text>
+  <rect x="96" y="319" width="22" height="14" rx="3" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="126" y="331" font-size="13" fill="#222222">Egemenlik sahası (şematik)</text>
+  <line x1="336" y1="326" x2="366" y2="326" stroke="#222222" stroke-width="3"/>
+  <text x="374" y="331" font-size="13" fill="#222222">Ortak kara sınırı</text>
+  <rect x="96" y="343" width="22" height="14" rx="3" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="126" y="355" font-size="13" fill="#222222">Deniz alanı</text>
+  <text x="336" y="355" font-size="13" fill="#6b7480">Alanlar ölçekli değil, şematiktir.</text>
+</svg>

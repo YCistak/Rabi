@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 205" width="560" height="205" font-family="Nunito, sans-serif">
+  <rect width="560" height="205" fill="#ffffff"/>
+  <text x="280" y="29" fill="#222222" text-anchor="middle" font-size="17" font-weight="700">Azak ve Belgrad’a ilişkin seçilmiş hükümler</text>
+  <line x1="64" y1="82" x2="518" y2="82" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="510,77 518,82 510,87" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="73" cy="82" r="5"/>
+    <circle cx="211" cy="82" r="5"/>
+    <circle cx="349" cy="82" r="5"/>
+    <circle cx="487" cy="82" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15" font-weight="700">
+    <text x="73" y="65">1700</text>
+    <text x="211" y="65">1711</text>
+    <text x="349" y="65">1718</text>
+    <text x="487" y="65">1739</text>
+    <text x="73" y="113">İstanbul</text>
+    <text x="211" y="113">Prut</text>
+    <text x="349" y="113">Pasarofça</text>
+    <text x="487" y="113">Belgrad</text>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="14">
+    <text x="73" y="138"><tspan x="73">Azak Rusya’ya</tspan><tspan x="73" dy="19">bırakıldı.</tspan></text>
+    <text x="211" y="138"><tspan x="211">Azak’ın Osmanlı’ya</tspan><tspan x="211" dy="19">iadesi kabul edildi.</tspan></text>
+    <text x="349" y="138"><tspan x="349">Belgrad</tspan><tspan x="349" dy="19">Avusturya’ya bırakıldı.</tspan></text>
+    <text x="487" y="138"><tspan x="487">Belgrad Osmanlı’ya</tspan><tspan x="487" dy="19">geri verildi.</tspan></text>
+  </g>
+  <text x="536" y="186" fill="#222222" font-size="13" text-anchor="end">Yıl aralıkları ölçekli değildir.</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 196" width="470" height="196" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="470" height="196" fill="#ffffff"/>
+  <text x="20" y="24" fill="#222222" font-size="15" font-weight="700">I. Dünya Savaşı yıllarında örnek göç yolları</text>
+  <g fill="#eef5fb" stroke="#222222" stroke-width="1.5">
+    <circle cx="52" cy="99" r="16"/>
+    <circle cx="169" cy="59" r="16"/>
+    <circle cx="169" cy="139" r="16"/>
+    <circle cx="284" cy="59" r="16"/>
+    <rect x="399" y="83" width="32" height="32" rx="3"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)">
+    <line x1="71" y1="93" x2="149" y2="66"/>
+    <line x1="71" y1="105" x2="149" y2="132"/>
+    <line x1="189" y1="59" x2="264" y2="59"/>
+    <line x1="303" y1="65" x2="394" y2="93"/>
+  </g>
+  <line x1="189" y1="136" x2="394" y2="103" stroke="#c8642a" stroke-width="2" stroke-dasharray="5 4"/>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="52" y="104">K</text>
+    <text x="169" y="64">L</text>
+    <text x="169" y="144">M</text>
+    <text x="284" y="64">N</text>
+    <text x="415" y="104">P</text>
+  </g>
+  <line x1="36" y1="174" x2="69" y2="174" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+  <line x1="154" y1="174" x2="187" y2="174" stroke="#c8642a" stroke-width="2" stroke-dasharray="5 4"/>
+  <rect x="285" y="167" width="14" height="14" rx="2" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+  <g fill="#222222" font-size="14">
+    <text x="79" y="179">Açık yol</text>
+    <text x="197" y="179">Kapalı yol</text>
+    <text x="309" y="179">Kabul merkezi</text>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 192" width="640" height="192" font-family="Nunito, sans-serif">
+  <rect width="640" height="192" fill="#ffffff"/>
+  <rect x="15" y="13" width="610" height="157" rx="6" fill="#eef5fb"/>
+  <text x="320" y="36" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">Fransa ve Viyana Kongresi</text>
+  <line x1="37" y1="54" x2="601" y2="54" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="601,50 608,54 601,58" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="91" cy="54" r="4"/>
+    <circle cx="242" cy="54" r="4"/>
+    <circle cx="393" cy="54" r="4"/>
+    <circle cx="544" cy="54" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fa8">
+    <text x="91" y="81">1804</text>
+    <text x="242" y="81">1814 ilkbaharı</text>
+    <text x="393" y="81">1814 sonbaharı</text>
+    <text x="544" y="81">1815</text>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="91" y="108"><tspan x="91">Napolyon’un</tspan><tspan x="91" dy="19">imparator oluşu</tspan></text>
+    <text x="242" y="108"><tspan x="242">Bourbonların</tspan><tspan x="242" dy="19">Fransa tahtına</tspan><tspan x="242" dy="19">dönüşü</tspan></text>
+    <text x="393" y="108"><tspan x="393">Viyana Kongresi</tspan><tspan x="393" dy="19">görüşmelerinin</tspan><tspan x="393" dy="19">başlaması</tspan></text>
+    <text x="544" y="108"><tspan x="544">Kongrenin</tspan><tspan x="544" dy="19">son senedinin</tspan><tspan x="544" dy="19">imzalanması</tspan></text>
+  </g>
+  <text x="320" y="186" text-anchor="middle" font-size="13" fill="#6b7480">Zaman aralıkları ölçekli değildir.</text>
+</svg>

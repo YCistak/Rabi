@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 340" width="580" height="340" font-family="Nunito, sans-serif">
+  <rect width="580" height="340" fill="#ffffff"/>
+  <text x="290" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Balkan Savaşları Sürecinde Rumeli Sınırları (Şematik)</text>
+  <rect x="20" y="40" width="540" height="232" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+  <polygon points="68,60 418,60 458,166 382,184 212,194 158,224 126,224 68,152" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="478,158 554,158 554,266 448,266 448,218 478,194" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="428" y1="86" x2="386" y2="183" stroke="#c8642a" stroke-width="2.4" stroke-dasharray="7,4"/>
+  <line x1="356" y1="60" x2="334" y2="187" stroke="#1f5fa8" stroke-width="2.4"/>
+  <circle cx="452" cy="166" r="4.5" fill="#222222"/>
+  <line x1="455" y1="162" x2="470" y2="146" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="474" y="146" text-anchor="start" font-size="13" font-weight="700" fill="#222222">İstanbul</text>
+  <text x="502" y="102" text-anchor="middle" font-size="13" fill="#1f5fa8">Karadeniz</text>
+  <text x="506" y="232" text-anchor="middle" font-size="14" font-weight="600" fill="#222222">Anadolu</text>
+  <text x="415" y="206" text-anchor="middle" font-size="13" fill="#1f5fa8">Marmara</text>
+  <text x="290" y="246" text-anchor="middle" font-size="13" fill="#1f5fa8">Ege Denizi</text>
+  <text x="58" y="220" text-anchor="middle" font-size="13" fill="#1f5fa8">Adriyatik</text>
+  <text x="58" y="237" text-anchor="middle" font-size="13" fill="#1f5fa8">Denizi</text>
+  <g>
+    <circle cx="426" cy="146" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="426" y="151" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">K</text>
+    <circle cx="376" cy="122" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="376" y="127" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">L</text>
+    <circle cx="288" cy="144" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="288" y="149" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">M</text>
+    <circle cx="204" cy="144" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="204" y="149" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">N</text>
+    <circle cx="118" cy="138" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="118" y="143" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">P</text>
+  </g>
+  <rect x="20" y="280" width="540" height="46" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="34" y1="303" x2="66" y2="303" stroke="#c8642a" stroke-width="2.4" stroke-dasharray="7,4"/>
+  <text x="74" y="308" text-anchor="start" font-size="13" fill="#222222">1913 Londra Antlaşması sınırı</text>
+  <line x1="292" y1="303" x2="324" y2="303" stroke="#1f5fa8" stroke-width="2.4"/>
+  <text x="332" y="308" text-anchor="start" font-size="13" fill="#222222">1913 İstanbul Antlaşması sınırı</text>
+</svg>

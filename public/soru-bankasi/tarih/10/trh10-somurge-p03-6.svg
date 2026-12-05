@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 340" width="620" height="340" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="okMavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="okTuruncu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+  </defs>
+  <rect width="620" height="340" fill="#ffffff"/>
+  <text x="310" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XVI–XVII. Yüzyıllarda Başlıca Ticaret Bağlantıları</text>
+
+  <g>
+    <rect x="16" y="108" width="132" height="74" rx="10" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="82" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Amerika</text>
+    <text x="82" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Kolonileri</text>
+    <text x="82" y="169" text-anchor="middle" font-size="13" fill="#6b7480">(Gümüş, şeker)</text>
+  </g>
+
+  <g>
+    <rect x="184" y="48" width="154" height="74" rx="10" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+    <text x="261" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Atlas Okyanusu</text>
+    <text x="261" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Limanları</text>
+    <text x="261" y="109" text-anchor="middle" font-size="13" fill="#6b7480">(Lizbon, Amsterdam)</text>
+  </g>
+
+  <g>
+    <rect x="184" y="182" width="154" height="62" rx="10" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="261" y="209" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Batı Afrika</text>
+    <text x="261" y="229" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Kıyıları</text>
+  </g>
+
+  <g>
+    <rect x="374" y="48" width="136" height="74" rx="10" fill="#ffffff" stroke="#c8642a" stroke-width="1.6"/>
+    <text x="442" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Akdeniz</text>
+    <text x="442" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Limanları</text>
+    <text x="442" y="109" text-anchor="middle" font-size="13" fill="#6b7480">(Venedik, İskenderiye)</text>
+  </g>
+
+  <g>
+    <rect x="464" y="168" width="140" height="74" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+    <text x="534" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Güney ve</text>
+    <text x="534" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Doğu Asya</text>
+    <text x="534" y="229" text-anchor="middle" font-size="13" fill="#6b7480">(Baharat, ipek)</text>
+  </g>
+
+  <path d="M 104 108 Q 130 78 180 78" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#okMavi)"/>
+  <line x1="261" y1="122" x2="261" y2="178" stroke="#1f5fa8" stroke-width="2" marker-end="url(#okMavi)"/>
+  <path d="M 184 214 Q 104 214 90 186" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#okMavi)"/>
+  <path d="M 504 242 C 464 276 378 270 360 206 C 348 162 344 138 326 126" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#okMavi)"/>
+  <text x="424" y="274" text-anchor="middle" font-size="13" fill="#1f5fa8">Ümit Burnu</text>
+
+  <path d="M 498 168 L 464 126" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#okTuruncu)"/>
+  <text x="548" y="150" text-anchor="middle" font-size="13" fill="#c8642a">İpek ve Baharat</text>
+
+  <g>
+    <rect x="16" y="294" width="588" height="34" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+    <line x1="30" y1="311" x2="68" y2="311" stroke="#1f5fa8" stroke-width="2" marker-end="url(#okMavi)"/>
+    <text x="78" y="315" font-size="13" fill="#222222">Yeni okyanus bağlantıları</text>
+    <line x1="296" y1="311" x2="334" y2="311" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#okTuruncu)"/>
+    <text x="344" y="315" font-size="13" fill="#222222">Geleneksel kara ve iç deniz bağlantısı</text>
+  </g>
+</svg>

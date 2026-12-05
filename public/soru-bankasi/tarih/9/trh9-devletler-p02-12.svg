@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="600" height="380" fill="#ffffff"/>
+  <rect x="10" y="10" width="580" height="360" rx="8" fill="none" stroke="#d0d7de" stroke-width="1.2"/>
+
+  <text x="275" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">IX. Yüzyıl Başlarında Akdeniz Havzası ve Çevresi (Şematik Harita)</text>
+
+  <line x1="564" y1="60" x2="564" y2="34" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+  <text x="560" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Kuzey</text>
+
+  <rect x="384" y="58" width="96" height="34" rx="10" fill="#eef5fb" stroke="#9bbbd9" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="432" y="80" text-anchor="middle" font-size="13" fill="#1f5fa8">Karadeniz</text>
+  <rect x="276" y="58" width="100" height="38" rx="4" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="326" y="82" text-anchor="middle" font-size="13" fill="#222222">Bulgarlar</text>
+
+  <rect x="160" y="182" width="280" height="46" rx="12" fill="#eef5fb" stroke="#9bbbd9" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="300" y="210" text-anchor="middle" font-size="13" fill="#1f5fa8">Akdeniz</text>
+
+  <rect x="64" y="62" width="212" height="92" rx="4" fill="#dce9f7" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="170" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Frank İmparatorluğu</text>
+  <text x="170" y="122" text-anchor="middle" font-size="13" fill="#444444">Batı ve Orta Avrupa</text>
+
+  <rect x="28" y="154" width="128" height="76" rx="4" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="92" y="172" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Endülüs Emevi</text>
+  <text x="92" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Devleti</text>
+  <text x="92" y="207" text-anchor="middle" font-size="13" fill="#444444">İber Yarımadası'nın</text>
+  <text x="92" y="223" text-anchor="middle" font-size="13" fill="#444444">büyük bölümü</text>
+
+  <rect x="276" y="96" width="176" height="80" rx="4" fill="#e8eef5" stroke="#222222" stroke-width="2"/>
+  <text x="364" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Doğu Roma (Bizans)</text>
+  <text x="364" y="148" text-anchor="middle" font-size="13" fill="#444444">Güney Balkanlar, Anadolu</text>
+  <text x="364" y="165" text-anchor="middle" font-size="13" fill="#444444">ve Güney İtalya</text>
+
+  <polygon points="452,96 570,96 570,278 330,278 330,234 452,234" fill="#f5efe6" stroke="#6b7480" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="511" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Abbasi</text>
+  <text x="511" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Devleti</text>
+  <text x="511" y="192" text-anchor="middle" font-size="13" fill="#444444">Suriye, Irak</text>
+  <text x="511" y="210" text-anchor="middle" font-size="13" fill="#444444">ve İran</text>
+  <text x="450" y="261" text-anchor="middle" font-size="13" fill="#444444">Mısır (Abbasi)</text>
+  <rect x="190" y="234" width="140" height="44" rx="4" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="260" y="252" text-anchor="middle" font-size="13" fill="#222222">Kuzey Afrika'da</text>
+  <text x="260" y="269" text-anchor="middle" font-size="13" fill="#222222">yerel hanedanlar</text>
+
+  <rect x="24" y="294" width="552" height="64" rx="6" fill="#fafafa" stroke="#d0d7de" stroke-width="1.2"/>
+  <text x="38" y="317" font-size="13" font-weight="700" fill="#222222">Lejant:</text>
+
+  <rect x="96" y="305" width="16" height="12" fill="#dce9f7" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="118" y="316" font-size="13" fill="#222222">Frank İmparatorluğu</text>
+
+  <rect x="284" y="305" width="16" height="12" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="306" y="316" font-size="13" fill="#222222">Endülüs Emevi Devleti</text>
+
+  <rect x="96" y="333" width="16" height="12" fill="#e8eef5" stroke="#222222" stroke-width="1.6"/>
+  <text x="118" y="344" font-size="13" fill="#222222">Doğu Roma (Bizans)</text>
+
+  <rect x="284" y="333" width="16" height="12" fill="#f5efe6" stroke="#6b7480" stroke-width="1.6" stroke-dasharray="4,2"/>
+  <text x="306" y="344" font-size="13" fill="#222222">Abbasi Devleti</text>
+
+  <rect x="446" y="305" width="16" height="12" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="468" y="316" font-size="13" fill="#222222">Diğer yapılar</text>
+  <rect x="446" y="333" width="16" height="12" fill="#eef5fb" stroke="#9bbbd9" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <text x="468" y="344" font-size="13" fill="#222222">Deniz alanı</text>
+</svg>
