@@ -38,7 +38,8 @@ export function cevir(s, konu, svg) {
   for (const metin of [s.kok, s.cozum, ...siklar, ...(svg ? [s.gorselAciklama] : [])])
     if (typeof metin !== 'string' || !metin.trim() || BOZUK.test(metin)) hata(`metin boş ya da bozuk: ${String(metin).slice(0, 60)}`)
   // Piktogram gibi şekillerde hiç yazı olmayabilir; varsa bozuk olmamalı.
-  if (svg && BOZUK.test(svg.replace(/<[^>]*>/g, ' '))) hata('şekil yazısı bozuk')
+  // &lt; &gt; &amp; gibi XML'in kendi kaçışları (ΔH < 0, Qc > Kc) geçerli; ayıklanıp sonra bakılır.
+  if (svg && BOZUK.test(svg.replace(/<[^>]*>/g, ' ').replace(/&(?:lt|gt|amp|quot|apos);/g, ' '))) hata('şekil yazısı bozuk')
   if (svg) { const kusur = svgHatasi(svg); if (kusur) hata(`svg: ${kusur}`) }
   // Öncüller kökte kalır: soru cümlesi öncüllerden sonra geliyor ("…yargılarından
   // hangileri doğrudur?"); ayrı alana alınsa soru cümlesi öncüllerin üstüne çıkardı.
