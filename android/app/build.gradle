@@ -49,8 +49,8 @@ android {
         // daha küçük bir versionCode ile kurulumu reddediyor ve telefonda daha
         // büyüğü duruyorsa "uygulama yüklenemedi" diyor; numara bu yüzden
         // ikisinin de üstünden, 21den devam etti.
-        versionCode 109
-        versionName "1.0.6"
+        versionCode 111
+        versionName "1.0.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // CameraX dört ABI'de native kütüphane getiriyor. Sembol tablosu
         // yüklenmezse Play Console'daki native çökme raporları okunamıyor ve
@@ -204,6 +204,10 @@ dependencies {
     // (`guncelleme/GuncellemeEklentisi.kt`). Play Store'un kendi kütüphanesi;
     // ağa çıkan kod bu değil, telefondaki Play uygulaması.
     implementation 'com.google.android.play:app-update:2.1.0'
+    // Play In-App Review: uygulama içinden mağazanın kendi yıldız penceresi
+    // (`degerlendirme/DegerlendirmeEklentisi.kt`). Pencere ve ağ trafiği
+    // uygulamaya değil, telefondaki Play uygulamasına ait.
+    implementation 'com.google.android.play:review:2.0.2'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

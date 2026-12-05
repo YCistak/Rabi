@@ -212,7 +212,7 @@ export function SecimPenceresi({
                 className={cn(
                   'flex min-h-[52px] flex-col items-center justify-center rounded-[14px] transition',
                   secili
-                    ? 'bg-primary-parlak text-white shadow-[0_2px_8px_rgba(217,98,47,0.3)]'
+                    ? 'bg-primary-parlak text-white'
                     : 'text-foreground active:bg-card/60',
                 )}
               >
@@ -257,7 +257,7 @@ export function SecimPenceresi({
                   className={cn(
                     'flex min-h-14 w-full items-center gap-3 rounded-[13px] border-[1.5px] px-2.5 py-2 text-left transition',
                     secili
-                      ? 'border-primary-parlak bg-primary-soft shadow-[0_2px_10px_rgba(217,98,47,0.15)]'
+                      ? 'border-primary-parlak bg-primary-soft'
                       : 'border-transparent bg-card shadow-[0_1px_3px_rgba(90,60,35,0.06)] active:brightness-[0.98]',
                   )}
                 >

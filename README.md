@@ -58,7 +58,7 @@ Hesap yok. Çalışma verilerin ve fotoğrafların yalnızca telefonunda kalır.
 - **Kaynak Takibi:** Test kitaplarını ekle; kitap kitap, ders ders çözdüğün konuları ve ilerlemeni takip et.
 - **Soru Takibi ve Fotoğraflı Yanlış Bankası:** Günlük çözdüğün soruları ders ders doğru, yanlış, boş olarak kaydet. Yanlış sorularının fotoğrafını çekip üzerine çizim yapabilir, eksiklerini biriktirebilirsin.
 - **Konu Haritası & Mini Oyunlar:** MEB Maarif müfredatına göre sınıf sınıf (9–12) ayrılmış yolda bilgi kartları ve doğru/yanlış yoklamalarıyla ilerle. Türk Dili ve Edebiyatı, Matematik, Tarih, Coğrafya vb. derslerde mini oyunlarla pratik yap; yanlışlar **Oyun Bankası**'nda biriksin.
-- **Rabi'yi Giydir & Başarımlar:** Hedeflerine ulaştıkça başarımlar aç, rehber tavşan maskotu Rabi'yi farklı kostümlerle (Gece Kuşu, Astronot vb.) kişiselleştir.
+- **Başarımlar:** Hedeflerine ulaştıkça başarımlar aç.
 - **Okul Araçları:** MEB yönetmeliğine uygun devamsızlık hakkı takibi, yapılacaklar listesi ve ders notları.
 
 > Puan ve sıralama sonuçları **tahmindir**; uygulama bunları her zaman böyle sunar.

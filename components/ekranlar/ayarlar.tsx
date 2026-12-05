@@ -50,7 +50,6 @@ import { cizimAnahtari } from '@/lib/cizim'
 import { tumSoruCizimleriniSil } from '@/lib/soru-bankasi/cizim-depo'
 import type { BankaKaydi } from '@/lib/oyunlar/banka'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
-import type { YksTakip } from '@/lib/konu-takibi/kayit'
 import type { Kaynak } from '@/lib/kaynak-takibi/kaynak'
 import { gorevIzniIste, izinIste } from '@/lib/bildirim'
 import { saatYaz } from '@/lib/hatirlatma'
@@ -58,7 +57,6 @@ import { AD_EN_AZ, adBiciminde, adGecerliMi } from '@/lib/ad'
 import { bugun, cn, yeniId } from '@/lib/utils'
 import { dosyayiPaylas } from '@/lib/paylas'
 import { useGeriKatmani } from '@/lib/geri'
-import type { Giyilenler } from '@/lib/giydir'
 import type { SoruBankasiKaydi, SoruBankasiTestleri } from '@/lib/soru-bankasi/tip'
 import type {
   Ayarlar,
@@ -158,15 +156,13 @@ export function AyarlarEkrani({
     /** Konu Anlatımı kayıtları — okunan konular ve bilinmeyen kartlar. */
     konuIlerleme?: KonuIlerlemeleri
     bilinmeyenKartlar?: BilinmeyenKart[]
-    /** Konu Takibi — YKS konularında işaretlenen aşamalar. */
-    yksKonuTakibi?: YksTakip
+    /** Kaldırılan Konu Takibi'nin eski yedek verisi; uyumluluk için korunur. */
+    yksKonuTakibi?: unknown
     /** Kaynak Takibi — test kitapları ve bitirilen konular. */
     kaynakTakibi?: Kaynak[]
     soruBankasi?: SoruBankasiKaydi
     /** Soru Bankası — bitirilen testlerin süresi ve sonucu. */
     soruBankasiTestleri?: SoruBankasiTestleri
-    /** Rabi'yi Giydir — giyilen eşyalar. */
-    giydir?: Giyilenler
     /** Aylık özet arşivi — yıllık özetin dayanağı. */
     aylikOzetler?: AylikOzetArsivi
     okumaGecmisi?: OkumaSeansi[]

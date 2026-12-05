@@ -34,6 +34,11 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Saat `components/pomodoro-saati.tsx`: alt menünün üstünde sağda; kalan süreyi
   bitiş zamanından **kendisi** sayar (her tikte durum göndermek `AppShell`i
   çizdirirdi). Dokununca Pomodoro.
+- **Sahne `body`ye portalla çizilir.** Saatten ya da Yapılacaklar'dan gelince sahne,
+  yuvanın giriş animasyonu (`sayfa-girisi`, transformlu) sürerken açılıyor; yuvanın
+  içinde kalan `fixed` sahne kutuyla birlikte kayıyor ve alt menünün altına
+  düşüyordu. Saatten dönüşte sahne `useLayoutEffect` ile açılır (bir kare hazırlık
+  ekranı görünmesin).
 - Sahnenin geri oku `onArkaPlan` → `setEkran(null)`, `geriGit` değil (o sahneyi kapatıp
   kendini çağırırdı). `sahne` state'i `calisiyor`dan ayrı; kapatan: geri oku, "Turu
   bitir", provadan çıkış. Sahnede açıklama satırı yok (kullanıcı kaldırttı).
@@ -60,8 +65,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
 - Oyun müziği ve Pomodoro lo-fi'ı kaldırıldı (kullanıcı). `Ayarlar.oyunMuzigi`,
   `oyunMuzikTuru`, `ses`, `sesSeviyesi` kayıtta duruyor, okunmuyor. `lib/ses.ts` ve
-  `lib/lofi.ts` dosyada. Aşama sonu **zili** ve oyun efektleri (`oyun-sesi.ts`, "Mini
-  oyun sesleri" anahtarı; aylık özet de ona bakar) duruyor. Geri getirilirse tarihçe:
+  `lib/lofi.ts` dosyada. Aşama sonu **zili** (`SesCalar.zilCal`, son 3 saniyede
+  `geriSayimTiki`) ve oyun efektleri (`oyun-sesi.ts`, "Mini oyun sesleri" anahtarı;
+  aylık özet de ona bakar) duruyor. Geri getirilirse tarihçe:
   `git log -- components/ekranlar/pomodoro.tsx`, `lib/oyunlar/mod-muzigi.ts`.
 
 ## Kilit ekranı bildirimi (Android)
