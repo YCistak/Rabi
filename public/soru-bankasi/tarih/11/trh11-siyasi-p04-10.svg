@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 380" width="580" height="380" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="580" height="380" fill="#ffffff"/>
+
+  <text x="290" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">I. Dünya Savaşı’nda Osmanlı’nın Kuzeybatı Çevresi (Şematik)</text>
+
+  <rect x="24" y="48" width="188" height="44" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="118" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Avusturya-Macaristan</text>
+
+  <rect x="362" y="48" width="192" height="44" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="458" y="75" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Rusya</text>
+
+  <rect x="224" y="114" width="156" height="54" rx="8" fill="#fbe6d6" stroke="#c8642a" stroke-width="2.2"/>
+  <text x="302" y="148" text-anchor="middle" font-size="20" font-weight="700" fill="#c8642a">K</text>
+
+  <rect x="404" y="118" width="150" height="108" rx="18" fill="#eef5fb" stroke="#6b7480" stroke-width="1.3"/>
+  <text x="479" y="177" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Karadeniz</text>
+
+  <rect x="174" y="196" width="144" height="44" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="246" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Bulgaristan</text>
+
+  <rect x="24" y="236" width="134" height="50" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="91" y="258" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Yunanistan</text>
+  <text x="91" y="276" text-anchor="middle" font-size="13" fill="#6b7480">(Selanik yönü)</text>
+
+  <rect x="338" y="252" width="216" height="48" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="446" y="273" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Osmanlı Devleti</text>
+  <text x="446" y="291" text-anchor="middle" font-size="13" fill="#6b7480">(Trakya – İstanbul)</text>
+
+  <path d="M 382 252 L 354 210 L 332 172" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+
+  <rect x="24" y="320" width="532" height="42" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1"/>
+
+  <rect x="36" y="333" width="18" height="16" rx="3" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="60" y="346" font-size="13" fill="#222222">İttifak bloku</text>
+
+  <rect x="184" y="333" width="18" height="16" rx="3" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="208" y="346" font-size="13" fill="#222222">Cephe alanı (K)</text>
+
+  <line x1="354" y1="341" x2="386" y2="341" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <text x="394" y="346" font-size="13" fill="#222222">Osmanlı destek yönü</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 176" width="560" height="176" font-family="Nunito, sans-serif">
+  <rect width="560" height="176" fill="#ffffff"/>
+  <text x="24" y="30" font-size="17" font-weight="700" fill="#222222">Osmanlı Devleti’nde üç düzenleme</text>
+  <line x1="35" y1="87" x2="522" y2="87" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="514,82 522,87 514,92" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="103" cy="87" r="4"/>
+    <circle cx="280" cy="87" r="4"/>
+    <circle cx="457" cy="87" r="4"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="15">
+    <text x="103" y="70" font-weight="700">1856</text>
+    <text x="280" y="70" font-weight="700">1864</text>
+    <text x="457" y="70" font-weight="700">1876</text>
+    <text x="103" y="116">Islahat Fermanı</text>
+    <text x="280" y="116">Vilayet Nizamnamesi</text>
+    <text x="457" y="116">Kanun-i Esasi</text>
+  </g>
+  <text x="24" y="154" font-size="13" fill="#6b7480">Zaman aralıkları ölçekli değildir.</text>
+</svg>

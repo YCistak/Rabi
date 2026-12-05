@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="600" height="250" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="600" height="250" fill="#ffffff"/>
+  <text x="300" y="26" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">K ve L Bölgelerinde Çağ Geçişleri Zaman Çizelgesi</text>
+  <line x1="104" y1="46" x2="104" y2="206" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="216" y1="46" x2="216" y2="206" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="328" y1="46" x2="328" y2="206" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="440" y1="46" x2="440" y2="206" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="552" y1="46" x2="552" y2="206" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <text x="94" y="90" font-size="14" font-weight="700" text-anchor="end" fill="#222222">K Bölgesi</text>
+  <rect x="104" y="66" width="196" height="38" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="202" y="90" font-size="13" text-anchor="middle" fill="#222222">Cilalı Taş Çağı</text>
+  <rect x="300" y="66" width="129" height="38" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="364" y="90" font-size="13" text-anchor="middle" fill="#222222">Maden Çağları</text>
+  <rect x="429" y="66" width="123" height="38" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="490" y="90" font-size="13" font-weight="700" text-anchor="middle" fill="#1f5fa8">Tarihî Çağlar</text>
+  <text x="300" y="58" font-size="13" text-anchor="middle" fill="#222222">MÖ 5500</text>
+  <text x="429" y="58" font-size="13" text-anchor="middle" fill="#222222">MÖ 3200</text>
+  <text x="94" y="166" font-size="14" font-weight="700" text-anchor="end" fill="#222222">L Bölgesi</text>
+  <rect x="104" y="142" width="168" height="38" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="188" y="166" font-size="13" text-anchor="middle" fill="#222222">Yontma Taş Çağı</text>
+  <rect x="272" y="142" width="140" height="38" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="342" y="166" font-size="13" text-anchor="middle" fill="#222222">Cilalı Taş Çağı</text>
+  <rect x="412" y="142" width="140" height="38" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="482" y="166" font-size="13" text-anchor="middle" fill="#222222">Maden Çağları</text>
+  <text x="272" y="134" font-size="13" text-anchor="middle" fill="#222222">MÖ 6000</text>
+  <text x="412" y="134" font-size="13" text-anchor="middle" fill="#222222">MÖ 3500</text>
+  <line x1="104" y1="206" x2="576" y2="206" stroke="#222222" stroke-width="1.8" marker-end="url(#ok)"/>
+  <line x1="104" y1="200" x2="104" y2="212" stroke="#222222" stroke-width="1.5"/>
+  <line x1="216" y1="200" x2="216" y2="212" stroke="#222222" stroke-width="1.5"/>
+  <line x1="328" y1="200" x2="328" y2="212" stroke="#222222" stroke-width="1.5"/>
+  <line x1="440" y1="200" x2="440" y2="212" stroke="#222222" stroke-width="1.5"/>
+  <line x1="552" y1="200" x2="552" y2="212" stroke="#222222" stroke-width="1.5"/>
+  <text x="104" y="232" font-size="13" text-anchor="middle" fill="#222222">MÖ 9000</text>
+  <text x="216" y="232" font-size="13" text-anchor="middle" fill="#222222">MÖ 7000</text>
+  <text x="328" y="232" font-size="13" text-anchor="middle" fill="#222222">MÖ 5000</text>
+  <text x="440" y="232" font-size="13" text-anchor="middle" fill="#222222">MÖ 3000</text>
+  <text x="552" y="232" font-size="13" text-anchor="middle" fill="#222222">MÖ 1000</text>
+</svg>

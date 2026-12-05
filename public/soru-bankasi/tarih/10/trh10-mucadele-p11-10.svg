@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 229" width="610" height="229" font-family="Nunito, sans-serif">
+  <rect width="610" height="229" fill="#ffffff"/>
+  <text x="305" y="28" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">İstanbul, Anadolu ve Doğu Akdeniz</text>
+  <line x1="37" y1="115" x2="578" y2="115" stroke="#6b7480" stroke-width="1.6"/>
+  <polygon points="578,110 588,115 578,120" fill="#6b7480"/>
+  <circle cx="69" cy="115" r="4" fill="#1f5fa8"/>
+  <line x1="69" y1="126" x2="69" y2="137" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="69" y="161" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">1191</text>
+  <text x="69" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Haçlılar</text>
+  <text x="69" y="199" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Akka’yı aldı</text>
+  <circle cx="184" cy="115" r="4" fill="#1f5fa8"/>
+  <line x1="184" y1="99" x2="184" y2="110" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="184" y="57" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">1204</text>
+  <text x="184" y="77" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">İstanbul’da Latin</text>
+  <text x="184" y="94" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">yönetimi başladı</text>
+  <circle cx="305" cy="115" r="4" fill="#1f5fa8"/>
+  <line x1="305" y1="126" x2="305" y2="137" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="305" y="161" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">1243</text>
+  <text x="305" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Kösedağ</text>
+  <text x="305" y="199" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Savaşı</text>
+  <circle cx="426" cy="115" r="4" fill="#1f5fa8"/>
+  <line x1="426" y1="99" x2="426" y2="110" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="426" y="57" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">1261</text>
+  <text x="426" y="77" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Bizans İstanbul’a</text>
+  <text x="426" y="94" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">döndü</text>
+  <circle cx="541" cy="115" r="4" fill="#1f5fa8"/>
+  <line x1="541" y1="126" x2="541" y2="137" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="541" y="161" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f5fa8">1291</text>
+  <text x="541" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Memlûkler</text>
+  <text x="541" y="199" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Akka’yı aldı</text>
+  <text x="305" y="221" text-anchor="middle" font-size="13" fill="#6b7480">Tarih aralıkları ölçekli değildir.</text>
+</svg>

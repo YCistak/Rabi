@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 228" width="510" height="228" font-family="Nunito, sans-serif">
+  <rect width="510" height="228" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <text x="255" y="27" text-anchor="middle" fill="#222222" font-size="16" font-weight="700">93 Harbi ve Berlin Antlaşması</text>
+  <rect x="18" y="70" width="180" height="122" rx="5" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+  <rect x="312" y="49" width="180" height="122" rx="5" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+  <g text-anchor="middle" fill="#222222">
+    <text x="108" y="93" font-size="16" font-weight="700">Kosova</text>
+    <text x="402" y="72" font-size="16" font-weight="700">Niş</text>
+    <g font-size="14">
+      <text x="108" y="116">Savaş öncesi</text>
+      <text x="108" y="135">Osmanlı Devleti</text>
+      <text x="108" y="160">Antlaşma sonrası</text>
+      <text x="108" y="179">Osmanlı Devleti</text>
+      <text x="402" y="95">Savaş öncesi</text>
+      <text x="402" y="114">Osmanlı Devleti</text>
+      <text x="402" y="139">Antlaşma sonrası</text>
+      <text x="402" y="158">Sırbistan</text>
+    </g>
+  </g>
+  <line x1="312" y1="110" x2="200" y2="131" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#ok)"/>
+  <text x="255" y="214" text-anchor="middle" fill="#222222" font-size="14">Ok, savaş sırasındaki göçün yönünü gösterir.</text>
+</svg>

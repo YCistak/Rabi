@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380" font-family="Nunito, sans-serif">
+  <rect width="600" height="380" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <text x="300" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Malazgirt Sonrası Anadolu’da İlk Türk Beylikleri (Şematik)</text>
+  <rect x="88" y="44" width="486" height="30" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="331" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Karadeniz</text>
+  <rect x="14" y="84" width="66" height="234" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="47" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Ege</text>
+  <text x="47" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Denizi</text>
+  <rect x="88" y="328" width="486" height="30" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="331" y="348" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Akdeniz</text>
+  <rect x="88" y="84" width="486" height="234" rx="12" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="114" y1="130" x2="114" y2="108" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <text x="114" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">K</text>
+  <text x="215" y="294" text-anchor="middle" font-size="13" font-weight="600" fill="#6b7480">ANADOLU</text>
+  <g>
+    <rect x="98" y="160" width="120" height="62" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <circle cx="158" cy="180" r="14" fill="#c8642a"/>
+    <text x="158" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">1</text>
+    <text x="158" y="212" text-anchor="middle" font-size="13" fill="#222222">İzmir</text>
+  </g>
+  <g>
+    <rect x="216" y="100" width="130" height="62" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <circle cx="281" cy="120" r="14" fill="#c8642a"/>
+    <text x="281" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">2</text>
+    <text x="281" y="152" text-anchor="middle" font-size="13" fill="#222222">Sivas · Tokat</text>
+  </g>
+  <g>
+    <rect x="470" y="96" width="96" height="62" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <circle cx="518" cy="116" r="14" fill="#c8642a"/>
+    <text x="518" y="121" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">3</text>
+    <text x="518" y="148" text-anchor="middle" font-size="13" fill="#222222">Erzurum</text>
+  </g>
+  <g>
+    <rect x="372" y="150" width="112" height="62" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <circle cx="428" cy="170" r="14" fill="#c8642a"/>
+    <text x="428" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">4</text>
+    <text x="428" y="202" text-anchor="middle" font-size="13" fill="#222222">Erzincan</text>
+  </g>
+  <g>
+    <rect x="400" y="244" width="150" height="62" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <circle cx="475" cy="264" r="14" fill="#c8642a"/>
+    <text x="475" y="269" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">5</text>
+    <text x="475" y="296" text-anchor="middle" font-size="13" fill="#222222">Diyarbakır · Mardin</text>
+  </g>
+</svg>

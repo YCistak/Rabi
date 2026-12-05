@@ -42,17 +42,17 @@ describe('Soru Bankası dersleri', () => {
 })
 
 describe('Soru Bankası dizinleri', () => {
-  it('9, 10 ve 11. sınıf Tarih konuları verisizken yakında görünür', () => {
+  it('9, 10 ve 11. sınıf Tarih konuları veriliyse yüklenir, verisizse yakında görünür', () => {
     const siniflar = BANKA_DIZINLERI.tarih
     expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])
     for (const sinif of siniflar) {
       const konular = sinif.temalar.flatMap((tema) => tema.konular)
-      expect(konular.length).toBeGreaterThan(0)
+      expect(konular.some((konu) => konu.sayi > 0)).toBe(true)
       for (const konu of konular) {
         expect(konu.id).toMatch(new RegExp(`^trh${sinif.sinif}-`))
         expect(bankaKonusuBul(konu.id)).toBe(konu)
-        expect(konu.sayi).toBe(0)
-        expect(konu.yukle).toBeUndefined()
+        // sayı ile yükleyici birlikte gelir: verisiz konu "yakında" kalır
+        expect(konu.yukle === undefined).toBe(konu.sayi === 0)
       }
     }
   })

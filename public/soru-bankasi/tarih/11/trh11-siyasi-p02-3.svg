@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" width="400" height="268" font-family="Nunito, sans-serif">
+  <rect width="400" height="268" fill="#ffffff"/>
+  <text x="22" y="29" fill="#222222" font-size="17" font-weight="700">1908’deki anayasal gelişmeler</text>
+  <line x1="43" y1="73" x2="43" y2="219" stroke="#6b7480" stroke-width="1.8"/>
+  <polyline points="38,213 43,220 48,213" fill="none" stroke="#6b7480" stroke-width="1.8"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4">
+    <rect x="65" y="53" width="310" height="40" rx="5"/>
+    <rect x="65" y="109" width="310" height="40" rx="5"/>
+    <rect x="65" y="165" width="310" height="40" rx="5"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="43" cy="73" r="4"/>
+    <circle cx="43" cy="129" r="4"/>
+    <circle cx="43" cy="185" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="81" y="79">II. Meşrutiyet’in ilanı</text>
+    <text x="81" y="135">K · Mebus seçimleri</text>
+    <text x="81" y="191">L · Meclis-i Mebusan’ın toplanması</text>
+  </g>
+  <text x="22" y="250" fill="#6b7480" font-size="14">Zaman aralıkları ölçekli değildir.</text>
+</svg>

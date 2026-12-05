@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 263" width="400" height="263" font-family="Nunito, sans-serif">
+  <rect width="400" height="263" fill="#ffffff"/>
+  <text x="22" y="29" fill="#222222" font-size="17" font-weight="700">Osmanlı–Rusya sınır bölgesi, 1914</text>
+  <rect x="22" y="55" width="163" height="60" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <rect x="225" y="55" width="153" height="60" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <rect x="22" y="115" width="356" height="82" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="103" y="90">Karadeniz</text>
+    <text x="301" y="90">Rusya</text>
+    <text x="154" y="163">Anadolu</text>
+  </g>
+  <circle cx="316" cy="132" r="7" fill="#c8642a"/>
+  <circle cx="29" cy="222" r="6" fill="#c8642a"/>
+  <text x="43" y="227" fill="#222222" font-size="14">Harekât bölgesi</text>
+  <text x="22" y="250" fill="#6b7480" font-size="14">Şematik gösterim, ölçekli değildir.</text>
+</svg>

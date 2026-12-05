@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 279" width="440" height="279" font-family="Nunito, sans-serif">
+  <rect width="440" height="279" fill="#ffffff"/>
+  <text x="14" y="25" fill="#222222" font-size="18" font-weight="bold">Tuna çevresi · Şematik harita</text>
+  <g fill="#eef5fb">
+    <rect x="14" y="41" width="199" height="177" rx="5"/>
+    <rect x="227" y="41" width="199" height="177" rx="5"/>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="bold" text-anchor="middle">
+    <text x="113" y="62">1718 · Pasarofça</text>
+    <text x="326" y="62">1739 · Belgrad</text>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.8">
+    <path d="M 14 143 Q 86 129 140 146 T 213 143"/>
+    <path d="M 227 143 Q 299 129 353 146 T 426 143"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <text x="27" y="155">Tuna</text>
+    <text x="240" y="155">Tuna</text>
+    <text x="33" y="96">Banat</text>
+    <text x="112" y="115">Küçük Eflak</text>
+    <text x="62" y="185">Belgrad</text>
+    <text x="246" y="96">Banat</text>
+    <text x="325" y="115">Küçük Eflak</text>
+    <text x="275" y="185">Belgrad</text>
+  </g>
+  <g fill="#c8642a">
+    <rect x="21" y="86" width="8" height="8"/>
+    <rect x="100" y="105" width="8" height="8"/>
+    <rect x="50" y="175" width="8" height="8"/>
+    <rect x="234" y="86" width="8" height="8"/>
+    <rect x="19" y="233" width="8" height="8"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="267" cy="179" r="4.5"/>
+    <circle cx="201" cy="237" r="4.5"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6">
+    <circle cx="317" cy="109" r="4.5"/>
+    <circle cx="23" cy="258" r="4.5"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <text x="34" y="242">Avusturya yönetimi</text>
+    <text x="212" y="242">Osmanlı yönetimi</text>
+    <text x="34" y="263">Osmanlı’ya bağlı Eflak yönetimi</text>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 196" width="510" height="196" font-family="Nunito, sans-serif">
+  <rect width="510" height="196" fill="#ffffff"/>
+  <text x="255" y="29" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Doğu Akdeniz çevresinde el değiştiren şehirler</text>
+  <line x1="42" y1="86" x2="468" y2="86" stroke="#6b7480" stroke-width="1.6"/>
+  <polygon points="468,81 478,86 468,91" fill="#6b7480"/>
+  <text x="85" y="69" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1144</text>
+  <circle cx="85" cy="86" r="4" fill="#1f5fa8"/>
+  <text x="85" y="116" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Urfa</text>
+  <text x="85" y="140" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">Zengilere geçti</text>
+  <text x="255" y="69" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1187</text>
+  <circle cx="255" cy="86" r="4" fill="#1f5fa8"/>
+  <text x="255" y="116" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Kudüs</text>
+  <text x="255" y="140" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">Eyyubilere geçti</text>
+  <text x="425" y="69" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1191</text>
+  <circle cx="425" cy="86" r="4" fill="#1f5fa8"/>
+  <text x="425" y="116" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Akka</text>
+  <text x="425" y="140" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">Haçlılara geçti</text>
+  <text x="255" y="176" text-anchor="middle" font-size="13" fill="#6b7480">Tarih aralıkları ölçekli değildir.</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" width="480" height="240" font-family="Nunito, sans-serif">
+  <rect width="480" height="240" fill="#ffffff"/>
+  <text x="24" y="28" fill="#222222" font-size="18" font-weight="700">Doğu sınırı, 1916</text>
+  <text x="24" y="49" fill="#6b7480" font-size="14">Şematik harita</text>
+  <rect x="25" y="63" width="212" height="39" rx="5" fill="#eef5fb"/>
+  <text x="131" y="88" text-anchor="middle" fill="#1f5fa8" font-size="16">Karadeniz</text>
+  <rect x="26" y="110" width="301" height="89" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="336" y="110" width="118" height="89" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="41" y="153" fill="#222222" font-size="16">Osmanlı</text>
+  <text x="41" y="174" fill="#222222" font-size="16">Devleti</text>
+  <text x="395" y="160" text-anchor="middle" fill="#222222" font-size="16">Rusya</text>
+  <rect x="137" y="116" width="184" height="77" rx="5" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="303" y="138" text-anchor="middle" fill="#222222" font-size="17" font-weight="700">K</text>
+  <circle cx="153" cy="140" r="3.5" fill="#222222"/>
+  <text x="163" y="145" fill="#222222" font-size="16">Trabzon</text>
+  <circle cx="227" cy="171" r="3.5" fill="#222222"/>
+  <text x="237" y="176" fill="#222222" font-size="16">Erzurum</text>
+  <rect x="27" y="215" width="16" height="12" rx="2" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="51" y="226" fill="#222222" font-size="14">İşaretli bölge</text>
+</svg>

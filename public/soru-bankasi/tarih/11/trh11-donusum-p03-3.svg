@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 211" width="600" height="211" font-family="Nunito, sans-serif">
+<rect width="600" height="211" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="#222222"/></marker></defs>
+<text x="300" y="26" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">Berlin Antlaşması sonrasında Karadeniz’in doğu kıyıları</tspan></text>
+<rect x="29" y="63" width="230" height="101" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="341" y="63" width="230" height="101" rx="5" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+<text x="144" y="96" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="144" dy="0">Trabzon çevresi</tspan></text>
+<text x="144" y="126" text-anchor="middle" font-size="15" fill="#222222"><tspan x="144" dy="0">Osmanlı yönetiminde kaldı</tspan></text>
+<text x="456" y="96" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="456" dy="0">Batum çevresi</tspan></text>
+<text x="456" y="126" text-anchor="middle" font-size="15" fill="#222222"><tspan x="456" dy="0">Rusya’ya bırakıldı</tspan></text>
+<line x1="339" y1="118" x2="264" y2="118" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<line x1="225" y1="188" x2="260" y2="188" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<text x="270" y="193" text-anchor="start" font-size="14" fill="#222222"><tspan x="270" dy="0">Göç yönü</tspan></text>
+</svg>

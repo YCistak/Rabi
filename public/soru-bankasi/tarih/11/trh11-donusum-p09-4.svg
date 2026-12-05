@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 618 188" width="618" height="188" font-family="Nunito, sans-serif">
+  <rect width="618" height="188" fill="#ffffff"/>
+  <text x="24" y="27" font-size="17" font-weight="700" fill="#222222">Yunan meselesi (1827–1830)</text>
+  <line x1="38" y1="63" x2="587" y2="63" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="581,58 587,63 581,68" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="110" cy="63" r="5"/>
+    <circle cx="309" cy="63" r="5"/>
+    <circle cx="508" cy="63" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="110" y="90" font-weight="700">1827</text>
+    <text x="110" y="112"><tspan x="110">Navarin’de Osmanlı-Mısır</tspan><tspan x="110" dy="19">donanması yakıldı.</tspan></text>
+    <text x="309" y="90" font-weight="700">1829</text>
+    <text x="309" y="112"><tspan x="309">Edirne Antlaşması ile</tspan><tspan x="309" dy="19">Osmanlı-Rus Savaşı bitti.</tspan></text>
+    <text x="508" y="90" font-weight="700">1830</text>
+    <text x="508" y="112"><tspan x="508">Londra Protokolü bağımsız</tspan><tspan x="508" dy="19">bir Yunan devleti öngördü.</tspan></text>
+  </g>
+  <text x="24" y="166" font-size="13" fill="#6b7480">Yıllar soldan sağa ilerler. Aralıklar ölçekli değildir.</text>
+</svg>

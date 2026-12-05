@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 207" width="590" height="207" font-family="Nunito, sans-serif">
+  <rect width="590" height="207" fill="#ffffff"/>
+  <line x1="63" y1="87" x2="545" y2="87" stroke="#6b7480" stroke-width="1.7"/>
+  <polygon points="545,82 555,87 545,92" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="82" cy="87" r="5"/>
+    <circle cx="220" cy="87" r="5"/>
+    <circle cx="363" cy="87" r="5"/>
+    <circle cx="511" cy="87" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <text x="82" y="65">1444</text>
+    <text x="363" y="65">1452</text>
+    <text x="511" y="65">1453</text>
+    <text x="82" y="120">Varna Savaşı</text>
+    <text x="220" y="120" font-size="19">?</text>
+    <text x="363" y="120">Rumeli Hisarı’nın</text>
+    <text x="363" y="140">tamamlanması</text>
+    <text x="511" y="120">İstanbul’un fethi</text>
+  </g>
+  <text x="552" y="175" text-anchor="end" fill="#222222" font-size="13">Zaman sırası (ölçeksiz)</text>
+</svg>

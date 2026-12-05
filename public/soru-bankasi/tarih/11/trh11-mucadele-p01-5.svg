@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 258" width="420" height="258" font-family="Nunito, sans-serif">
+  <rect width="420" height="258" fill="#ffffff"/>
+  <line x1="35" y1="39" x2="35" y2="219" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="35" cy="39" r="6"/>
+    <circle cx="35" cy="119" r="6"/>
+    <circle cx="35" cy="199" r="6"/>
+  </g>
+  <g fill="#222222" font-size="19" font-weight="700">
+    <text x="58" y="39">1774</text>
+    <text x="58" y="119">1783</text>
+    <text x="58" y="199">1792</text>
+  </g>
+  <g fill="#222222" font-size="18">
+    <text x="58" y="64">Küçük Kaynarca Antlaşması</text>
+    <text x="58" y="144">Rusya'nın Kırım'a ilişkin bildirisi</text>
+    <text x="58" y="224">Yaş Antlaşması</text>
+  </g>
+  <text x="58" y="247" fill="#6b7480" font-size="14">Zaman aralıkları ölçekli değildir.</text>
+</svg>

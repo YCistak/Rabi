@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 265" width="560" height="265" font-family="Nunito, sans-serif">
+  <rect width="560" height="265" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="24" y="77" width="165" height="130" rx="8"/>
+    <rect x="374" y="103" width="162" height="78" rx="8"/>
+  </g>
+  <line x1="189" y1="142" x2="374" y2="142" stroke="#1f5fa8" stroke-width="2"/>
+  <g fill="#ffffff" stroke="#6b7480" stroke-width="1.5">
+    <rect x="64" y="28" width="85" height="32" rx="6"/>
+    <rect x="64" y="222" width="85" height="32" rx="6"/>
+  </g>
+  <line x1="281" y1="150" x2="281" y2="180" stroke="#6b7480" stroke-width="1.5"/>
+  <circle cx="281" cy="150" r="4" fill="#c8642a"/>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="106" y="50">Korfu</text>
+    <text x="106" y="147">İyon Denizi</text>
+    <text x="106" y="244">Mora</text>
+    <text x="281" y="200">Preveze</text>
+    <text x="455" y="147">Arta Körfezi</text>
+  </g>
+</svg>

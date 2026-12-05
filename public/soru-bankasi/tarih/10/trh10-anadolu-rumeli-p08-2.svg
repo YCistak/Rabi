@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" width="480" height="246" font-family="Nunito, sans-serif">
+  <rect width="480" height="246" fill="#ffffff"/>
+  <rect x="26" y="24" width="360" height="31" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <rect x="399" y="24" width="60" height="177" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <polyline points="218,70 218,112 74,112 74,157"/>
+    <polyline points="74,157 232,157 346,204"/>
+    <line x1="218" y1="55" x2="218" y2="70"/>
+    <line x1="376" y1="118" x2="399" y2="118"/>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="206" y="45" text-anchor="middle">Tuna Nehri</text>
+    <text x="430" y="111" text-anchor="middle" transform="rotate(-90 430 111)">Karadeniz</text>
+    <text x="230" y="76">L · Niğbolu</text>
+    <text x="67" y="181" text-anchor="middle">K · Sofya</text>
+    <text x="232" y="179" text-anchor="middle">N · Filibe</text>
+    <text x="346" y="226" text-anchor="middle">M · Edirne</text>
+    <text x="366" y="105" text-anchor="end">P · Varna</text>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="218" cy="70" r="4"/>
+    <circle cx="74" cy="157" r="4"/>
+    <circle cx="232" cy="157" r="4"/>
+    <circle cx="346" cy="204" r="4"/>
+    <circle cx="376" cy="118" r="4"/>
+  </g>
+</svg>
