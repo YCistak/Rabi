@@ -4,6 +4,7 @@ import {
   ayarlariNormalize,
   denemeleriNormalize,
   elenenSoruSayisi,
+  paylasilanDepoyuGuncelle,
   tumVeriyiSil,
   yedegiDogrula,
   yedegiUygula,
@@ -13,6 +14,7 @@ import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import type { Yedek } from './types'
+import { gorevEkle, gorevSil, type Gorev } from './yapilacaklar'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
   denemeler: [],
@@ -432,5 +434,54 @@ describe('kaldırılan eşya kaydıyla geri uyum', () => {
     tumVeriyiSil()
     vi.unstubAllGlobals()
     expect(depo.has('rabi-giydir')).toBe(false)
+  })
+})
+
+
+describe('paylaşılan görev deposu', () => {
+  it('ikinci sekme kendi eski görünümünden işlem yapsa da ilk yazımı korur', () => {
+    const bellek = new Map<string, string>([[ANAHTARLAR.hedef, '"koru"']])
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: (anahtar: string) => bellek.get(anahtar) ?? null,
+      setItem: (anahtar: string, deger: string) => bellek.set(anahtar, deger),
+    })
+    try {
+      const ilkSekme: Gorev[] = []
+      const ikinciSekme: Gorev[] = []
+      const ekle = (sekme: Gorev[], id: string) =>
+        paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, sekme, (guncel) =>
+          gorevEkle(guncel, {
+            id, metin: id, gun: '2026-12-06', saat: null,
+            kategori: 'diger', renk: 'gri', sure: null,
+          }) ?? guncel,
+        )
+      expect(ekle(ilkSekme, 'ilk').degisti).toBe(true)
+      expect(ekle(ikinciSekme, 'ikinci').deger.map((g) => g.id)).toEqual(['ilk', 'ikinci'])
+      expect(ikinciSekme).toEqual([])
+
+      const kalan = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, ilkSekme, (guncel) =>
+        gorevSil(guncel, 'ilk'),
+      )
+      expect(kalan.deger.map((g) => g.id)).toEqual(['ikinci'])
+      expect(JSON.parse(bellek.get(ANAHTARLAR.notlar) ?? '[]')).toEqual(kalan.deger)
+      expect(bellek.get(ANAHTARLAR.hedef)).toBe('"koru"')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('yazım başarısız olduğunda önceki değeri ve başarısız sonucu döndürür', () => {
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: () => '["önceki"]',
+      setItem: () => { throw new Error('disk dolu') },
+    })
+    try {
+      const sonuc = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [] as string[], (o) => [...o, 'yeni'])
+      expect(sonuc).toEqual({ deger: ['önceki'], degisti: false })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

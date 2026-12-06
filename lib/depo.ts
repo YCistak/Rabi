@@ -514,6 +514,49 @@ export function useYerelDepo<T>(anahtar: string, varsayilan: T) {
   return [deger, setDeger, hazir] as const
 }
 
+/** Art arda gelen sekme yazımlarında, işlemi son saklanan değere uygula. */
+export function paylasilanDepoyuGuncelle<T>(
+  anahtar: string,
+  varsayilan: T,
+  guncelle: (onceki: T) => T,
+): { deger: T; degisti: boolean } {
+  const onceki = oku(anahtar, varsayilan)
+  const deger = guncelle(onceki)
+  if (deger === onceki) return { deger, degisti: false }
+  try {
+    localStorage.setItem(anahtar, JSON.stringify(deger))
+    return { deger, degisti: true }
+  } catch {
+    return { deger: onceki, degisti: false }
+  }
+}
+
+/** Diğer sekmelerden yazılan görevleri gösterir; işleyici eski bir liste yazamaz. */
+export function usePaylasilanYerelDepo<T>(anahtar: string, varsayilan: T) {
+  const [deger, setDeger] = useState(varsayilan)
+  const [hazir, setHazir] = useState(false)
+  const varsayilanRef = useRef(varsayilan)
+
+  useEffect(() => {
+    const tazele = () => setDeger(oku(anahtar, varsayilanRef.current))
+    const dinle = (olay: StorageEvent) => {
+      if (olay.storageArea === localStorage && (olay.key === anahtar || olay.key === null)) tazele()
+    }
+    window.addEventListener('storage', dinle)
+    tazele()
+    setHazir(true)
+    return () => window.removeEventListener('storage', dinle)
+  }, [anahtar])
+
+  const guncelle = useCallback((islem: (onceki: T) => T) => {
+    const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, islem)
+    setDeger(sonuc.deger)
+    return sonuc.degisti
+  }, [anahtar])
+
+  return [deger, guncelle, hazir] as const
+}
+
 /** Hook dışından tek seferlik okuma/yazma (bildirim zamanlaması gibi yan işler için). */
 export const depo = { oku, yaz }
 

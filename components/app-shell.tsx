@@ -25,6 +25,7 @@ import {
   VARSAYILAN_POMODORO,
   ayarlariNormalize,
   pomodoroAyariniNormalize,
+  usePaylasilanYerelDepo,
   useYerelDepo,
 } from '@/lib/depo'
 import { eskiNoktalamayiTasi, testiIsle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
@@ -376,7 +377,7 @@ function RabiUygulamasi() {
     kullanıcının bugün yazdıklarını öksüz bırakırdı. Şema dönüşümünü
     `gorevleriNormalize` yapıyor.
   */
-  const [gorevlerHam, setGorevler, gorevlerHazir] = useYerelDepo<Gorev[]>(ANAHTARLAR.notlar, [])
+  const [gorevlerHam, setGorevler, gorevlerHazir] = usePaylasilanYerelDepo<Gorev[]>(ANAHTARLAR.notlar, [])
   /*
     Liste bugünün çevresindeki kayan şeride göre her çizimde yeniden okunuyor.
 
@@ -396,8 +397,11 @@ function RabiUygulamasi() {
   */
   useEffect(() => {
     if (!gorevlerHazir || gorevler.length === gorevlerHam.length) return
-    setGorevler(gorevler)
-  })
+    setGorevler((ham) => {
+      const guncel = gorevleriTarihtenItibaren(gorevleriNormalize(ham), gunKaydir(bugunIso, -3))
+      return guncel.length === ham.length ? ham : guncel
+    })
+  }, [bugunIso, gorevlerHazir, gorevler.length, gorevlerHam.length, setGorevler])
   /**
    * Bankadan açılan tur. Oyun kimliği burada duruyor çünkü turu Oyunlar sekmesi
    * çiziyor ama başlatan Oyun Bankası ekranı — ikisi kardeş, ortak sahibi bu.
@@ -1292,7 +1296,10 @@ function RabiUygulamasi() {
               <YapilacaklarEkrani
                 gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
                 // Yapılacaklar turunda görev gerçek listeye yazılıyor (kullanıcının kendi eylemi).
-                setGorevler={anaTurda ? (g) => tanitim.demoGuncelle('gorevler', g, 'gorev') : setGorevler}
+                setGorevler={anaTurda ? (g) => {
+                  tanitim.demoGuncelle('gorevler', g, 'gorev')
+                  return true
+                } : setGorevler}
                 tanitim={tanitim.aktifTur === 'yapilacaklar' ? {
                   formAcik: gorevFormuTurdaAcik(tanitim.aktifTur, tanitim.adim?.kimlik ?? null),
                   formuAc: () => tanitim.gonder({ tur: 'hedefe-dokun', hedef: 'gorev-ekle' }),
