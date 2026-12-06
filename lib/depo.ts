@@ -598,10 +598,15 @@ function okulYillariniCoz(nesne: Record<string, unknown>): OkulYili[] {
     .map((y) => ({ ...y, id: y.id || yeniId() }))
 }
 
-/**
- * Yapıştırılan/yüklenen JSON'u doğrular. Bozuk dosya sessizce veriyi silmesin diye
- * yalnızca imzası doğru olan yedekler kabul edilir.
- */
+// İlk v1 dışa aktarımından beri bu alanlar her yedekte vardı. Sonradan eklenen
+// alanlar (örneğin fotoğraflar ve oyun geçmişi) eski dosyalarda olmayabilir.
+const YEDEK_TEMEL_DIZILERI = ['denemeler', 'sablonlar', 'gunlukKayitlar', 'devamsizlik', 'rozetler'] as const
+
+function yedekNesnesiMi(deger: unknown): deger is Record<string, unknown> {
+  return typeof deger === 'object' && deger !== null && !Array.isArray(deger)
+}
+
+/** Dosya biçimini doğrular; uygulama etiketi bir imza veya doğruluk garantisi değildir. */
 export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } {
   let veri: unknown
   try {
@@ -610,20 +615,37 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
     return { hata: 'Dosya geçerli bir JSON değil.' }
   }
 
-  if (typeof veri !== 'object' || veri === null) {
+  if (!yedekNesnesiMi(veri)) {
     return { hata: 'Yedek içeriği okunamadı.' }
   }
 
-  const nesne = veri as Record<string, unknown>
+  const nesne = veri
   if (nesne.uygulama !== 'rabi') {
     return { hata: 'Bu dosya Rabi yedeği değil.' }
+  }
+  if (nesne.surum !== 1) {
+    return { hata: 'Bu yedek dosyasının biçim sürümü desteklenmiyor.' }
+  }
+  const yanlisSorular = nesne.yanlisSorular
+  if (
+    typeof nesne.tarih !== 'string' ||
+    !Number.isFinite(Date.parse(nesne.tarih)) ||
+    !yedekNesnesiMi(nesne.ayarlar) ||
+    (nesne.hedef !== null && !yedekNesnesiMi(nesne.hedef)) ||
+    (yanlisSorular !== undefined && (!Array.isArray(yanlisSorular) || !yanlisSorular.every(yedekNesnesiMi))) ||
+    YEDEK_TEMEL_DIZILERI.some((alan) => {
+      const kayitlar = nesne[alan]
+      return !Array.isArray(kayitlar) || !kayitlar.every(yedekNesnesiMi)
+    })
+  ) {
+    return { hata: 'Yedek dosyası eksik veya hasarlı. Verilerin değiştirilmedi.' }
   }
 
   return {
     yedek: {
       uygulama: 'rabi',
       surum: 1,
-      tarih: typeof nesne.tarih === 'string' ? nesne.tarih : new Date().toISOString(),
+      tarih: nesne.tarih,
       denemeler: denemeleriNormalize(dizi<Deneme>(nesne.denemeler), dizi<Sablon>(nesne.sablonlar)),
       sablonlar: dizi<Sablon>(nesne.sablonlar),
       okulYillari: okulYillariniCoz(nesne),

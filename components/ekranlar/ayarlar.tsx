@@ -73,6 +73,7 @@ import type {
   PuanTuru,
   Sablon,
   YanlisSoru,
+  Yedek,
 } from '@/lib/types'
 
 /** Alan seçilmemişken satırda ve çipte görünen ad. */
@@ -197,6 +198,8 @@ export function AyarlarEkrani({
   const [sifirlamaAcik, setSifirlamaAcik] = useState(false)
   const [tanitimOnayi, setTanitimOnayi] = useState(false)
   const [yedekSecimiAcik, setYedekSecimiAcik] = useState(false)
+  const [bekleyenYedek, setBekleyenYedek] = useState<Yedek | null>(null)
+  const yedekIslemde = useRef(false)
   const [durum, setDurum] = useState<string | null>(null)
   const [izinReddedildi, setIzinReddedildi] = useState(false)
   const [fotoBoyut, setFotoBoyut] = useState(0)
@@ -305,23 +308,22 @@ export function AyarlarEkrani({
     )
   }
 
-  const geriYukle = async (ham: string) => {
-    const sonuc = yedegiDogrula(ham)
-    if ('hata' in sonuc) {
-      setDurum(sonuc.hata)
-      return
-    }
+  const geriYukle = async (yedek: Yedek) => {
+    if (yedekIslemde.current) return
+    yedekIslemde.current = true
+    setDurum('Yedek yükleniyor…')
 
     // Fotoğraflar önce yazılıyor: localStorage yazıldıktan sonra sayfa
     // yenilendiği için, sonraya bırakılsa yarısı yazılmadan yenilenebilirdi.
-    const elenen = elenenSoruSayisi(sonuc.yedek)
+    const elenen = elenenSoruSayisi(yedek)
     try {
-      await resimleriIceAktar(sonuc.yedek.resimler ?? {})
+      await resimleriIceAktar(yedek.resimler ?? {})
     } catch {
+      yedekIslemde.current = false
       setDurum('Yedek yüklenemedi. Mevcut verilerin değiştirilmedi.')
       return
     }
-    yedegiUygula(sonuc.yedek)
+    yedegiUygula(yedek)
 
     setDurum(
       elenen > 0
@@ -678,7 +680,9 @@ export function AyarlarEkrani({
           <Satir
             Simge={Upload}
             baslik="Yedeği yükle"
-            onClick={() => dosyaRef.current?.click()}
+            onClick={() => {
+              if (!yedekIslemde.current) dosyaRef.current?.click()
+            }}
             sag={
               <ChevronRight
                 size={18}
@@ -724,11 +728,34 @@ export function AyarlarEkrani({
         accept="application/json,.json"
         className="hidden"
         onChange={async (e) => {
-          const dosya = e.target.files?.[0]
-          if (!dosya) return
-          await geriYukle(await dosya.text())
-          e.target.value = ''
+          const dosya = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (!dosya || yedekIslemde.current) return
+          yedekIslemde.current = true
+          try {
+            const sonuc = yedegiDogrula(await dosya.text())
+            if ('hata' in sonuc) setDurum(sonuc.hata)
+            else {
+              setDurum(null)
+              setBekleyenYedek(sonuc.yedek)
+            }
+          } catch {
+            setDurum('Yedek dosyası okunamadı. Verilerin değiştirilmedi.')
+          } finally {
+            yedekIslemde.current = false
+          }
         }}
+      />
+
+      <Onay
+        acik={bekleyenYedek !== null}
+        baslik="Mevcut veriler değiştirilsin mi?"
+        aciklama="Bu yedek mevcut kayıtların ve fotoğrafların yerini alacak. Devam etmeden önce istersen mevcut verilerinin yedeğini indir."
+        onayMetni="Yedeği yükle"
+        onOnayla={() => {
+          if (bekleyenYedek) void geriYukle(bekleyenYedek)
+        }}
+        onIptal={() => setBekleyenYedek(null)}
       />
 
       <Onay
