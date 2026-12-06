@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   HATIRLATMA_MESAJLARI,
   hatirlatmaMesaji,
@@ -177,4 +177,21 @@ describe('bildirim uzunluğu', () => {
       expect(metin.length, metin).toBeLessThanOrEqual(40)
     }
   })
+})
+
+
+it('yaz saati boşluğuna denk gelen saat sonraki günlere kaymaz', () => {
+  vi.stubEnv('TZ', 'America/New_York')
+  try {
+    const gece = new Date(2026, 2, 8, 0)
+    expect(new Date(2026, 2, 8, 2, 30).getHours()).toBe(3)
+    expect(sonrakiHatirlatma(gece, 2, 30, true)).toEqual(new Date(2026, 2, 9, 2, 30))
+    expect(hatirlatmaPlanlari(gece, 2, 30, false, 3).map(({ zaman }) => zaman)).toEqual([
+      new Date(2026, 2, 8, 3, 30),
+      new Date(2026, 2, 9, 2, 30),
+      new Date(2026, 2, 10, 2, 30),
+    ])
+  } finally {
+    vi.unstubAllEnvs()
+  }
 })

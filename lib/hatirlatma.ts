@@ -67,6 +67,8 @@ export function sonrakiHatirlatma(
 
   if (bugunGirdiVar || hedef.getTime() <= simdi.getTime()) {
     hedef.setDate(hedef.getDate() + 1)
+    // Yaz saati geçişinde bugünün düzeltilen saati yarına taşınmasın.
+    hedef.setHours(saatiKirp(saat), dakikayiKirp(dakika), 0, 0)
   }
   return hedef
 }
@@ -150,6 +152,7 @@ export function hatirlatmaPlanlari(
     // olan bir saat diliminde 24 saat eklemek bildirimi bir saat kaydırırdı.
     const zaman = new Date(ilk)
     zaman.setDate(ilk.getDate() + i)
+    zaman.setHours(saatiKirp(saat), dakikayiKirp(dakika), 0, 0)
     return { zaman, ...hatirlatmaMesaji(tariheYaz(zaman)) }
   })
 }
