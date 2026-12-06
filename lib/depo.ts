@@ -466,11 +466,12 @@ function oku<T>(anahtar: string, varsayilan: T): T {
   }
 }
 
-function yaz<T>(anahtar: string, deger: T) {
+function yaz<T>(anahtar: string, deger: T): boolean {
   try {
     localStorage.setItem(anahtar, JSON.stringify(deger))
+    return true
   } catch {
-    // kota dolu / gizli sekme — sessizce geç, uygulama çalışmaya devam etsin
+    return false
   }
 }
 
@@ -511,7 +512,19 @@ export function useYerelDepo<T>(anahtar: string, varsayilan: T) {
     [anahtar],
   )
 
-  return [deger, setDeger, hazir] as const
+  // Formu kapatmadan önce yazım sonucunu bilmesi gereken kayıtlar için.
+  const kaliciGuncelle = useCallback(
+    (islem: (onceki: T) => T) => {
+      const sonraki = islem(oku<T>(anahtar, varsayilanRef.current))
+      if (!yaz(anahtar, sonraki)) return false
+      yazildiRef.current = true
+      setDegerState(sonraki)
+      return true
+    },
+    [anahtar],
+  )
+
+  return [deger, setDeger, hazir, kaliciGuncelle] as const
 }
 
 /** Hook dışından tek seferlik okuma/yazma (bildirim zamanlaması gibi yan işler için). */
