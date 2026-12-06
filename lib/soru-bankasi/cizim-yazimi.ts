@@ -25,3 +25,17 @@ export function cizimYazimiKur(yazilabilir: () => boolean, gecikme = 500) {
     iptal,
   }
 }
+
+/** Okunamayan veya kapanmış oturumun eski çizimlerini kaydetmeye açma. */
+export function cizimOturumunuHazirla<T>(
+  oku: () => Promise<T>,
+  hazir: (cizimler: T) => void,
+  hata: () => void,
+): () => void {
+  let iptal = false
+  void oku().then(
+    (cizimler) => { if (!iptal) hazir(cizimler) },
+    () => { if (!iptal) hata() },
+  )
+  return () => { iptal = true }
+}

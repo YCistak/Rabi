@@ -20,7 +20,7 @@ import { useUygulamaGorunur } from './gorunurluk'
 import {
   bekleyenSayisi,
   denemeArtir,
-  geriBildirimEkle,
+  geriBildirimGonderimeHazirla,
   gonderildiIsaretle,
   gonderilecekler,
   sinirdaMi,
@@ -82,10 +82,10 @@ export function useGeriBildirim(): GeriBildirimKolu {
     async (tur: GeriBildirimTuru, metin: string): Promise<GonderimDurumu | null> => {
       // `setListe` işlevsel güncelleme alıyor; yeni kaydı dışarı çıkarmak
       // için önce burada üretip aynı listeyi state'e yazıyoruz.
-      const simdiki = geriBildirimEkle(liste, tur, metin, new Date())
-      if (simdiki.length === liste.length) return null
-      const yeni = simdiki[simdiki.length - 1]
-      setListe(simdiki)
+      const hazir = geriBildirimGonderimeHazirla(liste, tur, metin, new Date())
+      if (!hazir) return null
+      const { yeni } = hazir
+      setListe(hazir.liste)
 
       calisiyor.current = true
       sonDeneme.current = Date.now()

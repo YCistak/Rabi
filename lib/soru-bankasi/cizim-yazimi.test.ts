@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cizimYazimiKur } from './cizim-yazimi'
+import { cizimOturumunuHazirla, cizimYazimiKur } from './cizim-yazimi'
 
 beforeEach(() => { vi.useFakeTimers() })
 afterEach(() => { vi.useRealTimers() })
@@ -37,5 +37,30 @@ describe('bekleyen çizim kaydı', () => {
     kuyruk.yaz()
     vi.runAllTimers()
     expect(islem).not.toHaveBeenCalled()
+  })
+})
+
+describe('çizim açılışı', () => {
+  it('başarısız okumadan sonra hazır saymaz ve yeniden denemeyi kabul eder', async () => {
+    const hazir = vi.fn()
+    const hata = vi.fn()
+    cizimOturumunuHazirla(async () => { throw new Error('IndexedDB') }, hazir, hata)
+    await Promise.resolve()
+    expect(hata).toHaveBeenCalledOnce()
+    expect(hazir).not.toHaveBeenCalled()
+
+    cizimOturumunuHazirla(async () => ({ 0: ['eski'] }), hazir, hata)
+    await Promise.resolve()
+    expect(hazir).toHaveBeenCalledExactlyOnceWith({ 0: ['eski'] })
+  })
+
+  it('hızlı çıkıştan sonra geç açılan çizimleri uygulamaz', async () => {
+    const hazir = vi.fn()
+    const hata = vi.fn()
+    const iptal = cizimOturumunuHazirla(async () => ({ 0: ['eski'] }), hazir, hata)
+    iptal()
+    await Promise.resolve()
+    expect(hazir).not.toHaveBeenCalled()
+    expect(hata).not.toHaveBeenCalled()
   })
 })

@@ -15,7 +15,8 @@ import {
 } from '@/lib/cizim'
 import { useGeriKatmani } from '@/lib/geri'
 import { testCizimleriniOku, testCizimleriniSil, testCizimleriniYaz } from '@/lib/soru-bankasi/cizim-depo'
-import { cizimYazimiKur } from '@/lib/soru-bankasi/cizim-yazimi'
+import { cizimOturumunuHazirla, cizimYazimiKur } from '@/lib/soru-bankasi/cizim-yazimi'
+import type { TestCizimleri } from '@/lib/soru-bankasi/cizim-kaydi'
 import type { BankaKonusu } from '@/lib/soru-bankasi/dizin'
 import { sikDuzeniSec, type SikDuzeniTercihi } from '@/lib/soru-bankasi/duzen'
 import { cevapKaydet } from '@/lib/soru-bankasi/mantik'
@@ -250,7 +251,12 @@ export function TestOturumu({
   // ── Kayıt: yarım test ve çizimler ───────────────────────────────────────
   /** Kayıt artık yazılmasın (bitti ya da baştan başlatılıyor). */
   const kayitKapali = useRef(!kalici)
-  const cizimlerYuklendi = useRef(false)
+  const cizimlerRef = useRef(cizimler)
+  const [cizimDurumu, setCizimDurumu] = useState<'yukleniyor' | 'hazir' | 'hata'>(() =>
+    cizimAnahtari ? 'yukleniyor' : 'hazir',
+  )
+  const [cizimDenemesi, setCizimDenemesi] = useState(0)
+  const cizimHazir = cizimDurumu === 'hazir'
   const cizimYazimi = useMemo(() => cizimYazimiKur(() => !kayitKapali.current), [])
   const kaydetRef = useRef<() => void>(() => {})
   kaydetRef.current = () => {
@@ -261,7 +267,7 @@ export function TestOturumu({
       Object.keys(elenenler).length > 0 ||
       supheliler.size > 0 ||
       paslar.size > 0 ||
-      Object.values(cizimler).some((g) => g.cizgiler.length > 0) ||
+      Object.values(cizimlerRef.current).some((g) => g.cizgiler.length > 0) ||
       sureler.reduce((a, b) => a + b, 0) >= YARIM_SAYILAN_SURE
     if (!isVar && !baslangic) return
     onOturumYaz({
@@ -299,41 +305,25 @@ export function TestOturumu({
     return () => document.removeEventListener('visibilitychange', gorunurluk)
   }, [bitti, duraklatildi, cizimYazimi])
 
-  // Çizimler: kaldığı yerden açılan testte depodan gelir; sıfırdan açılanda eskisi silinir.
+  // Eski çizimleri görmeden düzenlemeye izin verme; eksik bir kayıtla üzerine yazılmasın.
+  const kaldigiYerden = baslangic != null
   useEffect(() => {
     if (!cizimAnahtari) return
-    let iptal = false
-    if (!baslangic) {
-      void testCizimleriniSil(cizimAnahtari).catch(() => {})
-      cizimlerYuklendi.current = true
-      return
-    }
-    void testCizimleriniOku(cizimAnahtari)
-      .then((okunan) => {
-        if (iptal) return
-        setCizimler((eski) => {
-          const yeni: Record<number, KaralamaGecmisi> = {}
-          for (const [s, cizgiler] of Object.entries(okunan)) yeni[Number(s)] = { ...BOS_GECMIS, cizgiler }
-          return { ...yeni, ...eski }
-        })
-      })
-      .catch(() => {})
-      .finally(() => {
-        cizimlerYuklendi.current = true
-      })
-    return () => {
-      iptal = true
-    }
-    // Yalnız açılışta.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  useEffect(() => {
-    if (!cizimAnahtari || !cizimlerYuklendi.current || kayitKapali.current) return
-    cizimYazimi.planla(() => {
-      const yazilacak = Object.fromEntries(Object.entries(cizimler).map(([s, g]) => [s, g.cizgiler]))
-      void testCizimleriniYaz(cizimAnahtari, yazilacak).catch(() => {})
-    })
-  }, [cizimler, cizimAnahtari, cizimYazimi])
+    return cizimOturumunuHazirla<TestCizimleri>(
+      () => kaldigiYerden
+        ? testCizimleriniOku(cizimAnahtari)
+        : testCizimleriniSil(cizimAnahtari).then(() => ({})),
+      (okunan) => {
+        if (kayitKapali.current) return
+        const yeni: Record<number, KaralamaGecmisi> = {}
+        for (const [s, cizgiler] of Object.entries(okunan)) yeni[Number(s)] = { ...BOS_GECMIS, cizgiler }
+        cizimlerRef.current = yeni
+        setCizimler(yeni)
+        setCizimDurumu('hazir')
+      },
+      () => { if (!kayitKapali.current) setCizimDurumu('hata') },
+    )
+  }, [cizimAnahtari, kaldigiYerden, cizimDenemesi])
 
   // ── Gezinme ─────────────────────────────────────────────────────────────
   const git = useCallback(
@@ -494,11 +484,21 @@ export function TestOturumu({
   }
 
   // ── Karalama ────────────────────────────────────────────────────────────
-  const gecmisiDegistir = (degistir: (g: KaralamaGecmisi) => KaralamaGecmisi) =>
-    setCizimler((eski) => ({
-      ...eski,
-      [sira]: degistir(eski[sira] ?? BOS_GECMIS),
-    }))
+  const gecmisiDegistir = (degistir: (g: KaralamaGecmisi) => KaralamaGecmisi) => {
+    if (!cizimHazir) return
+    const eski = cizimlerRef.current
+    const yeni = { ...eski, [sira]: degistir(eski[sira] ?? BOS_GECMIS) }
+    cizimlerRef.current = yeni
+    setCizimler(yeni)
+    // Kayıt çizgi olayıyla birlikte sıraya girer; anında Geri'ye basmak
+    // bir React efektinin çalışmasına bağlı değildir.
+    if (cizimAnahtari && !kayitKapali.current) {
+      cizimYazimi.planla(() => {
+        const yazilacak = Object.fromEntries(Object.entries(yeni).map(([s, g]) => [s, g.cizgiler]))
+        void testCizimleriniYaz(cizimAnahtari, yazilacak).catch(() => {})
+      })
+    }
+  }
   const geriAl = () => gecmisiDegistir(gecmisGeriAl)
   const ileriAl = () => gecmisiDegistir(gecmisIleriAl)
   const temizle = () => gecmisiDegistir((g) => (g.cizgiler.length === 0 ? g : gecmiseYaz(g, [])))
@@ -517,6 +517,7 @@ export function TestOturumu({
     setArac(yeni)
   }
   const girdiGeldi = (tur: GirdiTuru): KaralamaAraci => {
+    if (!cizimHazir) return 'el'
     // Kalem ya da fare görülünce, öğrenci araç seçmediyse El'den Kalem'e geç.
     if (!aracSecildi.current && tur !== 'touch' && arac === 'el') {
       setArac('kalem')
@@ -823,7 +824,7 @@ export function TestOturumu({
             sayfaAnahtari={sira}
             gecisYonu={gecisYonu}
             cizgiler={gecmis.cizgiler}
-            arac={arac}
+            arac={cizimHazir ? arac : 'el'}
             renk={renk}
             kalinlik={(arac === 'vurgu' ? VURGU_KALINLIKLARI : KALEM_KALINLIKLARI)[kademe]}
             onCizgiEkle={cizgiEkle}
@@ -855,7 +856,7 @@ export function TestOturumu({
             />
           </KaralamaKatmani>
           <div className="relative shrink-0">
-            <AracCubugu
+            {cizimHazir ? <AracCubugu
               arac={arac}
               renk={renk}
               kademe={kademe}
@@ -870,7 +871,19 @@ export function TestOturumu({
               onIleriAl={ileriAl}
               onTemizle={() => setTemizleOnayi(true)}
               onKatla={() => setKatli((k) => !k)}
-            />
+            /> : (
+              <div className="px-4 py-2 text-sm text-muted-foreground" role="status">
+                {cizimDurumu === 'yukleniyor' ? 'Çizimler hazırlanıyor…' : (
+                  <>
+                    Çizimler açılamadı.
+                    <button type="button" className="ml-2 font-bold underline" onClick={() => {
+                      setCizimDurumu('yukleniyor')
+                      setCizimDenemesi((d) => d + 1)
+                    }}>Tekrar dene</button>
+                  </>
+                )}
+              </div>
+            )}
             <GezinmeCubugu
               oncekiVar={oncekiHedef !== null}
               sonrakiVar={sonrakiHedef !== null}
