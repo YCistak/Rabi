@@ -7,11 +7,13 @@ import {
   tumVeriyiSil,
   yedegiDogrula,
   yedegiUygula,
+  yedegiDenetimliUygula,
   yedekOlustur,
 } from './depo'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
+import { yedekResimleriniAyir } from './yedek-icerigi'
 import type { Yedek } from './types'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
@@ -71,6 +73,7 @@ describe('yedegiDogrula', () => {
     expect(yedegiDogrula(JSON.stringify({ uygulama: 'rabi', surum: 1 }))).toHaveProperty('hata')
     for (const bozuk of [
       { denemeler: null }, { sablonlar: [null] }, { devamsizlik: {} },
+      { denemeler: [{}] }, { sablonlar: [{ dersler: [null] }] }, { gunlukKayitlar: [{ tarih: '2026-08-05' }] },
       { ayarlar: [] }, { hedef: undefined }, { tarih: 'geçersiz' }, { surum: 2 }, { yanlisSorular: [null] },
     ]) {
       expect(yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), ...bozuk }))).toHaveProperty('hata')
@@ -452,5 +455,53 @@ describe('kaldırılan eşya kaydıyla geri uyum', () => {
     tumVeriyiSil()
     vi.unstubAllGlobals()
     expect(depo.has('rabi-giydir')).toBe(false)
+  })
+})
+
+
+describe('kontrollü yedek yükleme', () => {
+  const oncekiSoru = { id: 'onceki', ders: 'matematik', tarih: '2026-11-01', resimId: 'foto', cozuldu: false }
+  const oncekiHam = JSON.stringify([oncekiSoru])
+  const gelen = { ...oncekiSoru, id: 'gelen' }
+
+  it('fotoğraf kimlik çakışmasını ayırır, çizim yeni fotoğrafı izler', () => {
+    const orijinal = yedekOlustur({
+      ...bos,
+      yanlisSorular: [gelen, { ...gelen, id: 'ikinci' }, { ...gelen, id: 'eksik', resimId: 'yok' }],
+      resimler: { foto: 'data:image/png;base64,AAAA', 'foto-cizim': 'data:image/png;base64,BBBB' },
+    })
+    const hazir = yedekResimleriniAyir(orijinal, 'yedek-test')
+    expect(hazir.yanlisSorular.map((s) => s.resimId)).toEqual(['yedek-test-0', 'yedek-test-0'])
+    expect(hazir.resimler).toEqual({
+      'yedek-test-0': 'data:image/png;base64,AAAA',
+      'yedek-test-0-cizim': 'data:image/png;base64,BBBB',
+    })
+    expect(orijinal.yanlisSorular[0].resimId).toBe('foto')
+  })
+
+  it('kota hatasında eski soru başvurularını tutar ve önceki yazımları geri alır', () => {
+    const gelenHam = yedekOlustur({ ...bos, yanlisSorular: [gelen], resimler: { foto: 'data:image/png;base64,AAAA' } })
+    const hazir = yedekResimleriniAyir(gelenHam, 'yedek-test')
+    const oncekiDenemeler = JSON.stringify([{ id: 'onceki-deneme' }])
+    const veri = new Map<string, string>([
+      [ANAHTARLAR.yanlisSorular, oncekiHam],
+      [ANAHTARLAR.denemeler, oncekiDenemeler],
+    ])
+    let hataVar = true
+    const saklama = {
+      getItem: (k: string) => veri.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (hataVar && k === ANAHTARLAR.yanlisSorular) throw new Error('QuotaExceededError')
+        veri.set(k, v)
+      },
+      removeItem: (k: string) => { veri.delete(k) },
+    }
+    expect(() => yedegiDenetimliUygula(hazir, saklama)).toThrow('QuotaExceededError')
+    expect(veri.get(ANAHTARLAR.yanlisSorular)).toBe(oncekiHam)
+    expect(veri.get(ANAHTARLAR.denemeler)).toBe(oncekiDenemeler)
+    expect(veri.size).toBe(2)
+    hataVar = false
+    yedegiDenetimliUygula(hazir, saklama)
+    expect(JSON.parse(veri.get(ANAHTARLAR.yanlisSorular)!)[0].resimId).toBe('yedek-test-0')
   })
 })

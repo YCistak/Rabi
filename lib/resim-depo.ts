@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { clear, createStore, del, get, keys, promisifyRequest, set, type UseStore } from 'idb-keyval'
+import { cizimAnahtari } from './cizim'
+import { ANAHTARLAR } from './depo'
 
 /**
  * Fotoğraf deposu — IndexedDB.
@@ -53,7 +55,27 @@ export async function tumResimleriSil(): Promise<void> {
 export async function oksuzResimleriSil(kullanilanIdler: string[]): Promise<number> {
   const kullanilan = new Set(kullanilanIdler)
   const mevcut = await keys(depo())
-  const oksuz = mevcut.filter((k): k is string => typeof k === 'string' && !kullanilan.has(k))
+  try {
+    // Başka sekmede geri yüklenmiş güncel kayıtları eski bir ekranın
+    // görüntüsüyle silme. Depoyu okuyamazsak temizlik yapmıyoruz.
+    const ham = localStorage.getItem(ANAHTARLAR.yanlisSorular)
+    const sorular: unknown = ham === null ? [] : JSON.parse(ham)
+    if (!Array.isArray(sorular)) return 0
+    for (const soru of sorular) {
+      if (typeof soru?.resimId !== 'string') return 0
+      kullanilan.add(soru.resimId)
+      kullanilan.add(cizimAnahtari(soru.resimId))
+    }
+  } catch {
+    return 0
+  }
+  const oksuz = mevcut.filter((k): k is string => {
+    if (typeof k !== 'string' || kullanilan.has(k)) return false
+    // Başka bir sekme yedeği hazırlarken henüz hiçbir soru bu anahtara
+    // bağlanmamış olabilir. Yarım kalmış hazırlıklar sonra temizlenebilir.
+    const hazirlik = /^yedek-(\d+)-/.exec(k)
+    return !hazirlik || Date.now() - Number(hazirlik[1]) >= 10 * 60_000
+  })
   await Promise.all(oksuz.map((k) => del(k, depo())))
   return oksuz.length
 }
@@ -125,8 +147,8 @@ export async function resimleriDisaAktar(
 }
 
 /**
- * Fotoğrafları önce çözer, sonra mevcut depoyu tek işlemde değiştirir.
- * Okuma, kota veya yazma hatasında eski fotoğraflar korunur.
+ * Fotoğrafları önce çözer ve yeni anahtarları tek işlemde ekler.
+ * Başvurular güncellenmeden önce hiçbir mevcut fotoğrafı değiştirmez.
  */
 export async function resimleriIceAktar(harita: Record<string, string>): Promise<void> {
   const resimler: [string, Blob][] = []
@@ -141,8 +163,7 @@ export async function resimleriIceAktar(harita: Record<string, string>): Promise
     const islem = magaza.transaction
     const tamamlanma = promisifyRequest(islem)
     try {
-      magaza.clear()
-      for (const [id, blob] of resimler) magaza.put(blob, id)
+      for (const [id, blob] of resimler) magaza.add(blob, id)
     } catch (hata) {
       islem.abort()
       await tamamlanma.catch(() => {})

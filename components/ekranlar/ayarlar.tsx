@@ -37,7 +37,7 @@ import {
   elenenSoruSayisi,
   tumVeriyiSil,
   yedegiDogrula,
-  yedegiUygula,
+  yedegiDenetimliUygula,
   yedekOlustur,
 } from '@/lib/depo'
 import {
@@ -46,6 +46,7 @@ import {
   resimleriIceAktar,
   tumResimleriSil,
 } from '@/lib/resim-depo'
+import { yedekResimleriniAyir } from '@/lib/yedek-icerigi'
 import { cizimAnahtari } from '@/lib/cizim'
 import { tumSoruCizimleriniSil } from '@/lib/soru-bankasi/cizim-depo'
 import type { BankaKaydi } from '@/lib/oyunlar/banka'
@@ -313,17 +314,25 @@ export function AyarlarEkrani({
     yedekIslemde.current = true
     setDurum('Yedek yükleniyor…')
 
-    // Fotoğraflar önce yazılıyor: localStorage yazıldıktan sonra sayfa
-    // yenilendiği için, sonraya bırakılsa yarısı yazılmadan yenilenebilirdi.
-    const elenen = elenenSoruSayisi(yedek)
+    let elenen: number
+    let hazir: Yedek
     try {
-      await resimleriIceAktar(yedek.resimler ?? {})
+      elenen = elenenSoruSayisi(yedek)
+      hazir = yedekResimleriniAyir(yedek)
+      const resimler = hazir.resimler ?? {}
+      if (Object.keys(resimler).length) await resimleriIceAktar(resimler)
     } catch {
       yedekIslemde.current = false
-      setDurum('Yedek yüklenemedi. Mevcut verilerin değiştirilmedi.')
+      setDurum('Yedek yüklenemedi. Mevcut fotoğraflar değiştirilmedi.')
       return
     }
-    yedegiUygula(yedek)
+    try {
+      yedegiDenetimliUygula(hazir)
+    } catch {
+      yedekIslemde.current = false
+      setDurum('Yedek kaydedilemedi. Önceki fotoğrafların silinmedi; cihazda yer açıp tekrar dene.')
+      return
+    }
 
     setDurum(
       elenen > 0
@@ -681,7 +690,7 @@ export function AyarlarEkrani({
             Simge={Upload}
             baslik="Yedeği yükle"
             onClick={() => {
-              if (!yedekIslemde.current) dosyaRef.current?.click()
+              if (!yedekIslemde.current && !bekleyenYedek && !sifirlamaAcik) dosyaRef.current?.click()
             }}
             sag={
               <ChevronRight
@@ -711,7 +720,7 @@ export function AyarlarEkrani({
             sag={
               <button
                 type="button"
-                onClick={() => setSifirlamaAcik(true)}
+                onClick={() => { if (!yedekIslemde.current && !bekleyenYedek) setSifirlamaAcik(true) }}
                 className="flex h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-ikincil-dolu px-3.5 text-[12.5px] font-extrabold text-white transition active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ikincil"
               >
                 <Trash2 size={14} aria-hidden />
@@ -730,7 +739,7 @@ export function AyarlarEkrani({
         onChange={async (e) => {
           const dosya = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
-          if (!dosya || yedekIslemde.current) return
+          if (!dosya || yedekIslemde.current || bekleyenYedek || sifirlamaAcik) return
           yedekIslemde.current = true
           try {
             const sonuc = yedegiDogrula(await dosya.text())
@@ -750,7 +759,7 @@ export function AyarlarEkrani({
       <Onay
         acik={bekleyenYedek !== null}
         baslik="Mevcut veriler değiştirilsin mi?"
-        aciklama="Bu yedek mevcut kayıtların ve fotoğrafların yerini alacak. Devam etmeden önce istersen mevcut verilerinin yedeğini indir."
+        aciklama="Yedekteki kayıtlar bu cihazdaki kayıtların yerini alabilir. Fotoğrafı bulunmayan yanlış soru kayıtları yüklenmez. İstersen önce mevcut verilerinin yedeğini indir."
         onayMetni="Yedeği yükle"
         onOnayla={() => {
           if (bekleyenYedek) void geriYukle(bekleyenYedek)
@@ -764,6 +773,8 @@ export function AyarlarEkrani({
         aciklama="Bütün denemeler, okul notların, soru kayıtların, yanlış soru fotoğrafların ve şablonların kalıcı olarak silinecek. Önce yedek almadıysan geri dönüşü yok."
         onayMetni="Hepsini sil"
         onOnayla={async () => {
+          if (yedekIslemde.current || bekleyenYedek) return
+          yedekIslemde.current = true
           // Fotoğraflar ayrı depoda (IndexedDB); localStorage temizliği onlara
           // dokunmuyor. Silinmezlerse kayıtsız blob olarak yer işgal ederler.
           await tumResimleriSil().catch(() => {})
