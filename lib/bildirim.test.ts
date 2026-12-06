@@ -24,7 +24,7 @@ beforeEach(() => {
 })
 
 describe('günlük hatırlatma sırası', () => {
-  it('devam eden planlamanın ardından kapatma ayarını uygular', async () => {
+  it('izin beklenirken kapatıldıysa eski hatırlatmayı kurmaz', async () => {
     let izinVer!: () => void
     yerli.izin.mockImplementationOnce(() => new Promise((coz) => {
       izinVer = () => coz({ display: 'granted' })
@@ -40,16 +40,36 @@ describe('günlük hatırlatma sırası', () => {
     expect(sira).toEqual([])
     izinVer()
     await Promise.all([plan, kapat])
-    expect(sira).toEqual(['iptal', 'planla', 'iptal'])
+    expect(sira).toEqual(['iptal'])
   })
 
   it('art arda saat değişiminde son seçilen saati bırakır', async () => {
     const ilk = hatirlatmaPlanla({ saat: 16, dakika: 0, bugunGirdiVar: false, simdi })
     const son = hatirlatmaPlanla({ saat: 20, dakika: 35, bugunGirdiVar: false, simdi })
     await Promise.all([ilk, son])
-    expect(yerli.planla).toHaveBeenCalledTimes(2)
+    expect(yerli.planla).toHaveBeenCalledOnce()
     const sonPlan = yerli.planla.mock.calls.at(-1)?.[0].notifications[0].schedule.at
     expect(sonPlan?.getHours()).toBe(20)
     expect(sonPlan?.getMinutes()).toBe(35)
+  })
+
+  it('eklentiye ulaşmış bir planlamayı kapatma isteğiyle sonradan iptal eder', async () => {
+    const sira: string[] = []
+    let basladi!: () => void
+    let bitir!: () => void
+    const baslama = new Promise<void>((coz) => { basladi = coz })
+    const bitis = new Promise<void>((coz) => { bitir = coz })
+    yerli.iptal.mockImplementation(async () => { sira.push('iptal') })
+    yerli.planla.mockImplementation(async () => {
+      sira.push('planla')
+      basladi()
+      await bitis
+    })
+    const plan = hatirlatmaPlanla({ saat: 17, dakika: 30, bugunGirdiVar: false, simdi })
+    await baslama
+    const kapat = hatirlatmaIptal()
+    bitir()
+    await Promise.all([plan, kapat])
+    expect(sira).toEqual(['iptal', 'planla', 'iptal'])
   })
 })

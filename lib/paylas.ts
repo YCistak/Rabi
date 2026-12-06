@@ -18,6 +18,33 @@ import { Share } from '@capacitor/share'
 
 export type PaylasimSonucu = 'paylasildi' | 'indirildi' | 'iptal' | 'hata'
 
+const PAYLASIM_ONBELLEGI = 'rabi-paylasim'
+const PAYLASIM_ONBELLEK_OMRU = 7 * 24 * 60 * 60 * 1000
+const PAYLASIM_KLASORU = /^(\d{13})-[0-9a-f]{32}$/
+
+function paylasimYolu(dosyaAdi: string, simdi: number): string {
+  if (!dosyaAdi || dosyaAdi === '.' || dosyaAdi === '..' || dosyaAdi.includes('/') || dosyaAdi.includes('\\')) {
+    throw new Error('Geçersiz dosya adı.')
+  }
+  const baytlar = crypto.getRandomValues(new Uint8Array(16))
+  const kimlik = Array.from(baytlar, (bayt) => bayt.toString(16).padStart(2, '0')).join('')
+  // Alıcı için dosya adı aynı kalır; her paylaşımın adresi farklıdır.
+  return `${PAYLASIM_ONBELLEGI}/${simdi}-${kimlik}/${dosyaAdi}`
+}
+
+async function eskiPaylasimlariTemizle(simdi: number): Promise<void> {
+  const { files } = await Filesystem.readdir({ path: PAYLASIM_ONBELLEGI, directory: Directory.Cache })
+  const eskiKlasorler = files.filter(({ name, type }) => {
+    const eslesme = PAYLASIM_KLASORU.exec(name)
+    return type === 'directory' && eslesme !== null && simdi - Number(eslesme[1]) > PAYLASIM_ONBELLEK_OMRU
+  })
+  await Promise.allSettled(eskiKlasorler.map(({ name }) => Filesystem.rmdir({
+    path: `${PAYLASIM_ONBELLEGI}/${name}`,
+    directory: Directory.Cache,
+    recursive: true,
+  })))
+}
+
 /**
  * Blob'u `data:` adresine çevirir.
  *
@@ -68,8 +95,13 @@ export async function dosyayiPaylas(
 ): Promise<PaylasimSonucu> {
   if (Capacitor.isNativePlatform()) {
     try {
+      const simdi = Date.now()
+      const path = paylasimYolu(dosyaAdi, simdi)
+      // Paylaşım bittiğinde hemen silme: alıcı dosyayı henüz okumamış olabilir.
+      void eskiPaylasimlariTemizle(simdi).catch(() => {})
       const yazma = await Filesystem.writeFile({
-        path: dosyaAdi,
+        path,
+        recursive: true,
         data: await base64Cevir(blob),
         // Önbellek klasörü: paylaşılan dosyanın kalıcı olması gerekmiyor,
         // sistem yer açtığında silebilir. Belgeler klasörü olsaydı kullanıcının

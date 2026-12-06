@@ -121,6 +121,7 @@ export async function pomodoroIptal() {
 }
 
 let hatirlatmaSirasi: Promise<void> = Promise.resolve()
+let hatirlatmaSurumu = 0
 
 /** Eski bir işlem daha yeni planın veya iptalin üzerine yazmasın. */
 function hatirlatmaIsleminiSirala(islem: () => Promise<void>): Promise<void> {
@@ -152,13 +153,16 @@ export async function hatirlatmaPlanla({
   bugunGirdiVar: boolean
   simdi?: Date
 }) {
+  const surum = ++hatirlatmaSurumu
   return hatirlatmaIsleminiSirala(async () => {
-    if (!(await izinVarMi())) return
-
-    const planlar = hatirlatmaPlanlari(simdi ?? new Date(), saat, dakika, bugunGirdiVar)
+    if (surum !== hatirlatmaSurumu || !(await izinVarMi())) return
+    if (surum !== hatirlatmaSurumu) return
 
     try {
       await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
+      // İzin veya iptal beklenirken yeni ayar geldiyse eski bir alarm kurma.
+      if (surum !== hatirlatmaSurumu) return
+      const planlar = hatirlatmaPlanlari(simdi ?? new Date(), saat, dakika, bugunGirdiVar)
       await LocalNotifications.schedule({
         notifications: planlar.map(({ zaman, baslik, metin }, i) => ({
           id: HATIRLATMA_ILK_ID + i,
@@ -180,6 +184,7 @@ export async function hatirlatmaPlanla({
 }
 
 export async function hatirlatmaIptal() {
+  hatirlatmaSurumu++
   if (!eklentiVar()) return
   return hatirlatmaIsleminiSirala(async () => {
     try {
