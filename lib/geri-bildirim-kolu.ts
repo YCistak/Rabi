@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
+import { bildirimYenilenmeYazisi, useBildirimGunu } from './bildirim-gunu'
 import {
   bekleyenSayisi,
   denemeArtir,
@@ -40,6 +41,7 @@ export interface GeriBildirimKolu {
   bekleyen: number
   /** Günlük sınır dolduysa yeni kayıt alınmıyor. */
   sinirda: boolean
+  yenilenme: string
   /**
    * Kaydeder ve hemen göndermeyi dener. `null` dönerse kayıt hiç
    * açılmadı (sınır ya da geçersiz metin) — ekran bunu önceden denetliyor,
@@ -51,6 +53,7 @@ export interface GeriBildirimKolu {
 export function useGeriBildirim(): GeriBildirimKolu {
   const [liste, setListe] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
   const gorunur = useUygulamaGorunur()
+  const bildirimGunu = useBildirimGunu(gorunur)
   const calisiyor = useRef(false)
   const sonDeneme = useRef(0)
 
@@ -103,9 +106,10 @@ export function useGeriBildirim(): GeriBildirimKolu {
   return useMemo(
     () => ({
       bekleyen: bekleyenSayisi(liste),
-      sinirda: sinirdaMi(liste, new Date()),
+      sinirda: sinirdaMi(liste, new Date(bildirimGunu)),
+      yenilenme: bildirimYenilenmeYazisi(bildirimGunu),
       onGonder,
     }),
-    [liste, onGonder],
+    [liste, bildirimGunu, onGonder],
   )
 }

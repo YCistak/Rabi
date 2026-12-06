@@ -108,7 +108,7 @@ export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
         </Not>
 
         {kol.sinirda ? (
-          <Not tur="uyari">Bugünlük sınıra ulaştın; yarın yeniden yazabilirsin.</Not>
+          <Not tur="uyari">Günlük sınıra ulaştın. Sınır {kol.yenilenme} civarında yenilenir.</Not>
         ) : (
           <Buton
             onClick={gonder}
