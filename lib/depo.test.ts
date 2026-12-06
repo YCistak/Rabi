@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   ANAHTARLAR,
+  VARSAYILAN_POMODORO,
   ayarlariNormalize,
   denemeleriNormalize,
   elenenSoruSayisi,
@@ -433,4 +434,29 @@ describe('kaldırılan eşya kaydıyla geri uyum', () => {
     vi.unstubAllGlobals()
     expect(depo.has('rabi-giydir')).toBe(false)
   })
+})
+
+
+it('eski Pomodoro yedeğinde olmayan tercihleri korur, açık false değerini uygular', () => {
+  const bellek = new Map<string, string>([[ANAHTARLAR.pomodoroAyar, JSON.stringify({
+    ...VARSAYILAN_POMODORO, calisma: 45, rahatsizEtme: true, provaSuresi: 65,
+  })]])
+  vi.stubGlobal('window', {})
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => bellek.get(k) ?? null,
+    setItem: (k: string, v: string) => bellek.set(k, v),
+  })
+  try {
+    const oku = () => JSON.parse(bellek.get(ANAHTARLAR.pomodoroAyar)!)
+    const eski = coz({ ...yedekOlustur(bos), pomodoroAyar: { calisma: 30, kisaMola: 6 } })
+    expect(eski.pomodoroAyar).toEqual({ calisma: 30, kisaMola: 6 })
+    yedegiUygula(eski)
+    expect(oku()).toMatchObject({ calisma: 30, kisaMola: 6, rahatsizEtme: true, provaSuresi: 65 })
+    yedegiUygula(coz(yedekOlustur(bos)))
+    expect(oku()).toMatchObject({ calisma: 30, rahatsizEtme: true, provaSuresi: 65 })
+    yedegiUygula(coz({ ...yedekOlustur(bos), pomodoroAyar: { rahatsizEtme: false, provaSuresi: 90 } }))
+    expect(oku()).toMatchObject({ calisma: 30, rahatsizEtme: false, provaSuresi: 90 })
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

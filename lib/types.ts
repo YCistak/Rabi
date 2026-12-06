@@ -507,7 +507,7 @@ export type Yedek = {
    * kullanıcının mevcut ayarı olduğu gibi kalıyor. Kilitli uygulama listesi de
    * burada; telefon değiştiren kullanıcı seçimini yeniden yapmak zorunda kalmasın.
    */
-  pomodoroAyar?: PomodoroAyar
+  pomodoroAyar?: Partial<PomodoroAyar>
   hedef: Hedef | null
   ayarlar: Ayarlar
   /** Fotoğraf kimliği → `data:` adresi. Fotoğrafsız yedekte alan hiç yok. */
