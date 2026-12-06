@@ -96,18 +96,23 @@ export function sinirdaMi(liste: GeriBildirim[], simdi: Date): boolean {
 }
 
 /**
- * Kuyruğu sınıra çeker: önce gönderilmiş kayıtlar düşer, hepsi bekliyorsa
- * en eskisi.
+ * Günlük sayı kuyruktan hesaplandığı için bugünkü kayıtları koru.
+ * Önce önceki günlerde gönderilenleri, sonra bekleyenleri sırayla düşür.
  */
-function kuyrugaSigdir(liste: GeriBildirim[]): GeriBildirim[] {
-  if (liste.length <= KUYRUK_SINIRI) return liste
-  let atilacak = liste.length - KUYRUK_SINIRI
-  const kalanlar: GeriBildirim[] = []
-  for (const b of liste) {
-    if (atilacak > 0 && b.gonderildi) atilacak--
-    else kalanlar.push(b)
+function kuyrugaSigdir(liste: GeriBildirim[], bugun: string): GeriBildirim[] {
+  const atilacak = liste.length - KUYRUK_SINIRI
+  if (atilacak <= 0) return liste
+
+  const atilan = new Set<number>()
+  for (const gonderildi of [true, false]) {
+    for (let i = 0; i < liste.length && atilan.size < atilacak; i++) {
+      const kayit = liste[i]
+      if (gun(kayit.tarih) !== bugun && Boolean(kayit.gonderildi) === gonderildi) {
+        atilan.add(i)
+      }
+    }
   }
-  return kalanlar.slice(atilacak)
+  return liste.filter((_, i) => !atilan.has(i))
 }
 
 /**
@@ -130,7 +135,7 @@ export function geriBildirimEkle(
     gonderildi: false,
     denemeSayisi: 0,
   }
-  return kuyrugaSigdir([...liste, yeni])
+  return kuyrugaSigdir([...liste, yeni], gun(yeni.tarih))
 }
 
 /** Gönderilecek yeni kaydı, kaydedilecek kuyrukla birlikte hazırlar. */
