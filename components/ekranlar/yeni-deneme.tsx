@@ -640,9 +640,9 @@ export function YeniDenemeEkrani({
     sayı ya da ad yazıldıysa, düzenlemede bir şey değiştiyse. Boş formu
     kapatmak bir şey kaybettirmez.
   */
-  const [ilkHal] = useState(() => JSON.stringify({ ad, girisler, toplu }))
+  const [ilkHal] = useState(() => JSON.stringify({ tarih, ad, girisler, toplu }))
   const girildi = duzenlenen
-    ? JSON.stringify({ ad, girisler, toplu }) !== ilkHal
+    ? JSON.stringify({ tarih, ad, girisler, toplu }) !== ilkHal
     : ad.trim() !== '' ||
       Object.values(girisler).some((g) => g.dogru !== '' || g.yanlis !== '') ||
       Object.values(toplu).some((g) => g !== undefined && (g.dogru !== '' || g.yanlis !== ''))
