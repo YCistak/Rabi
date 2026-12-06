@@ -35,7 +35,6 @@ import {
   HEDEF_EN_AZ,
   HEDEF_EN_COK,
   elenenSoruSayisi,
-  tumVeriyiSil,
   yedegiDogrula,
   yedegiDenetimliUygula,
   yedekOlustur,
@@ -44,11 +43,10 @@ import {
   resimBoyutu,
   resimleriDisaAktar,
   resimleriIceAktar,
-  tumResimleriSil,
 } from '@/lib/resim-depo'
 import { yedekResimleriniAyir } from '@/lib/yedek-icerigi'
 import { cizimAnahtari } from '@/lib/cizim'
-import { tumSoruCizimleriniSil } from '@/lib/soru-bankasi/cizim-depo'
+import { cihazVerisiniSifirla } from '@/lib/sifirlama'
 import type { BankaKaydi } from '@/lib/oyunlar/banka'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
 import type { Kaynak } from '@/lib/kaynak-takibi/kaynak'
@@ -770,15 +768,17 @@ export function AyarlarEkrani({
       <Onay
         acik={sifirlamaAcik}
         baslik="Her şey silinsin mi?"
-        aciklama="Bütün denemeler, okul notların, soru kayıtların, yanlış soru fotoğrafların ve şablonların kalıcı olarak silinecek. Önce yedek almadıysan geri dönüşü yok."
+        aciklama="Bütün denemeler, okul notların, soru kayıtların, yanlış soru fotoğrafların, soru çizimlerin ve şablonların kalıcı olarak silinecek. Önce yedek almadıysan geri dönüşü yok."
         onayMetni="Hepsini sil"
         onOnayla={async () => {
           if (yedekIslemde.current || bekleyenYedek) return
           yedekIslemde.current = true
-          // Fotoğraflar ayrı depoda (IndexedDB); localStorage temizliği onlara
-          // dokunmuyor. Silinmezlerse kayıtsız blob olarak yer işgal ederler.
-          await tumResimleriSil().catch(() => {})
-          tumVeriyiSil()
+          setDurum('Veriler siliniyor…')
+          if (!(await cihazVerisiniSifirla())) {
+            yedekIslemde.current = false
+            setDurum('Tüm veriler silinemedi. Bazı veriler silinmiş olabilir. Sıfırlamayı tekrar deneyebilirsin.')
+            return
+          }
           window.location.reload()
         }}
         onIptal={() => setSifirlamaAcik(false)}

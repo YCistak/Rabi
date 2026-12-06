@@ -968,7 +968,10 @@ export function elenenSoruSayisi(yedek: Yedek): number {
   return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
 }
 
-export function tumVeriyiSil() {
+/** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */
+export function veriSilmeIsleminiHazirla(
+  saklama: Pick<Storage, 'length' | 'key' | 'removeItem'> = localStorage,
+): () => void {
   /*
     Tanıtım turu bayrakları (ana tur + mini turlar) ve tur animasyon ayarı
     (ana turun sürüm kaydı dahil) ve cevaplanmamış çökme bayrağı
@@ -977,26 +980,24 @@ export function tumVeriyiSil() {
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
   const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI]
-  for (const anahtar of [...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari]) {
-    try {
-      localStorage.removeItem(anahtar)
-    } catch {
-      // yoksay
-    }
+  const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
+  for (let i = 0; i < saklama.length; i++) {
+    const anahtar = saklama.key(i)
+    if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) anahtarlar.add(anahtar)
   }
-
-  try {
-    // Desenle eşleşenler: liste kopyalanıyor çünkü silmek `key(i)` sırasını
-    // kaydırıyor ve indeksle dönen bir döngü aradan atlardı.
-    const eslesenler: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const anahtar = localStorage.key(i)
-      if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) {
-        eslesenler.push(anahtar)
+  return () => {
+    let silmeBasarisiz = false
+    for (const anahtar of anahtarlar) {
+      try {
+        saklama.removeItem(anahtar)
+      } catch {
+        silmeBasarisiz = true
       }
     }
-    for (const anahtar of eslesenler) localStorage.removeItem(anahtar)
-  } catch {
-    // yoksay
+    if (silmeBasarisiz) throw new Error('Yerel kayıtların tamamı silinemedi.')
   }
+}
+
+export function tumVeriyiSil(): void {
+  veriSilmeIsleminiHazirla()()
 }
