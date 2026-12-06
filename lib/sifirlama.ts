@@ -1,11 +1,17 @@
-import { tumVeriyiSil } from './depo'
+import { veriSilmeIsleminiHazirla } from './depo'
 import { tumResimleriSil } from './resim-depo'
 import { tumSoruCizimleriniSil } from './soru-bankasi/cizim-depo'
 
-/** İki ayrı IndexedDB deposu da temizlenmeden sıfırlamayı tamamlanmış sayma. */
+/** Üç deponun temizliği tamamlanmadan başarı bildirme. */
 export async function cihazVerisiniSifirla(): Promise<boolean> {
-  const sonuclar = await Promise.allSettled([tumResimleriSil(), tumSoruCizimleriniSil()])
-  if (sonuclar.some((sonuc) => sonuc.status === 'rejected')) return false
-  tumVeriyiSil()
-  return true
+  try {
+    const yerelVeriyiSil = veriSilmeIsleminiHazirla()
+    // Çizim temizliği başarısızsa fotoğraf kayıtlarının bloblarına dokunma.
+    await tumSoruCizimleriniSil()
+    await tumResimleriSil()
+    yerelVeriyiSil()
+    return true
+  } catch {
+    return false
+  }
 }

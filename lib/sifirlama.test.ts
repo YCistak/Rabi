@@ -2,37 +2,60 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cihazVerisiniSifirla } from './sifirlama'
 
 const depolar = vi.hoisted(() => ({
-  tumVeriyiSil: vi.fn(),
+  hazirla: vi.fn<() => () => void>(),
+  yerelVeriyiSil: vi.fn<() => void>(),
   tumResimleriSil: vi.fn<() => Promise<void>>(),
   tumSoruCizimleriniSil: vi.fn<() => Promise<void>>(),
 }))
 
-vi.mock('./depo', () => ({ tumVeriyiSil: depolar.tumVeriyiSil }))
+vi.mock('./depo', () => ({ veriSilmeIsleminiHazirla: depolar.hazirla }))
 vi.mock('./resim-depo', () => ({ tumResimleriSil: depolar.tumResimleriSil }))
 vi.mock('./soru-bankasi/cizim-depo', () => ({ tumSoruCizimleriniSil: depolar.tumSoruCizimleriniSil }))
 
 beforeEach(() => {
   vi.resetAllMocks()
+  depolar.hazirla.mockReturnValue(depolar.yerelVeriyiSil)
   depolar.tumResimleriSil.mockResolvedValue(undefined)
   depolar.tumSoruCizimleriniSil.mockResolvedValue(undefined)
 })
 
 describe('cihazVerisiniSifirla', () => {
-  it('fotoğraf ve çizimler temizlenmeden diğer verileri silmez', async () => {
+  it('çizimleri, fotoğrafları ve yerel verileri sırayla temizler', async () => {
     let tamamla!: () => void
     depolar.tumSoruCizimleriniSil.mockReturnValueOnce(new Promise<void>((coz) => { tamamla = coz }))
     const sonuc = cihazVerisiniSifirla()
-    expect(depolar.tumResimleriSil).toHaveBeenCalledOnce()
-    expect(depolar.tumSoruCizimleriniSil).toHaveBeenCalledOnce()
-    expect(depolar.tumVeriyiSil).not.toHaveBeenCalled()
+    expect(depolar.hazirla).toHaveBeenCalledBefore(depolar.tumSoruCizimleriniSil)
+    expect(depolar.tumResimleriSil).not.toHaveBeenCalled()
+    expect(depolar.yerelVeriyiSil).not.toHaveBeenCalled()
     tamamla()
     expect(await sonuc).toBe(true)
-    expect(depolar.tumVeriyiSil).toHaveBeenCalledOnce()
+    expect(depolar.tumSoruCizimleriniSil).toHaveBeenCalledBefore(depolar.tumResimleriSil)
+    expect(depolar.tumResimleriSil).toHaveBeenCalledBefore(depolar.yerelVeriyiSil)
   })
 
-  it.each(['tumResimleriSil', 'tumSoruCizimleriniSil'] as const)('%s reddedilince başarı bildirmez', async (depo) => {
-    depolar[depo].mockRejectedValueOnce(new Error('Yazma hatası'))
+  it('yerel depoya erişilemiyorsa hiçbir depoyu silmez', async () => {
+    depolar.hazirla.mockImplementationOnce(() => { throw new Error('Erişim hatası') })
     expect(await cihazVerisiniSifirla()).toBe(false)
-    expect(depolar.tumVeriyiSil).not.toHaveBeenCalled()
+    expect(depolar.tumSoruCizimleriniSil).not.toHaveBeenCalled()
+    expect(depolar.tumResimleriSil).not.toHaveBeenCalled()
+  })
+
+  it('çizim silinemediğinde fotoğrafları ve yerel verileri korur', async () => {
+    depolar.tumSoruCizimleriniSil.mockRejectedValueOnce(new Error('Yazma hatası'))
+    expect(await cihazVerisiniSifirla()).toBe(false)
+    expect(depolar.tumResimleriSil).not.toHaveBeenCalled()
+    expect(depolar.yerelVeriyiSil).not.toHaveBeenCalled()
+  })
+
+  it('fotoğraf silinemediğinde yerel verileri silmez', async () => {
+    depolar.tumResimleriSil.mockRejectedValueOnce(new Error('Yazma hatası'))
+    expect(await cihazVerisiniSifirla()).toBe(false)
+    expect(depolar.yerelVeriyiSil).not.toHaveBeenCalled()
+  })
+
+  it('yerel silme hatasını başarı saymaz ve sonraki denemeyi engellemez', async () => {
+    depolar.yerelVeriyiSil.mockImplementationOnce(() => { throw new Error('Silme hatası') })
+    expect(await cihazVerisiniSifirla()).toBe(false)
+    expect(await cihazVerisiniSifirla()).toBe(true)
   })
 })
