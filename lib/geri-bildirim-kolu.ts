@@ -11,10 +11,10 @@
  * kullanıcı bayrağa basıp turuna dönüyor, orada beklemek yok.
  *
  * Hemen gitmezse (internet yok, Firestore kimliği henüz girilmemiş) kayıt cihazda
- * kalıyor ve uygulama bir sonraki öne gelişinde yeniden deneniyor.
+ * kalıyor ve bağlantı geri geldiğinde ya da uygulama öne geldiğinde yeniden deneniyor.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
 import {
@@ -28,9 +28,7 @@ import {
   type GeriBildirimTuru,
 } from './geri-bildirim'
 import { geriBildirimleriGonder } from './hata-gonder'
-
-/** İki arka plan denemesi arasındaki en kısa süre; `hata-kuyrugu.ts` ile aynı gerekçe. */
-const YENIDEN_DENEME = 60_000
+import { agGeriGeldiginde, GeriBildirimDenemeSaati, type DenemeNedeni } from './geri-bildirim-tekrar'
 
 /** Düğmeye basınca olan şey: gitti, ya da cihazda bekliyor. */
 export type GonderimDurumu = 'gonderildi' | 'bekliyor'
@@ -52,7 +50,7 @@ export function useGeriBildirim(): GeriBildirimKolu {
   const [liste, setListe] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
   const gorunur = useUygulamaGorunur()
   const calisiyor = useRef(false)
-  const sonDeneme = useRef(0)
+  const [denemeSaati] = useState(() => new GeriBildirimDenemeSaati())
 
   const bekleyenler = useMemo(() => gonderilecekler(liste), [liste])
 
@@ -64,19 +62,24 @@ export function useGeriBildirim(): GeriBildirimKolu {
     [setListe],
   )
 
-  // Arka plan denemesi: uygulama öne geldiğinde bekleyenleri yolla.
-  useEffect(() => {
-    if (!gorunur || bekleyenler.length === 0 || calisiyor.current) return
-    if (Date.now() - sonDeneme.current < YENIDEN_DENEME) return
+  const bekleyenleriDene = useCallback((neden: DenemeNedeni) => {
+    if (!gorunur || navigator.onLine === false || bekleyenler.length === 0 || calisiyor.current) return
+    if (!denemeSaati.baslat(neden, Date.now())) return
 
     calisiyor.current = true
-    sonDeneme.current = Date.now()
     void geriBildirimleriGonder(bekleyenler)
       .then(sonucuIsle)
+      .catch(() => {})
       .finally(() => {
         calisiyor.current = false
       })
-  }, [gorunur, bekleyenler, sonucuIsle])
+  }, [gorunur, bekleyenler, sonucuIsle, denemeSaati])
+
+  useEffect(() => {
+    if (!gorunur || bekleyenler.length === 0) return
+    bekleyenleriDene('gorunur')
+    return agGeriGeldiginde(window, () => bekleyenleriDene('baglanti'))
+  }, [gorunur, bekleyenler.length, bekleyenleriDene])
 
   const onGonder = useCallback(
     async (tur: GeriBildirimTuru, metin: string): Promise<GonderimDurumu | null> => {
@@ -88,7 +91,7 @@ export function useGeriBildirim(): GeriBildirimKolu {
       setListe(hazir.liste)
 
       calisiyor.current = true
-      sonDeneme.current = Date.now()
+      denemeSaati.elleGonderildi(Date.now())
       try {
         const sonuc = await geriBildirimleriGonder([yeni])
         sonucuIsle(sonuc)
@@ -97,7 +100,7 @@ export function useGeriBildirim(): GeriBildirimKolu {
         calisiyor.current = false
       }
     },
-    [liste, setListe, sonucuIsle],
+    [liste, setListe, sonucuIsle, denemeSaati],
   )
 
   return useMemo(
