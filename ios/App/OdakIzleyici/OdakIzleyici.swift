@@ -18,10 +18,14 @@ class OdakIzleyici: DeviceActivityMonitor {
         guard activity == DeviceActivityName("rabiTur") else { return }
         // Duraklatılan önceki turdan gelen gecikmiş geri çağrı, devam eden
         // yeni turun kalkanını kaldırmasın.
-        if let program = DeviceActivityCenter().schedule(for: activity),
-           let bitis = Calendar.current.date(from: program.intervalEnd),
-           bitis > Date() {
-            return
+        if let program = DeviceActivityCenter().schedule(for: activity) {
+            var takvim = program.intervalEnd.calendar ?? Calendar.current
+            if let saatDilimi = program.intervalEnd.timeZone {
+                takvim.timeZone = saatDilimi
+            }
+            if let bitis = takvim.date(from: program.intervalEnd), bitis > Date() {
+                return
+            }
         }
         ManagedSettingsStore(named: ManagedSettingsStore.Name("rabi")).clearAllSettings()
     }
