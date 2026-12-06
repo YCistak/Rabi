@@ -6,15 +6,15 @@
  *
  * İki fark var. Birincisi, ayrı bir izin kartı yok: kullanıcı ne
  * gönderileceğini okuyup "Gönder"e basıyor, düğme iznin kendisi.
- * İkincisi, gönderim düğmeye basıldığı anda **bir kez hemen** deneniyor —
+ * İkincisi, gönderim düğmeye basıldığı anda mümkün olan ilk anda deneniyor —
  * yazan kişi mesajının gidip gitmediğini görmek istiyor; hatalı soruda
  * kullanıcı bayrağa basıp turuna dönüyor, orada beklemek yok.
  *
  * Hemen gitmezse (internet yok, Firestore kimliği henüz girilmemiş) kayıt cihazda
- * kalıyor ve uygulama bir sonraki öne gelişinde yeniden deneniyor.
+ * kalıyor ve bağlantı geri geldiğinde ya da uygulama öne geldiğinde yeniden deneniyor.
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
 import {
@@ -28,9 +28,7 @@ import {
   type GeriBildirimTuru,
 } from './geri-bildirim'
 import { geriBildirimleriGonder } from './hata-gonder'
-
-/** İki arka plan denemesi arasındaki en kısa süre; `hata-kuyrugu.ts` ile aynı gerekçe. */
-const YENIDEN_DENEME = 60_000
+import { agGeriGeldiginde, GeriBildirimDenemeSaati, GeriBildirimIslemSirasi, type DenemeNedeni } from './geri-bildirim-tekrar'
 
 /** Düğmeye basınca olan şey: gitti, ya da cihazda bekliyor. */
 export type GonderimDurumu = 'gonderildi' | 'bekliyor'
@@ -49,55 +47,71 @@ export interface GeriBildirimKolu {
 }
 
 export function useGeriBildirim(): GeriBildirimKolu {
-  const [liste, setListe] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
+  const [liste, setListe, hazir] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
   const gorunur = useUygulamaGorunur()
-  const calisiyor = useRef(false)
-  const sonDeneme = useRef(0)
+  const listeRef = useRef(liste)
+  const gorunurRef = useRef(gorunur)
+  const [denemeSaati] = useState(() => new GeriBildirimDenemeSaati())
+  const [islemSirasi] = useState(() => new GeriBildirimIslemSirasi())
 
-  const bekleyenler = useMemo(() => gonderilecekler(liste), [liste])
+  useLayoutEffect(() => { listeRef.current = liste }, [liste])
+  useLayoutEffect(() => { gorunurRef.current = gorunur }, [gorunur])
+
+  const listeyiYaz = useCallback((sonraki: GeriBildirim[]) => {
+    // Sıradaki gönderim bir sonraki React çizimini beklemeden son sonucu görür.
+    listeRef.current = sonraki
+    setListe(sonraki)
+  }, [setListe])
 
   const sonucuIsle = useCallback(
     ({ gonderilen, basarisiz }: { gonderilen: string[]; basarisiz: string[] }) => {
-      if (gonderilen.length > 0) setListe((l) => gonderildiIsaretle(l, gonderilen))
-      if (basarisiz.length > 0) setListe((l) => denemeArtir(l, basarisiz))
+      let sonraki = listeRef.current
+      if (gonderilen.length > 0) sonraki = gonderildiIsaretle(sonraki, gonderilen)
+      if (basarisiz.length > 0) sonraki = denemeArtir(sonraki, basarisiz)
+      if (sonraki !== listeRef.current) listeyiYaz(sonraki)
     },
-    [setListe],
+    [listeyiYaz],
   )
 
-  // Arka plan denemesi: uygulama öne geldiğinde bekleyenleri yolla.
-  useEffect(() => {
-    if (!gorunur || bekleyenler.length === 0 || calisiyor.current) return
-    if (Date.now() - sonDeneme.current < YENIDEN_DENEME) return
+  const bekleyenleriDene = useCallback((neden: DenemeNedeni) => {
+    if (!hazir || !gorunurRef.current || navigator.onLine === false) return
+    void islemSirasi.yenidenDene(neden, async () => {
+      if (!gorunurRef.current || navigator.onLine === false) return
+      const bekleyenler = gonderilecekler(listeRef.current)
+      if (!bekleyenler.length || !denemeSaati.baslat(neden, Date.now())) return
+      sonucuIsle(await geriBildirimleriGonder(bekleyenler))
+    }).catch(() => {})
+  }, [hazir, islemSirasi, denemeSaati, sonucuIsle])
 
-    calisiyor.current = true
-    sonDeneme.current = Date.now()
-    void geriBildirimleriGonder(bekleyenler)
-      .then(sonucuIsle)
-      .finally(() => {
-        calisiyor.current = false
-      })
-  }, [gorunur, bekleyenler, sonucuIsle])
+  useEffect(() => {
+    if (!gorunur || !hazir) return
+    bekleyenleriDene('gorunur')
+    return agGeriGeldiginde(window, () => bekleyenleriDene('baglanti'))
+  }, [gorunur, hazir, bekleyenleriDene])
 
   const onGonder = useCallback(
     async (tur: GeriBildirimTuru, metin: string): Promise<GonderimDurumu | null> => {
-      // `setListe` işlevsel güncelleme alıyor; yeni kaydı dışarı çıkarmak
-      // için önce burada üretip aynı listeyi state'e yazıyoruz.
-      const hazir = geriBildirimGonderimeHazirla(liste, tur, metin, new Date())
       if (!hazir) return null
-      const { yeni } = hazir
-      setListe(hazir.liste)
+      const hazirlanan = geriBildirimGonderimeHazirla(listeRef.current, tur, metin, new Date())
+      if (!hazirlanan) return null
+      const { yeni } = hazirlanan
+      listeyiYaz(hazirlanan.liste)
 
-      calisiyor.current = true
-      sonDeneme.current = Date.now()
-      try {
-        const sonuc = await geriBildirimleriGonder([yeni])
-        sonucuIsle(sonuc)
-        return sonuc.gonderilen.includes(yeni.kimlik) ? 'gonderildi' : 'bekliyor'
-      } finally {
-        calisiyor.current = false
-      }
+      return islemSirasi.sirayaAl(async () => {
+        const kayit = listeRef.current.find((b) => b.kimlik === yeni.kimlik)
+        if (kayit?.gonderildi) return 'gonderildi'
+        if (!kayit) return 'bekliyor'
+        denemeSaati.elleGonderildi(Date.now())
+        try {
+          const sonuc = await geriBildirimleriGonder([kayit])
+          sonucuIsle(sonuc)
+          return sonuc.gonderilen.includes(kayit.kimlik) ? 'gonderildi' : 'bekliyor'
+        } catch {
+          return 'bekliyor'
+        }
+      })
     },
-    [liste, setListe, sonucuIsle],
+    [hazir, listeyiYaz, islemSirasi, sonucuIsle, denemeSaati],
   )
 
   return useMemo(
