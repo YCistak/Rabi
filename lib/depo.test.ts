@@ -14,7 +14,7 @@ import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import type { Yedek } from './types'
-import { gorevEkle, gorevSil, type Gorev } from './yapilacaklar'
+import { eskiNotlariAyir, gorevEkle, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevSil, type EskiNot, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
   denemeler: [],
@@ -480,6 +480,76 @@ describe('paylaşılan görev deposu', () => {
     try {
       const sonuc = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [] as string[], (o) => [...o, 'yeni'])
       expect(sonuc).toEqual({ deger: ['önceki'], degisti: false })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+
+describe('eski Yapılacaklar notları', () => {
+  const eski: EskiNot = {
+    id: 'tahta-1', metin: 'Uzun çalışma notu: ' + 'tam metin korunmalı. '.repeat(8) + '\nİkinci satır',
+    renk: 'pembe', x: 0.25, y: 0.75, bitti: true, olusturma: '2025-02-06T12:00:00.000Z',
+  }
+  const gorev: Gorev = {
+    id: 'guncel', metin: 'Tekrar', gun: '2026-12-06', saat: null,
+    kategori: 'tekrar', renk: 'gri', sure: null, bitti: false, yildiz: false,
+  }
+
+  it('görev temizliği, düzenleme ve silme tahta notunun tam metnini korur', () => {
+    const ham = [eski, { ...gorev, id: 'gecmis', gun: '2026-11-01' }, gorev]
+    const temiz = gorevleriNotlariKoruyarakGuncelle(ham, (g) =>
+      gorevleriTarihtenItibaren(g, '2026-12-03'),
+    )
+    const yeniden = JSON.parse(JSON.stringify(temiz)) as YapilacakKaydi[]
+    const degisti = gorevleriNotlariKoruyarakGuncelle(yeniden, (g) =>
+      [...gorevSil(g, gorev.id), { ...gorev, id: 'yeni' }],
+    )
+    expect(gorevleriNormalize(degisti).map((g) => g.id)).toEqual(['yeni'])
+    expect(eskiNotlariAyir(degisti)).toEqual([eski])
+    expect(eskiNotlariAyir([{ ...eski, gun: '' }])).toHaveLength(1)
+    expect(gorevleriNormalize([{ ...eski, gun: '' }])).toEqual([])
+    expect(gorevleriNotlariKoruyarakGuncelle(degisti, (g) => g)).toBe(degisti)
+  })
+
+  it('tarihsiz notu eski ve yeni yedeklerden tam metinle okur', () => {
+    const eskiYedek = coz({ uygulama: 'rabi', surum: 1, notlar: [eski] })
+    expect(eskiYedek.notlar).toBeUndefined()
+    expect(eskiYedek.eskiNotlar).toEqual([eski])
+    const yeniYedek = coz(yedekOlustur({ ...bos, notlar: [gorev], eskiNotlar: [eski] }))
+    expect(yeniYedek.notlar).toEqual([gorev])
+    expect(yeniYedek.eskiNotlar).toEqual([eski])
+    expect(coz({ uygulama: 'rabi', notlar: [{ anlamsiz: true }] }).notlar).toBeUndefined()
+  })
+
+  it('eksik görev alanı ile boş listeyi ayırır; saklama hatasında eski kayıt değişmez', () => {
+    const bellek = new Map<string, string>([[ANAHTARLAR.notlar, JSON.stringify([gorev, eski])]])
+    let yazimEngelli = false
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => bellek.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (yazimEngelli) throw new Error('depo dolu')
+        bellek.set(k, v)
+      },
+    })
+    try {
+      const yedektenNot = { ...eski, id: 'yedekten' }
+      const oku = () => JSON.parse(bellek.get(ANAHTARLAR.notlar)!)
+      yedegiUygula(coz({ ...yedekOlustur(bos), notlar: [yedektenNot] }))
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yedegiUygula(coz(yedekOlustur(bos)))
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yazimEngelli = true
+      const sonuc = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [] as YapilacakKaydi[], (ham) =>
+        gorevleriNotlariKoruyarakGuncelle(ham, (g) => gorevSil(g, gorev.id)),
+      )
+      expect(sonuc.degisti).toBe(false)
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yazimEngelli = false
+      yedegiUygula(coz({ ...yedekOlustur(bos), notlar: [], eskiNotlar: [eski] }))
+      expect(oku()).toEqual([eski, yedektenNot])
     } finally {
       vi.unstubAllGlobals()
     }

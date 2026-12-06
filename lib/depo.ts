@@ -38,7 +38,7 @@ import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
 import { yeniId } from './utils'
-import { gorevleriNormalize, type Gorev } from './yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
@@ -662,6 +662,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
     return { hata: 'Bu dosya Rabi yedeği değil.' }
   }
 
+  const yedekGorevler = gorevleriNormalize(nesne.notlar)
+  const yedekBosGorevListesi = Array.isArray(nesne.notlar) && nesne.notlar.length === 0
+
   return {
     yedek: {
       uygulama: 'rabi',
@@ -678,7 +681,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       oyunGecmisi: oyunGecmisiniCoz(nesne.oyunGecmisi),
       oyunBankasi: bankayiCoz(nesne.oyunBankasi),
       bankaDusen: sayi(nesne.bankaDusen),
-      notlar: gorevleriNormalize(nesne.notlar),
+      // Eski tahta yedeğindeki tarihsiz notlar modern görev listesini boşaltmamalı.
+      notlar: yedekGorevler.length || yedekBosGorevListesi ? yedekGorevler : undefined,
+      eskiNotlar: [...eskiNotlariAyir(nesne.notlar), ...eskiNotlariAyir(nesne.eskiNotlar)],
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut konu kaydına dokunulmuyor.
       konuIlerleme: nesne.konuIlerleme as KonuIlerlemeleri | undefined,
@@ -929,8 +934,20 @@ export function yedegiUygula(yedek: Yedek) {
   if (yedek.kaynakTakibi) yaz(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
   if (yedek.soruBankasi) yaz(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
   if (yedek.soruBankasiTestleri) yaz(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
-  // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
-  if (yedek.notlar) yaz(ANAHTARLAR.notlar, yedek.notlar)
+  // Arşiv notlarını tarihe bağlı görevlerden bağımsız koru. Yalnız eski
+  // not içeren bir yedek yüklenirse güncel görevler olduğu gibi kalır.
+  if (yedek.notlar !== undefined || yedek.eskiNotlar?.length) {
+    const mevcut = oku<YapilacakKaydi[]>(ANAHTARLAR.notlar, [])
+    const notlar = eskiNotlariAyir(mevcut)
+    const kimlikler = new Set(notlar.map((not) => not.id))
+    for (const not of yedek.eskiNotlar ?? []) {
+      if (kimlikler.has(not.id)) continue
+      kimlikler.add(not.id)
+      notlar.push(not)
+    }
+    const gorevler = yedek.notlar ?? gorevleriNormalize(mevcut)
+    yaz(ANAHTARLAR.notlar, [...gorevler, ...notlar])
+  }
   yaz(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
   // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
   if (yedek.pomodoroAyar) yaz(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)

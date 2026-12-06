@@ -276,6 +276,45 @@ export function metniKirp(metin: string): string {
   return metin.trim().slice(0, EN_UZUN_GOREV)
 }
 
+/** İlk Yapılacaklar tahtasının tarihsiz, çok satırlı not kaydı. */
+export type EskiNot = {
+  id: string
+  metin: string
+  renk: 'sari' | 'pembe' | 'mavi' | 'yesil' | 'mor'
+  x: number
+  y: number
+  bitti: boolean
+  olusturma: string
+}
+
+export type YapilacakKaydi = Gorev | EskiNot
+
+export function eskiNotMu(ham: unknown): ham is EskiNot {
+  if (typeof ham !== 'object' || ham === null) return false
+  const n = ham as Partial<EskiNot> & { gun?: unknown }
+  return (n.gun === undefined || n.gun === '')
+    && typeof n.id === 'string' && n.id.length > 0
+    && typeof n.metin === 'string'
+    && typeof n.renk === 'string' && ['sari', 'pembe', 'mavi', 'yesil', 'mor'].includes(n.renk)
+    && typeof n.x === 'number' && Number.isFinite(n.x)
+    && typeof n.y === 'number' && Number.isFinite(n.y)
+    && typeof n.bitti === 'boolean' && typeof n.olusturma === 'string'
+}
+
+export function eskiNotlariAyir(ham: unknown): EskiNot[] {
+  return Array.isArray(ham) ? ham.filter(eskiNotMu) : []
+}
+
+/** Tarihli görev işlemleri eski notların metnini kısaltmaz veya silmez. */
+export function gorevleriNotlariKoruyarakGuncelle(
+  ham: YapilacakKaydi[],
+  islem: (gorevler: Gorev[]) => Gorev[],
+): YapilacakKaydi[] {
+  const onceki = gorevleriNormalize(ham)
+  const sonraki = islem(onceki)
+  return sonraki === onceki ? ham : [...sonraki, ...eskiNotlariAyir(ham)]
+}
+
 /**
  * Kayıttan okunan listeyi güncel şemaya uydurur.
  *
@@ -284,7 +323,7 @@ export function metniKirp(metin: string): string {
  *
  * Göç (kayıt sürümsüz bir dizi; şemayı okurken burası çeviriyor, eski
  * yedekler de aynı yoldan geçiyor):
- *  - tahta dönemi kâğıdı: konum atılıyor, kategorisi yoksa "Diğer";
+ *  - tarihsiz tahta kâğıdı: görev listesine alınmaz, ayrı arşivde korunur;
  *  - dilim dönemi görevi: `dilim` atılıyor, görev **saatsiz** kalıyor —
  *    dilimden saat uydurulmuyor;
  *  - saat bozuksa (`saatKirp` geçmiyorsa) saatsiz.
@@ -307,7 +346,7 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
     const g = kayit as Partial<Gorev>
     if (typeof g.id !== 'string' || g.id === '') continue
     // Günü olmayan kayıt hiçbir güne ait değil; haftalık eleme onu atıyor.
-    if (typeof g.gun !== 'string') continue
+    if (typeof g.gun !== 'string' || g.gun === '') continue
 
     const yazilan = sayac.get(g.gun) ?? 0
     if (yazilan >= EN_COK_GOREV) continue

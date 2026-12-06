@@ -93,7 +93,7 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
-import { gorevleriNormalize, gorevleriTarihtenItibaren, type Gorev } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
@@ -377,7 +377,13 @@ function RabiUygulamasi() {
     kullanıcının bugün yazdıklarını öksüz bırakırdı. Şema dönüşümünü
     `gorevleriNormalize` yapıyor.
   */
-  const [gorevlerHam, setGorevler, gorevlerHazir] = usePaylasilanYerelDepo<Gorev[]>(ANAHTARLAR.notlar, [])
+  const [gorevlerHam, setGorevKayitlari, gorevlerHazir] = usePaylasilanYerelDepo<YapilacakKaydi[]>(ANAHTARLAR.notlar, [])
+  const eskiNotlar = eskiNotlariAyir(gorevlerHam)
+  const setGorevler = useCallback(
+    (islem: (onceki: Gorev[]) => Gorev[]) =>
+      setGorevKayitlari((ham) => gorevleriNotlariKoruyarakGuncelle(ham, islem)),
+    [setGorevKayitlari],
+  )
   /*
     Liste bugünün çevresindeki kayan şeride göre her çizimde yeniden okunuyor.
 
@@ -395,13 +401,15 @@ function RabiUygulamasi() {
     `gorevlerHazir` şart: ilk okuma bitmeden yazmak, kayıtta duran görevleri
     boş varsayılanla ezerdi.
   */
+  const kayitSayisi = Array.isArray(gorevlerHam) ? gorevlerHam.length : 0
   useEffect(() => {
-    if (!gorevlerHazir || gorevler.length === gorevlerHam.length) return
-    setGorevler((ham) => {
+    if (!gorevlerHazir || gorevler.length + eskiNotlar.length === kayitSayisi) return
+    setGorevKayitlari((ham) => {
+      const notlar = eskiNotlariAyir(ham)
       const guncel = gorevleriTarihtenItibaren(gorevleriNormalize(ham), gunKaydir(bugunIso, -3))
-      return guncel.length === ham.length ? ham : guncel
+      return guncel.length + notlar.length === ham.length ? ham : [...guncel, ...notlar]
     })
-  }, [bugunIso, gorevlerHazir, gorevler.length, gorevlerHam.length, setGorevler])
+  }, [bugunIso, gorevlerHazir, gorevler.length, eskiNotlar.length, kayitSayisi, setGorevKayitlari])
   /**
    * Bankadan açılan tur. Oyun kimliği burada duruyor çünkü turu Oyunlar sekmesi
    * çiziyor ama başlatan Oyun Bankası ekranı — ikisi kardeş, ortak sahibi bu.
@@ -1295,6 +1303,7 @@ function RabiUygulamasi() {
             {ekran === 'notlar' && (
               <YapilacaklarEkrani
                 gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
+                eskiNotlar={tanitim.tanitimdaMi ? undefined : eskiNotlar}
                 // Yapılacaklar turunda görev gerçek listeye yazılıyor (kullanıcının kendi eylemi).
                 setGorevler={anaTurda ? (g) => {
                   tanitim.demoGuncelle('gorevler', g, 'gorev')
@@ -1496,6 +1505,7 @@ function RabiUygulamasi() {
                   oyunBankasi,
                   bankaDusen,
                   notlar: gorevler,
+                  eskiNotlar,
                   konuIlerleme,
                   bilinmeyenKartlar,
                   kaynakTakibi: kaynaklar,
