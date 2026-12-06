@@ -50,7 +50,7 @@ object PomodoroKapanis {
      * `PendingIntent` bulunup iptal ediliyor. Eklenti yükseltilirse bu sınıf adı
      * değişebilir — o zaman derleme hata verir, sessizce bozulmaz.
      */
-    private fun bekleyenBildirimiIptalEt(baglam: Context) {
+    internal fun bekleyenBildirimiIptalEt(baglam: Context) {
         val niyet = Intent(baglam, TimedNotificationPublisher::class.java)
         var bayraklar = PendingIntent.FLAG_NO_CREATE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

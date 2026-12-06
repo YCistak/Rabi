@@ -186,6 +186,11 @@ class OdakServisi : Service() {
             return START_NOT_STICKY
         }
         if (kapaniyor && eylem in DUGME_EYLEMLERI) return START_NOT_STICKY
+        // Kilit ekranından duraklatma/bitirme, WebView uyusa da bitiş zilini
+        // iptal eder. Normal süre dolumu buradan geçmez; onun zili çalabilmeli.
+        if (bildir && (eylem == EYLEM_DURAKLAT || eylem == EYLEM_BITIR)) {
+            runCatching { PomodoroKapanis.bekleyenBildirimiIptalEt(this) }
+        }
         when (eylem) {
             EYLEM_DURAKLAT -> {
                 duraklat(bildir)
