@@ -222,7 +222,6 @@ export function IslemOyunuEkrani({
   cevaplarRef.current = cevaplar
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
   const turBaslat = useCallback(() => {
     turBasiRekor.current = istatistik.enIyiDogru
@@ -366,6 +365,11 @@ export function IslemOyunuEkrani({
     }
     onCik()
   }
+
+  // Geri yığını işleyiciyi çağırmadan önce katmanı çıkarır. Yarım turun
+  // sonucu da geriyle kapanabilsin diye iki aşama ayrı katman kurar.
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, bankaTuru ? onCik : turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
