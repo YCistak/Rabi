@@ -595,7 +595,7 @@ export function PomodoroEkrani({
   const korumaVar = ayar.odakKilidi || (!iosMu() && ayar.rahatsizEtme)
   const korumaOzeti = iosMu()
     ? ayar.odakKilidi
-      ? 'Kilit açık'
+      ? 'Kilit tercihi açık'
       : 'Kilit kapalı'
     : !korumaVar
       ? 'Kilit ve rahatsız etme kapalı'

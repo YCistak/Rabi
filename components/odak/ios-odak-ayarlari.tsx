@@ -52,6 +52,12 @@ export function IosOdakAyarlari({
     return () => document.removeEventListener('visibilitychange', gorunurluk)
   }, [])
 
+  const izinIste = async () => {
+    const izin = await ekranSuresiIzniIste()
+    setDurum((d) => (d ? { ...d, izin } : d))
+    return izin
+  }
+
   const anahtariDegistir = async () => {
     if (ayar.odakKilidi) {
       setAyar((o) => ({ ...o, odakKilidi: false }))
@@ -60,11 +66,7 @@ export function IosOdakAyarlari({
     // İzin yoksa önce iste. Reddedilirse anahtar kapalı kalıyor ve altındaki
     // not neden açılmadığını söylüyor; açık duran ama çalışmayan bir kilit
     // kullanıcıyı korumada sanırdı.
-    let izin = durum?.izin ?? 'sorulmadi'
-    if (izin !== 'verildi') {
-      izin = await ekranSuresiIzniIste()
-      setDurum((d) => (d ? { ...d, izin } : d))
-    }
+    const izin = durum?.izin === 'verildi' ? 'verildi' : await izinIste()
     if (izin === 'verildi') setAyar((o) => ({ ...o, odakKilidi: true }))
   }
 
@@ -104,7 +106,16 @@ export function IosOdakAyarlari({
         </div>
       )}
 
-      {ayar.odakKilidi && (
+      {ayar.odakKilidi && durum && durum.izin !== 'verildi' && (
+        <div className="border-t border-border px-4 py-3">
+          <Not tur="uyari">Ekran Süresi izni olmadan uygulama kilidi çalışmaz.</Not>
+          <Buton bicim="ikincil" boy="kucuk" className="mt-2" onClick={() => void izinIste()}>
+            İzni yeniden iste
+          </Buton>
+        </div>
+      )}
+
+      {ayar.odakKilidi && durum?.izin === 'verildi' && (
         <div className="border-t border-border px-4 py-3">
           {durum && durum.secimSayisi === 0 && (
             <Not tur="uyari" className="mb-2.5">
