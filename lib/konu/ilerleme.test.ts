@@ -202,3 +202,14 @@ describe('bilinmeyenler bankası', () => {
     })
   })
 })
+
+
+it('yarıda kalan tekrar tamamlanmış konuyu veya sıradaki konuyu yeniden kilitlemez', () => {
+  const eski = ilerlemeyiYaz({}, 's1', { okunan: 2, bitti: true, dogru: 2 }, '2026-09-01')
+  const tekrar = ilerlemeyiYaz(eski, 's1', { okunan: 1, bitti: false }, '2026-09-05')
+  expect(tekrar.s1).toMatchObject({ bitti: true, okunan: 2, dogru: 2, bitisTarihi: '2026-09-01' })
+  expect(konuTamam(tekrar, soruluKonu)).toBe(true)
+  expect(konuKilitli(tekrar, [soruluKonu, ornekKonu], 1)).toBe(false)
+  expect(konuTamam({ s1: { ...eski.s1, bitti: false } }, soruluKonu)).toBe(true)
+  expect(konuTamam(ilerlemeyiYaz({}, 's1', { okunan: 1, bitti: false }, '2026-09-05'), soruluKonu)).toBe(false)
+})
