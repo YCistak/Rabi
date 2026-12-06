@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -432,18 +432,58 @@ export function Onay({
 }) {
   // Geri tuşu onayı iptal etsin; yoksa ekrandan tamamen çıkardı.
   useGeriKatmani(acik, onIptal)
+  const baslikId = useId()
+  const aciklamaId = useId()
+  const iptalRef = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    if (!acik) return
+    const onceki = document.activeElement
+    iptalRef.current?.focus({ preventScroll: true })
+    return () => {
+      if (onceki instanceof HTMLElement && onceki.isConnected) onceki.focus({ preventScroll: true })
+    }
+  }, [acik])
+
+  const klavye = (olay: React.KeyboardEvent<HTMLDivElement>) => {
+    if (olay.key === 'Escape') {
+      olay.preventDefault()
+      olay.stopPropagation()
+      onIptal()
+      return
+    }
+    if (olay.key !== 'Tab') return
+    const dugmeler = olay.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    const ilk = dugmeler[0]
+    const son = dugmeler[dugmeler.length - 1]
+    const odak = document.activeElement
+    if (ilk && son && (olay.shiftKey ? odak === ilk : odak === son)) {
+      olay.preventDefault()
+      const sonraki = olay.shiftKey ? son : ilk
+      sonraki.focus()
+    }
+  }
+
 
   if (!acik) return null
   return (
     <div className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pt-[calc(1rem+var(--guvenli-ust))] pb-[calc(1rem+var(--guvenli-alt))]">
-      <div className="alt-pencere-girisi w-full max-w-md rounded-2xl border border-border bg-card p-5">
-        <p className="font-display text-lg font-extrabold">{baslik}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{aciklama}</p>
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={baslikId}
+        aria-describedby={aciklama ? aciklamaId : undefined}
+        onKeyDown={klavye}
+        className="alt-pencere-girisi w-full max-w-md rounded-2xl border border-border bg-card p-5"
+      >
+        <p id={baslikId} className="font-display text-lg font-extrabold">{baslik}</p>
+        <p id={aciklamaId} className="mt-1 text-sm text-muted-foreground">{aciklama}</p>
         <div className="mt-5 flex gap-2">
-          <Buton bicim="ikincil" className="flex-1" onClick={onIptal}>
+          <Buton ref={iptalRef} type="button" bicim="ikincil" className="flex-1" onClick={onIptal}>
             Vazgeç
           </Buton>
           <Buton
+            type="button"
             className={cn('flex-1', tehlikeli && 'bg-danger-dolu text-white')}
             onClick={() => {
               onOnayla()
