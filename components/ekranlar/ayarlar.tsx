@@ -201,6 +201,7 @@ export function AyarlarEkrani({
   const [izinReddedildi, setIzinReddedildi] = useState(false)
   const [fotoBoyut, setFotoBoyut] = useState(0)
   const dosyaRef = useRef<HTMLInputElement>(null)
+  const yedekOlusturuluyor = useRef(false)
 
   /** Seçenekli bir satırı açıp kapatan ortak prop'lar. */
   const acilir = (id: AyarId) => ({
@@ -280,29 +281,37 @@ export function AyarlarEkrani({
   }
 
   const dosyayaIndir = async (fotograflarla: boolean) => {
+    if (yedekOlusturuluyor.current) return
+    yedekOlusturuluyor.current = true
     setDurum('Yedek hazırlanıyor…')
-    const json = await yedekJson(fotograflarla)
-    // Dosya adındaki gün yerel: UTC günü gece yarısından sonra dünü yazıyordu.
-    const ad = `rabi-yedek-${bugun()}${
-      fotograflarla ? '-fotografli' : ''
-    }.json`
-    // Cihazda paylaş penceresi açılıyor (WebView blob indiremiyor, bkz.
-    // `lib/paylas.ts`); tarayıcıda doğrudan iniyor.
-    const sonuc = await dosyayiPaylas(
-      new Blob([json], { type: 'application/json' }),
-      ad,
-      'Rabi yedeği',
-      `Rabi yedeği · ${ad}`,
-    )
-    setDurum(
-      sonuc === 'indirildi'
-        ? 'Yedek dosyası indirildi (İndirilenler klasörüne bak).'
-        : sonuc === 'paylasildi'
-          ? 'Yedek gönderildi.'
-          : sonuc === 'iptal'
-            ? ''
-            : 'Yedek kaydedilemedi, tekrar dene.',
-    )
+    try {
+      const json = await yedekJson(fotograflarla)
+      // Dosya adındaki gün yerel: UTC günü gece yarısından sonra dünü yazıyordu.
+      const ad = `rabi-yedek-${bugun()}${
+        fotograflarla ? '-fotografli' : ''
+      }.json`
+      // Cihazda paylaş penceresi açılıyor (WebView blob indiremiyor, bkz.
+      // `lib/paylas.ts`); tarayıcıda doğrudan iniyor.
+      const sonuc = await dosyayiPaylas(
+        new Blob([json], { type: 'application/json' }),
+        ad,
+        'Rabi yedeği',
+        `Rabi yedeği · ${ad}`,
+      )
+      setDurum(
+        sonuc === 'indirildi'
+          ? 'Yedek dosyası indirildi (İndirilenler klasörüne bak).'
+          : sonuc === 'paylasildi'
+            ? 'Yedek gönderildi.'
+            : sonuc === 'iptal'
+              ? ''
+              : 'Yedek kaydedilemedi, tekrar dene.',
+      )
+    } catch {
+      setDurum('Yedek kaydedilemedi, tekrar dene.')
+    } finally {
+      yedekOlusturuluyor.current = false
+    }
   }
 
   const geriYukle = async (ham: string) => {
@@ -665,6 +674,7 @@ export function AyarlarEkrani({
             Simge={Download}
             baslik="Yedeği indir"
             onClick={() => {
+              if (yedekOlusturuluyor.current) return
               if (resimIdleri.length > 0) setYedekSecimiAcik(true)
               else void dosyayaIndir(false)
             }}
