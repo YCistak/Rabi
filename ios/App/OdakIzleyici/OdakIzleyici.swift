@@ -1,4 +1,5 @@
 import DeviceActivity
+import Foundation
 import ManagedSettings
 
 /// Tur bitince kalkanı kaldıran eklenti.
@@ -15,6 +16,13 @@ class OdakIzleyici: DeviceActivityMonitor {
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
         guard activity == DeviceActivityName("rabiTur") else { return }
+        // Duraklatılan önceki turdan gelen gecikmiş geri çağrı, devam eden
+        // yeni turun kalkanını kaldırmasın.
+        if let program = DeviceActivityCenter().schedule(for: activity),
+           let bitis = Calendar.current.date(from: program.intervalEnd),
+           bitis > Date() {
+            return
+        }
         ManagedSettingsStore(named: ManagedSettingsStore.Name("rabi")).clearAllSettings()
     }
 }

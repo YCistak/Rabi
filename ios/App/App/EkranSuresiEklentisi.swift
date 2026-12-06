@@ -120,9 +120,42 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
     static func kalkaniKur(kilitAcik: Bool, bitisMs: Double) -> Bool {
         let secim = Self.kayitliSecim()
 
-        guard kilitAcik, bitisMs > 0, Self.secimSayisi(secim) > 0,
+        guard kilitAcik, bitisMs.isFinite, bitisMs > 0, Self.secimSayisi(secim) > 0,
               AuthorizationCenter.shared.authorizationStatus == .approved
         else {
+            Self.kalkaniKaldir()
+            return false
+        }
+
+        // Programın bileşenleri saniyeye kadar; denetimler aynı bitişi kullanır.
+        let bitis = Date(timeIntervalSince1970: (bitisMs / 1000).rounded(.down))
+        let simdi = Date()
+        guard bitis > simdi else {
+            Self.kalkaniKaldir()
+            return false
+        }
+
+        // DeviceActivity en az 15 dakikalık aralık kabul ediyor. Kısa turlarda
+        // aralığın başlangıcı geçmişte olabilir; bitiş, turun bitişidir.
+        let baslangic = min(simdi, bitis.addingTimeInterval(-15 * 60))
+        let bilesenler: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        let takvim = Calendar.current
+        let program = DeviceActivitySchedule(
+            intervalStart: takvim.dateComponents(bilesenler, from: baslangic),
+            intervalEnd: takvim.dateComponents(bilesenler, from: bitis),
+            repeats: false
+        )
+        let merkez = DeviceActivityCenter()
+        do {
+            // Aynı ad yeni programla güncellenir. Önce stopMonitoring
+            // çağırmak, eski turun bitiş geri çağrısını tetikleyebilir.
+            try merkez.startMonitoring(.rabiTur, during: program)
+        } catch {
+            // Arka planda kaldırılması garanti olmayan bir kalkanı bırakma.
+            Self.kalkaniKaldir()
+            return false
+        }
+        guard bitis > Date() else {
             Self.kalkaniKaldir()
             return false
         }
@@ -132,27 +165,9 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
         depo.shield.applicationCategories = secim.categoryTokens.isEmpty
             ? nil : .specific(secim.categoryTokens)
         depo.shield.webDomains = secim.webDomainTokens.isEmpty ? nil : secim.webDomainTokens
-
-        // Kalkanı tur sonunda kaldıracak zamanlayıcı. DeviceActivity en az 15
-        // dakikalık aralık kabul ediyor: daha kısa bir turda aralığın başı
-        // geçmişe çekiliyor, sonu yine turun sonu — kalkanı kaldıran şey sondaki
-        // `intervalDidEnd`, başın nerede olduğu önemli değil.
-        let bitis = Date(timeIntervalSince1970: bitisMs / 1000)
-        let baslangic = min(Date(), bitis.addingTimeInterval(-15 * 60))
-        let bilesenler: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
-        let takvim = Calendar.current
-        let program = DeviceActivitySchedule(
-            intervalStart: takvim.dateComponents(bilesenler, from: baslangic),
-            intervalEnd: takvim.dateComponents(bilesenler, from: bitis),
-            repeats: false
-        )
-        let merkez = DeviceActivityCenter()
-        merkez.stopMonitoring([.rabiTur])
-        do {
-            try merkez.startMonitoring(.rabiTur, during: program)
-        } catch {
-            // Zamanlayıcı kurulamadıysa kalkan yine duruyor; web tarafı tur
-            // sonunda ve uygulama açılınca `kaldir` çağırıyor.
+        guard bitis > Date() else {
+            Self.kalkaniKaldir()
+            return false
         }
         return true
     }
