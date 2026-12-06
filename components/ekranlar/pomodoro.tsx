@@ -173,13 +173,22 @@ export function PomodoroEkrani({
     return calarRef.current
   }, [])
 
-  // Bileşen sökülürken ses ve ekran kilidi bırakılmalı, yoksa arka planda kalır.
+  // Yalnız çalışan sayaç ekranı açık tutar. Duraklatma, doğal bitiş,
+  // sıfırlama ve ekranın kapanması önceki isteği aynı yerden bırakır.
+  useEffect(() => {
+    if (demoVeri || !calisiyor || !ayar.ekraniAcikTut || !Capacitor.isNativePlatform()) return
+    void KeepAwake.keepAwake().catch(() => {})
+    return () => {
+      void KeepAwake.allowSleep().catch(() => {})
+    }
+  }, [demoVeri, calisiyor, ayar.ekraniAcikTut])
+
+  // Bileşen sökülürken sesi ve yerli odak kilidini bırak.
   useEffect(() => {
     if (demoVeri) return
     return () => {
       calarRef.current?.kapat()
       calarRef.current = null
-      if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
       void pomodoroIptal()
       void odakKilidiniBitir()
     }
@@ -350,9 +359,6 @@ export function PomodoroEkrani({
       toplamDakika * 60,
       asama !== 'calisma',
     )
-    if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
-      void KeepAwake.keepAwake().catch(() => {})
-    }
   }
 
   /**
@@ -368,7 +374,6 @@ export function PomodoroEkrani({
     calarRef.current?.durdur()
     void pomodoroIptal()
     void odakKilidiniDuraklat()
-    if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
   }
 
   /**
@@ -504,7 +509,6 @@ export function PomodoroEkrani({
       setBitisZamani(null)
       calarRef.current?.durdur()
       void pomodoroIptal()
-      if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
       return
     }
     if (veri.komut === 'devam') {
@@ -514,9 +518,6 @@ export function PomodoroEkrani({
     calar.sesSeviyesi(ayar.sesSeviyesi)
     calar.hazirla()
       void pomodoroPlanla(veri.bitisZamani, asama !== 'calisma')
-      if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
-        void KeepAwake.keepAwake().catch(() => {})
-      }
       return
     }
     // "Turu bitir": servis kendini çoktan durdurdu, burada sayaç başa dönüyor.

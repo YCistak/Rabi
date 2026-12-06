@@ -15,8 +15,20 @@ const kok = resolve(kaynak); const hedef = resolve('lib/soru-bankasi/veri'); con
 const mevcut = new Map()
 const islenen = new Set()
 
+// JSON nesnesinin alan sırası kimliği değiştirmez; dizi sırası ise içeriktir.
+function kararliJson(deger) {
+  if (Array.isArray(deger)) return deger.map(kararliJson)
+  if (deger !== null && typeof deger === 'object') {
+    return Object.fromEntries(Object.keys(deger).sort().map((k) => [k, kararliJson(deger[k])]))
+  }
+  return deger
+}
+
 function soruAnahtari(soru) {
-  return JSON.stringify([soru.soru, soru.gorsel?.yol ?? ''])
+  const gorsel = soru.gorsel?.tur === 'svg'
+    ? ['svg', soru.gorsel.yol]
+    : kararliJson(soru.gorsel ?? null)
+  return JSON.stringify([soru.soru, soru.onculler ?? [], gorsel])
 }
 
 // Dizin tüm depoyu temsil eder. Bulunmayan hedef ilk aktarımda normaldir;
@@ -64,7 +76,7 @@ for (const sinif of await readdir(kok, { withFileTypes: true })) {
     islenen.add(id)
     const sorular = ham.filter((soru, sira) => soruGecerliMi(soru, yol, sira)).filter((soru, sira) => {
       if (soru.konu !== id) { hatalar.push(`${yol} [${sira + 1}]: konu kimliği dosya adıyla uyuşmuyor`); return false }
-      // Şekle bakan sorularda aynı cümle farklı şekillerle sorulabilir; anahtar cümle + şekil dosyası.
+      // Aynı soru cümlesi farklı öncüller veya şekillerle kullanılabilir.
       const anahtar = soruAnahtari(soru)
       if (gorulen.has(anahtar)) { hatalar.push(`${yol} [${sira + 1}]: aynı soru bu dosyada birden fazla kez var`); return false }
       gorulen.add(anahtar); return true
@@ -113,5 +125,17 @@ function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as cons
 export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji') }
 export function bankaKonusuBul(id: string): BankaKonusu | undefined { return Object.values(BANKA_DIZINLERI).flat().flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).find((konu) => konu.id === id) }
 `
-if (!denetle && aktarilan.length) { await mkdir(hedef, { recursive: true }); for (const { id, sorular } of aktarilan) await writeFile(join(hedef, `${id}.json`), JSON.stringify(sorular), 'utf8'); await writeFile(resolve('lib/soru-bankasi/dizin.ts'), dizin, 'utf8') }
+if (!denetle) {
+  await mkdir(hedef, { recursive: true })
+  for (const { id, sorular } of aktarilan) {
+    await writeFile(join(hedef, `${id}.json`), JSON.stringify(sorular), 'utf8')
+  }
+  // Soru dosyaları yazılmış ama dizin yazılamamışsa, yeni soru olmasa da onar.
+  const dizinYolu = resolve('lib/soru-bankasi/dizin.ts')
+  const oncekiDizin = await readFile(dizinYolu, 'utf8').catch((hata) => {
+    if (hata.code === 'ENOENT') return null
+    throw hata
+  })
+  if (oncekiDizin !== dizin) await writeFile(dizinYolu, dizin, 'utf8')
+}
 console.log(`${aktarilan.length} konuda yeni soru ${denetle ? 'doğrulandı (yazılmadı)' : 'aktarıldı'}.`)

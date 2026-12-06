@@ -73,6 +73,36 @@ describe('soru bankası aktarımı', () => {
     expect(readFileSync(dizin, 'utf8')).toBe(uretilen)
   })
 
+  it('aynı metnin farklı tablo ve öncüllerle gelen sorularını ayrı tutar', () => {
+    const { hedefDosya, girdi, calistir } = ortam()
+    const taban = soru(KONU, 'Ortak', 2)
+    const ilk = { ...taban, gorsel: { tur: 'tablo', basliklar: ['x'], satirlar: [['1']] } }
+    const yeniTablo = { ...ilk, gorsel: { ...ilk.gorsel, satirlar: [['2']] } }
+    const oncullu = { ...ilk, onculler: ['İlk öncül'] }
+    const ayni = { ...ilk, gorsel: { satirlar: [['1']], basliklar: ['x'], tur: 'tablo' } }
+    writeFileSync(hedefDosya(KONU), JSON.stringify([ilk]))
+    girdi(KONU, [ayni, yeniTablo, oncullu])
+
+    const sonuc = calistir()
+    expect(sonuc.status, sonuc.stderr).toBe(0)
+    expect(JSON.parse(readFileSync(hedefDosya(KONU), 'utf8'))).toEqual([ilk, yeniTablo, oncullu])
+  })
+
+  it('yeni soru yokken eski dizini yalnızca yazma modunda onarır', () => {
+    const { hedefDosya, girdi, calistir, dizin } = ortam()
+    const eski = [soru(KONU, 'Mevcut', 2)]
+    writeFileSync(hedefDosya(KONU), JSON.stringify(eski))
+    writeFileSync(dizin, 'eski dizin')
+    girdi(KONU, eski)
+
+    expect(calistir('--denetle').status).toBe(0)
+    expect(readFileSync(dizin, 'utf8')).toBe('eski dizin')
+    const sonuc = calistir()
+    expect(sonuc.status, sonuc.stderr).toBe(0)
+    expect(readFileSync(dizin, 'utf8')).toContain(`'${KONU}': { sayi: 1`)
+    expect(readFileSync(hedefDosya(KONU), 'utf8')).toBe(JSON.stringify(eski))
+  })
+
   it('geçersiz satır varsa yazma ve denetim modlarında hata verir, diğer dosyaları da yazmaz', () => {
     const { hedefDosya, girdi, calistir, dizin } = ortam()
     const eski = soru(KONU, 'Önceki', 2)
