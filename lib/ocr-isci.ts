@@ -1,5 +1,5 @@
 import * as ort from 'onnxruntime-web/wasm'
-import { ctcCoz, kutulariBul, okumalariSirala } from './ocr-cozum'
+import { ctcCoz, dahaIyiOcrOkumasi, kutulariBul, okumalariSirala } from './ocr-cozum'
 
 // Tek iş parçacığı Android WebView'in paylaşımlı bellek iznine ihtiyaç duymaz.
 ort.env.wasm.numThreads = 1
@@ -79,7 +79,7 @@ self.onmessage = async (olay: MessageEvent<{ fotograf: Blob }>) => {
       }
       const metin = okumalariSirala(okumalar)
       const isaret = [...metin.matchAll(/\d{1,3}\s*[DYB](?![a-zçğıöşü])/gi)].length
-      if (isaret > enIyi.isaret) enIyi = { metin, isaret }
+      enIyi = dahaIyiOcrOkumasi(enIyi, { metin, isaret })
       // Dik çekilmiş kâğıt çoğunlukla ilk denemede okunur; gereksiz yön denemesi gecikme yaratır.
       if (yon === 0 && isaret >= 2) break
     }

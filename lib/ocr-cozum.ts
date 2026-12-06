@@ -63,3 +63,13 @@ export function okumalariSirala(okumalar: (OkumaKutusu & { metin: string })[]): 
   }
   return satirlar.map((s) => s.sort((a,b) => a.sol-b.sol).map((o) => o.metin).join(' ')).join('\n')
 }
+
+
+/** Aynı işaret puanında ilk dolu okumayı koru; işaretsiz sonuç metni de okunabilir. */
+export function dahaIyiOcrOkumasi(
+  onceki: { metin: string; isaret: number },
+  yeni: { metin: string; isaret: number },
+): { metin: string; isaret: number } {
+  if (!yeni.metin.trim()) return onceki
+  return !onceki.metin.trim() || yeni.isaret > onceki.isaret ? yeni : onceki
+}
