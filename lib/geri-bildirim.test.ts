@@ -11,6 +11,7 @@ import {
   geriBildirimFormVerisi,
   gonderildiIsaretle,
   gonderilecekler,
+  gunlukSayi,
   metinSorunu,
   sinirdaMi,
   TURLER,
@@ -94,6 +95,22 @@ describe('geriBildirimGonderimeHazirla', () => {
     expect(hazir?.yeni).toMatchObject({ metin: METIN, tarih: ERTESI.toISOString(), gonderildi: false })
     expect(hazir?.liste[KUYRUK_SINIRI - 1]).toBe(hazir?.yeni)
     expect(liste.some((b) => b.kimlik === hazir?.yeni.kimlik)).toBe(false)
+  })
+
+  it('dolu kuyrukta bugün gönderilen kayıtları ve günlük sınırı korur', () => {
+    let liste = doldur(KUYRUK_SINIRI - 1, AN)
+    const ilk = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)!
+    liste = gonderildiIsaretle(ilk.liste, [ilk.yeni.kimlik])
+    for (let i = 1; i < GUNLUK_SINIR; i++) {
+      const hazir = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)!
+      expect(hazir.liste).toHaveLength(KUYRUK_SINIRI)
+      expect(hazir.liste).toContainEqual(liste.find((b) => b.kimlik === ilk.yeni.kimlik))
+      liste = gonderildiIsaretle(hazir.liste, [hazir.yeni.kimlik])
+      expect(gunlukSayi(liste, ERTESI)).toBe(i + 1)
+    }
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)).toBeNull()
+    const yeniGun = new Date('2026-09-14T00:00:00.000Z')
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, yeniGun)?.liste).toHaveLength(KUYRUK_SINIRI)
   })
 
   it('geçersiz metni veya günlük sınırı geçen bildirimi gönderime almaz', () => {

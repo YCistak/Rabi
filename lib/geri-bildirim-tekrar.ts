@@ -26,3 +26,28 @@ export function agGeriGeldiginde(hedef: EventTarget, dene: () => void): () => vo
   hedef.addEventListener('online', dene)
   return () => hedef.removeEventListener('online', dene)
 }
+
+
+/** Elle gönderim ve bağlantı denemeleri aynı kuyrukta sırayla çalışır. */
+export class GeriBildirimIslemSirasi {
+  private son: Promise<unknown> = Promise.resolve()
+  private bekleyenNedenler = new Set<DenemeNedeni>()
+
+  sirayaAl<T>(islem: () => Promise<T>): Promise<T> {
+    const sonuc = this.son.then(islem)
+    this.son = sonuc.catch(() => {})
+    return sonuc
+  }
+
+  yenidenDene(neden: DenemeNedeni, islem: () => Promise<void>): Promise<void> {
+    if (this.bekleyenNedenler.has(neden)) return Promise.resolve()
+    this.bekleyenNedenler.add(neden)
+    return this.sirayaAl(async () => {
+      try {
+        await islem()
+      } finally {
+        this.bekleyenNedenler.delete(neden)
+      }
+    })
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { agGeriGeldiginde, GeriBildirimDenemeSaati } from './geri-bildirim-tekrar'
+import { agGeriGeldiginde, GeriBildirimDenemeSaati, GeriBildirimIslemSirasi } from './geri-bildirim-tekrar'
 
 describe('bekleyen geri bildirimleri yeniden deneme', () => {
   it('bağlantı geri geldiğinde az önceki başarısız denemeyi beklemez', () => {
@@ -26,5 +26,36 @@ describe('bekleyen geri bildirimleri yeniden deneme', () => {
     ayir()
     hedef.dispatchEvent(new Event('online'))
     expect(dene).toHaveBeenCalledOnce()
+  })
+})
+
+describe('geri bildirim işlem sırası', () => {
+  it.each([true, false])('önceki deneme sürerken online olayını bir kez sıraya alır (başarı: %s)', async (basarili) => {
+    const sira = new GeriBildirimIslemSirasi()
+    const gonder = vi.fn(async (_kimlik: string) => {})
+    let bekliyor = true
+    let bitir!: () => void
+    const bekle = new Promise<void>((coz) => { bitir = coz })
+    const elle = sira.sirayaAl(async () => {
+      await gonder('a')
+      await bekle
+      if (basarili) bekliyor = false
+    })
+    await Promise.resolve()
+    const dene = async () => { if (bekliyor) await gonder('a') }
+    const baglandi = sira.yenidenDene('baglanti', dene)
+    const tekrar = sira.yenidenDene('baglanti', dene)
+    expect(gonder).toHaveBeenCalledOnce()
+    bitir()
+    await Promise.all([elle, baglandi, tekrar])
+    expect(gonder).toHaveBeenCalledTimes(basarili ? 1 : 2)
+  })
+
+  it('reddedilen işlem daha sonra sıradaki gönderimi engellemez', async () => {
+    const sira = new GeriBildirimIslemSirasi()
+    const hata = sira.sirayaAl(async () => { throw new Error('Ağ hatası') })
+    const sonraki = sira.sirayaAl(async () => 'gönderildi')
+    await expect(hata).rejects.toThrow('Ağ hatası')
+    await expect(sonraki).resolves.toBe('gönderildi')
   })
 })

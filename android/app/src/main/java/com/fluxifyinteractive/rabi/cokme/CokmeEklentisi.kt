@@ -59,14 +59,14 @@ class CokmeEklentisi : Plugin() {
      */
     @PluginMethod
     fun bildir(cagri: PluginCall) {
-        val mesaj = cagri.getString("mesaj")
-        if (mesaj.isNullOrBlank()) {
-            cagri.resolve()
-            return
+        val kaynak = when (cagri.getString("kaynak")) {
+            "window.onerror" -> "window.onerror"
+            "unhandledrejection" -> "unhandledrejection"
+            else -> "web"
         }
         CokmeRaporu.kaydet(
-            kaynak = cagri.getString("kaynak") ?: "web",
-            mesaj = mesaj,
+            kaynak = kaynak,
+            mesaj = "JavaScript hatası",
             yigin = cagri.getString("yigin"),
         )
         cagri.resolve()
