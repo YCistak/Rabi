@@ -6,7 +6,9 @@ geçerlidir.
 
 ## Lisans
 
-Gönderdiğin katkılar projenin lisansı olan [AGPL-3.0](LICENSE) kapsamında kabul edilir.
+Gönderdiğin **kod katkıları** [AGPL-3.0-only](LICENSE) kapsamında kabul edilir.
+Soru ve diğer eğitim içeriğinin hakları için [İçerik Lisansı ve Telif Bildirimi](CONTENT-LICENSE.md)
+geçerlidir. Üçüncü taraf içerik gönderiyorsan kaynağını ve paylaşma iznini belirt.
 
 ## Önce issue aç
 

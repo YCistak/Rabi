@@ -155,6 +155,11 @@ Kodu kullanabilir, değiştirebilir ve dağıtabilirsin; ancak değiştirilmiş 
 bir ağ hizmeti olarak sunarsan kaynak kodunu da aynı lisansla açman gerekir.
 v1.0.2 ve önceki sürümler MIT lisansıyla yayımlanmıştı.
 
+**Özgün soru içerikleri kaynak kod lisansına dahil değildir.** Fluxify Interactive’in
+hak sahibi olduğu ders ve Soru Bankası soruları ile bunlara ait cevaplar, çözümler ve
+özgün görsellerin hakları saklıdır. Kapsam ve üçüncü taraf içerikler için
+[İçerik Lisansı ve Telif Bildirimi](CONTENT-LICENSE.md) dosyasına bak.
+
 **"Rabi" adı, logosu ve tavşan maskotu lisans kapsamı dışındadır**; Fluxify Interactive'e
 aittir ve izinsiz kullanılamaz.
 
