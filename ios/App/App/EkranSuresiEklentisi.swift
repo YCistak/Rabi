@@ -1,3 +1,4 @@
+import Foundation
 import Capacitor
 import DeviceActivity
 import FamilyControls
@@ -42,6 +43,10 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
 
     /// Seçimin `UserDefaults` anahtarı.
     private static let secimAnahtari = "rabi.odak.secim"
+
+    // Web köprüsü ve Canlı Etkinlik aynı işlemde farklı kuyruklardan
+    // erişir. İzleyici kurulumu ile kalkan yazımı bölünmemeli.
+    private static let kalkanKilidi = NSRecursiveLock()
 
     /// Pomodoro'daki engelli uygulama listesi (bkz. `listeGoster`).
     private var listeBarindirici: UIViewController?
@@ -118,11 +123,52 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
     /// kurulsaydı devam eden tur korumasız geçerdi.
     @available(iOS 16.0, *)
     static func kalkaniKur(kilitAcik: Bool, bitisMs: Double) -> Bool {
+        kalkanKilidi.lock()
+        defer { kalkanKilidi.unlock() }
         let secim = Self.kayitliSecim()
 
-        guard kilitAcik, bitisMs > 0, Self.secimSayisi(secim) > 0,
+        guard kilitAcik, bitisMs.isFinite, bitisMs > 0, Self.secimSayisi(secim) > 0,
               AuthorizationCenter.shared.authorizationStatus == .approved
         else {
+            Self.kalkaniKaldir()
+            return false
+        }
+
+        // Programın bileşenleri saniyeye kadar; denetimler aynı bitişi kullanır.
+        let bitis = Date(timeIntervalSince1970: (bitisMs / 1000).rounded(.down))
+        let simdi = Date()
+        guard bitis > simdi else {
+            Self.kalkaniKaldir()
+            return false
+        }
+
+        // DeviceActivity en az 15 dakikalık aralık kabul ediyor. Kısa turlarda
+        // aralığın başlangıcı geçmişte olabilir; bitiş, turun bitişidir.
+        let baslangic = min(simdi, bitis.addingTimeInterval(-15 * 60))
+        let bilesenler: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        let takvim = Calendar.current
+        var baslangicBilesenleri = takvim.dateComponents(bilesenler, from: baslangic)
+        var bitisBilesenleri = takvim.dateComponents(bilesenler, from: bitis)
+        baslangicBilesenleri.calendar = takvim
+        bitisBilesenleri.calendar = takvim
+        baslangicBilesenleri.timeZone = takvim.timeZone
+        bitisBilesenleri.timeZone = takvim.timeZone
+        let program = DeviceActivitySchedule(
+            intervalStart: baslangicBilesenleri,
+            intervalEnd: bitisBilesenleri,
+            repeats: false
+        )
+        let merkez = DeviceActivityCenter()
+        do {
+            // Aynı ad yeni programla güncellenir. Önce stopMonitoring
+            // çağırmak, eski turun bitiş geri çağrısını tetikleyebilir.
+            try merkez.startMonitoring(.rabiTur, during: program)
+        } catch {
+            // Arka planda kaldırılması garanti olmayan bir kalkanı bırakma.
+            Self.kalkaniKaldir()
+            return false
+        }
+        guard bitis > Date() else {
             Self.kalkaniKaldir()
             return false
         }
@@ -132,27 +178,12 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
         depo.shield.applicationCategories = secim.categoryTokens.isEmpty
             ? nil : .specific(secim.categoryTokens)
         depo.shield.webDomains = secim.webDomainTokens.isEmpty ? nil : secim.webDomainTokens
-
-        // Kalkanı tur sonunda kaldıracak zamanlayıcı. DeviceActivity en az 15
-        // dakikalık aralık kabul ediyor: daha kısa bir turda aralığın başı
-        // geçmişe çekiliyor, sonu yine turun sonu — kalkanı kaldıran şey sondaki
-        // `intervalDidEnd`, başın nerede olduğu önemli değil.
-        let bitis = Date(timeIntervalSince1970: bitisMs / 1000)
-        let baslangic = min(Date(), bitis.addingTimeInterval(-15 * 60))
-        let bilesenler: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
-        let takvim = Calendar.current
-        let program = DeviceActivitySchedule(
-            intervalStart: takvim.dateComponents(bilesenler, from: baslangic),
-            intervalEnd: takvim.dateComponents(bilesenler, from: bitis),
-            repeats: false
-        )
-        let merkez = DeviceActivityCenter()
-        merkez.stopMonitoring([.rabiTur])
-        do {
-            try merkez.startMonitoring(.rabiTur, during: program)
-        } catch {
-            // Zamanlayıcı kurulamadıysa kalkan yine duruyor; web tarafı tur
-            // sonunda ve uygulama açılınca `kaldir` çağırıyor.
+        guard bitis > Date(),
+              let kuruluBitis = merkez.schedule(for: .rabiTur)?.intervalEnd,
+              bilesenler.allSatisfy({ kuruluBitis.value(for: $0) == bitisBilesenleri.value(for: $0) })
+        else {
+            Self.kalkaniKaldir()
+            return false
         }
         return true
     }
@@ -272,6 +303,8 @@ public class EkranSuresiEklentisi: CAPPlugin, CAPBridgedPlugin {
 
     @available(iOS 16.0, *)
     static func kalkaniKaldir() {
+        kalkanKilidi.lock()
+        defer { kalkanKilidi.unlock() }
         ManagedSettingsStore(named: .rabi).clearAllSettings()
         DeviceActivityCenter().stopMonitoring([.rabiTur])
     }

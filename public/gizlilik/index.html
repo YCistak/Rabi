@@ -113,7 +113,7 @@
 <p class="ust">
   Uygulama: <b>Rabi</b> (<code>com.fluxifyinteractive.rabi</code>) &middot;
   Geliştirici: <b>Fluxify Interactive</b><br>
-  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 3 Aralık 2026
+  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 7 Aralık 2026
 </p>
 
 <p>
@@ -124,14 +124,13 @@
 
 <div class="kutu">
   <p><b>Kısaca:</b> Rabi'nin sunucusu yok. Denemelerin, notların, fotoğrafların, puanların ve
-  adın <b>telefonundan hiç çıkmaz</b>. Rabi'nin ağa çıktığı yalnızca dört durum vardır ve
-  hiçbiri sen izin verene kadar gerçekleşmez: <b>(1)</b> hatalı bir soruyu bildirmen,
+  adın <b>telefonunda kalır</b>. Kullanıcı seçimine bağlı dört ağ işlemi vardır:
+  <b>(1)</b> hatalı bir soruyu bildirmen,
   <b>(2)</b> Android'de uygulama çöktükten sonra çökme kaydını göndermeyi seçmen, <b>(3)</b> Ayarlar'daki
   &ldquo;Öneri ve hata bildir&rdquo; ekranından bize bir mesaj yazıp göndermen, <b>(4)</b> Soru Takibi'nde
   gününü sesle anlattığında konuşmanın telefonunun konuşma tanıma servisi (Google / Apple) tarafından
-  yazıya çevrilmesi (bkz. §4d). Bunların dışında Android'de uygulama açılırken telefonundaki Google Play,
-  Rabi'nin yeni bir sürümü olup olmadığına bakar; bu sorguyu Rabi değil Play yapar ve sana ait hiçbir bilgi
-  taşımaz (bkz. §4b). Üçüncü açılışta mağazanın kendi değerlendirme penceresi bir kez çıkabilir;
+  yazıya çevrilmesi (bkz. §4d). Uygulama açılırken mağazadaki güncellemeler Android'de
+  Google Play, iPhone'da App Store üzerinden otomatik kontrol edilir (bkz. §4b). Üçüncü açılışta mağazanın kendi değerlendirme penceresi bir kez çıkabilir;
   verdiğin puanı Rabi görmez (bkz. §4c). Reklam yok, analiz (analytics) yok, hesap yok, giriş yok.</p>
 </div>
 
@@ -318,9 +317,10 @@
 
 <h3>Nasıl izin veriliyor</h3>
 <ul>
-  <li>Mesaj yalnızca sen <b>&ldquo;Gönder&rdquo;</b> dediğinde telefonundan çıkar; düğmenin
-      hemen üstünde ne gönderileceği yazar.</li>
-  <li>İnternet yoksa mesaj telefonunda bekler, bağlanınca gider.</li>
+  <li>Mesaj ancak sen <b>&ldquo;Gönder&rdquo;</b> dedikten sonra iletilmek üzere sıraya alınır;
+      düğmenin hemen üstünde ne gönderileceği yazar.</li>
+  <li>Gönderilemeyen mesajlar telefonunda bekler. Rabi yeniden açıldığında veya ön plana
+      geldiğinde gönderim yeniden denenir.</li>
   <li>Günde en fazla 5 mesaj gönderilebilir.</li>
 </ul>
 
@@ -358,15 +358,15 @@
 
 <p>
   Uygulama açılırken telefonundaki Google Play uygulamasına Rabi'nin yeni bir sürümü olup
-  olmadığı sorulur. Bu sorguyu Rabi değil Play yapar ve Play'in zaten bildiği tek şeyi
-  kullanır: uygulamanın paket adı ve kurulu sürümü. Adın, kullanımın ya da başka bir bilgi
-  geçmez. Yeni sürüm varsa ekranın üstünde bir şerit çıkar; indirme ancak sen
+  olmadığı sorulur. Rabi bu denetim için Google Play'in uygulama güncelleme hizmetini
+  kullanır; sorguya adını, kullanım kayıtlarını veya çalışma verilerini eklemez.
+  Play uygun güncelleme bildirirse ekranın üstünde bir şerit çıkar; indirme ancak sen
   &ldquo;Güncelle&rdquo; dersen ve Play'in kendi onay penceresinden geçerek başlar. Şeridi
   kapatabilirsin; kapatman kaydedilmez, bir sonraki açılışta yeniden hatırlatılır.
 </p>
 <p>
-  Rabi Play dışından (doğrudan APK olarak) kurulduysa bu denetim çalışmaz ve şerit hiç
-  görünmez.
+  Google Play kurulumu güncellemeye uygun görmezse (örneğin Play dışından bazı
+  kurulumlarda) güncelleme şeridi görünmez.
 </p>
 <p>
   iPhone'da Rabi, açılırken Apple'ın herkese açık App Store arama adresine otomatik
@@ -494,17 +494,17 @@
 <h3>Yurt dışına aktarım</h3>
 <p>
   Firebase kayıtları Google LLC'nin Türkiye dışındaki sunucularında saklanır; yani gönderdiğin
-  bildirim, mesaj ya da çökme raporu yurt dışına aktarılmış olur. Bu aktarım, her gönderimden
-  önce ekranda ne gideceği gösterilerek senden alınan <b>açık onaya</b>
-  (&ldquo;Gönder&rdquo; düğmesine basman) dayanır (6698 sayılı KVKK md. 9).
+  bildirim, mesaj ya da çökme raporu yurt dışına aktarılmış olur. Ne gönderileceği
+  ekranda gösterilir. Soru bildirimlerinde gönderme izni, öneri ve hata mesajlarında
+  &ldquo;Gönder&rdquo; seçimin ve çökme kayıtlarında her seferinde verdiğin onay kullanılır
+  (6698 sayılı KVKK md. 9; bkz. §3, §4 ve §4a).
   Sesli girişte konuşmanın yazıya çevrilmesi de işletim sisteminin (Google / Apple) bulut
   altyapısına aktarılabilir; bu da yalnızca mikrofona basıp konuştuğunda gerçekleşir.
-  Onay vermezsen hiçbir şey yurt dışına aktarılmaz.
 </p>
 <p>
   Google bu verileri bizim adımıza ve talimatımızla işler. Güncelleme denetimi (§4b)
-  bunlardan ayrıdır: o sorguyu telefonundaki Google Play kendi adına yapar ve Play'in
-  gizlilik politikasına tabidir. Google'ın gizlilik politikası:
+  bunlardan ayrıdır: Android'de Google Play'in güncelleme hizmeti, iPhone'da Apple'ın
+  mağaza sorgusu kullanılır. Google'ın gizlilik politikası:
   <a href="https://policies.google.com/privacy?hl=tr" rel="noopener">policies.google.com/privacy</a>.
 </p>
 <p>
