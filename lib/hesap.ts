@@ -326,6 +326,12 @@ export type ObpSonucu = {
   tamMi: boolean
 }
 
+/** Geçici sınıf düzeltmesi kayıtları silmez, yalnızca hesap kapsamını değiştirir. */
+export function okunanSiniflarinNotlari(yillar: OkulYili[], sinif: number): OkulYili[] {
+  const son = Math.max(ILK_SINIF, Math.min(sinif, SON_SINIF))
+  return yillar.filter((yil) => yil.sinif >= ILK_SINIF && yil.sinif <= son)
+}
+
 /**
  * OBP tahmini = diploma notu × 5, 250–500 aralığına kırpılır (ÖSYM).
  *
