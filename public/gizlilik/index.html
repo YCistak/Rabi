@@ -218,9 +218,11 @@
   <li>Bildirim kendiliğinden oluşmaz: <b>bayrağa basman, bir sebep seçmen ve Gönder demen</b> gerekir.</li>
   <li>İlk bildirimde ekranda ne gönderileceğinin listesi çıkar. <b>&ldquo;Gönder&rdquo;</b>
       demeden hiçbir şey telefonundan çıkmaz.</li>
-  <li>&ldquo;Gönderme&rdquo; dersen bildirim telefonunda kalır, gönderilmez. Kararını aynı
-      yerdeki &ldquo;Yine de gönder&rdquo; ile sonradan değiştirebilirsin.</li>
-  <li>İnternet yoksa bildirim telefonunda bekler, bağlanınca gider.</li>
+  <li>&ldquo;Gönderme&rdquo; dersen bildirim telefonunda kalır. Sonradan
+      &ldquo;Bildirim göndermeye izin ver&rdquo; dersen bekleyen bildirimlerin tümünün
+      yanı sıra bundan sonra gönderdiğin bildirimler de iletilebilir.</li>
+  <li>İnternet yoksa izin verilen bildirimler telefonunda bekler. Rabi yeniden açıldığında
+      veya ön plana geldiğinde gönderim yeniden denenir.</li>
   <li>Günde en fazla 20 bildirim açılabilir.</li>
 </ul>
 
@@ -367,11 +369,12 @@
   görünmez.
 </p>
 <p>
-  iPhone'da Rabi, açılırken Apple'ın herkese açık App Store arama adresine yalnızca
-  uygulamanın paket kimliğini göndererek mağazadaki son sürümü sorar ve bunu telefonda
-  kurulu sürümle karşılaştırır. Adın, kullanımın ya da başka bir bilgi gönderilmez. Yeni
-  sürüm varsa aynı şerit çıkar; &ldquo;Güncelle&rdquo; App Store'daki sayfayı açar, indirmeyi
-  App Store yapar.
+  iPhone'da Rabi, açılırken Apple'ın herkese açık App Store arama adresine otomatik
+  olarak son sürümü sorar. Sorguda uygulamanın paket kimliği, mağaza bölgesi olarak
+  Türkiye (<code>tr</code>) ve eski sonuç gelmesini önleyen bir istek zaman damgası
+  bulunur. Türkiye seçimi sabittir; konumun değildir. Adın, kullanım kayıtların ve
+  çalışma verilerin bu sorguya eklenmez. Sürüm karşılaştırması telefonda yapılır.
+  Yeni sürüm varsa &ldquo;Güncelle&rdquo; App Store'daki sayfayı açar; indirmeyi App Store yapar.
 </p>
 
 <h2>4c. Mağaza değerlendirme penceresi</h2>
@@ -419,7 +422,7 @@
 <div class="sar">
 <table>
   <tr><th>İzin</th><th>Ne için</th><th>Veri dışarı çıkıyor mu</th></tr>
-  <tr><td>İnternet</td><td>§3, §4, §4a ve §4d'deki işlemler ile güncelleme denetimi (§4b)</td><td>Yalnızca izin verirsen</td></tr>
+  <tr><td>İnternet</td><td>§3, §4, §4a ve §4d'deki işlemler ile güncelleme denetimi (§4b)</td><td>Bildirim gönderme ve sesli giriş kullanıcı seçimine bağlıdır; mağaza güncelleme denetimi otomatik yapılır.</td></tr>
   <tr><td>Mikrofon (<code>RECORD_AUDIO</code>, isteğe bağlı)</td><td>Soru Takibi'nde gününü sesle anlatırken konuşmanı dinlemek</td><td>Evet, yalnız konuştuğunda — ses telefonunun ses tanıma servisine (Google / Apple) gider; Rabi sesi ya da metni kaydetmez, kendine göndermez (bkz. §4d)</td></tr>
   <tr><td>Bildirim gönderme</td><td>Çalışma hatırlatması ve pomodoro sayacı</td><td>Hayır — bildirimler telefonunda üretilir</td></tr>
   <tr><td>Kamera / galeri (sistem seçicisi üzerinden; iPhone'da kamera izni)</td><td>Yanlış soru fotoğrafı ve deneme sonuç kâğıdını okutma</td><td>Hayır</td></tr>

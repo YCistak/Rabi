@@ -133,9 +133,11 @@ kuralları ve tasarım kararları [`AGENTS.md`](AGENTS.md) dosyasındadır.
 
 ## Gizlilik
 
-Çalışma verilerin telefonunda kalır. Ağa yalnızca şu durumlarda çıkılır: senin
-gönderdiğin hata veya öneri bildirimi, her seferinde onayını isteyen çökme raporu ve
-Play Store güncelleme denetimi. Ayrıntılar: [gizlilik politikası](https://ycistak.github.io/Rabi/).
+Çalışma verilerin telefonunda kalır. Rabi, senin gönderdiğin hata ve öneri
+bildirimleri, her seferinde onayını isteyen çökme raporları ve otomatik Google Play
+veya App Store sürüm denetimleri için ağa çıkar. İsteğe bağlı sesli girişte
+telefonun kendi ses tanıma hizmeti kullanılır.
+Ayrıntılar: [gizlilik politikası](https://ycistak.github.io/Rabi/).
 
 ## Katkı, güvenlik, sürümler
 
