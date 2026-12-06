@@ -14,7 +14,7 @@
  * kalıyor ve bağlantı geri geldiğinde ya da uygulama öne geldiğinde yeniden deneniyor.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
 import {
@@ -29,6 +29,7 @@ import {
 } from './geri-bildirim'
 import { geriBildirimleriGonder } from './hata-gonder'
 import { agGeriGeldiginde, GeriBildirimDenemeSaati, type DenemeNedeni } from './geri-bildirim-tekrar'
+import { GeriBildirimGonderimSirasi } from './geri-bildirim-gonderim-sirasi'
 
 /** Düğmeye basınca olan şey: gitti, ya da cihazda bekliyor. */
 export type GonderimDurumu = 'gonderildi' | 'bekliyor'
@@ -49,7 +50,7 @@ export interface GeriBildirimKolu {
 export function useGeriBildirim(): GeriBildirimKolu {
   const [liste, setListe] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
   const gorunur = useUygulamaGorunur()
-  const calisiyor = useRef(false)
+  const [gonderimSirasi] = useState(() => new GeriBildirimGonderimSirasi())
   const [denemeSaati] = useState(() => new GeriBildirimDenemeSaati())
 
   const bekleyenler = useMemo(() => gonderilecekler(liste), [liste])
@@ -63,17 +64,14 @@ export function useGeriBildirim(): GeriBildirimKolu {
   )
 
   const bekleyenleriDene = useCallback((neden: DenemeNedeni) => {
-    if (!gorunur || navigator.onLine === false || bekleyenler.length === 0 || calisiyor.current) return
+    if (!gorunur || navigator.onLine === false || bekleyenler.length === 0 || gonderimSirasi.mesgul) return
     if (!denemeSaati.baslat(neden, Date.now())) return
 
-    calisiyor.current = true
-    void geriBildirimleriGonder(bekleyenler)
-      .then(sonucuIsle)
-      .catch(() => {})
-      .finally(() => {
-        calisiyor.current = false
-      })
-  }, [gorunur, bekleyenler, sonucuIsle, denemeSaati])
+    void gonderimSirasi.sirayaAl(async () => {
+      const sonuc = await geriBildirimleriGonder(bekleyenler)
+      sonucuIsle(sonuc)
+    }).catch(() => {})
+  }, [gorunur, bekleyenler, sonucuIsle, denemeSaati, gonderimSirasi])
 
   useEffect(() => {
     if (!gorunur || bekleyenler.length === 0) return
@@ -90,17 +88,20 @@ export function useGeriBildirim(): GeriBildirimKolu {
       const { yeni } = hazir
       setListe(hazir.liste)
 
-      calisiyor.current = true
-      denemeSaati.elleGonderildi(Date.now())
-      try {
+      const zatenGonderiliyor = gonderimSirasi.mesgul
+      const gonderim = gonderimSirasi.sirayaAl(async () => {
+        denemeSaati.elleGonderildi(Date.now())
         const sonuc = await geriBildirimleriGonder([yeni])
         sonucuIsle(sonuc)
-        return sonuc.gonderilen.includes(yeni.kimlik) ? 'gonderildi' : 'bekliyor'
-      } finally {
-        calisiyor.current = false
+        return sonuc.gonderilen.includes(yeni.kimlik) ? 'gonderildi' as const : 'bekliyor' as const
+      })
+      if (zatenGonderiliyor) {
+        void gonderim.catch(() => {})
+        return 'bekliyor'
       }
+      return gonderim.catch(() => 'bekliyor' as const)
     },
-    [liste, setListe, sonucuIsle, denemeSaati],
+    [liste, setListe, sonucuIsle, denemeSaati, gonderimSirasi],
   )
 
   return useMemo(
