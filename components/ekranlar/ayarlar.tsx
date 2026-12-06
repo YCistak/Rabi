@@ -37,7 +37,7 @@ import {
   elenenSoruSayisi,
   tumVeriyiSil,
   yedegiDogrula,
-  yedegiUygula,
+  yedegiDenetimliUygula,
   yedekOlustur,
 } from '@/lib/depo'
 import {
@@ -46,6 +46,7 @@ import {
   resimleriIceAktar,
   tumResimleriSil,
 } from '@/lib/resim-depo'
+import { yedekResimleriniAyir } from '@/lib/yedek-icerigi'
 import { cizimAnahtari } from '@/lib/cizim'
 import { tumSoruCizimleriniSil } from '@/lib/soru-bankasi/cizim-depo'
 import type { BankaKaydi } from '@/lib/oyunlar/banka'
@@ -312,11 +313,21 @@ export function AyarlarEkrani({
       return
     }
 
-    // Fotoğraflar önce yazılıyor: localStorage yazıldıktan sonra sayfa
-    // yenilendiği için, sonraya bırakılsa yarısı yazılmadan yenilenebilirdi.
     const elenen = elenenSoruSayisi(sonuc.yedek)
-    await resimleriIceAktar(sonuc.yedek.resimler ?? {}).catch(() => {})
-    yedegiUygula(sonuc.yedek)
+    const hazir = yedekResimleriniAyir(sonuc.yedek)
+    try {
+      const resimler = hazir.resimler ?? {}
+      if (Object.keys(resimler).length) await resimleriIceAktar(resimler)
+    } catch {
+      setDurum('Yedek yüklenemedi. Mevcut fotoğraflar değiştirilmedi.')
+      return
+    }
+    try {
+      yedegiDenetimliUygula(hazir)
+    } catch {
+      setDurum('Yedek kaydedilemedi. Önceki fotoğrafların silinmedi; cihazda yer açıp tekrar dene.')
+      return
+    }
 
     setDurum(
       elenen > 0
