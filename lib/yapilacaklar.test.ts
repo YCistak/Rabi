@@ -654,3 +654,11 @@ describe('Pomodoro ile çalış işareti', () => {
     expect(gorevleriNormalize(JSON.parse(JSON.stringify(liste)))).toEqual(liste)
   })
 })
+
+
+it('sıfıra yuvarlanan görev süresini belirtilmemiş kabul eder', () => {
+  expect(gorevleriNormalize([
+    { id: 'kesir', gun: GUN, sure: 0.4 },
+    { id: 'bir', gun: GUN, sure: 0.5 },
+  ]).map((gorev) => gorev.sure)).toEqual([null, 1])
+})
