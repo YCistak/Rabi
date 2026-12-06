@@ -151,6 +151,8 @@ export function PomodoroEkrani({
    * anlamazdı; uyarının tek işi kesilen turu görünür kılmak.
    */
   const [kirilanKilit, setKirilanKilit] = useState(false)
+  const [kilitHatasiBitisi, setKilitHatasiBitisi] = useState<number | null>(null)
+  const kilitDenemesi = useRef(0)
 
   const calarRef = useRef<SesCalar | null>(null)
   const baslangicRef = useRef<string | null>(null)
@@ -336,6 +338,8 @@ export function PomodoroEkrani({
     */
     const korumaliTur = asama === 'calisma'
     const kilitIstendi = korumaliTur && ayar.odakKilidi
+    const deneme = ++kilitDenemesi.current
+    setKilitHatasiBitisi(null)
     void odakKilidiniBaslat(
       kilitIstendi ? ayar.kilitliUygulamalar : [],
       bitis,
@@ -349,7 +353,11 @@ export function PomodoroEkrani({
       kilitIstendi,
       toplamDakika * 60,
       asama !== 'calisma',
-    )
+    ).then((kilitlendi) => {
+      if (iosMu() && kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) {
+        setKilitHatasiBitisi(bitis)
+      }
+    })
     if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
       void KeepAwake.keepAwake().catch(() => {})
     }
@@ -508,6 +516,8 @@ export function PomodoroEkrani({
       return
     }
     if (veri.komut === 'devam') {
+      ++kilitDenemesi.current
+      setKilitHatasiBitisi(veri.kilitUygulanamadi ? veri.bitisZamani : null)
       setBitisZamani(veri.bitisZamani)
       setDokunulmadi(false)
       const calar = calarAl()
@@ -898,6 +908,7 @@ export function PomodoroEkrani({
           mola={molaMi}
           bitisZamani={bitisZamani}
           calisiyor={calisiyor}
+          kilitUygulanamadi={bitisZamani !== null && kilitHatasiBitisi === bitisZamani}
           dokunulmadi={dokunulmadi}
           tur={tur}
           turSayisi={ayar.turSayisi}
@@ -928,6 +939,7 @@ function CalismaSahnesi({
   mola,
   bitisZamani,
   calisiyor,
+  kilitUygulanamadi,
   dokunulmadi,
   tur,
   turSayisi,
@@ -945,6 +957,7 @@ function CalismaSahnesi({
   mola: boolean
   bitisZamani: number | null
   calisiyor: boolean
+  kilitUygulanamadi: boolean
   dokunulmadi: boolean
   tur: number
   turSayisi: number
@@ -1015,6 +1028,11 @@ function CalismaSahnesi({
             <Sayac kalan={kalan} oran={oran} mola={mola} boyut={300} kalinlik={10} altYazi={altSatir} buyuk />
           </span>
           <TurNoktalari tur={tur} turSayisi={turSayisi} gizli={turlarGizli} genis className="yatay:hidden" />
+          {kilitUygulanamadi && (
+            <p role="status" className="text-center text-sm font-medium text-muted-foreground">
+              Odak kilidi uygulanamadı. Sayaç kilitsiz devam ediyor.
+            </p>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
