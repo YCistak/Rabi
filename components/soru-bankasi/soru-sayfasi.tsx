@@ -15,6 +15,7 @@ import {
 } from '@/lib/cizim'
 import { useGeriKatmani } from '@/lib/geri'
 import { testCizimleriniOku, testCizimleriniSil, testCizimleriniYaz } from '@/lib/soru-bankasi/cizim-depo'
+import { cizimYazimiKur } from '@/lib/soru-bankasi/cizim-yazimi'
 import type { BankaKonusu } from '@/lib/soru-bankasi/dizin'
 import { sikDuzeniSec, type SikDuzeniTercihi } from '@/lib/soru-bankasi/duzen'
 import { cevapKaydet } from '@/lib/soru-bankasi/mantik'
@@ -250,6 +251,7 @@ export function TestOturumu({
   /** Kayıt artık yazılmasın (bitti ya da baştan başlatılıyor). */
   const kayitKapali = useRef(!kalici)
   const cizimlerYuklendi = useRef(false)
+  const cizimYazimi = useMemo(() => cizimYazimiKur(() => !kayitKapali.current), [])
   const kaydetRef = useRef<() => void>(() => {})
   kaydetRef.current = () => {
     if (kayitKapali.current) return
@@ -278,20 +280,24 @@ export function TestOturumu({
   useEffect(() => {
     kaydetRef.current()
   }, [secimler, elenenler, supheliler, paslar, sira, gorunum, cizimVar])
-  // Çıkışta (geri, sekme kapanması) son süre de yazılsın.
-  useEffect(() => () => kaydetRef.current(), [])
+  // Çıkışta son süreyle birlikte henüz bekleyen çizimleri de yaz.
+  useEffect(() => () => {
+    cizimYazimi.yaz()
+    kaydetRef.current()
+  }, [cizimYazimi])
 
   useEffect(() => {
     if (bitti) return
     const gorunurluk = () => {
       if (document.hidden) {
         sayac.current = sayacDuraklat(sayac.current, simdi())
+        cizimYazimi.yaz()
         kaydetRef.current()
       } else if (!duraklatildi) sayac.current = sayacSurdur(sayac.current, simdi())
     }
     document.addEventListener('visibilitychange', gorunurluk)
     return () => document.removeEventListener('visibilitychange', gorunurluk)
-  }, [bitti, duraklatildi])
+  }, [bitti, duraklatildi, cizimYazimi])
 
   // Çizimler: kaldığı yerden açılan testte depodan gelir; sıfırdan açılanda eskisi silinir.
   useEffect(() => {
@@ -323,13 +329,11 @@ export function TestOturumu({
   }, [])
   useEffect(() => {
     if (!cizimAnahtari || !cizimlerYuklendi.current || kayitKapali.current) return
-    const zamanlayici = window.setTimeout(() => {
-      if (kayitKapali.current) return
+    cizimYazimi.planla(() => {
       const yazilacak = Object.fromEntries(Object.entries(cizimler).map(([s, g]) => [s, g.cizgiler]))
       void testCizimleriniYaz(cizimAnahtari, yazilacak).catch(() => {})
-    }, 500)
-    return () => window.clearTimeout(zamanlayici)
-  }, [cizimler, cizimAnahtari])
+    })
+  }, [cizimler, cizimAnahtari, cizimYazimi])
 
   // ── Gezinme ─────────────────────────────────────────────────────────────
   const git = useCallback(
@@ -368,6 +372,7 @@ export function TestOturumu({
       )
     }
     kayitKapali.current = true
+    cizimYazimi.iptal()
     if (kalici) {
       onOturumSil()
       if (cizimAnahtari) void testCizimleriniSil(cizimAnahtari).catch(() => {})
@@ -394,6 +399,7 @@ export function TestOturumu({
   const testtenCik = () => {
     if (!bitti && !kalici && deneme && Object.keys(secimler).length > 0) cikisOnayi.sor(onCik)
     else {
+      cizimYazimi.yaz()
       kaydetRef.current()
       onCik()
     }
@@ -620,6 +626,7 @@ export function TestOturumu({
         onayMetni="Baştan başlat"
         onOnayla={() => {
           kayitKapali.current = true
+          cizimYazimi.iptal()
           setBastanOnayi(false)
           onBastan()
         }}
