@@ -59,6 +59,7 @@ export function SayiTekerlegi({
     return Math.min(secenekler.length - 1, Math.max(0, ham))
   }, [deger, enAz, adim, secenekler.length])
 
+  const kimlik = useId()
   const ref = useRef<HTMLDivElement>(null)
   const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null)
   /**
@@ -142,7 +143,7 @@ export function SayiTekerlegi({
         tabIndex={0}
         role="listbox"
         aria-label={etiket}
-        aria-activedescendant={undefined}
+        aria-activedescendant={secenekler.length ? `${kimlik}-secenek-${sira}` : undefined}
         className="scrollbar-gizli relative snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         style={{
           height: SAYI_GORUNEN * SAYI_SATIRI,
@@ -162,6 +163,8 @@ export function SayiTekerlegi({
             <button
               key={secenek}
               type="button"
+              id={`${kimlik}-secenek-${i}`}
+              tabIndex={-1}
               role="option"
               aria-selected={i === sira}
               onClick={() => onDegis(secenek)}
