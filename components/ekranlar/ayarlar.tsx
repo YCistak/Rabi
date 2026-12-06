@@ -315,7 +315,12 @@ export function AyarlarEkrani({
     // Fotoğraflar önce yazılıyor: localStorage yazıldıktan sonra sayfa
     // yenilendiği için, sonraya bırakılsa yarısı yazılmadan yenilenebilirdi.
     const elenen = elenenSoruSayisi(sonuc.yedek)
-    await resimleriIceAktar(sonuc.yedek.resimler ?? {}).catch(() => {})
+    try {
+      await resimleriIceAktar(sonuc.yedek.resimler ?? {})
+    } catch {
+      setDurum('Yedek yüklenemedi. Mevcut verilerin değiştirilmedi.')
+      return
+    }
     yedegiUygula(sonuc.yedek)
 
     setDurum(

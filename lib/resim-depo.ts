@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { clear, createStore, del, get, keys, set, type UseStore } from 'idb-keyval'
+import { clear, createStore, del, get, keys, promisifyRequest, set, type UseStore } from 'idb-keyval'
 
 /**
  * Fotoğraf deposu — IndexedDB.
@@ -125,16 +125,31 @@ export async function resimleriDisaAktar(
 }
 
 /**
- * Yedekteki fotoğrafları depoya yazar. Geri yükleme bütün veriyi değiştirdiği
- * için önce mevcut fotoğraflar siliniyor; yoksa eski yedeğin fotoğrafları
- * kayıtsız kalıp yer işgal ederdi.
+ * Fotoğrafları önce çözer, sonra mevcut depoyu tek işlemde değiştirir.
+ * Okuma, kota veya yazma hatasında eski fotoğraflar korunur.
  */
 export async function resimleriIceAktar(harita: Record<string, string>): Promise<void> {
-  await tumResimleriSil()
+  const resimler: [string, Blob][] = []
   for (const [id, dataUrl] of Object.entries(harita)) {
-    const blob = await (await fetch(dataUrl)).blob()
-    await resimYaz(id, blob)
+    if (!dataUrl.startsWith('data:')) throw new Error('Yedekte geçersiz fotoğraf adresi.')
+    const yanit = await fetch(dataUrl)
+    if (!yanit.ok) throw new Error('Yedekteki fotoğraf okunamadı.')
+    resimler.push([id, await yanit.blob()])
   }
+
+  await depo()('readwrite', async (magaza) => {
+    const islem = magaza.transaction
+    const tamamlanma = promisifyRequest(islem)
+    try {
+      magaza.clear()
+      for (const [id, blob] of resimler) magaza.put(blob, id)
+    } catch (hata) {
+      islem.abort()
+      await tamamlanma.catch(() => {})
+      throw hata
+    }
+    await tamamlanma
+  })
 }
 
 /** Toplam fotoğraf boyutu (bayt) — yedek almadan önce kullanıcıya gösterilir. */
