@@ -41,7 +41,7 @@ düzeltmeyi oradaki ilgili dosyada yap ve issue'ya bağla.
 
 ## Kurulum
 
-Gerekenler: Node.js 22 ve npm.
+Gerekenler: Node.js 22 (22.12 veya üzeri) ve npm.
 
 ```bash
 git clone https://github.com/YCistak/Rabi.git
