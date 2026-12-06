@@ -112,7 +112,7 @@ function kuyrugaSigdir(liste: GeriBildirim[]): GeriBildirim[] {
 
 /**
  * Bildirimi kaydeder; sınır dolmuşsa ya da metin geçersizse liste **olduğu
- * gibi** döner ve arayüz kaydın girmediğini uzunluktan anlar.
+ * gibi** (aynı dizi) döner. Dolu kuyrukta başarılı ekleme uzunluğu değiştirmez.
  */
 export function geriBildirimEkle(
   liste: GeriBildirim[],
@@ -131,6 +131,18 @@ export function geriBildirimEkle(
     denemeSayisi: 0,
   }
   return kuyrugaSigdir([...liste, yeni])
+}
+
+/** Gönderilecek yeni kaydı, kaydedilecek kuyrukla birlikte hazırlar. */
+export function geriBildirimGonderimeHazirla(
+  liste: GeriBildirim[],
+  tur: GeriBildirimTuru,
+  metin: string,
+  simdi: Date,
+): { liste: GeriBildirim[]; yeni: GeriBildirim } | null {
+  const guncel = geriBildirimEkle(liste, tur, metin, simdi)
+  if (guncel === liste) return null
+  return { liste: guncel, yeni: guncel[guncel.length - 1] }
 }
 
 /** Sırada bekleyenler — en eskiden başlayarak. */

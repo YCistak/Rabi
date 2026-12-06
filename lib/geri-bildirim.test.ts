@@ -7,6 +7,7 @@ import {
   bekleyenSayisi,
   denemeArtir,
   geriBildirimEkle,
+  geriBildirimGonderimeHazirla,
   geriBildirimFormVerisi,
   gonderildiIsaretle,
   gonderilecekler,
@@ -82,6 +83,24 @@ describe('geriBildirimEkle', () => {
     const yeni = geriBildirimEkle(liste, 'baska', METIN, ERTESI)
     expect(yeni).toHaveLength(KUYRUK_SINIRI)
     expect(yeni.some((b) => b.kimlik === enEski)).toBe(false)
+  })
+})
+
+describe('geriBildirimGonderimeHazirla', () => {
+  it('dolu kuyrukta sayı değişmese de yeni bildirimi gönderime alır', () => {
+    const liste = doldur(KUYRUK_SINIRI)
+    const hazir = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)
+    expect(hazir?.liste).toHaveLength(KUYRUK_SINIRI)
+    expect(hazir?.yeni).toMatchObject({ metin: METIN, tarih: ERTESI.toISOString(), gonderildi: false })
+    expect(hazir?.liste[KUYRUK_SINIRI - 1]).toBe(hazir?.yeni)
+    expect(liste.some((b) => b.kimlik === hazir?.yeni.kimlik)).toBe(false)
+  })
+
+  it('geçersiz metni veya günlük sınırı geçen bildirimi gönderime almaz', () => {
+    let liste: GeriBildirim[] = []
+    for (let i = 0; i < GUNLUK_SINIR; i++) liste = geriBildirimEkle(liste, 'oneri', METIN, AN)
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, AN)).toBeNull()
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', 'kısa', ERTESI)).toBeNull()
   })
 })
 
