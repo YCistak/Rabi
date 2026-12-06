@@ -1,6 +1,6 @@
 'use client'
 
-import { Star } from 'lucide-react'
+import { Star, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
@@ -38,31 +38,31 @@ export function IzgaraHucreleri({
   onSec: (sira: number) => void
 }) {
   return (
-    <div className="grid grid-cols-6 gap-2" role="list" aria-label="Sorular">
+    <ul className="grid grid-cols-6 gap-2" aria-label="Sorular">
       {durumlar.map((durum, sira) => {
         const etiket = HUCRE_ETIKETI[durum]
         return (
-          <button
-            key={sira}
-            type="button"
-            role="listitem"
-            onClick={() => onSec(sira)}
-            aria-current={sira === aktif ? 'step' : undefined}
-            aria-label={`Soru ${sira + 1}, ${etiket}${isaretliler.has(sira) ? ', işaretli' : ''}`}
-            className={`rakam relative grid aspect-square min-h-11 place-items-center rounded-xl text-[15px] font-extrabold transition active:scale-95 ${HUCRE_RENGI[durum]} ${sira === aktif ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : ''}`}
-          >
-            {sira + 1}
-            {isaretliler.has(sira) && (
-              <Star
-                size={13}
-                aria-hidden
-                className="absolute -top-1 -right-1 fill-warning-dolu text-warning-dolu drop-shadow-sm"
-              />
-            )}
-          </button>
+          <li key={sira}>
+            <button
+              type="button"
+              onClick={() => onSec(sira)}
+              aria-current={sira === aktif ? 'step' : undefined}
+              aria-label={`Soru ${sira + 1}, ${etiket}${isaretliler.has(sira) ? ', işaretli' : ''}`}
+              className={`rakam relative grid aspect-square min-h-11 w-full place-items-center rounded-xl text-[15px] font-extrabold transition active:scale-95 ${HUCRE_RENGI[durum]} ${sira === aktif ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : ''}`}
+            >
+              {sira + 1}
+              {isaretliler.has(sira) && (
+                <Star
+                  size={13}
+                  aria-hidden
+                  className="absolute -top-1 -right-1 fill-warning-dolu text-warning-dolu drop-shadow-sm"
+                />
+              )}
+            </button>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }
 
@@ -140,16 +140,24 @@ export function SoruIzgarasi({
         <div className="tablet-orta-tutamac flex justify-center pt-1.5 pb-3">
           <span className="h-[5px] w-[42px] rounded-[3px] bg-border" />
         </div>
-        <div className="mb-3 flex items-baseline justify-between">
+        <div className="mb-3 flex items-center gap-3">
           <p id="soru-izgarasi-baslik" className="font-display text-lg font-extrabold tracking-tight">
             Sorular
           </p>
-          <p className="text-[13px] font-bold text-muted-foreground">
+          <p className="ml-auto text-[13px] font-bold text-muted-foreground">
             <span className="rakam">
               {cevaplanan}/{durumlar.length}
             </span>{' '}
             cevaplandı
           </p>
+          <button
+            type="button"
+            aria-label="Soru listesini kapat"
+            onClick={onKapat}
+            className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
         <IzgaraHucreleri durumlar={durumlar} isaretliler={isaretliler} aktif={aktif} onSec={onSec} />
         <IzgaraAciklamasi deneme={deneme && !bitti} />
