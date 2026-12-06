@@ -11,7 +11,8 @@ import {
 import { cihazdaMi, cihazdanFotograf, dosyadanFotograf, type Kaynak } from '@/lib/kamera'
 import { resimYaz } from '@/lib/resim-depo'
 import { bugun, cn, yeniId } from '@/lib/utils'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not } from '@/components/ui'
+import { DersSeridi } from '@/components/ders-seridi'
+import { Alan, BaslikSatiri, Buton, Etiket, Kart, Not } from '@/components/ui'
 
 /**
  * Yanlış soru ekleme — fotoğrafı alan ve kaydeden ortak parça.
@@ -167,13 +168,14 @@ export function EklemeFormu({
       <Kart className="space-y-3">
         <div>
           <Etiket id="banka-ders">Ders</Etiket>
-          {/* Yazılmıyor, seçiliyor: Kaydet bir ders seçilene kadar pasif. */}
-          <div className="flex flex-wrap gap-2" role="group" aria-labelledby="banka-ders">
-            {CALISMA_DERSLERI.map((d) => (
-              <Cip key={d} secili={ders === d} className="rounded-xl" onClick={() => setDers(d)}>
-                {d}
-              </Cip>
-            ))}
+          {/* Yazılmıyor, seçiliyor: Kaydet bir ders seçilene kadar pasif.
+              Şerit Pomodoro ve Soru Takibi ile ortak (`DersSeridi`). */}
+          <div role="group" aria-labelledby="banka-ders">
+            <DersSeridi
+              dersler={[...CALISMA_DERSLERI]}
+              secili={ders || null}
+              onSec={(d) => setDers(d ?? '')}
+            />
           </div>
         </div>
 

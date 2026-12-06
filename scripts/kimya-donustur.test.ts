@@ -1,3 +1,4 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BANKA_DIZINLERI } from '../lib/soru-bankasi/dizin'
 import { cevir, soruOzeti } from './kimya-donustur.mjs'
@@ -46,10 +47,24 @@ describe('kimya dönüştürme', () => {
     expect(soruOzeti({ ...ham, kazanim: 'başka' }, svg)).toBe(ozet)
   })
 
-  it('kimya dizininde 9. ve 10. sınıf dolu, 11. boş', () => {
+  it('kimya dizininde 9, 10 ve 11. sınıf sınıf başına 500 soruyla dolu', () => {
     const sayi = (s: number) => BANKA_DIZINLERI.kimya.find((d) => d.sinif === s)!.temalar.flatMap((t) => t.konular).reduce((t, k) => t + k.sayi, 0)
-    expect([sayi(9), sayi(10)]).toEqual([500, 500])
-    expect(sayi(11)).toBe(0)
+    expect([sayi(9), sayi(10), sayi(11)]).toEqual([500, 500, 500])
     expect(BANKA_DIZINLERI.matematik.length && BANKA_DIZINLERI.fizik.length).toBe(3)
+  })
+
+  it('11. sınıf: kimlikler benzersiz, şekil sayısı 397, her şekil dosyası mevcut ve boş değil', () => {
+    const klasor = 'lib/soru-bankasi/veri'
+    const sorular = readdirSync(klasor).filter((d) => d.startsWith('kim11-') && d.endsWith('.json')).flatMap((d) => JSON.parse(readFileSync(`${klasor}/${d}`, 'utf8')) as { soru: string; gorsel?: { yol: string } }[])
+    expect(sorular).toHaveLength(500)
+    const anahtarlar = sorular.map((s) => `${s.soru}|${s.gorsel?.yol ?? ''}`)
+    expect(new Set(anahtarlar).size).toBe(500)
+    const yollar = sorular.flatMap((s) => (s.gorsel ? [s.gorsel.yol] : []))
+    expect(yollar).toHaveLength(397)
+    expect(new Set(yollar).size).toBe(397)
+    for (const yol of yollar) {
+      expect(yol).toMatch(/^soru-bankasi\/kimya\/11\/kim11-[a-z0-9-]+-\d{3}\.svg$/)
+      expect(existsSync(`public/${yol}`), yol).toBe(true)
+    }
   })
 })

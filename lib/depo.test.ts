@@ -2,15 +2,18 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   ANAHTARLAR,
   ayarlariNormalize,
+  denemeleriNormalize,
   elenenSoruSayisi,
   tumVeriyiSil,
   yedegiDogrula,
   yedegiUygula,
+  yedegiDenetimliUygula,
   yedekOlustur,
 } from './depo'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
+import { yedekResimleriniAyir } from './yedek-icerigi'
 import type { Yedek } from './types'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
@@ -64,6 +67,27 @@ describe('yedegiDogrula', () => {
     expect(yedegiDogrula(JSON.stringify({ uygulama: 'ortala' }))).toEqual({
       hata: 'Bu dosya Rabi yedeği değil.',
     })
+  })
+
+  it('eksik veya biçimi bozuk temel alanları reddeder', () => {
+    expect(yedegiDogrula(JSON.stringify({ uygulama: 'rabi', surum: 1 }))).toHaveProperty('hata')
+    for (const bozuk of [
+      { denemeler: null }, { sablonlar: [null] }, { devamsizlik: {} },
+      { denemeler: [{}] }, { sablonlar: [{ dersler: [null] }] }, { gunlukKayitlar: [{ tarih: '2026-08-05' }] },
+      { ayarlar: [] }, { hedef: undefined }, { tarih: 'geçersiz' }, { surum: 2 }, { yanlisSorular: [null] },
+    ]) {
+      expect(yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), ...bozuk }))).toHaveProperty('hata')
+    }
+  })
+
+  it('sonradan eklenen alanları içermeyen eski v1 yedeğini kabul eder', () => {
+    const eski = coz({
+      uygulama: 'rabi', surum: 1, tarih: '2026-08-05T12:00:00.000Z',
+      denemeler: [], sablonlar: [], gunlukKayitlar: [], devamsizlik: [],
+      rozetler: [], ayarlar: {}, hedef: null, gecmisYillar: [{ sinif: 9, ortalama: 90 }],
+    })
+    expect(eski.okulYillari[0]).toMatchObject({ sinif: 9, ortalama: 90 })
+    expect(eski.resimler).toBeUndefined()
   })
 
   it('bozuk JSON’u reddeder', () => {
@@ -203,7 +227,7 @@ describe('yedegiDogrula', () => {
     expect(coz(yedekOlustur(bos)).resimler).toBeUndefined()
   })
 
-  it('konu takibini taşır ve bozuk alanlarını süzer', () => {
+  it('kaldırılan Konu Takibi verisini eski yedekte olduğu gibi taşır', () => {
     const yedek = coz({
       ...yedekOlustur(bos),
       yksKonuTakibi: {
@@ -215,8 +239,11 @@ describe('yedegiDogrula', () => {
       },
     })
     expect(yedek.yksKonuTakibi).toEqual({
-      surum: 2,
-      konular: { 'tyt-mat-uslu': { okul: '2026-10-01', bitti: '2026-10-04' } },
+      surum: 1,
+      konular: {
+        'tyt-mat-uslu': { okul: '2026-10-01', bitti: '2026-10-04' },
+        'tyt-mat-koklu': { soru: 'bozuk' },
+      },
     })
   })
 
@@ -225,7 +252,7 @@ describe('yedegiDogrula', () => {
   })
 })
 
-describe('yedegiUygula — konu takibi', () => {
+describe('yedegiUygula — kaldırılan Konu Takibi', () => {
   function sahteDepo() {
     const depo = new Map<string, string>()
     vi.stubGlobal('localStorage', {
@@ -238,20 +265,20 @@ describe('yedegiUygula — konu takibi', () => {
     return depo
   }
 
-  it('yedekteki takibi yazar', () => {
+  it('yedekteki takibi yok sayar', () => {
     const depo = sahteDepo()
     const takip = { surum: 2 as const, konular: { 'tyt-mat-uslu': { bitti: '2026-10-04' } } }
     yedegiUygula({ ...yedekOlustur(bos), yksKonuTakibi: takip })
     vi.unstubAllGlobals()
-    expect(JSON.parse(depo.get(ANAHTARLAR.yksKonuTakibi)!)).toEqual(takip)
+    expect(depo.get('rabi-yks-konu-takibi')).toBeUndefined()
   })
 
   it('eski yedek mevcut takibe dokunmaz', () => {
     const depo = sahteDepo()
-    depo.set(ANAHTARLAR.yksKonuTakibi, '{"surum":1,"konular":{"a":{"okul":"2026-10-01"}}}')
+    depo.set('rabi-yks-konu-takibi', '{"surum":1,"konular":{"a":{"okul":"2026-10-01"}}}')
     yedegiUygula(yedekOlustur(bos))
     vi.unstubAllGlobals()
-    expect(depo.get(ANAHTARLAR.yksKonuTakibi)).toBe('{"surum":1,"konular":{"a":{"okul":"2026-10-01"}}}')
+    expect(depo.get('rabi-yks-konu-takibi')).toBe('{"surum":1,"konular":{"a":{"okul":"2026-10-01"}}}')
   })
 
   it('Soru Bankası test sonuçlarını yazar; eski yedek mevcut sonuçlara dokunmaz', () => {
@@ -318,5 +345,163 @@ describe('tumVeriyiSil', () => {
     tumVeriyiSil()
     vi.unstubAllGlobals()
     expect(depo.size).toBe(0)
+  })
+})
+
+describe('denemeleriNormalize — toplu grup', () => {
+  const taban = { id: 'd', sablonId: 'tyt', ad: 'TYT', tarih: '2026-05-01' }
+
+  it('alanı olmayan eski kayıt aynen kalır', () => {
+    const eski = { ...taban, sonuclar: [{ dersId: 'turkce', dogru: 30, yanlis: 2 }] }
+    expect(denemeleriNormalize([eski], [])[0]).toBe(eski)
+  })
+
+  it('geçerli toplu satır kalır, grubun ders satırları çıkar', () => {
+    const [d] = denemeleriNormalize(
+      [
+        {
+          ...taban,
+          sonuclar: [
+            { dersId: 'turkce', dogru: 30, yanlis: 2 },
+            { dersId: 'tarih', dogru: 3, yanlis: 0 },
+          ],
+          toplu: [{ grup: 'sosyal', dogru: 15, yanlis: 3 }],
+        },
+      ],
+      [],
+    )
+    expect(d.toplu).toEqual([{ grup: 'sosyal', dogru: 15, yanlis: 3 }])
+    expect(d.sonuclar.map((s) => s.dersId)).toEqual(['turkce'])
+  })
+
+  it('bozuk satırlar atılır, hiçbiri kalmazsa alan silinir', () => {
+    const [d] = denemeleriNormalize(
+      [
+        {
+          ...taban,
+          sonuclar: [],
+          toplu: [
+            { grup: 'sosyal', dogru: 18, yanlis: 5 },
+            { grup: 'fen', dogru: -1, yanlis: 0 },
+            { grup: 'edebiyat' as never, dogru: 1, yanlis: 0 },
+          ],
+        },
+      ],
+      [],
+    )
+    expect('toplu' in d).toBe(false)
+  })
+
+  it('yedekten geri yüklemede toplu alan kaybolmaz', () => {
+    const deneme = {
+      ...taban,
+      sonuclar: [{ dersId: 'turkce', dogru: 30, yanlis: 2 }],
+      toplu: [{ grup: 'fen' as const, dogru: 12, yanlis: 4 }],
+    }
+    const yedek = coz({ ...yedekOlustur({ ...bos, denemeler: [deneme] }) })
+    expect(yedek.denemeler[0]).toEqual(deneme)
+  })
+})
+
+/*
+  Ana sayfa eşya özelliği bu sürümde yok (kod `ozellik/rabi-giydir-sonraki-surum`
+  dalında). Önceki sürümün yedeklerinde `giydir` alanı, cihazlarında
+  `rabi-giydir` kaydı olabilir; ikisi de sorunsuz yok sayılmalı.
+*/
+describe('kaldırılan eşya kaydıyla geri uyum', () => {
+  const eskiKayit = { bas: 'kep', boyun: 'atki', tam: 'astronot' }
+
+  function sahteDepo() {
+    const depo = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => depo.get(k) ?? null,
+      setItem: (k: string, v: string) => void depo.set(k, v),
+      removeItem: (k: string) => void depo.delete(k),
+      key: (i: number) => [...depo.keys()][i] ?? null,
+      get length() { return depo.size },
+    })
+    return depo
+  }
+
+  it('yedekteki giydir alanı hata vermeden atılır', () => {
+    const sonuc = yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), giydir: eskiKayit }))
+    expect('hata' in sonuc).toBe(false)
+    if ('hata' in sonuc) return
+    expect('giydir' in sonuc.yedek).toBe(false)
+  })
+
+  it('bozuk giydir alanı da hata vermez', () => {
+    for (const bozuk of [null, 'kep', 42, ['x'], { bas: { yanlis: true } }]) {
+      expect('hata' in yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), giydir: bozuk }))).toBe(false)
+    }
+  })
+
+  it('geri yüklemede giydir kaydı yazılmaz, cihazdaki eski kayda dokunulmaz', () => {
+    const depo = sahteDepo()
+    depo.set('rabi-giydir', '{"bas":"tac"}')
+    const yedek = coz({ ...yedekOlustur(bos), giydir: eskiKayit })
+    expect(() => yedegiUygula(yedek)).not.toThrow()
+    vi.unstubAllGlobals()
+    expect(depo.get('rabi-giydir')).toBe('{"bas":"tac"}')
+  })
+
+  it('ANAHTARLAR artık giydir anahtarı taşımıyor', () => {
+    expect(Object.values(ANAHTARLAR)).not.toContain('rabi-giydir')
+  })
+
+  it('tüm veriyi sil eski giydir kaydını da temizler', () => {
+    const depo = sahteDepo()
+    depo.set('rabi-giydir', '{"bas":"kep"}')
+    tumVeriyiSil()
+    vi.unstubAllGlobals()
+    expect(depo.has('rabi-giydir')).toBe(false)
+  })
+})
+
+
+describe('kontrollü yedek yükleme', () => {
+  const oncekiSoru = { id: 'onceki', ders: 'matematik', tarih: '2026-11-01', resimId: 'foto', cozuldu: false }
+  const oncekiHam = JSON.stringify([oncekiSoru])
+  const gelen = { ...oncekiSoru, id: 'gelen' }
+
+  it('fotoğraf kimlik çakışmasını ayırır, çizim yeni fotoğrafı izler', () => {
+    const orijinal = yedekOlustur({
+      ...bos,
+      yanlisSorular: [gelen, { ...gelen, id: 'ikinci' }, { ...gelen, id: 'eksik', resimId: 'yok' }],
+      resimler: { foto: 'data:image/png;base64,AAAA', 'foto-cizim': 'data:image/png;base64,BBBB' },
+    })
+    const hazir = yedekResimleriniAyir(orijinal, 'yedek-test')
+    expect(hazir.yanlisSorular.map((s) => s.resimId)).toEqual(['yedek-test-0', 'yedek-test-0'])
+    expect(hazir.resimler).toEqual({
+      'yedek-test-0': 'data:image/png;base64,AAAA',
+      'yedek-test-0-cizim': 'data:image/png;base64,BBBB',
+    })
+    expect(orijinal.yanlisSorular[0].resimId).toBe('foto')
+  })
+
+  it('kota hatasında eski soru başvurularını tutar ve önceki yazımları geri alır', () => {
+    const gelenHam = yedekOlustur({ ...bos, yanlisSorular: [gelen], resimler: { foto: 'data:image/png;base64,AAAA' } })
+    const hazir = yedekResimleriniAyir(gelenHam, 'yedek-test')
+    const oncekiDenemeler = JSON.stringify([{ id: 'onceki-deneme' }])
+    const veri = new Map<string, string>([
+      [ANAHTARLAR.yanlisSorular, oncekiHam],
+      [ANAHTARLAR.denemeler, oncekiDenemeler],
+    ])
+    let hataVar = true
+    const saklama = {
+      getItem: (k: string) => veri.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (hataVar && k === ANAHTARLAR.yanlisSorular) throw new Error('QuotaExceededError')
+        veri.set(k, v)
+      },
+      removeItem: (k: string) => { veri.delete(k) },
+    }
+    expect(() => yedegiDenetimliUygula(hazir, saklama)).toThrow('QuotaExceededError')
+    expect(veri.get(ANAHTARLAR.yanlisSorular)).toBe(oncekiHam)
+    expect(veri.get(ANAHTARLAR.denemeler)).toBe(oncekiDenemeler)
+    expect(veri.size).toBe(2)
+    hataVar = false
+    yedegiDenetimliUygula(hazir, saklama)
+    expect(JSON.parse(veri.get(ANAHTARLAR.yanlisSorular)!)[0].resimId).toBe('yedek-test-0')
   })
 })

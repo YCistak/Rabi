@@ -7,10 +7,8 @@ import type { Gorev } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import type { AylikOzetArsivi } from './ozet'
 import type { OkumaSeansi } from './konu/okuma-suresi'
-import type { YksTakip } from './konu-takibi/kayit'
 import type { Kaynak } from './kaynak-takibi/kaynak'
 import type { TemaTercihi } from './tema'
-import type { Giyilenler } from './giydir'
 import type { SoruBankasiKaydi, SoruBankasiTestleri } from './soru-bankasi/tip'
 
 // ---------------------------------------------------------------------------
@@ -83,6 +81,18 @@ export type DersSonuc = {
   yanlis: number
 }
 
+/**
+ * Ders ders ayrılmadan girilebilen ders grubu. Üyelik şablon dersinin
+ * kimliğinden gelir, tek yerde: `lib/toplu-grup.ts`.
+ */
+export type TopluGrup = 'sosyal' | 'fen'
+
+/**
+ * Bir grubun toplu sonucu ("sosyalden 20 doğru 0 yanlış"). O grubun
+ * derslerinin `sonuclar`da satırı olmaz: grup ya toplu ya ders ders girilir.
+ */
+export type TopluSonuc = { grup: TopluGrup; dogru: number; yanlis: number }
+
 export type Deneme = {
   id: string
   sablonId: string
@@ -90,6 +100,12 @@ export type Deneme = {
   /** 'YYYY-AA-GG' */
   tarih: string
   sonuclar: DersSonuc[]
+  /**
+   * Toplu girilen gruplar. Eski kayıtlarda alan yok; varsa o grubun dersleri
+   * ders istatistiğinde bu deneme için boş kalır (toplu sonuç derslere
+   * bölünmez — bkz. `docs/kurallar/denemeler.md`).
+   */
+  toplu?: TopluSonuc[]
   not?: string
 }
 
@@ -464,11 +480,8 @@ export type Yedek = {
    */
   konuIlerleme?: KonuIlerlemeleri
   bilinmeyenKartlar?: BilinmeyenKart[]
-  /**
-   * Konu Takibi'nin elle işaretlenen aşamaları. Eski yedeklerde yok — geri
-   * yüklemede yazılmıyor, kullanıcının mevcut kaydına dokunulmuyor.
-   */
-  yksKonuTakibi?: YksTakip
+  /** Kaldırılan Konu Takibi'nin eski yedek verisi; uyumluluk için korunur. */
+  yksKonuTakibi?: unknown
   /**
    * Kaynak Takibi'nin kitapları ve tikleri. Eski yedeklerde yok — geri
    * yüklemede yazılmıyor, kullanıcının mevcut kaydına dokunulmuyor.
@@ -481,11 +494,6 @@ export type Yedek = {
    * yok — geri yüklemede yazılmıyor, cihazdaki sonuçlara dokunulmuyor.
    */
   soruBankasiTestleri?: SoruBankasiTestleri
-  /**
-   * Rabi'yi Giydir: yuva → eşya. Eski yedeklerde yok — geri yüklemede
-   * yazılmıyor, Rabi'nin üstündekilere dokunulmuyor.
-   */
-  giydir?: Giyilenler
   /**
    * Kapanmış ayların hesaplanmış özetleri. Eski yedeklerde yok; geri
    * yüklemede cihazdaki arşivle **birleştiriliyor**, üstüne yazılmıyor.
