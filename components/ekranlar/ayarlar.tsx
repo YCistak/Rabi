@@ -74,6 +74,7 @@ import type {
   PuanTuru,
   Sablon,
   YanlisSoru,
+  Yedek,
 } from '@/lib/types'
 
 /** Alan seçilmemişken satırda ve çipte görünen ad. */
@@ -198,6 +199,8 @@ export function AyarlarEkrani({
   const [sifirlamaAcik, setSifirlamaAcik] = useState(false)
   const [tanitimOnayi, setTanitimOnayi] = useState(false)
   const [yedekSecimiAcik, setYedekSecimiAcik] = useState(false)
+  const [bekleyenYedek, setBekleyenYedek] = useState<Yedek | null>(null)
+  const yedekIslemde = useRef(false)
   const [durum, setDurum] = useState<string | null>(null)
   const [izinReddedildi, setIzinReddedildi] = useState(false)
   const [fotoBoyut, setFotoBoyut] = useState(0)
@@ -306,25 +309,27 @@ export function AyarlarEkrani({
     )
   }
 
-  const geriYukle = async (ham: string) => {
-    const sonuc = yedegiDogrula(ham)
-    if ('hata' in sonuc) {
-      setDurum(sonuc.hata)
-      return
-    }
+  const geriYukle = async (yedek: Yedek) => {
+    if (yedekIslemde.current) return
+    yedekIslemde.current = true
+    setDurum('Yedek yükleniyor…')
 
-    const elenen = elenenSoruSayisi(sonuc.yedek)
-    const hazir = yedekResimleriniAyir(sonuc.yedek)
+    let elenen: number
+    let hazir: Yedek
     try {
+      elenen = elenenSoruSayisi(yedek)
+      hazir = yedekResimleriniAyir(yedek)
       const resimler = hazir.resimler ?? {}
       if (Object.keys(resimler).length) await resimleriIceAktar(resimler)
     } catch {
+      yedekIslemde.current = false
       setDurum('Yedek yüklenemedi. Mevcut fotoğraflar değiştirilmedi.')
       return
     }
     try {
       yedegiDenetimliUygula(hazir)
     } catch {
+      yedekIslemde.current = false
       setDurum('Yedek kaydedilemedi. Önceki fotoğrafların silinmedi; cihazda yer açıp tekrar dene.')
       return
     }
@@ -684,7 +689,9 @@ export function AyarlarEkrani({
           <Satir
             Simge={Upload}
             baslik="Yedeği yükle"
-            onClick={() => dosyaRef.current?.click()}
+            onClick={() => {
+              if (!yedekIslemde.current && !bekleyenYedek && !sifirlamaAcik) dosyaRef.current?.click()
+            }}
             sag={
               <ChevronRight
                 size={18}
@@ -713,7 +720,7 @@ export function AyarlarEkrani({
             sag={
               <button
                 type="button"
-                onClick={() => setSifirlamaAcik(true)}
+                onClick={() => { if (!yedekIslemde.current && !bekleyenYedek) setSifirlamaAcik(true) }}
                 className="flex h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-ikincil-dolu px-3.5 text-[12.5px] font-extrabold text-white transition active:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ikincil"
               >
                 <Trash2 size={14} aria-hidden />
@@ -730,11 +737,34 @@ export function AyarlarEkrani({
         accept="application/json,.json"
         className="hidden"
         onChange={async (e) => {
-          const dosya = e.target.files?.[0]
-          if (!dosya) return
-          await geriYukle(await dosya.text())
-          e.target.value = ''
+          const dosya = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (!dosya || yedekIslemde.current || bekleyenYedek || sifirlamaAcik) return
+          yedekIslemde.current = true
+          try {
+            const sonuc = yedegiDogrula(await dosya.text())
+            if ('hata' in sonuc) setDurum(sonuc.hata)
+            else {
+              setDurum(null)
+              setBekleyenYedek(sonuc.yedek)
+            }
+          } catch {
+            setDurum('Yedek dosyası okunamadı. Verilerin değiştirilmedi.')
+          } finally {
+            yedekIslemde.current = false
+          }
         }}
+      />
+
+      <Onay
+        acik={bekleyenYedek !== null}
+        baslik="Mevcut veriler değiştirilsin mi?"
+        aciklama="Yedekteki kayıtlar bu cihazdaki kayıtların yerini alabilir. Fotoğrafı bulunmayan yanlış soru kayıtları yüklenmez. İstersen önce mevcut verilerinin yedeğini indir."
+        onayMetni="Yedeği yükle"
+        onOnayla={() => {
+          if (bekleyenYedek) void geriYukle(bekleyenYedek)
+        }}
+        onIptal={() => setBekleyenYedek(null)}
       />
 
       <Onay
@@ -743,6 +773,8 @@ export function AyarlarEkrani({
         aciklama="Bütün denemeler, okul notların, soru kayıtların, yanlış soru fotoğrafların ve şablonların kalıcı olarak silinecek. Önce yedek almadıysan geri dönüşü yok."
         onayMetni="Hepsini sil"
         onOnayla={async () => {
+          if (yedekIslemde.current || bekleyenYedek) return
+          yedekIslemde.current = true
           // Fotoğraflar ayrı depoda (IndexedDB); localStorage temizliği onlara
           // dokunmuyor. Silinmezlerse kayıtsız blob olarak yer işgal ederler.
           await tumResimleriSil().catch(() => {})

@@ -69,6 +69,27 @@ describe('yedegiDogrula', () => {
     })
   })
 
+  it('eksik veya biçimi bozuk temel alanları reddeder', () => {
+    expect(yedegiDogrula(JSON.stringify({ uygulama: 'rabi', surum: 1 }))).toHaveProperty('hata')
+    for (const bozuk of [
+      { denemeler: null }, { sablonlar: [null] }, { devamsizlik: {} },
+      { denemeler: [{}] }, { sablonlar: [{ dersler: [null] }] }, { gunlukKayitlar: [{ tarih: '2026-08-05' }] },
+      { ayarlar: [] }, { hedef: undefined }, { tarih: 'geçersiz' }, { surum: 2 }, { yanlisSorular: [null] },
+    ]) {
+      expect(yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), ...bozuk }))).toHaveProperty('hata')
+    }
+  })
+
+  it('sonradan eklenen alanları içermeyen eski v1 yedeğini kabul eder', () => {
+    const eski = coz({
+      uygulama: 'rabi', surum: 1, tarih: '2026-08-05T12:00:00.000Z',
+      denemeler: [], sablonlar: [], gunlukKayitlar: [], devamsizlik: [],
+      rozetler: [], ayarlar: {}, hedef: null, gecmisYillar: [{ sinif: 9, ortalama: 90 }],
+    })
+    expect(eski.okulYillari[0]).toMatchObject({ sinif: 9, ortalama: 90 })
+    expect(eski.resimler).toBeUndefined()
+  })
+
   it('bozuk JSON’u reddeder', () => {
     expect(yedegiDogrula('{ bu json değil')).toEqual({
       hata: 'Dosya geçerli bir JSON değil.',
