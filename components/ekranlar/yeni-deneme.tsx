@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
-import { Alan, Buton, Etiket, Kart, Not, useKapatmaOnayi } from '@/components/ui'
+import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
 import {
   EklemeFormu,
   FotografDugmeleri,
@@ -29,6 +29,7 @@ import {
   type SablonGrubu,
 } from '@/lib/toplu-grup'
 import { DenemeOkut } from '@/components/deneme-okut'
+import { denemeOkumaAktariminiHazirla, type DenemeOkumaAktarimi } from '@/lib/deneme-okuma-aktarim'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { bosSifir } from '@/lib/bos-sifir'
 import { TarihSecici } from '@/components/tarih-secici'
@@ -472,6 +473,22 @@ export function YeniDenemeEkrani({
     )
   })
 
+  const [okumaUyarisi, setOkumaUyarisi] = useState('')
+  const [okumaOnayi, setOkumaOnayi] = useState<DenemeOkumaAktarimi | null>(null)
+
+  const okumayiUygula = ({ dersler, ayrilacakGruplar }: DenemeOkumaAktarimi) => {
+    setGirisler((onceki) => {
+      const yeni = { ...onceki }
+      for (const ders of dersler) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
+      return yeni
+    })
+    setToplu((onceki) => {
+      const yeni = { ...onceki }
+      for (const grup of ayrilacakGruplar) delete yeni[grup]
+      return yeni
+    })
+  }
+
   /** Bir grubun derslerinden herhangi birine sayı yazılmış mı? */
   const grupDersleriDoluMu = (grup: SablonGrubu) =>
     grup.dersIdleri.some((id) => {
@@ -821,23 +838,23 @@ export function YeniDenemeEkrani({
       </div>
 
       <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
-        setGirisler((onceki) => {
-          const yeni = { ...onceki }
-          for (const ders of okunanlar) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
-          return yeni
-        })
-        // Okut ders ders okuyor: okunan dersi olan toplu grup ders derse döner,
-        // grup kutuları boşaltılır.
-        setToplu((onceki) => {
-          const yeni = { ...onceki }
-          for (const g of gruplar) {
-            if (yeni[g.grup] && okunanlar.some((o) => g.dersIdleri.includes(o.dersId))) {
-              delete yeni[g.grup]
-            }
-          }
-          return yeni
-        })
+        const aktarim = denemeOkumaAktariminiHazirla(okunanlar, sablon.dersler.map((d) => d.id), gruplar, toplu, girisler)
+        setOkumaUyarisi(aktarim.korunacakGruplar.length > 0
+          ? `${aktarim.korunacakGruplar.map((g) => TOPLU_GRUP_ADI[g]).join(', ')} için tüm dersler okunamadı. Elle girilen toplamlar değişmedi.`
+          : '')
+        if (!aktarim.dersler.length) return
+        if (aktarim.mevcutDegisecek) setOkumaOnayi(aktarim)
+        else okumayiUygula(aktarim)
       }} />
+      {okumaUyarisi && <Not tur="uyari" className="mb-3">{okumaUyarisi}</Not>}
+      <Onay
+        acik={okumaOnayi !== null}
+        baslik="Mevcut netler değiştirilsin mi?"
+        aciklama="Okunan sayılar, eşleşen derslerde elle girilmiş sayıların veya tamamen okunan grupların toplamlarının yerine geçecek."
+        onayMetni="Okunanı aktar"
+        onOnayla={() => { if (okumaOnayi) okumayiUygula(okumaOnayi) }}
+        onIptal={() => setOkumaOnayi(null)}
+      />
       <div>
       <p className="mb-2 text-xs font-semibold text-muted-foreground">Elle gir</p>
       <Kart className="overflow-hidden p-0 rounded-[18px] border border-border">
