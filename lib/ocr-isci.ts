@@ -3,7 +3,8 @@ import { ctcCoz, dahaIyiOcrOkumasi, kutulariBul, okumalariSirala } from './ocr-c
 
 // Tek iş parçacığı Android WebView'in paylaşımlı bellek iznine ihtiyaç duymaz.
 ort.env.wasm.numThreads = 1
-ort.env.wasm.wasmPaths = new URL('/ocr/', self.location.origin).href
+// capacitor:// adresinin origin'i 'null' olabilir; işçinin tam adresini kullan.
+ort.env.wasm.wasmPaths = new URL('./', self.location.href).href
 ort.env.logLevel = 'error'
 
 function bildirim(metin: string) { self.postMessage({ tur: 'ilerleme', metin }) }
