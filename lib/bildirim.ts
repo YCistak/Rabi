@@ -76,48 +76,60 @@ const GORUNUS = {
   iconColor: '#D9622F',
 } as const
 
-/**
- * Seans bitiminde çalacak bildirimi kurar. Uygulama arka plandayken de zil
- * çalsın diye; uygulama önde bitirirse `pomodoroIptal` ile geri alınır.
- */
-export async function pomodoroPlanla(bitisZamani: number, mola: boolean) {
-  if (!(await izinVarMi())) return
-  // Geçmişe planlama Android'de anında tetiklenir; bir saniyelik pay bırakılıyor.
-  if (bitisZamani - Date.now() < 1000) return
+let pomodoroBildirimSurumu = 0
+let pomodoroBildirimSirasi: Promise<void> = Promise.resolve()
 
-  try {
-    await LocalNotifications.cancel({ notifications: [{ id: POMODORO_ID }] })
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: POMODORO_ID,
-          title: mola ? 'Mola bitti' : 'Seans bitti',
-          body: mola
-            ? 'Hazırsan bir tur daha? 🐰'
-            : 'Biraz ara ver. 🐰',
-          ...GORUNUS,
-          schedule: {
-            at: new Date(bitisZamani),
-            // Ekran kapalı ve telefon uykudayken (Doze) sayaç dolduğunda
-            // bildirim gecikmesin; öğrenci masada çalışırken sürenin
-            // bittiğini tam zamanında duymalı.
-            allowWhileIdle: true,
+/** Native yazımlar sıraya girer; geciken izin sorgusu sırayı tutmaz. */
+function pomodoroBildirimiSirala(islem: () => Promise<void>): Promise<void> {
+  pomodoroBildirimSirasi = pomodoroBildirimSirasi.then(islem, islem)
+  return pomodoroBildirimSirasi
+}
+
+/** Seans bitiş bildirimini, halen son istekse kurar. */
+export async function pomodoroPlanla(bitisZamani: number, mola: boolean) {
+  const surum = ++pomodoroBildirimSurumu
+  if (!(await izinVarMi()) || surum !== pomodoroBildirimSurumu) return
+  return pomodoroBildirimiSirala(async () => {
+    // Geçmişe planlama Android'de anında tetiklenir.
+    if (surum !== pomodoroBildirimSurumu || bitisZamani - Date.now() < 1000) return
+    try {
+      await LocalNotifications.cancel({ notifications: [{ id: POMODORO_ID }] })
+      if (surum !== pomodoroBildirimSurumu || bitisZamani - Date.now() < 1000) return
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: POMODORO_ID,
+            title: mola ? 'Mola bitti' : 'Seans bitti',
+            body: mola
+              ? 'Hazırsan bir tur daha? 🐰'
+              : 'Biraz ara ver. 🐰',
+            ...GORUNUS,
+            schedule: {
+              at: new Date(bitisZamani),
+              // Ekran kapalı ve telefon uykudayken (Doze) sayaç dolduğunda
+              // bildirim gecikmesin; öğrenci masada çalışırken sürenin
+              // bittiğini tam zamanında duymalı.
+              allowWhileIdle: true,
+            },
           },
-        },
-      ],
-    })
-  } catch {
-    // Bildirim kurulamasa da sayaç çalışmaya devam etsin.
-  }
+        ],
+      })
+    } catch {
+      // Bildirim kurulamasa da sayaç çalışmaya devam etsin.
+    }
+  })
 }
 
 export async function pomodoroIptal() {
+  ++pomodoroBildirimSurumu
   if (!eklentiVar()) return
-  try {
-    await LocalNotifications.cancel({ notifications: [{ id: POMODORO_ID }] })
-  } catch {
-    // yoksay
-  }
+  return pomodoroBildirimiSirala(async () => {
+    try {
+      await LocalNotifications.cancel({ notifications: [{ id: POMODORO_ID }] })
+    } catch {
+      // yoksay
+    }
+  })
 }
 
 /**
