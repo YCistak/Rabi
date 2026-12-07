@@ -64,6 +64,7 @@ export interface BildirimKolu {
   bildirimler: HataBildirimi[]
   /** Günlük sınır dolduysa yeni bildirim kaydedilmiyor. */
   sinirda: boolean
+  yenilenme?: string
   /** Gönderim izni; `'verildi'` olmadan hiçbir bildirim ağa çıkmıyor. */
   izin: BildirimIzni
   /** Sebep zorunlu: sebepsiz bildirim kaydedilmiyor. Not yalnızca "Başka"da. */
@@ -154,9 +155,10 @@ export function BildirimDugmesi({
         {!kompakt && (bildirildi ? `Bildirildi · ${SEBEP_ADI[kayit.sebep]}` : 'Bu soru hatalı')}
       </button>
 
-      {reddedildi && !bildirildi && (
+      {reddedildi && kol.sinirda && !bildirildi && (
         <p className="mt-1.5 text-[12px] font-semibold leading-snug text-muted-foreground">
-          Bugünlük bildirim sınırına ulaştın. Yarın yeniden bildirebilirsin.
+          Günlük bildirim sınırına ulaştın.
+          {kol.yenilenme && ` Sınır ${kol.yenilenme} civarında yenilenir.`}
         </p>
       )}
 
