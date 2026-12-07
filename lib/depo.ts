@@ -425,6 +425,31 @@ export function pomodoroAyariniNormalize(
   }
 }
 
+/** Eski yedekte olmayan tercihleri varsayılanla doldurup cihazdan silme. */
+function yedekPomodoroAyariniCoz(ham: unknown): Partial<PomodoroAyar> | undefined {
+  if (typeof ham !== 'object' || ham === null || Array.isArray(ham)) return undefined
+  const veri = ham as Record<string, unknown>
+  const ayar: Partial<PomodoroAyar> = {}
+  for (const alan of ['calisma', 'kisaMola', 'uzunMola', 'turSayisi', 'provaSuresi'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'number' && Number.isInteger(deger) && deger > 0) ayar[alan] = deger
+  }
+  const sesSeviyesi = veri.sesSeviyesi
+  if (typeof sesSeviyesi === 'number' && sesSeviyesi >= 0 && sesSeviyesi <= 1) ayar.sesSeviyesi = sesSeviyesi
+  for (const alan of ['ekraniAcikTut', 'odakKilidi', 'rahatsizEtme', 'kilitTanitimiGoruldu'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'boolean') ayar[alan] = deger
+  }
+  const ses = veri.ses
+  if (ses === 'yok') ayar.ses = ses
+  else if (typeof ses === 'string' && ses.startsWith('lofi:')) ayar.ses = `lofi:${ses.slice(5)}`
+  const uygulamalar = veri.kilitliUygulamalar
+  if (Array.isArray(uygulamalar) && uygulamalar.every((v): v is string => typeof v === 'string' && v.length > 0)) {
+    ayar.kilitliUygulamalar = uygulamalar
+  }
+  return Object.keys(ayar).length ? ayar : undefined
+}
+
 /**
  * Kayıtlı ayarları güncel şemaya taşır. Sürüm yükseltmesinde eksik alan kalırsa
  * (örn. `gunlukHedef`) hesaplar NaN üretir; varsayılanlarla doldurulur.
@@ -772,9 +797,7 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       pomodoroGecmis: dizi<PomodoroSeans>(nesne.pomodoroGecmis),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut pomodoro ayarına dokunulmuyor.
-      pomodoroAyar: nesne.pomodoroAyar
-        ? pomodoroAyariniNormalize(nesne.pomodoroAyar as Partial<PomodoroAyar>)
-        : undefined,
+      pomodoroAyar: yedekPomodoroAyariniCoz(nesne.pomodoroAyar),
       hedef: (nesne.hedef as Hedef | null) ?? null,
       // Yedek yükleyen kullanıcı uygulamayı zaten kurmuş demektir; kurulum tekrar sorulmaz
       ayarlar: { ...ayarlariNormalize(nesne.ayarlar as Ayarlar), kurulumTamamlandi: true },
@@ -1019,7 +1042,17 @@ export function yedegiUygula(
   }
   yazim(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
   // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
-  if (yedek.pomodoroAyar) yazim(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
+  if (yedek.pomodoroAyar) {
+    const ham = okuHam(ANAHTARLAR.pomodoroAyar)
+    const mevcut: unknown = ham === null ? {} : JSON.parse(ham)
+    if (typeof mevcut !== 'object' || mevcut === null || Array.isArray(mevcut)) {
+      throw new Error('Mevcut Pomodoro ayarları okunamadı.')
+    }
+    yazim(
+      ANAHTARLAR.pomodoroAyar,
+      pomodoroAyariniNormalize({ ...mevcut, ...yedek.pomodoroAyar }),
+    )
+  }
   yazim(ANAHTARLAR.hedef, yedek.hedef)
   yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
   yazim(

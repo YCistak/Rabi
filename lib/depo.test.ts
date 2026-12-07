@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   ANAHTARLAR,
+  VARSAYILAN_POMODORO,
   ayarlariNormalize,
   denemeleriNormalize,
   elenenSoruSayisi,
@@ -693,4 +694,57 @@ it('arşivli not geri yüklemesi yazılamazsa önceki kayıtları geri alır', (
   saklama.set(anahtar, '{bozuk')
   expect(() => yedegiDenetimliUygula(yedek, depo)).toThrow()
   expect(saklama.get(anahtar)).toBe('{bozuk')
+})
+
+
+describe('kısmi Pomodoro yedeğini denetimli geri yükleme', () => {
+  const anahtar = ANAHTARLAR.pomodoroAyar
+  const eski = JSON.stringify({
+    ...VARSAYILAN_POMODORO, calisma: 45, rahatsizEtme: true, provaSuresi: 65,
+    kilitliUygulamalar: ['ornek.uygulama'],
+  })
+
+  it('yalnız gelen geçerli alanları uygular; false ve boş listeyi korur', () => {
+    const bellek = new Map<string, string>([[anahtar, eski]])
+    const depo = {
+      getItem: (k: string) => bellek.get(k) ?? null,
+      setItem: (k: string, v: string) => { bellek.set(k, v) },
+      removeItem: (k: string) => { bellek.delete(k) },
+    }
+    const yedek = coz({
+      ...yedekOlustur(bos),
+      pomodoroAyar: { calisma: 30, kisaMola: -1, kilitliUygulamalar: [123] },
+    })
+    expect(yedek.pomodoroAyar).toEqual({ calisma: 30 })
+    yedegiDenetimliUygula(yedek, depo)
+    expect(JSON.parse(bellek.get(anahtar)!)).toMatchObject({
+      calisma: 30, kisaMola: VARSAYILAN_POMODORO.kisaMola, rahatsizEtme: true,
+      provaSuresi: 65, kilitliUygulamalar: ['ornek.uygulama'],
+    })
+    yedegiDenetimliUygula(coz(yedekOlustur(bos)), depo)
+    expect(JSON.parse(bellek.get(anahtar)!)).toMatchObject({ calisma: 30, rahatsizEtme: true })
+    yedegiDenetimliUygula(coz({
+      ...yedekOlustur(bos), pomodoroAyar: { rahatsizEtme: false, kilitliUygulamalar: [] },
+    }), depo)
+    expect(JSON.parse(bellek.get(anahtar)!)).toMatchObject({
+      calisma: 30, rahatsizEtme: false, kilitliUygulamalar: [],
+    })
+  })
+
+  it('Pomodoro yazılamazsa önceki kayıtları geri alır ve hatayı bildirir', () => {
+    const bellek = new Map<string, string>([[anahtar, eski], [ANAHTARLAR.denemeler, '[]']])
+    const onceki = new Map(bellek)
+    const depo = {
+      getItem: (k: string) => bellek.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (k === anahtar) throw new Error('kota')
+        bellek.set(k, v)
+      },
+      removeItem: (k: string) => { bellek.delete(k) },
+    }
+    expect(() => yedegiDenetimliUygula(coz({
+      ...yedekOlustur(bos), pomodoroAyar: { calisma: 30 },
+    }), depo)).toThrow('kota')
+    expect(bellek).toEqual(onceki)
+  })
 })
