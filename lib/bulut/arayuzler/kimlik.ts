@@ -32,7 +32,7 @@ export interface KimlikSaglayici {
   cikisYap(): Promise<Sonuc<void>>
   /**
    * `yenidenGiris` taze giriş yaptırır (aynı adapter'ın giriş işlevlerinden
-   * biriyle). Apple'da token iptali adapter'ın işidir; iptal olmazsa hesap silinmez.
+   * biriyle). Apple'da `yenidenGiris` `girisYap('apple')` olmalı; token iptali adapter'ın işidir; iptal olmazsa hesap silinmez.
    */
   hesabiSil(yenidenGiris: () => Promise<void>): Promise<Sonuc<void>>
 }

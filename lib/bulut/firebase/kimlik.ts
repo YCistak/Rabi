@@ -6,7 +6,6 @@ import {
   createUserWithEmailAndPassword,
   deleteUser,
   onAuthStateChanged,
-  revokeAccessToken,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithCredential,
@@ -43,13 +42,10 @@ async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
 
 class FirebaseKimlik implements KimlikSaglayici {
   /**
-   * Son Apple girişinden gelen OAuth erişim belirteci; `revokeAccessToken`
-   * için gerekir. Yalnız bellekte, hiçbir yere yazılmaz.
-   * TODO(doğrulanmadı): yerli Apple akışı `credential.accessToken` döndürmeyebilir
-   * (yalnız `authorizationCode`/`idToken`). Gerçek iPhone'da Faz 0 spike'ı; boşsa
-   * `hesabiSil` Apple hesabını SİLMEZ (plan §6.1).
+   * Son Apple girişinden gelen tek kullanımlık `authorizationCode`; Apple token
+   * iptali (`revokeAccessToken`) için gerekir. Yalnız bellekte, hiçbir yere yazılmaz.
    */
-  private appleErisimBelirteci: string | null = null
+  private appleYetkiKodu: string | null = null
 
   mevcut(): Kullanici | null {
     return kullaniciyaCevir(kimlikAl().currentUser)
@@ -81,7 +77,7 @@ class FirebaseKimlik implements KimlikSaglayici {
           ? GoogleAuthProvider.credential(c.idToken, c.accessToken)
           : new OAuthProvider('apple.com').credential({ idToken: c.idToken, rawNonce: c.nonce })
       const girdi = await signInWithCredential(kimlikAl(), kimlikBilgisi)
-      this.appleErisimBelirteci = s === 'apple' ? (c.accessToken ?? null) : null
+      this.appleYetkiKodu = s === 'apple' ? (sonuc.credential?.authorizationCode ?? null) : null
       return kullaniciyaCevir(girdi.user) as Kullanici
     })
   }
@@ -125,7 +121,7 @@ class FirebaseKimlik implements KimlikSaglayici {
 
   async cikisYap(): Promise<Sonuc<void>> {
     const sonuc = await sarmala(() => signOut(kimlikAl()))
-    this.appleErisimBelirteci = null
+    this.appleYetkiKodu = null
     if (sonuc.tamam && Capacitor.isNativePlatform()) {
       // Yerli Google/Apple oturumu da kapansın; başarısızlığı çıkışı bozmaz.
       await FirebaseAuthentication.signOut().catch(() => undefined)
@@ -134,18 +130,22 @@ class FirebaseKimlik implements KimlikSaglayici {
   }
 
   /**
-   * Hesap silme iskeleti (plan §6.1). Sıra: taze giriş → (Apple ise token
-   * iptali) → `deleteUser`. İptal başarısızsa hesap SİLİNMEZ.
+   * Hesap silme (plan §6.1), sunucusuz. Sıra: taze giriş → (Apple ise
+   * `authorizationCode` ile token iptali) → `deleteUser`. İptal başarısızsa
+   * ya da kod yoksa hesap SİLİNMEZ.
    *
-   * TODO(Faz 1+): Firestore'daki kullanıcı belgelerinin toplu silinmesi
-   * `deleteUser`'dan ÖNCE buraya eklenecek; şu an bulutta veri yok.
-   * TODO(doğrulanmadı): `revokeAccessToken` için Firebase konsolunda Apple
-   * sağlayıcısına Services ID + Team ID + Key ID + `.p8` girilmiş olmalı;
-   * yerli akıştan erişim belirteci alınamazsa web akışı gerekir (spike).
+   * `yenidenGiris` aynı adapter'ın `girisYap('apple')` çağrısını yapmalıdır;
+   * Apple kodu o girişten alınır (eski kod önce silinir, bayat kod kullanılmaz).
+   *
+   * TODO(Faz 1+): Firestore kullanıcı belgelerinin silinmesi `deleteUser`'dan
+   * ÖNCE buraya eklenecek; şu an bulutta veri yok.
+   * TODO(doğrulanmadı): gerçek iPhone'da `revokeAccessToken` için Firebase
+   * konsolunda Apple sağlayıcısı (Services ID/Team ID/Key ID/.p8) tanımlı olmalı.
    */
   async hesabiSil(yenidenGiris: () => Promise<void>): Promise<Sonuc<void>> {
     const onceki = kimlikAl().currentUser
     if (!onceki) return basarisiz('yetki', 'Önce giriş yapmalısın.')
+    this.appleYetkiKodu = null
     try {
       await yenidenGiris()
     } catch (hata) {
@@ -155,19 +155,27 @@ class FirebaseKimlik implements KimlikSaglayici {
     // Yeniden giriş başka hesaba geçtiyse yanlış hesap silinmesin.
     if (!u || u.uid !== onceki.uid) return basarisiz('yetki', 'Yeniden giriş aynı hesapla yapılmadı.')
 
-    return sarmala(async () => {
+    const sonuc = await sarmala(async () => {
       if (saglayiciBul(u) === 'apple') {
-        if (!this.appleErisimBelirteci) {
+        const kod = this.appleYetkiKodu
+        if (!kod) {
           throw new BulutHatasi(
             'gecersiz',
-            'Apple hesabı şu an uygulamadan silinemiyor. Hesabını silmek için bizimle iletişime geç.',
+            'Apple doğrulama kodu alınamadı. Lütfen Apple ile yeniden giriş yapıp tekrar dene.',
           )
         }
-        await revokeAccessToken(kimlikAl(), this.appleErisimBelirteci)
+        // Yerli taraf `auth.revokeToken(withAuthorizationCode:)` çağırır.
+        await FirebaseAuthentication.revokeAccessToken({ token: kod })
       }
       await deleteUser(u)
-      this.appleErisimBelirteci = null
-    }).then((s) => (s.tamam ? tamamBos() : s))
+    })
+    this.appleYetkiKodu = null
+    if (!sonuc.tamam) return sonuc
+    if (Capacitor.isNativePlatform()) {
+      // Yerli oturum kalıntısı temizlensin; başarısızlığı silmeyi bozmaz.
+      await FirebaseAuthentication.signOut().catch(() => undefined)
+    }
+    return tamamBos()
   }
 }
 
