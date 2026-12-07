@@ -146,7 +146,9 @@ describe('dagilimOrtalamasi', () => {
 describe('yilSiralamasi', () => {
   it('tablodaki eşikte tablo değerini verir', () => {
     // 2026 EA, 550 ve üstü → 12 aday
-    expect(yilSiralamasi(550, 'ea', 2026).siralama).toBe(12)
+    expect(yilSiralamasi(550, 'ea', 2026)).toMatchObject({ siralama: 12, tabloDisi: false })
+    const [altPuan, altSira] = yilVerisi(2026).yerlestirme.ea[0]
+    expect(yilSiralamasi(altPuan, 'ea', 2026)).toMatchObject({ siralama: altSira, tabloDisi: false })
   })
 
   it('puan arttıkça sıralama küçülür', () => {
@@ -174,11 +176,26 @@ describe('siralamaTahmini', () => {
   it('üç yılın hepsini döndürür ve bant tutarlı', () => {
     const sonuc = siralamaTahmini(400, 'ea')
     expect(sonuc.yillar).toHaveLength(3)
-    expect(sonuc.enIyi).toBeLessThanOrEqual(sonuc.enKotu)
-    for (const y of sonuc.yillar) {
-      expect(y.siralama).toBeGreaterThanOrEqual(sonuc.enIyi)
-      expect(y.siralama).toBeLessThanOrEqual(sonuc.enKotu)
-    }
+    const siralar = sonuc.yillar.map((yil) => yil.siralama)
+    expect(sonuc.yillar.every((yil) => !yil.tabloDisi)).toBe(true)
+    expect(sonuc.enIyi).toBe(Math.min(...siralar))
+    expect(sonuc.enKotu).toBe(Math.max(...siralar))
+  })
+})
+
+describe('sıralama bandının veri sınırları', () => {
+  it.each([114, 560])('%s puanı için tablo sınırından bir bant türetmez', (puan) => {
+    const sonuc = siralamaTahmini(puan, 'say')
+    expect(sonuc.yillar.every((yil) => yil.tabloDisi)).toBe(true)
+    expect(sonuc.enIyi).toBeNull()
+    expect(sonuc.enKotu).toBeNull()
+  })
+
+  it.each([115, 550])('%s uç puanı için geçerli bant verir', (puan) => {
+    const sonuc = siralamaTahmini(puan, 'say')
+    expect(sonuc.yillar.every((yil) => !yil.tabloDisi)).toBe(true)
+    expect(sonuc.enIyi).not.toBeNull()
+    expect(sonuc.enKotu).not.toBeNull()
   })
 })
 
