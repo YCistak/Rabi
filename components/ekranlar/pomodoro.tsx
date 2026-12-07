@@ -34,7 +34,7 @@ import {
   ozelProva,
   type Prova,
 } from '@/lib/sinav-provasi'
-import { izinIste, pomodoroIptal, pomodoroPlanla } from '@/lib/bildirim'
+import { pomodoroIptal, pomodoroPlanla } from '@/lib/bildirim'
 import {
   odakKilidiDesteklenir,
   odakKilidiKapatilinca,
@@ -332,8 +332,7 @@ export function PomodoroEkrani({
       Daha önce kalıcı olarak reddedilmişse sistem penceresi hiç açılmıyor,
       `izinIste` sessizce false dönüyor ve tur normal başlıyor.
     */
-    void izinIste()
-    void pomodoroPlanla(bitis, asama !== 'calisma')
+    void pomodoroPlanla(bitis, asama !== 'calisma', true)
     /*
       Yerli servis her turda kuruluyor — molada da. Asıl işi kilit ekranındaki
       sayaç ve mola da bir sayaç: "kaç dakika sonra masaya dönüyorum" sorusunun

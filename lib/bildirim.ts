@@ -86,9 +86,10 @@ function pomodoroBildirimiSirala(islem: () => Promise<void>): Promise<void> {
 }
 
 /** Seans bitiş bildirimini, halen son istekse kurar. */
-export async function pomodoroPlanla(bitisZamani: number, mola: boolean) {
+export async function pomodoroPlanla(bitisZamani: number, mola: boolean, izinIstensin = false) {
   const surum = ++pomodoroBildirimSurumu
-  if (!(await izinVarMi()) || surum !== pomodoroBildirimSurumu) return
+  const izin = await (izinIstensin ? izinIste() : izinVarMi())
+  if (!izin || surum !== pomodoroBildirimSurumu) return
   return pomodoroBildirimiSirala(async () => {
     // Geçmişe planlama Android'de anında tetiklenir.
     if (surum !== pomodoroBildirimSurumu || bitisZamani - Date.now() < 1000) return
