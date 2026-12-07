@@ -20,6 +20,30 @@ const config: CapacitorConfig = {
     allowsLinkPreview: false,
     preferredContentMode: 'mobile',
   },
+  plugins: {
+    // Oturumu JS SDK tutuyor (lib/bulut/firebase/kimlik.ts her çağrıda
+    // `skipNativeAuth: true` veriyor); burada da aynısı, tutarsızlık olmasın.
+    // E-posta/parola JS SDK ile, `providers` yalnız yerli kimlik sağlayıcılar.
+    FirebaseAuthentication: {
+      skipNativeAuth: true,
+      providers: ['google.com', 'apple.com'],
+    },
+  },
+  experimental: {
+    ios: {
+      spm: {
+        // SwiftPM paket kimliği çakışmasını önler (eklenti README'si).
+        packageOptions: {
+          '@capacitor-firebase/authentication': { symlink: true },
+        },
+        // Facebook SDK'sı gereksiz; yalnız Google trait'i açık.
+        swiftToolsVersion: '6.1',
+        packageTraits: {
+          '@capacitor-firebase/authentication': ['Google'],
+        },
+      },
+    },
+  },
 }
 
 export default config
