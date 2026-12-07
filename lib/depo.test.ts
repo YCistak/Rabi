@@ -4,15 +4,19 @@ import {
   ayarlariNormalize,
   denemeleriNormalize,
   elenenSoruSayisi,
+  paylasilanDepoyuGuncelle,
   tumVeriyiSil,
   yedegiDogrula,
   yedegiUygula,
+  yedegiDenetimliUygula,
   yedekOlustur,
 } from './depo'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
+import { yedekResimleriniAyir } from './yedek-icerigi'
 import type { Yedek } from './types'
+import { eskiNotlariAyir, gorevEkle, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevSil, type EskiNot, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
   denemeler: [],
@@ -65,6 +69,27 @@ describe('yedegiDogrula', () => {
     expect(yedegiDogrula(JSON.stringify({ uygulama: 'ortala' }))).toEqual({
       hata: 'Bu dosya Rabi yedeği değil.',
     })
+  })
+
+  it('eksik veya biçimi bozuk temel alanları reddeder', () => {
+    expect(yedegiDogrula(JSON.stringify({ uygulama: 'rabi', surum: 1 }))).toHaveProperty('hata')
+    for (const bozuk of [
+      { denemeler: null }, { sablonlar: [null] }, { devamsizlik: {} },
+      { denemeler: [{}] }, { sablonlar: [{ dersler: [null] }] }, { gunlukKayitlar: [{ tarih: '2026-08-05' }] },
+      { ayarlar: [] }, { hedef: undefined }, { tarih: 'geçersiz' }, { surum: 2 }, { yanlisSorular: [null] },
+    ]) {
+      expect(yedegiDogrula(JSON.stringify({ ...yedekOlustur(bos), ...bozuk }))).toHaveProperty('hata')
+    }
+  })
+
+  it('sonradan eklenen alanları içermeyen eski v1 yedeğini kabul eder', () => {
+    const eski = coz({
+      uygulama: 'rabi', surum: 1, tarih: '2026-08-05T12:00:00.000Z',
+      denemeler: [], sablonlar: [], gunlukKayitlar: [], devamsizlik: [],
+      rozetler: [], ayarlar: {}, hedef: null, gecmisYillar: [{ sinif: 9, ortalama: 90 }],
+    })
+    expect(eski.okulYillari[0]).toMatchObject({ sinif: 9, ortalama: 90 })
+    expect(eski.resimler).toBeUndefined()
   })
 
   it('bozuk JSON’u reddeder', () => {
@@ -433,4 +458,239 @@ describe('kaldırılan eşya kaydıyla geri uyum', () => {
     vi.unstubAllGlobals()
     expect(depo.has('rabi-giydir')).toBe(false)
   })
+})
+
+
+describe('kontrollü yedek yükleme', () => {
+  const oncekiSoru = { id: 'onceki', ders: 'matematik', tarih: '2026-11-01', resimId: 'foto', cozuldu: false }
+  const oncekiHam = JSON.stringify([oncekiSoru])
+  const gelen = { ...oncekiSoru, id: 'gelen' }
+
+  it('fotoğraf kimlik çakışmasını ayırır, çizim yeni fotoğrafı izler', () => {
+    const orijinal = yedekOlustur({
+      ...bos,
+      yanlisSorular: [gelen, { ...gelen, id: 'ikinci' }, { ...gelen, id: 'eksik', resimId: 'yok' }],
+      resimler: { foto: 'data:image/png;base64,AAAA', 'foto-cizim': 'data:image/png;base64,BBBB' },
+    })
+    const hazir = yedekResimleriniAyir(orijinal, 'yedek-test')
+    expect(hazir.yanlisSorular.map((s) => s.resimId)).toEqual(['yedek-test-0', 'yedek-test-0'])
+    expect(hazir.resimler).toEqual({
+      'yedek-test-0': 'data:image/png;base64,AAAA',
+      'yedek-test-0-cizim': 'data:image/png;base64,BBBB',
+    })
+    expect(orijinal.yanlisSorular[0].resimId).toBe('foto')
+  })
+
+  it('kota hatasında eski soru başvurularını tutar ve önceki yazımları geri alır', () => {
+    const gelenHam = yedekOlustur({ ...bos, yanlisSorular: [gelen], resimler: { foto: 'data:image/png;base64,AAAA' } })
+    const hazir = yedekResimleriniAyir(gelenHam, 'yedek-test')
+    const oncekiDenemeler = JSON.stringify([{ id: 'onceki-deneme' }])
+    const veri = new Map<string, string>([
+      [ANAHTARLAR.yanlisSorular, oncekiHam],
+      [ANAHTARLAR.denemeler, oncekiDenemeler],
+    ])
+    let hataVar = true
+    const saklama = {
+      getItem: (k: string) => veri.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (hataVar && k === ANAHTARLAR.yanlisSorular) throw new Error('QuotaExceededError')
+        veri.set(k, v)
+      },
+      removeItem: (k: string) => { veri.delete(k) },
+    }
+    expect(() => yedegiDenetimliUygula(hazir, saklama)).toThrow('QuotaExceededError')
+    expect(veri.get(ANAHTARLAR.yanlisSorular)).toBe(oncekiHam)
+    expect(veri.get(ANAHTARLAR.denemeler)).toBe(oncekiDenemeler)
+    expect(veri.size).toBe(2)
+    hataVar = false
+    yedegiDenetimliUygula(hazir, saklama)
+    expect(JSON.parse(veri.get(ANAHTARLAR.yanlisSorular)!)[0].resimId).toBe('yedek-test-0')
+  })
+})
+
+describe('paylaşılan görev deposu', () => {
+  it('ikinci sekme kendi eski görünümünden işlem yapsa da ilk yazımı korur', () => {
+    const bellek = new Map<string, string>([[ANAHTARLAR.hedef, '"koru"']])
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: (anahtar: string) => bellek.get(anahtar) ?? null,
+      setItem: (anahtar: string, deger: string) => bellek.set(anahtar, deger),
+    })
+    try {
+      const ilkSekme: Gorev[] = []
+      const ikinciSekme: Gorev[] = []
+      const ekle = (sekme: Gorev[], id: string) =>
+        paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, sekme, (guncel) =>
+          gorevEkle(guncel, {
+            id, metin: id, gun: '2026-12-06', saat: null,
+            kategori: 'diger', renk: 'gri', sure: null,
+          }) ?? guncel,
+        )
+      expect(ekle(ilkSekme, 'ilk').degisti).toBe(true)
+      expect(ekle(ikinciSekme, 'ikinci').deger.map((g) => g.id)).toEqual(['ilk', 'ikinci'])
+      expect(ikinciSekme).toEqual([])
+
+      const kalan = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, ilkSekme, (guncel) =>
+        gorevSil(guncel, 'ilk'),
+      )
+      expect(kalan.deger.map((g) => g.id)).toEqual(['ikinci'])
+      expect(JSON.parse(bellek.get(ANAHTARLAR.notlar) ?? '[]')).toEqual(kalan.deger)
+      expect(bellek.get(ANAHTARLAR.hedef)).toBe('"koru"')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('mevcut kayıt okunamadığında yeni listeyle üzerine yazmaz', () => {
+    const setItem = vi.fn()
+    const degistir = vi.fn((o: string[]) => [...o, 'yeni'])
+    vi.stubGlobal('localStorage', { getItem: () => '[yarım', setItem })
+    try {
+      expect(paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [], degistir))
+        .toEqual({ deger: [], degisti: false, okumaHatasi: true })
+      expect(degistir).not.toHaveBeenCalled()
+      expect(setItem).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('yazım başarısız olduğunda önceki değeri ve başarısız sonucu döndürür', () => {
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: () => '["önceki"]',
+      setItem: () => { throw new Error('disk dolu') },
+    })
+    try {
+      const sonuc = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [] as string[], (o) => [...o, 'yeni'])
+      expect(sonuc).toEqual({ deger: ['önceki'], degisti: false })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+
+describe('deneme için denetimli cihaz yazımı', () => {
+  it('ilk yazma başarısızsa eski denemeyi korur, tekrar denemede yalnız bir kayıt ekler', () => {
+    const eski = { id: 'eski', tarih: '2026-11-03' }
+    const yeni = { id: 'taslak', tarih: '2026-12-07' }
+    let ham = JSON.stringify([eski])
+    let hata = true
+    vi.stubGlobal('localStorage', {
+      getItem: () => ham,
+      setItem: (_anahtar: string, deger: string) => {
+        if (hata) throw new Error('QuotaExceededError')
+        ham = deger
+      },
+    })
+    const kaydet = () => paylasilanDepoyuGuncelle(ANAHTARLAR.denemeler, [] as typeof eski[], (o) =>
+      o.some((d) => d.id === yeni.id) ? o.map((d) => d.id === yeni.id ? yeni : d) : [...o, yeni],
+    )
+    try {
+      expect(kaydet().degisti).toBe(false)
+      expect(JSON.parse(ham)).toEqual([eski])
+      hata = false
+      expect(kaydet().degisti).toBe(true)
+      expect(kaydet().degisti).toBe(true)
+      expect(JSON.parse(ham)).toEqual([eski, yeni])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe('eski Yapılacaklar notları', () => {
+  const eski: EskiNot = {
+    id: 'tahta-1', metin: 'Uzun çalışma notu: ' + 'tam metin korunmalı. '.repeat(8) + '\nİkinci satır',
+    renk: 'pembe', x: 0.25, y: 0.75, bitti: true, gun: '2025-02-06',
+  }
+  const gorev: Gorev = {
+    id: 'guncel', metin: 'Tekrar', gun: '2026-12-06', saat: null,
+    kategori: 'tekrar', renk: 'gri', sure: null, bitti: false, yildiz: false,
+  }
+
+  it('görev temizliği, düzenleme ve silme tahta notunun tam metnini korur', () => {
+    const ham = [eski, { ...gorev, id: 'gecmis', gun: '2026-11-01' }, gorev]
+    const temiz = gorevleriNotlariKoruyarakGuncelle(ham, (g) =>
+      gorevleriTarihtenItibaren(g, '2026-12-03'),
+    )
+    const yeniden = JSON.parse(JSON.stringify(temiz)) as YapilacakKaydi[]
+    const degisti = gorevleriNotlariKoruyarakGuncelle(yeniden, (g) =>
+      [...gorevSil(g, gorev.id), { ...gorev, id: 'yeni' }],
+    )
+    expect(gorevleriNormalize(degisti).map((g) => g.id)).toEqual(['yeni'])
+    expect(eskiNotlariAyir(degisti)).toEqual([eski])
+    expect(eskiNotlariAyir([{ ...eski, gun: '' }])).toHaveLength(1)
+    expect(gorevleriNormalize([{ ...eski, gun: '' }])).toEqual([])
+    expect(gorevleriNotlariKoruyarakGuncelle(degisti, (g) => g)).toBe(degisti)
+  })
+
+  it('tarihsiz notu eski ve yeni yedeklerden tam metinle okur', () => {
+    const eskiYedek = coz({ ...yedekOlustur(bos), notlar: [eski] })
+    expect(eskiYedek.notlar).toBeUndefined()
+    expect(eskiYedek.eskiNotlar).toEqual([eski])
+    const yeniYedek = coz(yedekOlustur({ ...bos, notlar: [gorev], eskiNotlar: [eski] }))
+    expect(yeniYedek.notlar).toEqual([gorev])
+    expect(yeniYedek.eskiNotlar).toEqual([eski])
+    expect(coz({ ...yedekOlustur(bos), notlar: [{ anlamsiz: true }] }).notlar).toBeUndefined()
+  })
+
+  it('eksik görev alanı ile boş listeyi ayırır; saklama hatasında eski kayıt değişmez', () => {
+    const bellek = new Map<string, string>([[ANAHTARLAR.notlar, JSON.stringify([gorev, eski])]])
+    let yazimEngelli = false
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => bellek.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        if (yazimEngelli) throw new Error('depo dolu')
+        bellek.set(k, v)
+      },
+    })
+    try {
+      const yedektenNot = { ...eski, id: 'yedekten' }
+      const oku = () => JSON.parse(bellek.get(ANAHTARLAR.notlar)!)
+      yedegiUygula(coz({ ...yedekOlustur(bos), notlar: [yedektenNot] }))
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yedegiUygula(coz(yedekOlustur(bos)))
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yazimEngelli = true
+      const sonuc = paylasilanDepoyuGuncelle(ANAHTARLAR.notlar, [] as YapilacakKaydi[], (ham) =>
+        gorevleriNotlariKoruyarakGuncelle(ham, (g) => gorevSil(g, gorev.id)),
+      )
+      expect(sonuc.degisti).toBe(false)
+      expect(oku()).toEqual([gorev, eski, yedektenNot])
+      yazimEngelli = false
+      yedegiUygula(coz({ ...yedekOlustur(bos), notlar: [], eskiNotlar: [eski] }))
+      expect(oku()).toEqual([eski, yedektenNot])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+it('arşivli not geri yüklemesi yazılamazsa önceki kayıtları geri alır', () => {
+  const anahtar = ANAHTARLAR.notlar
+  const eskiNot = { id: 'n1', metin: 'Tam not', renk: 'sari' as const, x: .2, y: .3, bitti: false, gun: '2025-01-01' }
+  const eski = new Map<string, string>([[anahtar, JSON.stringify([eskiNot])], [ANAHTARLAR.denemeler, '[{"id":"eski"}]']])
+  const saklama = new Map(eski)
+  const yedek = { ...yedekOlustur(bos), eskiNotlar: [{ ...eskiNot, metin: 'Yedekteki sürüm' }] }
+  let hata = true
+  const depo = {
+    getItem: (k: string) => saklama.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (k === anahtar && hata) throw new Error('Yazılamadı')
+      saklama.set(k, v)
+    },
+    removeItem: (k: string) => { saklama.delete(k) },
+  }
+  expect(() => yedegiDenetimliUygula(yedek, depo)).toThrow('Yazılamadı')
+  expect(saklama).toEqual(eski)
+  hata = false
+  yedegiDenetimliUygula(yedek, depo)
+  yedegiDenetimliUygula(yedek, depo)
+  expect(JSON.parse(saklama.get(anahtar)!)).toEqual([eskiNot, ...yedek.eskiNotlar])
+  saklama.set(anahtar, '{bozuk')
+  expect(() => yedegiDenetimliUygula(yedek, depo)).toThrow()
+  expect(saklama.get(anahtar)).toBe('{bozuk')
 })

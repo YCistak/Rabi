@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
-import { Alan, Buton, Etiket, Kart, Not, useKapatmaOnayi } from '@/components/ui'
+import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
 import {
   EklemeFormu,
   FotografDugmeleri,
@@ -29,6 +29,7 @@ import {
   type SablonGrubu,
 } from '@/lib/toplu-grup'
 import { DenemeOkut } from '@/components/deneme-okut'
+import { denemeOkumaAktariminiHazirla, type DenemeOkumaAktarimi } from '@/lib/deneme-okuma-aktarim'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { bosSifir } from '@/lib/bos-sifir'
 import { TarihSecici } from '@/components/tarih-secici'
@@ -327,6 +328,7 @@ function bosGirisler(sablon: Sablon): Record<string, Giris> {
 const sayi = bosSifir
 
 export function YeniDenemeEkrani({
+  kapatmaRef,
   sablonlar,
   varsayilanSablonId,
   sinif,
@@ -339,6 +341,7 @@ export function YeniDenemeEkrani({
   onSeviyeDersleriKaydet,
   onVazgec,
 }: {
+  kapatmaRef: Ref<{ vazgec: () => void; onayGerekli: boolean }>
   sablonlar: Sablon[]
   varsayilanSablonId: string
   sinif: number
@@ -349,7 +352,7 @@ export function YeniDenemeEkrani({
   setYanlisSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
   /** "Dersleri düzenle": seçili sınıfın (11-12'de alanın) seviye tespit dersleri. */
   onSeviyeDersleriKaydet: (sinif: SeviyeSinifi, alan: PuanTuru, dersler: SablonDers[]) => void
-  onKaydet: (deneme: Deneme) => void
+  onKaydet: (deneme: Deneme) => boolean
   onVazgec: () => void
 }) {
   /*
@@ -423,6 +426,8 @@ export function YeniDenemeEkrani({
     if (dugme.right > kutu.right) serit.scrollLeft += dugme.left - kutu.left
   }, [])
   const [tarih, setTarih] = useState(duzenlenen?.tarih ?? bugun())
+  const [kayitHatasi, setKayitHatasi] = useState(false)
+  const [denemeKimligi] = useState(() => duzenlenen?.id ?? yeniId())
   const [ad, setAd] = useState(duzenlenen?.ad ?? '')
   const [girisler, setGirisler] = useState<Record<string, Giris>>(() => {
     if (!duzenlenen) {
@@ -471,6 +476,31 @@ export function YeniDenemeEkrani({
       }),
     )
   })
+
+  const [okumaUyarisi, setOkumaUyarisi] = useState('')
+  const [okumaOnayi, setOkumaOnayi] = useState<{
+    aktarim: DenemeOkumaAktarimi
+    sablonId: string
+    toplu: typeof toplu
+    girisler: typeof girisler
+  } | null>(null)
+  const guncelOkumaFormu = useRef({ sablon, gruplar, toplu, girisler })
+  useLayoutEffect(() => {
+    guncelOkumaFormu.current = { sablon, gruplar, toplu, girisler }
+  }, [sablon, gruplar, toplu, girisler])
+
+  const okumayiUygula = ({ dersler, ayrilacakGruplar }: DenemeOkumaAktarimi) => {
+    setGirisler((onceki) => {
+      const yeni = { ...onceki }
+      for (const ders of dersler) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
+      return yeni
+    })
+    setToplu((onceki) => {
+      const yeni = { ...onceki }
+      for (const grup of ayrilacakGruplar) delete yeni[grup]
+      return yeni
+    })
+  }
 
   /** Bir grubun derslerinden herhangi birine sayı yazılmış mı? */
   const grupDersleriDoluMu = (grup: SablonGrubu) =>
@@ -640,9 +670,9 @@ export function YeniDenemeEkrani({
     sayı ya da ad yazıldıysa, düzenlemede bir şey değiştiyse. Boş formu
     kapatmak bir şey kaybettirmez.
   */
-  const [ilkHal] = useState(() => JSON.stringify({ ad, girisler, toplu }))
+  const [ilkHal] = useState(() => JSON.stringify({ tarih, ad, girisler, toplu }))
   const girildi = duzenlenen
-    ? JSON.stringify({ ad, girisler, toplu }) !== ilkHal
+    ? JSON.stringify({ tarih, ad, girisler, toplu }) !== ilkHal
     : ad.trim() !== '' ||
       Object.values(girisler).some((g) => g.dogru !== '' || g.yanlis !== '') ||
       Object.values(toplu).some((g) => g !== undefined && (g.dogru !== '' || g.yanlis !== ''))
@@ -652,13 +682,19 @@ export function YeniDenemeEkrani({
       : 'Girdiğin sonuçlar kaydedilmez.',
   })
 
+  const vazgec = () => {
+    if (girildi) vazgecOnayi.sor(onVazgec)
+    else onVazgec()
+  }
+  useImperativeHandle(kapatmaRef, () => ({ vazgec, onayGerekli: girildi }))
+
   const kaydet = () => {
     if (hataliDers || bosMu || !tarihGecerli) return
     const aktifDersler = dersBilgileri.filter((d) => !d.topluMu)
     const aktifToplular = grupBilgileri.filter((g) => g.topluMu)
 
-    onKaydet({
-      id: duzenlenen?.id ?? yeniId(),
+    const kaydedildi = onKaydet({
+      id: denemeKimligi,
       sablonId: sablon.id,
       ad: ad.trim() || `${sablon.ad} ${denemeSayisi + 1}`,
       tarih,
@@ -672,6 +708,7 @@ export function YeniDenemeEkrani({
         toplu: aktifToplular.map((s) => ({ grup: s.grup.grup, dogru: s.dogru, yanlis: s.yanlis })),
       }),
     })
+    setKayitHatasi(!kaydedildi)
   }
 
   /*
@@ -698,7 +735,7 @@ export function YeniDenemeEkrani({
             {sablon.ad} · {toplamSoru(sablon)} soru · {katsayiYaz(sablon.yanlisKatsayi)}
           </p>
         </div>
-        <Buton bicim="hayalet" boy="simge" onClick={() => (girildi ? vazgecOnayi.sor(onVazgec) : onVazgec())} aria-label="Vazgeç">
+        <Buton bicim="hayalet" boy="simge" onClick={vazgec} aria-label="Vazgeç">
           <X size={20} />
         </Buton>
       </div>
@@ -821,23 +858,33 @@ export function YeniDenemeEkrani({
       </div>
 
       <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
-        setGirisler((onceki) => {
-          const yeni = { ...onceki }
-          for (const ders of okunanlar) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
-          return yeni
-        })
-        // Okut ders ders okuyor: okunan dersi olan toplu grup ders derse döner,
-        // grup kutuları boşaltılır.
-        setToplu((onceki) => {
-          const yeni = { ...onceki }
-          for (const g of gruplar) {
-            if (yeni[g.grup] && okunanlar.some((o) => g.dersIdleri.includes(o.dersId))) {
-              delete yeni[g.grup]
-            }
-          }
-          return yeni
-        })
+        const form = guncelOkumaFormu.current
+        if (form.sablon.id !== sablon.id) return
+        const aktarim = denemeOkumaAktariminiHazirla(okunanlar, form.sablon.dersler.map((d) => d.id), form.gruplar, form.toplu, form.girisler)
+        setOkumaUyarisi(aktarim.korunacakGruplar.length > 0
+          ? `${aktarim.korunacakGruplar.map((g) => TOPLU_GRUP_ADI[g]).join(', ')} için tüm dersler okunamadı. Elle girilen toplamlar değişmedi.`
+          : '')
+        if (!aktarim.dersler.length) return
+        if (aktarim.mevcutDegisecek) setOkumaOnayi({ aktarim, sablonId: sablon.id, toplu: form.toplu, girisler: form.girisler })
+        else okumayiUygula(aktarim)
       }} />
+      {okumaUyarisi && <Not tur="uyari" className="mb-3">{okumaUyarisi}</Not>}
+      <Onay
+        acik={okumaOnayi !== null}
+        baslik="Mevcut netler değiştirilsin mi?"
+        aciklama="Okunan sayılar, eşleşen derslerde elle girilmiş sayıların veya tamamen okunan grupların toplamlarının yerine geçecek."
+        onayMetni="Okunanı aktar"
+        onOnayla={() => {
+          if (!okumaOnayi) return
+          // Onay beklerken klavyeyle değişen forma eski kararı uygulama.
+          if (okumaOnayi.sablonId !== sablon.id || okumaOnayi.toplu !== toplu || okumaOnayi.girisler !== girisler) {
+            setOkumaUyarisi('Form değişti. Okunan sonuçlar aktarılmadı; yeniden okut.')
+            return
+          }
+          okumayiUygula(okumaOnayi.aktarim)
+        }}
+        onIptal={() => setOkumaOnayi(null)}
+      />
       <div>
       <p className="mb-2 text-xs font-semibold text-muted-foreground">Elle gir</p>
       <Kart className="overflow-hidden p-0 rounded-[18px] border border-border">
@@ -934,7 +981,7 @@ export function YeniDenemeEkrani({
 
       <div className="mt-3">
       <div className="flex gap-2">
-        <Buton bicim="ikincil" className="flex-1" onClick={onVazgec}>
+        <Buton bicim="ikincil" className="flex-1" onClick={vazgec}>
           Vazgeç
         </Buton>
         <Buton className="flex-1" onClick={kaydet} disabled={!!hataliDers || bosMu || !tarihGecerli}>
@@ -942,6 +989,11 @@ export function YeniDenemeEkrani({
           Kaydet
         </Buton>
       </div>
+      {kayitHatasi && (
+        <p role="alert" className="mt-2 text-center text-sm text-danger">
+          Deneme cihazda kaydedilemedi. Girdiğin bilgiler duruyor; tekrar deneyebilirsin.
+        </p>
+      )}
       {bosMu && !hataliDers && (
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Kaydetmek için en az bir derse sonuç gir.

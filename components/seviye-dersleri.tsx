@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import { Alan, Buton, Kart, Not, useKapatmaOnayi } from '@/components/ui'
 import { useGeriKatmani } from '@/lib/geri'
-import { DERS_EN_COK_SORU, dersleriDenetle, SEVIYE_DERS_SECENEKLERI } from '@/lib/seviye-tespit'
+import { DERS_EN_COK_SORU, dersleriDenetle, SEVIYE_DERS_SECENEKLERI, yeniOzelDersKimligi } from '@/lib/seviye-tespit'
 import type { Sablon, SablonDers } from '@/lib/types'
 
 /** Düzenlenen satır: soru sayısı yazılırken boş kalabilsin diye metin. */
@@ -50,6 +50,9 @@ export function SeviyeDersleri({
   onKapat: () => void
 }) {
   const [satirlar, setSatirlar] = useState<Satir[]>(() => satirlara(sablon.dersler))
+  const ayrilanDersler = useRef(new Set([
+    ...sablon.dersler, ...hazir.dersler, ...SEVIYE_DERS_SECENEKLERI,
+  ].map((ders) => ders.id)))
   const [ilkHal] = useState(() => JSON.stringify(satirlara(sablon.dersler)))
   const degisti = JSON.stringify(satirlar) !== ilkHal
   const onay = useKapatmaOnayi({ aciklama: 'Derslerde yaptığın değişiklikler kaydedilmez.' })
@@ -69,9 +72,8 @@ export function SeviyeDersleri({
 
   // Listede olmayan bir ders: kimliği adından bağımsız, ad değişse de net kaydı ona bağlı kalsın.
   const baskaDersEkle = () => {
-    let n = 1
-    while (satirlar.some((s) => s.id === `ders-${n}`)) n++
-    setSatirlar((onceki) => [...onceki, { id: `ders-${n}`, ad: '', soru: '10' }])
+    const id = yeniOzelDersKimligi(ayrilanDersler.current)
+    setSatirlar((onceki) => [...onceki, { id, ad: '', soru: '10' }])
   }
 
   return (
