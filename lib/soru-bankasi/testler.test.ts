@@ -21,6 +21,14 @@ describe('test sonuçları kaydı', () => {
     expect(testSonucuAl(kayit, 'k', 2)).toEqual(iyi)
   })
 
+  it('büyüyen testin önceki sonucunu tamamlanmış saymaz, depoda tutar', () => {
+    const kisa = { ...iyi, dogru: 3, yanlis: 1, bos: 1 }
+    const kayit = testSonucuYaz({}, 'k', 0, kisa)
+    expect(testSonucuAl(kayit, 'k', 0, 5)).toBe(kisa)
+    expect(testSonucuAl(kayit, 'k', 0, 6)).toBeUndefined()
+    expect(kayit.k['1']).toBe(kisa)
+  })
+
   it('aynı testin yeni sonucu eskisinin yerine geçer, ötekilere dokunmaz', () => {
     const kayit = testSonucuYaz(testSonucuYaz({}, 'k', 0, iyi), 'k', 1, iyi)
     expect(testSonucuYaz(kayit, 'k', 0, { ...iyi, dogru: 12, yanlis: 0 }).k['2']).toEqual(iyi)

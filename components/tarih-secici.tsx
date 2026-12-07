@@ -129,6 +129,12 @@ export function TarihSecici({
                 aria-label="Tarih seç"
                 tabIndex={-1}
                 onKeyDown={klavye}
+                onMouseDown={(olay) => {
+                  // Başlık ya da boşluğa tıklamak klavye odağını panelden çıkarmasın.
+                  if (olay.target instanceof Element && !olay.target.closest('button:not(:disabled)')) {
+                    olay.preventDefault()
+                  }
+                }}
                 className="pencere-girisi golge-kart relative w-full max-w-[340px] rounded-[22px] bg-card p-3"
               >
                 <div className="mb-1 flex justify-end">

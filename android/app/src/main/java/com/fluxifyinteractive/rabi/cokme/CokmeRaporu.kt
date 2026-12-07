@@ -116,7 +116,8 @@ object CokmeRaporu {
      */
     fun kaydet(kaynak: String, mesaj: String, yigin: String? = null, ek: Map<String, String> = emptyMap()) {
         val c = crashlytics() ?: return
-        val imza = "$kaynak|$mesaj"
+        val kareler = yiginCoz(yigin, kaynak)
+        val imza = "$kaynak|$mesaj|${kareler.firstOrNull()}|$ek"
 
         synchronized(gorulenler) {
             if (sayac >= OTURUM_SINIRI) return
@@ -128,7 +129,7 @@ object CokmeRaporu {
             c.setCustomKey("hata_kaynagi", kaynak)
             for ((ad, deger) in ek) c.setCustomKey(ad, deger)
             c.log("[$kaynak] $mesaj")
-            c.recordException(WebHatasi(mesaj).also { it.stackTrace = yiginCoz(yigin, kaynak) })
+            c.recordException(WebHatasi(mesaj).also { it.stackTrace = kareler })
         }
     }
 
@@ -148,16 +149,14 @@ object CokmeRaporu {
         if (yigin.isNullOrBlank()) {
             return arrayOf(StackTraceElement("web", kaynak, null, -1))
         }
-        val kareler = yigin.lineSequence()
-            .mapNotNull { KARE.find(it.trim()) }
-            .map { eslesme ->
-                val (fn, dosya, satir) = eslesme.destructured
-                StackTraceElement(
-                    dosyaAdi(dosya),
-                    fn.ifBlank { "(anonim)" },
-                    dosyaAdi(dosya),
-                    satir.toIntOrNull() ?: -1,
-                )
+        val kareler = yigin.take(16_384).lineSequence()
+            .mapNotNull { satir -> KARE.find(satir.trim()) }
+            .mapNotNull { eslesme ->
+                val (_, adres, satir, sutun) = eslesme.destructured
+                val dosya = yerelRaporDosyasi(adres) ?: return@mapNotNull null
+                // Minifiye kod çoğu zaman tek satırdır; sayısal sütun gruplamayı korur.
+                val konum = sutun.toIntOrNull()?.let { "web_sutun_$it" } ?: "web"
+                StackTraceElement(dosya, konum, dosya, satir.toIntOrNull() ?: -1)
             }
             .take(32)
             .toList()
@@ -165,10 +164,6 @@ object CokmeRaporu {
         return if (kareler.isEmpty()) arrayOf(StackTraceElement("web", kaynak, null, -1))
         else kareler.toTypedArray()
     }
-
-    /** `https://localhost/_next/static/chunks/abc.js` → `abc.js` */
-    private fun dosyaAdi(url: String): String =
-        url.substringBefore('?').substringAfterLast('/').ifBlank { "web" }
 
     private fun webViewSurumu(context: Context): String = runCatching {
         WebView.getCurrentWebViewPackage()?.let { "${it.packageName} ${it.versionName}" } ?: "bilinmiyor"
