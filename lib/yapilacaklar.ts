@@ -276,7 +276,7 @@ export function metniKirp(metin: string): string {
   return metin.trim().slice(0, EN_UZUN_GOREV)
 }
 
-/** İlk Yapılacaklar tahtasının tarihsiz, çok satırlı not kaydı. */
+/** İlk Yapılacaklar tahtasının çok satırlı not kaydı. */
 export type EskiNot = {
   id: string
   metin: string
@@ -284,21 +284,21 @@ export type EskiNot = {
   x: number
   y: number
   bitti: boolean
-  olusturma: string
+  gun?: string
+  olusturma?: string
 }
 
 export type YapilacakKaydi = Gorev | EskiNot
 
 export function eskiNotMu(ham: unknown): ham is EskiNot {
   if (typeof ham !== 'object' || ham === null) return false
-  const n = ham as Partial<EskiNot> & { gun?: unknown }
-  return (n.gun === undefined || n.gun === '')
-    && typeof n.id === 'string' && n.id.length > 0
+  const n = ham as Partial<EskiNot>
+  return typeof n.id === 'string' && n.id.length > 0
     && typeof n.metin === 'string'
     && typeof n.renk === 'string' && ['sari', 'pembe', 'mavi', 'yesil', 'mor'].includes(n.renk)
     && typeof n.x === 'number' && Number.isFinite(n.x)
     && typeof n.y === 'number' && Number.isFinite(n.y)
-    && typeof n.bitti === 'boolean' && typeof n.olusturma === 'string'
+    && typeof n.bitti === 'boolean'
 }
 
 export function eskiNotlariAyir(ham: unknown): EskiNot[] {
@@ -323,7 +323,7 @@ export function gorevleriNotlariKoruyarakGuncelle(
  *
  * Göç (kayıt sürümsüz bir dizi; şemayı okurken burası çeviriyor, eski
  * yedekler de aynı yoldan geçiyor):
- *  - tarihsiz tahta kâğıdı: görev listesine alınmaz, ayrı arşivde korunur;
+ *  - tahta kâğıdı: görev listesine alınmaz, ayrı arşivde korunur;
  *  - dilim dönemi görevi: `dilim` atılıyor, görev **saatsiz** kalıyor —
  *    dilimden saat uydurulmuyor;
  *  - saat bozuksa (`saatKirp` geçmiyorsa) saatsiz.
@@ -342,7 +342,7 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
   /** Gün başına kaç görev yazıldı — sınır burada tutuluyor. */
   const sayac = new Map<string, number>()
   for (const kayit of ham) {
-    if (typeof kayit !== 'object' || kayit === null) continue
+    if (typeof kayit !== 'object' || kayit === null || eskiNotMu(kayit)) continue
     const g = kayit as Partial<Gorev>
     if (typeof g.id !== 'string' || g.id === '') continue
     // Günü olmayan kayıt hiçbir güne ait değil; haftalık eleme onu atıyor.

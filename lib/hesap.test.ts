@@ -6,6 +6,7 @@ import {
   gunOzeti,
   hedefSerisi,
   ilerlemisSinif,
+  sinifYiliGuncelle,
   MEZUN,
   mezunMu,
   net,
@@ -422,5 +423,21 @@ describe('doğrudan OBP kilidi (mezun)', () => {
     expect(yilNotuSonrasiElleObp(450, null)).toBe(450)
     expect(yilNotuSonrasiElleObp(450, Number.NaN)).toBe(450)
     expect(yilNotuSonrasiElleObp(null, 80)).toBeNull()
+  })
+})
+
+describe('okul yılı geçişi', () => {
+  it('ağustostan eylüle yalnızca bir kez sınıf yükseltir', () => {
+    const agustos = sinifYiliGuncelle(9, 2025, new Date(2026, 7, 31, 23, 59))
+    expect(agustos).toEqual({ buYilSinif: 9, sinifYili: 2025 })
+    const eylul = sinifYiliGuncelle(agustos.buYilSinif, agustos.sinifYili, new Date(2026, 8, 1))
+    expect(eylul).toEqual({ buYilSinif: 10, sinifYili: 2026 })
+    expect(sinifYiliGuncelle(eylul.buYilSinif, eylul.sinifYili, new Date(2026, 8, 2))).toEqual(eylul)
+  })
+
+  it('geriye alınan ve geri düzeltilen cihaz tarihi sınıfı yeniden ilerletmez', () => {
+    const eskiTarih = sinifYiliGuncelle(10, 2026, new Date(2025, 9, 1))
+    expect(eskiTarih).toEqual({ buYilSinif: 10, sinifYili: 2026 })
+    expect(sinifYiliGuncelle(eskiTarih.buYilSinif, eskiTarih.sinifYili, new Date(2026, 9, 1))).toEqual(eskiTarih)
   })
 })

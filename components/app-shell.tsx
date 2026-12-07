@@ -40,7 +40,7 @@ import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
 import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
-import { egitimYili, gunlukToplam, ilerlemisSinif } from '@/lib/hesap'
+import { egitimYili, gunlukToplam, sinifYiliGuncelle } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
 import { ekranGoruntusuKaydet, geriGecisi, useGeriKaydirma } from '@/lib/geri-kaydirma'
 import { bildirilecekler, rozetDurumu, yeniRozetler, type Rozet } from '@/lib/rozetler'
@@ -63,7 +63,7 @@ import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
-import { bugun, cn, gunKaydir, yeniId } from '@/lib/utils'
+import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import type { Ekran, Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
@@ -199,6 +199,8 @@ function RabiUygulamasi() {
     baslangic?: DenemeBaslangici
   } | null>(null)
 
+  const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
+
   // Ana sayfadaki kısayolların sırası. Kaydı bu katman tutuyor: açılışı ekranlar
   // kendileri bildirseydi aynı olay birkaç yerden düşer, hangi yolun sayıldığı
   // da ekrandan ekrana değişirdi.
@@ -251,7 +253,7 @@ function RabiUygulamasi() {
   const ayarlar = ayarlariNormalize(ayarlarHam)
   useTema(ayarlar.tema)
 
-  const [denemeler, setDenemeler, denemelerHazir] = useYerelDepo<Deneme[]>(
+  const [denemeler, setDenemeler, denemelerHazir, kaliciDenemeGuncelle] = useYerelDepo<Deneme[]>(
     ANAHTARLAR.denemeler,
     [],
   )
@@ -753,19 +755,19 @@ function RabiUygulamasi() {
   /*
     Eylülde yeni ders yılı başlayınca kullanıcı bir üst sınıfa kendiliğinden
     geçer. Hesap **normalize edilmiş** ayarlara bakıyor, hama değil: `sinifYili`
-    alanı olmayan eski kurulumda ham değer `undefined` ve `ilerlemisSinif`
+    alanı olmayan eski kurulumda ham değer `undefined` ve sınıf hesabı
     NaN döndürüyordu; NaN kayda yazılıp JSON'da `null` oluyor ve ana sayfa
     "2039 YKS · 4673 gün kaldı" gösteriyordu. Bir kez yazılınca da bir daha
     düzelmiyordu.
   */
   useEffect(() => {
     if (!ayarlarHazir || !ayarlar.kurulumTamamlandi) return
-    const buYil = egitimYili()
-    const yeniSinif = ilerlemisSinif(ayarlar.buYilSinif, ayarlar.sinifYili, buYil)
-    if (yeniSinif !== ayarlarHam.buYilSinif || buYil !== ayarlarHam.sinifYili) {
-      setAyarlar((o) => ({ ...o, buYilSinif: yeniSinif, sinifYili: buYil }))
+    const yeni = sinifYiliGuncelle(ayarlar.buYilSinif, ayarlar.sinifYili, tariheCevir(bugunIso))
+    if (yeni.buYilSinif !== ayarlarHam.buYilSinif || yeni.sinifYili !== ayarlarHam.sinifYili) {
+      setAyarlar((o) => ({ ...o, ...yeni }))
     }
   }, [
+    bugunIso,
     ayarlarHazir,
     ayarlar.kurulumTamamlandi,
     ayarlar.buYilSinif,
@@ -986,7 +988,7 @@ function RabiUygulamasi() {
       return true
     }
     if (denemeFormu !== null) {
-      setDenemeFormu(null)
+      denemeKapatmaRef.current?.vazgec()
       return true
     }
     if (ekran !== null) {
@@ -1056,6 +1058,8 @@ function RabiUygulamasi() {
       !tanitim.tanitimdaMi &&
       !katmanVarMi() &&
       genelTest === null &&
+      // Onay isteyen form kaymaz; tamamlanan hareket yine geri işleyicisini çağırır.
+      denemeKapatmaRef.current?.onayGerekli !== true &&
       (denemeFormu !== null || ekran !== null || sekme !== 'ana'),
     geriGit,
     // Android'de geri hareketi geri tuşunun kendisi: gidecek yer kalmayınca
@@ -1070,13 +1074,14 @@ function RabiUygulamasi() {
 
   const denemeKaydet = useCallback(
     (deneme: Deneme) => {
-      setDenemeler((onceki) => {
+      const kaydedildi = kaliciDenemeGuncelle((onceki) => {
         const varMi = onceki.some((d) => d.id === deneme.id)
         return varMi ? onceki.map((d) => (d.id === deneme.id ? deneme : d)) : [...onceki, deneme]
       })
-      setDenemeFormu(null)
+      if (kaydedildi) setDenemeFormu(null)
+      return kaydedildi
     },
-    [setDenemeler],
+    [kaliciDenemeGuncelle],
   )
 
   /**
@@ -1141,6 +1146,7 @@ function RabiUygulamasi() {
   ) : denemeFormu !== null ? (
     <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-[40rem] tablet:px-8">
       <YeniDenemeEkrani
+        kapatmaRef={denemeKapatmaRef}
         sablonlar={sablonlar}
         varsayilanSablonId={ayarlar.varsayilanSablonId}
         sinif={ayarlar.buYilSinif}

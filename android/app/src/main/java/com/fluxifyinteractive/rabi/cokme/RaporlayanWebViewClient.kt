@@ -101,9 +101,9 @@ class RaporlayanWebViewClient(private val bridge: Bridge) : BridgeWebViewClient(
         val anaCerceve = request?.isForMainFrame ?: false
         CokmeRaporu.kaydet(
             kaynak = if (anaCerceve) "kaynak-yuklenemedi-ana" else "kaynak-yuklenemedi",
-            mesaj = "${error?.errorCode ?: 0}: ${error?.description ?: "bilinmiyor"}",
+            mesaj = "WebView hatası: ${error?.errorCode ?: 0}",
             ek = mapOf(
-                "istek_url" to (request?.url?.toString() ?: "bilinmiyor"),
+                "istek_dosya" to (yerelRaporDosyasi(request?.url?.toString()) ?: "web"),
                 "ana_cerceve" to anaCerceve.toString(),
             ),
         )
@@ -128,7 +128,6 @@ class RaporlayanWebViewClient(private val bridge: Bridge) : BridgeWebViewClient(
         CokmeRaporu.kaydet(
             kaynak = "http-hatasi",
             mesaj = "HTTP ${errorResponse?.statusCode ?: 0}",
-            ek = mapOf("istek_url" to (request.url?.toString() ?: "bilinmiyor")),
         )
     }
 
@@ -144,7 +143,6 @@ class RaporlayanWebViewClient(private val bridge: Bridge) : BridgeWebViewClient(
         CokmeRaporu.kaydet(
             kaynak = "ssl",
             mesaj = "SSL hatası: ${error?.primaryError ?: -1}",
-            ek = mapOf("ssl_url" to (error?.url ?: "bilinmiyor")),
         )
         super.onReceivedSslError(view, handler, error)
     }

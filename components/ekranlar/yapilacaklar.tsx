@@ -149,7 +149,7 @@ export function YapilacaklarEkrani({
         gorevDuzenle(gorevleriNormalize(ham), duzenlenen.id, duzen) ?? ham,
       )
       if (!kaydedildi) {
-        soyle('Görev güncellenemedi. Başka bir sekmede silinmiş olabilir.')
+        soyle('Görev güncellenemedi. Listeyi kontrol edip tekrar dene.')
         return
       }
       setSayfa(null)
@@ -162,7 +162,7 @@ export function YapilacaklarEkrani({
       ? false
       : setGorevler((ham) => gorevEkle(gorevleriNormalize(ham), yeni) ?? ham)
     if (!eklendi) {
-      soyle(`Bu günün listesi dolu (${EN_COK_GOREV} görev).`)
+      soyle('Görev eklenemedi. Liste dolu olabilir veya kayıt yapılamadı.')
       // Turda dolu gün kilitlemesin: tur listedeki ilk görevle sürüyor.
       if (tanitim) tanitim.gorevKaydedildi()
       return
@@ -195,7 +195,7 @@ export function YapilacaklarEkrani({
       gorevErtele(gorevleriNormalize(ham), gorev.id) ?? ham,
     )
     if (!ertelendi) {
-      soyle('Görev ertelenemedi. Liste dolu veya görev değişmiş olabilir.')
+      soyle('Görev ertelenemedi. Listeyi kontrol edip tekrar dene.')
       return
     }
     soyle('Görev ertesi güne ertelendi.')
@@ -262,8 +262,8 @@ export function YapilacaklarEkrani({
                 key={gorev.id}
                 gorev={gorev}
                 gecmis={gecmis}
-                onIsaretle={() => setGorevler((o) => gorevIsaretle(gorevleriNormalize(o), gorev.id))}
-                onYildiz={() => setGorevler((o) => gorevYildizla(gorevleriNormalize(o), gorev.id))}
+                onIsaretle={() => { if (!setGorevler((o) => o.some((g) => g.id === gorev.id) ? gorevIsaretle(gorevleriNormalize(o), gorev.id) : o)) soyle('Görev değiştirilemedi.') }}
+                onYildiz={() => { if (!setGorevler((o) => o.some((g) => g.id === gorev.id) ? gorevYildizla(gorevleriNormalize(o), gorev.id) : o)) soyle('Görev değiştirilemedi.') }}
                 onEylemler={() => (tanitim ? gorev === turSatiri && tanitim.menuyuAc() : setEylemli(gorev))}
                 onPomodoro={onPomodoroBaslat && (() => onPomodoroBaslat(gorev))}
                 turSatiri={gorev === turSatiri}
@@ -357,7 +357,7 @@ export function YapilacaklarEkrani({
         acik={silinecek !== null}
         baslik="Görev silinsin mi?"
         aciklama={silinecek ? `"${silinecek.metin}" listeden kalkacak.` : ''}
-        onOnayla={() => silinecek && setGorevler((o) => gorevSil(gorevleriNormalize(o), silinecek.id))}
+        onOnayla={() => { if (silinecek && !setGorevler((o) => o.some((g) => g.id === silinecek.id) ? gorevSil(gorevleriNormalize(o), silinecek.id) : o)) soyle('Görev silinemedi.') }}
         onIptal={() => setSilinecek(null)}
       />
     </div>
