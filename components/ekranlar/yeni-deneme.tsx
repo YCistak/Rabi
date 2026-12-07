@@ -474,7 +474,16 @@ export function YeniDenemeEkrani({
   })
 
   const [okumaUyarisi, setOkumaUyarisi] = useState('')
-  const [okumaOnayi, setOkumaOnayi] = useState<DenemeOkumaAktarimi | null>(null)
+  const [okumaOnayi, setOkumaOnayi] = useState<{
+    aktarim: DenemeOkumaAktarimi
+    sablonId: string
+    toplu: typeof toplu
+    girisler: typeof girisler
+  } | null>(null)
+  const guncelOkumaFormu = useRef({ sablon, gruplar, toplu, girisler })
+  useLayoutEffect(() => {
+    guncelOkumaFormu.current = { sablon, gruplar, toplu, girisler }
+  }, [sablon, gruplar, toplu, girisler])
 
   const okumayiUygula = ({ dersler, ayrilacakGruplar }: DenemeOkumaAktarimi) => {
     setGirisler((onceki) => {
@@ -838,12 +847,14 @@ export function YeniDenemeEkrani({
       </div>
 
       <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
-        const aktarim = denemeOkumaAktariminiHazirla(okunanlar, sablon.dersler.map((d) => d.id), gruplar, toplu, girisler)
+        const form = guncelOkumaFormu.current
+        if (form.sablon.id !== sablon.id) return
+        const aktarim = denemeOkumaAktariminiHazirla(okunanlar, form.sablon.dersler.map((d) => d.id), form.gruplar, form.toplu, form.girisler)
         setOkumaUyarisi(aktarim.korunacakGruplar.length > 0
           ? `${aktarim.korunacakGruplar.map((g) => TOPLU_GRUP_ADI[g]).join(', ')} için tüm dersler okunamadı. Elle girilen toplamlar değişmedi.`
           : '')
         if (!aktarim.dersler.length) return
-        if (aktarim.mevcutDegisecek) setOkumaOnayi(aktarim)
+        if (aktarim.mevcutDegisecek) setOkumaOnayi({ aktarim, sablonId: sablon.id, toplu: form.toplu, girisler: form.girisler })
         else okumayiUygula(aktarim)
       }} />
       {okumaUyarisi && <Not tur="uyari" className="mb-3">{okumaUyarisi}</Not>}
@@ -852,7 +863,15 @@ export function YeniDenemeEkrani({
         baslik="Mevcut netler değiştirilsin mi?"
         aciklama="Okunan sayılar, eşleşen derslerde elle girilmiş sayıların veya tamamen okunan grupların toplamlarının yerine geçecek."
         onayMetni="Okunanı aktar"
-        onOnayla={() => { if (okumaOnayi) okumayiUygula(okumaOnayi) }}
+        onOnayla={() => {
+          if (!okumaOnayi) return
+          // Onay beklerken klavyeyle değişen forma eski kararı uygulama.
+          if (okumaOnayi.sablonId !== sablon.id || okumaOnayi.toplu !== toplu || okumaOnayi.girisler !== girisler) {
+            setOkumaUyarisi('Form değişti. Okunan sonuçlar aktarılmadı; yeniden okut.')
+            return
+          }
+          okumayiUygula(okumaOnayi.aktarim)
+        }}
         onIptal={() => setOkumaOnayi(null)}
       />
       <div>

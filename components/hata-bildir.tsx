@@ -337,19 +337,17 @@ function BildirimSayfasi({
             )}
 
             {kol.izin === 'reddedildi' && (
-              <div className="mt-3 flex items-center gap-3 rounded-2xl bg-foreground/[0.04] px-3.5 py-3">
-                <p className="min-w-0 flex-1 text-[12.5px] font-semibold leading-snug text-muted-foreground">
-                  Bildirimlerin gönderilmiyor, telefonunda kalıyor.
+              <div className="mt-3 rounded-2xl bg-foreground/[0.04] px-3.5 py-3">
+                <p className="text-[12.5px] font-semibold leading-snug text-muted-foreground">
+                  Bekleyen bildirimlerin telefonunda kalıyor. İzin verirsen, bekleyenlerin
+                  tümü ve bundan sonra gönderdiğin bildirimler bize ulaşabilir.
                 </p>
-                {/* Kararın geri alınabildiği tek yer burası: Ayarlar'daki izin
-                    bölümü kalktı. Bekleyen bildirimler silinmediği için
-                    basıldığı anda gidiyorlar. */}
                 <button
                   type="button"
                   onClick={() => kol.onIzin('verildi')}
-                  className="shrink-0 rounded-full bg-foreground/[0.08] px-3 py-1.5 text-[12px] font-extrabold text-foreground transition active:scale-[0.97]"
+                  className="mt-2 rounded-full bg-foreground/[0.08] px-3 py-1.5 text-[12px] font-extrabold text-foreground transition active:scale-[0.97]"
                 >
-                  Gönderilsin
+                  Bildirim göndermeye izin ver
                 </button>
               </div>
             )}
