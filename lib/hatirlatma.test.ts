@@ -179,7 +179,6 @@ describe('bildirim uzunluğu', () => {
   })
 })
 
-
 it('yaz saati boşluğuna denk gelen saat sonraki günlere kaymaz', () => {
   vi.stubEnv('TZ', 'America/New_York')
   try {
@@ -191,6 +190,21 @@ it('yaz saati boşluğuna denk gelen saat sonraki günlere kaymaz', () => {
       new Date(2026, 2, 9, 2, 30),
       new Date(2026, 2, 10, 2, 30),
     ])
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('gece yarısını aşan saat boşluğu planın ilk gününü kaydırmaz', () => {
+  vi.stubEnv('TZ', 'America/Nuuk')
+  try {
+    const aksam = new Date(2026, 2, 28, 22)
+    const bugunkuSaat = new Date(2026, 2, 29, 0, 30)
+    const yarinkiSaat = new Date(2026, 2, 29, 23, 30)
+    expect(new Date(2026, 2, 28, 23, 30)).toEqual(bugunkuSaat)
+    expect(sonrakiHatirlatma(aksam, 23, 30, true)).toEqual(yarinkiSaat)
+    expect(hatirlatmaPlanlari(aksam, 23, 30, false, 2).map(p => p.zaman))
+      .toEqual([bugunkuSaat, yarinkiSaat])
   } finally {
     vi.unstubAllEnvs()
   }

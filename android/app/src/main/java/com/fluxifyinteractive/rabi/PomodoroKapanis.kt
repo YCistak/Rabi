@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.capacitorjs.plugins.localnotifications.NotificationStorage
 import com.capacitorjs.plugins.localnotifications.TimedNotificationPublisher
 import com.fluxifyinteractive.rabi.odak.OdakServisi
 
@@ -50,7 +51,7 @@ object PomodoroKapanis {
      * `PendingIntent` bulunup iptal ediliyor. Eklenti yükseltilirse bu sınıf adı
      * değişebilir — o zaman derleme hata verir, sessizce bozulmaz.
      */
-    private fun bekleyenBildirimiIptalEt(baglam: Context) {
+    internal fun bekleyenBildirimiIptalEt(baglam: Context) {
         val niyet = Intent(baglam, TimedNotificationPublisher::class.java)
         var bayraklar = PendingIntent.FLAG_NO_CREATE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -62,6 +63,8 @@ object PomodoroKapanis {
             alarm?.cancel(bekleyen)
             bekleyen.cancel()
         }
+        // Yeniden başlatmada eklentinin iptal edilen seans zilini kurmasını önle.
+        NotificationStorage(baglam).deleteNotification(BILDIRIM_ID.toString())
         // Bildirim çoktan düşmüşse gölgeden de kaldırılıyor: kapalı uygulamanın
         // bildirimi ekranda durmasın.
         val bildirimler = baglam.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager

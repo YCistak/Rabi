@@ -167,20 +167,21 @@ type TemelProps = {
   sablonlar: Sablon[]
   ayarlar: Ayarlar
   gunEtiketi?: string
+  kayitHatasi?: string
   hedefeKalan?: number | null
   onKapat: () => void
 }
 
 type SoruKipiProps = TemelProps & {
   kip: 'soru'
-  onSorulariKaydet: (sorular: SoruKaydi[]) => void
+  onSorulariKaydet: (sorular: SoruKaydi[]) => boolean | void
   onDenemeAc?: (baslangic: DenemeBaslangici) => void
 }
 
 type DenemeKipiProps = TemelProps & {
   kip: 'deneme'
   onDenemeAc: (baslangic: DenemeBaslangici) => void
-  onSorulariKaydet?: (sorular: SoruKaydi[]) => void
+  onSorulariKaydet?: (sorular: SoruKaydi[]) => boolean | void
 }
 
 export type SesliGirisSayfasiProps = SoruKipiProps | DenemeKipiProps
@@ -191,6 +192,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     sablonlar,
     ayarlar,
     gunEtiketi,
+    kayitHatasi,
     hedefeKalan = null,
     onKapat,
     onSorulariKaydet,
@@ -784,7 +786,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     if (!kaydedilecekVar || soruHatasiVar) return
     if (kip === 'soru') {
       if (sorular.length > 0 && onSorulariKaydet) {
-        onSorulariKaydet(sorular)
+        if (onSorulariKaydet(sorular) === false) return
       }
       kapat()
       return
@@ -1170,6 +1172,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 >
                   {anaButonMetni}
                 </Buton>
+                {kayitHatasi && <p role="alert" className="text-sm text-danger">{kayitHatasi}</p>}
               </div>
             )}
           </div>
