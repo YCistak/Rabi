@@ -20,10 +20,10 @@ export type YilSiralamasi = {
 
 export type SiralamaSonucu = {
   yillar: YilSiralamasi[]
-  /** Üç yılın en iyisi (en küçük sıra). */
-  enIyi: number
-  /** Üç yılın en kötüsü (en büyük sıra). */
-  enKotu: number
+  /** Puanı kapsayan tabloların en iyi sırası; veri yoksa null. */
+  enIyi: number | null
+  /** Puanı kapsayan tabloların en kötü sırası; veri yoksa null. */
+  enKotu: number | null
 }
 
 /**
@@ -63,7 +63,7 @@ export function yilSiralamasi(puan: number, tur: PuanTuru, yil: number): YilSira
   const enDusuk = noktalar[0]
   const enYuksek = noktalar[noktalar.length - 1]
 
-  if (puan <= enDusuk[0]) {
+  if (puan < enDusuk[0]) {
     // Tablonun altında: sıralama en fazla toplam aday sayısı kadar olabilir.
     return { yil, siralama: enDusuk[1], tabloDisi: true }
   }
@@ -86,11 +86,11 @@ export function yilSiralamasi(puan: number, tur: PuanTuru, yil: number): YilSira
 /** Veri bulunan bütün yıllar için sıralama ve bunların oluşturduğu bant. */
 export function siralamaTahmini(puan: number, tur: PuanTuru): SiralamaSonucu {
   const yillar = VERI_YILLARI.map((yil) => yilSiralamasi(puan, tur, yil))
-  const sayilar = yillar.map((y) => y.siralama)
+  const sayilar = yillar.filter((yil) => !yil.tabloDisi).map((yil) => yil.siralama)
   return {
     yillar,
-    enIyi: Math.min(...sayilar),
-    enKotu: Math.max(...sayilar),
+    enIyi: sayilar.length > 0 ? Math.min(...sayilar) : null,
+    enKotu: sayilar.length > 0 ? Math.max(...sayilar) : null,
   }
 }
 

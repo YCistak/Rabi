@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, X } from 'lucide-react'
 import { Takvim, type GunIsareti } from '@/components/takvim'
 import { useGeriKatmani } from '@/lib/geri'
 import { tarihYaz } from '@/lib/hesap'
@@ -31,8 +31,46 @@ export function TarihSecici({
 }) {
   const [acik, setAcik] = useState(false)
   const [ay, setAy] = useState(() => tariheCevir(deger))
+  const dugmeRef = useRef<HTMLButtonElement>(null)
+  const takvimRef = useRef<HTMLDivElement>(null)
 
   useGeriKatmani(acik, () => setAcik(false))
+
+  useEffect(() => {
+    if (!acik || !takvimRef.current) return
+    const panel = takvimRef.current
+    const dugme = dugmeRef.current
+    const ilk = panel.querySelector<HTMLButtonElement>('button[aria-pressed="true"]:not(:disabled)')
+      ?? panel.querySelector<HTMLButtonElement>('button:not(:disabled)')
+      ?? panel
+    ilk.focus({ preventScroll: true })
+    return () => {
+      if (dugme?.isConnected) dugme.focus({ preventScroll: true })
+    }
+  }, [acik])
+
+  const klavye = (olay: KeyboardEvent<HTMLDivElement>) => {
+    if (olay.key === 'Escape') {
+      olay.preventDefault()
+      olay.stopPropagation()
+      setAcik(false)
+      return
+    }
+    if (olay.key !== 'Tab') return
+    const dugmeler = Array.from(olay.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+    const ilk = dugmeler[0]
+    const son = dugmeler.at(-1)
+    if (!ilk || !son) {
+      olay.preventDefault()
+      return
+    }
+    const odak = document.activeElement
+    if (odak === olay.currentTarget || (olay.shiftKey ? odak === ilk : odak === son)) {
+      olay.preventDefault()
+      const hedef = olay.shiftKey ? son : ilk
+      hedef.focus()
+    }
+  }
 
   const ac = () => {
     // Pencere her açılışta seçili tarihin ayından başlar; önceki gezinti kalmaz.
@@ -48,9 +86,11 @@ export function TarihSecici({
     <>
       <button
         id={id}
+        ref={dugmeRef}
         type="button"
         onClick={ac}
         aria-haspopup="dialog"
+        aria-expanded={acik}
         className={cn(
           'flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-background px-3 text-left text-[15px]',
           'focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring/40',
@@ -77,17 +117,36 @@ export function TarihSecici({
             onTouchEnd={durdur}
           >
             <div className="katman-zemin fixed inset-0 grid place-items-center bg-black/35 px-6">
-              <button
-                type="button"
-                aria-label="Takvimi kapat"
+              <div
+                aria-hidden="true"
                 onClick={() => setAcik(false)}
                 className="absolute inset-0 cursor-default"
               />
               <div
+                ref={takvimRef}
                 role="dialog"
+                aria-modal="true"
                 aria-label="Tarih seç"
+                tabIndex={-1}
+                onKeyDown={klavye}
+                onMouseDown={(olay) => {
+                  // Başlık ya da boşluğa tıklamak klavye odağını panelden çıkarmasın.
+                  if (olay.target instanceof Element && !olay.target.closest('button:not(:disabled)')) {
+                    olay.preventDefault()
+                  }
+                }}
                 className="pencere-girisi golge-kart relative w-full max-w-[340px] rounded-[22px] bg-card p-3"
               >
+                <div className="mb-1 flex justify-end">
+                  <button
+                    type="button"
+                    aria-label="Takvimi kapat"
+                    onClick={() => setAcik(false)}
+                    className="grid size-10 place-items-center rounded-lg text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                </div>
                 <Takvim
                   ay={ay}
                   onAyDegis={setAy}

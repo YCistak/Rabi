@@ -1,6 +1,6 @@
 'use client'
 
-import { Star, X } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
@@ -38,7 +38,7 @@ export function IzgaraHucreleri({
   onSec: (sira: number) => void
 }) {
   return (
-    <ul className="grid grid-cols-6 gap-2" aria-label="Sorular">
+    <ul className="grid grid-cols-6 gap-2" role="list" aria-label="Sorular">
       {durumlar.map((durum, sira) => {
         const etiket = HUCRE_ETIKETI[durum]
         return (
@@ -140,24 +140,16 @@ export function SoruIzgarasi({
         <div className="tablet-orta-tutamac flex justify-center pt-1.5 pb-3">
           <span className="h-[5px] w-[42px] rounded-[3px] bg-border" />
         </div>
-        <div className="mb-3 flex items-center gap-3">
+        <div className="mb-3 flex items-baseline justify-between">
           <p id="soru-izgarasi-baslik" className="font-display text-lg font-extrabold tracking-tight">
             Sorular
           </p>
-          <p className="ml-auto text-[13px] font-bold text-muted-foreground">
+          <p className="text-[13px] font-bold text-muted-foreground">
             <span className="rakam">
               {cevaplanan}/{durumlar.length}
             </span>{' '}
             cevaplandı
           </p>
-          <button
-            type="button"
-            aria-label="Soru listesini kapat"
-            onClick={onKapat}
-            className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
         </div>
         <IzgaraHucreleri durumlar={durumlar} isaretliler={isaretliler} aktif={aktif} onSec={onSec} />
         <IzgaraAciklamasi deneme={deneme && !bitti} />
