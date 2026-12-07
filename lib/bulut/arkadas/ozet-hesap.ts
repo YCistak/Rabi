@@ -1,0 +1,213 @@
+import type { GunlukKayit, OyunKayitlari, OyunTurKaydi, PomodoroSeans } from '../../types'
+import { gunKaydir, tariheCevir, tariheYaz } from '../../utils'
+import { gunOzeti } from '../../hesap'
+import { hedefSerisi } from '../../gunun-hali'
+import type { GunOzeti, HaftalikOzet, OzetGirdisi } from '../arayuzler/arkadas'
+import { GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
+import type { SoruSayaci } from './soru-sayaci'
+
+/**
+ * Arkadaş özetinin hesabı — saf, yerel veriden. Sunucu yok: Rules yalnız
+ * gönderilen sayılara tavan koyar (plan §4.2), bu yüzden burada da aynı
+ * tavanlarla kırpılır (kırpılmış değer kuraldan geçer).
+ *
+ * Elle girilen Soru Takibi sıralamaya KATILIR (kullanıcı kararı); Soru
+ * Takibi, Soru Bankası ve oyunda cevaplanan soru ayrı alanlardır, toplamı
+ * görüntü katmanı alır.
+ */
+
+export type YerelOzetVerisi = {
+  gunlukKayitlar: GunlukKayit[]
+  soruSayaci: SoruSayaci
+  oyunGecmisi: OyunTurKaydi[]
+  pomodoroGecmis: PomodoroSeans[]
+  oyunlar: OyunKayitlari
+  /** Kazanılmış rozet sayısı (`rabi-rozetler` uzunluğu). */
+  rozetSayisi: number
+  gunlukHedef: number
+}
+
+const bosGun = (): GunOzeti => ({ st: 0, sb: 0, oy: 0, pdk: 0, pad: 0, tur: 0, osn: 0 })
+
+const kirp = (n: number, tavan: number): number => (Number.isFinite(n) ? Math.min(tavan, Math.max(0, Math.round(n))) : 0)
+
+/** Verilen günün haftasının Pazartesi'si (`YYYY-AA-GG`). Hafta Pazartesi başlar. */
+export function haftaKodu(gun: string): string {
+  const fark = (tariheCevir(gun).getDay() + 6) % 7
+  return gunKaydir(gun, -fark)
+}
+
+/** Haftanın yedi günü, Pazartesi'den. */
+export function haftaGunleri(kod: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => gunKaydir(kod, i))
+}
+
+/** Geçen hafta kodu. */
+export const oncekiHafta = (kod: string): string => gunKaydir(kod, -7)
+
+export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid: string): OzetGirdisi {
+  const kod = haftaKodu(bugunIso)
+  const gunler = haftaGunleri(kod)
+  const indeks = new Map(gunler.map((g, i) => [g, i]))
+  const hafta: GunOzeti[] = gunler.map(bosGun)
+
+  for (const k of veri.gunlukKayitlar) {
+    const i = indeks.get(k.tarih)
+    if (i !== undefined) hafta[i].st += gunOzeti(k).toplam
+  }
+  for (const [g, n] of Object.entries(veri.soruSayaci)) {
+    const i = indeks.get(g)
+    if (i !== undefined) hafta[i].sb += n
+  }
+  for (const t of veri.oyunGecmisi) {
+    const i = indeks.get(t.tarih)
+    if (i === undefined) continue
+    // Eski kayıtlarda `yanlis` yok; yalnız doğru sayılır (isabeti şişirmez, toplamı eksik bırakır).
+    hafta[i].oy += (t.dogru || 0) + (t.yanlis ?? 0)
+    hafta[i].tur += 1
+    hafta[i].osn += t.saniye || 0
+  }
+  for (const s of veri.pomodoroGecmis) {
+    // Gün yerel saate çevrilerek bulunur (UTC damgasının ilk 10 hanesi gece seansını kaydırır).
+    const d = new Date(s.baslangic)
+    if (Number.isNaN(d.getTime())) continue
+    const i = indeks.get(tariheYaz(d))
+    if (i === undefined) continue
+    hafta[i].pdk += s.dakika || 0
+    hafta[i].pad += 1
+  }
+  for (const g of hafta) for (const a of GUN_ALANLARI) g[a] = kirp(g[a], GUN_TAVANLARI[a])
+
+  // Seri: dünle biten hedef serisi + bugün hedefe ulaştıysa bir gün.
+  const bugunToplam = gunOzeti(veri.gunlukKayitlar.find((k) => k.tarih === bugunIso)).toplam
+  const seri =
+    veri.gunlukHedef > 0
+      ? hedefSerisi(veri.gunlukKayitlar, bugunIso, veri.gunlukHedef) + (bugunToplam >= veri.gunlukHedef ? 1 : 0)
+      : 0
+
+  const rekorlar: Record<string, number> = {}
+  for (const id of OYUN_KIMLIKLERI_KURAL) {
+    const r = veri.oyunlar[id as keyof OyunKayitlari]?.enIyiDogru
+    if (typeof r === 'number' && r > 0) rekorlar[id] = kirp(r, REKOR_EN_COK)
+  }
+
+  return {
+    uid,
+    haftaKodu: kod,
+    baslangic: tariheCevir(kod).getTime(),
+    gunler: hafta,
+    rozetSayisi: kirp(veri.rozetSayisi, ROZET_EN_COK),
+    seri: kirp(seri, SERI_EN_COK),
+    rekorlar,
+  }
+}
+
+/** İçerik karması: değişmediyse yazma (Spark yazma bütçesi). */
+export function ozetImzasi(o: OzetGirdisi): string {
+  return JSON.stringify([o.haftaKodu, o.gunler.map((g) => GUN_ALANLARI.map((a) => g[a])), o.rozetSayisi, o.seri, Object.entries(o.rekorlar).sort()])
+}
+
+/**
+ * Bulutaki özetle yeniyi gün gün `max` ile birleştirir: başka telefonun eksik
+ * verisi daha yüksek sayıyı ezmesin. Bedeli: yerelde silinen kayıt sayıyı
+ * düşürmez (sıralama yalnız artar; kabul edilmiş, plan §4.2 dürüst sınır).
+ */
+export function ozetleriBirlestir(eski: OzetGirdisi | null, yeni: OzetGirdisi): OzetGirdisi {
+  if (!eski || eski.haftaKodu !== yeni.haftaKodu) return yeni
+  const gunler = yeni.gunler.map((g, i) => {
+    const e = eski.gunler[i]
+    if (!e) return g
+    const s = bosGun()
+    for (const a of GUN_ALANLARI) s[a] = Math.max(g[a], e[a])
+    return s
+  })
+  const rekorlar = { ...eski.rekorlar }
+  for (const [k, v] of Object.entries(yeni.rekorlar)) rekorlar[k] = Math.max(rekorlar[k] ?? 0, v)
+  return {
+    ...yeni,
+    gunler,
+    rozetSayisi: Math.max(eski.rozetSayisi, yeni.rozetSayisi),
+    seri: yeni.seri,
+    rekorlar,
+  }
+}
+
+// --- Sıralama ---------------------------------------------------------------
+
+export type Metrik = 'soru' | 'pomodoro' | 'oyun' | 'seri' | 'rozet'
+
+export const METRIK_ADLARI: Record<Metrik, string> = {
+  soru: 'Çözülen soru',
+  pomodoro: 'Pomodoro (dk)',
+  oyun: 'Oyunda cevap',
+  seri: 'Seri (gün)',
+  rozet: 'Rozet',
+}
+
+const topla = (o: HaftalikOzet, a: keyof GunOzeti): number => o.gunler.reduce((t, g) => t + g[a], 0)
+
+/** Haftalık toplamlar (kartta gösterilir). */
+export function haftalikToplamlar(o: HaftalikOzet) {
+  return {
+    soruTakip: topla(o, 'st'),
+    soruBanka: topla(o, 'sb'),
+    oyunSoru: topla(o, 'oy'),
+    soru: topla(o, 'st') + topla(o, 'sb'),
+    pomodoroDk: topla(o, 'pdk'),
+    pomodoroAdet: topla(o, 'pad'),
+    oyunTur: topla(o, 'tur'),
+    oyunSn: topla(o, 'osn'),
+  }
+}
+
+/**
+ * Sıralamada "çözülen soru" = Soru Takibi + Soru Bankası (oyunda cevaplanan
+ * ayrı metrik: oyun soruları çok hızlı çözüldüğü için toplansa sıralamayı
+ * ezerdi).
+ */
+export function metrikDegeri(o: HaftalikOzet, m: Metrik): number {
+  const t = haftalikToplamlar(o)
+  switch (m) {
+    case 'soru':
+      return t.soru
+    case 'pomodoro':
+      return t.pomodoroDk
+    case 'oyun':
+      return t.oyunSoru
+    case 'seri':
+      return o.seri
+    case 'rozet':
+      return o.rozetSayisi
+  }
+}
+
+export type SiraSatiri = { ozet: HaftalikOzet; deger: number; sira: number; ben: boolean }
+
+/** Büyükten küçüğe; eşitlikte aynı sıra (1-1-3), sonra ada göre kararlı. */
+export function siralamaKur(ozetler: HaftalikOzet[], m: Metrik, benimUid: string): SiraSatiri[] {
+  const satirlar = ozetler
+    .map((ozet) => ({ ozet, deger: metrikDegeri(ozet, m) }))
+    .sort((a, b) => b.deger - a.deger || a.ozet.kullaniciAdi.localeCompare(b.ozet.kullaniciAdi, 'tr'))
+  let sira = 0
+  let onceki = Number.NaN
+  return satirlar.map((s, i) => {
+    if (s.deger !== onceki) {
+      sira = i + 1
+      onceki = s.deger
+    }
+    return { ...s, sira, ben: s.ozet.uid === benimUid }
+  })
+}
+
+/**
+ * Rules'taki özet denetiminin istemci karşılığı (bellek adapter'ı ve yazmadan
+ * önce hızlı ret için): her sayı tamsayı ve tavan içinde. Rules asıl kapıdır.
+ */
+export function ozetGecerliMi(o: OzetGirdisi): boolean {
+  const sayi = (n: unknown, tavan: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= tavan
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.haftaKodu) || o.gunler.length !== 7) return false
+  if (!sayi(o.rozetSayisi, ROZET_EN_COK) || !sayi(o.seri, SERI_EN_COK)) return false
+  for (const g of o.gunler) for (const a of GUN_ALANLARI) if (!sayi(g[a], GUN_TAVANLARI[a])) return false
+  const izinli = new Set<string>(OYUN_KIMLIKLERI_KURAL)
+  return Object.entries(o.rekorlar).every(([k, v]) => izinli.has(k) && sayi(v, REKOR_EN_COK))
+}
