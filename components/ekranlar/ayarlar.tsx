@@ -26,7 +26,7 @@ import { Alan, Anahtar, Buton, Cip, Etiket, Not, Onay } from '@/components/ui'
 import { SaatSecici, SayiTekerlegi } from '@/components/secici'
 import { TaniPaneli, useTaniKapisi } from '@/components/tanitim/tani-paneli'
 import { SINIF_SECENEKLERI, egitimYili, mezunMu, sinifAdi } from '@/lib/hesap'
-import type { Gorev } from '@/lib/yapilacaklar'
+import type { EskiNot, Gorev } from '@/lib/yapilacaklar'
 import type { TemaTercihi } from '@/lib/tema'
 import type { AylikOzetArsivi } from '@/lib/ozet'
 import type { OkumaSeansi } from '@/lib/konu/okuma-suresi'
@@ -168,6 +168,7 @@ export function AyarlarEkrani({
     okumaGecmisi?: OkumaSeansi[]
     /** Yapılacaklar — günün görevleri. */
     notlar?: Gorev[]
+    eskiNotlar?: EskiNot[]
     pomodoroGecmis: PomodoroSeans[]
     /** Kilitli uygulama listesi burada; yedekten dönen kullanıcı yeniden seçmesin. */
     pomodoroAyar: PomodoroAyar

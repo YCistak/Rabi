@@ -27,6 +27,7 @@ import {
   gorevYildizla,
   metniKirp,
   saatKirp,
+  type EskiNot,
   type Gorev,
   type GorevDuzeni,
   type GorevKategorisi,
@@ -57,12 +58,14 @@ const MESAJ_SURESI = 2400
 
 export function YapilacaklarEkrani({
   gorevler,
+  eskiNotlar = [],
   setGorevler,
   tanitim,
   onPomodoroBaslat,
   gorevIzniIste,
 }: {
   gorevler: Gorev[]
+  eskiNotlar?: readonly EskiNot[]
   setGorevler: (guncelleyici: (onceki: Gorev[]) => Gorev[]) => boolean
   /**
    * "Pomodoro ile çalış" işaretli görevin satırındaki sayaç düğmesi: Pomodoro
@@ -284,6 +287,22 @@ export function YapilacaklarEkrani({
           </div>
         </section>
       </div>
+
+      {eskiNotlar.length > 0 && (
+        <details className="col-span-full min-w-0 rounded-2xl border border-border bg-card px-4 py-2">
+          <summary className="min-h-11 cursor-pointer content-center rounded-lg font-bold focus-visible:outline-2 focus-visible:outline-ring">
+            Eski notlar ({eskiNotlar.length})
+          </summary>
+          <ul role="list" className="space-y-2 pb-2">
+            {eskiNotlar.map((not, i) => (
+              <li key={`${not.id}:${i}`} className="rounded-xl bg-muted p-3">
+                {not.bitti && <span className="mb-1 block text-xs text-muted-foreground">Tamamlandı</span>}
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{not.metin}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {/* Toast: ertelenen görev ekrandan kayboluyor, nereye gittiğini söyleyen
           tek yer bu. Alt menünün üstünde duruyor. */}

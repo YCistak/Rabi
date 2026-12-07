@@ -38,7 +38,7 @@ import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
 import { yeniId } from './utils'
-import { gorevleriNormalize, type Gorev } from './yapilacaklar'
+import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
@@ -728,6 +728,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
     return { hata: 'Yedek dosyası eksik veya hasarlı. Verilerin değiştirilmedi.' }
   }
 
+  const yedekGorevler = gorevleriNormalize(nesne.notlar)
+  const yedekBosGorevListesi = Array.isArray(nesne.notlar) && nesne.notlar.length === 0
+
   return {
     yedek: {
       uygulama: 'rabi',
@@ -744,7 +747,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       oyunGecmisi: oyunGecmisiniCoz(nesne.oyunGecmisi),
       oyunBankasi: bankayiCoz(nesne.oyunBankasi),
       bankaDusen: sayi(nesne.bankaDusen),
-      notlar: gorevleriNormalize(nesne.notlar),
+      // Eski tahta yedeğindeki tarihsiz notlar modern görev listesini boşaltmamalı.
+      notlar: yedekGorevler.length || yedekBosGorevListesi ? yedekGorevler : undefined,
+      eskiNotlar: [...eskiNotlariAyir(nesne.notlar), ...eskiNotlariAyir(nesne.eskiNotlar)],
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut konu kaydına dokunulmuyor.
       konuIlerleme: nesne.konuIlerleme as KonuIlerlemeleri | undefined,
@@ -965,7 +970,11 @@ function resimHaritasi(ham: unknown): Record<string, string> | undefined {
  * (IndexedDB eşzamansız). Bu fonksiyon, fotoğrafı gelmemiş yanlış soru
  * kayıtlarını **eliyor**: görüntüsü olmayan kart galeride boş bir kare olurdu.
  */
-export function yedegiUygula(yedek: Yedek, yazim: typeof yaz = yaz) {
+export function yedegiUygula(
+  yedek: Yedek,
+  yazim: typeof yaz = yaz,
+  okuHam: (anahtar: string) => string | null = (anahtar) => globalThis.localStorage?.getItem(anahtar) ?? null,
+) {
   const gelenResimler = new Set(Object.keys(yedek.resimler ?? {}))
 
   yazim(ANAHTARLAR.denemeler, yedek.denemeler)
@@ -991,8 +1000,23 @@ export function yedegiUygula(yedek: Yedek, yazim: typeof yaz = yaz) {
   if (yedek.kaynakTakibi) yazim(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
   if (yedek.soruBankasi) yazim(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
   if (yedek.soruBankasiTestleri) yazim(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
-  // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
-  if (yedek.notlar) yazim(ANAHTARLAR.notlar, yedek.notlar)
+  // Yalnız arşiv içeren bir yedek mevcut görevleri değiştirmez.
+  if (yedek.notlar !== undefined || yedek.eskiNotlar?.length) {
+    const ham = okuHam(ANAHTARLAR.notlar)
+    const mevcut: unknown = ham === null ? [] : JSON.parse(ham)
+    if (!Array.isArray(mevcut)) throw new Error('Mevcut Yapılacaklar kayıtları okunamadı.')
+    const notlar = eskiNotlariAyir(mevcut)
+    const imza = (not: (typeof notlar)[number]) =>
+      JSON.stringify([not.id, not.metin, not.gun, not.renk, not.x, not.y, not.bitti, not.olusturma])
+    const gorulen = new Set(notlar.map(imza))
+    for (const not of yedek.eskiNotlar ?? []) {
+      const kimlik = imza(not)
+      if (gorulen.has(kimlik)) continue
+      gorulen.add(kimlik)
+      notlar.push(not)
+    }
+    yazim(ANAHTARLAR.notlar, [...(yedek.notlar ?? mevcut.filter((kayit) => !eskiNotMu(kayit))), ...notlar])
+  }
   yazim(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
   // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
   if (yedek.pomodoroAyar) yazim(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
@@ -1016,7 +1040,7 @@ export function yedegiDenetimliUygula(
       if (eski === yeni) return
       saklama.setItem(anahtar, yeni)
       onceki.set(anahtar, { eski, yeni })
-    })
+    }, (anahtar) => saklama.getItem(anahtar))
   } catch (hata) {
     // Yeni anahtarları kaldırıp alan aç; var olan bir anahtarı silmeden
     // atomik setItem ile geri dön. Kota yine engellerse en azından yeni
