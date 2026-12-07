@@ -92,7 +92,7 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
-import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
@@ -203,8 +203,9 @@ function RabiUygulamasi() {
   // Ana sayfadaki kısayolların sırası. Kaydı bu katman tutuyor: açılışı ekranlar
   // kendileri bildirseydi aynı olay birkaç yerden düşer, hangi yolun sayıldığı
   // da ekrandan ekrana değişirdi.
-  const [sonAraclar, setSonAraclar] = useYerelDepo<string[]>(ANAHTARLAR.sonAraclar, [])
-  const [sonOyunlar, setSonOyunlar] = useYerelDepo<string[]>(ANAHTARLAR.sonOyunlar, [])
+  const [istatistikSablonu, setIstatistikSablonu] = useState<string | null>(null)
+  const [, setSonAraclar] = useYerelDepo<string[]>(ANAHTARLAR.sonAraclar, [])
+  const [, setSonOyunlar] = useYerelDepo<string[]>(ANAHTARLAR.sonOyunlar, [])
   /** Ana sayfadan seçilen ders — Oyunlar sekmesi açılırken onun ızgarasına giriyor. */
   const [acilacakDers, setAcilacakDers] = useState<DersId | null>(null)
   /*
@@ -233,6 +234,7 @@ function RabiUygulamasi() {
         tanitim.gonder({ tur: 'hedefe-dokun', hedef: `arac-${acilan}` })
         return
       }
+      setIstatistikSablonu(null)
       setEkran(acilan)
       setSonAraclar((onceki) => kullanildi(onceki, acilan))
     },
@@ -1371,7 +1373,7 @@ function RabiUygulamasi() {
               <IstatistikEkrani
                 denemeler={turIstatistigi ?? gorunenDenemeler}
                 sablonlar={sablonlar}
-                varsayilanSablonId={anaTurda || istatistikTurunda ? (tanitim.demo.denemeler.at(-1)?.sablonId ?? 'tyt') : ayarlar.varsayilanSablonId}
+                varsayilanSablonId={anaTurda || istatistikTurunda ? (tanitim.demo.denemeler.at(-1)?.sablonId ?? 'tyt') : (istatistikSablonu ?? ayarlar.varsayilanSablonId)}
               />
             )}
             {ekran === 'kaynak-takibi' && (
@@ -1405,9 +1407,26 @@ function RabiUygulamasi() {
                 ozetYetersiz={ozetYetersiz}
                 sonrakiOzet={sonrakiOzet}
                 onOzetAc={ozetiAc}
-                sonAraclar={sonAraclar}
-                sonOyunlar={sonOyunlar}
+                gorevler={tanitim.tanitimdaMi ? tanitim.demo.gorevler : gorevler}
+                denemeler={tanitim.tanitimdaMi ? tanitim.demo.denemeler : denemeler}
+                sablonlar={sablonlar}
+                kaynaklar={tanitim.tanitimdaMi ? [] : kaynaklar}
+                tanitimdaMi={tanitim.tanitimdaMi}
+                onGorevIsaretle={(id, tarih) => {
+                  if (tanitim.tanitimdaMi || !gorevlerHazir || tarih !== bugun()) return false
+                  return setGorevler((guncel) => guncel.some((g) => g.id === id && g.gun === tarih) ? gorevIsaretle(guncel, id) : guncel)
+                }}
                 onKartAc={aracAc}
+                onAnalizAc={(sablonId) => {
+                  if (tanitim.tanitimdaMi) return
+                  aracAc('istatistik')
+                  setIstatistikSablonu(sablonId)
+                }}
+                onDenemeEkle={() => {
+                  if (tanitim.tanitimdaMi) return
+                  aracAc('deneme')
+                  setDenemeFormu({ duzenlenen: null })
+                }}
                 pomodoro={
                   pomodoroDurumu?.canli && pomodoroDurumu.bitisZamani !== null
                     ? pomodoroDurumu.mola
@@ -1417,13 +1436,6 @@ function RabiUygulamasi() {
                 }
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
-                onDahaGit={() => setSekme('daha')}
-                onOyunlaraGit={(ders) => {
-                  // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin
-                  // başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
-                  setAcilacakDers(ders ?? null)
-                  setSekme('oyunlar')
-                }}
               />
             )}
             {sekme === 'oyunlar' && (tanitim.adim && ['zorluk', 'oyun-baslat', 'soru-bir', 'sonuc'].includes(tanitim.adim.kimlik) ? <DemoOyun bildir={hataBildirimi} /> : (

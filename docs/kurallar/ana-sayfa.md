@@ -67,21 +67,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   uydurma: boşluk eşitlenir ama poz değişince yazı kayar (denendi, geri alındı).
   Etiket duruma özel (`Rabi.etiket`: "geriniyor, bugün henüz kayıt yok",
   "Pomodoro turunda çalışıyor"); `durum` ayrı, ruh hâlini taşır.
-- **Dört kutucuk** (Araçlar, Oyunlar) en son kullanılan başta (`lib/son-kullanilan.ts`).
-  Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
-  kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
-  `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
-  (`oyunlarinDersleri`).
+- **Çalışma Panosu** yalnızca önceki Araçlar/Oyunlar bölümünün yerini alır. Araçlar
+  ve Oyunlar alt menüde kalır. Başlık, tavşan, geri sayım, hedef, uyarı ve aylık
+  özet değişmez. Yeni renk, gölge veya yazı ailesi açılmaz.
+- **Bugünün Planı** en fazla üç bugünkü görevi Yapılacaklar sırasıyla gösterir;
+  işaret aynı kaydı günceller, ayrı görev listesi tutmaz. Öneri bitmemiş görev
+  yokken çıkar. **Son Deneme** aynı şablonun son dört kaydını karşılaştırır;
+  ilk kayıtta fark göstermez. **Öne Çıkanlar** yalnızca gerçek veriyle görünür;
+  planın gösterdiği yanlış soru önerisini tekrar etmez. Yarım kaynak seçimi
+  gün içinde sabittir, sonraki yerel günde döner.
 - **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı, piksel farkı
   yok — iki sarmalayıcı da `space-y-3.5` taşıyor): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
-  halkası + hafta), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
-  her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik
+  halkası + hafta), altında plan ve deneme — yatayda yan yana, dikeyde alt alta;
+  öne çıkanlar iki sütunu kapsar. İçerik
   `SayfaGecisi`nin 60rem sınırında ortalı; ekran boyunu doldurmaz.
   **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka `zoom` 1,2):
   bir süre ızgara ekran boyunu dolduruyor, kartlar uzuyor, yazılar 30–72 px'e, halka
   1,9 kata büyüyordu ve `body` zoom'u (1,2) üstüne biniyordu; kullanıcı "her şey
   kafam kadar" dedi (2026-10-29). Geniş ekran büyük yazıyla değil sütunla doldurulur.
   Kahramanın içindeki kartların gölgesi `globals.css`te katmansız kuralla kalkar.
-  Bugünkü görev listesi ana sayfada yok, tablette de
-  eklenmedi (yeni özellik sayılır, sorulmadan eklenmez).
