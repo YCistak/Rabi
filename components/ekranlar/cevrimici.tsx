@@ -63,7 +63,15 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
 
   return (
     <Kart className="space-y-3">
-      {kimlik.yasReddi && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
+      {kimlik.yasReddi && (
+        <Not tur="uyari">
+          {kimlik.yasReddi === 'silindi'
+            ? RIZA_METINLERI.yasRetSilindi
+            : kimlik.yasReddi === 'silinemedi'
+              ? RIZA_METINLERI.yasRetSilinemedi
+              : RIZA_METINLERI.yasRet}
+        </Not>
+      )}
       <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />

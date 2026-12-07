@@ -1,7 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
 import { indexedDBLocalPersistence, initializeAuth, type Auth } from 'firebase/auth'
 import { initializeFirestore, type Firestore } from 'firebase/firestore'
-import { API_ANAHTARI, PROJE_KIMLIGI } from '@/lib/veri/firestore-adresi'
+import { API_ANAHTARI, PROJE_KIMLIGI } from '../../veri/firestore-adresi'
 
 /**
  * Firebase uygulamasını ve Auth'u kuran TEK yer.

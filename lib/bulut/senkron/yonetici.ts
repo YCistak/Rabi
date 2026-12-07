@@ -1,0 +1,229 @@
+import { depoDinleyicisiKur } from './olay'
+import type { GeriYuklemeSonucu, GeriYuklemeUygulayici, GonderimSonucu, SenkronMotoru } from './motor'
+
+/**
+ * Senkron zamanlayıcısı: motoru ne zaman çalıştıracağına karar verir
+ * (plan §5.3). Tek örnek (`senkronYoneticisi`); React bilmez.
+ *
+ *  - Değişiklikten en erken 60 sn sonra bir gönderim (art arda değişiklikler
+ *    tek gönderimde toplanır; süre her değişiklikte uzamaz).
+ *  - Uygulama arka plana geçerken bir kez, bağlantı geri gelince bir kez.
+ *  - Çevrimdışı/hata: üstel geri çekilme 1 sn → 5 dk.
+ *  - Kota ya da günlük tavan: saatte bir yalnız yerel denetim (motor aynı gün
+ *    ağa çıkmaz), gün dönünce kaldığı yerden.
+ */
+
+export type YedekDurumTuru =
+  | 'kapali'
+  | 'acik'
+  | 'gonderiliyor'
+  | 'duraklatildi'
+  | 'kota'
+  | 'cevrimdisi'
+  | 'geriYuklemeBekliyor'
+  | 'hata'
+
+export type YedekDurumu = {
+  tur: YedekDurumTuru
+  sonSenkron: number | null
+  /** Kullanıcıya gösterilecek sakin açıklama (yoksa durum adından). */
+  mesaj?: string
+  /** Bazı belgelerde bulut bu cihazdakinden yeni; geri yükleme önerilir. */
+  bulutDahaYeni: boolean
+  /** Sınırı aştığı için gönderilemeyen belge sayısı. */
+  buyukBelgeSayisi: number
+}
+
+export type Zamanlayici = {
+  kur(fn: () => void, ms: number): unknown
+  iptal(kimlik: unknown): void
+  simdi(): number
+}
+
+const VARSAYILAN_ZAMANLAYICI: Zamanlayici = {
+  kur: (fn, ms) => setTimeout(fn, ms),
+  iptal: (k) => clearTimeout(k as ReturnType<typeof setTimeout>),
+  simdi: () => Date.now(),
+}
+
+export const DEGISIKLIK_GECIKMESI = 60_000
+export const ACILIS_GECIKMESI = 5_000
+export const GERI_CEKILME_EN_COK = 5 * 60_000
+export const DURAKLAMA_DENETIMI = 60 * 60_000
+
+export const DURUM_METINLERI = {
+  tavan: 'Bugünkü yedekleme sınırına ulaşıldı; kalan değişiklikler yarın gönderilir.',
+  kota: 'Bulutun günlük sınırı doldu. Uygulama normal çalışıyor; yedek yarın kaldığı yerden sürer.',
+  cevrimdisi: 'Bağlantı yok. Değişiklikler telefonda güvende; bağlantı gelince yedeklenir.',
+  geriYuklemeBekliyor:
+    'Bu hesapta bulut yedeği var. Önce “Buluttan geri yükle” ile birleştir ya da “Şimdi yedekle” ile bu telefondakini gönder.',
+} as const
+
+export class SenkronYoneticisi {
+  private motor: SenkronMotoru | null = null
+  private uid: string | null = null
+  private zaman: unknown = null
+  private zamanAt = 0
+  private geriCekilme = 0
+  private dinleyiciler = new Set<(d: YedekDurumu) => void>()
+  private birakilacaklar: Array<() => void> = []
+  private son: YedekDurumu = { tur: 'kapali', sonSenkron: null, bulutDahaYeni: false, buyukBelgeSayisi: 0 }
+
+  constructor(
+    private readonly z: Zamanlayici = VARSAYILAN_ZAMANLAYICI,
+    private readonly olaylariDinle = typeof window !== 'undefined',
+  ) {}
+
+  aktifUid(): string | null {
+    return this.motor ? this.uid : null
+  }
+
+  /** Aynı hesap için ikinci çağrı etkisiz. */
+  baslat(motor: SenkronMotoru, uid: string): void {
+    if (this.motor && this.uid === uid) return
+    this.durdur()
+    this.motor = motor
+    this.uid = uid
+    this.birakilacaklar.push(
+      depoDinleyicisiKur((anahtar) => {
+        if (motor.degisti(anahtar)) this.planla(DEGISIKLIK_GECIKMESI)
+      }),
+    )
+    if (this.olaylariDinle) {
+      const gorunurluk = () => {
+        if (document.visibilityState === 'hidden') void this.calistir()
+      }
+      const cevrimici = () => void this.calistir()
+      document.addEventListener('visibilitychange', gorunurluk)
+      window.addEventListener('online', cevrimici)
+      this.birakilacaklar.push(() => document.removeEventListener('visibilitychange', gorunurluk))
+      this.birakilacaklar.push(() => window.removeEventListener('online', cevrimici))
+    }
+    this.guncelle({ tur: 'acik' })
+    this.planla(ACILIS_GECIKMESI)
+  }
+
+  durdur(): void {
+    this.zamaniIptal()
+    for (const b of this.birakilacaklar.splice(0)) b()
+    this.motor = null
+    this.uid = null
+    this.geriCekilme = 0
+    this.guncelle({ tur: 'kapali' })
+  }
+
+  durum(): YedekDurumu {
+    return this.son
+  }
+
+  abone(fn: (d: YedekDurumu) => void): () => void {
+    this.dinleyiciler.add(fn)
+    fn(this.son)
+    return () => {
+      this.dinleyiciler.delete(fn)
+    }
+  }
+
+  /** En erken `ms` sonra çalıştırır; daha erken planlanmış bir çalıştırma varsa onu korur. */
+  planla(ms: number): void {
+    if (!this.motor) return
+    const hedef = this.z.simdi() + ms
+    if (this.zaman !== null && this.zamanAt <= hedef) return
+    this.zamaniIptal()
+    this.zamanAt = hedef
+    this.zaman = this.z.kur(() => {
+      this.zaman = null
+      void this.calistir()
+    }, ms)
+  }
+
+  private zamaniIptal(): void {
+    if (this.zaman !== null) this.z.iptal(this.zaman)
+    this.zaman = null
+  }
+
+  /** Şimdi gönder; `zorla` = kullanıcı "Şimdi yedekle"ye bastı. */
+  async calistir(zorla = false): Promise<GonderimSonucu | null> {
+    const motor = this.motor
+    if (!motor) return null
+    this.zamaniIptal()
+    this.guncelle({ tur: 'gonderiliyor' })
+    const r = await motor.gonder({ zorla })
+    if (this.motor !== motor) return r
+    switch (r.tur) {
+      case 'tamam':
+      case 'degisiklikYok':
+        this.geriCekilme = 0
+        this.guncelle({ tur: 'acik' })
+        break
+      case 'tavan':
+        this.guncelle({ tur: 'duraklatildi', mesaj: DURUM_METINLERI.tavan })
+        this.planla(DURAKLAMA_DENETIMI)
+        break
+      case 'kota':
+        this.guncelle({ tur: 'kota', mesaj: DURUM_METINLERI.kota })
+        this.planla(DURAKLAMA_DENETIMI)
+        break
+      case 'geriYuklemeBekliyor':
+        this.guncelle({ tur: 'geriYuklemeBekliyor', mesaj: DURUM_METINLERI.geriYuklemeBekliyor })
+        break
+      case 'izinYok':
+        this.guncelle({ tur: 'kapali' })
+        break
+      case 'mesgul':
+        this.guncelle({ tur: 'acik' })
+        break
+      case 'cevrimdisi':
+        this.guncelle({ tur: 'cevrimdisi', mesaj: DURUM_METINLERI.cevrimdisi })
+        this.geriCek()
+        break
+      case 'cakisma':
+        this.guncelle({ tur: 'acik' })
+        this.geriCek()
+        break
+      case 'hata':
+        this.guncelle({ tur: 'hata', mesaj: r.mesaj })
+        this.geriCek()
+        break
+    }
+    return r
+  }
+
+  async geriYukle(uygula: GeriYuklemeUygulayici): Promise<GeriYuklemeSonucu | null> {
+    const motor = this.motor
+    if (!motor) return null
+    this.zamaniIptal()
+    this.guncelle({ tur: 'gonderiliyor' })
+    let r: GeriYuklemeSonucu
+    try {
+      r = await motor.geriYukle(uygula)
+    } catch (hata) {
+      r = { tur: 'hata', kod: 'bilinmeyen', mesaj: hata instanceof Error ? hata.message : 'Geri yükleme yapılamadı.' }
+    }
+    if (this.motor !== motor) return r
+    this.guncelle(r.tur === 'hata' ? { tur: 'hata', mesaj: r.mesaj } : { tur: 'acik' })
+    // Birleşmiş hâl buluta da çıksın.
+    if (r.tur === 'tamam') this.planla(ACILIS_GECIKMESI)
+    return r
+  }
+
+  private geriCek(): void {
+    const ms = Math.min(1000 * 2 ** this.geriCekilme, GERI_CEKILME_EN_COK)
+    this.geriCekilme += 1
+    this.planla(ms)
+  }
+
+  private guncelle(d: Pick<YedekDurumu, 'tur' | 'mesaj'>): void {
+    const k = this.motor?.durum()
+    this.son = {
+      tur: d.tur,
+      mesaj: d.mesaj,
+      sonSenkron: k?.sonSenkron ?? this.son.sonSenkron,
+      bulutDahaYeni: k ? Object.keys(k.bulutYeni).length > 0 : false,
+      buyukBelgeSayisi: k?.buyukBelgeler.length ?? 0,
+    }
+    for (const fn of this.dinleyiciler) fn(this.son)
+  }
+}
+
+export const senkronYoneticisi = new SenkronYoneticisi()
