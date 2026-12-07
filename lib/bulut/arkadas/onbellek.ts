@@ -8,8 +8,8 @@ import type {
   Profil,
 } from '../arayuzler/arkadas'
 import type { YasGrubu } from '../arayuzler/riza'
-import type { Sonuc } from '../hata'
-import type { SikayetSebebi } from '../sozlesme/arkadas-yollar'
+import { basarisiz, type Sonuc } from '../hata'
+import { ARKADAS_EN_COK, type SikayetSebebi } from '../sozlesme/arkadas-yollar'
 
 /** Okuma önbelleği süresi: Spark 50 bin okuma/gün sınırı için (plan §3, §11). */
 export const ONBELLEK_SURESI = 5 * 60_000
@@ -58,13 +58,20 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   kodum(): Promise<Sonuc<string>> {
     return this.ic.kodum()
   }
-  kodlaIstekGonder(kod: string): Promise<Sonuc<void>> {
+  /** Rules sayamaz; arkadaş sınırı burada (önbellekli liste, ek okuma yok). */
+  private async sinirAsildiMi(): Promise<boolean> {
+    const l = await this.arkadaslar()
+    return l.tamam && l.deger.length >= ARKADAS_EN_COK
+  }
+  async kodlaIstekGonder(kod: string): Promise<Sonuc<void>> {
+    if (await this.sinirAsildiMi()) return basarisiz('gecersiz', `En çok ${ARKADAS_EN_COK} arkadaş ekleyebilirsin.`)
     return this.ic.kodlaIstekGonder(kod)
   }
   gelenIstekler(): Promise<Sonuc<GelenIstek[]>> {
     return this.ic.gelenIstekler()
   }
-  istegiYanitla(uid: string, kabul: boolean): Promise<Sonuc<void>> {
+  async istegiYanitla(uid: string, kabul: boolean): Promise<Sonuc<void>> {
+    if (kabul && (await this.sinirAsildiMi())) return basarisiz('gecersiz', `En çok ${ARKADAS_EN_COK} arkadaş ekleyebilirsin.`)
     return this.sonra(this.ic.istegiYanitla(uid, kabul))
   }
   async arkadaslar(zorla = false): Promise<Sonuc<ArkadasKaydi[]>> {

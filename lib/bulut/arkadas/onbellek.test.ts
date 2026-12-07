@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BellekDunya } from '../bellek/arkadas'
+import { ARKADAS_EN_COK } from '../sozlesme/arkadas-yollar'
 import { haftalikOzetHesapla } from './ozet-hesap'
 import { ArkadasOnbellegi, ONBELLEK_SURESI } from './onbellek'
 
@@ -54,5 +55,21 @@ describe('arkadaş okuma önbelleği', () => {
     expect((await onbellek.arkadaslar()).tamam).toBe(false)
     dunya.cevrimdisi = false
     expect((await onbellek.arkadaslar()).tamam).toBe(true)
+  })
+})
+
+describe('arkadaş sınırı', () => {
+  it('sınıra ulaşınca istek ve kabul reddedilir', async () => {
+    const { dunya, onbellek } = await kur()
+    const m = dunya.alt(dunya.arkadaslar, 'A')
+    for (let i = 0; i < ARKADAS_EN_COK; i++) m.set(`u${i}`, { kullaniciAdi: `u${i}`, zaman: 1 })
+    onbellek.temizle()
+    const k = await onbellek.kodlaIstekGonder('ABCD-2345')
+    expect(!k.tamam && k.hata.kod).toBe('gecersiz')
+    const y = await onbellek.istegiYanitla('B', true)
+    expect(!y.tamam && y.hata.kod).toBe('gecersiz')
+    // Reddetmek sınırdan etkilenmez (istek yok → bulunamadı, sınır hatası değil).
+    const ret = await onbellek.istegiYanitla('B', false)
+    expect(!ret.tamam && ret.hata.kod).toBe('bulunamadi')
   })
 })
