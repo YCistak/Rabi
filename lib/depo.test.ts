@@ -569,3 +569,33 @@ describe('paylaşılan görev deposu', () => {
     }
   })
 })
+
+
+describe('deneme için denetimli cihaz yazımı', () => {
+  it('ilk yazma başarısızsa eski denemeyi korur, tekrar denemede yalnız bir kayıt ekler', () => {
+    const eski = { id: 'eski', tarih: '2026-11-03' }
+    const yeni = { id: 'taslak', tarih: '2026-12-07' }
+    let ham = JSON.stringify([eski])
+    let hata = true
+    vi.stubGlobal('localStorage', {
+      getItem: () => ham,
+      setItem: (_anahtar: string, deger: string) => {
+        if (hata) throw new Error('QuotaExceededError')
+        ham = deger
+      },
+    })
+    const kaydet = () => paylasilanDepoyuGuncelle(ANAHTARLAR.denemeler, [] as typeof eski[], (o) =>
+      o.some((d) => d.id === yeni.id) ? o.map((d) => d.id === yeni.id ? yeni : d) : [...o, yeni],
+    )
+    try {
+      expect(kaydet().degisti).toBe(false)
+      expect(JSON.parse(ham)).toEqual([eski])
+      hata = false
+      expect(kaydet().degisti).toBe(true)
+      expect(kaydet().degisti).toBe(true)
+      expect(JSON.parse(ham)).toEqual([eski, yeni])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})

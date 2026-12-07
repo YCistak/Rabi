@@ -352,7 +352,7 @@ export function YeniDenemeEkrani({
   setYanlisSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
   /** "Dersleri düzenle": seçili sınıfın (11-12'de alanın) seviye tespit dersleri. */
   onSeviyeDersleriKaydet: (sinif: SeviyeSinifi, alan: PuanTuru, dersler: SablonDers[]) => void
-  onKaydet: (deneme: Deneme) => void
+  onKaydet: (deneme: Deneme) => boolean
   onVazgec: () => void
 }) {
   /*
@@ -426,6 +426,8 @@ export function YeniDenemeEkrani({
     if (dugme.right > kutu.right) serit.scrollLeft += dugme.left - kutu.left
   }, [])
   const [tarih, setTarih] = useState(duzenlenen?.tarih ?? bugun())
+  const [kayitHatasi, setKayitHatasi] = useState(false)
+  const [denemeKimligi] = useState(() => duzenlenen?.id ?? yeniId())
   const [ad, setAd] = useState(duzenlenen?.ad ?? '')
   const [girisler, setGirisler] = useState<Record<string, Giris>>(() => {
     if (!duzenlenen) {
@@ -691,8 +693,8 @@ export function YeniDenemeEkrani({
     const aktifDersler = dersBilgileri.filter((d) => !d.topluMu)
     const aktifToplular = grupBilgileri.filter((g) => g.topluMu)
 
-    onKaydet({
-      id: duzenlenen?.id ?? yeniId(),
+    const kaydedildi = onKaydet({
+      id: denemeKimligi,
       sablonId: sablon.id,
       ad: ad.trim() || `${sablon.ad} ${denemeSayisi + 1}`,
       tarih,
@@ -706,6 +708,7 @@ export function YeniDenemeEkrani({
         toplu: aktifToplular.map((s) => ({ grup: s.grup.grup, dogru: s.dogru, yanlis: s.yanlis })),
       }),
     })
+    setKayitHatasi(!kaydedildi)
   }
 
   /*
@@ -986,6 +989,11 @@ export function YeniDenemeEkrani({
           Kaydet
         </Buton>
       </div>
+      {kayitHatasi && (
+        <p role="alert" className="mt-2 text-center text-sm text-danger">
+          Deneme cihazda kaydedilemedi. Girdiğin bilgiler duruyor; tekrar deneyebilirsin.
+        </p>
+      )}
       {bosMu && !hataliDers && (
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Kaydetmek için en az bir derse sonuç gir.

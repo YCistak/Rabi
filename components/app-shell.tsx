@@ -253,7 +253,7 @@ function RabiUygulamasi() {
   const ayarlar = ayarlariNormalize(ayarlarHam)
   useTema(ayarlar.tema)
 
-  const [denemeler, setDenemeler, denemelerHazir] = useYerelDepo<Deneme[]>(
+  const [denemeler, setDenemeler, denemelerHazir, kaliciDenemeGuncelle] = useYerelDepo<Deneme[]>(
     ANAHTARLAR.denemeler,
     [],
   )
@@ -1066,13 +1066,14 @@ function RabiUygulamasi() {
 
   const denemeKaydet = useCallback(
     (deneme: Deneme) => {
-      setDenemeler((onceki) => {
+      const kaydedildi = kaliciDenemeGuncelle((onceki) => {
         const varMi = onceki.some((d) => d.id === deneme.id)
         return varMi ? onceki.map((d) => (d.id === deneme.id ? deneme : d)) : [...onceki, deneme]
       })
-      setDenemeFormu(null)
+      if (kaydedildi) setDenemeFormu(null)
+      return kaydedildi
     },
-    [setDenemeler],
+    [kaliciDenemeGuncelle],
   )
 
   /**

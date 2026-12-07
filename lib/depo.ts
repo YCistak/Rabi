@@ -511,7 +511,24 @@ export function useYerelDepo<T>(anahtar: string, varsayilan: T) {
     [anahtar],
   )
 
-  return [deger, setDeger, hazir] as const
+  // Formu kapatmadan önce yazım sonucunu bilmesi gereken kayıtlar için.
+  const kaliciGuncelle = useCallback(
+    (islem: (onceki: T) => T) => {
+      try {
+        const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, islem)
+        if (!sonuc.degisti) return false
+        yazildiRef.current = true
+        setDegerState(sonuc.deger)
+        return true
+      } catch {
+        // Eski kaydın biçimi işlenemiyorsa taslağı kapatma veya üzerine yazma.
+        return false
+      }
+    },
+    [anahtar],
+  )
+
+  return [deger, setDeger, hazir, kaliciGuncelle] as const
 }
 
 /** Art arda gelen sekme yazımlarında, işlemi son saklanan değere uygula. */
