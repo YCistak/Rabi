@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ctcCoz, kutulariBul, okumalariSirala } from './ocr-cozum'
+import { dahaIyiOcrOkumasi, ctcCoz, kutulariBul, okumalariSirala } from './ocr-cozum'
 
 describe('OCR olasılık çözümü', () => {
   it('CTC tekrarlarını birleştirir, boşluktan sonraki aynı karakteri korur', () => {
@@ -29,5 +29,22 @@ describe('OCR olasılık çözümü', () => {
     for (let y=10;y<15;y++) for(let x=8;x<24;x++) veri[y*32+x] = 0.9
     expect(kutulariBul(veri,32,32)).toHaveLength(1)
     expect(kutulariBul(new Float32Array(32*32),32,32)).toEqual([])
+  })
+})
+
+
+describe('yön denemesinde okunan metni seçme', () => {
+  it('işaret içermeyen dolu metni saklar; boş okuma veya eşitlik onu silmez', () => {
+    const bos = { metin: ' ', isaret: 0 }
+    const dik = { metin: 'Matematik Full', isaret: 0 }
+    expect(dahaIyiOcrOkumasi(bos, dik)).toBe(dik)
+    expect(dahaIyiOcrOkumasi(dik, bos)).toBe(dik)
+    expect(dahaIyiOcrOkumasi(dik, { metin: 'Matematik 28 3', isaret: 0 })).toBe(dik)
+  })
+
+  it('sonraki yönde işaretler daha güçlüyse yeni okumayı seçer', () => {
+    const dik = { metin: 'Türkçe 32 doğru 6 yanlış', isaret: 0 }
+    const yan = { metin: 'Türkçe 32D 6Y', isaret: 2 }
+    expect(dahaIyiOcrOkumasi(dik, yan)).toBe(yan)
   })
 })
