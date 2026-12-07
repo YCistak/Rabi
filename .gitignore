@@ -69,3 +69,8 @@ RELEASE.md
 public/ocr/ort*.mjs
 public/ocr/ort*.wasm
 public/ocr/okuma-iscisi.js
+
+# Ortam değişkenleri (örnek dosya .env.example izlenir)
+.env
+.env.local
+.env.*.local
