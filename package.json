@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
+    "@capacitor-firebase/authentication": "^8.7.0",
     "@capacitor/android": "8.5.2",
     "@capacitor/app": "^8.1.1",
     "@capacitor/camera": "^8.2.2",
@@ -33,6 +34,7 @@
     "@capacitor/share": "^8.0.1",
     "@capgo/capacitor-speech-recognition": "8.4.6",
     "clsx": "^2.1.1",
+    "firebase": "^12.19.0",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.16.0",
     "next": "16.4.5",
