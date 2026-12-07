@@ -45,6 +45,7 @@ import {
   pomodoroKomutuGelince,
   type PomodoroKomutu,
 } from '@/lib/odak-kilidi'
+import { gecikmeliDinleyiciyiKur } from '@/lib/gecikmeli-dinleyici'
 import { useGeriKatmani } from '@/lib/geri'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { OdakKurulum } from '@/components/ekranlar/odak-kurulum'
@@ -492,12 +493,8 @@ export function PomodoroEkrani({
     iptalRef.current = kilidiKir
   })
   useEffect(() => {
-    let birak: () => void = () => {}
     if (demoVeri) return
-    void odakKilidiKapatilinca(() => iptalRef.current()).then((kaldir) => {
-      birak = kaldir
-    })
-    return () => birak()
+    return gecikmeliDinleyiciyiKur<void>(odakKilidiKapatilinca, () => iptalRef.current())
   }, [demoVeri])
 
   /**
@@ -539,12 +536,8 @@ export function PomodoroEkrani({
     komutRef.current = bildirimKomutu
   })
   useEffect(() => {
-    let birak: () => void = () => {}
     if (demoVeri) return
-    void pomodoroKomutuGelince((veri) => komutRef.current(veri)).then((kaldir) => {
-      birak = kaldir
-    })
-    return () => birak()
+    return gecikmeliDinleyiciyiKur(pomodoroKomutuGelince, (veri) => komutRef.current(veri))
   }, [demoVeri])
 
   /**
