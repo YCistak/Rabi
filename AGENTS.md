@@ -66,7 +66,7 @@ paralel ajanlara dağıtılır. Kullanıcı başka bir şey söylemedikçe:
 ## Mimari
 
 - **Sunucu yok.** Statik export; her şey istemcide çalışır. Dış servise çıkma, veri
-  toplamaya çalışma. Yalnızca beş istisna var, genişletme (ayrıntı:
+  toplamaya çalışma. Yalnızca beş istisna var (altıncısı, bayrağı kapalı çevrimiçi hesap, ag-ve-gizlilik.md'de), genişletme (ayrıntı:
   [ag-ve-gizlilik.md](docs/kurallar/ag-ve-gizlilik.md)):
   1. hatalı soru + öneri/hata bildirimi → Firestore (`lib/hata-gonder.ts`),
   2. çökme raporu → Crashlytics (`lib/cokme.ts`, `CokmeRaporu.kt`), her seferinde sorulur,
