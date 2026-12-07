@@ -73,6 +73,70 @@ service cloud.firestore {
       }
     }
 
+    // ------------------------------------------------------------------
+    // Çevrimiçi hesap: bulut yedeği (Faz 1, plan v3 §4.1, §5.2).
+    //
+    // Uygulama bu yola Firebase JS SDK ile, oturum açmış kullanıcı olarak
+    // yazıyor (lib/bulut/firebase/depo.ts). Adlar ve sınırlar
+    // lib/bulut/sozlesme/yollar.ts ile BİREBİR aynı (yollar.test.ts denetler).
+    //
+    //   - yalnız sahibi okur/yazar (request.auth.uid == {uid});
+    //   - giriş yöntemi Google, Apple ya da e-posta/şifre (anonim yok);
+    //   - yedek yalnız açık rızayla gönderilir: zarfta riza_surumu >= 1;
+    //   - e-posta doğrulaması YEDEK İÇİN ŞART DEĞİL (karar: doğrulanmamış
+    //     hesap yalnız yedek yapabilir); arkadaş/sıralama/oda (Faz 2+) için
+    //     dogrulanmis() kullanılacak;
+    //   - sürüm kilidi: yeni belge surum == 1, güncelleme surum + 1;
+    //   - alanlar sayılı, içerik en çok 900000 karakter (istemci baytla
+    //     ölçer, 1 MiB belge sınırının altında kalır);
+    //   - guncelleme sunucu saati (request.time).
+    // ------------------------------------------------------------------
+
+    function sahibi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function girisYontemiGecerli() {
+      return request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com', 'password'];
+    }
+
+    // Faz 2+ (arkadaş, sıralama, oda): e-postası doğrulanmış ya da
+    // Google/Apple ile girmiş hesap.
+    function dogrulanmis() {
+      return request.auth != null
+        && (request.auth.token.email_verified == true
+            || request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com']);
+    }
+
+    function zarfGecerli(v, belge) {
+      return v.keys().hasOnly(['anahtar', 'yil', 'sema_surumu', 'surum', 'icerik', 'boyut', 'guncelleme', 'riza_surumu'])
+        && v.keys().hasAll(['anahtar', 'yil', 'sema_surumu', 'surum', 'icerik', 'boyut', 'guncelleme', 'riza_surumu'])
+        && v.anahtar is string && v.anahtar.matches('^[a-zA-Z]{1,40}$')
+        // Bölünmeyen anahtar: yil null, belge kimliği = anahtar.
+        // Yıla bölünen: belge kimliği = anahtar-yıl (0 = tarihsiz kayıtlar).
+        && ((v.yil == null && belge == v.anahtar)
+            || (v.yil is int && v.yil >= 0 && v.yil <= 9999 && belge == v.anahtar + '-' + string(v.yil)))
+        && v.sema_surumu is int && v.sema_surumu >= 1 && v.sema_surumu <= 1000
+        && v.surum is int
+        && v.icerik is string && v.icerik.size() <= 900000
+        && v.boyut is int && v.boyut >= v.icerik.size() && v.boyut <= 900000
+        && v.riza_surumu is int && v.riza_surumu >= 1
+        && v.guncelleme == request.time;
+    }
+
+    match /kullanicilar/{uid}/belgeler/{belge} {
+      allow get, list: if sahibi(uid);
+      allow create: if sahibi(uid) && girisYontemiGecerli()
+        && zarfGecerli(request.resource.data, belge)
+        && request.resource.data.surum == 1;
+      allow update: if sahibi(uid) && girisYontemiGecerli()
+        && zarfGecerli(request.resource.data, belge)
+        && request.resource.data.surum == resource.data.surum + 1
+        && request.resource.data.anahtar == resource.data.anahtar;
+      // Hesap silmede bütün belgeler silinir (lib/bulut/hesap-silme.ts).
+      allow delete: if sahibi(uid);
+    }
+
     // Başka her yol kapalı.
     match /{diger=**} {
       allow read, write: if false;

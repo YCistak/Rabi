@@ -1,0 +1,159 @@
+import { ANAHTARLAR, OYUN_GECMIS_SINIRI } from '../../depo'
+import {
+  gunKimligi,
+  haritaBirlestir,
+  kimligeGoreBirlestir,
+  oyunGecmisiniBirlestir,
+  oyunRekorlariniBirlestir,
+  pomodoroKimligi,
+  rozetleriBirlestir,
+  soruBankasiniBirlestir,
+  testleriBirlestir,
+  varsayilanKimlik,
+} from '../senkron/birlestir'
+
+/**
+ * Yerel anahtar → bulut belgesi eşlemesinin TEK kaydı (plan §2, §8.3).
+ *
+ * `ANAHTARLAR`daki her anahtar burada ya "gider" ya "gitmez" olarak yazılı
+ * olmak zorunda: tip `Record<keyof typeof ANAHTARLAR, …>`, yani yeni bir yerel
+ * anahtar eklenip buraya yazılmazsa derleme kırılır (varsayılan: gitmez,
+ * plan §2 "listede olmayan anahtar gitmez").
+ *
+ * Fotoğraflar (IndexedDB) hiçbir anahtarda yok: buluta çıkmaz (karar B8).
+ * Rıza kaydı (`rabi-cevrimici-riza`) `ANAHTARLAR`da değil, yani hiç gitmez.
+ */
+
+export type Gitmez = { bulutaGider: false; neden: string }
+
+export type Gider = {
+  bulutaGider: true
+  /** İçeriğin güncel şema sürümü; göç zinciri `goc.ts`. */
+  semaSurumu: number
+  /** Liste mi (dizi), harita mı (nesne), tekil değer mi. */
+  bicim: 'liste' | 'harita' | 'tekil'
+  /**
+   * Yıla bölünen listelerde kaydın tarih dizgisi ('YYYY-…'); ilk dört hane yıl
+   * olur. Okunamazsa kayıt 0 yılı (tarihsiz) belgesine gider (plan §3.3).
+   */
+  tarih?: (kayit: unknown) => unknown
+  /** Her yüklemede buluttakiyle birleştirilir (yalnız eklenen listeler, plan §5.2). */
+  yuklemedeBirlestir?: (yerel: unknown, bulut: unknown) => unknown
+  /** Geri yüklemede birleştirme: kayıp olmasın; aynı kimlikte bu cihazdaki kalır. */
+  geriYuklemedeBirlestir: (yerel: unknown, bulut: unknown) => unknown
+}
+
+export type DefterKaydi = Gider | Gitmez
+
+type AnahtarAdi = keyof typeof ANAHTARLAR
+
+function alan(ad: string) {
+  return (k: unknown) => (typeof k === 'object' && k !== null ? (k as Record<string, unknown>)[ad] : undefined)
+}
+
+/** Liste: kimliğe göre birleşim, bu cihazdaki önce. */
+const listeBirlesimi = (kimlik: (k: unknown) => string = varsayilanKimlik) => (yerel: unknown, bulut: unknown) =>
+  kimligeGoreBirlestir(yerel, bulut, kimlik)
+
+/** Tekil: geri yüklemede buluttaki kazanır (boşsa bu cihazdaki kalır). */
+const bulutKazanir = (yerel: unknown, bulut: unknown) => (bulut === null || bulut === undefined ? yerel : bulut)
+
+const gitmez = (neden: string): Gitmez => ({ bulutaGider: false, neden })
+
+const CIHAZA_OZGU = 'Bu cihazdaki görünüm/tercih; başka telefona taşınmaz (depo.ts yorumu).'
+
+export const KAYIT_DEFTERI: Record<AnahtarAdi, DefterKaydi> = {
+  denemeler: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('tarih'), geriYuklemedeBirlestir: listeBirlesimi() },
+  // Denemelerin bağımlılığı: `Deneme.sablonId` özel şablona işaret edebilir.
+  sablonlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  okulYillari: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  gunlukKayitlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('tarih'), geriYuklemedeBirlestir: listeBirlesimi(gunKimligi) },
+  devamsizlik: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  // Yalnız kayıt (ders, konu, not); fotoğrafı buluta çıkmaz. Fotoğrafı bu
+  // cihazda olmayan kayıt geri yüklemede elenir (`yedegiUygula` kuralı).
+  yanlisSorular: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('tarih'), geriYuklemedeBirlestir: listeBirlesimi() },
+  pomodoroAyar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
+  pomodoroGecmis: {
+    bulutaGider: true,
+    semaSurumu: 1,
+    bicim: 'liste',
+    tarih: alan('baslangic'),
+    yuklemedeBirlestir: (y, b) => kimligeGoreBirlestir(y, b, pomodoroKimligi),
+    geriYuklemedeBirlestir: (y, b) => kimligeGoreBirlestir(y, b, pomodoroKimligi),
+  },
+  hedef: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
+  rozetler: {
+    bulutaGider: true,
+    semaSurumu: 1,
+    bicim: 'liste',
+    yuklemedeBirlestir: rozetleriBirlestir,
+    geriYuklemedeBirlestir: rozetleriBirlestir,
+  },
+  oyunlar: { bulutaGider: true, semaSurumu: 1, bicim: 'harita', geriYuklemedeBirlestir: oyunRekorlariniBirlestir },
+  oyunGecmisi: {
+    bulutaGider: true,
+    semaSurumu: 1,
+    bicim: 'liste',
+    yuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
+    geriYuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
+  },
+  soruGecmisi: gitmez('Oyunlarda yakın zamanda sorulanlar; geçici tekrar önleme listesi.'),
+  oyunBankasi: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  bankaDusen: {
+    bulutaGider: true,
+    semaSurumu: 1,
+    bicim: 'tekil',
+    // Sayaç yalnız artar: büyüğü kalır.
+    geriYuklemedeBirlestir: (y, b) => Math.max(Number(y) || 0, Number(b) || 0),
+  },
+  konuIlerleme: { bulutaGider: true, semaSurumu: 1, bicim: 'harita', geriYuklemedeBirlestir: haritaBirlestir },
+  bilinmeyenKartlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  kaynakTakibi: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  soruBankasi: { bulutaGider: true, semaSurumu: 1, bicim: 'harita', geriYuklemedeBirlestir: soruBankasiniBirlestir },
+  soruBankasiTestleri: { bulutaGider: true, semaSurumu: 1, bicim: 'harita', geriYuklemedeBirlestir: testleriBirlestir },
+  soruBankasiTercihi: gitmez(CIHAZA_OZGU),
+  soruBankasiOturumlari: gitmez('Yarım test kaydı; test bitince silinen geçici kayıt.'),
+  konuSecimi: gitmez(CIHAZA_OZGU),
+  ozetGorulen: gitmez('Hangi ay özetinin bu cihazda gösterildiği.'),
+  aylikOzetler: {
+    bulutaGider: true,
+    semaSurumu: 1,
+    bicim: 'harita',
+    // Arşiv yalnız büyür (ay anahtarı); `yedegiUygula` da birleştiriyor.
+    yuklemedeBirlestir: haritaBirlestir,
+    geriYuklemedeBirlestir: haritaBirlestir,
+  },
+  okumaGecmisi: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
+  kurulumTarihi: gitmez('Bu cihazın kurulum günü.'),
+  sonAraclar: gitmez(CIHAZA_OZGU),
+  sonOyunlar: gitmez(CIHAZA_OZGU),
+  hataBildirimleri: gitmez('Gönderim kuyruğu; başka cihazda kopya bildirim açardı.'),
+  geriBildirimler: gitmez('Gönderim kuyruğu; başka cihazda kopya bildirim açardı.'),
+  cihazKimligi: gitmez('Cihaz adı; cihaz başına.'),
+  bildirimIzni: gitmez('Rıza cihaz başına verilir.'),
+  degerlendirme: gitmez('Mağaza değerlendirme sayacı; cihaz ve mağaza hesabına özgü.'),
+  // Yapılacaklar (anahtar adı eski tahtadan). Görevin günü `gun`.
+  notlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('gun'), geriYuklemedeBirlestir: listeBirlesimi() },
+  tanitimGizli: gitmez(CIHAZA_OZGU),
+  oyunModu: gitmez(CIHAZA_OZGU),
+  ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
+  sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
+  bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
+}
+
+export type GiderAnahtar = { anahtar: AnahtarAdi; yerelAnahtar: string; kayit: Gider }
+
+/** Buluta giden anahtarlar, defter sırasıyla. */
+export function giderAnahtarlar(): GiderAnahtar[] {
+  const sonuc: GiderAnahtar[] = []
+  for (const anahtar of Object.keys(KAYIT_DEFTERI) as AnahtarAdi[]) {
+    const kayit = KAYIT_DEFTERI[anahtar]
+    if (kayit.bulutaGider) sonuc.push({ anahtar, yerelAnahtar: ANAHTARLAR[anahtar], kayit })
+  }
+  return sonuc
+}
+
+export function defterKaydi(anahtar: string): Gider | null {
+  const k = (KAYIT_DEFTERI as Record<string, DefterKaydi | undefined>)[anahtar]
+  return k && k.bulutaGider ? k : null
+}
