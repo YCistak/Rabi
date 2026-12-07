@@ -377,6 +377,9 @@ export function BolunmeOyunuEkrani({
   useEffect(() => {
     if (asama !== 'oynaniyor' || yardimAcik || !soru) return
     const dinleyici = (olay: KeyboardEvent) => {
+      // Enter odaktaki tuşu kendi tıklamasıyla çalıştırsın; üstteki oyun
+      // kısayolu, örneğin Yardım yerine eldeki cevabı göndermesin.
+      if (olay.key === 'Enter' && olay.target instanceof Element && olay.target.closest('button')) return
       const harf = olay.key.toLocaleLowerCase('tr')
       if (soru.tip === 'bolunur') {
         if (harf === 'e') cevapla({ tip: 'bolunur', evet: true })
