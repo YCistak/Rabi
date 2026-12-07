@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
 import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
 import {
@@ -328,6 +328,7 @@ function bosGirisler(sablon: Sablon): Record<string, Giris> {
 const sayi = bosSifir
 
 export function YeniDenemeEkrani({
+  kapatmaRef,
   sablonlar,
   varsayilanSablonId,
   sinif,
@@ -340,6 +341,7 @@ export function YeniDenemeEkrani({
   onSeviyeDersleriKaydet,
   onVazgec,
 }: {
+  kapatmaRef: Ref<{ vazgec: () => void; onayGerekli: boolean }>
   sablonlar: Sablon[]
   varsayilanSablonId: string
   sinif: number
@@ -678,6 +680,12 @@ export function YeniDenemeEkrani({
       : 'Girdiğin sonuçlar kaydedilmez.',
   })
 
+  const vazgec = () => {
+    if (girildi) vazgecOnayi.sor(onVazgec)
+    else onVazgec()
+  }
+  useImperativeHandle(kapatmaRef, () => ({ vazgec, onayGerekli: girildi }))
+
   const kaydet = () => {
     if (hataliDers || bosMu || !tarihGecerli) return
     const aktifDersler = dersBilgileri.filter((d) => !d.topluMu)
@@ -724,7 +732,7 @@ export function YeniDenemeEkrani({
             {sablon.ad} · {toplamSoru(sablon)} soru · {katsayiYaz(sablon.yanlisKatsayi)}
           </p>
         </div>
-        <Buton bicim="hayalet" boy="simge" onClick={() => (girildi ? vazgecOnayi.sor(onVazgec) : onVazgec())} aria-label="Vazgeç">
+        <Buton bicim="hayalet" boy="simge" onClick={vazgec} aria-label="Vazgeç">
           <X size={20} />
         </Buton>
       </div>
@@ -970,7 +978,7 @@ export function YeniDenemeEkrani({
 
       <div className="mt-3">
       <div className="flex gap-2">
-        <Buton bicim="ikincil" className="flex-1" onClick={onVazgec}>
+        <Buton bicim="ikincil" className="flex-1" onClick={vazgec}>
           Vazgeç
         </Buton>
         <Buton className="flex-1" onClick={kaydet} disabled={!!hataliDers || bosMu || !tarihGecerli}>

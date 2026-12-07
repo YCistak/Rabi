@@ -198,6 +198,8 @@ function RabiUygulamasi() {
     baslangic?: DenemeBaslangici
   } | null>(null)
 
+  const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
+
   // Ana sayfadaki kısayolların sırası. Kaydı bu katman tutuyor: açılışı ekranlar
   // kendileri bildirseydi aynı olay birkaç yerden düşer, hangi yolun sayıldığı
   // da ekrandan ekrana değişirdi.
@@ -974,7 +976,7 @@ function RabiUygulamasi() {
       return true
     }
     if (denemeFormu !== null) {
-      setDenemeFormu(null)
+      denemeKapatmaRef.current?.vazgec()
       return true
     }
     if (ekran !== null) {
@@ -1044,6 +1046,8 @@ function RabiUygulamasi() {
       !tanitim.tanitimdaMi &&
       !katmanVarMi() &&
       genelTest === null &&
+      // Onay isteyen form kaymaz; tamamlanan hareket yine geri işleyicisini çağırır.
+      denemeKapatmaRef.current?.onayGerekli !== true &&
       (denemeFormu !== null || ekran !== null || sekme !== 'ana'),
     geriGit,
     // Android'de geri hareketi geri tuşunun kendisi: gidecek yer kalmayınca
@@ -1129,6 +1133,7 @@ function RabiUygulamasi() {
   ) : denemeFormu !== null ? (
     <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-[40rem] tablet:px-8">
       <YeniDenemeEkrani
+        kapatmaRef={denemeKapatmaRef}
         sablonlar={sablonlar}
         varsayilanSablonId={ayarlar.varsayilanSablonId}
         sinif={ayarlar.buYilSinif}
