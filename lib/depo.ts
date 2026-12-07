@@ -514,6 +514,65 @@ export function useYerelDepo<T>(anahtar: string, varsayilan: T) {
   return [deger, setDeger, hazir] as const
 }
 
+/** Art arda gelen sekme yazımlarında, işlemi son saklanan değere uygula. */
+export function paylasilanDepoyuGuncelle<T>(
+  anahtar: string,
+  varsayilan: T,
+  guncelle: (onceki: T) => T,
+): { deger: T; degisti: boolean; okumaHatasi?: true } {
+  let onceki: T
+  try {
+    const ham = localStorage.getItem(anahtar)
+    onceki = ham === null ? varsayilan : JSON.parse(ham) as T
+    if (Array.isArray(varsayilan) && !Array.isArray(onceki)) throw new Error('Görev listesi okunamadı.')
+  } catch {
+    // Okunamayan kaydı boş saymak, önceki görevlerin üzerine yazardı.
+    return { deger: varsayilan, degisti: false, okumaHatasi: true }
+  }
+  const deger = guncelle(onceki)
+  if (deger === onceki) return { deger, degisti: false }
+  try {
+    localStorage.setItem(anahtar, JSON.stringify(deger))
+    return { deger, degisti: true }
+  } catch {
+    return { deger: onceki, degisti: false }
+  }
+}
+
+/** Diğer sekmelerden yazılan görevleri gösterir; işleyici eski bir liste yazamaz. */
+export function usePaylasilanYerelDepo<T>(anahtar: string, varsayilan: T) {
+  const [deger, setDeger] = useState(varsayilan)
+  const [hazir, setHazir] = useState(false)
+  const varsayilanRef = useRef(varsayilan)
+
+  useEffect(() => {
+    const tazele = () => {
+      const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, (o) => o)
+      if (!sonuc.okumaHatasi) setDeger(sonuc.deger)
+    }
+    const dinle = (olay: StorageEvent) => {
+      if (olay.key !== anahtar && olay.key !== null) return
+      try {
+        if (olay.storageArea === localStorage) tazele()
+      } catch {
+        // Depoya erişilemiyorsa ekrandaki son listeyi koru.
+      }
+    }
+    window.addEventListener('storage', dinle)
+    tazele()
+    setHazir(true)
+    return () => window.removeEventListener('storage', dinle)
+  }, [anahtar])
+
+  const guncelle = useCallback((islem: (onceki: T) => T) => {
+    const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, islem)
+    if (!sonuc.okumaHatasi) setDeger(sonuc.deger)
+    return sonuc.degisti
+  }, [anahtar])
+
+  return [deger, guncelle, hazir] as const
+}
+
 /** Hook dışından tek seferlik okuma/yazma (bildirim zamanlaması gibi yan işler için). */
 export const depo = { oku, yaz }
 
