@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -408,6 +408,10 @@ export function Anahtar({ acik }: { acik: boolean }) {
   )
 }
 
+// Açılma sırası, iç içe onaylarda yalnız son pencerenin tuş ve odağı
+// almasını sağlar. Mobil Geri için mevcut geri katmanı ayrıca korunur.
+const onayOdakYigini: HTMLDivElement[] = []
+
 export function Onay({
   acik,
   baslik,
@@ -432,18 +436,126 @@ export function Onay({
 }) {
   // Geri tuşu onayı iptal etsin; yoksa ekrandan tamamen çıkardı.
   useGeriKatmani(acik, onIptal)
+  const baslikId = useId()
+  const aciklamaId = useId()
+  const iptalRef = useRef<HTMLButtonElement>(null)
+  const pencereRef = useRef<HTMLDivElement>(null)
+  const iptalIslemi = useRef(onIptal)
+
+  useLayoutEffect(() => {
+    iptalIslemi.current = onIptal
+  }, [onIptal])
+
+  useLayoutEffect(() => {
+    const pencere = pencereRef.current
+    if (!acik || !pencere) return
+    const onceki = document.activeElement
+    const ustte = () => onayOdakYigini.at(-1) === pencere
+    const iptaleOdaklan = () => iptalRef.current?.focus({ preventScroll: true })
+
+    const odagiKoru = (olay: FocusEvent) => {
+      if (ustte() && olay.target instanceof Node && !pencere.contains(olay.target)) {
+        iptaleOdaklan()
+      }
+    }
+
+    // Örneğin zemine fare ile basıldığında odak body'ye düşebilir. O
+    // durumda React'in pencere içindeki tuş işleyicisi çağrılmaz.
+    const disaridaTusaBas = (olay: KeyboardEvent) => {
+      if (!ustte() || pencere.contains(document.activeElement)) return
+      olay.stopPropagation()
+      if (olay.key === 'Escape') {
+        olay.preventDefault()
+        iptalIslemi.current()
+      } else if (olay.key === 'Tab') {
+        olay.preventDefault()
+        iptaleOdaklan()
+      }
+    }
+
+    onayOdakYigini.push(pencere)
+    document.addEventListener('focusin', odagiKoru)
+    document.addEventListener('keydown', disaridaTusaBas, true)
+    iptaleOdaklan()
+    return () => {
+      const enUstteydi = ustte()
+      document.removeEventListener('focusin', odagiKoru)
+      document.removeEventListener('keydown', disaridaTusaBas, true)
+      const sira = onayOdakYigini.lastIndexOf(pencere)
+      if (sira >= 0) onayOdakYigini.splice(sira, 1)
+      if (!enUstteydi) return
+
+      const ustOnay = onayOdakYigini.at(-1)
+      if (
+        onceki instanceof HTMLElement &&
+        onceki.isConnected &&
+        (!ustOnay || ustOnay.contains(onceki))
+      ) {
+        onceki.focus({ preventScroll: true })
+        if (document.activeElement === onceki) return
+      }
+      if (ustOnay) {
+        ustOnay.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
+        return
+      }
+      // Silinen satırın açıcı düğmesi artık yoksa gezinmeye içerikten dön.
+      const anaIcerik = document.querySelector('main')
+      if (anaIcerik) {
+        const oncekiTab = anaIcerik.getAttribute('tabindex')
+        if (oncekiTab === null) anaIcerik.setAttribute('tabindex', '-1')
+        anaIcerik.focus({ preventScroll: true })
+        if (oncekiTab === null) anaIcerik.removeAttribute('tabindex')
+      }
+    }
+  }, [acik])
+
+  const klavye = (olay: React.KeyboardEvent<HTMLDivElement>) => {
+    // Enter/Space düğmeyi doğal olarak etkinleştirir. Tuşu önleme;
+    // yalnızca arkadaki oyunun global kısayoluna gitmesini engelle.
+    olay.stopPropagation()
+    if (onayOdakYigini.at(-1) !== olay.currentTarget) return
+    if (olay.key === 'Escape') {
+      olay.preventDefault()
+      onIptal()
+      return
+    }
+    if (olay.key !== 'Tab') return
+    const dugmeler = olay.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    const ilk = dugmeler[0]
+    const son = dugmeler[dugmeler.length - 1]
+    const odak = document.activeElement
+    if (ilk && son && (!olay.currentTarget.contains(odak) || (olay.shiftKey ? odak === ilk : odak === son))) {
+      olay.preventDefault()
+      const sonraki = olay.shiftKey ? son : ilk
+      sonraki.focus()
+    }
+  }
 
   if (!acik) return null
   return (
-    <div className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pt-[calc(1rem+var(--guvenli-ust))] pb-[calc(1rem+var(--guvenli-alt))]">
-      <div className="alt-pencere-girisi w-full max-w-md rounded-2xl border border-border bg-card p-5">
-        <p className="font-display text-lg font-extrabold">{baslik}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{aciklama}</p>
+    <div
+      className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pt-[calc(1rem+var(--guvenli-ust))] pb-[calc(1rem+var(--guvenli-alt))]"
+      onMouseDown={(olay) => {
+        if (olay.target === olay.currentTarget) olay.preventDefault()
+      }}
+    >
+      <div
+        ref={pencereRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={baslikId}
+        aria-describedby={aciklama ? aciklamaId : undefined}
+        onKeyDown={klavye}
+        className="alt-pencere-girisi w-full max-w-md rounded-2xl border border-border bg-card p-5"
+      >
+        <p id={baslikId} className="font-display text-lg font-extrabold">{baslik}</p>
+        <p id={aciklamaId} className="mt-1 text-sm text-muted-foreground">{aciklama}</p>
         <div className="mt-5 flex gap-2">
-          <Buton bicim="ikincil" className="flex-1" onClick={onIptal}>
+          <Buton ref={iptalRef} type="button" bicim="ikincil" className="flex-1" onClick={onIptal}>
             Vazgeç
           </Buton>
           <Buton
+            type="button"
             className={cn('flex-1', tehlikeli && 'bg-danger-dolu text-white')}
             onClick={() => {
               onOnayla()

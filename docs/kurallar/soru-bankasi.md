@@ -20,12 +20,16 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Karalamalar IndexedDB'de, **ayrı** veritabanında (`rabi-soru-bankasi-cizim`, `cizim-depo.ts`): fotoğraf
   deposu açılışta kaydı olmayanı öksüz sayıp siliyor. Yalnız son çizgiler (geçmiş değil), bir ondalık;
   test sıfırdan açılınca ve bitince silinir; "Tüm verileri sil" temizler. localStorage'a çizgi yazılmaz.
-- Sorular 12'şerli testlere bölünür; zorluk sırası aktarma betiğinde kararlı biçimde kolaydan zora kurulur.
+- Sorular 12'şerli testlere bölünür. Aktarma betiği yalnız yeni soruları kararlı biçimde
+  kolaydan zora sıralar ve konu dosyasının sonuna ekler; eski soruların yerini değiştirmez.
 - Veri olmayan program konuları listede "yakında" görünür ve açılamaz; ad/tema sınıf
   programından türetilir, dizin yalnız veri eşlemesini taşır.
 - Yeni soru partisi `scripts/soru-bankasi-aktar.mjs` ile doğrulanarak aktarılır. Her soru kod denetimi ve bağımsız kör çözümden geçmeden yayımlanmaz.
 
 - Aktarma betiğinin dizini bütün `veri/` klasöründen kurulur; tek dersi aktarmak ötekileri düşürmez.
+- Zaten var olan aynı soru tekrar eklenmez. Bir soruyu düzeltmek gerekiyorsa onu mevcut
+  indeksinde düzenle, yeniden sıralama. Bir giriş dosyasında doğrulama hatası varsa parti
+  yazılmaz ve `--denetle` dahil komut hata koduyla çıkar.
 
 ### Kimya ve hazır SVG şekiller
 

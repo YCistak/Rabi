@@ -48,7 +48,7 @@ function testleriniKapsiyorMu(
     if (kapsam === 'tyt') return ders.osymTesti.startsWith('tyt-')
     if (kapsam === 'ydt') return ders.osymTesti === 'ydt'
     return ders.osymTesti.startsWith('ayt-')
-      && (tur === null || Object.hasOwn(TUR_AGIRLIK[tur], ders.osymTesti))
+      && (tur === null || Object.prototype.hasOwnProperty.call(TUR_AGIRLIK[tur], ders.osymTesti))
   })
 }
 
@@ -79,10 +79,13 @@ export function aytAdaylari(
   )
 }
 
-/** Listedeki en yeni deneme. */
+/** Listedeki en yeni deneme; aynı tarihte son eklenen kayıt öne geçer. */
 export function enYeni(denemeler: Deneme[]): Deneme | undefined {
-  if (denemeler.length === 0) return undefined
-  return [...denemeler].sort((a, b) => b.tarih.localeCompare(a.tarih))[0]
+  let son: Deneme | undefined
+  for (const deneme of denemeler) {
+    if (!son || deneme.tarih.localeCompare(son.tarih) >= 0) son = deneme
+  }
+  return son
 }
 
 /** Elle girilen OBP varsa o kullanılır; yoksa yıl notlarından tahmin edilir. */

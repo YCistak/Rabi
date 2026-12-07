@@ -194,6 +194,14 @@ describe('tahminUret — toplu grup', () => {
 })
 
 
+it('aynı gün eklenen iki denemeden son kaydı seçer, daha eski tarih üstün gelmez', () => {
+  const son = { ...tytDenemesi, id: 'tyt2' }
+  const eski = { ...tytDenemesi, id: 'tyt3', tarih: '2026-08-09' }
+  const kayitlar = [tytDenemesi, son, eski]
+  expect(enYeni(kayitlar)).toBe(son)
+  expect(kayitlar.map(({ id }) => id)).toEqual(['tyt1', 'tyt2', 'tyt3'])
+})
+
 it('yeni ama hiç ortak testi olmayan AYT denemesi alan tahminini ele geçirmez', () => {
   const say = { ...aytDenemesi, id: 'say', sablonId: 'ayt-say', tarih: '2026-08-12' }
   const soz = { ...aytDenemesi, id: 'soz', sablonId: 'ayt-soz', tarih: '2026-08-13' }
