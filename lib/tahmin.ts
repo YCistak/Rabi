@@ -3,6 +3,7 @@ import { obpSonucu, osymNetleri, type ObpSonucu } from './hesap'
 import { sablonBul } from './sablonlar'
 import {
   SON_VERI_YILI,
+  TUR_AGIRLIK,
   olcekliNetler,
   sinavPuani,
   yerlestirmePuani,
@@ -40,12 +41,14 @@ function testleriniKapsiyorMu(
   deneme: Deneme,
   sablonlar: Sablon[],
   kapsam: 'tyt' | 'ayt' | 'ydt',
+  tur: PuanTuru | null = null,
 ): boolean {
   return sablonBul(sablonlar, deneme.sablonId).dersler.some((ders) => {
     if (!ders.osymTesti) return false
     if (kapsam === 'tyt') return ders.osymTesti.startsWith('tyt-')
     if (kapsam === 'ydt') return ders.osymTesti === 'ydt'
     return ders.osymTesti.startsWith('ayt-')
+      && (tur === null || Object.prototype.hasOwnProperty.call(TUR_AGIRLIK[tur], ders.osymTesti))
   })
 }
 
@@ -71,15 +74,18 @@ export function aytAdaylari(
     tur === 'dil'
       ? testleriniKapsiyorMu(d, sablonlar, 'ydt')
       : tur !== null
-        ? testleriniKapsiyorMu(d, sablonlar, 'ayt')
+        ? testleriniKapsiyorMu(d, sablonlar, 'ayt', tur)
         : testleriniKapsiyorMu(d, sablonlar, 'ayt') || testleriniKapsiyorMu(d, sablonlar, 'ydt'),
   )
 }
 
-/** Listedeki en yeni deneme. */
+/** Listedeki en yeni deneme; aynı tarihte son eklenen kayıt öne geçer. */
 export function enYeni(denemeler: Deneme[]): Deneme | undefined {
-  if (denemeler.length === 0) return undefined
-  return [...denemeler].sort((a, b) => b.tarih.localeCompare(a.tarih))[0]
+  let son: Deneme | undefined
+  for (const deneme of denemeler) {
+    if (!son || deneme.tarih.localeCompare(son.tarih) >= 0) son = deneme
+  }
+  return son
 }
 
 /** Elle girilen OBP varsa o kullanılır; yoksa yıl notlarından tahmin edilir. */

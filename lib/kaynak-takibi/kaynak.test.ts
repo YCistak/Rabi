@@ -147,13 +147,19 @@ describe('kaynak kaydı', () => {
 })
 
 describe('yedek', () => {
+  // Zaman aşımı geniş: depo içe aktarımı tüm veri modüllerini yüklüyor, dört derste veri büyüdü.
   it('kaynaklar yedekten süzülerek okunur, eski yedekte alan yoksa dokunulmaz', async () => {
     const { yedegiDogrula } = await import('../depo')
-    const yeni = yedegiDogrula(JSON.stringify({ uygulama: 'rabi', kaynakTakibi: [ornek(), { id: 'bozuk' }] }))
+    const temelYedek = {
+      uygulama: 'rabi', surum: 1, tarih: '2026-08-05T12:00:00.000Z',
+      denemeler: [], sablonlar: [], gunlukKayitlar: [], devamsizlik: [],
+      rozetler: [], ayarlar: {}, hedef: null,
+    }
+    const yeni = yedegiDogrula(JSON.stringify({ ...temelYedek, kaynakTakibi: [ornek(), { id: 'bozuk' }] }))
     expect('yedek' in yeni && yeni.yedek.kaynakTakibi?.map((k) => k.id)).toEqual(['a'])
-    const eski = yedegiDogrula(JSON.stringify({ uygulama: 'rabi' }))
+    const eski = yedegiDogrula(JSON.stringify(temelYedek))
     expect('yedek' in eski && eski.yedek.kaynakTakibi).toBeUndefined()
-  })
+  }, 30_000)
 })
 
 describe('ders grupları', () => {

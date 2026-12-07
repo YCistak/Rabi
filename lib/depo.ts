@@ -21,6 +21,7 @@ import type {
   PomodoroAyar,
   PomodoroSeans,
   Sablon,
+  TopluSonuc,
   YanlisSoru,
   Yedek,
 } from './types'
@@ -31,18 +32,20 @@ import {
   type BankaKaydi,
   type BankaSorusu,
 } from './oyunlar/banka'
-import { VARSAYILAN_SABLON_ID } from './sablonlar'
+import { sablonlariBirlestir, VARSAYILAN_SABLON_ID } from './sablonlar'
+import { sablonGruplari, TOPLU_GRUPLAR, topluGecerliMi } from './toplu-grup'
 import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
 import { yeniId } from './utils'
-import { gorevleriNormalize, type Gorev } from './yapilacaklar'
+import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
-import { takibiCoz } from './konu-takibi/kayit'
 import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
 import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
-import { giyilenleriCoz } from './giydir'
+import { kaydiCoz } from './soru-bankasi/mantik'
+import { testleriCoz } from './soru-bankasi/testler'
+import type { SoruBankasiKaydi } from './soru-bankasi/tip'
 
 export const ANAHTARLAR = {
   denemeler: 'rabi-denemeler',
@@ -73,39 +76,32 @@ export const ANAHTARLAR = {
   /** Konu Anlatımı'nda "bilmiyorum" denen kartlar. */
   bilinmeyenKartlar: 'rabi-bilinmeyen-kartlar',
   /**
-   * Konu Takibi: YKS konularında elle işaretlenen aşamalar ve "bitirdim"
-   * (`lib/konu-takibi/takip.ts`). Sürümlü (`{ surum: 2, konular }`); okurken
-   * `takibiCoz` süzüyor. "Haritada çalıştım" burada değil, `konuIlerleme`den
-   * hesaplanıyor. Yedeğe giriyor.
-   */
-  yksKonuTakibi: 'rabi-yks-konu-takibi',
-  /**
    * Kaynak Takibi: öğrencinin test kitapları ve her kitapta bitirdiği konular
    * (`lib/kaynak-takibi/kaynak.ts`). Okurken `kaynaklariCoz` süzüyor. Yedeğe
    * giriyor.
    */
   kaynakTakibi: 'rabi-kaynak-takibi',
+  /** Soru Bankası: konu kimliği → sıra temelli doğru/yanlış dizisi. */
+  soruBankasi: 'rabi-soru-bankasi',
   /**
-   * Rabi'yi Giydir: yuva → giyilen eşya (`lib/giydir.ts`). Okurken
-   * `giyilenleriCoz` süzüyor. Yedeğe giriyor: kullanıcının kendi seçimi.
-   *
-   * `ESKI_ANAHTARLAR`taki `rabi-magaza` ile karışmasın: o, kaldırılan
-   * havuçla alınan özelleştirmenin kaydıydı; bu kayıtta fiyat ve bakiye yok.
+   * Soru Bankası'nda bitirilen testlerin son sonucu: konu → test no (1'den)
+   * → süre (sn), doğru/yanlış/boş, tarih (`lib/soru-bankasi/testler.ts`).
+   * Okurken `testleriCoz` süzüyor. Yedeğe giriyor.
    */
-  giydir: 'rabi-giydir',
+  soruBankasiTestleri: 'rabi-soru-bankasi-testler',
   /**
-   * Konu Takibi'nin hızlı başlangıç kartının ("TYT'de neredeyim?")
-   * gösterildiği oturumlar, sürümlü (`{ surum: 1, gosterilen }`, okurken
-   * `hizliBayragiCoz`). Yedeğe **girmiyor**: kart zaten yalnızca oturumda
-   * hiç işaret yokken çıkıyor; yedekteki işaretler onu kendiliğinden
-   * gizliyor.
+   * Soru Bankası'nın bu cihazdaki tercihleri: son seçilen çalışma modu, sayacın
+   * gizli olup olmadığı. Yedeğe **girmiyor**: veri değil, bu cihazdaki görünüm.
    */
-  konuTakibiHizliBaslangic: 'rabi-konu-takibi-hizli-baslangic',
+  soruBankasiTercihi: 'rabi-soru-bankasi-tercih',
   /**
-   * Konu Takibi girişindeki açıklama kartı kapatıldı mı (`true` kapalı).
-   * Yedeğe **girmiyor**: veri değil, bu cihazdaki görünüm tercihi.
+   * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
+   * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
+   * okurken `oturumlariCoz`). Çizimler burada değil, IndexedDB'de
+   * (`lib/soru-bankasi/cizim-depo.ts`). Yedeğe **girmiyor**: test bitince silinen
+   * geçici bir kaldığın yer kaydı.
    */
-  konuTakibiAciklamaKapali: 'rabi-konu-takibi-aciklama-kapali',
+  soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
   /**
    * Konu haritasında en son seçili ders ve sınıf.
    *
@@ -186,6 +182,13 @@ export const ANAHTARLAR = {
    */
   bildirimIzni: 'rabi-bildirim-izni',
   /**
+   * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
+   *
+   * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına
+   * özgü; başka telefona taşınırsa doğru açılış sayısını söylemez.
+   */
+  degerlendirme: 'rabi-degerlendirme',
+  /**
    * Yapılacaklar tahtasındaki not kâğıtları — metin, renk ve konum.
    *
    * Konum da veri: kullanıcının kâğıdı nereye yapıştırdığı onun verdiği bilgi.
@@ -222,6 +225,13 @@ export const ANAHTARLAR = {
  * anahtar eski kurulumlarda duruyor olabilir.
  */
 const ESKI_ANAHTARLAR = [
+  // Konu Takibi kullanıcı isteğiyle kaldırıldı (2026-11-17).
+  'rabi-yks-konu-takibi',
+  'rabi-konu-takibi-hizli-baslangic',
+  'rabi-konu-takibi-aciklama-kapali',
+  'rabi-konu-takibi-sekme',
+  'rabi-konu-takibi-ders',
+  'rabi-konu-takibi-kaydirma',
   'rabi-gecmis-yillar',
   'rabi-okul-dersleri',
   // Tavşan özelleştirmesi kaldırıldı; kayıt artık hiçbir yerde okunmuyor.
@@ -267,6 +277,13 @@ const ESKI_ANAHTARLAR = [
   'rabi-mini-tur-yapilacaklar-v1',
   // v3'e geçti: tur görevi gerçekten ekletiyor (v2 yalnız gösteriyordu).
   'rabi-mini-tur-yapilacaklar-v2',
+  /*
+    Ana sayfa eşya özelliği bu sürümde yok (kod `ozellik/rabi-giydir-sonraki-surum`
+    dalında). Önceki sürümü kullanan cihazlarda kayıt duruyor olabilir: hiçbir
+    yerde okunmuyor (çökme yok), yalnız "tüm veriyi sil" temizliyor. Açılışta
+    silinmiyor; özellik dönünce kullanıcının seçimi geri gelsin.
+  */
+  'rabi-giydir',
 ]
 
 /**
@@ -408,6 +425,31 @@ export function pomodoroAyariniNormalize(
   }
 }
 
+/** Eski yedekte olmayan tercihleri varsayılanla doldurup cihazdan silme. */
+function yedekPomodoroAyariniCoz(ham: unknown): Partial<PomodoroAyar> | undefined {
+  if (typeof ham !== 'object' || ham === null || Array.isArray(ham)) return undefined
+  const veri = ham as Record<string, unknown>
+  const ayar: Partial<PomodoroAyar> = {}
+  for (const alan of ['calisma', 'kisaMola', 'uzunMola', 'turSayisi', 'provaSuresi'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'number' && Number.isInteger(deger) && deger > 0) ayar[alan] = deger
+  }
+  const sesSeviyesi = veri.sesSeviyesi
+  if (typeof sesSeviyesi === 'number' && sesSeviyesi >= 0 && sesSeviyesi <= 1) ayar.sesSeviyesi = sesSeviyesi
+  for (const alan of ['ekraniAcikTut', 'odakKilidi', 'rahatsizEtme', 'kilitTanitimiGoruldu'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'boolean') ayar[alan] = deger
+  }
+  const ses = veri.ses
+  if (ses === 'yok') ayar.ses = ses
+  else if (typeof ses === 'string' && ses.startsWith('lofi:')) ayar.ses = `lofi:${ses.slice(5)}`
+  const uygulamalar = veri.kilitliUygulamalar
+  if (Array.isArray(uygulamalar) && uygulamalar.every((v): v is string => typeof v === 'string' && v.length > 0)) {
+    ayar.kilitliUygulamalar = uygulamalar
+  }
+  return Object.keys(ayar).length ? ayar : undefined
+}
+
 /**
  * Kayıtlı ayarları güncel şemaya taşır. Sürüm yükseltmesinde eksik alan kalırsa
  * (örn. `gunlukHedef`) hesaplar NaN üretir; varsayılanlarla doldurulur.
@@ -494,7 +536,83 @@ export function useYerelDepo<T>(anahtar: string, varsayilan: T) {
     [anahtar],
   )
 
-  return [deger, setDeger, hazir] as const
+  // Formu kapatmadan önce yazım sonucunu bilmesi gereken kayıtlar için.
+  const kaliciGuncelle = useCallback(
+    (islem: (onceki: T) => T) => {
+      try {
+        const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, islem)
+        if (!sonuc.degisti) return false
+        yazildiRef.current = true
+        setDegerState(sonuc.deger)
+        return true
+      } catch {
+        // Eski kaydın biçimi işlenemiyorsa taslağı kapatma veya üzerine yazma.
+        return false
+      }
+    },
+    [anahtar],
+  )
+
+  return [deger, setDeger, hazir, kaliciGuncelle] as const
+}
+
+/** Art arda gelen sekme yazımlarında, işlemi son saklanan değere uygula. */
+export function paylasilanDepoyuGuncelle<T>(
+  anahtar: string,
+  varsayilan: T,
+  guncelle: (onceki: T) => T,
+): { deger: T; degisti: boolean; okumaHatasi?: true } {
+  let onceki: T
+  try {
+    const ham = localStorage.getItem(anahtar)
+    onceki = ham === null ? varsayilan : JSON.parse(ham) as T
+    if (Array.isArray(varsayilan) && !Array.isArray(onceki)) throw new Error('Görev listesi okunamadı.')
+  } catch {
+    // Okunamayan kaydı boş saymak, önceki görevlerin üzerine yazardı.
+    return { deger: varsayilan, degisti: false, okumaHatasi: true }
+  }
+  const deger = guncelle(onceki)
+  if (deger === onceki) return { deger, degisti: false }
+  try {
+    localStorage.setItem(anahtar, JSON.stringify(deger))
+    return { deger, degisti: true }
+  } catch {
+    return { deger: onceki, degisti: false }
+  }
+}
+
+/** Diğer sekmelerden yazılan görevleri gösterir; işleyici eski bir liste yazamaz. */
+export function usePaylasilanYerelDepo<T>(anahtar: string, varsayilan: T) {
+  const [deger, setDeger] = useState(varsayilan)
+  const [hazir, setHazir] = useState(false)
+  const varsayilanRef = useRef(varsayilan)
+
+  useEffect(() => {
+    const tazele = () => {
+      const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, (o) => o)
+      if (!sonuc.okumaHatasi) setDeger(sonuc.deger)
+    }
+    const dinle = (olay: StorageEvent) => {
+      if (olay.key !== anahtar && olay.key !== null) return
+      try {
+        if (olay.storageArea === localStorage) tazele()
+      } catch {
+        // Depoya erişilemiyorsa ekrandaki son listeyi koru.
+      }
+    }
+    window.addEventListener('storage', dinle)
+    tazele()
+    setHazir(true)
+    return () => window.removeEventListener('storage', dinle)
+  }, [anahtar])
+
+  const guncelle = useCallback((islem: (onceki: T) => T) => {
+    const sonuc = paylasilanDepoyuGuncelle(anahtar, varsayilanRef.current, islem)
+    if (!sonuc.okumaHatasi) setDeger(sonuc.deger)
+    return sonuc.degisti
+  }, [anahtar])
+
+  return [deger, guncelle, hazir] as const
 }
 
 /** Hook dışından tek seferlik okuma/yazma (bildirim zamanlaması gibi yan işler için). */
@@ -515,6 +633,48 @@ export function yedekOlustur(veri: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'>):
 
 function dizi<T>(deger: unknown): T[] {
   return Array.isArray(deger) ? (deger as T[]) : []
+}
+
+/**
+ * Denemelerin toplu grup alanını (`Deneme.toplu`) doğrular; öteki alanlara
+ * dokunmaz. Bozuk satır atılır: grup tanınmıyorsa, sayılar ≥ 0 tam sayı
+ * değilse, doğru + yanlış grubun soru sayısını aşıyorsa ya da grup şablonda
+ * yoksa. Şablonu bulunamayan denemede soru sınırı denetlenemez, yalnız biçim
+ * denetlenir (şablon sonra gelebilir; hesaplar yine `gecerliToplu`yla süzer).
+ * Toplu girilen grubun ders satırları `sonuclar`dan çıkarılır: grup ya toplu
+ * ya ders ders. Alanı olmayan eski kayıt aynen döner.
+ */
+export function denemeleriNormalize(denemeler: Deneme[], sablonlar: Sablon[]): Deneme[] {
+  const tumSablonlar = sablonlariBirlestir(sablonlar)
+  return denemeler.map((deneme) => {
+    if (deneme?.toplu === undefined) return deneme
+    const { toplu: ham, ...geri } = deneme
+    const sablon = tumSablonlar.find((s) => s.id === deneme.sablonId)
+    const gruplar = sablon ? sablonGruplari(sablon) : null
+    const toplu: TopluSonuc[] = []
+    for (const satir of Array.isArray(ham) ? ham : []) {
+      if (typeof satir !== 'object' || satir === null) continue
+      if (!TOPLU_GRUPLAR.includes(satir.grup)) continue
+      if (toplu.some((t) => t.grup === satir.grup)) continue
+      const grup = gruplar?.find((g) => g.grup === satir.grup)
+      if (gruplar && !grup) continue
+      if (!topluGecerliMi(satir, grup ? grup.soruSayisi : Number.POSITIVE_INFINITY)) continue
+      toplu.push({ grup: satir.grup, dogru: satir.dogru, yanlis: satir.yanlis })
+    }
+    if (toplu.length === 0) return geri
+    const topluDersler = new Set(
+      (gruplar ?? [])
+        .filter((g) => toplu.some((t) => t.grup === g.grup))
+        .flatMap((g) => g.dersIdleri),
+    )
+    return {
+      ...geri,
+      sonuclar: dizi<Deneme['sonuclar'][number]>(geri.sonuclar).filter(
+        (s) => !topluDersler.has(s.dersId),
+      ),
+      toplu,
+    }
+  })
 }
 
 /**
@@ -539,10 +699,20 @@ function okulYillariniCoz(nesne: Record<string, unknown>): OkulYili[] {
     .map((y) => ({ ...y, id: y.id || yeniId() }))
 }
 
-/**
- * Yapıştırılan/yüklenen JSON'u doğrular. Bozuk dosya sessizce veriyi silmesin diye
- * yalnızca imzası doğru olan yedekler kabul edilir.
- */
+// İlk v1 dışa aktarımından beri bu alanlar her yedekte vardı. Sonradan eklenen
+// alanlar (örneğin fotoğraflar ve oyun geçmişi) eski dosyalarda olmayabilir.
+const YEDEK_TEMEL_DIZILERI = ['denemeler', 'sablonlar', 'gunlukKayitlar', 'devamsizlik', 'rozetler'] as const
+const YEDEK_KAYIT_DIZILERI = {
+  denemeler: 'sonuclar',
+  sablonlar: 'dersler',
+  gunlukKayitlar: 'kayitlar',
+} as const
+
+function yedekNesnesiMi(deger: unknown): deger is Record<string, unknown> {
+  return typeof deger === 'object' && deger !== null && !Array.isArray(deger)
+}
+
+/** Dosya biçimini doğrular; uygulama etiketi bir imza veya doğruluk garantisi değildir. */
 export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } {
   let veri: unknown
   try {
@@ -551,21 +721,47 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
     return { hata: 'Dosya geçerli bir JSON değil.' }
   }
 
-  if (typeof veri !== 'object' || veri === null) {
+  if (!yedekNesnesiMi(veri)) {
     return { hata: 'Yedek içeriği okunamadı.' }
   }
 
-  const nesne = veri as Record<string, unknown>
+  const nesne = veri
   if (nesne.uygulama !== 'rabi') {
     return { hata: 'Bu dosya Rabi yedeği değil.' }
   }
+  if (nesne.surum !== 1) {
+    return { hata: 'Bu yedek dosyasının biçim sürümü desteklenmiyor.' }
+  }
+  const yanlisSorular = nesne.yanlisSorular
+  if (
+    typeof nesne.tarih !== 'string' ||
+    !Number.isFinite(Date.parse(nesne.tarih)) ||
+    !yedekNesnesiMi(nesne.ayarlar) ||
+    (nesne.hedef !== null && !yedekNesnesiMi(nesne.hedef)) ||
+    (yanlisSorular !== undefined && (!Array.isArray(yanlisSorular) || !yanlisSorular.every(yedekNesnesiMi))) ||
+    YEDEK_TEMEL_DIZILERI.some((alan) => {
+      const kayitlar = nesne[alan]
+      if (!Array.isArray(kayitlar) || !kayitlar.every(yedekNesnesiMi)) return true
+      if (!(alan in YEDEK_KAYIT_DIZILERI)) return false
+      const diziAlani = YEDEK_KAYIT_DIZILERI[alan as keyof typeof YEDEK_KAYIT_DIZILERI]
+      return kayitlar.some((kayit) => {
+        const deger = kayit[diziAlani]
+        return !Array.isArray(deger) || !deger.every(yedekNesnesiMi)
+      })
+    })
+  ) {
+    return { hata: 'Yedek dosyası eksik veya hasarlı. Verilerin değiştirilmedi.' }
+  }
+
+  const yedekGorevler = gorevleriNormalize(nesne.notlar)
+  const yedekBosGorevListesi = Array.isArray(nesne.notlar) && nesne.notlar.length === 0
 
   return {
     yedek: {
       uygulama: 'rabi',
       surum: 1,
-      tarih: typeof nesne.tarih === 'string' ? nesne.tarih : new Date().toISOString(),
-      denemeler: dizi<Deneme>(nesne.denemeler),
+      tarih: nesne.tarih,
+      denemeler: denemeleriNormalize(dizi<Deneme>(nesne.denemeler), dizi<Sablon>(nesne.sablonlar)),
       sablonlar: dizi<Sablon>(nesne.sablonlar),
       okulYillari: okulYillariniCoz(nesne),
       gunlukKayitlar: dizi<GunlukKayit>(nesne.gunlukKayitlar),
@@ -576,30 +772,32 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       oyunGecmisi: oyunGecmisiniCoz(nesne.oyunGecmisi),
       oyunBankasi: bankayiCoz(nesne.oyunBankasi),
       bankaDusen: sayi(nesne.bankaDusen),
-      notlar: gorevleriNormalize(nesne.notlar),
+      // Eski tahta yedeğindeki tarihsiz notlar modern görev listesini boşaltmamalı.
+      notlar: yedekGorevler.length || yedekBosGorevListesi ? yedekGorevler : undefined,
+      eskiNotlar: [...eskiNotlariAyir(nesne.notlar), ...eskiNotlariAyir(nesne.eskiNotlar)],
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut konu kaydına dokunulmuyor.
       konuIlerleme: nesne.konuIlerleme as KonuIlerlemeleri | undefined,
       aylikOzetler: nesne.aylikOzetler as AylikOzetArsivi | undefined,
       okumaGecmisi: Array.isArray(nesne.okumaGecmisi) ? okumaGecmisiniCoz(nesne.okumaGecmisi) : undefined,
-      // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
-      // kullanıcının mevcut takibine dokunulmuyor.
-      yksKonuTakibi: nesne.yksKonuTakibi === undefined ? undefined : takibiCoz(nesne.yksKonuTakibi),
+      // Kaldırılan aracın verisi eski yedekleri bozmamak için taşınır; geri
+      // yüklemede artık localStorage'a yazılmaz.
+      yksKonuTakibi: nesne.yksKonuTakibi,
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut kaynaklarına dokunulmuyor.
       kaynakTakibi: nesne.kaynakTakibi === undefined ? undefined : kaynaklariCoz(nesne.kaynakTakibi),
+      soruBankasi: nesne.soruBankasi === undefined ? undefined : kaydiCoz(nesne.soruBankasi),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
-      // Rabi'nin üstündekilere dokunulmuyor.
-      giydir: nesne.giydir === undefined ? undefined : giyilenleriCoz(nesne.giydir),
+      // cihazdaki test sonuçlarına dokunulmuyor.
+      soruBankasiTestleri:
+        nesne.soruBankasiTestleri === undefined ? undefined : testleriCoz(nesne.soruBankasiTestleri),
       bilinmeyenKartlar: Array.isArray(nesne.bilinmeyenKartlar)
         ? (nesne.bilinmeyenKartlar as BilinmeyenKart[])
         : undefined,
       pomodoroGecmis: dizi<PomodoroSeans>(nesne.pomodoroGecmis),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut pomodoro ayarına dokunulmuyor.
-      pomodoroAyar: nesne.pomodoroAyar
-        ? pomodoroAyariniNormalize(nesne.pomodoroAyar as Partial<PomodoroAyar>)
-        : undefined,
+      pomodoroAyar: yedekPomodoroAyariniCoz(nesne.pomodoroAyar),
       hedef: (nesne.hedef as Hedef | null) ?? null,
       // Yedek yükleyen kullanıcı uygulamayı zaten kurmuş demektir; kurulum tekrar sorulmaz
       ayarlar: { ...ayarlariNormalize(nesne.ayarlar as Ayarlar), kurulumTamamlandi: true },
@@ -795,54 +993,118 @@ function resimHaritasi(ham: unknown): Record<string, string> | undefined {
  * (IndexedDB eşzamansız). Bu fonksiyon, fotoğrafı gelmemiş yanlış soru
  * kayıtlarını **eliyor**: görüntüsü olmayan kart galeride boş bir kare olurdu.
  */
-export function yedegiUygula(yedek: Yedek) {
+export function yedegiUygula(
+  yedek: Yedek,
+  yazim: typeof yaz = yaz,
+  okuHam: (anahtar: string) => string | null = (anahtar) => globalThis.localStorage?.getItem(anahtar) ?? null,
+) {
   const gelenResimler = new Set(Object.keys(yedek.resimler ?? {}))
 
-  yaz(ANAHTARLAR.denemeler, yedek.denemeler)
-  yaz(ANAHTARLAR.sablonlar, yedek.sablonlar)
-  yaz(ANAHTARLAR.okulYillari, yedek.okulYillari)
-  yaz(ANAHTARLAR.gunlukKayitlar, yedek.gunlukKayitlar)
-  yaz(ANAHTARLAR.devamsizlik, yedek.devamsizlik)
-  yaz(
+  yazim(ANAHTARLAR.denemeler, yedek.denemeler)
+  yazim(ANAHTARLAR.sablonlar, yedek.sablonlar)
+  yazim(ANAHTARLAR.okulYillari, yedek.okulYillari)
+  yazim(ANAHTARLAR.gunlukKayitlar, yedek.gunlukKayitlar)
+  yazim(ANAHTARLAR.devamsizlik, yedek.devamsizlik)
+  yazim(ANAHTARLAR.rozetler, yedek.rozetler)
+  yazim(ANAHTARLAR.oyunlar, yedek.oyunlar)
+  yazim(ANAHTARLAR.oyunGecmisi, yedek.oyunGecmisi)
+  yazim(ANAHTARLAR.oyunBankasi, yedek.oyunBankasi ?? [])
+  yazim(ANAHTARLAR.bankaDusen, yedek.bankaDusen ?? 0)
+  // Eski yedeklerde konu kaydı yok; boş yazmak okunan konuları silerdi.
+  if (yedek.konuIlerleme) yazim(ANAHTARLAR.konuIlerleme, yedek.konuIlerleme)
+  // Arşiv birleştiriliyor, üstüne yazılmıyor: bu cihazda biriken aylar
+  // yedekteki eski aylarla yan yana durmalı.
+  if (yedek.okumaGecmisi) yazim(ANAHTARLAR.okumaGecmisi, yedek.okumaGecmisi)
+  if (yedek.aylikOzetler) {
+    yazim(ANAHTARLAR.aylikOzetler, { ...oku<AylikOzetArsivi>(ANAHTARLAR.aylikOzetler, {}), ...yedek.aylikOzetler })
+  }
+  if (yedek.bilinmeyenKartlar) yazim(ANAHTARLAR.bilinmeyenKartlar, yedek.bilinmeyenKartlar)
+  // Eski yedeklerde kaynak yok; boş yazmak eklenmiş kitapları silerdi.
+  if (yedek.kaynakTakibi) yazim(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
+  if (yedek.soruBankasi) yazim(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
+  if (yedek.soruBankasiTestleri) yazim(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
+  // Yalnız arşiv içeren bir yedek mevcut görevleri değiştirmez.
+  if (yedek.notlar !== undefined || yedek.eskiNotlar?.length) {
+    const ham = okuHam(ANAHTARLAR.notlar)
+    const mevcut: unknown = ham === null ? [] : JSON.parse(ham)
+    if (!Array.isArray(mevcut)) throw new Error('Mevcut Yapılacaklar kayıtları okunamadı.')
+    const notlar = eskiNotlariAyir(mevcut)
+    const imza = (not: (typeof notlar)[number]) =>
+      JSON.stringify([not.id, not.metin, not.gun, not.renk, not.x, not.y, not.bitti, not.olusturma])
+    const gorulen = new Set(notlar.map(imza))
+    for (const not of yedek.eskiNotlar ?? []) {
+      const kimlik = imza(not)
+      if (gorulen.has(kimlik)) continue
+      gorulen.add(kimlik)
+      notlar.push(not)
+    }
+    yazim(ANAHTARLAR.notlar, [...(yedek.notlar ?? mevcut.filter((kayit) => !eskiNotMu(kayit))), ...notlar])
+  }
+  yazim(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
+  // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
+  if (yedek.pomodoroAyar) {
+    const ham = okuHam(ANAHTARLAR.pomodoroAyar)
+    const mevcut: unknown = ham === null ? {} : JSON.parse(ham)
+    if (typeof mevcut !== 'object' || mevcut === null || Array.isArray(mevcut)) {
+      throw new Error('Mevcut Pomodoro ayarları okunamadı.')
+    }
+    yazim(
+      ANAHTARLAR.pomodoroAyar,
+      pomodoroAyariniNormalize({ ...mevcut, ...yedek.pomodoroAyar }),
+    )
+  }
+  yazim(ANAHTARLAR.hedef, yedek.hedef)
+  yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
+  yazim(
     ANAHTARLAR.yanlisSorular,
     yedek.yanlisSorular.filter((s) => gelenResimler.has(s.resimId)),
   )
-  yaz(ANAHTARLAR.rozetler, yedek.rozetler)
-  yaz(ANAHTARLAR.oyunlar, yedek.oyunlar)
-  yaz(ANAHTARLAR.oyunGecmisi, yedek.oyunGecmisi)
-  yaz(ANAHTARLAR.oyunBankasi, yedek.oyunBankasi ?? [])
-  yaz(ANAHTARLAR.bankaDusen, yedek.bankaDusen ?? 0)
-  // Eski yedeklerde konu kaydı yok; boş yazmak okunan konuları silerdi.
-  if (yedek.konuIlerleme) yaz(ANAHTARLAR.konuIlerleme, yedek.konuIlerleme)
-  // Arşiv birleştiriliyor, üstüne yazılmıyor: bu cihazda biriken aylar
-  // yedekteki eski aylarla yan yana durmalı.
-  if (yedek.okumaGecmisi) yaz(ANAHTARLAR.okumaGecmisi, yedek.okumaGecmisi)
-  if (yedek.aylikOzetler) {
-    yaz(ANAHTARLAR.aylikOzetler, { ...oku<AylikOzetArsivi>(ANAHTARLAR.aylikOzetler, {}), ...yedek.aylikOzetler })
-  }
-  if (yedek.bilinmeyenKartlar) yaz(ANAHTARLAR.bilinmeyenKartlar, yedek.bilinmeyenKartlar)
-  // Eski yedeklerde konu takibi yok; boş yazmak işaretlenmiş konuları silerdi.
-  if (yedek.yksKonuTakibi) yaz(ANAHTARLAR.yksKonuTakibi, yedek.yksKonuTakibi)
-  // Eski yedeklerde kaynak yok; boş yazmak eklenmiş kitapları silerdi.
-  if (yedek.kaynakTakibi) yaz(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
-  // Eski yedeklerde alan yok; boş yazmak giydirilenleri çıkarırdı.
-  if (yedek.giydir) yaz(ANAHTARLAR.giydir, yedek.giydir)
-  // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
-  if (yedek.notlar) yaz(ANAHTARLAR.notlar, yedek.notlar)
-  yaz(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
-  // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
-  if (yedek.pomodoroAyar) yaz(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
-  yaz(ANAHTARLAR.hedef, yedek.hedef)
-  yaz(ANAHTARLAR.ayarlar, yedek.ayarlar)
 }
+/** Başarısız yazımı gizleme; önceki değerleri mümkünse geri yükle. */
+export function yedegiDenetimliUygula(
+  yedek: Yedek,
+  saklama: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage,
+): void {
+  const onceki = new Map<string, { eski: string | null; yeni: string }>()
+  try {
+    yedegiUygula(yedek, (anahtar, deger) => {
+      const eski = saklama.getItem(anahtar)
+      const yeni = JSON.stringify(deger)
+      if (eski === yeni) return
+      saklama.setItem(anahtar, yeni)
+      onceki.set(anahtar, { eski, yeni })
+    }, (anahtar) => saklama.getItem(anahtar))
+  } catch (hata) {
+    // Yeni anahtarları kaldırıp alan aç; var olan bir anahtarı silmeden
+    // atomik setItem ile geri dön. Kota yine engellerse en azından yeni
+    // değer okunabilir kalır. Fotoğraf başvuruları en son yazılıyor.
+    for (const [anahtar, { eski }] of onceki) {
+      if (eski === null) {
+        try { saklama.removeItem(anahtar) } catch { /* depo erişilemiyor */ }
+      }
+    }
+    const geriYazilacak = [...onceki].filter(([, v]) => v.eski !== null)
+      .sort(([, a], [, b]) => ((a.eski?.length ?? 0) - a.yeni.length) - ((b.eski?.length ?? 0) - b.yeni.length))
+    for (const [anahtar, { eski }] of geriYazilacak) {
+      if (eski !== null) {
+        try { saklama.setItem(anahtar, eski) } catch { /* asıl hata çağırana iletilir */ }
+      }
+    }
+    throw hata
+  }
+}
+
 
 /** Geri yüklemede elenen yanlış soru sayısı — kullanıcıya söylemek için. */
 export function elenenSoruSayisi(yedek: Yedek): number {
   const gelen = new Set(Object.keys(yedek.resimler ?? {}))
-  return yedek.yanlisSorular.filter((s) => !gelen.has(s.resimId)).length
+  return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
 }
 
-export function tumVeriyiSil() {
+/** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */
+export function veriSilmeIsleminiHazirla(
+  saklama: Pick<Storage, 'length' | 'key' | 'removeItem'> = localStorage,
+): () => void {
   /*
     Tanıtım turu bayrakları (ana tur + mini turlar) ve tur animasyon ayarı
     (ana turun sürüm kaydı dahil) ve cevaplanmamış çökme bayrağı
@@ -851,26 +1113,24 @@ export function tumVeriyiSil() {
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
   const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI]
-  for (const anahtar of [...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari]) {
-    try {
-      localStorage.removeItem(anahtar)
-    } catch {
-      // yoksay
-    }
+  const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
+  for (let i = 0; i < saklama.length; i++) {
+    const anahtar = saklama.key(i)
+    if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) anahtarlar.add(anahtar)
   }
-
-  try {
-    // Desenle eşleşenler: liste kopyalanıyor çünkü silmek `key(i)` sırasını
-    // kaydırıyor ve indeksle dönen bir döngü aradan atlardı.
-    const eslesenler: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const anahtar = localStorage.key(i)
-      if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) {
-        eslesenler.push(anahtar)
+  return () => {
+    let silmeBasarisiz = false
+    for (const anahtar of anahtarlar) {
+      try {
+        saklama.removeItem(anahtar)
+      } catch {
+        silmeBasarisiz = true
       }
     }
-    for (const anahtar of eslesenler) localStorage.removeItem(anahtar)
-  } catch {
-    // yoksay
+    if (silmeBasarisiz) throw new Error('Yerel kayıtların tamamı silinemedi.')
   }
+}
+
+export function tumVeriyiSil(): void {
+  veriSilmeIsleminiHazirla()()
 }

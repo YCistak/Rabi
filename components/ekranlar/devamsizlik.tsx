@@ -2,13 +2,12 @@
 
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CalendarDays, ChevronDown, Plus, X } from 'lucide-react'
+import { devamsizlikDonemOzetleri } from '@/lib/devamsizlik'
 import type { Devamsizlik, DevamsizlikTuru } from '@/lib/types'
 import {
   OZURSUZ_SINIR,
   TOPLAM_SINIR,
-  dersYilininKayitlari,
   devamsizlikOzeti,
-  egitimYili,
   netYaz,
   tarihYaz,
 } from '@/lib/hesap'
@@ -71,14 +70,11 @@ export function DevamsizlikEkrani({
   // ve seçili gün; uzun liste en altta, istenince açılıyor.
   const [tumKayitlarAcik, setTumKayitlarAcik] = useState(false)
 
-  // Devamsızlık hakkı her ders yılında sıfırlanır; geçmiş yılların kaydı
-  // listede durur ama sayaca girmez.
-  const dersYili = egitimYili()
-  const buYilinKayitlari = useMemo(
-    () => dersYilininKayitlari(kayitlar, dersYili),
-    [kayitlar, dersYili],
+  // Üstte bugünün ders yılı, ekleme formunda ise seçilen günün yılı geçerli.
+  const { guncel: ozet, secilen: eklemeOzeti } = useMemo(
+    () => devamsizlikDonemOzetleri(kayitlar, bugunIso, secili),
+    [kayitlar, bugunIso, secili],
   )
-  const ozet = useMemo(() => devamsizlikOzeti(buYilinKayitlari), [buYilinKayitlari])
 
   const isaretler = useMemo(() => {
     const harita = new Map<string, GunIsareti>()
@@ -280,7 +276,7 @@ export function DevamsizlikEkrani({
         ) : (
           <Buton
             onClick={() => setPanelAcik(true)}
-            className="h-[54px] w-full rounded-[18px] text-base shadow-[0_8px_18px_rgba(217,98,47,0.24)]"
+            className="h-[54px] w-full rounded-[18px] text-base"
           >
             <Plus size={19} strokeWidth={2.8} aria-hidden />
             {kisaYaz(secili)} için devamsızlık ekle
@@ -334,8 +330,8 @@ export function DevamsizlikEkrani({
       {panelAcik && (
         <DevamsizlikEkleSayfasi
           tarih={secili}
-          ozursuzKalan={ozet.ozursuzKalan}
-          ozurluKalan={ozet.ozurluKalan}
+          ozursuzKalan={eklemeOzeti.ozursuzKalan}
+          ozurluKalan={eklemeOzeti.ozurluKalan}
           onKapat={() => setPanelAcik(false)}
           onKaydet={ekle}
         />

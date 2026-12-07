@@ -25,18 +25,18 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
+import { bildirimYenilenmeYazisi, useBildirimGunu } from './bildirim-gunu'
 import {
   bildirimEkle,
-  denemeArtir,
   gonderilecekler,
-  gonderildiIsaretle,
+  gonderimSonucunuIsle,
   sebepGuncelle,
   sinirdaMi,
   type HataBildirimi,
   type HataSebebi,
 } from './hata-bildirimi'
 import { bildirimleriGonder } from './hata-gonder'
-import type { BankaSorusu } from './oyunlar/banka'
+import type { BildirilebilirSoru } from './hata-bildirimi'
 import type { BildirimKolu } from '@/components/hata-bildir'
 
 /**
@@ -58,6 +58,7 @@ export function useHataBildirimi(): BildirimKolu {
   )
   const [izin, setIzin] = useYerelDepo<BildirimIzni>(ANAHTARLAR.bildirimIzni, 'sorulmadi')
   const gorunur = useUygulamaGorunur()
+  const bildirimGunu = useBildirimGunu(gorunur)
   const calisiyor = useRef(false)
   const sonDeneme = useRef(0)
 
@@ -72,8 +73,9 @@ export function useHataBildirimi(): BildirimKolu {
     sonDeneme.current = Date.now()
     void bildirimleriGonder(bekleyen)
       .then(({ gonderilen, basarisiz }) => {
-        if (gonderilen.length > 0) setBildirimler((l) => gonderildiIsaretle(l, gonderilen))
-        if (basarisiz.length > 0) setBildirimler((l) => denemeArtir(l, basarisiz))
+        if (gonderilen.length > 0 || basarisiz.length > 0) {
+          setBildirimler((l) => gonderimSonucunuIsle(l, bekleyen, gonderilen, basarisiz))
+        }
       })
       .finally(() => {
         calisiyor.current = false
@@ -89,7 +91,7 @@ export function useHataBildirimi(): BildirimKolu {
    * olduğunu, bozuksa nesinin bozuk olduğunu ayırt ettiren tek alan sebep.
    */
   const onBildir = useCallback(
-    (soru: BankaSorusu, sebep: HataSebebi, not?: string) => {
+    (soru: BildirilebilirSoru, sebep: HataSebebi, not?: string) => {
       setBildirimler((l) => bildirimEkle(l, soru, sebep, new Date(), not))
     },
     [setBildirimler],
@@ -112,12 +114,13 @@ export function useHataBildirimi(): BildirimKolu {
   return useMemo(
     () => ({
       bildirimler,
-      sinirda: sinirdaMi(bildirimler, new Date()),
+      sinirda: sinirdaMi(bildirimler, new Date(bildirimGunu)),
+      yenilenme: bildirimYenilenmeYazisi(bildirimGunu),
       izin,
       onBildir,
       onSebep,
       onIzin,
     }),
-    [bildirimler, izin, onBildir, onSebep, onIzin],
+    [bildirimler, bildirimGunu, izin, onBildir, onSebep, onIzin],
   )
 }

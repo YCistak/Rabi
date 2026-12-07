@@ -3,14 +3,13 @@
 // sunucu, hesap, senkronizasyon yoktur.
 
 import type { BankaKaydi } from './oyunlar/banka'
-import type { Gorev } from './yapilacaklar'
+import type { EskiNot, Gorev } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import type { AylikOzetArsivi } from './ozet'
 import type { OkumaSeansi } from './konu/okuma-suresi'
-import type { YksTakip } from './konu-takibi/kayit'
 import type { Kaynak } from './kaynak-takibi/kaynak'
 import type { TemaTercihi } from './tema'
-import type { Giyilenler } from './giydir'
+import type { SoruBankasiKaydi, SoruBankasiTestleri } from './soru-bankasi/tip'
 
 // ---------------------------------------------------------------------------
 // Deneme
@@ -82,6 +81,18 @@ export type DersSonuc = {
   yanlis: number
 }
 
+/**
+ * Ders ders ayrılmadan girilebilen ders grubu. Üyelik şablon dersinin
+ * kimliğinden gelir, tek yerde: `lib/toplu-grup.ts`.
+ */
+export type TopluGrup = 'sosyal' | 'fen'
+
+/**
+ * Bir grubun toplu sonucu ("sosyalden 20 doğru 0 yanlış"). O grubun
+ * derslerinin `sonuclar`da satırı olmaz: grup ya toplu ya ders ders girilir.
+ */
+export type TopluSonuc = { grup: TopluGrup; dogru: number; yanlis: number }
+
 export type Deneme = {
   id: string
   sablonId: string
@@ -89,6 +100,12 @@ export type Deneme = {
   /** 'YYYY-AA-GG' */
   tarih: string
   sonuclar: DersSonuc[]
+  /**
+   * Toplu girilen gruplar. Eski kayıtlarda alan yok; varsa o grubun dersleri
+   * ders istatistiğinde bu deneme için boş kalır (toplu sonuç derslere
+   * bölünmez — bkz. `docs/kurallar/denemeler.md`).
+   */
+  toplu?: TopluSonuc[]
   not?: string
 }
 
@@ -454,6 +471,7 @@ export type Yedek = {
    * Oyun modu burada **yok**: o veri değil, bu cihazdaki tercih.
    */
   notlar?: Gorev[]
+  eskiNotlar?: EskiNot[]
   /**
    * Konu Anlatımı: hangi konuların destesi bitirildi ve "bilmiyorum" denen
    * kartlar. Eski yedeklerde yok — geri yüklemede yazılmıyor, kullanıcının
@@ -463,21 +481,20 @@ export type Yedek = {
    */
   konuIlerleme?: KonuIlerlemeleri
   bilinmeyenKartlar?: BilinmeyenKart[]
-  /**
-   * Konu Takibi'nin elle işaretlenen aşamaları. Eski yedeklerde yok — geri
-   * yüklemede yazılmıyor, kullanıcının mevcut kaydına dokunulmuyor.
-   */
-  yksKonuTakibi?: YksTakip
+  /** Kaldırılan Konu Takibi'nin eski yedek verisi; uyumluluk için korunur. */
+  yksKonuTakibi?: unknown
   /**
    * Kaynak Takibi'nin kitapları ve tikleri. Eski yedeklerde yok — geri
    * yüklemede yazılmıyor, kullanıcının mevcut kaydına dokunulmuyor.
    */
   kaynakTakibi?: Kaynak[]
+  /** Soru Bankası'nda soru sırasına göre tutulan doğru/yanlış dizileri. */
+  soruBankasi?: SoruBankasiKaydi
   /**
-   * Rabi'yi Giydir: yuva → eşya. Eski yedeklerde yok — geri yüklemede
-   * yazılmıyor, Rabi'nin üstündekilere dokunulmuyor.
+   * Soru Bankası'nda bitirilen testlerin süresi ve sonucu. Eski yedeklerde
+   * yok — geri yüklemede yazılmıyor, cihazdaki sonuçlara dokunulmuyor.
    */
-  giydir?: Giyilenler
+  soruBankasiTestleri?: SoruBankasiTestleri
   /**
    * Kapanmış ayların hesaplanmış özetleri. Eski yedeklerde yok; geri
    * yüklemede cihazdaki arşivle **birleştiriliyor**, üstüne yazılmıyor.
@@ -491,7 +508,7 @@ export type Yedek = {
    * kullanıcının mevcut ayarı olduğu gibi kalıyor. Kilitli uygulama listesi de
    * burada; telefon değiştiren kullanıcı seçimini yeniden yapmak zorunda kalmasın.
    */
-  pomodoroAyar?: PomodoroAyar
+  pomodoroAyar?: Partial<PomodoroAyar>
   hedef: Hedef | null
   ayarlar: Ayarlar
   /** Fotoğraf kimliği → `data:` adresi. Fotoğrafsız yedekte alan hiç yok. */

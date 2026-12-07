@@ -3,17 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      Android'in otomatik yedeği kapalı.
-
-      Açıkken WebView'ın localStorage/IndexedDB'si (ad, denemeler, notlar,
-      soru fotoğrafları) kullanıcıya sorulmadan Google Drive'a kopyalanıyordu.
-      Gizlilik politikası "veri telefonda kalır, tek çıkış Yedeği indir" diyor;
-      bayrak o sözü tutuyor. Telefon değiştiren kullanıcı yedeği uygulamanın
-      kendi Yedeği indir / yükle özelliğiyle taşır.
+      Uygulama verileri yalnız Rabi'nin elle dışa aktarılan yedeğiyle taşınır.
+      Bazı Android 12+ cihazlarda allowBackup=false bulutu kapatsa da cihazdan
+      cihaza aktarımı durdurmaz; bu yüzden veri çıkarma kuralları da gerekli.
     -->
     <application
         android:name=".RabiUygulamasi"
         android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/veri_aktarim_kurallari"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -99,6 +97,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Yoklama biletinin damgası kısa titreşiyor (`lib/titresim.ts`). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Sesli soru ve deneme girişi için mikrofon izni (`lib/ses-tanima.ts`). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!--
       Odak kilidi izinleri.
@@ -150,6 +150,15 @@
          olmayan uygulama eklenemez.
     -->
     <queries>
+        <!--
+          Android 11+ (API 30+) paket görünürlüğü kısıtlaması nedeniyle ses tanıma
+          servisinin sorgulanabilmesi şart; bu intent olmadan SpeechRecognizer
+          servisi sistemde bulunamaz ve available() her zaman false döner.
+        -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

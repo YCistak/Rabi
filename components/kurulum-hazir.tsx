@@ -182,7 +182,7 @@ export function KurulumHazir({
             basladi.current = true
             onBasla()
           }}
-          className="flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-primary-dolu text-[17px] font-extrabold text-white shadow-[0_8px_18px_rgba(217,98,47,0.28)] transition-transform active:scale-[0.97]"
+          className="flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-primary-dolu text-[17px] font-extrabold text-white transition-transform active:scale-[0.97]"
         >
           Başlayalım
           <ArrowRight className="h-[19px] w-[19px]" strokeWidth={2.4} aria-hidden />

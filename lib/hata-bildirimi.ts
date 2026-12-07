@@ -13,6 +13,24 @@
 import type { OyunId } from './types'
 import { bankaCevabiMetni, bankaKimligi, bankaSorusuMetni, type BankaSorusu } from './oyunlar/banka'
 
+/** Oyun Bankası dışındaki soru kaynaklarının da aynı Firestore kuyruğunu kullanacağı özet. */
+export type BildirilebilirSoru = BankaSorusu | {
+  kimlik: string
+  oyun: 'soru-bankasi'
+  soruMetni: string
+  cevapMetni: string
+}
+
+function soruBilgisi(soru: BildirilebilirSoru): { kimlik: string; oyun: OyunId | 'soru-bankasi'; soruMetni: string; cevapMetni: string } {
+  if ('kimlik' in soru) return soru
+  return {
+    kimlik: bankaKimligi(soru),
+    oyun: soru.oyun,
+    soruMetni: bankaSorusuMetni(soru),
+    cevapMetni: bankaCevabiMetni(soru),
+  }
+}
+
 export type HataSebebi = 'belirtilmedi' | 'cevap-yanlis' | 'anlasilmiyor' | 'yazim' | 'baska'
 
 /** Çiplerde ve gönderilen kayıtta görünen adlar. */
@@ -42,7 +60,7 @@ export const SECILEBILIR_SEBEPLER: HataSebebi[] = [
 export interface HataBildirimi {
   /** `bankaKimligi(soru)` — havuzdaki satırı bulmaya yarayan kararlı kimlik. */
   kimlik: string
-  oyun: OyunId
+  oyun: OyunId | 'soru-bankasi'
   soruMetni: string
   /** Uygulamanın doğru sandığı cevap; bildirimin çoğu zaten buna itiraz. */
   cevapMetni: string
@@ -144,12 +162,13 @@ export function sinirdaMi(liste: HataBildirimi[], simdi: Date): boolean {
  */
 export function bildirimEkle(
   liste: HataBildirimi[],
-  soru: BankaSorusu,
+  soru: BildirilebilirSoru,
   sebep: HataSebebi,
   simdi: Date,
   not?: string,
 ): HataBildirimi[] {
-  const kimlik = bankaKimligi(soru)
+  const bilgi = soruBilgisi(soru)
+  const kimlik = bilgi.kimlik
   const mevcut = liste.find((b) => b.kimlik === kimlik)
   if (mevcut) return sebepGuncelle(liste, kimlik, sebep, not)
   if (sinirdaMi(liste, simdi)) return liste
@@ -157,9 +176,9 @@ export function bildirimEkle(
   const temizNot = sebep === 'baska' ? notuKirp(not) : undefined
   const yeni: HataBildirimi = {
     kimlik,
-    oyun: soru.oyun,
-    soruMetni: bankaSorusuMetni(soru),
-    cevapMetni: bankaCevabiMetni(soru),
+    oyun: bilgi.oyun,
+    soruMetni: bilgi.soruMetni,
+    cevapMetni: bilgi.cevapMetni,
     sebep,
     ...(temizNot ? { not: temizNot } : {}),
     tarih: simdi.toISOString(),
@@ -215,6 +234,35 @@ export function gonderildiIsaretle(liste: HataBildirimi[], kimlikler: string[]):
 export function denemeArtir(liste: HataBildirimi[], kimlikler: string[]): HataBildirimi[] {
   const kume = new Set(kimlikler)
   return liste.map((b) => (kume.has(b.kimlik) ? { ...b, denemeSayisi: b.denemeSayisi + 1 } : b))
+}
+
+/** Geç dönen sonuç, sonradan düzenlenen aynı kimliğe uygulanmaz. */
+export function gonderimSonucunuIsle(
+  liste: HataBildirimi[],
+  gonderimeCikan: readonly HataBildirimi[],
+  gonderilen: readonly string[],
+  basarisiz: readonly string[],
+): HataBildirimi[] {
+  const cikmis = new Map(gonderimeCikan.map((bildirim) => [bildirim.kimlik, bildirim]))
+  const tamam = new Set(gonderilen)
+  const tekrar = new Set(basarisiz)
+  let degisti = false
+  const sonuc = liste.map((bildirim) => {
+    const eski = cikmis.get(bildirim.kimlik)
+    if (!eski || bildirim.gonderildi || bildirim.tarih !== eski.tarih
+      || bildirim.oyun !== eski.oyun || bildirim.soruMetni !== eski.soruMetni
+      || bildirim.cevapMetni !== eski.cevapMetni || sebepMetni(bildirim) !== sebepMetni(eski)) return bildirim
+    if (tamam.has(bildirim.kimlik)) {
+      degisti = true
+      return { ...bildirim, gonderildi: true }
+    }
+    if (tekrar.has(bildirim.kimlik)) {
+      degisti = true
+      return { ...bildirim, denemeSayisi: bildirim.denemeSayisi + 1 }
+    }
+    return bildirim
+  })
+  return degisti ? sonuc : liste
 }
 
 /** Bekleyen bildirim sayısı — Ayarlar'da gösteriliyor. */

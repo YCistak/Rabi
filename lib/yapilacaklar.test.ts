@@ -14,6 +14,7 @@ import {
   gorevDuzenle,
   gorevYildizla,
   gorevleriNormalize,
+  eskiNotlariAyir,
   gununGorevleri,
   kalanSure,
   sureYaz,
@@ -417,22 +418,10 @@ describe('gorevleriNormalize', () => {
     expect(uzun.metin).toHaveLength(EN_UZUN_GOREV)
   })
 
-  it('eski tahta kâğıdını görev olarak taşır', () => {
-    // Tahta döneminin kaydı: konum var, dilim ve kategori yok.
+  it('eski tarihli tahta kâğıdını tüm alanlarıyla arşivde korur', () => {
     const eski = { id: 'k1', metin: 'kimya tekrarı', renk: 'mavi', x: 0.4, y: 0.7, bitti: true, gun: GUN }
-    const tasinan = gorevleriNormalize([eski])[0]
-    expect(tasinan).toEqual({
-      id: 'k1',
-      metin: 'kimya tekrarı',
-      gun: GUN,
-      saat: null,
-      kategori: 'diger',
-      renk: 'mavi',
-      sure: null,
-      bitti: true,
-      yildiz: false,
-    })
-    expect(tasinan).not.toHaveProperty('x')
+    expect(gorevleriNormalize([eski])).toEqual([])
+    expect(eskiNotlariAyir([eski])).toEqual([eski])
   })
 
   it('dilimli eski görevi saatsiz taşır, dilimden saat uydurmaz', () => {
@@ -653,4 +642,12 @@ describe('Pomodoro ile çalış işareti', () => {
     const liste = gorevEkle([], { ...yeniGorev, pomodoro: true })!
     expect(gorevleriNormalize(JSON.parse(JSON.stringify(liste)))).toEqual(liste)
   })
+})
+
+
+it('sıfıra yuvarlanan görev süresini belirtilmemiş kabul eder', () => {
+  expect(gorevleriNormalize([
+    { id: 'kesir', gun: GUN, sure: 0.4 },
+    { id: 'bir', gun: GUN, sure: 0.5 },
+  ]).map((gorev) => gorev.sure)).toEqual([null, 1])
 })

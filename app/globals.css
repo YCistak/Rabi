@@ -146,7 +146,6 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --radius-2xl: calc(var(--radius) * 1.9);
 }
-
 /* ---------------------------------------------------------------------------
    Rabi paleti — kavrulmuş amber, tek tema.
 
@@ -288,6 +287,17 @@ body {
   */
   --ters: #1b1a19;
   --ters-yazi: #f8f8f7;
+  /*
+    Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
+    çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
+    bir tona döner; renkliler koyu zeminde okunacak kadar açılır. Vurgulayıcı
+    yarı saydam çizilir (saydamlık tuvalde), değeri burada tam renk.
+  */
+  --murekkep-kursun: #2b2724;
+  --murekkep-kirmizi: #d23a2a;
+  --murekkep-mavi: #2563c9;
+  --murekkep-yesil: #2f8a4a;
+  --murekkep-vurgu: #ffc61a;
   /* Pencere arkasındaki karartma ve tanıtım turunun perdesi — iki temada da koyu. */
   --perde: rgb(27 26 25 / 0.35);
   --karartma: #1b1a19;
@@ -298,9 +308,6 @@ body {
   /* Maskotun arkasındaki yumuşak ışık (Hızlı Kontrol, Kısa Mola). */
   --maskot-hale: rgba(255, 255, 255, 0.9);
   --maskot-hale-dis: rgba(255, 255, 255, 0);
-  /* Rabi'yi Giydir: eşya ikonunun kenar ışığı. Açıkta gerek yok; koyuda kahve
-     gözlük çerçevesi koyu karede kayboluyordu. */
-  --esya-hale: rgba(255, 255, 255, 0);
   /* Konu destesi zeminindeki nokta dokusu. */
   --nokta-desen: rgba(24, 23, 22, 0.07);
 
@@ -429,6 +436,7 @@ body {
   --konu-matematik-dolgu: #275b91;
   --konu-turkce-dolgu: #775b12;
   --konu-fizik-dolgu: #684394;
+  --sekil-kagit: #ffffff;
   --konu-kimya-dolgu: #a24e1c;
   --konu-biyoloji-dolgu: #446f32;
   --konu-tarih-dolgu: #7a4f2a;
@@ -508,6 +516,13 @@ body {
 
   /* Maskot artık bir görsel (`public/tavsan-yuz.png`); boyanacak bir çizim
      kalmadığı için maskot renk değişkenleri kaldırıldı. */
+
+  /* Alt ekranların yuvarlak cam geri düğmesi (`GeriDugmesi`, ui.tsx). Adı
+     `--cam-*` değil: o ad iOS'un camdan alt menüsünde başka değerlerle var. */
+  --geri-cam-zemin: rgba(255, 255, 255, 0.8);
+  --geri-cam-kenar: rgba(255, 255, 255, 0.94);
+  --geri-cam-golge: 0 4px 12px rgba(105, 62, 28, 0.09);
+  --geri-cam-basili: rgba(246, 235, 224, 0.96);
 }
 
 /* ---------------------------------------------------------------------------
@@ -564,16 +579,25 @@ body {
   /* Ters balon koyu zeminde açık: tersine çevrilmiş yüzey yine ters kalır. */
   --ters: #f2ebe4;
   --ters-yazi: #1a1612;
+  --murekkep-kursun: #ece4da;
+  --murekkep-kirmizi: #ff7a66;
+  --murekkep-mavi: #7fb0ff;
+  --murekkep-yesil: #7fd08f;
+  --murekkep-vurgu: #ffdc4a;
   --perde: rgb(0 0 0 / 0.5);
   --karartma: #000000;
   --nokta-pasif: #5a524b;
   --yuzey-saydam: rgb(255 245 235 / 0.08);
   --maskot-hale: rgba(255, 238, 220, 0.1);
   --maskot-hale-dis: rgba(255, 238, 220, 0);
-  --esya-hale: rgba(255, 240, 225, 0.55);
   --nokta-desen: rgba(255, 245, 235, 0.06);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
+
+  --geri-cam-zemin: rgba(45, 36, 29, 0.78);
+  --geri-cam-kenar: rgba(255, 236, 216, 0.13);
+  --geri-cam-golge: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --geri-cam-basili: rgba(62, 50, 40, 0.92);
 
   --yzm: #35221f;
   --yzm-kart: #3e2824;
@@ -646,6 +670,7 @@ body {
   --konu-kimya-koyu: #f3b68c;
   --konu-kimya-cubuk: #573b27;
   --konu-kimya-ok: #cc7840;
+  --sekil-kagit: #ffffff;
   --konu-kimya-dolgu: #a5521f;
   --konu-biyoloji: #202b1c;
   --konu-biyoloji-kenar: #37492f;
@@ -713,6 +738,15 @@ body {
   --gorev-hardal: #dcb25e;
   --gorev-kahve: #d2a587;
   --gorev-gri: #b0b5bd;
+}
+
+/* Soru Bankası'nın hazır SVG şekilleri: renkleri anlamlı (tanecik, uyarı
+   işareti), çevrilmez; koyu temada yalnız parlaklığı kısılır. */
+.sekil-kagidi {
+  background: var(--sekil-kagit);
+}
+:root[data-tema='koyu'] .sekil-kagidi {
+  filter: brightness(0.88);
 }
 
 /*
@@ -895,6 +929,24 @@ body {
   */
   .golge-kart {
     box-shadow: var(--shadow-kart);
+  }
+  /*
+    Alt ekranların geri düğmesinin dairesi (`GeriDugmesi`, ui.tsx): yarı
+    saydam kart zemini, ince açık kenar, yumuşak gölge. Bulanıklık yok: Android'de
+    üstte duran öğede backdrop-blur takılma yapıyor (hareket-ve-gecisler.md). Basılınca dış düğme (`group`, 44 px dokunma alanı) içteki daireyi
+    küçültüyor; hover yok, telefonda yapışıp kalıyordu.
+  */
+  .geri-dugmesi {
+    background: var(--geri-cam-zemin);
+    border: 1px solid var(--geri-cam-kenar);
+    box-shadow: var(--geri-cam-golge);
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease;
+  }
+  .group:active > .geri-dugmesi {
+    transform: scale(0.92);
+    background: var(--geri-cam-basili);
   }
   /*
     Kaydırma çubuğunu gizler. Tekerleklerde (components/secici.tsx) çubuk hem
@@ -2006,9 +2058,9 @@ body {
   --sahne-cerceve-soluk: rgba(208, 155, 52, 0.2);
   --sahne-kapat-cizgi: rgba(208, 155, 52, 0.55);
   --sahne-dogru: var(--success);
-  --sahne-dogru-golge: rgba(79, 122, 74, 0.4);
+  --sahne-dogru-golge: rgba(27, 26, 25, 0.18);
   --sahne-yanlis: var(--danger);
-  --sahne-yanlis-golge: rgba(178, 59, 43, 0.4);
+  --sahne-yanlis-golge: rgba(27, 26, 25, 0.18);
 
   background-color: var(--sahne-zemin);
   /* Sekiz pikselde bir çizgi: defter kâğıdı. Kartın altında kayboluyor,
@@ -2558,29 +2610,6 @@ body {
   animation: acilirGiris 200ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
-/*
-  Rabi'yi Giydir: giyilen eşya katmanı yalnız opaklıkla gelir. `acilir-giris`
-  gibi kayarsa eşya 200 ms vücuttan ayrık durur; konum hiç oynamamalı.
-*/
-@keyframes esyaSolma {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.esya-solma {
-  animation: esyaSolma 180ms ease-out backwards;
-}
-
-.esya-ikon {
-  filter: drop-shadow(0 0 2px var(--esya-hale)) drop-shadow(0 0 1px var(--esya-hale));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .esya-solma {
-    animation: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   /* Hiçbiri bilgi taşımıyor: hangi ekranda olunduğu başlıkta, pencerenin
      neye ait olduğu metninde yazılı. Hareket kalkınca geriye tak diye gelen
@@ -2759,7 +2788,7 @@ body {
   --cam-kenar: rgba(255, 255, 255, 0.9);
   --cam-cizgi: rgba(58, 38, 28, 0.1);
   --cam-parlama: rgba(255, 255, 255, 1);
-  --cam-golge: rgba(58, 38, 28, 0.22);
+  --cam-golge: rgba(27, 26, 25, 0.22);
   /* Dinlenen mercek: beyaz camın üstünde beyaz görünmüyordu, sıcak bir gri.
      Kullanıcı daha saydam istedi; 0,085'ten inceldi, seçili olduğunu artık
      merceğin parlak kenarı da söylüyor. */
@@ -3083,7 +3112,7 @@ body {
   max-height: 100%;
   border-radius: 26px;
   padding-bottom: 1.5rem;
-  box-shadow: 0 24px 60px rgba(54, 33, 40, 0.22);
+  box-shadow: 0 24px 60px rgba(27, 26, 25, 0.22);
 }
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
@@ -3105,22 +3134,135 @@ body {
 }
 
 /*
-  Konu kartındaki karo (Okul · Soru · Bitti) işaretlenince hafifçe zıplıyor:
-  dokunuşun karşılığı hemen görünsün, dolgu rengi de geçiş yaparken göz
-  karoda kalsın. Süre `ZIPLAMA_SURESI` (konu-takibi.tsx) ile aynı.
+  Soru Bankası: sorular arası geçiş (`components/soru-bankasi/karalama-katmani.tsx`).
+
+  Sonraki soru sağdan, önceki soldan kısa bir kaymayla gelir; `sayfa-girisi`
+  diliyle aynı eğri, daha kısa (180 ms): öğrenci sorular arasında sık gidip
+  geliyor, uzun geçiş bekletir. Sınıf kayan kutuya her geçişte yeniden konur
+  (kutu sökülmez, tuval yeniden kurulmasın). Dolgu `backwards`: bitince
+  transform kalkar.
 */
-@keyframes karoZipla {
-  0% { transform: scale(0.9); }
-  60% { transform: scale(1.05); }
-  100% { transform: scale(1); }
+@keyframes soruSagdan {
+  from { opacity: 0.4; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
 }
 
-.karo-pop {
-  animation: karoZipla 340ms ease;
+@keyframes soruSoldan {
+  from { opacity: 0.4; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+
+.soru-gecis-ileri {
+  animation: soruSagdan 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.soru-gecis-geri {
+  animation: soruSoldan 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .karo-pop {
+  .soru-gecis-ileri,
+  .soru-gecis-geri {
+    animation: none;
+  }
+}
+
+/*
+  Sesli girişte mikrofon açıkken düğmenin etrafındaki hafif nabız halkası:
+  kullanıcı konuşurken mikrofonun gerçekten dinlediğini göz ucuyla görsün.
+  `prefers-reduced-motion` açıksa hareket susuyor, sabit hafif bir hale kalıyor.
+*/
+@keyframes sesNabiz {
+  0% { transform: scale(1); opacity: 0.45; }
+  70% { transform: scale(1.36); opacity: 0; }
+  100% { transform: scale(1.36); opacity: 0; }
+}
+
+.ses-nabiz {
+  animation: sesNabiz 1.7s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ses-nabiz {
+    animation: none;
+    transform: scale(1.14);
+    opacity: 0.22;
+  }
+}
+
+/*
+  Soru Bankası: kitap sayfasındaki sorunun "Çöz" ile tam ekrana büyümesi
+  (`components/soru-bankasi/soru-sayfasi.tsx`).
+
+  Tam ekran katman kuralıyla aynı: `transform` değil `clip-path` (içinden
+  onay penceresi gibi `fixed` katmanlar açılıyor). Kırpma, sayfadaki sorunun
+  kutusundan (`--buyume-*`, ekran kenarlarına uzaklık) ekranın tamamına açılır;
+  öğrenci hangi sorunun büyüdüğünü yerinden görür. Yalnız giriş; sayfaya dönüş
+  anında, dönülen soru kısa bir halkayla vurgulanır. Dolgu `backwards`.
+*/
+@keyframes soruBuyume {
+  from {
+    clip-path: inset(var(--buyume-ust, 30%) var(--buyume-sag, 0px) var(--buyume-alt, 30%) var(--buyume-sol, 0px) round 18px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+.soru-buyume {
+  animation: soruBuyume 240ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soru-buyume {
+    animation: none;
+  }
+}
+
+/*
+  Rabi sohbeti (`components/sesli-giris.tsx`): canlı dikte balonunun sonundaki
+  yanıp sönen imleç, alt çubuktaki ses dalgası ve Rabi'nin "yazıyor" noktaları.
+  Hareket bilgi taşımıyor (metin ve süre zaten görünüyor); `prefers-reduced-motion`
+  altında hepsi durur, imleç ve çubuklar sabit kalır.
+*/
+@keyframes sohbetImlec {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.sohbet-imlec {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: sohbetImlec 0.85s steps(1, end) infinite;
+}
+
+@keyframes sohbetDalga {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1.15); }
+}
+
+.ses-dalga {
+  animation: sohbetDalga 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes sohbetNokta {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.sohbet-nokta {
+  animation: sohbetNokta 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sohbet-imlec,
+  .ses-dalga,
+  .sohbet-nokta {
     animation: none;
   }
 }

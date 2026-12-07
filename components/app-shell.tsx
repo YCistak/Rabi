@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { App as CapacitorApp } from '@capacitor/app'
-import { ArrowLeft } from 'lucide-react'
 import type {
   Ayarlar,
   Deneme,
@@ -26,6 +25,7 @@ import {
   VARSAYILAN_POMODORO,
   ayarlariNormalize,
   pomodoroAyariniNormalize,
+  usePaylasilanYerelDepo,
   useYerelDepo,
 } from '@/lib/depo'
 import { eskiNoktalamayiTasi, testiIsle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
@@ -40,7 +40,7 @@ import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
 import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
-import { egitimYili, gunlukToplam, ilerlemisSinif } from '@/lib/hesap'
+import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
 import { ekranGoruntusuKaydet, geriGecisi, useGeriKaydirma } from '@/lib/geri-kaydirma'
 import { bildirilecekler, rozetDurumu, yeniRozetler, type Rozet } from '@/lib/rozetler'
@@ -48,10 +48,9 @@ import {
   bildirimDokunusunuDinle,
   gorevBildirimleriniEsitle,
   gorevIzniIste,
-  hatirlatmaIptal,
-  hatirlatmaPlanla,
   pomodoroIptal,
 } from '@/lib/bildirim'
+import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
@@ -62,7 +61,8 @@ import { CokmeSorusu } from '@/components/cokme-sorusu'
 import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
-import { bugun, cn, gunKaydir, yeniId } from '@/lib/utils'
+import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
+import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import type { Ekran, Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
@@ -71,7 +71,7 @@ import { useBugun, useUygulamaGorunur } from '@/lib/gorunurluk'
 import { useTema } from '@/lib/tema-kancasi'
 import { katmanVarMi, tumKatmanlariKapat, ustKatmaniKapat } from '@/lib/geri'
 import { Acilis, GECIS_SOLMA_SURESI, GECIS_SURESI, KurulumGecisi } from '@/components/acilis'
-import { Buton } from '@/components/ui'
+import { GeriBaglami, GeriDugmesi } from '@/components/ui'
 import { BottomNav } from '@/components/bottom-nav'
 import { Kurulum } from '@/components/kurulum'
 import { AnaSayfa } from '@/components/ekranlar/ana-sayfa'
@@ -84,6 +84,7 @@ import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
+import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
 import { PomodoroEkrani, type PomodoroDurumu } from '@/components/ekranlar/pomodoro'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
@@ -91,17 +92,17 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
-import { gorevleriNormalize, gorevleriTarihtenItibaren, type Gorev } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
-import { KonuTakibiEkrani } from '@/components/ekranlar/konu-takibi'
-import { BOS_TAKIP, takibiCoz, type YksTakip } from '@/lib/konu-takibi/kayit'
 import { YapilacaklarEkrani } from '@/components/ekranlar/yapilacaklar'
 import { KaynakTakibiEkrani } from '@/components/ekranlar/kaynak-takibi'
 import { kaynaklariCoz, type Kaynak } from '@/lib/kaynak-takibi/kaynak'
-import { BOS_GIYILENLER, giyilenleriCoz, type Giyilenler } from '@/lib/giydir'
-import { RabiGiydirEkrani } from '@/components/ekranlar/rabi-giydir'
+import { kaydiCoz } from '@/lib/soru-bankasi/mantik'
+import { testleriCoz } from '@/lib/soru-bankasi/testler'
+import type { SoruBankasiKaydi, SoruBankasiTestleri } from '@/lib/soru-bankasi/tip'
+import { SoruBankasiEkrani } from '@/components/ekranlar/soru-bankasi'
 import { AylikOzetEkrani } from '@/components/ekranlar/aylik-ozet'
 import { okumaSeansiEkle, type OkumaSeansi } from '@/lib/konu/okuma-suresi'
 import {
@@ -192,7 +193,12 @@ function RabiUygulamasi() {
     }
   }, [pomodoroYuvasi, pomodoroKalici])
   /** Deneme ekleme/düzenleme, sekmenin üstünde açılan bir alt ekran. */
-  const [denemeFormu, setDenemeFormu] = useState<{ duzenlenen: Deneme | null } | null>(null)
+  const [denemeFormu, setDenemeFormu] = useState<{
+    duzenlenen: Deneme | null
+    baslangic?: DenemeBaslangici
+  } | null>(null)
+
+  const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
 
   // Ana sayfadaki kısayolların sırası. Kaydı bu katman tutuyor: açılışı ekranlar
   // kendileri bildirseydi aynı olay birkaç yerden düşer, hangi yolun sayıldığı
@@ -246,7 +252,7 @@ function RabiUygulamasi() {
   const ayarlar = ayarlariNormalize(ayarlarHam)
   useTema(ayarlar.tema)
 
-  const [denemeler, setDenemeler, denemelerHazir] = useYerelDepo<Deneme[]>(
+  const [denemeler, setDenemeler, denemelerHazir, kaliciDenemeGuncelle] = useYerelDepo<Deneme[]>(
     ANAHTARLAR.denemeler,
     [],
   )
@@ -337,41 +343,22 @@ function RabiUygulamasi() {
     ANAHTARLAR.konuSecimi,
     { ders: 'matematik', sinif: 9 },
   )
-  /*
-    Konu Takibi'nin kaydı. Depodan geleni her okumada `takibiCoz` süzüyor:
-    elle kurcalanmış ya da yarım yazılmış bir kayıt ekranı çökertmesin.
-  */
-  const [yksTakipHam, setYksTakipHam] = useYerelDepo<YksTakip>(ANAHTARLAR.yksKonuTakibi, BOS_TAKIP)
-  const yksTakip = useMemo(() => takibiCoz(yksTakipHam), [yksTakipHam])
-  const setYksTakip = useCallback(
-    (guncelle: (onceki: YksTakip) => YksTakip) => setYksTakipHam((onceki) => guncelle(takibiCoz(onceki))),
-    [setYksTakipHam],
-  )
-  /* Rabi'yi Giydir: aynı düzen, depodan geleni `giyilenleriCoz` süzüyor. */
-  const [giyilenlerHam, setGiyilenlerHam] = useYerelDepo<Giyilenler>(ANAHTARLAR.giydir, BOS_GIYILENLER)
-  const giyilenler = useMemo(() => giyilenleriCoz(giyilenlerHam), [giyilenlerHam])
-  const setGiyilenler = useCallback(
-    (guncelle: (onceki: Giyilenler) => Giyilenler) => setGiyilenlerHam((onceki) => guncelle(giyilenleriCoz(onceki))),
-    [setGiyilenlerHam],
-  )
-  /* Kaynak Takibi: Konu Takibi'yle aynı düzen, depodan geleni `kaynaklariCoz` süzüyor. */
+  /* Kaynak Takibi: depodan geleni her okumada `kaynaklariCoz` süzüyor. */
   const [kaynaklarHam, setKaynaklarHam] = useYerelDepo<Kaynak[]>(ANAHTARLAR.kaynakTakibi, [])
   const kaynaklar = useMemo(() => kaynaklariCoz(kaynaklarHam), [kaynaklarHam])
   const setKaynaklar = useCallback(
     (guncelle: (onceki: Kaynak[]) => Kaynak[]) => setKaynaklarHam((onceki) => guncelle(kaynaklariCoz(onceki))),
     [setKaynaklarHam],
   )
-  /*
-    Konu Takibi'nden "Haritaya git" isteği: harita sekmesi açılınca bu konunun
-    kartını açıp isteği tüketiyor (`onKonuAcildi`). Prop doğrudan okunsaydı
-    haritadan çıkıp dönen kullanıcı aynı kartı her seferinde yeniden görürdü —
-    ana sayfadaki ders kutucuğunun `acilacakDers` kalıbı.
-  */
-  const [haritaIstegi, setHaritaIstegi] = useState<{
-    ders: KonuDersId
-    sinif: HaritaSinifi
-    konuId: string
-  } | null>(null)
+  const [soruBankasiHam, setSoruBankasiHam] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
+  const soruBankasi = useMemo(() => kaydiCoz(soruBankasiHam), [soruBankasiHam])
+  const setSoruBankasi = useCallback((guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => setSoruBankasiHam((onceki) => guncelle(kaydiCoz(onceki))), [setSoruBankasiHam])
+  const [soruBankasiTestleriHam, setSoruBankasiTestleriHam] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
+  const soruBankasiTestleri = useMemo(() => testleriCoz(soruBankasiTestleriHam), [soruBankasiTestleriHam])
+  const setSoruBankasiTestleri = useCallback(
+    (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => setSoruBankasiTestleriHam((onceki) => guncelle(testleriCoz(onceki))),
+    [setSoruBankasiTestleriHam],
+  )
   /*
     Tanıtım turu Harita'nın yeşil ve turuncu kitabını gösteriyor. Kartı
     yazılmamış bir dersin (12'de Matematik dışındakiler) haritasında kitap yok
@@ -391,7 +378,13 @@ function RabiUygulamasi() {
     kullanıcının bugün yazdıklarını öksüz bırakırdı. Şema dönüşümünü
     `gorevleriNormalize` yapıyor.
   */
-  const [gorevlerHam, setGorevler, gorevlerHazir] = useYerelDepo<Gorev[]>(ANAHTARLAR.notlar, [])
+  const [gorevlerHam, setGorevKayitlari, gorevlerHazir] = usePaylasilanYerelDepo<YapilacakKaydi[]>(ANAHTARLAR.notlar, [])
+  const eskiNotlar = eskiNotlariAyir(gorevlerHam)
+  const setGorevler = useCallback(
+    (islem: (onceki: Gorev[]) => Gorev[]) =>
+      setGorevKayitlari((ham) => gorevleriNotlariKoruyarakGuncelle(ham, islem)),
+    [setGorevKayitlari],
+  )
   /*
     Liste bugünün çevresindeki kayan şeride göre her çizimde yeniden okunuyor.
 
@@ -409,10 +402,15 @@ function RabiUygulamasi() {
     `gorevlerHazir` şart: ilk okuma bitmeden yazmak, kayıtta duran görevleri
     boş varsayılanla ezerdi.
   */
+  const kayitSayisi = Array.isArray(gorevlerHam) ? gorevlerHam.length : 0
   useEffect(() => {
-    if (!gorevlerHazir || gorevler.length === gorevlerHam.length) return
-    setGorevler(gorevler)
-  })
+    if (!gorevlerHazir || gorevler.length + eskiNotlar.length === kayitSayisi) return
+    setGorevKayitlari((ham) => {
+      const notlar = eskiNotlariAyir(ham)
+      const guncel = gorevleriTarihtenItibaren(gorevleriNormalize(ham), gunKaydir(bugunIso, -3))
+      return guncel.length + notlar.length === ham.length ? ham : [...guncel, ...notlar]
+    })
+  }, [bugunIso, gorevlerHazir, gorevler.length, eskiNotlar.length, kayitSayisi, setGorevKayitlari])
   /**
    * Bankadan açılan tur. Oyun kimliği burada duruyor çünkü turu Oyunlar sekmesi
    * çiziyor ama başlatan Oyun Bankası ekranı — ikisi kardeş, ortak sahibi bu.
@@ -647,9 +645,13 @@ function RabiUygulamasi() {
   }, [bekleyenAy, setOzetGorulen])
 
   // Hedef kartı ve ana sayfa, en yeni denemelerden çıkan tahmini gösteriyor.
-  const tahmin = guncelTahmin(denemeler, sablonlar, okulYillari, ayarlar.puanTuru, ayarlar.elleObp)
+  const obpYillari = useMemo(
+    () => okunanSiniflarinNotlari(okulYillari, ayarlar.buYilSinif),
+    [okulYillari, ayarlar.buYilSinif],
+  )
+  const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
-  const diplomaNotu = obpHesapla(okulYillari, ayarlar.elleObp)?.diplomaNotu ?? null
+  const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
 
   // ---- Açılış ekranı ----
   const acilisiKapat = useCallback(() => setAcilisBitti(true), [])
@@ -682,6 +684,13 @@ function RabiUygulamasi() {
   // Yeni kullanıcıya ana turdan önce "Tanıtım ister misin?" (`lib/tanitim-tercih.ts`).
   // Tur ile aynı anda çıkabileceği koşullarda: kurulum ve açılış bitti, çökme sorusu yok.
   const tanitimSorusuAcik = ayarlarHazir && ayarlar.kurulumTamamlandi && acilisBitti && gecis === 'yok' && turBaslayabilir && tanitim.baslangic === 'sor' && !tanitim.tanitimdaMi
+
+  /* Kurulum sürerken açılış sayılmıyor; ilk iş iki pencereyle karşılamamak için
+     mağaza isteği ana ekrana dönüldükten sonra yapılır. */
+  useEffect(() => {
+    if (!ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok' || sekme !== 'ana' || ekran !== null) return
+    void acilistaDegerlendirmeyiYokla()
+  }, [ayarlarHazir, ayarlar.kurulumTamamlandi, acilisBitti, gecis, sekme, ekran])
 
   /*
     Mini turlar: ekran ilk kez açıldığında bir kez (`miniTurSec`). Ana tur
@@ -749,19 +758,19 @@ function RabiUygulamasi() {
   /*
     Eylülde yeni ders yılı başlayınca kullanıcı bir üst sınıfa kendiliğinden
     geçer. Hesap **normalize edilmiş** ayarlara bakıyor, hama değil: `sinifYili`
-    alanı olmayan eski kurulumda ham değer `undefined` ve `ilerlemisSinif`
+    alanı olmayan eski kurulumda ham değer `undefined` ve sınıf hesabı
     NaN döndürüyordu; NaN kayda yazılıp JSON'da `null` oluyor ve ana sayfa
     "2039 YKS · 4673 gün kaldı" gösteriyordu. Bir kez yazılınca da bir daha
     düzelmiyordu.
   */
   useEffect(() => {
     if (!ayarlarHazir || !ayarlar.kurulumTamamlandi) return
-    const buYil = egitimYili()
-    const yeniSinif = ilerlemisSinif(ayarlar.buYilSinif, ayarlar.sinifYili, buYil)
-    if (yeniSinif !== ayarlarHam.buYilSinif || buYil !== ayarlarHam.sinifYili) {
-      setAyarlar((o) => ({ ...o, buYilSinif: yeniSinif, sinifYili: buYil }))
+    const yeni = sinifYiliGuncelle(ayarlar.buYilSinif, ayarlar.sinifYili, tariheCevir(bugunIso))
+    if (yeni.buYilSinif !== ayarlarHam.buYilSinif || yeni.sinifYili !== ayarlarHam.sinifYili) {
+      setAyarlar((o) => ({ ...o, ...yeni }))
     }
   }, [
+    bugunIso,
     ayarlarHazir,
     ayarlar.kurulumTamamlandi,
     ayarlar.buYilSinif,
@@ -785,7 +794,6 @@ function RabiUygulamasi() {
         oyunlar,
         bankaDusen,
         bankaBoyutu: oyunBankasi.length,
-        yksTakip,
         haritaIlerleme: konuIlerleme,
         okumaGecmisi,
       }),
@@ -800,7 +808,6 @@ function RabiUygulamasi() {
       oyunlar,
       bankaDusen,
       oyunBankasi.length,
-      yksTakip,
       konuIlerleme,
       okumaGecmisi,
     ],
@@ -865,33 +872,16 @@ function RabiUygulamasi() {
     return () => clearTimeout(zamanlayici)
   }, [ilerlemeHazir, ilerleme, rozetler, setRozetler])
 
-  // ---- Günlük hatırlatma ----
-  // Her açılışta ve veri değiştikçe yeniden planlanır: bugün soru girildiyse
-  // bekleyen bildirim silinip yarına kayar. "Günde en fazla bir bildirim"
-  // kuralı, tek bir bildirimin sürekli yeniden planlanmasından geliyor.
-  useEffect(() => {
-    if (!ayarlarHazir || !gunlukHazir || !ayarlar.kurulumTamamlandi) return
-    if (!ayarlar.bildirimAcik) {
-      void hatirlatmaIptal()
-      return
-    }
-    void hatirlatmaPlanla({
-      saat: ayarlar.hatirlatmaSaati,
-      dakika: ayarlar.hatirlatmaDakikasi,
-      bugunGirdiVar: gunlukToplam(gunlukKayitlar, bugunIso) > 0,
-    })
-  }, [
-    ayarlarHazir,
-    gunlukHazir,
-    ayarlar.kurulumTamamlandi,
-    ayarlar.bildirimAcik,
-    ayarlar.hatirlatmaSaati,
-    ayarlar.hatirlatmaDakikasi,
-    gunlukKayitlar,
-    // Gün dönünce plan yeniden kuruluyor: "bugün girdi var" dünkü günü
-    // gösteriyor olabilir.
+  const uygulamaGorunur = useUygulamaGorunur()
+  useGunlukHatirlatma({
+    hazir: ayarlarHazir && gunlukHazir && ayarlar.kurulumTamamlandi,
+    acik: ayarlar.bildirimAcik,
+    gorunur: uygulamaGorunur,
+    saat: ayarlar.hatirlatmaSaati,
+    dakika: ayarlar.hatirlatmaDakikasi,
     bugunIso,
-  ])
+    gunlukKayitlar,
+  })
 
   // ---- Görev hatırlatmaları (saatten 5 dk önce) ----
   /*
@@ -907,7 +897,6 @@ function RabiUygulamasi() {
     gelişte de eşitleniyor — izni telefonun ayarlarından verip dönen
     kullanıcının bildirimleri o an kuruluyor.
   */
-  const uygulamaGorunur = useUygulamaGorunur()
   const gorevBildirimImzasi = JSON.stringify(
     gorevler.map((g) => [g.id, g.gun, g.saat, g.bitti, g.metin, g.pomodoro === true]),
   )
@@ -984,7 +973,7 @@ function RabiUygulamasi() {
       return true
     }
     if (denemeFormu !== null) {
-      setDenemeFormu(null)
+      denemeKapatmaRef.current?.vazgec()
       return true
     }
     if (ekran !== null) {
@@ -1054,6 +1043,8 @@ function RabiUygulamasi() {
       !tanitim.tanitimdaMi &&
       !katmanVarMi() &&
       genelTest === null &&
+      // Onay isteyen form kaymaz; tamamlanan hareket yine geri işleyicisini çağırır.
+      denemeKapatmaRef.current?.onayGerekli !== true &&
       (denemeFormu !== null || ekran !== null || sekme !== 'ana'),
     geriGit,
     // Android'de geri hareketi geri tuşunun kendisi: gidecek yer kalmayınca
@@ -1068,13 +1059,14 @@ function RabiUygulamasi() {
 
   const denemeKaydet = useCallback(
     (deneme: Deneme) => {
-      setDenemeler((onceki) => {
+      const kaydedildi = kaliciDenemeGuncelle((onceki) => {
         const varMi = onceki.some((d) => d.id === deneme.id)
         return varMi ? onceki.map((d) => (d.id === deneme.id ? deneme : d)) : [...onceki, deneme]
       })
-      setDenemeFormu(null)
+      if (kaydedildi) setDenemeFormu(null)
+      return kaydedildi
     },
-    [setDenemeler],
+    [kaliciDenemeGuncelle],
   )
 
   /**
@@ -1090,21 +1082,27 @@ function RabiUygulamasi() {
   const acilisKatmani = acilisGorunur ? <Acilis onBitti={acilisiKapat} /> : null
 
   /**
-   * Alt ekranların üstündeki "Geri". Kenardan kaydırma ve Android'in geri
+   * Alt ekranların geri düğmesi. Kenardan kaydırma ve Android'in geri
    * tuşuyla aynı sıra (`geriGit`): önce ekranın kendi açtığı katman, sonra
-   * ekran. Pomodoro'da onu kendi yuvası çiziyor (aşağıda).
+   * ekran.
+   *
+   * Düğmeyi ekranın başlığı çiziyor, başlığın solunda (`GeriBaglami` →
+   * `BaslikSatiri`, `components/ui.tsx`). Başlığı kendine özgü bir alt görünüm
+   * (Kaynak Takibi'nde açık kaynak…) düğmeyi almazsa `geriSahibi` sıfır kalıyor
+   * ve kabuk aynı düğmeyi ekranın en üstüne tek başına koyuyor.
    */
-  const geriDugmesi = (
-    <Buton
-      bicim="hayalet"
-      boy="kucuk"
-      onClick={() => {
+  const [geriSahibi, setGeriSahibi] = useState(0)
+  const geriBaglami = useMemo(
+    () => ({
+      geri: () => {
         if (!ustKatmaniKapat()) setEkran(null)
-      }}
-      className="-ml-2 mb-3"
-    >
-      <ArrowLeft size={16} aria-hidden /> Geri
-    </Buton>
+      },
+      sahiplen: () => {
+        setGeriSahibi((n) => n + 1)
+        return () => setGeriSahibi((n) => n - 1)
+      },
+    }),
+    [],
   )
 
   // Veri okunmadan ekran çizilirse "kayıt yok" bir an yanıp söner.
@@ -1133,11 +1131,13 @@ function RabiUygulamasi() {
   ) : denemeFormu !== null ? (
     <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-[40rem] tablet:px-8">
       <YeniDenemeEkrani
+        kapatmaRef={denemeKapatmaRef}
         sablonlar={sablonlar}
         varsayilanSablonId={ayarlar.varsayilanSablonId}
         sinif={ayarlar.buYilSinif}
         puanTuru={ayarlar.puanTuru}
         duzenlenen={denemeFormu.duzenlenen}
+        baslangic={denemeFormu.baslangic}
         denemeSayisi={gorunenDenemeler.length}
         setYanlisSorular={setYanlisSorular}
         onKaydet={denemeKaydet}
@@ -1200,13 +1200,12 @@ function RabiUygulamasi() {
           da hep böyle yapıyordu). Her açılışta yeni kutu: giriş hareketi
           her seferinde baştan oynuyor.
 
-          Geri düğmesi de burada, Pomodoro'nun başlığının üstünde: diğer
-          araçlardaki gibi `SayfaGecisi`nin içinde dursaydı yuvanın, yani
-          bütün Pomodoro'nun altında kalırdı. */}
+          Geri düğmesini Pomodoro'nun kendi başlığı çiziyor: bileşen portalla
+          buraya geliyor ama bağlamı (`GeriBaglami`) aşağıda, portalın
+          kurulduğu yerde veriliyor. */}
       {ekran === 'pomodoro' && (
         // Tablette Pomodoro kurulumu iki sütun (`pomodoro.tsx`): geniş sayfa.
         <div data-geri-sayfa className="sayfa-girisi sayfa-ileri tablet:mx-auto tablet:max-w-[60rem]">
-          {geriDugmesi}
           <div ref={setPomodoroYuvasi} />
         </div>
       )}
@@ -1220,21 +1219,26 @@ function RabiUygulamasi() {
         genis={GENIS_SAYFALAR.has(ekran ?? `sekme:${sekme}`)}
       >
         {ekran !== null ? (
-          <>
+          <GeriBaglami.Provider value={geriBaglami}>
             {/*
-              Ekranın içinde açılan bir alt görünüm varsa (Konu Takibi'nde bir
-              ders) "Geri" önce onu kapatıyor — Android'in geri tuşu ve iOS'un
+              Ekranın içinde açılan bir alt görünüm varsa "Geri" önce onu
+              kapatıyor — Android'in geri tuşu ve iOS'un
               kenar kaydırmasıyla aynı sıra. Ekran kendi ikinci geri düğmesini
               çizmek zorunda kalmıyor; üstte iki geri, hangisinin nereye
               götürdüğünü belirsiz bırakıyordu. Pencereler ve tam ekran
               katmanlar bu düğmeyi zaten örtüyor.
+
+              Düğmeyi başlık çiziyor (`BaslikSatiri`); başlığı almayan alt
+              görünümde yedeği burada. Pomodoro'da yedek yok, başlığı hep
+              `BaslikSatiri` (yuvası yukarıda).
             */}
-            {/* Pomodoro'nun geri düğmesi kendi yuvasında (yukarıda). */}
-            {ekran !== 'pomodoro' && geriDugmesi}
+            {ekran !== 'pomodoro' && geriSahibi === 0 && (
+              <GeriDugmesi onClick={geriBaglami.geri} className="mb-3" />
+            )}
 
             {ekran === 'okul' && (
               <OkulEkrani
-                yillar={okulYillari}
+                yillar={obpYillari}
                 setYillar={setOkulYillari}
                 setAyarlar={setAyarlar}
                 ayarlar={ayarlar}
@@ -1245,7 +1249,7 @@ function RabiUygulamasi() {
               <SiralamaEkrani
                 denemeler={denemeler}
                 sablonlar={sablonlar}
-                okulYillari={okulYillari}
+                okulYillari={obpYillari}
                 ayarlar={ayarlar}
               />
             )}
@@ -1290,8 +1294,12 @@ function RabiUygulamasi() {
             {ekran === 'notlar' && (
               <YapilacaklarEkrani
                 gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
+                eskiNotlar={tanitim.tanitimdaMi ? undefined : eskiNotlar}
                 // Yapılacaklar turunda görev gerçek listeye yazılıyor (kullanıcının kendi eylemi).
-                setGorevler={anaTurda ? (g) => tanitim.demoGuncelle('gorevler', g, 'gorev') : setGorevler}
+                setGorevler={anaTurda ? (g) => {
+                  tanitim.demoGuncelle('gorevler', g, 'gorev')
+                  return true
+                } : setGorevler}
                 tanitim={tanitim.aktifTur === 'yapilacaklar' ? {
                   formAcik: gorevFormuTurdaAcik(tanitim.aktifTur, tanitim.adim?.kimlik ?? null),
                   formuAc: () => tanitim.gonder({ tur: 'hedefe-dokun', hedef: 'gorev-ekle' }),
@@ -1316,6 +1324,7 @@ function RabiUygulamasi() {
                 kayitlar={anaTurda ? tanitim.demo.soruKayitlari : gunlukKayitlar}
                 setKayitlar={anaTurda ? (g) => tanitim.demoGuncelle('soruKayitlari', g, 'soru') : setGunlukKayitlar}
                 ayarlar={ayarlar}
+                sablonlar={sablonlar}
                 tanitim={anaTurda ? turFormu('soru-form', 'soru-ekle') : undefined}
               />
             )}
@@ -1323,10 +1332,14 @@ function RabiUygulamasi() {
               <DenemelerEkrani
                 denemeler={gorunenDenemeler}
                 sablonlar={sablonlar}
+                ayarlar={ayarlar}
                 hazir={anaTurda || denemelerHazir}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
                 onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}
+                onDenemeAc={(baslangic) => {
+                  if (!anaTurda) setDenemeFormu({ duzenlenen: null, baslangic })
+                }}
                 // Turda örnek denemenin kartı adıma bağlı açılıyor (`deneme-detay`).
                 tanitim={anaTurda ? {
                   ornekAcik: tanitim.adim?.kimlik === 'deneme-detay',
@@ -1346,7 +1359,6 @@ function RabiUygulamasi() {
                 oyunlar={oyunlar}
                 bankaDusen={bankaDusen}
                 bankaBoyutu={oyunBankasi.length}
-                yksTakip={yksTakip}
                 haritaIlerleme={konuIlerleme}
                 okumaGecmisi={okumaGecmisi}
                 kazanilmis={rozetler}
@@ -1362,32 +1374,22 @@ function RabiUygulamasi() {
                 varsayilanSablonId={anaTurda || istatistikTurunda ? (tanitim.demo.denemeler.at(-1)?.sablonId ?? 'tyt') : ayarlar.varsayilanSablonId}
               />
             )}
-            {ekran === 'konu-takibi' && (
-              <KonuTakibiEkrani
-                tanitimda={anaTurda}
-                takip={yksTakip}
-                setTakip={setYksTakip}
-                ilerlemeler={konuIlerleme}
-                alan={ayarlar.puanTuru}
-                setAlan={(puanTuru) => setAyarlar((o) => ({ ...o, puanTuru }))}
-                sinif={ayarlar.buYilSinif}
-                onHaritayaGit={({ ders, sinif, konu }) => {
-                  setKonuSecimi({ ders, sinif })
-                  setHaritaIstegi({ ders, sinif, konuId: konu.id })
-                  setEkran(null)
-                  setSekme('harita')
-                }}
-              />
-            )}
             {ekran === 'kaynak-takibi' && (
               <KaynakTakibiEkrani kaynaklar={kaynaklar} setKaynaklar={setKaynaklar} sinif={ayarlar.buYilSinif} />
             )}
+            {ekran === 'soru-bankasi' && (
+              <SoruBankasiEkrani
+                kayit={soruBankasi}
+                setKayit={setSoruBankasi}
+                testler={soruBankasiTestleri}
+                setTestler={setSoruBankasiTestleri}
+                sinif={ayarlar.buYilSinif}
+                hataBildirimi={hataBildirimi}
+              />
+            )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
-            {ekran === 'rabi-giydir' && (
-              <RabiGiydirEkrani giyilenler={giyilenler} setGiyilenler={setGiyilenler} />
-            )}
-          </>
+          </GeriBaglami.Provider>
         ) : (
           <>
             {sekme === 'ana' && (
@@ -1416,9 +1418,6 @@ function RabiUygulamasi() {
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
                 onDahaGit={() => setSekme('daha')}
-                // `aracAc` değil: Giydir bir araç değil, kısayol sırasına girmiyor.
-                // Tanıtım turu sürerken tur dışı bir ekran açılmıyor.
-                onGiydirAc={() => { if (!tanitim.tanitimdaMi) setEkran('rabi-giydir') }}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin
                   // başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
@@ -1465,8 +1464,6 @@ function RabiUygulamasi() {
                 kullaniciSinifi={haritaSinifiBul(ayarlar.buYilSinif)}
                 ilerlemeler={konuIlerleme}
                 setIlerlemeler={setKonuIlerleme}
-                acilacakKonu={haritaIstegi}
-                onKonuAcildi={() => setHaritaIstegi(null)}
                 onOkumaSeansi={(seans) => setOkumaGecmisi((onceki) => okumaSeansiEkle(onceki, seans))}
                 sesAcik={ayarlar.oyunSesi}
               />
@@ -1499,11 +1496,12 @@ function RabiUygulamasi() {
                   oyunBankasi,
                   bankaDusen,
                   notlar: gorevler,
+                  eskiNotlar,
                   konuIlerleme,
                   bilinmeyenKartlar,
-                  yksKonuTakibi: yksTakip,
                   kaynakTakibi: kaynaklar,
-                  giydir: giyilenler,
+                  soruBankasi,
+                  soruBankasiTestleri,
                   aylikOzetler,
                   okumaGecmisi,
                   pomodoroGecmis,
@@ -1561,6 +1559,9 @@ function RabiUygulamasi() {
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(
+          // Geri yalnız ekran görünürken; arka planda süren Pomodoro'nun
+          // başlığı başka ekranın yedek düğmesini de susturmasın.
+          <GeriBaglami.Provider value={ekran === 'pomodoro' && denemeFormu === null ? geriBaglami : null}>
           <PomodoroEkrani
             demoVeri={tanitim.tanitimdaMi}
             ayar={pomodoroAyar}
@@ -1573,7 +1574,8 @@ function RabiUygulamasi() {
             // tam da bu çağrıyı yapan sahne — kendini yeniden çağırırdı.
             onArkaPlan={() => setEkran(null)}
             baslatIstegi={pomodoroIstegi}
-          />,
+          />
+          </GeriBaglami.Provider>,
           pomodoroKalici,
         )}
       {pomodoroDurumu?.canli && ekran !== 'pomodoro' && genelTest === null && !tanitim.tanitimdaMi && (
@@ -1625,8 +1627,6 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'soru',
   'devamsizlik',
   'notlar',
-  // İçerik kendi içinde max-w-3xl; ders listesi tablette iki sütun.
-  'konu-takibi',
 ])
 
 /**

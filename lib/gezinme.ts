@@ -26,19 +26,13 @@ export type Ekran =
   | 'rozetler'
   | 'istatistik'
   | 'oyun-bankasi'
-  /** Konu Takibi — TYT/AYT konularının aşamaları (`lib/konu-takibi/`). */
-  | 'konu-takibi'
   /** Kaynak Takibi — test kitaplarında bitirilen konular (`lib/kaynak-takibi/`). */
   | 'kaynak-takibi'
+  | 'soru-bankasi'
   /** Gizlilik ve Koşullar — yalnızca Ayarlar'dan açılıyor, kart menüsünde yok. */
   | 'yasal'
   /** Öneri ve hata bildir — o da yalnızca Ayarlar'dan. */
   | 'geri-bildirim'
-  /**
-   * Rabi'yi Giydir — yalnızca ana sayfadaki satırdan açılıyor. Kart menüsünde
-   * yok: bir araç değil, `KARTLAR`a girseydi kısayol sırasına da karışırdı.
-   */
-  | 'rabi-giydir'
 
 /** Kutucuk zeminleri — tasarımdaki aileler. */
 export type KartRengi = 'mavi' | 'pembe' | 'krem' | 'nane' | 'lavanta' | 'deniz'
@@ -140,17 +134,11 @@ export const KARTLAR: KartTanimi[] = [
     alması gerekmiyor — kullanıldıkça zaten öne geçiyor (`son-kullanilan.ts`).
   */
   {
-    id: 'konu-takibi',
-    ad: 'Konu Takibi',
-    aciklama: 'TYT ve AYT konularını bitirdikçe işaretle',
-    ikon: '📚',
-    renk: 'nane',
-  },
-  {
     id: 'kaynak-takibi',
     ad: 'Kaynak Takibi',
     aciklama: 'Test kitaplarında bitirdiğin konular',
     ikon: '📘',
     renk: 'mavi',
   },
+  { id: 'soru-bankasi', ad: 'Soru Bankası', aciklama: 'Karalayarak çoktan seçmeli soru çöz', ikon: '✍️', renk: 'mavi' },
 ]

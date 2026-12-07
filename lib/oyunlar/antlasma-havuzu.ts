@@ -13,14 +13,11 @@
  * bu yüzden yok. Yerine yalnız birinde geçen kararlar yazıldı (Sivas'ta
  * cemiyetlerin birleştirilmesi, Erzurum'da Temsil Heyeti'nin kurulması).
  *
- * Antlaşma adlarında yıl bilerek var (imza yılı): öğrenciye maddeyle birlikte
- * tarihi de ezberletiyor. Aynı adı taşıyan antlaşmalar (İstanbul 1479/1533/
- * 1700/1913, Ankara 1921/1926) birbirinin tekrarı ya da hatası değil, ayrı
- * antlaşmalar; oyuncu hata sanmasın diye adın yanına yıldan sonra **taraf**
- * yazılıyor: "İstanbul Antlaşması (1700, Rusya)". Yeni bir aynı ad eklenirse
- * ona da taraf ekle (`antlasma.test.ts` aynı adlıları denetler).
- * Ad değişince banka kayıtları bozulmaz: kayıt kimliği madde metninden, ekran
- * adı ise güncel havuzdan okunur (`banka.ts`).
+ * Antlaşma adlarında yıl bilerek var: hem aynı adı taşıyan iki antlaşmayı
+ * (İstanbul 1700/1913, Ankara 1921/1926) ayırıyor hem de öğrenciye maddeyle
+ * birlikte tarihi de ezberletiyor. Aynı adı taşıyanlarda karşı taraf da
+ * yazıldı (örn. "İstanbul Antlaşması (1700, Rusya)") ki yıl tek başına
+ * ayırt etmek zorunda kalmasın.
  */
 
 import type { Zorluk } from './ritim'

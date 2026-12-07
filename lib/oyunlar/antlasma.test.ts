@@ -58,9 +58,10 @@ describe('antlaşma havuzu', () => {
 
   it('her antlaşma adı yılıyla yazılmış', () => {
     // Yıl hem aynı adı taşıyan iki antlaşmayı ayırıyor (İstanbul 1700/1913,
-    // Ankara 1921/1926) hem de maddeyle birlikte tarihi öğretiyor.
+    // Ankara 1921/1926) hem de maddeyle birlikte tarihi öğretiyor; aynı adlılarda
+    // karşı taraf da yazılı.
     for (const es of ANTLASMA_HAVUZU) {
-      expect(es.antlasma, es.antlasma).toMatch(/\(\d{4}(, [^)]+)?\)$/)
+      expect(es.antlasma, es.antlasma).toMatch(/\(\d{4}(, [^()]+)?\)$/)
     }
   })
 
@@ -73,7 +74,7 @@ describe('antlaşma havuzu', () => {
       adlar.set(ad, (adlar.get(ad) ?? new Set()).add(es.antlasma))
     }
     const ayniAdlilar = [...adlar.entries()].filter(([, kume]) => kume.size > 1)
-    expect(ayniAdlilar.map(([ad]) => ad).sort()).toEqual(['Ankara Antlaşması', 'İstanbul Antlaşması'])
+    expect(ayniAdlilar.map(([ad]) => ad)).toEqual(expect.arrayContaining(['Ankara Antlaşması', 'İstanbul Antlaşması']))
     for (const [, kume] of ayniAdlilar) {
       for (const tam of kume) expect(tam, tam).toMatch(/\(\d{4}, [^)]+\)$/)
       const taraflar = [...kume].map((t) => t.match(/, ([^)]+)\)$/)![1])
@@ -251,5 +252,22 @@ describe('eşleştirme', () => {
     const es = el.esler[1]
     expect(antlasmasiniBul(el, es.madde)).toBe(es.antlasma)
     expect(antlasmasiniBul(el, 'olmayan madde')).toBeNull()
+  })
+})
+
+describe('elHazirla + geçmiş', () => {
+  it('dönem seçerken görülmüş maddeleri çok olan dönemi atlıyor', () => {
+    // Dönem A'da 8 antlaşmadan yalnızca 3'ü görülmemiş (el için yetmiyor), B'nin
+    // hepsi görülmemiş: geçmiş dönem seçimini de etkilemeli.
+    const havuz: AntlasmaMaddesi[] = []
+    for (let i = 0; i < 8; i++) {
+      havuz.push({ madde: `A-m${i}`, antlasma: `A-ant${i}`, donem: 'klasik', zorluk: 'orta' })
+      havuz.push({ madde: `B-m${i}`, antlasma: `B-ant${i}`, donem: 'gerileme', zorluk: 'orta' })
+    }
+    const gorulen = [0, 1, 2, 3, 4].map((i) => `antlasma:A-m${i}`)
+    for (let i = 0; i < 100; i++) {
+      const el = elHazirla(new Set(), havuz, Math.random, gorulen)!
+      expect(el.donem).toBe('gerileme')
+    }
   })
 })

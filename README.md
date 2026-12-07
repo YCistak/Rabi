@@ -58,7 +58,7 @@ Hesap yok. Çalışma verilerin ve fotoğrafların yalnızca telefonunda kalır.
 - **Kaynak Takibi:** Test kitaplarını ekle; kitap kitap, ders ders çözdüğün konuları ve ilerlemeni takip et.
 - **Soru Takibi ve Fotoğraflı Yanlış Bankası:** Günlük çözdüğün soruları ders ders doğru, yanlış, boş olarak kaydet. Yanlış sorularının fotoğrafını çekip üzerine çizim yapabilir, eksiklerini biriktirebilirsin.
 - **Konu Haritası & Mini Oyunlar:** MEB Maarif müfredatına göre sınıf sınıf (9–12) ayrılmış yolda bilgi kartları ve doğru/yanlış yoklamalarıyla ilerle. Türk Dili ve Edebiyatı, Matematik, Tarih, Coğrafya vb. derslerde mini oyunlarla pratik yap; yanlışlar **Oyun Bankası**'nda biriksin.
-- **Rabi'yi Giydir & Başarımlar:** Hedeflerine ulaştıkça başarımlar aç, rehber tavşan maskotu Rabi'yi farklı kostümlerle (Gece Kuşu, Astronot vb.) kişiselleştir.
+- **Başarımlar:** Hedeflerine ulaştıkça başarımlar aç.
 - **Okul Araçları:** MEB yönetmeliğine uygun devamsızlık hakkı takibi, yapılacaklar listesi ve ders notları.
 
 > Puan ve sıralama sonuçları **tahmindir**; uygulama bunları her zaman böyle sunar.
@@ -133,9 +133,11 @@ kuralları ve tasarım kararları [`AGENTS.md`](AGENTS.md) dosyasındadır.
 
 ## Gizlilik
 
-Çalışma verilerin telefonunda kalır. Ağa yalnızca şu durumlarda çıkılır: senin
-gönderdiğin hata veya öneri bildirimi, her seferinde onayını isteyen çökme raporu ve
-Play Store güncelleme denetimi. Ayrıntılar: [gizlilik politikası](https://ycistak.github.io/Rabi/).
+Çalışma verilerin telefonunda kalır. Rabi, gönderilmesine izin verdiğin bildirimler
+(bekleyenleri yeniden denemek dahil), her seferinde onayını isteyen çökme
+raporları ve otomatik Google Play veya App Store sürüm denetimleri için ağa çıkar. İsteğe bağlı sesli girişte
+telefonun kendi ses tanıma hizmeti kullanılır.
+Ayrıntılar: [gizlilik politikası](https://ycistak.github.io/Rabi/).
 
 ## Katkı, güvenlik, sürümler
 
@@ -154,6 +156,11 @@ Copyright (C) 2026 Fluxify Interactive ve katkıcılar.
 Kodu kullanabilir, değiştirebilir ve dağıtabilirsin; ancak değiştirilmiş hâlini dağıtır ya da
 bir ağ hizmeti olarak sunarsan kaynak kodunu da aynı lisansla açman gerekir.
 v1.0.2 ve önceki sürümler MIT lisansıyla yayımlanmıştı.
+
+**Özgün soru içerikleri kaynak kod lisansına dahil değildir.** Fluxify Interactive’in
+hak sahibi olduğu ders ve Soru Bankası soruları ile bunlara ait cevaplar, çözümler ve
+özgün görsellerin hakları saklıdır. Kapsam ve üçüncü taraf içerikler için
+[İçerik Lisansı ve Telif Bildirimi](CONTENT-LICENSE.md) dosyasına bak.
 
 **"Rabi" adı, logosu ve tavşan maskotu lisans kapsamı dışındadır**; Fluxify Interactive'e
 aittir ve izinsiz kullanılamaz.

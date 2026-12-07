@@ -22,10 +22,12 @@ import {
   type TurOzeti,
 } from '@/lib/oyunlar/tur'
 import {
+  bankaKimligi,
   islemdenBanka,
   type BankaCevabi,
   type BankaKaydi,
 } from '@/lib/oyunlar/banka'
+import { yakinlariSonaAt } from '@/lib/oyunlar/gecmis'
 import { TUR_SORU_SINIRI, elerMi, soruSuresi } from '@/lib/oyunlar/ritim'
 import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useEtkinMod } from '@/components/tur-ayari-baglami'
@@ -144,11 +146,13 @@ export function IslemOyunuEkrani({
   onBasladi,
   onSayimBasladi,
   demoDuraklatildi = false,
+  gorulenler = [],
 }: {
   onSayimBasladi?: () => void
   demoDuraklatildi?: boolean
   demoSorulari?: IslemSorusu[]
   onBasladi?: () => void
+  gorulenler?: readonly string[]
   istatistik: OyunIstatistigi
   /** Ses efektleri açık mı (Ayarlar → Mini oyun sesleri). */
   sesAcik: boolean
@@ -218,7 +222,6 @@ export function IslemOyunuEkrani({
   cevaplarRef.current = cevaplar
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
   const turBaslat = useCallback(() => {
     turBasiRekor.current = istatistik.enIyiDogru
@@ -226,7 +229,8 @@ export function IslemOyunuEkrani({
     turBasladiRef.current = Date.now()
     bittiRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
-    setSorular(demoSorulari ?? (bankaTuru ? karistir(bankaHavuzu) : islemTuruHazirla(TUM_ISLEMLER, TUR_SORUSU)))
+    const normalTur = islemTuruHazirla(TUM_ISLEMLER, TUR_SORUSU)
+    setSorular(demoSorulari ?? (bankaTuru ? karistir(bankaHavuzu) : yakinlariSonaAt(normalTur, gorulenler, (s) => bankaKimligi(islemdenBanka(s)))))
     setSira(0)
     setGirilen('')
     setCevaplar([])
@@ -237,12 +241,15 @@ export function IslemOyunuEkrani({
     setDuraklatilan(false)
     setAsama('oynaniyor')
     onBasladi?.()
-  }, [bankaHavuzu, bankaTuru, istatistik.enIyiDogru, demoSorulari, onBasladi])
+  }, [bankaHavuzu, bankaTuru, istatistik.enIyiDogru, demoSorulari, gorulenler, onBasladi])
 
   const turBitir = useCallback(
     (verilenler: Cevap<IslemSorusu>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      // Kapanan turun bekleyen cevap animasyonu sonuç ekranını değiştirmesin.
+      if (zamanlayiciRef.current !== null) clearTimeout(zamanlayiciRef.current)
+      zamanlayiciRef.current = null
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -361,6 +368,11 @@ export function IslemOyunuEkrani({
     }
     onCik()
   }
+
+  // Geri yığını işleyiciyi çağırmadan önce katmanı çıkarır. Yarım turun
+  // sonucu da geriyle kapanabilsin diye iki aşama ayrı katman kurar.
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, bankaTuru ? onCik : turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

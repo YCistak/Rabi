@@ -1,18 +1,23 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, Plus, X } from 'lucide-react'
-import type { Ayarlar, GunlukKayit, SoruKaydi } from '@/lib/types'
+import { CalendarDays, MessageCircle, Plus, X } from 'lucide-react'
+import type { Ayarlar, GunlukKayit, Sablon, SoruKaydi } from '@/lib/types'
 import { bosSayisi, gunOzeti } from '@/lib/hesap'
 import { calismaSirasi, sadelestir } from '@/lib/dersler'
+import { HAZIR_SABLONLAR } from '@/lib/sablonlar'
 import { useGeriKatmani } from '@/lib/geri'
 import { bosSifir, herhangiDolu } from '@/lib/bos-sifir'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { bugun, cn, gunKaydir, tariheCevir, tariheYaz, yediGunlukSerit } from '@/lib/utils'
 import { Alan, BaslikSatiri, Buton, Halka, Kart, Not, useKapatmaOnayi } from '@/components/ui'
 import { DersSeridi } from '@/components/ders-seridi'
+import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
 import { AY_ADLARI, HaftaSeridi, Takvim, type GunIsareti } from '@/components/takvim'
 import { useYerlesim } from '@/lib/yerlesim'
+import { useBugun } from '@/lib/gorunurluk'
+
+const MESAJ_SURESI = 2400
 
 /**
  * "12 Eylül" — `tarihYaziKisa` gün adını da ekliyor ve "12 Eylül Cumartesi"
@@ -25,9 +30,42 @@ function gunBasligi(iso: string): string {
 }
 
 /** Yazılan metni 0–9999 arası sayıya indirger; boş kalırsa boş döner. */
-function sayiya(ham: string): string {
+export function sayiya(ham: string): string {
   const temiz = ham.replace(/[^0-9]/g, '').slice(0, 4)
   return temiz === '' ? '' : String(Number(temiz))
+}
+
+/**
+ * Yeni soru girişlerini günün mevcut satırlarına ekler; aynı ders varsa
+ * sayıları üstüne toplar. Hem "Soru ekle" hem "Rabi'ye anlat" kaydı aynı
+ * birleştirme kuralını kullanır.
+ */
+export function soruGirisleriniBirlestir(
+  mevcut: SoruKaydi[],
+  eklenenler: readonly SoruKaydi[],
+): SoruKaydi[] {
+  let sonuc = mevcut
+  for (const giris of eklenenler) {
+    const i = sonuc.findIndex((s) => sadelestir(s.ders) === sadelestir(giris.ders))
+    if (i === -1) {
+      sonuc = [
+        ...sonuc,
+        { ders: giris.ders, toplam: giris.toplam, dogru: giris.dogru, yanlis: giris.yanlis },
+      ]
+    } else {
+      sonuc = sonuc.map((s, j) =>
+        j === i
+          ? {
+              ...s,
+              toplam: s.toplam + giris.toplam,
+              dogru: s.dogru + giris.dogru,
+              yanlis: s.yanlis + giris.yanlis,
+            }
+          : s,
+      )
+    }
+  }
+  return sonuc
 }
 
 /**
@@ -43,11 +81,15 @@ export function SoruTakibiEkrani({
   kayitlar,
   setKayitlar,
   ayarlar,
+  sablonlar = HAZIR_SABLONLAR,
+  onDenemeAc,
   tanitim,
 }: {
   kayitlar: GunlukKayit[]
   setKayitlar: (guncelleyici: GunlukKayit[] | ((onceki: GunlukKayit[]) => GunlukKayit[])) => void
   ayarlar: Ayarlar
+  sablonlar?: Sablon[]
+  onDenemeAc?: (baslangic: DenemeBaslangici) => void
   /**
    * Başlangıç turunda ekleme sayfasının açık olup olmadığını tur belirliyor:
    * sayfa ancak tur o adımdayken açık. Kendi state'inde kalsaydı turda geri
@@ -55,8 +97,10 @@ export function SoruTakibiEkrani({
    */
   tanitim?: { formAcik: boolean; formuAc: () => void; formuKapat: () => void }
 }) {
-  const [bugunIso, setBugunIso] = useState(bugun)
-  const [secili, setSecili] = useState(bugunIso)
+  const bugunIso = useBugun()
+  // null = bugünü izle; açıkça seçilen geçmiş gün kendi tarihinde kalır.
+  const [secilenGun, setSecilenGun] = useState<string | null>(null)
+  const secili = secilenGun ?? bugunIso
   const [ay, setAy] = useState(() => tariheCevir(bugunIso))
   const [takvimAcik, setTakvimAcik] = useState(false)
   /*
@@ -70,26 +114,13 @@ export function SoruTakibiEkrani({
     if (yerlesim !== 'telefon') setTakvimAcik(true)
   }, [yerlesim])
   const [sayfaAcik, setSayfaAcik] = useState(false)
+  const [sesliAcik, setSesliAcik] = useState(false)
+  const [mesaj, setMesaj] = useState<string | null>(null)
+  const [kayitHatasi, setKayitHatasi] = useState('')
 
-  /**
-   * "Bugün" ekran açılırken bir kez hesaplanıyordu; uygulama gece yarısını açık
-   * geçirdiğinde saat 00.05'te hâlâ düne yazılabiliyordu. Uygulama öne her
-   * geldiğinde tarih yeniden soruluyor, seçim de yeni güne taşınıyor.
-   */
   useEffect(() => {
-    const tazele = () => {
-      if (document.visibilityState !== 'visible') return
-      const yeniGun = bugun()
-      if (yeniGun === bugunIso) return
-      setBugunIso(yeniGun)
-      if (secili === bugunIso) {
-        setSecili(yeniGun)
-        setAy(tariheCevir(yeniGun))
-      }
-    }
-    document.addEventListener('visibilitychange', tazele)
-    return () => document.removeEventListener('visibilitychange', tazele)
-  }, [bugunIso, secili])
+    if (secilenGun === null) setAy(tariheCevir(bugunIso))
+  }, [bugunIso, secilenGun])
 
   const seciliKayit = kayitlar.find((k) => k.tarih === secili)
   const ozet = gunOzeti(seciliKayit)
@@ -118,22 +149,35 @@ export function SoruTakibiEkrani({
   const duzenlenebilir = bugunMu || dunMu
 
   const gunSec = (tarih: string) => {
-    setSecili(tarih)
+    setSecilenGun(tarih === bugunIso ? null : tarih)
     setAy(tariheCevir(tarih))
   }
 
   /** Seçili günün kayıt satırlarını değiştirir; gün boşalırsa kaydı tamamen siler. */
-  const gunuGuncelle = (degistir: (satirlar: SoruKaydi[]) => SoruKaydi[]) => {
-    if (!duzenlenebilir) return
+  const gunuGuncelle = (
+    degistir: (satirlar: SoruKaydi[]) => SoruKaydi[],
+    yeniGiris = false,
+  ) => {
+    const guncelGun = bugun()
+    // Yeni giriş için dakika kontrolünü bekleme; satır düzenlemesi ise
+    // ekranda görülen güne bağlı kalmalı.
+    const hedefGun = yeniGiris && secilenGun === null ? guncelGun : secili
+    if (hedefGun !== guncelGun && hedefGun !== gunKaydir(guncelGun, -1)) return false
     setKayitlar((onceki) => {
-      const mevcut = onceki.find((k) => k.tarih === secili)
+      const mevcut = onceki.find((k) => k.tarih === hedefGun)
       const yeniSatirlar = degistir(mevcut?.kayitlar ?? [])
-      const digerleri = onceki.filter((k) => k.tarih !== secili)
+      const digerleri = onceki.filter((k) => k.tarih !== hedefGun)
       if (yeniSatirlar.length === 0) return digerleri
-      return [...digerleri, { tarih: secili, kayitlar: yeniSatirlar }].sort((a, b) =>
+      return [...digerleri, { tarih: hedefGun, kayitlar: yeniSatirlar }].sort((a, b) =>
         a.tarih.localeCompare(b.tarih),
       )
     })
+    return true
+  }
+
+  const soyle = (metin: string) => {
+    setMesaj(metin)
+    window.setTimeout(() => setMesaj((o) => (o === metin ? null : o)), MESAJ_SURESI)
   }
 
   /**
@@ -143,21 +187,25 @@ export function SoruTakibiEkrani({
    * görünen sayı zaten günün toplamı.
    */
   const girisKaydet = (ders: string, toplam: number, dogru: number, yanlis: number) => {
-    gunuGuncelle((satirlar) => {
-      const i = satirlar.findIndex((s) => sadelestir(s.ders) === sadelestir(ders))
-      if (i === -1) return [...satirlar, { ders, toplam, dogru, yanlis }]
-      return satirlar.map((s, j) =>
-        j === i
-          ? {
-              ...s,
-              toplam: s.toplam + toplam,
-              dogru: s.dogru + dogru,
-              yanlis: s.yanlis + yanlis,
-            }
-          : s,
-      )
-    })
+    const kaydedildi = gunuGuncelle(
+      (satirlar) => soruGirisleriniBirlestir(satirlar, [{ ders, toplam, dogru, yanlis }]),
+      true,
+    )
+    if (!kaydedildi) {
+      setKayitHatasi('Bu tarih artık düzenlenemiyor. Girdiğin sayılar kaydedilmedi.')
+      return
+    }
     setSayfaAcik(false)
+  }
+
+  const sesliSorulariKaydet = (eklenenler: SoruKaydi[]) => {
+    if (eklenenler.length === 0) return false
+    if (!gunuGuncelle((satirlar) => soruGirisleriniBirlestir(satirlar, eklenenler), true)) {
+      setKayitHatasi('Bu tarih artık düzenlenemiyor. Girdiğin sayılar kaydedilmedi.')
+      return false
+    }
+    soyle(`${eklenenler.length} ders eklendi`)
+    return true
   }
 
   const satirGuncelle = (indeks: number, alan: keyof Omit<SoruKaydi, 'ders'>, ham: string) => {
@@ -296,14 +344,27 @@ export function SoruTakibiEkrani({
         </HaftaSeridi>
 
         {duzenlenebilir ? (
-          <Buton
-            data-tanitim="soru-ekle"
-            onClick={() => (tanitim ? tanitim.formuAc() : setSayfaAcik(true))}
-            className="h-[54px] w-full rounded-[18px] text-base shadow-[0_8px_18px_rgba(217,98,47,0.24)] tablet:@min-[42rem]:col-start-1"
-          >
-            <Plus size={19} strokeWidth={2.8} aria-hidden />
-            Soru ekle
-          </Buton>
+          <div className="flex gap-2.5 tablet:@min-[42rem]:col-start-1">
+            <Buton
+              data-tanitim="soru-ekle"
+              onClick={() => { setKayitHatasi(''); tanitim ? tanitim.formuAc() : setSayfaAcik(true) }}
+              className="h-[54px] flex-1 rounded-[18px] text-base"
+            >
+              <Plus size={19} strokeWidth={2.8} aria-hidden />
+              Soru ekle
+            </Buton>
+            {!tanitim && (
+              <Buton
+                bicim="ikincil"
+                onClick={() => { setKayitHatasi(''); setSesliAcik(true) }}
+                aria-label="Rabi'ye anlat"
+                className="h-[54px] shrink-0 rounded-[18px] px-4 text-[15px]"
+              >
+                <MessageCircle size={18} strokeWidth={2.3} aria-hidden />
+                Rabi&apos;ye anlat
+              </Buton>
+            )}
+          </div>
         ) : (
           // Tek satırlık sarı şerit: eskiden gerekçeyi anlatan üç cümlelik bir
           // not ve "Bugüne dön" bağlantısı vardı; kullanıcı yalnızca kuralı
@@ -355,11 +416,34 @@ export function SoruTakibiEkrani({
       </div>
       </div>
 
+      {mesaj !== null && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+var(--guvenli-alt))] z-40 flex justify-center px-6 tablet:right-[var(--ray)] tablet:bottom-[calc(1.5rem+var(--guvenli-alt))]">
+          <p className="acilir-giris max-w-md rounded-2xl bg-ters px-4 py-3 text-center text-[13.5px] font-bold text-ters-yazi shadow-kart">
+            {mesaj}
+          </p>
+        </div>
+      )}
+
       {(tanitim ? tanitim.formAcik : sayfaAcik) && (
         <SoruEkleSayfasi
+          gunEtiketi={bugunMu ? 'Bugün' : gunBasligi(secili)}
+          kayitHatasi={kayitHatasi}
           gecmisSoru={kayitlar.flatMap((k) => k.kayitlar)}
           onKapat={() => (tanitim ? tanitim.formuKapat() : setSayfaAcik(false))}
           onKaydet={girisKaydet}
+        />
+      )}
+
+      {sesliAcik && !tanitim && (
+        <SesliGirisSayfasi
+          kip="soru"
+          sablonlar={sablonlar}
+          ayarlar={ayarlar}
+          gunEtiketi={bugunMu ? 'Bugün' : gunBasligi(secili)}
+          kayitHatasi={kayitHatasi}
+          hedefeKalan={hedef > 0 ? Math.max(0, hedef - ozet.toplam) : null}
+          onKapat={() => setSesliAcik(false)}
+          onSorulariKaydet={sesliSorulariKaydet}
         />
       )}
     </div>
@@ -490,7 +574,7 @@ const KUTU_TONLARI = {
   },
 } as const
 
-function SayiKutusu({
+export function SayiKutusu({
   etiket,
   ton = 'toplam',
   deger,
@@ -539,7 +623,7 @@ function SayiKutusu({
 }
 
 /** Boş girilmez, hesaplanır — istenen davranış bu. */
-function BosKutusu({ deger, hata, buyuk }: { deger: number; hata: boolean; buyuk?: boolean }) {
+export function BosKutusu({ deger, hata, buyuk }: { deger: number; hata: boolean; buyuk?: boolean }) {
   return (
     <div>
       <span className="mb-1 block text-center text-[11px] font-bold text-muted-foreground">
@@ -558,7 +642,7 @@ function BosKutusu({ deger, hata, buyuk }: { deger: number; hata: boolean; buyuk
   )
 }
 
-function HataNotu() {
+export function HataNotu() {
   return (
     <p className="mt-2 text-xs font-bold leading-snug text-danger">
       Doğru + yanlış toplamı çözdüğün soru sayısını aşıyor.
@@ -579,10 +663,14 @@ function HataNotu() {
  * giriş üstüne ekleniyor (`girisKaydet`).
  */
 function SoruEkleSayfasi({
+  gunEtiketi,
+  kayitHatasi,
   gecmisSoru,
   onKapat,
   onKaydet,
 }: {
+  gunEtiketi: string
+  kayitHatasi: string
   gecmisSoru: SoruKaydi[]
   onKapat: () => void
   onKaydet: (ders: string, toplam: number, dogru: number, yanlis: number) => void
@@ -628,7 +716,7 @@ function SoruEkleSayfasi({
         <div className="tablet-orta-tutamac mx-auto mb-3 h-1 w-[42px] rounded-full bg-border" />
         <div className="mb-3.5 flex items-center gap-2.5">
           <p className="font-display text-lg font-extrabold tracking-tight">Soru ekle</p>
-          <p className="ml-auto text-[12.5px] font-bold text-muted-foreground/70">Bugün</p>
+          <p className="ml-auto text-[12.5px] font-bold text-muted-foreground/70">{gunEtiketi}</p>
           <button
             type="button"
             onClick={() => (girildi ? kapatmaOnayi.sor(onKapat) : onKapat())}
@@ -671,6 +759,7 @@ function SoruEkleSayfasi({
           <BosKutusu buyuk deger={Math.max(0, t - d - y)} hata={hata} />
         </div>
         {hata && <HataNotu />}
+        {kayitHatasi && <p role="alert" className="mt-2 text-sm text-danger">{kayitHatasi}</p>}
 
         <Buton
           onClick={() => {
