@@ -10,9 +10,10 @@
  */
 
 import { useState } from 'react'
-import { LogIn, LogOut, MailCheck, RefreshCw } from 'lucide-react'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not } from '@/components/ui'
+import { LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
+import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
 const PAROLA_EN_AZ = 8
@@ -29,6 +30,8 @@ export function CevrimiciEkrani() {
         <Not>Yükleniyor…</Not>
       ) : kimlik.kullanilamiyor ? (
         <Not tur="uyari">Çevrimiçi özellikler bu sürümde kapalı.</Not>
+      ) : kimlik.kullanici && !kimlik.rizaVar ? (
+        <RizaKarti kimlik={kimlik} />
       ) : kimlik.kullanici ? (
         <HesapKarti kimlik={kimlik} />
       ) : (
@@ -60,6 +63,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
 
   return (
     <Kart className="space-y-3">
+      {kimlik.yasReddi && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
       <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />
@@ -132,6 +136,64 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
   )
 }
 
+/** Giriş sonrası tek seferlik yaş + veli bilgilendirme + KVKK açık rıza ekranı. */
+function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
+  const [yas, setYas] = useState<YasSecimi | null>(null)
+  const [veliOnayi, setVeliOnayi] = useState(false)
+  const [kvkkOnayi, setKvkkOnayi] = useState(false)
+
+  const tamam = yas !== null && yas !== '13-alti' && kvkkOnayi && (yas !== '13-17' || veliOnayi)
+
+  return (
+    <Kart className="space-y-3">
+      <div className="text-[15px] font-bold">Başlamadan önce</div>
+
+      <div className="space-y-2" role="group" aria-label="Yaş aralığı">
+        {YAS_SECENEKLERI.map((s) => (
+          <SecimSatiri key={s.deger} ad={s.ad} secili={yas === s.deger} onClick={() => setYas(s.deger)} />
+        ))}
+      </div>
+
+      {yas === '13-alti' && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
+
+      {yas === '13-17' && (
+        <>
+          <Not>{RIZA_METINLERI.veliBilgi}</Not>
+          <SecimSatiri ad={RIZA_METINLERI.veliKutu} secili={veliOnayi} onClick={() => setVeliOnayi((d) => !d)} />
+        </>
+      )}
+
+      {(yas === '13-17' || yas === '18+') && (
+        <>
+          <Not>{RIZA_METINLERI.kvkkOzet}</Not>
+          <SecimSatiri ad={RIZA_METINLERI.kvkkKutu} secili={kvkkOnayi} onClick={() => setKvkkOnayi((d) => !d)} />
+        </>
+      )}
+
+      <Bilgi kimlik={kimlik} />
+
+      {yas === '13-alti' ? (
+        <Buton className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}>
+          Anladım, çıkış yap
+        </Buton>
+      ) : (
+        <>
+          <Buton
+            className="w-full"
+            disabled={!tamam || kimlik.mesgul}
+            onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}
+          >
+            Onayla ve devam et
+          </Buton>
+          <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
+            Vazgeç ve çıkış yap
+          </Buton>
+        </>
+      )}
+    </Kart>
+  )
+}
+
 function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
   const k = kimlik.kullanici
   if (!k) return null
@@ -173,6 +235,64 @@ function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
         <LogOut size={16} aria-hidden />
         Çıkış yap
       </Buton>
+
+      <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
     </Kart>
+  )
+}
+
+/** Hesabı sil: önce uyarı kartı, sonra ikinci adım olarak onay penceresi. */
+function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
+  const [acik, setAcik] = useState(false)
+  const [onay, setOnay] = useState(false)
+
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      {!acik ? (
+        <Buton bicim="hayalet" className="w-full text-danger" disabled={kimlik.mesgul} onClick={() => setAcik(true)}>
+          <Trash2 size={16} aria-hidden />
+          Hesabı sil
+        </Buton>
+      ) : (
+        <>
+          <Not tur="tehlike">
+            Çevrimiçi hesabın kalıcı olarak silinir ve geri alınamaz. Bu telefondaki Rabi verilerin (denemeler,
+            görevler, notlar…) silinmez; onlar yerinde kalır.
+          </Not>
+          {kimlik.yenidenGirisGerek && saglayici === 'google' && (
+            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
+              Yeniden giriş yap ve sil
+            </Buton>
+          )}
+          {kimlik.yenidenGirisGerek && saglayici === 'eposta' && (
+            <Not tur="uyari">Çıkış yap, e-posta ve parolanla tekrar gir, sonra hesabı silmeyi dene.</Not>
+          )}
+          <div className="flex gap-2">
+            <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={() => setAcik(false)}>
+              Vazgeç
+            </Buton>
+            <Buton
+              className="flex-1 bg-danger-dolu text-white"
+              disabled={kimlik.mesgul}
+              onClick={() => setOnay(true)}
+            >
+              {kimlik.mesgul ? 'Siliniyor…' : 'Hesabı sil'}
+            </Buton>
+          </div>
+        </>
+      )}
+      <Onay
+        acik={onay}
+        baslik="Hesap kalıcı olarak silinsin mi?"
+        aciklama={
+          saglayici === 'apple'
+            ? 'Son kez Apple ile giriş yapman istenecek. Telefondaki Rabi verilerin silinmez.'
+            : 'Telefondaki Rabi verilerin silinmez, yalnızca çevrimiçi hesabın silinir.'
+        }
+        onayMetni="Evet, sil"
+        onOnayla={() => void kimlik.hesabiSil()}
+        onIptal={() => setOnay(false)}
+      />
+    </div>
   )
 }
