@@ -11,7 +11,9 @@ import {
   varsayilanKimlik,
 } from './birlestir'
 import { parcalara, parcalardan, yilBul } from './bolme'
-import { KAYIT_DEFTERI, type Gider } from '../sozlesme/kayit-defteri'
+import { kayitDefteri, type Gider } from '../sozlesme/kayit-defteri'
+
+const KAYIT_DEFTERI = kayitDefteri()
 
 describe('birleştirme', () => {
   it('pomodoro id ile birleşir, tekrar yok', () => {

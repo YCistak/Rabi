@@ -34,7 +34,7 @@ export function izinVarMi(kimlik: KimlikSaglayici, uid: string): boolean {
 
 export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Promise<boolean> {
   if (!izinVarMi(kimlik, uid)) return false
-  if (senkronYoneticisi.aktifUid() === uid) return true
+  if (senkronYoneticisi().aktifUid() === uid) return true
   const depo = await bulutDepoAl(uid)
   if (!depo || !izinVarMi(kimlik, uid)) return false
   const durumDeposu = yerelDurumDeposu()
@@ -50,13 +50,13 @@ export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Prom
   const d = motor.durum()
   d.aktif = true
   durumDeposu.yaz(d)
-  senkronYoneticisi.baslat(motor, uid)
+  senkronYoneticisi().baslat(motor, uid)
   return true
 }
 
 /** Çıkışta: senkron durur ve arka plan bir sonraki açılışta başlamaz (kuyruk durumu kalır). */
 export function senkronuDurdur(): void {
-  senkronYoneticisi.durdur()
+  senkronYoneticisi().durdur()
   const depo = yerelDurumDeposu()
   const d = depo.oku()
   if (d) depo.yaz({ ...d, aktif: false })
@@ -64,7 +64,7 @@ export function senkronuDurdur(): void {
 
 /** Hesap silindi: senkron durumu tamamen silinir. */
 export function senkronDurumunuSil(): void {
-  senkronYoneticisi.durdur()
+  senkronYoneticisi().durdur()
   yerelDurumDeposu().temizle()
 }
 

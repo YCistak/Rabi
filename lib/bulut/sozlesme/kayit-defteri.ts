@@ -62,7 +62,12 @@ const gitmez = (neden: string): Gitmez => ({ bulutaGider: false, neden })
 
 const CIHAZA_OZGU = 'Bu cihazdaki görünüm/tercih; başka telefona taşınmaz (depo.ts yorumu).'
 
-export const KAYIT_DEFTERI: Record<AnahtarAdi, DefterKaydi> = {
+/**
+ * Defter tembel kurulur: modül düzeyinde işlev çağrısı (yan etki sayılır)
+ * bayrak kapalı derlemede paketleyicinin bu dosyayı ayıklamasını engelliyordu.
+ */
+function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
+  return {
   denemeler: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('tarih'), geriYuklemedeBirlestir: listeBirlesimi() },
   // Denemelerin bağımlılığı: `Deneme.sablonId` özel şablona işaret edebilir.
   sablonlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
@@ -139,6 +144,14 @@ export const KAYIT_DEFTERI: Record<AnahtarAdi, DefterKaydi> = {
   ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
+  }
+}
+
+let defter: Record<AnahtarAdi, DefterKaydi> | null = null
+
+export function kayitDefteri(): Record<AnahtarAdi, DefterKaydi> {
+  defter ??= defterOlustur()
+  return defter
 }
 
 export type GiderAnahtar = { anahtar: AnahtarAdi; yerelAnahtar: string; kayit: Gider }
@@ -146,14 +159,15 @@ export type GiderAnahtar = { anahtar: AnahtarAdi; yerelAnahtar: string; kayit: G
 /** Buluta giden anahtarlar, defter sırasıyla. */
 export function giderAnahtarlar(): GiderAnahtar[] {
   const sonuc: GiderAnahtar[] = []
-  for (const anahtar of Object.keys(KAYIT_DEFTERI) as AnahtarAdi[]) {
-    const kayit = KAYIT_DEFTERI[anahtar]
+  const d = kayitDefteri()
+  for (const anahtar of Object.keys(d) as AnahtarAdi[]) {
+    const kayit = d[anahtar]
     if (kayit.bulutaGider) sonuc.push({ anahtar, yerelAnahtar: ANAHTARLAR[anahtar], kayit })
   }
   return sonuc
 }
 
 export function defterKaydi(anahtar: string): Gider | null {
-  const k = (KAYIT_DEFTERI as Record<string, DefterKaydi | undefined>)[anahtar]
+  const k = (kayitDefteri() as Record<string, DefterKaydi | undefined>)[anahtar]
   return k && k.bulutaGider ? k : null
 }

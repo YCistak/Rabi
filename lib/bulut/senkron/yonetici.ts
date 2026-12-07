@@ -226,4 +226,10 @@ export class SenkronYoneticisi {
   }
 }
 
-export const senkronYoneticisi = new SenkronYoneticisi()
+let ornek: SenkronYoneticisi | null = null
+
+/** Tek örnek, ilk gerekişinde kurulur (modül düzeyinde `new` bayrak kapalı derlemede ayıklanmayı engellerdi). */
+export function senkronYoneticisi(): SenkronYoneticisi {
+  ornek ??= new SenkronYoneticisi()
+  return ornek
+}

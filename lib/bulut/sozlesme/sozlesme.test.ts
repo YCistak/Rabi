@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ANAHTARLAR } from '../../depo'
-import { KAYIT_DEFTERI, giderAnahtarlar } from './kayit-defteri'
+import { giderAnahtarlar, kayitDefteri } from './kayit-defteri'
+
+const KAYIT_DEFTERI = kayitDefteri()
 import { icerigiGocEt } from './goc'
 import { dtodanZarfa, zarfiDtoyaCevir } from './dto'
 import { BELGE_EN_COK, BELGELER_KOLEKSIYONU, KULLANICILAR_KOLEKSIYONU, ZARF_ALANLARI, baytBoyu, belgeKimligi } from './yollar'

@@ -28,13 +28,13 @@ export type YedekKolu = {
 
 /** Çevrimiçi ekranındaki Yedekleme kartı için. Giriş + rıza varken senkronu başlatır. */
 export function useYedekleme(kimlik: KimlikKolu): YedekKolu {
-  const [durum, setDurum] = useState<YedekDurumu>(() => senkronYoneticisi.durum())
+  const [durum, setDurum] = useState<YedekDurumu>(() => senkronYoneticisi().durum())
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<YedekBilgisi | null>(null)
   const uid = kimlik.kullanici?.uid ?? null
   const izinli = Boolean(uid && kimlik.rizaVar)
 
-  useEffect(() => senkronYoneticisi.abone(setDurum), [])
+  useEffect(() => senkronYoneticisi().abone(setDurum), [])
 
   useEffect(() => {
     if (!izinli || !uid) return
@@ -51,7 +51,7 @@ export function useYedekleme(kimlik: KimlikKolu): YedekKolu {
     setMesgul(true)
     setBilgi(null)
     try {
-      const r = await senkronYoneticisi.calistir(true)
+      const r = await senkronYoneticisi().calistir(true)
       if (!r) setBilgi({ tur: 'hata', metin: 'Yedekleme şu an başlatılamadı. Biraz sonra tekrar dene.' })
       else if (r.tur === 'tamam') setBilgi({ tur: 'bilgi', metin: 'Yedeklendi.' })
       else if (r.tur === 'degisiklikYok') setBilgi({ tur: 'bilgi', metin: 'Yedek zaten güncel.' })
@@ -64,7 +64,7 @@ export function useYedekleme(kimlik: KimlikKolu): YedekKolu {
     setMesgul(true)
     setBilgi(null)
     try {
-      const r = await senkronYoneticisi.geriYukle(await varsayilanYerelUygulayici())
+      const r = await senkronYoneticisi().geriYukle(await varsayilanYerelUygulayici())
       if (!r) {
         setBilgi({ tur: 'hata', metin: 'Geri yükleme şu an başlatılamadı. Biraz sonra tekrar dene.' })
       } else if (r.tur === 'bos') {
