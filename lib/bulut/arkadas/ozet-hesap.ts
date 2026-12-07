@@ -2,8 +2,8 @@ import type { GunlukKayit, OyunKayitlari, OyunTurKaydi, PomodoroSeans } from '..
 import { gunKaydir, tariheCevir, tariheYaz } from '../../utils'
 import { gunOzeti } from '../../hesap'
 import { hedefSerisi } from '../../gunun-hali'
-import type { GunOzeti, HaftalikOzet, OzetGirdisi } from '../arayuzler/arkadas'
-import { GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
+import type { GunOzeti, HaftalikOzet, OyunRekoru, OzetGirdisi } from '../arayuzler/arkadas'
+import { GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, REKOR_EN_SAYI, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
 import type { SoruSayaci } from './soru-sayaci'
 
 /**
@@ -85,11 +85,12 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
       ? hedefSerisi(veri.gunlukKayitlar, bugunIso, veri.gunlukHedef) + (bugunToplam >= veri.gunlukHedef ? 1 : 0)
       : 0
 
-  const rekorlar: Record<string, number> = {}
+  const adaylar: OyunRekoru[] = []
   for (const id of OYUN_KIMLIKLERI_KURAL) {
     const r = veri.oyunlar[id as keyof OyunKayitlari]?.enIyiDogru
-    if (typeof r === 'number' && r > 0) rekorlar[id] = kirp(r, REKOR_EN_COK)
+    if (typeof r === 'number' && r > 0) adaylar.push({ oyun: id, dogru: kirp(r, REKOR_EN_COK) })
   }
+  const rekorlar = enIyiRekorlar(adaylar)
 
   return {
     uid,
@@ -102,9 +103,19 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
   }
 }
 
+/** Büyükten küçüğe en çok `REKOR_EN_SAYI` rekor; eşitlikte oyun kimliğine göre kararlı. */
+export function enIyiRekorlar(liste: OyunRekoru[]): OyunRekoru[] {
+  const en = new Map<string, number>()
+  for (const r of liste) en.set(r.oyun, Math.max(en.get(r.oyun) ?? 0, r.dogru))
+  return [...en]
+    .map(([oyun, dogru]) => ({ oyun, dogru }))
+    .sort((a, b) => b.dogru - a.dogru || a.oyun.localeCompare(b.oyun))
+    .slice(0, REKOR_EN_SAYI)
+}
+
 /** İçerik karması: değişmediyse yazma (Spark yazma bütçesi). */
 export function ozetImzasi(o: OzetGirdisi): string {
-  return JSON.stringify([o.haftaKodu, o.gunler.map((g) => GUN_ALANLARI.map((a) => g[a])), o.rozetSayisi, o.seri, Object.entries(o.rekorlar).sort()])
+  return JSON.stringify([o.haftaKodu, o.gunler.map((g) => GUN_ALANLARI.map((a) => g[a])), o.rozetSayisi, o.seri, o.rekorlar.map((r) => [r.oyun, r.dogru])])
 }
 
 /**
@@ -121,8 +132,8 @@ export function ozetleriBirlestir(eski: OzetGirdisi | null, yeni: OzetGirdisi): 
     for (const a of GUN_ALANLARI) s[a] = Math.max(g[a], e[a])
     return s
   })
-  const rekorlar = { ...eski.rekorlar }
-  for (const [k, v] of Object.entries(yeni.rekorlar)) rekorlar[k] = Math.max(rekorlar[k] ?? 0, v)
+  // Rekor yalnız artar: iki listeden oyun başına büyüğü, sonra en iyi 3.
+  const rekorlar = enIyiRekorlar([...eski.rekorlar, ...yeni.rekorlar])
   return {
     ...yeni,
     gunler,
@@ -209,5 +220,5 @@ export function ozetGecerliMi(o: OzetGirdisi): boolean {
   if (!sayi(o.rozetSayisi, ROZET_EN_COK) || !sayi(o.seri, SERI_EN_COK)) return false
   for (const g of o.gunler) for (const a of GUN_ALANLARI) if (!sayi(g[a], GUN_TAVANLARI[a])) return false
   const izinli = new Set<string>(OYUN_KIMLIKLERI_KURAL)
-  return Object.entries(o.rekorlar).every(([k, v]) => izinli.has(k) && sayi(v, REKOR_EN_COK))
+  return o.rekorlar.length <= REKOR_EN_SAYI && o.rekorlar.every((r) => izinli.has(r.oyun) && sayi(r.dogru, REKOR_EN_COK))
 }

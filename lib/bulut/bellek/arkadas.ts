@@ -303,7 +303,7 @@ class BellekArkadas implements ArkadasServisi {
       else if (this.d.arkadaslar.get(this.uid)?.has(uid)) this.oku(2) // belge + arkadaşlık denetimi (exists)
       else continue
       const o = this.d.ozetler.get(`${uid}/${haftaKodu}`)
-      if (o) sonuc.push({ ...o, gunler: o.gunler.map((g) => ({ ...g })), rekorlar: { ...o.rekorlar } })
+      if (o) sonuc.push({ ...o, gunler: o.gunler.map((g) => ({ ...g })), rekorlar: o.rekorlar.map((r) => ({ ...r })) })
     }
     return tamam(sonuc)
   }

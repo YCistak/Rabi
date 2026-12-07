@@ -16,8 +16,8 @@ import type {
   ArkadasServisi,
   EngelKaydi,
   GelenIstek,
-  GunOzeti,
   HaftalikOzet,
+  OyunRekoru,
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
@@ -30,7 +30,6 @@ import {
   ARKADASLAR_KOLEKSIYONU,
   ENGELLER_KOLEKSIYONU,
   GELEN_KOLEKSIYONU,
-  GUN_ALANLARI,
   HAFTALAR_KOLEKSIYONU,
   ISTEKLER_KOLEKSIYONU,
   KODLAR_KOLEKSIYONU,
@@ -41,6 +40,7 @@ import {
   SIKAYET_SEBEPLERI,
   type SikayetSebebi,
 } from '../sozlesme/arkadas-yollar'
+import { gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
 import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
@@ -76,35 +76,32 @@ const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : type
 
 // --- DTO (saf, SDK'sız sınanabilir kısımlar) -----------------------------------
 
-/** Özetin Firestore belgesi (zaman alanları hariç). `g0..g6` günlük haritalar. */
+/** Özetin Firestore belgesi (zaman alanları hariç). Günler tek dizge (`arkadas-dto.ts`). */
 export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string, unknown> {
-  const g: Record<string, GunOzeti> = {}
-  o.gunler.forEach((gun, i) => {
-    const temiz = {} as GunOzeti
-    for (const a of GUN_ALANLARI) temiz[a] = gun[a]
-    g[`g${i}`] = temiz
-  })
-  return { kullanici_adi: kullaniciAdi, rozet_sayisi: o.rozetSayisi, seri: o.seri, rekorlar: { ...o.rekorlar }, ...g }
+  return {
+    kullanici_adi: kullaniciAdi,
+    rozet_sayisi: o.rozetSayisi,
+    seri: o.seri,
+    rekorlar: o.rekorlar.map((r) => ({ o: r.oyun, d: r.dogru })),
+    gunler: gunlerYaz(o.gunler),
+  }
 }
 
 /** Belgeden özet; `baslangicMs`/`guncellemeMs` adapter'ın zamandan çevirdiği sayılardır. */
 export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, baslangicMs: number, guncellemeMs: number): HaftalikOzet | null {
   if (typeof d.kullanici_adi !== 'string') return null
-  const gunler: GunOzeti[] = []
-  for (let i = 0; i < 7; i++) {
-    const g = (d[`g${i}`] ?? {}) as Record<string, unknown>
-    const gun = {} as GunOzeti
-    for (const a of GUN_ALANLARI) gun[a] = typeof g[a] === 'number' ? (g[a] as number) : 0
-    gunler.push(gun)
+  const rekorlar: OyunRekoru[] = []
+  if (Array.isArray(d.rekorlar)) {
+    for (const r of d.rekorlar as Array<Record<string, unknown>>) {
+      if (typeof r?.o === 'string' && typeof r?.d === 'number') rekorlar.push({ oyun: r.o, dogru: r.d })
+    }
   }
-  const rekorlar: Record<string, number> = {}
-  for (const [k, v] of Object.entries((d.rekorlar ?? {}) as Record<string, unknown>)) if (typeof v === 'number') rekorlar[k] = v
   return {
     uid,
     kullaniciAdi: d.kullanici_adi,
     haftaKodu,
     baslangic: baslangicMs,
-    gunler,
+    gunler: gunlerOku(d.gunler),
     rozetSayisi: typeof d.rozet_sayisi === 'number' ? d.rozet_sayisi : 0,
     seri: typeof d.seri === 'number' ? d.seri : 0,
     rekorlar,

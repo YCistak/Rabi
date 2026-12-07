@@ -58,8 +58,10 @@ export const SERI_EN_COK = 3650
 export const ROZET_EN_COK = 500
 /** Bir oyundaki tek tur rekoru (doğru sayısı) tavanı. */
 export const REKOR_EN_COK = 1000
+/** Özet belgesinde yalnız en iyi bu kadar oyun rekoru tutulur (Rules değerlendirme sınırı). */
+export const REKOR_EN_SAYI = 3
 
-/** `OyunId` listesi; `arkadas-sozlesme.test.ts` gerçek oyun listesiyle eşler. */
+/** `OyunId` listesi (rekor süzgeci); `arkadas-sozlesme.test.ts` gerçek oyun listesiyle eşler. */
 export const OYUN_KIMLIKLERI_KURAL = [
   'yazim', 'noktalama', 'islem', 'edebiyat', 'ses', 'oge', 'soz', 'bolunme', 'aci', 'ucgen',
   'harita', 'iklim', 'izohips', 'antlasma', 'kavram', 'anlatim', 'koklu', 'ortak',

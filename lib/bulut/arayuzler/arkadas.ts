@@ -42,6 +42,11 @@ export interface EngelKaydi {
 /** Bir günün özeti; alan anlamları `sozlesme/arkadas-yollar.ts` `GUN_TAVANLARI`nda. */
 export type GunOzeti = Record<GunAlani, number>
 
+export interface OyunRekoru {
+  oyun: string
+  dogru: number
+}
+
 /** Pazartesiden Pazara 7 gün. */
 export interface HaftalikOzet {
   uid: string
@@ -54,8 +59,8 @@ export interface HaftalikOzet {
   rozetSayisi: number
   /** Günlük hedef serisi (gün). */
   seri: number
-  /** Oyun kimliği → en iyi tur (doğru sayısı). */
-  rekorlar: Record<string, number>
+  /** En iyi en çok 3 oyun rekoru (tek turda doğru sayısı), büyükten küçüğe. */
+  rekorlar: OyunRekoru[]
   /** Epoch ms (sunucu saati). */
   guncelleme: number
 }

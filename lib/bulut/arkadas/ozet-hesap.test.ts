@@ -98,7 +98,13 @@ describe('haftalık özet hesabı', () => {
     )
     expect(o.seri).toBe(3)
     expect(o.rozetSayisi).toBe(7)
-    expect(o.rekorlar).toEqual({ islem: 31 })
+    expect(o.rekorlar).toEqual([{ oyun: 'islem', dogru: 31 }])
+  })
+
+  it('rekorlardan en iyi üçünü seçer', () => {
+    const k = (n: number) => ({ enIyiDogru: n, enIyiSeri: 1, oynananTur: 1, toplamDogru: n, toplamYanlis: 0, hatasizTur: 0, sonTarih: '2026-12-09' })
+    const o = haftalikOzetHesapla({ ...bos(), oyunlar: { islem: k(10), yazim: k(40), aci: k(25), hucre: k(33), ses: k(0) } }, BUGUN, 'u1')
+    expect(o.rekorlar).toEqual([{ oyun: 'yazim', dogru: 40 }, { oyun: 'hucre', dogru: 33 }, { oyun: 'aci', dogru: 25 }])
   })
 
   it('hedef yoksa seri 0', () => {
@@ -118,7 +124,8 @@ describe('özet doğrulama ve birleştirme', () => {
     const o = haftalikOzetHesapla(bos(), BUGUN, 'u1')
     expect(ozetGecerliMi(o)).toBe(true)
     expect(ozetGecerliMi({ ...o, gunler: o.gunler.map((g, i) => (i === 0 ? { ...g, pad: 49 } : g)) })).toBe(false)
-    expect(ozetGecerliMi({ ...o, rekorlar: { yok: 3 } })).toBe(false)
+    expect(ozetGecerliMi({ ...o, rekorlar: [{ oyun: 'yok', dogru: 3 }] })).toBe(false)
+    expect(ozetGecerliMi({ ...o, rekorlar: [1, 2, 3, 4].map((n) => ({ oyun: 'islem', dogru: n })) })).toBe(false)
     expect(ozetGecerliMi({ ...o, seri: -1 })).toBe(false)
     expect(ozetGecerliMi({ ...o, gunler: o.gunler.slice(0, 6) })).toBe(false)
   })
@@ -130,6 +137,8 @@ describe('özet doğrulama ve birleştirme', () => {
     expect(m.gunler[0].sb).toBe(30)
     expect(m.gunler[1].sb).toBe(50)
     expect(m.rozetSayisi).toBe(3)
+    const r = ozetleriBirlestir({ ...a, rekorlar: [{ oyun: 'islem', dogru: 30 }, { oyun: 'aci', dogru: 5 }] }, { ...b, rekorlar: [{ oyun: 'islem', dogru: 20 }, { oyun: 'ses', dogru: 9 }] })
+    expect(r.rekorlar).toEqual([{ oyun: 'islem', dogru: 30 }, { oyun: 'ses', dogru: 9 }, { oyun: 'aci', dogru: 5 }])
     const gelecek = haftalikOzetHesapla(bos(), '2026-12-16', 'u1')
     expect(ozetleriBirlestir(a, gelecek)).toBe(gelecek)
     expect(ozetleriBirlestir(null, b)).toBe(b)
