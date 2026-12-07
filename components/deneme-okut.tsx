@@ -81,7 +81,10 @@ export function DenemeOkut({ sablon, onAktar }: {
       if (fotograf.webPath && etkin.current && surum === secimSurumu.current) {
         const cevap = await fetch(fotograf.webPath)
         if (surum !== secimSurumu.current || !etkin.current) return
-        await oku(await cevap.blob())
+        const fotografBlob = await cevap.blob()
+        // Fotoğraf hazırlanırken kapatılan bir seçimi yeniden başlatma.
+        if (surum !== secimSurumu.current || !etkin.current) return
+        await oku(fotografBlob)
       }
     } catch {
       // Sistem seçicisinden vazgeçmek bir okuma hatası değildir.

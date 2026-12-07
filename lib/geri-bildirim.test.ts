@@ -7,9 +7,11 @@ import {
   bekleyenSayisi,
   denemeArtir,
   geriBildirimEkle,
+  geriBildirimGonderimeHazirla,
   geriBildirimFormVerisi,
   gonderildiIsaretle,
   gonderilecekler,
+  gunlukSayi,
   metinSorunu,
   sinirdaMi,
   TURLER,
@@ -82,6 +84,40 @@ describe('geriBildirimEkle', () => {
     const yeni = geriBildirimEkle(liste, 'baska', METIN, ERTESI)
     expect(yeni).toHaveLength(KUYRUK_SINIRI)
     expect(yeni.some((b) => b.kimlik === enEski)).toBe(false)
+  })
+})
+
+describe('geriBildirimGonderimeHazirla', () => {
+  it('dolu kuyrukta sayı değişmese de yeni bildirimi gönderime alır', () => {
+    const liste = doldur(KUYRUK_SINIRI)
+    const hazir = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)
+    expect(hazir?.liste).toHaveLength(KUYRUK_SINIRI)
+    expect(hazir?.yeni).toMatchObject({ metin: METIN, tarih: ERTESI.toISOString(), gonderildi: false })
+    expect(hazir?.liste[KUYRUK_SINIRI - 1]).toBe(hazir?.yeni)
+    expect(liste.some((b) => b.kimlik === hazir?.yeni.kimlik)).toBe(false)
+  })
+
+  it('dolu kuyrukta bugün gönderilen kayıtları ve günlük sınırı korur', () => {
+    let liste = doldur(KUYRUK_SINIRI - 1, AN)
+    const ilk = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)!
+    liste = gonderildiIsaretle(ilk.liste, [ilk.yeni.kimlik])
+    for (let i = 1; i < GUNLUK_SINIR; i++) {
+      const hazir = geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)!
+      expect(hazir.liste).toHaveLength(KUYRUK_SINIRI)
+      expect(hazir.liste).toContainEqual(liste.find((b) => b.kimlik === ilk.yeni.kimlik))
+      liste = gonderildiIsaretle(hazir.liste, [hazir.yeni.kimlik])
+      expect(gunlukSayi(liste, ERTESI)).toBe(i + 1)
+    }
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, ERTESI)).toBeNull()
+    const yeniGun = new Date('2026-09-14T00:00:00.000Z')
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, yeniGun)?.liste).toHaveLength(KUYRUK_SINIRI)
+  })
+
+  it('geçersiz metni veya günlük sınırı geçen bildirimi gönderime almaz', () => {
+    let liste: GeriBildirim[] = []
+    for (let i = 0; i < GUNLUK_SINIR; i++) liste = geriBildirimEkle(liste, 'oneri', METIN, AN)
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', METIN, AN)).toBeNull()
+    expect(geriBildirimGonderimeHazirla(liste, 'hata', 'kısa', ERTESI)).toBeNull()
   })
 })
 

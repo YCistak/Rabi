@@ -79,7 +79,7 @@ export async function canliSayacKomutuGelince(
   try {
     const kayit = await eklenti.addListener('pomodoroKomutu', dinleyici)
     return () => {
-      void kayit.remove()
+      void kayit.remove().catch(() => {})
     }
   } catch {
     return () => {}

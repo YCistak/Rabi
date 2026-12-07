@@ -27,7 +27,7 @@ type CokmeEklentisi = {
   bekleyen(): Promise<BekleyenCokme>
   gonder(): Promise<void>
   sil(): Promise<void>
-  bildir(secenekler: { kaynak: string; mesaj: string; yigin?: string }): Promise<void>
+  bildir(secenekler: { kaynak: string; yigin?: string }): Promise<void>
 }
 
 /**
@@ -111,7 +111,7 @@ function gonder(kaynak: string, mesaj: string, yigin?: string): void {
   gorulenler.add(imza)
   sayac++
 
-  void eklenti.bildir({ kaynak, mesaj, yigin }).catch(() => {})
+  void eklenti.bildir({ kaynak, yigin: yigin?.slice(0, 16_384) }).catch(() => {})
 }
 
 function metne(deger: unknown): string {
