@@ -1,12 +1,12 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { TriangleAlert } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown, TriangleAlert } from 'lucide-react'
 import type { Ayarlar, Deneme, OkulYili, Sablon } from '@/lib/types'
 import { netYaz, tarihYaz } from '@/lib/hesap'
 import { bantYaz, siraYaz } from '@/lib/siralama'
 import { aytAdaylari, enYeni, obpHesapla, tahminUret, tytAdaylari } from '@/lib/tahmin'
-import { BaslikSatiri, BosDurum, Deger, Kart, Not, SecmeliAlan } from '@/components/ui'
+import { BaslikSatiri, BosDurum, Deger, Kart, Not, Etiket } from '@/components/ui'
 import { Rabi } from '@/components/maskot/rabi'
 
 export function SiralamaEkrani({
@@ -40,13 +40,13 @@ export function SiralamaEkrani({
       tur === null
         ? null
         : tahminUret({
-            tytDenemesi: denemeler.find((d) => d.id === tytId),
-            aytDenemesi: denemeler.find((d) => d.id === aytId),
+            tytDenemesi: tytListesi.find((d) => d.id === tytId),
+            aytDenemesi: aytListesi.find((d) => d.id === aytId),
             sablonlar,
             tur,
             obp: obpSonucu?.obp ?? null,
           }),
-    [denemeler, tytId, aytId, sablonlar, tur, obpSonucu],
+    [tytListesi, aytListesi, tytId, aytId, sablonlar, tur, obpSonucu],
   )
 
   const siralama = tahmin?.siralama
@@ -206,27 +206,41 @@ function DenemeSecici({
   secili: string
   onSec: (id: string) => void
 }) {
-  const secilen = denemeler.find((d) => d.id === secili)
-  const oneriler = denemeler.map(denemeYaz)
+  const alanId = useId()
+  const secilenVar = denemeler.some((d) => d.id === secili)
+  const etiketSayilari = new Map<string, number>()
+  const gorulen = new Map<string, number>()
+  const secenekler = denemeler.map((deneme) => {
+    const ad = denemeYaz(deneme)
+    etiketSayilari.set(ad, (etiketSayilari.get(ad) ?? 0) + 1)
+    return { id: deneme.id, ad }
+  })
 
   return (
     <div>
-      <p className="mb-1.5 text-sm font-medium text-muted-foreground">{etiket}</p>
+      <Etiket htmlFor={denemeler.length ? alanId : undefined}>{etiket}</Etiket>
       {denemeler.length === 0 ? (
         <p className="rounded-xl bg-muted/60 px-3 py-2.5 text-sm text-muted-foreground">
           Bu türde kayıtlı deneme yok.
         </p>
       ) : (
-        <SecmeliAlan
-          deger={secilen ? denemeYaz(secilen) : ''}
-          onDegis={(yeni) => {
-            const bulunan = denemeler.find((d) => denemeYaz(d) === yeni)
-            if (bulunan) onSec(bulunan.id)
-          }}
-          oneriler={oneriler}
-          readOnly
-          aria-label={etiket}
-        />
+        <div className="relative">
+          <select
+            id={alanId}
+            value={secilenVar ? secili : ''}
+            onChange={(olay) => onSec(olay.currentTarget.value)}
+            className="h-11 w-full appearance-none rounded-xl border border-input bg-background pl-3 pr-9 text-[15px] focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring/40"
+          >
+            {!secilenVar && <option value="" disabled>Deneme seç</option>}
+            {secenekler.map(({ id, ad }) => {
+              const sira = (gorulen.get(ad) ?? 0) + 1
+              gorulen.set(ad, sira)
+              const metin = (etiketSayilari.get(ad) ?? 0) > 1 ? `${ad} · Kayıt ${sira}` : ad
+              return <option key={id} value={id}>{metin}</option>
+            })}
+          </select>
+          <ChevronDown size={18} aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        </div>
       )}
     </div>
   )
