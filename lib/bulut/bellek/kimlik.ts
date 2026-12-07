@@ -1,4 +1,4 @@
-import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
+import { BulutHatasi, basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 
 type Hesap = { uid: string; eposta: string; parola: string | null; saglayici: Saglayici; dogrulandi: boolean }
@@ -140,7 +140,12 @@ export class BellekKimlik implements KimlikSaglayici {
     if (hata) return hata
     if (!this.oturum) return basarisiz('yetki', 'Oturum yok.')
     const silinecek = this.oturum.uid
-    await yenidenGiris()
+    try {
+      await yenidenGiris()
+    } catch (e) {
+      // Gerçek adapter gibi: yeniden girişin hatası sonuç olarak döner.
+      return basarisiz(e instanceof BulutHatasi ? e.kod : 'bilinmeyen', e instanceof Error ? e.message : 'Yeniden giriş başarısız.')
+    }
     // Yeniden giriş başka hesaba geçtiyse silme durur: yanlış hesap silinmez.
     if (this.oturum?.uid !== silinecek) return basarisiz('yetki', 'Yeniden giriş aynı hesapla yapılmadı.')
     this.hesaplar.delete(silinecek)

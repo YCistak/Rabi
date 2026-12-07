@@ -13,6 +13,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { KimlikSaglayici, Kullanici } from './arayuzler/kimlik'
 import type { Sonuc } from './hata'
+import type { RizaGirdisi, RizaKarari } from './riza'
+import { rizaGecerliMi, rizaVer as rizaKaydet } from './riza'
+import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
+import { yerelRizaDeposu } from './yerel-riza'
 import { kimlikSaglayiciAl } from './kablolama'
 
 export type KimlikBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -36,6 +40,26 @@ export type KimlikKolu = {
   dogrulamaGonder: () => Promise<void>
   dogrulamayiYenile: () => Promise<void>
   cikisYap: () => Promise<void>
+  /** Bu hesap için bu sürümün yaş + rıza kaydı geçerli mi. */
+  rizaVar: boolean
+  /** Az önce 13 yaş altı beyanıyla çıkış yapıldı (giriş ekranında nazik ret gösterilir). */
+  yasReddi: boolean
+  /** Formu değerlendirir; tamamsa kaydeder, 13 altıysa çıkış yapar. */
+  rizaVer: (girdi: RizaGirdisi) => Promise<RizaKarari>
+  /**
+   * Hesabı siler. Apple'da her zaman, öbürlerinde `zorunluYenidenGiris` ile
+   * önce taze giriş yaptırılır. Başarıyla biterse `true`.
+   */
+  hesabiSil: (zorunluYenidenGiris?: boolean) => Promise<boolean>
+  /** Silme `yenidenGirisGerek` ile durdu; ekran "yeniden giriş yap ve sil" sunar. */
+  yenidenGirisGerek: boolean
+}
+
+/** Silme hatalarının Türkçe karşılığı; öbür hatalar adapter'ın kendi mesajıyla gösterilir. */
+export function silmeHataMetni(kod: string, mesaj: string): string {
+  if (kod === 'yenidenGirisGerek') return 'Güvenlik için önce yeniden giriş yapman gerekiyor.'
+  if (kod === 'gecersiz') return 'Hesap silinemedi: doğrulama bilgisi alınamadı. Yeniden giriş yapıp tekrar dene.'
+  return mesaj
 }
 
 export function useKimlik(): KimlikKolu {
@@ -46,6 +70,9 @@ export function useKimlik(): KimlikKolu {
   const [epostaDogrulandi, setEpostaDogrulandi] = useState(false)
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<KimlikBilgisi | null>(null)
+  const [rizaVar, setRizaVar] = useState(false)
+  const [yasReddi, setYasReddi] = useState(false)
+  const [yenidenGirisGerek, setYenidenGirisGerek] = useState(false)
 
   useEffect(() => {
     let iptal = false
@@ -61,6 +88,8 @@ export function useKimlik(): KimlikKolu {
         saglayici.current = s
         aboneligiBirak = s.dinle((k) => {
           setKullanici(k)
+          setRizaVar(k ? rizaGecerliMi(yerelRizaDeposu.oku(k.uid)) : false)
+          if (k) setYasReddi(false)
           setEpostaDogrulandi(k ? s.epostaDogrulandiMi() : false)
           setHazir(true)
         })
@@ -132,5 +161,37 @@ export function useKimlik(): KimlikKolu {
       if (!sonuc.deger) setBilgi({ tur: 'bilgi', metin: 'E-posta henüz doğrulanmamış. Bağlantıya dokunduktan sonra tekrar dene.' })
     },
     cikisYap: () => calistir((s) => s.cikisYap()),
+    rizaVar,
+    yasReddi,
+    yenidenGirisGerek,
+    rizaVer: async (girdi) => {
+      const k = saglayici.current?.mevcut()
+      if (!k) return { sonuc: 'eksik' }
+      const karar = rizaKaydet(yerelRizaDeposu, k.uid, girdi)
+      if (karar.sonuc === 'tamam') setRizaVar(true)
+      if (karar.sonuc === 'ret') {
+        setYasReddi(true)
+        await calistir((s) => s.cikisYap())
+      }
+      return karar
+    },
+    hesabiSil: async (zorunluYenidenGiris = false) => {
+      const s = saglayici.current
+      const k = s?.mevcut()
+      if (!s || !k) return false
+      setMesgul(true)
+      setBilgi(null)
+      setYenidenGirisGerek(false)
+      try {
+        const yeniden = k.saglayici === 'apple' || zorunluYenidenGiris ? yenidenGirisIslevi(s, k.saglayici) : null
+        const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}))
+        if (sonuc.tamam) return true
+        if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)
+        if (sonuc.hata.kod !== 'iptal') setBilgi({ tur: 'hata', metin: silmeHataMetni(sonuc.hata.kod, sonuc.hata.message) })
+        return false
+      } finally {
+        setMesgul(false)
+      }
+    },
   }
 }
