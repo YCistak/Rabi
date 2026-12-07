@@ -3,17 +3,20 @@
 /**
  * Çevrimiçi / Giriş — Ayarlar'dan açılan ekran (yalnız derleme bayrağı açıkken).
  *
- * Faz 0'da yalnız hesap var: Google, Apple (yalnız iOS), e-posta/şifre ile
- * giriş ve kayıt, şifremi unuttum, e-posta doğrulama durumu, çıkış. Giriş
- * yapmak kullanıcının verisini buluta göndermez; yedek, arkadaş ve senkron
- * sonraki fazlarda, açık rıza ekranıyla gelecek.
+ * Hesap: Google, Apple (yalnız iOS), e-posta/şifre ile giriş ve kayıt,
+ * şifremi unuttum, e-posta doğrulama durumu, çıkış, hesabı sil. Giriş tek
+ * başına veri göndermez; yaş + açık rıza ekranından sonra Yedekleme kartı
+ * açılır (Faz 1). Doğrulanmamış e-posta hesabı da yedek yapabilir; arkadaş,
+ * sıralama ve oda (Faz 2+) doğrulama ister.
  */
 
 import { useState } from 'react'
-import { LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
+import { CloudDownload, CloudUpload, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
+import { useYedekleme } from '@/lib/bulut/yedek-kolu'
+import type { YedekDurumTuru } from '@/lib/bulut/senkron/yonetici'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
 const PAROLA_EN_AZ = 8
@@ -33,7 +36,10 @@ export function CevrimiciEkrani() {
       ) : kimlik.kullanici && !kimlik.rizaVar ? (
         <RizaKarti kimlik={kimlik} />
       ) : kimlik.kullanici ? (
-        <HesapKarti kimlik={kimlik} />
+        <div className="space-y-3">
+          <HesapKarti kimlik={kimlik} />
+          <YedeklemeKarti kimlik={kimlik} />
+        </div>
       ) : (
         <GirisKarti kimlik={kimlik} />
       )}
@@ -223,7 +229,8 @@ function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
         ) : (
           <>
             <Not tur="uyari">
-              E-postan henüz doğrulanmadı. Doğrulanmamış hesap arkadaşlık özelliklerine giremez.
+              E-postan henüz doğrulanmadı. Doğrulanmamış hesap yalnız yedekleme yapabilir; arkadaşlık
+              özellikleri doğrulama ister.
             </Not>
             <div className="flex gap-2">
               <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={() => void kimlik.dogrulamaGonder()}>
@@ -249,6 +256,83 @@ function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
   )
 }
 
+const DURUM_ADI: Record<YedekDurumTuru, string> = {
+  kapali: 'Kapalı',
+  acik: 'Açık',
+  gonderiliyor: 'Yedekleniyor…',
+  duraklatildi: 'Duraklatıldı',
+  kota: 'Bugünlük duraklatıldı',
+  cevrimdisi: 'Çevrimdışı',
+  geriYuklemeBekliyor: 'Seçim bekleniyor',
+  hata: 'Sorun var',
+}
+
+function zamanMetni(ms: number | null): string {
+  if (!ms) return 'Henüz yedeklenmedi'
+  return new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+}
+
+/**
+ * Yedekleme kartı (Faz 1): son senkron, durum, "Şimdi yedekle" ve onaylı
+ * "Buluttan geri yükle". Fotoğraflar buluta çıkmaz.
+ */
+function YedeklemeKarti({ kimlik }: { kimlik: KimlikKolu }) {
+  const yedek = useYedekleme(kimlik)
+  const [onay, setOnay] = useState(false)
+  const d = yedek.durum
+  const mesgul = yedek.mesgul || d.tur === 'gonderiliyor'
+
+  return (
+    <Kart className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-[15px] font-bold">Yedekleme</div>
+        <div className="text-sm font-semibold text-muted-foreground">{DURUM_ADI[d.tur]}</div>
+      </div>
+      <div className="text-sm text-muted-foreground">
+        Son yedek: <span className="rakam">{zamanMetni(d.sonSenkron)}</span>
+      </div>
+
+      {d.mesaj && <Not tur={d.tur === 'hata' ? 'tehlike' : d.tur === 'geriYuklemeBekliyor' ? 'uyari' : 'bilgi'}>{d.mesaj}</Not>}
+      {d.bulutDahaYeni && (
+        <Not tur="uyari">Bazı veriler başka bir telefonda daha yeni. Almak için “Buluttan geri yükle”yi kullan.</Not>
+      )}
+      {d.buyukBelgeSayisi > 0 && (
+        <Not tur="uyari">Bazı kayıtlar bulut sınırını aştığı için yedeklenemedi; telefonunda güvende duruyorlar.</Not>
+      )}
+      {yedek.bilgi && <Not tur={yedek.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{yedek.bilgi.metin}</Not>}
+
+      <div className="flex gap-2">
+        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => void yedek.simdiYedekle()}>
+          <CloudUpload size={16} aria-hidden />
+          Şimdi yedekle
+        </Buton>
+        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => setOnay(true)}>
+          <CloudDownload size={16} aria-hidden />
+          Buluttan geri yükle
+        </Buton>
+      </div>
+
+      <Not>
+        Değişiklikler kendiliğinden yedeklenir. Fotoğraflar ve çizimler buluta çıkmaz, yalnız bu telefonda
+        kalır.
+      </Not>
+
+      <Onay
+        acik={onay}
+        baslik="Buluttaki yedek yüklensin mi?"
+        aciklama="Buluttaki yedek bu telefondakilerle birleştirilir; listelerden hiçbir kayıt silinmez, ayarlar ve hedef buluttakiyle değişir. Önce bu telefonun hâli ayrıca saklanır."
+        onayMetni="Evet, yükle"
+        tehlikeli={false}
+        onOnayla={() => {
+          setOnay(false)
+          void yedek.geriYukle()
+        }}
+        onIptal={() => setOnay(false)}
+      />
+    </Kart>
+  )
+}
+
 /** Hesabı sil: önce uyarı kartı, sonra ikinci adım olarak onay penceresi. */
 function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
   const [acik, setAcik] = useState(false)
@@ -264,8 +348,8 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
       ) : (
         <>
           <Not tur="tehlike">
-            Çevrimiçi hesabın kalıcı olarak silinir ve geri alınamaz. Bu telefondaki Rabi verilerin (denemeler,
-            görevler, notlar…) silinmez; onlar yerinde kalır.
+            Çevrimiçi hesabın ve bulut yedeğin kalıcı olarak silinir, geri alınamaz. Bu telefondaki Rabi
+            verilerin (denemeler, görevler, notlar…) silinmez; onlar yerinde kalır.
           </Not>
           {kimlik.yenidenGirisGerek && saglayici === 'google' && (
             <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
