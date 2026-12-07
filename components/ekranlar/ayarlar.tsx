@@ -666,7 +666,9 @@ export function AyarlarEkrani({
           <Satir
             Simge={RotateCcw}
             baslik="Tanıtımı yeniden başlat"
-            onClick={() => setTanitimOnayi(true)}
+            onClick={() => {
+              if (!yedekIslemde.current && !bekleyenYedek && !sifirlamaAcik) setTanitimOnayi(true)
+            }}
             sag={<ChevronRight size={18} className="shrink-0 text-muted-foreground/50" aria-hidden />}
           />
           {bekleyenGeriBildirim > 0 && (
