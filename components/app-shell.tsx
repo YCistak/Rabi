@@ -47,10 +47,9 @@ import {
   bildirimDokunusunuDinle,
   gorevBildirimleriniEsitle,
   gorevIzniIste,
-  hatirlatmaIptal,
-  hatirlatmaPlanla,
   pomodoroIptal,
 } from '@/lib/bildirim'
+import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
@@ -855,33 +854,16 @@ function RabiUygulamasi() {
     return () => clearTimeout(zamanlayici)
   }, [ilerlemeHazir, ilerleme, rozetler, setRozetler])
 
-  // ---- Günlük hatırlatma ----
-  // Her açılışta ve veri değiştikçe yeniden planlanır: bugün soru girildiyse
-  // bekleyen bildirim silinip yarına kayar. "Günde en fazla bir bildirim"
-  // kuralı, tek bir bildirimin sürekli yeniden planlanmasından geliyor.
-  useEffect(() => {
-    if (!ayarlarHazir || !gunlukHazir || !ayarlar.kurulumTamamlandi) return
-    if (!ayarlar.bildirimAcik) {
-      void hatirlatmaIptal()
-      return
-    }
-    void hatirlatmaPlanla({
-      saat: ayarlar.hatirlatmaSaati,
-      dakika: ayarlar.hatirlatmaDakikasi,
-      bugunGirdiVar: gunlukToplam(gunlukKayitlar, bugunIso) > 0,
-    })
-  }, [
-    ayarlarHazir,
-    gunlukHazir,
-    ayarlar.kurulumTamamlandi,
-    ayarlar.bildirimAcik,
-    ayarlar.hatirlatmaSaati,
-    ayarlar.hatirlatmaDakikasi,
-    gunlukKayitlar,
-    // Gün dönünce plan yeniden kuruluyor: "bugün girdi var" dünkü günü
-    // gösteriyor olabilir.
+  const uygulamaGorunur = useUygulamaGorunur()
+  useGunlukHatirlatma({
+    hazir: ayarlarHazir && gunlukHazir && ayarlar.kurulumTamamlandi,
+    acik: ayarlar.bildirimAcik,
+    gorunur: uygulamaGorunur,
+    saat: ayarlar.hatirlatmaSaati,
+    dakika: ayarlar.hatirlatmaDakikasi,
     bugunIso,
-  ])
+    gunlukKayitlar,
+  })
 
   // ---- Görev hatırlatmaları (saatten 5 dk önce) ----
   /*
@@ -897,7 +879,6 @@ function RabiUygulamasi() {
     gelişte de eşitleniyor — izni telefonun ayarlarından verip dönen
     kullanıcının bildirimleri o an kuruluyor.
   */
-  const uygulamaGorunur = useUygulamaGorunur()
   const gorevBildirimImzasi = JSON.stringify(
     gorevler.map((g) => [g.id, g.gun, g.saat, g.bitti, g.metin, g.pomodoro === true]),
   )
