@@ -13,7 +13,7 @@ import com.getcapacitor.BridgeWebChromeClient
  * bugüne kadar hiçbir iz bırakmıyordu.
  *
  * **Bu kanal tek başına yeterli değil.** Buradan gelen bilgi
- * `sourceId + lineNumber + message` üçlüsünden ibaret; gerçek JS yığın izi
+ * Paket dosyasının adı ve satır bilgisiyle sınırlı; gerçek JS yığın izi
  * yok. Yığın `lib/cokme.ts`'teki `window.onerror` kanalından geliyor ve
  * gruplaması çok daha iyi. İkisi birbirinin yedeği değil:
  * `window.onerror`'ın göremediği hataları (React'in kendi yakalayıp
@@ -36,26 +36,14 @@ class RaporlayanWebChromeClient(bridge: Bridge) : BridgeWebChromeClient(bridge) 
         ) {
             CokmeRaporu.kaydet(
                 kaynak = "console",
-                mesaj = mesaj.take(SINIR),
+                mesaj = "Web konsol hatası",
                 ek = mapOf(
-                    "console_kaynak" to (consoleMessage.sourceId() ?: "bilinmiyor"),
+                    "console_dosya" to (yerelRaporDosyasi(consoleMessage.sourceId()) ?: "web"),
                     "console_satir" to consoleMessage.lineNumber().toString(),
                 ),
             )
         }
 
         return sonuc
-    }
-
-    private companion object {
-        /**
-         * Mesajın kesildiği uzunluk.
-         *
-         * Crashlytics özel anahtarlarda 1 KB sınırı koyuyor, istisna mesajında
-         * daha cömert; ama uzun bir React hata mesajının tamamı (bileşen
-         * ağacıyla birlikte) raporun başlığını okunmaz yapıyor. Gruplama da
-         * mesaja bakıyor, yani uzun kuyruk aynı hatayı farklı gruplara böler.
-         */
-        const val SINIR = 400
     }
 }

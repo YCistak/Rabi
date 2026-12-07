@@ -20,6 +20,7 @@ import {
   type Kutu,
   type Yakinlik,
 } from '@/lib/cizim'
+import { cizimTabaniniOku } from '@/lib/fotograf-cizim-tabani'
 import { geriKaydirmayiKilitle } from '@/lib/geri-kaydirma'
 import { resimOku, resimSil, resimYaz } from '@/lib/resim-depo'
 import { cn } from '@/lib/utils'
@@ -55,6 +56,12 @@ export function useSoruCizimi(resimId: string, onKaydedildi: () => void) {
   const anahtar = cizimAnahtari(resimId)
   const [ciziyor, setCiziyor] = useState(false)
   const [taban, setTaban] = useState<HTMLImageElement | null>(null)
+  const [tabanHazir, setTabanHazir] = useState(false)
+  const [okumaHatasi, setOkumaHatasi] = useState(false)
+  const [okumaDenemesi, setOkumaDenemesi] = useState(0)
+  const [kayitHatasi, setKayitHatasi] = useState('')
+  const [kaydediliyor, setKaydediliyor] = useState(false)
+  const kayitSuruyor = useRef(false)
   const [durum, setDurum] = useState<Durum>({ taban: true, cizgiler: [] })
   const [gecmis, setGecmis] = useState<Durum[]>([])
   const [arac, setArac] = useState<Arac>('kalem')
@@ -76,27 +83,36 @@ export function useSoruCizimi(resimId: string, onKaydedildi: () => void) {
   useEffect(() => {
     let iptal = false
     setTaban(null)
+    setTabanHazir(false)
+    setOkumaHatasi(false)
+    setKayitHatasi('')
     setDurum({ taban: true, cizgiler: [] })
     setGecmis([])
     setCiziyor(false)
     setYakinlik(YAKINLIK_YOK)
-    void resimOku(anahtar).then(async (blob) => {
-      if (!blob || iptal) return
-      const resim = await blobdanResim(blob)
-      if (!iptal) setTaban(resim)
-    })
+    void cizimTabaniniOku(() => resimOku(anahtar), blobdanResim)
+      .then((resim) => {
+        if (iptal) return
+        setTaban(resim)
+        setTabanHazir(true)
+      })
+      .catch(() => {
+        if (!iptal) setOkumaHatasi(true)
+      })
     return () => {
       iptal = true
     }
-  }, [anahtar])
+  }, [anahtar, okumaDenemesi])
 
   const degistir = (yeni: (d: Durum) => Durum) => {
+    if (!tabanHazir || kayitSuruyor.current) return
     setGecmis((g) => [...g, durum])
     setDurum(yeni(durum))
   }
 
   const cizgiEkle = (cizgi: Cizgi) => degistir((d) => ({ ...d, cizgiler: [...d.cizgiler, cizgi] }))
   const geriAl = () => {
+    if (kayitSuruyor.current) return
     const onceki = gecmis.at(-1)
     if (!onceki) return
     setGecmis((g) => g.slice(0, -1))
@@ -123,36 +139,51 @@ export function useSoruCizimi(resimId: string, onKaydedildi: () => void) {
   }
 
   const vazgec = () => {
+    if (kayitSuruyor.current) return
+    setKayitHatasi('')
     setDurum({ taban: true, cizgiler: [] })
     setGecmis([])
     cik()
   }
 
   const kaydet = async () => {
-    cik()
-    if (gecmis.length === 0 || !dogal) return
-    const tabanVar = durum.taban && taban !== null
-    if (!tabanVar && durum.cizgiler.length === 0) {
-      await resimSil(anahtar)
-      setTaban(null)
-    } else {
-      const olcu = kayitOlcusu(dogal.genislik, dogal.yukseklik)
-      const tuval = document.createElement('canvas')
-      tuval.width = olcu.genislik
-      tuval.height = olcu.yukseklik
-      const ctx = tuval.getContext('2d')
-      if (!ctx) return
-      ciz(ctx, olcu.genislik, olcu.yukseklik, tabanVar ? taban : null, durum.cizgiler)
-      const blob = await new Promise<Blob | null>((coz) => tuval.toBlob(coz, 'image/png'))
-      if (!blob) return
-      await resimYaz(anahtar, blob)
-      // Kaydedilen çizim yeni taban oluyor; depodan yeniden okumak bir kare
-      // çizgisiz fotoğraf gösterirdi.
-      setTaban(await blobdanResim(blob))
+    if (!tabanHazir || kayitSuruyor.current) return
+    if (gecmis.length === 0) { cik(); return }
+    if (!dogal) { setKayitHatasi('Fotoğraf henüz hazır değil. Tekrar dene.'); return }
+
+    kayitSuruyor.current = true
+    setKaydediliyor(true)
+    setKayitHatasi('')
+    try {
+      const tabanVar = durum.taban && taban !== null
+      if (!tabanVar && durum.cizgiler.length === 0) {
+        await resimSil(anahtar)
+        setTaban(null)
+      } else {
+        const olcu = kayitOlcusu(dogal.genislik, dogal.yukseklik)
+        const tuval = document.createElement('canvas')
+        tuval.width = olcu.genislik
+        tuval.height = olcu.yukseklik
+        const ctx = tuval.getContext('2d')
+        if (!ctx) throw new Error('Çizim hazırlanamadı.')
+        ciz(ctx, olcu.genislik, olcu.yukseklik, tabanVar ? taban : null, durum.cizgiler)
+        const blob = await new Promise<Blob | null>((coz) => tuval.toBlob(coz, 'image/png'))
+        if (!blob) throw new Error('Çizim hazırlanamadı.')
+        const yeniTaban = await blobdanResim(blob)
+        if (!yeniTaban) throw new Error('Çizim doğrulanamadı.')
+        await resimYaz(anahtar, blob)
+        setTaban(yeniTaban)
+      }
+      setDurum({ taban: true, cizgiler: [] })
+      setGecmis([])
+      cik()
+      onKaydedildi()
+    } catch {
+      setKayitHatasi('Çizim kaydedilemedi. Çizimin ekranda duruyor; tekrar dene.')
+    } finally {
+      kayitSuruyor.current = false
+      setKaydediliyor(false)
     }
-    setDurum({ taban: true, cizgiler: [] })
-    setGecmis([])
-    onKaydedildi()
   }
 
   const kalinlik = arac === 'el' ? kalinliklar.kalem : kalinliklar[arac]
@@ -161,7 +192,14 @@ export function useSoruCizimi(resimId: string, onKaydedildi: () => void) {
 
   return {
     ciziyor,
-    basla: () => setCiziyor(true),
+    basla: () => {
+      if (tabanHazir && !kayitSuruyor.current) setCiziyor(true)
+    },
+    tabanHazir,
+    okumaHatasi,
+    kayitHatasi,
+    kaydediliyor,
+    yenidenOku: () => setOkumaDenemesi((n) => n + 1),
     kaydet,
     vazgec,
     geriAl,
