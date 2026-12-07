@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "belgeler",
+      "fieldPath": "icerik",
+      "indexes": []
+    }
+  ]
+}
