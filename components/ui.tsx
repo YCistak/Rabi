@@ -411,6 +411,8 @@ export function Anahtar({ acik }: { acik: boolean }) {
 // Açılma sırası, iç içe onaylarda yalnız son pencerenin tuş ve odağı
 // almasını sağlar. Mobil Geri için mevcut geri katmanı ayrıca korunur.
 const onayOdakYigini: HTMLDivElement[] = []
+// Array.at iOS 15.0–15.3 WebView'da yok; onay kurulumunda hata vermesin.
+const enUstOnay = () => onayOdakYigini[onayOdakYigini.length - 1]
 
 export function Onay({
   acik,
@@ -450,7 +452,7 @@ export function Onay({
     const pencere = pencereRef.current
     if (!acik || !pencere) return
     const onceki = document.activeElement
-    const ustte = () => onayOdakYigini.at(-1) === pencere
+    const ustte = () => enUstOnay() === pencere
     const iptaleOdaklan = () => iptalRef.current?.focus({ preventScroll: true })
 
     const odagiKoru = (olay: FocusEvent) => {
@@ -485,7 +487,7 @@ export function Onay({
       if (sira >= 0) onayOdakYigini.splice(sira, 1)
       if (!enUstteydi) return
 
-      const ustOnay = onayOdakYigini.at(-1)
+      const ustOnay = enUstOnay()
       if (
         onceki instanceof HTMLElement &&
         onceki.isConnected &&
@@ -513,7 +515,7 @@ export function Onay({
     // Enter/Space düğmeyi doğal olarak etkinleştirir. Tuşu önleme;
     // yalnızca arkadaki oyunun global kısayoluna gitmesini engelle.
     olay.stopPropagation()
-    if (onayOdakYigini.at(-1) !== olay.currentTarget) return
+    if (enUstOnay() !== olay.currentTarget) return
     if (olay.key === 'Escape') {
       olay.preventDefault()
       onIptal()
