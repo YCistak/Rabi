@@ -84,6 +84,8 @@ type OdakKilidiEklentisi = {
 export type PomodoroKomutu = {
   komut: 'duraklat' | 'devam' | 'bitir'
   bitisZamani: number
+  /** iOS: kilit istenmesine rağmen devam eden turda uygulanamadı. */
+  kilitUygulanamadi?: boolean
 }
 
 const KAPALI_DURUM: OdakDurumu = {
@@ -275,7 +277,7 @@ export async function pomodoroKomutuGelince(
   try {
     const kayit = await eklenti.addListener('pomodoroKomutu', dinleyici)
     return () => {
-      void kayit.remove()
+      void kayit.remove().catch(() => {})
     }
   } catch {
     return () => {}
@@ -289,7 +291,7 @@ export async function odakKilidiKapatilinca(
   try {
     const kayit = await eklenti.addListener('kilitKapatildi', dinleyici)
     return () => {
-      void kayit.remove()
+      void kayit.remove().catch(() => {})
     }
   } catch {
     return () => {}

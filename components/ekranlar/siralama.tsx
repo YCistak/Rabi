@@ -49,6 +49,11 @@ export function SiralamaEkrani({
     [denemeler, tytId, aytId, sablonlar, tur, obpSonucu],
   )
 
+  const siralama = tahmin?.siralama
+  const bant = siralama && siralama.enIyi !== null && siralama.enKotu !== null
+    ? bantYaz(siralama.enIyi, siralama.enKotu)
+    : null
+
   /*
     Alan seçilmemişse hesap yapılmıyor. Puan katsayıları da yerleştirme
     dağılımı da türe bağlı; bir tür varsayıp sayı göstermek, kullanıcının hiç
@@ -151,9 +156,16 @@ export function SiralamaEkrani({
 
             <div className="mt-3 border-t border-border pt-3">
               <p className="text-xs text-muted-foreground">Yaklaşık bant</p>
-              <p className="rakam font-display text-2xl font-semibold text-primary">
-                {bantYaz(tahmin.siralama.enIyi, tahmin.siralama.enKotu)}
-              </p>
+              {bant !== null ? (
+                <p className="rakam font-display text-2xl font-semibold text-primary">{bant}</p>
+              ) : (
+                <>
+                  <p className="font-medium">Veri aralığı dışında</p>
+                  <p className="text-sm text-muted-foreground">
+                    Geçmiş yılların tabloları bu puanı kapsamadığı için sıralama hesaplanamıyor.
+                  </p>
+                </>
+              )}
             </div>
           </Kart>
 
@@ -164,7 +176,7 @@ export function SiralamaEkrani({
             <span className="flex items-start gap-2">
               <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
               <span>
-                <strong>Bu bir tahmindir.</strong> Tek bir sayıya değil, banda bak.
+                <strong>Bu bir tahmindir.</strong>{bant !== null && ' Tek bir sayıya değil, banda bak.'}
               </span>
             </span>
           </Not>

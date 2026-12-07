@@ -247,6 +247,9 @@ export function IslemOyunuEkrani({
     (verilenler: Cevap<IslemSorusu>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      // Kapanan turun bekleyen cevap animasyonu sonuç ekranını değiştirmesin.
+      if (zamanlayiciRef.current !== null) clearTimeout(zamanlayiciRef.current)
+      zamanlayiciRef.current = null
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
