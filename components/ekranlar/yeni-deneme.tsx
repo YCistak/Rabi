@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
-import { Alan, Buton, Etiket, Kart, Not, useKapatmaOnayi } from '@/components/ui'
+import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
 import {
   EklemeFormu,
   FotografDugmeleri,
@@ -29,6 +29,7 @@ import {
   type SablonGrubu,
 } from '@/lib/toplu-grup'
 import { DenemeOkut } from '@/components/deneme-okut'
+import { denemeOkumaAktariminiHazirla, type DenemeOkumaAktarimi } from '@/lib/deneme-okuma-aktarim'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { bosSifir } from '@/lib/bos-sifir'
 import { TarihSecici } from '@/components/tarih-secici'
@@ -472,6 +473,31 @@ export function YeniDenemeEkrani({
     )
   })
 
+  const [okumaUyarisi, setOkumaUyarisi] = useState('')
+  const [okumaOnayi, setOkumaOnayi] = useState<{
+    aktarim: DenemeOkumaAktarimi
+    sablonId: string
+    toplu: typeof toplu
+    girisler: typeof girisler
+  } | null>(null)
+  const guncelOkumaFormu = useRef({ sablon, gruplar, toplu, girisler })
+  useLayoutEffect(() => {
+    guncelOkumaFormu.current = { sablon, gruplar, toplu, girisler }
+  }, [sablon, gruplar, toplu, girisler])
+
+  const okumayiUygula = ({ dersler, ayrilacakGruplar }: DenemeOkumaAktarimi) => {
+    setGirisler((onceki) => {
+      const yeni = { ...onceki }
+      for (const ders of dersler) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
+      return yeni
+    })
+    setToplu((onceki) => {
+      const yeni = { ...onceki }
+      for (const grup of ayrilacakGruplar) delete yeni[grup]
+      return yeni
+    })
+  }
+
   /** Bir grubun derslerinden herhangi birine sayı yazılmış mı? */
   const grupDersleriDoluMu = (grup: SablonGrubu) =>
     grup.dersIdleri.some((id) => {
@@ -640,9 +666,9 @@ export function YeniDenemeEkrani({
     sayı ya da ad yazıldıysa, düzenlemede bir şey değiştiyse. Boş formu
     kapatmak bir şey kaybettirmez.
   */
-  const [ilkHal] = useState(() => JSON.stringify({ ad, girisler, toplu }))
+  const [ilkHal] = useState(() => JSON.stringify({ tarih, ad, girisler, toplu }))
   const girildi = duzenlenen
-    ? JSON.stringify({ ad, girisler, toplu }) !== ilkHal
+    ? JSON.stringify({ tarih, ad, girisler, toplu }) !== ilkHal
     : ad.trim() !== '' ||
       Object.values(girisler).some((g) => g.dogru !== '' || g.yanlis !== '') ||
       Object.values(toplu).some((g) => g !== undefined && (g.dogru !== '' || g.yanlis !== ''))
@@ -821,23 +847,33 @@ export function YeniDenemeEkrani({
       </div>
 
       <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
-        setGirisler((onceki) => {
-          const yeni = { ...onceki }
-          for (const ders of okunanlar) yeni[ders.dersId] = { dogru: String(ders.dogru), yanlis: String(ders.yanlis) }
-          return yeni
-        })
-        // Okut ders ders okuyor: okunan dersi olan toplu grup ders derse döner,
-        // grup kutuları boşaltılır.
-        setToplu((onceki) => {
-          const yeni = { ...onceki }
-          for (const g of gruplar) {
-            if (yeni[g.grup] && okunanlar.some((o) => g.dersIdleri.includes(o.dersId))) {
-              delete yeni[g.grup]
-            }
-          }
-          return yeni
-        })
+        const form = guncelOkumaFormu.current
+        if (form.sablon.id !== sablon.id) return
+        const aktarim = denemeOkumaAktariminiHazirla(okunanlar, form.sablon.dersler.map((d) => d.id), form.gruplar, form.toplu, form.girisler)
+        setOkumaUyarisi(aktarim.korunacakGruplar.length > 0
+          ? `${aktarim.korunacakGruplar.map((g) => TOPLU_GRUP_ADI[g]).join(', ')} için tüm dersler okunamadı. Elle girilen toplamlar değişmedi.`
+          : '')
+        if (!aktarim.dersler.length) return
+        if (aktarim.mevcutDegisecek) setOkumaOnayi({ aktarim, sablonId: sablon.id, toplu: form.toplu, girisler: form.girisler })
+        else okumayiUygula(aktarim)
       }} />
+      {okumaUyarisi && <Not tur="uyari" className="mb-3">{okumaUyarisi}</Not>}
+      <Onay
+        acik={okumaOnayi !== null}
+        baslik="Mevcut netler değiştirilsin mi?"
+        aciklama="Okunan sayılar, eşleşen derslerde elle girilmiş sayıların veya tamamen okunan grupların toplamlarının yerine geçecek."
+        onayMetni="Okunanı aktar"
+        onOnayla={() => {
+          if (!okumaOnayi) return
+          // Onay beklerken klavyeyle değişen forma eski kararı uygulama.
+          if (okumaOnayi.sablonId !== sablon.id || okumaOnayi.toplu !== toplu || okumaOnayi.girisler !== girisler) {
+            setOkumaUyarisi('Form değişti. Okunan sonuçlar aktarılmadı; yeniden okut.')
+            return
+          }
+          okumayiUygula(okumaOnayi.aktarim)
+        }}
+        onIptal={() => setOkumaOnayi(null)}
+      />
       <div>
       <p className="mb-2 text-xs font-semibold text-muted-foreground">Elle gir</p>
       <Kart className="overflow-hidden p-0 rounded-[18px] border border-border">

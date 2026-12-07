@@ -15,6 +15,7 @@ import {
   type EkranSuresiDurumu,
 } from '@/lib/ekran-suresi'
 import { katmanlariIzle } from '@/lib/geri'
+import { useUygulamaGorunur } from '@/lib/gorunurluk'
 
 /**
  * iOS'ta odak koruması (Pomodoro'nun "Odak koruması" satırının içi).
@@ -43,19 +44,38 @@ export function IosOdakAyarlari({
 }) {
   const [durum, setDurum] = useState<EkranSuresiDurumu | null>(null)
 
-  // İzin Ayarlar'dan da geri alınabiliyor; Rabi'ye dönülünce yeniden sor.
+  const gorunur = useUygulamaGorunur()
+  const etkin = useRef(false)
+  const sorguSurumu = useRef(0)
+  const izinBekleniyor = useRef(false)
+
   useEffect(() => {
-    const tazele = () => void ekranSuresiDurumu().then(setDurum)
-    tazele()
-    const gorunurluk = () => document.visibilityState === 'visible' && tazele()
-    document.addEventListener('visibilitychange', gorunurluk)
-    return () => document.removeEventListener('visibilitychange', gorunurluk)
+    etkin.current = true
+    return () => { etkin.current = false; ++sorguSurumu.current }
   }, [])
 
+  // Ayarlar'dan dönünce tekrar sor, fakat eski yanıt yeni izni ezmesin.
+  useEffect(() => {
+    if (!gorunur || izinBekleniyor.current) return
+    const surum = ++sorguSurumu.current
+    void ekranSuresiDurumu().then((sonuc) => {
+      if (etkin.current && sorguSurumu.current === surum) setDurum(sonuc)
+    })
+  }, [gorunur])
+
   const izinIste = async () => {
-    const izin = await ekranSuresiIzniIste()
-    setDurum((d) => (d ? { ...d, izin } : d))
-    return izin
+    if (izinBekleniyor.current) return null
+    izinBekleniyor.current = true
+    const surum = ++sorguSurumu.current
+    try {
+      await ekranSuresiIzniIste()
+      const sonuc = await ekranSuresiDurumu()
+      if (!etkin.current || sorguSurumu.current !== surum) return null
+      setDurum(sonuc)
+      return sonuc.izin
+    } finally {
+      izinBekleniyor.current = false
+    }
   }
 
   const anahtariDegistir = async () => {

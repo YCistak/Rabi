@@ -35,7 +35,7 @@ const YER_TUTUCU: Record<Exclude<GeriBildirimTuru, 'baska'>, string> = {
 
 const DURUM_METNI: Record<GonderimDurumu, string> = {
   gonderildi: 'Gönderildi, teşekkürler. Her mesaj okunuyor.',
-  bekliyor: 'Kaydedildi; internet gelince kendiliğinden gidecek.',
+  bekliyor: 'Kaydedildi; bağlantı geri geldiğinde yeniden denenecek.',
 }
 
 export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
@@ -108,7 +108,7 @@ export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
         </Not>
 
         {kol.sinirda ? (
-          <Not tur="uyari">Bugünlük sınıra ulaştın; yarın yeniden yazabilirsin.</Not>
+          <Not tur="uyari">Günlük sınıra ulaştın. Sınır {kol.yenilenme} civarında yenilenir.</Not>
         ) : (
           <Buton
             onClick={gonder}
@@ -123,7 +123,7 @@ export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
         {sonDurum && <Not>{DURUM_METNI[sonDurum]}</Not>}
         {kol.bekleyen > 0 && sonDurum !== 'bekliyor' && (
           <Not>
-            {kol.bekleyen} bildirim gönderilmeyi bekliyor; internet gelince gidecek.
+            {kol.bekleyen} bildirim bekliyor. Bağlantı geri geldiğinde gönderim yeniden denenir.
           </Not>
         )}
       </Kart>

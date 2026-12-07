@@ -56,5 +56,6 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     "N denemede toplu girildi" notu kalır. Karşılaştırmadaki eski "dersleri ayrı
     kıyaslanmadı" uyarısı kaldırılmıştır.
   - **Sahte ders verisi yasak:** toplu sonuç derslere bölünüp "Tarih 5 doğru" gibi
-    yazılmaz; sayılar otomatik aktarılmaz. Okut (OCR) ders ders okur; okunan dersi
-    olan grup ders derse döner (grup kutuları boşaltılır).
+    yazılmaz; sayılar otomatik aktarılmaz. Okut (OCR), mevcut grup toplamını ancak
+    grubun bütün dersleri okunduysa ve kullanıcı onayladıysa derslere ayırır.
+    Eksik okunan grubun mevcut toplamına dokunmaz.

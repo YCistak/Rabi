@@ -247,6 +247,7 @@ export function YanlisBankaEkrani({
 
       {acik && (
         <Goruntuleyici
+          key={acik.id}
           soru={acik}
           tekrar={tekrar ? { konum: tekrar.konum, toplam: tekrar.sira.length } : undefined}
           onKapat={kapat}
@@ -542,7 +543,10 @@ function Goruntuleyici({
         )}
       </div>
 
-      <div className="relative flex min-h-0 w-full max-w-md flex-1 items-center justify-center px-3">
+      <div className={cn(
+        'relative flex min-h-0 w-full max-w-md flex-1 items-center justify-center px-3',
+        cizim.kaydediliyor && 'pointer-events-none',
+      )}>
         {url ? (
           <CizimliFotograf url={url} alt={soru.konu ?? soru.ders} cizim={cizim.yuzey} />
         ) : (
@@ -561,19 +565,28 @@ function Goruntuleyici({
           {/* Vazgeç/Kaydet araç çubuğunun hemen üstünde, tam genişlikte: üst
               köşedeki küçük düğmeler başparmaktan uzaktı ve çizim bitince göz
               zaten alttaki araçlarda. */}
-          <div className="flex gap-2">
-            <Buton bicim="ikincil" className="flex-1" onClick={cizim.vazgec}>
+          {cizim.kayitHatasi && <p role="alert" className="text-sm text-white">{cizim.kayitHatasi}</p>}
+          <div className="flex gap-2" aria-busy={cizim.kaydediliyor}>
+            <Buton bicim="ikincil" className="flex-1" disabled={cizim.kaydediliyor} onClick={cizim.vazgec}>
               Vazgeç
             </Buton>
-            <Buton className="flex-1" onClick={() => void cizim.kaydet()}>
+            <Buton className="flex-1" disabled={cizim.kaydediliyor} onClick={() => void cizim.kaydet()}>
               <Check size={18} aria-hidden />
-              Kaydet
+              {cizim.kaydediliyor ? 'Kaydediliyor…' : 'Kaydet'}
             </Buton>
           </div>
-          <CizimAraclari cizim={cizim} />
+          <fieldset disabled={cizim.kaydediliyor} className="min-w-0">
+            <CizimAraclari cizim={cizim} />
+          </fieldset>
         </div>
       ) : (
         <>
+          {cizim.okumaHatasi && (
+            <div className="flex w-full max-w-md items-center gap-2 px-4 text-sm text-white">
+              <p role="status" className="flex-1">Önceki çizim yüklenemedi. Düzenleme kapalı.</p>
+              <Buton bicim="ikincil" onClick={cizim.yenidenOku}>Tekrar yükle</Buton>
+            </div>
+          )}
           <div className="flex w-full max-w-md gap-2 px-4 pb-6 pt-3">
             <Buton
               bicim="tehlike"
@@ -611,7 +624,7 @@ function Goruntuleyici({
                 aşağı itiyor ve başparmaktan uzak, sağ köşede kalıyordu.
                 Çözdüm esnek genişlikte, yer açmak için kendiliğinden kısalıyor. */}
             {url && (
-              <Buton bicim="ikincil" boy="simge" onClick={cizim.basla} aria-label="Fotoğrafın üstüne çiz">
+              <Buton bicim="ikincil" boy="simge" disabled={!cizim.tabanHazir} onClick={cizim.basla} aria-label="Fotoğrafın üstüne çiz">
                 <Pencil size={18} aria-hidden />
               </Buton>
             )}
