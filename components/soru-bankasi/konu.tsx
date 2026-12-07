@@ -116,7 +116,7 @@ export function KonuSayfasi({
       <div className="mt-5 grid grid-cols-2 gap-3">
         {testlereBol(sorular).map((test, sira) => {
           const bas = sira * TEST_BOYUTU
-          const sonuc = testSonucuAl(testler, konu.id, sira)
+          const sonuc = testSonucuAl(testler, konu.id, sira, test.length)
           const kayittan = test.reduce(
             (toplam, _, indeks) => {
               const durum = durumAl(kayit, konu.id, bas + indeks)

@@ -116,11 +116,10 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
         case "devam":
             guard let bitis = await CanliSayac.devam() else { return }
             let bitisMs = bitis.timeIntervalSince1970 * 1000
-            if CanliSayac.kilitAcik {
-                _ = EkranSuresiEklentisi.kalkaniKur(kilitAcik: true, bitisMs: bitisMs)
-            }
+            let kilitUygulanamadi = CanliSayac.kilitAcik &&
+                !EkranSuresiEklentisi.kalkaniKur(kilitAcik: true, bitisMs: bitisMs)
             await bitisBildirimiKur(bitis, mola: CanliSayac.molaMi)
-            haberVer(["komut": "devam", "bitisZamani": bitisMs])
+            haberVer(["komut": "devam", "bitisZamani": bitisMs, "kilitUygulanamadi": kilitUygulanamadi])
 
         case "bitir":
             await CanliSayac.bitir()

@@ -14,6 +14,7 @@ import {
   gununSiraliGorevleri,
   gunuYerVarMi,
   gorevEkle,
+  gorevleriNormalize,
   kalanSure,
   SURE_SECENEKLERI,
   sureYaz,
@@ -26,6 +27,7 @@ import {
   gorevYildizla,
   metniKirp,
   saatKirp,
+  type EskiNot,
   type Gorev,
   type GorevDuzeni,
   type GorevKategorisi,
@@ -56,13 +58,15 @@ const MESAJ_SURESI = 2400
 
 export function YapilacaklarEkrani({
   gorevler,
+  eskiNotlar = [],
   setGorevler,
   tanitim,
   onPomodoroBaslat,
   gorevIzniIste,
 }: {
   gorevler: Gorev[]
-  setGorevler: (guncelleyici: Gorev[] | ((onceki: Gorev[]) => Gorev[])) => void
+  eskiNotlar?: readonly EskiNot[]
+  setGorevler: (guncelleyici: (onceki: Gorev[]) => Gorev[]) => boolean
   /**
    * "Pomodoro ile çalış" işaretli görevin satırındaki sayaç düğmesi: Pomodoro
    * ekranını açıp turu başlatıyor (`AppShell`). Verilmezse düğme çizilmiyor.
@@ -141,21 +145,28 @@ export function YapilacaklarEkrani({
 
   const kaydet = (duzen: GorevDuzeni, duzenlenen?: Gorev) => {
     if (duzenlenen) {
-      const sonuc = gorevDuzenle(gorevler, duzenlenen.id, duzen)
-      if (sonuc) setGorevler(sonuc)
+      const kaydedildi = setGorevler((ham) =>
+        gorevDuzenle(gorevleriNormalize(ham), duzenlenen.id, duzen) ?? ham,
+      )
+      if (!kaydedildi) {
+        soyle('Görev güncellenemedi. Listeyi kontrol edip tekrar dene.')
+        return
+      }
       setSayfa(null)
       soyle('Görev güncellendi.')
       return
     }
     const id = yeniId()
-    const sonuc = gorevEkle(gorevler, { id, gun: secili, ...duzen })
-    if (!sonuc) {
-      soyle(`Bu günün listesi dolu (${EN_COK_GOREV} görev).`)
+    const yeni = { id, gun: secili, ...duzen }
+    const eklendi = tanitim && !gorevEkle(gorevler, yeni)
+      ? false
+      : setGorevler((ham) => gorevEkle(gorevleriNormalize(ham), yeni) ?? ham)
+    if (!eklendi) {
+      soyle('Görev eklenemedi. Liste dolu olabilir veya kayıt yapılamadı.')
       // Turda dolu gün kilitlemesin: tur listedeki ilk görevle sürüyor.
       if (tanitim) tanitim.gorevKaydedildi()
       return
     }
-    setGorevler(sonuc)
     setSayfa(null)
     soyle('Listeye eklendi.')
     if (tanitim) {
@@ -180,12 +191,13 @@ export function YapilacaklarEkrani({
   const menuGorevi = tanitim ? (tanitim.menuAcik ? turSatiri : null) : eylemli
 
   const ertele = (gorev: Gorev) => {
-    const sonuc = gorevErtele(gorevler, gorev.id)
-    if (!sonuc) {
-      soyle(`Ertesi günün listesi dolu (${EN_COK_GOREV} görev).`)
+    const ertelendi = setGorevler((ham) =>
+      gorevErtele(gorevleriNormalize(ham), gorev.id) ?? ham,
+    )
+    if (!ertelendi) {
+      soyle('Görev ertelenemedi. Listeyi kontrol edip tekrar dene.')
       return
     }
-    setGorevler(sonuc)
     soyle('Görev ertesi güne ertelendi.')
   }
 
@@ -250,8 +262,8 @@ export function YapilacaklarEkrani({
                 key={gorev.id}
                 gorev={gorev}
                 gecmis={gecmis}
-                onIsaretle={() => setGorevler((o) => gorevIsaretle(o, gorev.id))}
-                onYildiz={() => setGorevler((o) => gorevYildizla(o, gorev.id))}
+                onIsaretle={() => { if (!setGorevler((o) => o.some((g) => g.id === gorev.id) ? gorevIsaretle(gorevleriNormalize(o), gorev.id) : o)) soyle('Görev değiştirilemedi.') }}
+                onYildiz={() => { if (!setGorevler((o) => o.some((g) => g.id === gorev.id) ? gorevYildizla(gorevleriNormalize(o), gorev.id) : o)) soyle('Görev değiştirilemedi.') }}
                 onEylemler={() => (tanitim ? gorev === turSatiri && tanitim.menuyuAc() : setEylemli(gorev))}
                 onPomodoro={onPomodoroBaslat && (() => onPomodoroBaslat(gorev))}
                 turSatiri={gorev === turSatiri}
@@ -275,6 +287,22 @@ export function YapilacaklarEkrani({
           </div>
         </section>
       </div>
+
+      {eskiNotlar.length > 0 && (
+        <details className="col-span-full min-w-0 rounded-2xl border border-border bg-card px-4 py-2">
+          <summary className="min-h-11 cursor-pointer content-center rounded-lg font-bold focus-visible:outline-2 focus-visible:outline-ring">
+            Eski notlar ({eskiNotlar.length})
+          </summary>
+          <ul role="list" className="space-y-2 pb-2">
+            {eskiNotlar.map((not, i) => (
+              <li key={`${not.id}:${i}`} className="rounded-xl bg-muted p-3">
+                {not.bitti && <span className="mb-1 block text-xs text-muted-foreground">Tamamlandı</span>}
+                <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{not.metin}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {/* Toast: ertelenen görev ekrandan kayboluyor, nereye gittiğini söyleyen
           tek yer bu. Alt menünün üstünde duruyor. */}
@@ -329,7 +357,7 @@ export function YapilacaklarEkrani({
         acik={silinecek !== null}
         baslik="Görev silinsin mi?"
         aciklama={silinecek ? `"${silinecek.metin}" listeden kalkacak.` : ''}
-        onOnayla={() => silinecek && setGorevler((o) => gorevSil(o, silinecek.id))}
+        onOnayla={() => { if (silinecek && !setGorevler((o) => o.some((g) => g.id === silinecek.id) ? gorevSil(gorevleriNormalize(o), silinecek.id) : o)) soyle('Görev silinemedi.') }}
         onIptal={() => setSilinecek(null)}
       />
     </div>
