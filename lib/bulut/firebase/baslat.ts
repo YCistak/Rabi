@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
 import { indexedDBLocalPersistence, initializeAuth, type Auth } from 'firebase/auth'
+import { initializeFirestore, type Firestore } from 'firebase/firestore'
 import { API_ANAHTARI, PROJE_KIMLIGI } from '@/lib/veri/firestore-adresi'
 
 /**
@@ -45,4 +46,16 @@ let kimlikOrnegi: Auth | null = null
 export function kimlikAl(): Auth {
   kimlikOrnegi ??= initializeAuth(uygulamaAl(), { persistence: indexedDBLocalPersistence })
   return kimlikOrnegi
+}
+
+let firestoreOrnegi: Firestore | null = null
+
+/**
+ * Firestore (bulut yedeği). Yerel kalıcı önbellek bilerek açılmıyor: tek
+ * doğru kaynak zaten `lib/depo.ts`; ikinci bir yerel kopya hem yer kaplar
+ * hem de "hangisi doğru" sorusunu açardı. Varsayılan bellek önbelleği yeter.
+ */
+export function firestoreAl(): Firestore {
+  firestoreOrnegi ??= initializeFirestore(uygulamaAl(), {})
+  return firestoreOrnegi
 }
