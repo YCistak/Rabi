@@ -1,4 +1,3 @@
-import { bulutAcikMi } from './bayrak'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
 
 /**
@@ -12,7 +11,9 @@ import type { KimlikSaglayici } from './arayuzler/kimlik'
 let kimlikSozu: Promise<KimlikSaglayici | null> | null = null
 
 export function kimlikSaglayiciAl(): Promise<KimlikSaglayici | null> {
-  if (!bulutAcikMi()) return Promise.resolve(null)
+  // Koşul derleme anında sabite dönsün diye bayrak ifadesi burada satır içi
+  // yazılı (işlev çağrısı katlanmaz); kapalıyken `import()` çıktıya girmez.
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return Promise.resolve(null)
   kimlikSozu ??= import('./firebase/kimlik').then((m) => m.firebaseKimlikOlustur())
   return kimlikSozu
 }
