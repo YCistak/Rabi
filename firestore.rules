@@ -362,6 +362,35 @@ service cloud.firestore {
       allow delete: if sahibi(uid);
     }
 
+    // ------------------------------------------------------------------
+    // Çalışma Odası daveti (Faz 3, plan v3 §4.4).
+    //
+    // RTDB kuralı Firestore'a bakamaz; bu yüzden ARKADAŞLIK doğrulaması burada
+    // yapılır: davet yalnız gönderenin kabul edilmiş arkadaşına yazılabilir
+    // (`arkadaslar/{gönderen}/liste/{alıcı}` bağı; engelleme bağı keser).
+    // Odaya girişi RTDB'deki `izinli` kaydı belirler; davet yalnız alıcıyı
+    // haberdar eder ve oda anahtarını taşır. Belge kimliği = oda kodu.
+    //   - yalnız alıcı okur; alıcı ya da gönderen siler; güncelleme yok;
+    //   - serbest metin yok: `gonderen_ad` gönderenin profilindeki adla aynı olmalı;
+    //   - `zaman` sunucu saati.
+    // Adlar `lib/bulut/sozlesme/oda-yollar.ts` ile aynı (oda-sozlesme.test.ts denetler).
+    // ------------------------------------------------------------------
+    match /oda_davetleri/{alici}/liste/{kod} {
+      allow get, list: if sahibi(alici);
+      allow create: if dogrulanmis() && girisYontemiGecerli()
+        && kod.matches('^[A-HJ-NP-Z2-9]{10}$')
+        && alici != request.auth.uid
+        && request.resource.data.keys().hasOnly(['gonderen', 'gonderen_ad', 'zaman'])
+        && request.resource.data.keys().hasAll(['gonderen', 'gonderen_ad', 'zaman'])
+        && request.resource.data.gonderen == request.auth.uid
+        && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(alici))
+        && request.resource.data.gonderen_ad == get(profilYolu(request.auth.uid)).data.kullanici_adi
+        && request.resource.data.zaman == request.time;
+      allow update: if false;
+      allow delete: if sahibi(alici)
+        || (dogrulanmis() && resource.data.gonderen == request.auth.uid);
+    }
+
     // Başka her yol kapalı.
     match /{diger=**} {
       allow read, write: if false;
