@@ -192,3 +192,12 @@ describe('tahminUret — toplu grup', () => {
     expect(toplu.sinavPuani).toBe(dersDers.sinavPuani)
   })
 })
+
+
+it('aynı gün eklenen iki denemeden son kaydı seçer, daha eski tarih üstün gelmez', () => {
+  const son = { ...tytDenemesi, id: 'tyt2' }
+  const eski = { ...tytDenemesi, id: 'tyt3', tarih: '2026-08-09' }
+  const kayitlar = [tytDenemesi, son, eski]
+  expect(enYeni(kayitlar)).toBe(son)
+  expect(kayitlar.map(({ id }) => id)).toEqual(['tyt1', 'tyt2', 'tyt3'])
+})

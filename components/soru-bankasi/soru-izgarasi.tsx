@@ -38,31 +38,31 @@ export function IzgaraHucreleri({
   onSec: (sira: number) => void
 }) {
   return (
-    <div className="grid grid-cols-6 gap-2" role="list" aria-label="Sorular">
+    <ul className="grid grid-cols-6 gap-2" role="list" aria-label="Sorular">
       {durumlar.map((durum, sira) => {
         const etiket = HUCRE_ETIKETI[durum]
         return (
-          <button
-            key={sira}
-            type="button"
-            role="listitem"
-            onClick={() => onSec(sira)}
-            aria-current={sira === aktif ? 'step' : undefined}
-            aria-label={`Soru ${sira + 1}, ${etiket}${isaretliler.has(sira) ? ', işaretli' : ''}`}
-            className={`rakam relative grid aspect-square min-h-11 place-items-center rounded-xl text-[15px] font-extrabold transition active:scale-95 ${HUCRE_RENGI[durum]} ${sira === aktif ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : ''}`}
-          >
-            {sira + 1}
-            {isaretliler.has(sira) && (
-              <Star
-                size={13}
-                aria-hidden
-                className="absolute -top-1 -right-1 fill-warning-dolu text-warning-dolu drop-shadow-sm"
-              />
-            )}
-          </button>
+          <li key={sira}>
+            <button
+              type="button"
+              onClick={() => onSec(sira)}
+              aria-current={sira === aktif ? 'step' : undefined}
+              aria-label={`Soru ${sira + 1}, ${etiket}${isaretliler.has(sira) ? ', işaretli' : ''}`}
+              className={`rakam relative grid aspect-square min-h-11 w-full place-items-center rounded-xl text-[15px] font-extrabold transition active:scale-95 ${HUCRE_RENGI[durum]} ${sira === aktif ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card' : ''}`}
+            >
+              {sira + 1}
+              {isaretliler.has(sira) && (
+                <Star
+                  size={13}
+                  aria-hidden
+                  className="absolute -top-1 -right-1 fill-warning-dolu text-warning-dolu drop-shadow-sm"
+                />
+              )}
+            </button>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }
 

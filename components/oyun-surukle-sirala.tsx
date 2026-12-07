@@ -47,6 +47,7 @@ export function SurukleSirala({
   const tutulanRef = useRef<number | null>(null)
   /** Parmağın son okunan y'si — kart bir adım kayınca birlikte güncelleniyor. */
   const sonYRef = useRef(0)
+  const olcekRef = useRef(1)
   const kartRef = useRef<HTMLLIElement | null>(null)
   /** Sürüklenen kartın parmağı takip eden kaydırması (piksel). */
   const kaymaRef = useRef(0)
@@ -60,7 +61,10 @@ export function SurukleSirala({
   const basildi = (olay: React.PointerEvent<HTMLLIElement>, sira: number) => {
     if (kilitli) return
     tutulanRef.current = sira
-    sonYRef.current = olay.clientY
+    // İşaretçi ekran pikseli, kart adımı yerleşim pikseli kullanıyor.
+    const olcek = olay.currentTarget.getBoundingClientRect().height / KART_YUKSEKLIGI
+    olcekRef.current = Number.isFinite(olcek) && olcek > 0 ? olcek : 1
+    sonYRef.current = olay.clientY / olcekRef.current
     kartRef.current = olay.currentTarget
     kaydir(0)
     olay.currentTarget.setPointerCapture(olay.pointerId)
@@ -70,7 +74,8 @@ export function SurukleSirala({
     const tutulan = tutulanRef.current
     if (kilitli || tutulan === null) return
 
-    const fark = olay.clientY - sonYRef.current
+    const y = olay.clientY / olcekRef.current
+    const fark = y - sonYRef.current
     kaydir(fark)
 
     /*
@@ -90,7 +95,7 @@ export function SurukleSirala({
     onDegis(tasi(dizilim, tutulan, hedef))
     tutulanRef.current = hedef
     sonYRef.current += yon * ADIM
-    kaydir(olay.clientY - sonYRef.current)
+    kaydir(y - sonYRef.current)
   }
 
   const birakildi = () => {
