@@ -52,3 +52,21 @@ Görünmüyorsa kural kodla uyuşmuyor demektir; kuralı eski hâline döndür v
 Koddaki gönderilen alanlar değişirse (`lib/hata-bildirimi.ts` → `formVerisi()`,
 `lib/geri-bildirim.ts` → `geriBildirimFormVerisi()`), `firestore.rules` da aynı
 değişiklikle güncellenip yeniden yayınlanmalı.
+
+## 6. Çevrimiçi yedek kuralları (Faz 1) ve emülatör testleri
+
+`firestore.rules` artık `kullanicilar/{uid}/belgeler/{belge}` bloğunu da içerir
+(yalnız sahibi; Google/Apple/e-posta girişi; zarfta `riza_surumu >= 1`; yeni belge
+`surum == 1`, güncelleme `surum + 1`; içerik en çok 900000 karakter; alanlar sayılı;
+`guncelleme` sunucu saati). Adlar ve sınırlar `lib/bulut/sozlesme/yollar.ts` ile birebir;
+`yollar.test.ts` denetler.
+
+Yayınlamadan önce emülatörde dene (gerçek projeye bağlanmaz, proje `demo-rabi`):
+
+```
+set -x JAVA_HOME /usr/lib/jvm/java-21-openjdk
+npm run test:kurallar
+```
+
+Gerekenler: Java 21 ve `firebase` CLI (`npm i -g firebase-tools`). Emülatör portu
+`firebase.json`'da 8085 (8080 bu makinede dolu). Yayın yine yukarıdaki gibi elle, konsoldan.

@@ -101,9 +101,22 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
   `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
   (eklentinin peer aralığı 13'ü dışlıyor).
-- Faz 0'da yalnız giriş var (Google, Apple yalnız iOS, e-posta/şifre); kullanıcı verisi
-  buluta gitmez. Yaş kapısı/rıza, yedek, arkadaş sonraki fazlarda; bunlar gelmeden
-  bayrak yayında açılmaz. Gizlilik sayfaları, Data Safety, App Privacy ve
+- Giriş (Google, Apple yalnız iOS, e-posta/şifre) tek başına veri göndermez. **Faz 1
+  bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yaş/rıza kaydıyla başlar;
+  izin her gönderimde yeniden sorulur. Neyin gittiğini **yalnız**
+  `lib/bulut/sozlesme/kayit-defteri.ts` söyler (yeni yerel anahtar oraya yazılmazsa
+  derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, rıza kaydı, cihaz anahtarları,
+  bildirim kuyrukları buluta çıkmaz. Yerel depo tek doğru kaynak; `lib/depo.ts` `yaz()`
+  yalnız `depoDegisti` olayını çağırır (bayrak kapalıyken boş).
+- Yalnız Spark: kota dolunca (`resource-exhausted`) o gün otomatik gönderim durur,
+  kullanıcıya sakin not, ertesi gün kaldığı yerden; ücretli plana geçilmez. Günlük
+  belge yazma tavanı istemcide (`GUNLUK_TAVAN`).
+- `firestore.rules` → `kullanicilar/{uid}/belgeler`: sahiplik, rıza alanı, sürüm kilidi,
+  boyut. Kural testleri `npm run test:kurallar` (Firebase Emulator, Java 21, global
+  `firebase` CLI; proje `demo-rabi`, gerçek projeye bağlanmaz). Konsola dağıtım
+  kullanıcı elinden.
+- Arkadaş, sıralama, oda (Faz 2+) e-posta doğrulaması ister; yedek istemez. Bunlar
+  bitmeden bayrak yayında açılmaz. Gizlilik sayfaları, Data Safety, App Privacy ve
   `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte güncellenir.
 
 ## Yasal metinler
