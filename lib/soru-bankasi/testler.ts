@@ -31,8 +31,18 @@ export function testleriCoz(ham: unknown): SoruBankasiTestleri {
 }
 
 /** `test` sıfırdan başlayan sıra; kayıtta ekrandaki numarayla (1'den) durur. */
-export function testSonucuAl(testler: SoruBankasiTestleri, konu: string, test: number): TestSonucKaydi | undefined {
-  return testler[konu]?.[String(test + 1)]
+export function testSonucuAl(
+  testler: SoruBankasiTestleri,
+  konu: string,
+  test: number,
+  soruSayisi?: number,
+): TestSonucKaydi | undefined {
+  const sonuc = testler[konu]?.[String(test + 1)]
+  // Son, kısa teste soru eklenmişse eski sonuç yeni soruları kapsamıyor.
+  if (sonuc && soruSayisi !== undefined && sonuc.dogru + sonuc.yanlis + sonuc.bos !== soruSayisi) {
+    return undefined
+  }
+  return sonuc
 }
 
 export function testSonucuYaz(

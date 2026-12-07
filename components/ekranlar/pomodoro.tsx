@@ -45,6 +45,7 @@ import {
   pomodoroKomutuGelince,
   type PomodoroKomutu,
 } from '@/lib/odak-kilidi'
+import { gecikmeliDinleyiciyiKur } from '@/lib/gecikmeli-dinleyici'
 import { useGeriKatmani } from '@/lib/geri'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { OdakKurulum } from '@/components/ekranlar/odak-kurulum'
@@ -151,6 +152,8 @@ export function PomodoroEkrani({
    * anlamazdı; uyarının tek işi kesilen turu görünür kılmak.
    */
   const [kirilanKilit, setKirilanKilit] = useState(false)
+  const [kilitHatasiBitisi, setKilitHatasiBitisi] = useState<number | null>(null)
+  const kilitDenemesi = useRef(0)
 
   const calarRef = useRef<SesCalar | null>(null)
   const baslangicRef = useRef<string | null>(null)
@@ -173,13 +176,22 @@ export function PomodoroEkrani({
     return calarRef.current
   }, [])
 
-  // Bileşen sökülürken ses ve ekran kilidi bırakılmalı, yoksa arka planda kalır.
+  // Yalnız çalışan sayaç ekranı açık tutar. Duraklatma, doğal bitiş,
+  // sıfırlama ve ekranın kapanması önceki isteği aynı yerden bırakır.
+  useEffect(() => {
+    if (demoVeri || !calisiyor || !ayar.ekraniAcikTut || !Capacitor.isNativePlatform()) return
+    void KeepAwake.keepAwake().catch(() => {})
+    return () => {
+      void KeepAwake.allowSleep().catch(() => {})
+    }
+  }, [demoVeri, calisiyor, ayar.ekraniAcikTut])
+
+  // Bileşen sökülürken sesi ve yerli odak kilidini bırak.
   useEffect(() => {
     if (demoVeri) return
     return () => {
       calarRef.current?.kapat()
       calarRef.current = null
-      if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
       void pomodoroIptal()
       void odakKilidiniBitir()
     }
@@ -336,6 +348,8 @@ export function PomodoroEkrani({
     */
     const korumaliTur = asama === 'calisma'
     const kilitIstendi = korumaliTur && ayar.odakKilidi
+    const deneme = ++kilitDenemesi.current
+    setKilitHatasiBitisi(null)
     void odakKilidiniBaslat(
       kilitIstendi ? ayar.kilitliUygulamalar : [],
       bitis,
@@ -349,10 +363,11 @@ export function PomodoroEkrani({
       kilitIstendi,
       toplamDakika * 60,
       asama !== 'calisma',
-    )
-    if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
-      void KeepAwake.keepAwake().catch(() => {})
-    }
+    ).then((kilitlendi) => {
+      if (iosMu() && kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) {
+        setKilitHatasiBitisi(bitis)
+      }
+    })
   }
 
   /**
@@ -368,7 +383,6 @@ export function PomodoroEkrani({
     calarRef.current?.durdur()
     void pomodoroIptal()
     void odakKilidiniDuraklat()
-    if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
   }
 
   /**
@@ -479,12 +493,8 @@ export function PomodoroEkrani({
     iptalRef.current = kilidiKir
   })
   useEffect(() => {
-    let birak: () => void = () => {}
     if (demoVeri) return
-    void odakKilidiKapatilinca(() => iptalRef.current()).then((kaldir) => {
-      birak = kaldir
-    })
-    return () => birak()
+    return gecikmeliDinleyiciyiKur<void>(odakKilidiKapatilinca, () => iptalRef.current())
   }, [demoVeri])
 
   /**
@@ -504,19 +514,17 @@ export function PomodoroEkrani({
       setBitisZamani(null)
       calarRef.current?.durdur()
       void pomodoroIptal()
-      if (Capacitor.isNativePlatform()) void KeepAwake.allowSleep().catch(() => {})
       return
     }
     if (veri.komut === 'devam') {
+      ++kilitDenemesi.current
+      setKilitHatasiBitisi(veri.kilitUygulanamadi ? veri.bitisZamani : null)
       setBitisZamani(veri.bitisZamani)
       setDokunulmadi(false)
       const calar = calarAl()
     calar.sesSeviyesi(ayar.sesSeviyesi)
     calar.hazirla()
       void pomodoroPlanla(veri.bitisZamani, asama !== 'calisma')
-      if (ayar.ekraniAcikTut && Capacitor.isNativePlatform()) {
-        void KeepAwake.keepAwake().catch(() => {})
-      }
       return
     }
     // "Turu bitir": servis kendini çoktan durdurdu, burada sayaç başa dönüyor.
@@ -528,12 +536,8 @@ export function PomodoroEkrani({
     komutRef.current = bildirimKomutu
   })
   useEffect(() => {
-    let birak: () => void = () => {}
     if (demoVeri) return
-    void pomodoroKomutuGelince((veri) => komutRef.current(veri)).then((kaldir) => {
-      birak = kaldir
-    })
-    return () => birak()
+    return gecikmeliDinleyiciyiKur(pomodoroKomutuGelince, (veri) => komutRef.current(veri))
   }, [demoVeri])
 
   /**
@@ -595,7 +599,7 @@ export function PomodoroEkrani({
   const korumaVar = ayar.odakKilidi || (!iosMu() && ayar.rahatsizEtme)
   const korumaOzeti = iosMu()
     ? ayar.odakKilidi
-      ? 'Kilit açık'
+      ? 'Kilit tercihi açık'
       : 'Kilit kapalı'
     : !korumaVar
       ? 'Kilit ve rahatsız etme kapalı'
@@ -898,6 +902,7 @@ export function PomodoroEkrani({
           mola={molaMi}
           bitisZamani={bitisZamani}
           calisiyor={calisiyor}
+          kilitUygulanamadi={bitisZamani !== null && kilitHatasiBitisi === bitisZamani}
           dokunulmadi={dokunulmadi}
           tur={tur}
           turSayisi={ayar.turSayisi}
@@ -928,6 +933,7 @@ function CalismaSahnesi({
   mola,
   bitisZamani,
   calisiyor,
+  kilitUygulanamadi,
   dokunulmadi,
   tur,
   turSayisi,
@@ -945,6 +951,7 @@ function CalismaSahnesi({
   mola: boolean
   bitisZamani: number | null
   calisiyor: boolean
+  kilitUygulanamadi: boolean
   dokunulmadi: boolean
   tur: number
   turSayisi: number
@@ -1015,6 +1022,11 @@ function CalismaSahnesi({
             <Sayac kalan={kalan} oran={oran} mola={mola} boyut={300} kalinlik={10} altYazi={altSatir} buyuk />
           </span>
           <TurNoktalari tur={tur} turSayisi={turSayisi} gizli={turlarGizli} genis className="yatay:hidden" />
+          {kilitUygulanamadi && (
+            <p role="status" className="text-center text-sm font-medium text-muted-foreground">
+              Odak kilidi uygulanamadı. Sayaç kilitsiz devam ediyor.
+            </p>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
