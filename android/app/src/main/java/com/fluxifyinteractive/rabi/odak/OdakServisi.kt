@@ -102,7 +102,10 @@ class OdakServisi : Service() {
      * Tur başlamadan önceki Rahatsız Etme süzgeci — bitince buraya dönülüyor.
      * `0` "susturma yapılmadı" demek (`INTERRUPTION_FILTER_UNKNOWN`).
      */
-    private var oncekiSuzgec = 0
+    private val odakSuzgeci = OdakSuzgeci(
+        oncelik = NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+        tumu = NotificationManager.INTERRUPTION_FILTER_ALL,
+    )
 
     /**
      * Yasaklı uygulamanın sesini kesmek için alınan ses odağı.
@@ -223,6 +226,7 @@ class OdakServisi : Service() {
         turKurulu = true
         calisiyor = true
         if (niyet?.getBooleanExtra(EK_RAHATSIZ_ETME, false) == true) sustur()
+        else sesiGeriVer()
         // Tur başlamadan önce açılmış bir video hâlâ çalıyor olabilir; kilidin
         // ilk işi onu susturmak.
         if (yasakli.isNotEmpty()) baslarkenCalaniSustur()
@@ -486,32 +490,35 @@ class OdakServisi : Service() {
      * susturan bir odak modu, iki saat çalışan öğrencinin telefonunu ulaşılmaz
      * yapardı — kimse böyle bir özelliği ikinci kez açmaz.
      *
-     * Önceki süzgeç saklanıyor: kullanıcı tur başlamadan önce zaten Rahatsız
-     * Etme'deyse tur bitince "kapalı"ya çekmek, onun kendi ayarını bozmak
-     * olurdu.
+     * Android 15 ve üstünde güncel hedef SDK bu uygulamanın kendi kuralını
+     * kullanır. Önceki sürümlerde genel süzgece ancak açıksa dokunuruz.
      */
     private fun sustur() {
         if (!Izinler.rahatsizEtmeVar(this)) return
         try {
             val yonetici = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            oncekiSuzgec = yonetici.currentInterruptionFilter
-            yonetici.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-        } catch (hata: Exception) {
+            val uygulamaKurali = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+                applicationInfo.targetSdkVersion >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+            odakSuzgeci.etkinlestir(
+                uygulamaKurali,
+                anlik = { yonetici.currentInterruptionFilter },
+                uygula = yonetici::setInterruptionFilter,
+            )
+        } catch (_: Exception) {
             // İzin tur ortasında geri alınmış olabilir; kilit bundan etkilenmiyor.
-            oncekiSuzgec = 0
         }
     }
 
     private fun sesiGeriVer() {
-        val onceki = oncekiSuzgec
-        oncekiSuzgec = 0
-        if (onceki == 0 || !Izinler.rahatsizEtmeVar(this)) return
+        if (!Izinler.rahatsizEtmeVar(this)) return
         try {
             val yonetici = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            yonetici.setInterruptionFilter(onceki)
-        } catch (hata: Exception) {
-            // Geri alınamazsa kullanıcı Rahatsız Etme'yi kendisi kapatabiliyor;
-            // çökmek sessiz kalmış bir telefondan daha kötü.
+            odakSuzgeci.birak(
+                anlik = { yonetici.currentInterruptionFilter },
+                uygula = yonetici::setInterruptionFilter,
+            )
+        } catch (_: Exception) {
+            // Android süzgeci değiştirmeyi reddetti; servis çökmemeli.
         }
     }
 
