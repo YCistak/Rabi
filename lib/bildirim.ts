@@ -120,6 +120,15 @@ export async function pomodoroIptal() {
   }
 }
 
+let hatirlatmaSirasi: Promise<void> = Promise.resolve()
+let hatirlatmaSurumu = 0
+
+/** Eski bir işlem daha yeni planın veya iptalin üzerine yazmasın. */
+function hatirlatmaIsleminiSirala(islem: () => Promise<void>): Promise<void> {
+  hatirlatmaSirasi = hatirlatmaSirasi.then(islem, islem)
+  return hatirlatmaSirasi
+}
+
 /**
  * Günlük hatırlatmaları kurar.
  *
@@ -137,45 +146,53 @@ export async function hatirlatmaPlanla({
   saat,
   dakika,
   bugunGirdiVar,
-  simdi = new Date(),
+  simdi,
 }: {
   saat: number
   dakika: number
   bugunGirdiVar: boolean
   simdi?: Date
 }) {
-  if (!(await izinVarMi())) return
+  const surum = ++hatirlatmaSurumu
+  return hatirlatmaIsleminiSirala(async () => {
+    if (surum !== hatirlatmaSurumu || !(await izinVarMi())) return
+    if (surum !== hatirlatmaSurumu) return
 
-  const planlar = hatirlatmaPlanlari(simdi, saat, dakika, bugunGirdiVar)
-
-  try {
-    await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
-    await LocalNotifications.schedule({
-      notifications: planlar.map(({ zaman, baslik, metin }, i) => ({
-        id: HATIRLATMA_ILK_ID + i,
-        title: baslik,
-        body: metin,
-        ...GORUNUS,
-        schedule: {
-          at: zaman,
-          // Tam saatli alarm istenmiyor: günlük hatırlatmada dakika hassasiyeti
-          // gereksiz, karşılığında SCHEDULE_EXACT_ALARM gerekçesi gerekiyor.
-          allowWhileIdle: false,
-        },
-      })),
-    })
-  } catch {
-    // Bildirim kurulamasa da uygulama çalışmaya devam etsin.
-  }
+    try {
+      await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
+      // İzin veya iptal beklenirken yeni ayar geldiyse eski bir alarm kurma.
+      if (surum !== hatirlatmaSurumu) return
+      const planlar = hatirlatmaPlanlari(simdi ?? new Date(), saat, dakika, bugunGirdiVar)
+      await LocalNotifications.schedule({
+        notifications: planlar.map(({ zaman, baslik, metin }, i) => ({
+          id: HATIRLATMA_ILK_ID + i,
+          title: baslik,
+          body: metin,
+          ...GORUNUS,
+          schedule: {
+            at: zaman,
+            // Tam saatli alarm istenmiyor: günlük hatırlatmada dakika hassasiyeti
+            // gereksiz, karşılığında SCHEDULE_EXACT_ALARM gerekçesi gerekiyor.
+            allowWhileIdle: false,
+          },
+        })),
+      })
+    } catch {
+      // Bildirim kurulamasa da uygulama çalışmaya devam etsin.
+    }
+  })
 }
 
 export async function hatirlatmaIptal() {
+  hatirlatmaSurumu++
   if (!eklentiVar()) return
-  try {
-    await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
-  } catch {
-    // yoksay
-  }
+  return hatirlatmaIsleminiSirala(async () => {
+    try {
+      await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
+    } catch {
+      // yoksay
+    }
+  })
 }
 
 /** Yerel bildirim bu ortamda var mı — tarayıcıda (geliştirme, web) yok. */
