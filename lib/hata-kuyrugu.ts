@@ -28,9 +28,8 @@ import { useUygulamaGorunur } from './gorunurluk'
 import { bildirimYenilenmeYazisi, useBildirimGunu } from './bildirim-gunu'
 import {
   bildirimEkle,
-  denemeArtir,
   gonderilecekler,
-  gonderildiIsaretle,
+  gonderimSonucunuIsle,
   sebepGuncelle,
   sinirdaMi,
   type HataBildirimi,
@@ -74,8 +73,9 @@ export function useHataBildirimi(): BildirimKolu {
     sonDeneme.current = Date.now()
     void bildirimleriGonder(bekleyen)
       .then(({ gonderilen, basarisiz }) => {
-        if (gonderilen.length > 0) setBildirimler((l) => gonderildiIsaretle(l, gonderilen))
-        if (basarisiz.length > 0) setBildirimler((l) => denemeArtir(l, basarisiz))
+        if (gonderilen.length > 0 || basarisiz.length > 0) {
+          setBildirimler((l) => gonderimSonucunuIsle(l, bekleyen, gonderilen, basarisiz))
+        }
       })
       .finally(() => {
         calisiyor.current = false
