@@ -384,6 +384,15 @@ export function PomodoroEkrani({
     void odakKilidiniDuraklat()
   }
 
+  const sayaciDuraklat = () => {
+    if (bitisZamani === null) return
+    const anlikKalan = kalanSaniye(bitisZamani)
+    // Süre dolmuşsa mevcut zamanlayıcı doğal bitişi tek kez işlesin.
+    if (anlikKalan === 0) return
+    setKalan(anlikKalan)
+    duraklat()
+  }
+
   /**
    * Sahnenin geri oku: tur bitmiyor, duraklıyor. Hazırlık ekranı kalan
    * süreyi ve "Devam et" düğmesini gösteriyor; oradan basınca sahne aynı
@@ -395,7 +404,7 @@ export function PomodoroEkrani({
       onArkaPlan()
       return
     }
-    if (calisiyor) duraklat()
+    if (calisiyor) sayaciDuraklat()
   }
 
   /*
@@ -909,7 +918,7 @@ export function PomodoroEkrani({
           onGeri={sahnedenCik}
           onBitir={turuBitir}
           onBaslat={baslat}
-          onDuraklat={duraklat}
+          onDuraklat={sayaciDuraklat}
           onAtla={atla}
         />,
         document.body,
