@@ -20,9 +20,20 @@
 
 import { HAZIR_SABLONLAR } from './sablonlar'
 import type { PuanTuru, Sablon, SablonDers } from './types'
+import { yeniId } from './utils'
 
 export const SEVIYE_SINIFLARI = [9, 10, 11, 12] as const
 export type SeviyeSinifi = (typeof SEVIYE_SINIFLARI)[number]
+
+/** Silinen bir özel dersin kimliği aynı düzenlemede yeni bir derse verilmez. */
+export function yeniOzelDersKimligi(ayrilan: Set<string>, kimlikUret = yeniId): string {
+  const taban = `ders-${kimlikUret()}`
+  let kimlik = taban
+  let ek = 2
+  while (ayrilan.has(kimlik)) kimlik = `${taban}-${ek++}`
+  ayrilan.add(kimlik)
+  return kimlik
+}
 
 /** 11 ve 12'de seviye tespit alanın AYT'si gibi; alan seçilmeden şablon belli değil. */
 export function alanGerekir(sinif: SeviyeSinifi): boolean {
