@@ -70,3 +70,31 @@ npm run test:kurallar
 
 Gerekenler: Java 21 ve `firebase` CLI (`npm i -g firebase-tools`). Emülatör portu
 `firebase.json`'da 8085 (8080 bu makinede dolu). Yayın yine yukarıdaki gibi elle, konsoldan.
+
+## 7. Arkadaş, kullanıcı adı ve sıralama kuralları (Faz 2)
+
+Hepsi `dogrulanmis()` ister (e-postası doğrulanmış ya da Google/Apple hesabı). Adlar ve
+sınırlar `lib/bulut/sozlesme/arkadas-yollar.ts` ile birebir; gün sayılarının düzenli ifadesi
+`arkadas-dto.ts` → `gunlerDeseni()` ile üretilir. `arkadas-sozlesme.test.ts` kural dosyasını
+metin olarak denetler (emülatör gerekmez); davranışı `kurallar-test/arkadas.kurallar.test.ts`
+sınar (`npm run test:kurallar`).
+
+| Yol | Ne |
+| --- | --- |
+| `kullanicilar/{uid}` | profil: kullanıcı adı, yaş grubu, kod, `ad_degisim`; yalnız sahibi okur |
+| `kullanici_adlari/{ad}` | benzersizlik = belge kimliği; **okuma kapalı** (ad → uid araması yok) |
+| `kodlar/{kod}` | arkadaş kodu → uid; tek belge `get`, liste yok |
+| `istekler/{hedef}/gelen/{gonderen}` | arkadaşlık isteği; engel ve zaten-arkadaş denetli |
+| `arkadaslar/{uid}/liste/{diger}` | iki yönlü bağ, kabulde tek yazımda; iki taraf da siler |
+| `engeller/{uid}/liste/{hedef}` | yalnız sahibi |
+| `sikayetler/{id}` | yalnız `create`, sabit sebep, serbest metin yok |
+| `ozetler/{uid}/haftalar/{pazartesi}` | haftalık özet; sahibi yazar, sahibi ve **kabul edilmiş arkadaş** okur |
+
+Bilmen gerekenler:
+- Kural değerlendirmesi istek başına **1000 ifadeyle** sınırlı; yedi günlük özet bu yüzden
+  tek dizge + tek düzenli ifade. Özet alanı eklenirse düzenli ifade (`gunlerDeseni`) ve
+  `firestore.rules` birlikte güncellenir, yoksa test kırılır.
+- Ad değişimi: en az 7 gün arayla (`ad_degisim`); eski ad aynı yazımda bırakılır.
+- Arkadaş özeti okuması `exists()` yüzünden **2 okuma** faturalanır (Spark 50 bin/gün).
+  İstemci önbelleği 5 dakika (`ArkadasOnbellegi`); arkadaş sayısı en çok 50 (istemci).
+- Şikâyet kayıtları hesap silinse de kalır (güvenlik kaydı); konsoldan okunur.

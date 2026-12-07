@@ -115,9 +115,20 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   boyut. Kural testleri `npm run test:kurallar` (Firebase Emulator, Java 21, global
   `firebase` CLI; proje `demo-rabi`, gerçek projeye bağlanmaz). Konsola dağıtım
   kullanıcı elinden.
-- Arkadaş, sıralama, oda (Faz 2+) e-posta doğrulaması ister; yedek istemez. Bunlar
-  bitmeden bayrak yayında açılmaz. Gizlilik sayfaları, Data Safety, App Privacy ve
-  `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte güncellenir.
+- **Faz 2 arkadaşlar** (`lib/bulut/arkadas/`, `components/ekranlar/arkadaslar.tsx`):
+  kullanıcı adını kullanıcı kendisi seçer (benzersiz, 3–20 karakter, a-z 0-9 `_` `.`;
+  Türkçe harfler ASCII'ye katlanır; küfür ve kişisel bilgi filtresi **yalnız istemcide**,
+  Rules yalnız biçim/uzunluk). Ad ile arama **yok**, yalnız arkadaş kodu (18 altı da
+  yalnız kodla eklenir). Sıralama yalnız arkadaşlar arasında; sohbet ve serbest metin
+  yok; şikâyet sebebi sabit seçenek. E-posta doğrulanmamış hesap arkadaş/sıralamaya
+  giremez (yedek serbest). Elle girilen Soru Takibi sıralamaya katılır; Rules ham
+  kayıtlara bakamaz, yalnız tavan koyar (hile tamamen engellenmez). Arka plan özet
+  yayını (`arkadas-arka-plan.ts`) yalnız profili olan cihazda çalışır. Yeni yerel
+  anahtarlar: `rabi-soru-sayaci` (ANAHTARLAR, gitmez), `rabi-cevrimici-profil` (ipucu).
+  Oda (Faz 4) hâlâ bekliyor. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
+  (kullanıcı adı, arkadaş listesi, haftalık istatistik, şikâyet/engel kayıtları), Data
+  Safety, App Privacy ve `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte
+  güncellenir (bu dal onlara dokunmadı).
 
 ## Yasal metinler
 
