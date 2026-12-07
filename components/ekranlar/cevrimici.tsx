@@ -8,7 +8,7 @@
  * başına veri göndermez; yaş + açık rıza ekranından sonra Yedekleme kartı
  * açılır (Faz 1). Doğrulanmamış e-posta hesabı da yedek yapabilir; arkadaş,
  * sıralama ve oda doğrulama ister. Faz 2: Arkadaşlar bölümü (kullanıcı adı
- * seçimi bu bölümün zorunlu ilk adımıdır).
+ * seçimi bu bölümün zorunlu ilk adımıdır). Faz 3: bölümün altında Çalışma Odası.
  */
 
 import { useState } from 'react'
@@ -19,13 +19,14 @@ import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
 import type { YedekDurumTuru } from '@/lib/bulut/senkron/yonetici'
+import type { PomodoroSeans } from '@/lib/types'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
 const PAROLA_EN_AZ = 8
 
 const SAGLAYICI_ADI = { google: 'Google', apple: 'Apple', eposta: 'E-posta' } as const
 
-export function CevrimiciEkrani() {
+export function CevrimiciEkrani({ onSeansBitti }: { onSeansBitti: (seans: PomodoroSeans) => void }) {
   const kimlik = useKimlik()
 
   return (
@@ -40,7 +41,7 @@ export function CevrimiciEkrani() {
       ) : kimlik.kullanici ? (
         <div className="space-y-3">
           <HesapKarti kimlik={kimlik} />
-          <ArkadaslarBolumu kimlik={kimlik} />
+          <ArkadaslarBolumu kimlik={kimlik} onSeansBitti={onSeansBitti} />
           <YedeklemeKarti kimlik={kimlik} />
         </div>
       ) : (

@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Çevrimiçi → Arkadaşlar (Faz 2): kullanıcı adı seçimi, kodum, kodla ekle,
+ * Çevrimiçi → Arkadaşlar (Faz 2; Çalışma Odası Faz 3'te alt kart olarak eklendi): kullanıcı adı seçimi, kodum, kodla ekle,
  * istekler, liste, arkadaş kartı ve arkadaşlar arası haftalık sıralama.
  *
  * Yeni mekanik yok: avatar yok (kullanıcı adı + rozet sayısı + istatistikler),
@@ -13,6 +13,7 @@
 import { useEffect, useState } from 'react'
 import { Ban, Check, Copy, Flag, RefreshCw, UserMinus, UserPlus, X } from 'lucide-react'
 import { Alan, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
+import { CalismaOdasiKarti } from '@/components/ekranlar/calisma-odasi'
 import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
@@ -21,6 +22,7 @@ import type { HaftalikOzet } from '@/lib/bulut/arayuzler/arkadas'
 import type { KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '@/lib/bulut/sozlesme/arkadas-yollar'
 import { OYUNLAR } from '@/lib/oyunlar/tanim'
+import type { PomodoroSeans } from '@/lib/types'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
 
 type Sekme = 'siralama' | 'arkadaslar' | 'istekler' | 'ekle'
@@ -37,7 +39,14 @@ const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
 const oyunAdi = (id: string) => OYUNLAR.find((o) => o.id === id)?.ad ?? id
 
 /** Çevrimiçi ekranının Arkadaşlar bölümü; yalnız giriş + rıza varken çizilir. */
-export function ArkadaslarBolumu({ kimlik }: { kimlik: KimlikKolu }) {
+export function ArkadaslarBolumu({
+  kimlik,
+  onSeansBitti,
+}: {
+  kimlik: KimlikKolu
+  /** Çalışma Odası'nda biten çalışma turu (yerel pomodoro geçmişine eklenir). */
+  onSeansBitti: (seans: PomodoroSeans) => void
+}) {
   const ark = useArkadas(kimlik)
   const [sekme, setSekme] = useState<Sekme>('siralama')
 
@@ -100,6 +109,8 @@ export function ArkadaslarBolumu({ kimlik }: { kimlik: KimlikKolu }) {
           {ark.yukleniyor ? 'Yükleniyor…' : 'Yenile'}
         </Buton>
       </Kart>
+
+      <CalismaOdasiKarti uid={kimlik.kullanici?.uid ?? null} ark={ark} onSeansBitti={onSeansBitti} />
 
       <AdKarti ark={ark} />
     </div>
