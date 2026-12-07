@@ -74,3 +74,6 @@ public/ocr/okuma-iscisi.js
 .env
 .env.local
 .env.*.local
+
+# Konsoldan inen iOS Firebase yapılandırması (sır gibi ele alınır)
+ios/App/App/GoogleService-Info.plist
