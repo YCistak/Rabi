@@ -276,6 +276,45 @@ export function metniKirp(metin: string): string {
   return metin.trim().slice(0, EN_UZUN_GOREV)
 }
 
+/** İlk Yapılacaklar tahtasının çok satırlı not kaydı. */
+export type EskiNot = {
+  id: string
+  metin: string
+  renk: 'sari' | 'pembe' | 'mavi' | 'yesil' | 'mor'
+  x: number
+  y: number
+  bitti: boolean
+  gun?: string
+  olusturma?: string
+}
+
+export type YapilacakKaydi = Gorev | EskiNot
+
+export function eskiNotMu(ham: unknown): ham is EskiNot {
+  if (typeof ham !== 'object' || ham === null) return false
+  const n = ham as Partial<EskiNot>
+  return typeof n.id === 'string' && n.id.length > 0
+    && typeof n.metin === 'string'
+    && typeof n.renk === 'string' && ['sari', 'pembe', 'mavi', 'yesil', 'mor'].includes(n.renk)
+    && typeof n.x === 'number' && Number.isFinite(n.x)
+    && typeof n.y === 'number' && Number.isFinite(n.y)
+    && typeof n.bitti === 'boolean'
+}
+
+export function eskiNotlariAyir(ham: unknown): EskiNot[] {
+  return Array.isArray(ham) ? ham.filter(eskiNotMu) : []
+}
+
+/** Tarihli görev işlemleri eski notların metnini kısaltmaz veya silmez. */
+export function gorevleriNotlariKoruyarakGuncelle(
+  ham: YapilacakKaydi[],
+  islem: (gorevler: Gorev[]) => Gorev[],
+): YapilacakKaydi[] {
+  const onceki = gorevleriNormalize(ham)
+  const sonraki = islem(onceki)
+  return sonraki === onceki ? ham : [...sonraki, ...eskiNotlariAyir(ham)]
+}
+
 /**
  * Kayıttan okunan listeyi güncel şemaya uydurur.
  *
@@ -284,7 +323,7 @@ export function metniKirp(metin: string): string {
  *
  * Göç (kayıt sürümsüz bir dizi; şemayı okurken burası çeviriyor, eski
  * yedekler de aynı yoldan geçiyor):
- *  - tahta dönemi kâğıdı: konum atılıyor, kategorisi yoksa "Diğer";
+ *  - tahta kâğıdı: görev listesine alınmaz, ayrı arşivde korunur;
  *  - dilim dönemi görevi: `dilim` atılıyor, görev **saatsiz** kalıyor —
  *    dilimden saat uydurulmuyor;
  *  - saat bozuksa (`saatKirp` geçmiyorsa) saatsiz.
@@ -303,15 +342,17 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
   /** Gün başına kaç görev yazıldı — sınır burada tutuluyor. */
   const sayac = new Map<string, number>()
   for (const kayit of ham) {
-    if (typeof kayit !== 'object' || kayit === null) continue
+    if (typeof kayit !== 'object' || kayit === null || eskiNotMu(kayit)) continue
     const g = kayit as Partial<Gorev>
     if (typeof g.id !== 'string' || g.id === '') continue
     // Günü olmayan kayıt hiçbir güne ait değil; haftalık eleme onu atıyor.
-    if (typeof g.gun !== 'string') continue
+    if (typeof g.gun !== 'string' || g.gun === '') continue
 
     const yazilan = sayac.get(g.gun) ?? 0
     if (yazilan >= EN_COK_GOREV) continue
     sayac.set(g.gun, yazilan + 1)
+
+    const dakika = typeof g.sure === 'number' && Number.isFinite(g.sure) ? Math.round(g.sure) : 0
 
     gorevler.push({
       id: g.id,
@@ -325,10 +366,7 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
         ? { ozelKategori: ozelKategoriKirp(g.ozelKategori) }
         : {}),
       renk: RENK_KIMLIKLERI.includes(g.renk as string) ? (g.renk as GorevRengi) : 'turuncu',
-      sure:
-        typeof g.sure === 'number' && Number.isFinite(g.sure) && g.sure > 0
-          ? Math.min(Math.round(g.sure), EN_UZUN_SURE)
-          : null,
+      sure: dakika > 0 ? Math.min(dakika, EN_UZUN_SURE) : null,
       bitti: g.bitti === true,
       yildiz: g.yildiz === true,
       ...(g.pomodoro === true ? { pomodoro: true } : {}),

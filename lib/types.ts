@@ -3,7 +3,7 @@
 // sunucu, hesap, senkronizasyon yoktur.
 
 import type { BankaKaydi } from './oyunlar/banka'
-import type { Gorev } from './yapilacaklar'
+import type { EskiNot, Gorev } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import type { AylikOzetArsivi } from './ozet'
 import type { OkumaSeansi } from './konu/okuma-suresi'
@@ -471,6 +471,7 @@ export type Yedek = {
    * Oyun modu burada **yok**: o veri değil, bu cihazdaki tercih.
    */
   notlar?: Gorev[]
+  eskiNotlar?: EskiNot[]
   /**
    * Konu Anlatımı: hangi konuların destesi bitirildi ve "bilmiyorum" denen
    * kartlar. Eski yedeklerde yok — geri yüklemede yazılmıyor, kullanıcının
@@ -507,7 +508,7 @@ export type Yedek = {
    * kullanıcının mevcut ayarı olduğu gibi kalıyor. Kilitli uygulama listesi de
    * burada; telefon değiştiren kullanıcı seçimini yeniden yapmak zorunda kalmasın.
    */
-  pomodoroAyar?: PomodoroAyar
+  pomodoroAyar?: Partial<PomodoroAyar>
   hedef: Hedef | null
   ayarlar: Ayarlar
   /** Fotoğraf kimliği → `data:` adresi. Fotoğrafsız yedekte alan hiç yok. */

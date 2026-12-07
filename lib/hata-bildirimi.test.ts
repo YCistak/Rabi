@@ -9,6 +9,7 @@ import {
   formVerisi,
   gonderilecekler,
   gonderildiIsaretle,
+  gonderimSonucunuIsle,
   gunlukSayi,
   sebepGuncelle,
   sinirdaMi,
@@ -175,4 +176,15 @@ describe('formVerisi', () => {
     expect(Object.values(veri)).not.toContain(b.tarih)
     expect(veri).not.toHaveProperty('tarih')
   })
+})
+
+
+it('eski yanıt düzenlenmiş bildirimi gönderildi saymaz veya deneme sayısını artırmaz', () => {
+  const once = bildirimEkle([], ses('burun'), 'baska', AN, 'önceki not')
+  const id = once[0].kimlik
+  const sonra = sebepGuncelle(once, id, 'baska', 'yeni not')
+  expect(gonderimSonucunuIsle(sonra, once, [id], [])).toBe(sonra)
+  expect(gonderimSonucunuIsle(sonra, once, [], [id])).toBe(sonra)
+  expect(gonderimSonucunuIsle(sonra, sonra, [id], [])[0].gonderildi).toBe(true)
+  expect(gonderimSonucunuIsle(sonra, sonra, [], [id])[0].denemeSayisi).toBe(1)
 })

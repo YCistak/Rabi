@@ -264,6 +264,11 @@ export type Karsilastirma = {
   topluGruplar: TopluGrup[]
 }
 
+/** Rozet ve sonuç aynı sırayı kullanır; eşit tarihte kayıt sırası korunur. */
+export function karsilastirmaSirasi(denemeler: Deneme[], secili: string[]): Deneme[] {
+  return tarihSirala(denemeler.filter((d) => secili.includes(d.id)))
+}
+
 /** İki denemeyi ders ders karşılaştırır; sıralama farkın büyüklüğüne göre. */
 export function denemeKarsilastir(x: Deneme, y: Deneme, sablon: Sablon): Karsilastirma {
   const [a, b] = tarihSirala([x, y])

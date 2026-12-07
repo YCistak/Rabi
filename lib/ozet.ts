@@ -152,7 +152,9 @@ export function arsivdeEksikAylar(
   const buAy = ayAnahtari(bugunIso)
   const eksik: AyAnahtari[] = []
   // En fazla 24 ay geriye: sonsuz döngü kalkanı ve zaten ondan eskisi kimseyi ilgilendirmiyor.
-  for (let ay = ayAnahtari(ilkVeriIso), i = 0; ay < buAy && i < 24; ay = ayKaydir(ay, 1), i++) {
+  const ilkAy = ayAnahtari(ilkVeriIso)
+  const pencereBasi = ayKaydir(buAy, -24)
+  for (let ay = ilkAy > pencereBasi ? ilkAy : pencereBasi, i = 0; ay < buAy && i < 24; ay = ayKaydir(ay, 1), i++) {
     if (!arsiv[ay]) eksik.push(ay)
   }
   return eksik

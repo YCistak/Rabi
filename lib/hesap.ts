@@ -303,6 +303,12 @@ export function ilerlemisSinif(sinif: number, kayitliYil: number, buYil: number)
   return Math.min(SON_SINIF, sinif + gecen)
 }
 
+/** Cihaz tarihi geriye giderse işlenen okul yılı geri alınmaz. */
+export function sinifYiliGuncelle(sinif: number, kayitliYil: number, tarih: Date) {
+  const sinifYili = Math.max(kayitliYil, egitimYili(tarih))
+  return { buYilSinif: ilerlemisSinif(sinif, kayitliYil, sinifYili), sinifYili }
+}
+
 /** "4 yılın üçü" gibi ifadelerde sayının Türkçe belirtme eki: 3 → "üçü". */
 export function yilSayisiYaz(sayi: number): string {
   const yaziyla: Record<number, string> = {
