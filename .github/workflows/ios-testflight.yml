@@ -62,8 +62,8 @@ jobs:
         run: npm run build
 
       # Firebase iOS yapılandırması depoda yok (.gitignore'da); secret'tan
-      # yazılıyor. Ham XML beklenir, base64 değil. Etiketli (yayın) derlemede
-      # eksikse hata verilir, aksi halde çökme raporlaması sessizce kaybolurdu.
+      # yazılıyor. Ham XML beklenir, base64 değil. TestFlight'a yüklenen bu iş akışında
+      # eksikse (tag ve elle tetikleme dahil) hata verilir, aksi halde çökme raporlaması sessizce kaybolurdu.
       - name: Firebase iOS yapılandırmasını yaz
         env:
           GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
@@ -71,11 +71,9 @@ jobs:
           if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
             printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist
             echo "GoogleService-Info.plist yazıldı."
-          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            echo "::error::GOOGLE_SERVICE_INFO_PLIST tanımlı değil — yayına giden derlemede çökme raporlaması olmaz."
-            exit 1
           else
-            echo "::warning::GOOGLE_SERVICE_INFO_PLIST yok; derleme Firebase yapılandırması olmadan sürecek."
+            echo "::error::GOOGLE_SERVICE_INFO_PLIST tanımlı değil — TestFlight'a giden derlemede Firebase/çökme raporlaması olmaz ve Xcode dosyayı bulamaz."
+            exit 1
           fi
 
       - name: Capacitor senkronu
