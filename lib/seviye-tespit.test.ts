@@ -6,6 +6,7 @@ import {
   seviyeDersleriniKaydet,
   seviyeSablonu,
   varsayilanSeviyeSinifi,
+  yeniOzelDersKimligi,
 } from './seviye-tespit'
 import type { SablonDers } from './types'
 
@@ -118,5 +119,15 @@ describe('Dersleri düzenle', () => {
     expect(dersleriDenetle(hazir, hazir)).toBeNull()
     expect(dersleriDenetle([{ ...hazir[0], soruSayisi: 81 }], hazir)).not.toBeNull()
     expect(dersleriDenetle([{ id: 'a', ad: 'Fizik', soruSayisi: 41 }], hazir)).not.toBeNull()
+  })
+})
+
+describe('özel ders kimliği', () => {
+  it('önceki sürümün ve silinen satırın kimliğini yeniden kullanmaz', () => {
+    const ayrilan = new Set(['ders-1', 'matematik'])
+    expect(yeniOzelDersKimligi(ayrilan, () => '1')).toBe('ders-1-2')
+    // Satır ekranda silinmiş olsa da kimliği düzenleme boyunca ayrılmış kalır.
+    expect(yeniOzelDersKimligi(ayrilan, () => '1')).toBe('ders-1-3')
+    expect(ayrilan.has('matematik')).toBe(true)
   })
 })

@@ -25,6 +25,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ANAHTARLAR, useYerelDepo } from './depo'
 import { useUygulamaGorunur } from './gorunurluk'
+import { bildirimYenilenmeYazisi, useBildirimGunu } from './bildirim-gunu'
 import {
   bildirimEkle,
   denemeArtir,
@@ -58,6 +59,7 @@ export function useHataBildirimi(): BildirimKolu {
   )
   const [izin, setIzin] = useYerelDepo<BildirimIzni>(ANAHTARLAR.bildirimIzni, 'sorulmadi')
   const gorunur = useUygulamaGorunur()
+  const bildirimGunu = useBildirimGunu(gorunur)
   const calisiyor = useRef(false)
   const sonDeneme = useRef(0)
 
@@ -112,12 +114,13 @@ export function useHataBildirimi(): BildirimKolu {
   return useMemo(
     () => ({
       bildirimler,
-      sinirda: sinirdaMi(bildirimler, new Date()),
+      sinirda: sinirdaMi(bildirimler, new Date(bildirimGunu)),
+      yenilenme: bildirimYenilenmeYazisi(bildirimGunu),
       izin,
       onBildir,
       onSebep,
       onIzin,
     }),
-    [bildirimler, izin, onBildir, onSebep, onIzin],
+    [bildirimler, bildirimGunu, izin, onBildir, onSebep, onIzin],
   )
 }

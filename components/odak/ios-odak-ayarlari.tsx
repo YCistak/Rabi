@@ -15,6 +15,7 @@ import {
   type EkranSuresiDurumu,
 } from '@/lib/ekran-suresi'
 import { katmanlariIzle } from '@/lib/geri'
+import { useUygulamaGorunur } from '@/lib/gorunurluk'
 
 /**
  * iOS'ta odak koruması (Pomodoro'nun "Odak koruması" satırının içi).
@@ -43,14 +44,39 @@ export function IosOdakAyarlari({
 }) {
   const [durum, setDurum] = useState<EkranSuresiDurumu | null>(null)
 
-  // İzin Ayarlar'dan da geri alınabiliyor; Rabi'ye dönülünce yeniden sor.
+  const gorunur = useUygulamaGorunur()
+  const etkin = useRef(false)
+  const sorguSurumu = useRef(0)
+  const izinBekleniyor = useRef(false)
+
   useEffect(() => {
-    const tazele = () => void ekranSuresiDurumu().then(setDurum)
-    tazele()
-    const gorunurluk = () => document.visibilityState === 'visible' && tazele()
-    document.addEventListener('visibilitychange', gorunurluk)
-    return () => document.removeEventListener('visibilitychange', gorunurluk)
+    etkin.current = true
+    return () => { etkin.current = false; ++sorguSurumu.current }
   }, [])
+
+  // Ayarlar'dan dönünce tekrar sor, fakat eski yanıt yeni izni ezmesin.
+  useEffect(() => {
+    if (!gorunur || izinBekleniyor.current) return
+    const surum = ++sorguSurumu.current
+    void ekranSuresiDurumu().then((sonuc) => {
+      if (etkin.current && sorguSurumu.current === surum) setDurum(sonuc)
+    })
+  }, [gorunur])
+
+  const izinIste = async () => {
+    if (izinBekleniyor.current) return null
+    izinBekleniyor.current = true
+    const surum = ++sorguSurumu.current
+    try {
+      await ekranSuresiIzniIste()
+      const sonuc = await ekranSuresiDurumu()
+      if (!etkin.current || sorguSurumu.current !== surum) return null
+      setDurum(sonuc)
+      return sonuc.izin
+    } finally {
+      izinBekleniyor.current = false
+    }
+  }
 
   const anahtariDegistir = async () => {
     if (ayar.odakKilidi) {
@@ -60,11 +86,7 @@ export function IosOdakAyarlari({
     // İzin yoksa önce iste. Reddedilirse anahtar kapalı kalıyor ve altındaki
     // not neden açılmadığını söylüyor; açık duran ama çalışmayan bir kilit
     // kullanıcıyı korumada sanırdı.
-    let izin = durum?.izin ?? 'sorulmadi'
-    if (izin !== 'verildi') {
-      izin = await ekranSuresiIzniIste()
-      setDurum((d) => (d ? { ...d, izin } : d))
-    }
+    const izin = durum?.izin === 'verildi' ? 'verildi' : await izinIste()
     if (izin === 'verildi') setAyar((o) => ({ ...o, odakKilidi: true }))
   }
 
@@ -104,7 +126,16 @@ export function IosOdakAyarlari({
         </div>
       )}
 
-      {ayar.odakKilidi && (
+      {ayar.odakKilidi && durum && durum.izin !== 'verildi' && (
+        <div className="border-t border-border px-4 py-3">
+          <Not tur="uyari">Ekran Süresi izni olmadan uygulama kilidi çalışmaz.</Not>
+          <Buton bicim="ikincil" boy="kucuk" className="mt-2" onClick={() => void izinIste()}>
+            İzni yeniden iste
+          </Buton>
+        </div>
+      )}
+
+      {ayar.odakKilidi && durum?.izin === 'verildi' && (
         <div className="border-t border-border px-4 py-3">
           {durum && durum.secimSayisi === 0 && (
             <Not tur="uyari" className="mb-2.5">
