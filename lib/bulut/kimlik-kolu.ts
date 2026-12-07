@@ -17,7 +17,7 @@ import type { RizaGirdisi, RizaKarari } from './riza'
 import { rizaGecerliMi, rizaVer as rizaKaydet } from './riza'
 import { hesabiSilVeTemizle, yasReddiniUygula, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
-import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl } from './kablolama'
+import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
 import { yerelProfilIpucu } from './yerel-profil'
 import { tamamBos } from './hata'
@@ -67,6 +67,27 @@ export function silmeHataMetni(kod: string, mesaj: string): string {
   if (kod === 'yenidenGirisGerek') return 'Güvenlik için önce yeniden giriş yapman gerekiyor.'
   if (kod === 'gecersiz') return 'Hesap silinemedi: doğrulama bilgisi alınamadı. Yeniden giriş yapıp tekrar dene.'
   return mesaj
+}
+
+/**
+ * Çalışma Odası kayıtları (oda, davetler, presence) hesapla birlikte silinir.
+ * EN İYİ ÇABA: RTDB henüz kurulu değilse ya da çevrimdışıysa hesap silme
+ * engellenmez (oda verisi zaten kısa ömürlüdür, en çok 12 saat); toplam bekleme
+ * sınırlıdır. Yalnız bayrak açıkken bir şey yapar.
+ */
+async function odaVerisiniSil(uid: string): Promise<void> {
+  try {
+    const oda = await odaServisiAl(uid, '', () => true)
+    if (!oda) return
+    oda.baglan()
+    try {
+      await Promise.race([oda.hesapVerisiniSil(), new Promise((coz) => setTimeout(coz, 20_000))])
+    } finally {
+      await Promise.race([oda.kapat(), new Promise((coz) => setTimeout(coz, 3_000))])
+    }
+  } catch {
+    // Sessiz: hesap silmeyi oda temizliği engellemez.
+  }
 }
 
 export function useKimlik(): KimlikKolu {
@@ -210,7 +231,10 @@ export function useKimlik(): KimlikKolu {
           const yedek = depo ? await depo.tumunuSil() : tamamBos()
           if (!yedek.tamam) return yedek
           const arkadas = await arkadasServisiAl(k.uid, () => true)
-          return arkadas ? arkadas.hesapVerisiniSil() : tamamBos()
+          const arkadasSonucu = arkadas ? await arkadas.hesapVerisiniSil() : tamamBos()
+          if (!arkadasSonucu.tamam) return arkadasSonucu
+          await odaVerisiniSil(k.uid)
+          return arkadasSonucu
         }
         const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), bulutuSil)
         if (sonuc.tamam) {

@@ -82,3 +82,4 @@ ios/App/App/GoogleService-Info.plist
 firestore-debug.log
 firebase-debug.log
 ui-debug.log
+database-debug.log

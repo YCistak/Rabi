@@ -1,6 +1,7 @@
 import type { BulutDepo } from './arayuzler/depo'
 import type { ArkadasServisi } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
+import type { OdaServisi } from './arayuzler/oda'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
 import { RIZA_SURUMU } from './riza'
 
@@ -40,4 +41,16 @@ export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean):
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/arkadas')
   return new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis))
+}
+
+/**
+ * Bir hesabın Çalışma Odası servisi (Faz 3): Firebase RTDB adapter'ı tembel
+ * yüklenir; `firebase/database` yalnız bu `import()`ın parçasında olur. Bağlantı
+ * `baglan()` çağrılana kadar KAPALI (Spark 100 eşzamanlı bağlantı sınırı).
+ * Bayrak kapalıyken `null`.
+ */
+export async function odaServisiAl(uid: string, kullaniciAdi: string, dogrulanmis: () => boolean): Promise<OdaServisi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/oda')
+  return m.firebaseOdaOlustur(uid, kullaniciAdi, dogrulanmis)
 }
