@@ -598,10 +598,20 @@ function okulYillariniCoz(nesne: Record<string, unknown>): OkulYili[] {
     .map((y) => ({ ...y, id: y.id || yeniId() }))
 }
 
-/**
- * Yapıştırılan/yüklenen JSON'u doğrular. Bozuk dosya sessizce veriyi silmesin diye
- * yalnızca imzası doğru olan yedekler kabul edilir.
- */
+// İlk v1 dışa aktarımından beri bu alanlar her yedekte vardı. Sonradan eklenen
+// alanlar (örneğin fotoğraflar ve oyun geçmişi) eski dosyalarda olmayabilir.
+const YEDEK_TEMEL_DIZILERI = ['denemeler', 'sablonlar', 'gunlukKayitlar', 'devamsizlik', 'rozetler'] as const
+const YEDEK_KAYIT_DIZILERI = {
+  denemeler: 'sonuclar',
+  sablonlar: 'dersler',
+  gunlukKayitlar: 'kayitlar',
+} as const
+
+function yedekNesnesiMi(deger: unknown): deger is Record<string, unknown> {
+  return typeof deger === 'object' && deger !== null && !Array.isArray(deger)
+}
+
+/** Dosya biçimini doğrular; uygulama etiketi bir imza veya doğruluk garantisi değildir. */
 export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } {
   let veri: unknown
   try {
@@ -610,20 +620,43 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
     return { hata: 'Dosya geçerli bir JSON değil.' }
   }
 
-  if (typeof veri !== 'object' || veri === null) {
+  if (!yedekNesnesiMi(veri)) {
     return { hata: 'Yedek içeriği okunamadı.' }
   }
 
-  const nesne = veri as Record<string, unknown>
+  const nesne = veri
   if (nesne.uygulama !== 'rabi') {
     return { hata: 'Bu dosya Rabi yedeği değil.' }
+  }
+  if (nesne.surum !== 1) {
+    return { hata: 'Bu yedek dosyasının biçim sürümü desteklenmiyor.' }
+  }
+  const yanlisSorular = nesne.yanlisSorular
+  if (
+    typeof nesne.tarih !== 'string' ||
+    !Number.isFinite(Date.parse(nesne.tarih)) ||
+    !yedekNesnesiMi(nesne.ayarlar) ||
+    (nesne.hedef !== null && !yedekNesnesiMi(nesne.hedef)) ||
+    (yanlisSorular !== undefined && (!Array.isArray(yanlisSorular) || !yanlisSorular.every(yedekNesnesiMi))) ||
+    YEDEK_TEMEL_DIZILERI.some((alan) => {
+      const kayitlar = nesne[alan]
+      if (!Array.isArray(kayitlar) || !kayitlar.every(yedekNesnesiMi)) return true
+      if (!(alan in YEDEK_KAYIT_DIZILERI)) return false
+      const diziAlani = YEDEK_KAYIT_DIZILERI[alan as keyof typeof YEDEK_KAYIT_DIZILERI]
+      return kayitlar.some((kayit) => {
+        const deger = kayit[diziAlani]
+        return !Array.isArray(deger) || !deger.every(yedekNesnesiMi)
+      })
+    })
+  ) {
+    return { hata: 'Yedek dosyası eksik veya hasarlı. Verilerin değiştirilmedi.' }
   }
 
   return {
     yedek: {
       uygulama: 'rabi',
       surum: 1,
-      tarih: typeof nesne.tarih === 'string' ? nesne.tarih : new Date().toISOString(),
+      tarih: nesne.tarih,
       denemeler: denemeleriNormalize(dizi<Deneme>(nesne.denemeler), dizi<Sablon>(nesne.sablonlar)),
       sablonlar: dizi<Sablon>(nesne.sablonlar),
       okulYillari: okulYillariniCoz(nesne),
@@ -856,52 +889,89 @@ function resimHaritasi(ham: unknown): Record<string, string> | undefined {
  * (IndexedDB eşzamansız). Bu fonksiyon, fotoğrafı gelmemiş yanlış soru
  * kayıtlarını **eliyor**: görüntüsü olmayan kart galeride boş bir kare olurdu.
  */
-export function yedegiUygula(yedek: Yedek) {
+export function yedegiUygula(yedek: Yedek, yazim: typeof yaz = yaz) {
   const gelenResimler = new Set(Object.keys(yedek.resimler ?? {}))
 
-  yaz(ANAHTARLAR.denemeler, yedek.denemeler)
-  yaz(ANAHTARLAR.sablonlar, yedek.sablonlar)
-  yaz(ANAHTARLAR.okulYillari, yedek.okulYillari)
-  yaz(ANAHTARLAR.gunlukKayitlar, yedek.gunlukKayitlar)
-  yaz(ANAHTARLAR.devamsizlik, yedek.devamsizlik)
-  yaz(
+  yazim(ANAHTARLAR.denemeler, yedek.denemeler)
+  yazim(ANAHTARLAR.sablonlar, yedek.sablonlar)
+  yazim(ANAHTARLAR.okulYillari, yedek.okulYillari)
+  yazim(ANAHTARLAR.gunlukKayitlar, yedek.gunlukKayitlar)
+  yazim(ANAHTARLAR.devamsizlik, yedek.devamsizlik)
+  yazim(ANAHTARLAR.rozetler, yedek.rozetler)
+  yazim(ANAHTARLAR.oyunlar, yedek.oyunlar)
+  yazim(ANAHTARLAR.oyunGecmisi, yedek.oyunGecmisi)
+  yazim(ANAHTARLAR.oyunBankasi, yedek.oyunBankasi ?? [])
+  yazim(ANAHTARLAR.bankaDusen, yedek.bankaDusen ?? 0)
+  // Eski yedeklerde konu kaydı yok; boş yazmak okunan konuları silerdi.
+  if (yedek.konuIlerleme) yazim(ANAHTARLAR.konuIlerleme, yedek.konuIlerleme)
+  // Arşiv birleştiriliyor, üstüne yazılmıyor: bu cihazda biriken aylar
+  // yedekteki eski aylarla yan yana durmalı.
+  if (yedek.okumaGecmisi) yazim(ANAHTARLAR.okumaGecmisi, yedek.okumaGecmisi)
+  if (yedek.aylikOzetler) {
+    yazim(ANAHTARLAR.aylikOzetler, { ...oku<AylikOzetArsivi>(ANAHTARLAR.aylikOzetler, {}), ...yedek.aylikOzetler })
+  }
+  if (yedek.bilinmeyenKartlar) yazim(ANAHTARLAR.bilinmeyenKartlar, yedek.bilinmeyenKartlar)
+  // Eski yedeklerde kaynak yok; boş yazmak eklenmiş kitapları silerdi.
+  if (yedek.kaynakTakibi) yazim(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
+  if (yedek.soruBankasi) yazim(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
+  if (yedek.soruBankasiTestleri) yazim(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
+  // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
+  if (yedek.notlar) yazim(ANAHTARLAR.notlar, yedek.notlar)
+  yazim(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
+  // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
+  if (yedek.pomodoroAyar) yazim(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
+  yazim(ANAHTARLAR.hedef, yedek.hedef)
+  yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
+  yazim(
     ANAHTARLAR.yanlisSorular,
     yedek.yanlisSorular.filter((s) => gelenResimler.has(s.resimId)),
   )
-  yaz(ANAHTARLAR.rozetler, yedek.rozetler)
-  yaz(ANAHTARLAR.oyunlar, yedek.oyunlar)
-  yaz(ANAHTARLAR.oyunGecmisi, yedek.oyunGecmisi)
-  yaz(ANAHTARLAR.oyunBankasi, yedek.oyunBankasi ?? [])
-  yaz(ANAHTARLAR.bankaDusen, yedek.bankaDusen ?? 0)
-  // Eski yedeklerde konu kaydı yok; boş yazmak okunan konuları silerdi.
-  if (yedek.konuIlerleme) yaz(ANAHTARLAR.konuIlerleme, yedek.konuIlerleme)
-  // Arşiv birleştiriliyor, üstüne yazılmıyor: bu cihazda biriken aylar
-  // yedekteki eski aylarla yan yana durmalı.
-  if (yedek.okumaGecmisi) yaz(ANAHTARLAR.okumaGecmisi, yedek.okumaGecmisi)
-  if (yedek.aylikOzetler) {
-    yaz(ANAHTARLAR.aylikOzetler, { ...oku<AylikOzetArsivi>(ANAHTARLAR.aylikOzetler, {}), ...yedek.aylikOzetler })
-  }
-  if (yedek.bilinmeyenKartlar) yaz(ANAHTARLAR.bilinmeyenKartlar, yedek.bilinmeyenKartlar)
-  // Eski yedeklerde kaynak yok; boş yazmak eklenmiş kitapları silerdi.
-  if (yedek.kaynakTakibi) yaz(ANAHTARLAR.kaynakTakibi, yedek.kaynakTakibi)
-  if (yedek.soruBankasi) yaz(ANAHTARLAR.soruBankasi, yedek.soruBankasi)
-  if (yedek.soruBankasiTestleri) yaz(ANAHTARLAR.soruBankasiTestleri, yedek.soruBankasiTestleri)
-  // Eski yedeklerde tahta yok; boş dizi yazmak kullanıcının kâğıtlarını silerdi.
-  if (yedek.notlar) yaz(ANAHTARLAR.notlar, yedek.notlar)
-  yaz(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
-  // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
-  if (yedek.pomodoroAyar) yaz(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
-  yaz(ANAHTARLAR.hedef, yedek.hedef)
-  yaz(ANAHTARLAR.ayarlar, yedek.ayarlar)
 }
+/** Başarısız yazımı gizleme; önceki değerleri mümkünse geri yükle. */
+export function yedegiDenetimliUygula(
+  yedek: Yedek,
+  saklama: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = localStorage,
+): void {
+  const onceki = new Map<string, { eski: string | null; yeni: string }>()
+  try {
+    yedegiUygula(yedek, (anahtar, deger) => {
+      const eski = saklama.getItem(anahtar)
+      const yeni = JSON.stringify(deger)
+      if (eski === yeni) return
+      saklama.setItem(anahtar, yeni)
+      onceki.set(anahtar, { eski, yeni })
+    })
+  } catch (hata) {
+    // Yeni anahtarları kaldırıp alan aç; var olan bir anahtarı silmeden
+    // atomik setItem ile geri dön. Kota yine engellerse en azından yeni
+    // değer okunabilir kalır. Fotoğraf başvuruları en son yazılıyor.
+    for (const [anahtar, { eski }] of onceki) {
+      if (eski === null) {
+        try { saklama.removeItem(anahtar) } catch { /* depo erişilemiyor */ }
+      }
+    }
+    const geriYazilacak = [...onceki].filter(([, v]) => v.eski !== null)
+      .sort(([, a], [, b]) => ((a.eski?.length ?? 0) - a.yeni.length) - ((b.eski?.length ?? 0) - b.yeni.length))
+    for (const [anahtar, { eski }] of geriYazilacak) {
+      if (eski !== null) {
+        try { saklama.setItem(anahtar, eski) } catch { /* asıl hata çağırana iletilir */ }
+      }
+    }
+    throw hata
+  }
+}
+
 
 /** Geri yüklemede elenen yanlış soru sayısı — kullanıcıya söylemek için. */
 export function elenenSoruSayisi(yedek: Yedek): number {
   const gelen = new Set(Object.keys(yedek.resimler ?? {}))
-  return yedek.yanlisSorular.filter((s) => !gelen.has(s.resimId)).length
+  return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
 }
 
-export function tumVeriyiSil() {
+/** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */
+export function veriSilmeIsleminiHazirla(
+  saklama: Pick<Storage, 'length' | 'key' | 'removeItem'> = localStorage,
+): () => void {
   /*
     Tanıtım turu bayrakları (ana tur + mini turlar) ve tur animasyon ayarı
     (ana turun sürüm kaydı dahil) ve cevaplanmamış çökme bayrağı
@@ -910,26 +980,24 @@ export function tumVeriyiSil() {
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
   const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI]
-  for (const anahtar of [...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari]) {
-    try {
-      localStorage.removeItem(anahtar)
-    } catch {
-      // yoksay
-    }
+  const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
+  for (let i = 0; i < saklama.length; i++) {
+    const anahtar = saklama.key(i)
+    if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) anahtarlar.add(anahtar)
   }
-
-  try {
-    // Desenle eşleşenler: liste kopyalanıyor çünkü silmek `key(i)` sırasını
-    // kaydırıyor ve indeksle dönen bir döngü aradan atlardı.
-    const eslesenler: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const anahtar = localStorage.key(i)
-      if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) {
-        eslesenler.push(anahtar)
+  return () => {
+    let silmeBasarisiz = false
+    for (const anahtar of anahtarlar) {
+      try {
+        saklama.removeItem(anahtar)
+      } catch {
+        silmeBasarisiz = true
       }
     }
-    for (const anahtar of eslesenler) localStorage.removeItem(anahtar)
-  } catch {
-    // yoksay
+    if (silmeBasarisiz) throw new Error('Yerel kayıtların tamamı silinemedi.')
   }
+}
+
+export function tumVeriyiSil(): void {
+  veriSilmeIsleminiHazirla()()
 }
