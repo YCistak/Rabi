@@ -28,7 +28,13 @@ function saglayiciBul(u: User): Saglayici {
 
 function kullaniciyaCevir(u: User | null): Kullanici | null {
   if (!u) return null
-  return { uid: u.uid, saglayici: saglayiciBul(u), eposta: u.email ?? undefined }
+  const olusturma = Date.parse(u.metadata?.creationTime ?? '')
+  return {
+    uid: u.uid,
+    saglayici: saglayiciBul(u),
+    eposta: u.email ?? undefined,
+    ...(Number.isFinite(olusturma) ? { olusturma } : {}),
+  }
 }
 
 /** Her işlem aynı kalıpla biter: istisna → `BulutHatasi` → `Sonuc`. */
@@ -137,12 +143,12 @@ class FirebaseKimlik implements KimlikSaglayici {
    * `yenidenGiris` aynı adapter'ın `girisYap('apple')` çağrısını yapmalıdır;
    * Apple kodu o girişten alınır (eski kod önce silinir, bayat kod kullanılmaz).
    *
-   * TODO(Faz 1+): Firestore kullanıcı belgelerinin silinmesi `deleteUser`'dan
-   * ÖNCE buraya eklenecek; şu an bulutta veri yok.
+   * Bulut yedek belgeleri `onceSil` ile `deleteUser`'dan ÖNCE silinir (hesap
+   * silinince Rules sahiplik denetimi artık geçmez).
    * TODO(doğrulanmadı): gerçek iPhone'da `revokeAccessToken` için Firebase
    * konsolunda Apple sağlayıcısı (Services ID/Team ID/Key ID/.p8) tanımlı olmalı.
    */
-  async hesabiSil(yenidenGiris: () => Promise<void>): Promise<Sonuc<void>> {
+  async hesabiSil(yenidenGiris: () => Promise<void>, onceSil?: () => Promise<Sonuc<void>>): Promise<Sonuc<void>> {
     const onceki = kimlikAl().currentUser
     if (!onceki) return basarisiz('yetki', 'Önce giriş yapmalısın.')
     this.appleYetkiKodu = null
@@ -166,6 +172,10 @@ class FirebaseKimlik implements KimlikSaglayici {
         }
         // Yerli taraf `auth.revokeToken(withAuthorizationCode:)` çağırır.
         await FirebaseAuthentication.revokeAccessToken({ token: kod })
+      }
+      if (onceSil) {
+        const temizlik = await onceSil()
+        if (!temizlik.tamam) throw temizlik.hata
       }
       await deleteUser(u)
     })
