@@ -7,6 +7,7 @@ import { Buton, Not } from '@/components/ui'
 import { cihazdaMi } from '@/lib/kamera'
 import { denemeyiCoz, ORNEK_KAGIT, type OkunanDers } from '@/lib/deneme-okuma'
 import { useGeriKatmani } from '@/lib/geri'
+import { ocrFotografiniAl } from '@/lib/ocr-fotograf'
 import type { Sablon } from '@/lib/types'
 
 export function DenemeOkut({ sablon, onAktar }: {
@@ -25,7 +26,7 @@ export function DenemeOkut({ sablon, onAktar }: {
 
   useEffect(() => {
     etkin.current = true
-    return () => { etkin.current = false; islem.current?.abort() }
+    return () => { etkin.current = false; secimSurumu.current++; islem.current?.abort() }
   }, [])
 
   const kapat = () => {
@@ -72,22 +73,18 @@ export function DenemeOkut({ sablon, onAktar }: {
     if (!cihazdaMi()) { girdi.current?.click(); return }
     secimSuruyor.current = true
     const surum = secimSurumu.current
+    const guncel = () => etkin.current && surum === secimSurumu.current
+    setHata('')
     try {
       // Soru fotoğrafındaki küçük JPEG burada harfleri silebilir; OCR için daha yüksek çözünürlük tutuluyor.
-      const fotograf = await CihazKamerasi.getPhoto({
+      const sonuc = await ocrFotografiniAl(() => CihazKamerasi.getPhoto({
         resultType: CameraResultType.Uri, source: kaynak === 'kamera' ? CameraSource.Camera : CameraSource.Photos,
         quality: 95, width: 2400, correctOrientation: true, allowEditing: false,
-      })
-      if (fotograf.webPath && etkin.current && surum === secimSurumu.current) {
-        const cevap = await fetch(fotograf.webPath)
-        if (surum !== secimSurumu.current || !etkin.current) return
-        const fotografBlob = await cevap.blob()
-        // Fotoğraf hazırlanırken kapatılan bir seçimi yeniden başlatma.
-        if (surum !== secimSurumu.current || !etkin.current) return
-        await oku(fotografBlob)
-      }
-    } catch {
-      // Sistem seçicisinden vazgeçmek bir okuma hatası değildir.
+      }), guncel, fetch)
+      if (!guncel()) return
+      if (sonuc.tur === 'hazir') await oku(sonuc.blob)
+      if (sonuc.tur === 'secim-hatasi') setHata('Kamera veya galeri açılamadı. İzinleri kontrol et veya tekrar dene.')
+      if (sonuc.tur === 'okuma-hatasi') setHata('Fotoğraf açılamadı. Başka bir fotoğraf seç veya tekrar dene.')
     } finally { secimSuruyor.current = false }
   }
 
