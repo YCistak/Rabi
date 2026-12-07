@@ -352,6 +352,8 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
     if (yazilan >= EN_COK_GOREV) continue
     sayac.set(g.gun, yazilan + 1)
 
+    const dakika = typeof g.sure === 'number' && Number.isFinite(g.sure) ? Math.round(g.sure) : 0
+
     gorevler.push({
       id: g.id,
       metin: typeof g.metin === 'string' ? metniKirp(g.metin) : '',
@@ -364,10 +366,7 @@ export function gorevleriNormalize(ham: unknown): Gorev[] {
         ? { ozelKategori: ozelKategoriKirp(g.ozelKategori) }
         : {}),
       renk: RENK_KIMLIKLERI.includes(g.renk as string) ? (g.renk as GorevRengi) : 'turuncu',
-      sure:
-        typeof g.sure === 'number' && Number.isFinite(g.sure) && g.sure > 0
-          ? Math.min(Math.round(g.sure), EN_UZUN_SURE)
-          : null,
+      sure: dakika > 0 ? Math.min(dakika, EN_UZUN_SURE) : null,
       bitti: g.bitti === true,
       yildiz: g.yildiz === true,
       ...(g.pomodoro === true ? { pomodoro: true } : {}),
