@@ -84,6 +84,8 @@ type OdakKilidiEklentisi = {
 export type PomodoroKomutu = {
   komut: 'duraklat' | 'devam' | 'bitir'
   bitisZamani: number
+  /** iOS: kilit istenmesine rağmen devam eden turda uygulanamadı. */
+  kilitUygulanamadi?: boolean
 }
 
 const KAPALI_DURUM: OdakDurumu = {
