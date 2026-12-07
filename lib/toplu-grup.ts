@@ -54,6 +54,35 @@ export function sablonGruplari(sablon: Sablon): SablonGrubu[] {
   })
 }
 
+/**
+ * Aynı isim veya toplam soru sayısı aynı ölçümü garanti etmez. Yalnız aynı
+ * dersleri, ders başına aynı soru sayısıyla içeren grup sonucunu taşı.
+ */
+export function topluGirisleriTasi<T extends { dogru: string; yanlis: string }>(
+  onceki: Sablon,
+  yeni: Sablon,
+  girisler: Partial<Record<TopluGrup, T>>,
+) {
+  const toplu: Partial<Record<TopluGrup, T>> = {}
+  const yenidenGirilecek: TopluGrup[] = []
+  for (const grup of TOPLU_GRUPLAR) {
+    const giris = girisler[grup]
+    if (!giris) continue
+    const eskiDersler = onceki.dersler.filter((d) => dersinGrubu(d.id) === grup)
+    const yeniDersler = yeni.dersler.filter((d) => dersinGrubu(d.id) === grup)
+    if (
+      eskiDersler.length >= 2 &&
+      eskiDersler.length === yeniDersler.length &&
+      eskiDersler.every((d) => yeniDersler.some((y) => y.id === d.id && y.soruSayisi === d.soruSayisi))
+    ) {
+      toplu[grup] = giris
+    } else if (giris.dogru !== '' || giris.yanlis !== '') {
+      yenidenGirilecek.push(grup)
+    }
+  }
+  return { toplu, yenidenGirilecek }
+}
+
 /** Toplu satırın geçerliliği: sayılar ≥ 0 tam sayı, doğru + yanlış ≤ grubun soru sayısı. */
 export function topluGecerliMi(sonuc: TopluSonuc, soruSayisi: number): boolean {
   if (!Number.isInteger(sonuc.dogru) || !Number.isInteger(sonuc.yanlis)) return false
