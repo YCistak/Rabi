@@ -167,7 +167,11 @@ export function SayiTekerlegi({
               tabIndex={-1}
               role="option"
               aria-selected={i === sira}
-              onClick={() => onDegis(secenek)}
+              onClick={() => {
+                // Tıklanan satır odağı alırsa aktif seçenek okuyucuya duyurulmaz.
+                ref.current?.focus({ preventScroll: true })
+                onDegis(secenek)
+              }}
               className={cn(
                 'rakam flex w-full snap-center items-center justify-center font-display font-extrabold tabular-nums transition-all duration-150',
                 uzaklik === 0

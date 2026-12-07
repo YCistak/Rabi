@@ -62,13 +62,19 @@ export function sonrakiHatirlatma(
   dakika: number,
   bugunGirdiVar: boolean,
 ): Date {
-  const hedef = new Date(simdi)
-  hedef.setHours(saatiKirp(saat), dakikayiKirp(dakika), 0, 0)
+  return hatirlatmaZamani(simdi, saat, dakika, ilkHatirlatmaGunu(simdi, saat, dakika, bugunGirdiVar))
+}
 
-  if (bugunGirdiVar || hedef.getTime() <= simdi.getTime()) {
-    hedef.setDate(hedef.getDate() + 1)
-  }
-  return hedef
+// Saat boşluğu gece yarısını aşsa bile sonraki günün hesabını değiştirmesin.
+function hatirlatmaZamani(simdi: Date, saat: number, dakika: number, gunFarki: number): Date {
+  return new Date(
+    simdi.getFullYear(), simdi.getMonth(), simdi.getDate() + gunFarki,
+    saatiKirp(saat), dakikayiKirp(dakika), 0, 0,
+  )
+}
+
+function ilkHatirlatmaGunu(simdi: Date, saat: number, dakika: number, bugunGirdiVar: boolean): number {
+  return bugunGirdiVar || hatirlatmaZamani(simdi, saat, dakika, 0).getTime() <= simdi.getTime() ? 1 : 0
 }
 
 /**
@@ -144,12 +150,9 @@ export function hatirlatmaPlanlari(
   bugunGirdiVar: boolean,
   gunSayisi = PLANLANAN_GUN,
 ): { zaman: Date; baslik: string; metin: string }[] {
-  const ilk = sonrakiHatirlatma(simdi, saat, dakika, bugunGirdiVar)
+  const ilkGun = ilkHatirlatmaGunu(simdi, saat, dakika, bugunGirdiVar)
   return Array.from({ length: gunSayisi }, (_, i) => {
-    // Gün `setDate` ile kaydırılıyor, milisaniye eklenerek değil: yaz saati
-    // olan bir saat diliminde 24 saat eklemek bildirimi bir saat kaydırırdı.
-    const zaman = new Date(ilk)
-    zaman.setDate(ilk.getDate() + i)
+    const zaman = hatirlatmaZamani(simdi, saat, dakika, ilkGun + i)
     return { zaman, ...hatirlatmaMesaji(tariheYaz(zaman)) }
   })
 }
