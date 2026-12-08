@@ -46,9 +46,6 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             <h1 ref={baslik} tabIndex={-1} className="mt-4 font-display text-[29px] leading-[1.2] font-extrabold tracking-tight text-balance focus:outline-none">
               {ad ? <>Merhaba, <span className="text-primary">{ad}</span>!</> : 'Merhaba!'}
             </h1>
-            <svg aria-hidden className="tanisma-hat mt-2 text-primary-parlak" width="104" height="12" viewBox="0 0 132 12" fill="none">
-              <path d="M3 8.4C25 4 47 2.6 68 4.2C89 5.8 110 7.6 129 4.6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            </svg>
             <p className="mt-2 max-w-[19rem] text-[14.5px] leading-snug font-medium text-balance text-muted-foreground">
               Yeni hesap oluşturabilir, hesabın varsa giriş yapabilirsin.
             </p>
