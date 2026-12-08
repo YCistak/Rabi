@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { BANKA_DERSLERI, bankaDersiCoz, dersAdi, konuDersi } from './ders'
+import { BANKA_DERSLERI, bankaDersiCoz, dersAdi, konuDersi, programDersi } from './ders'
 import { BANKA_DIZINLERI, bankaKonusuBul } from './dizin'
 
 describe('Soru Bankası dersleri', () => {
-  it('beş ders tanınır ve sıraları bellidir', () => {
-    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya'])
-    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl', 'trh', 'cog'])
+  it('yedi ders tanınır ve sıraları bellidir', () => {
+    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat'])
+    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl', 'trh', 'cog', 'trk'])
+  })
+
+  it('Edebiyat konu programında Türkçe dersine karşılık gelir', () => {
+    expect(programDersi('edebiyat')).toBe('turkce')
+    expect(programDersi('biyoloji')).toBe('biyoloji')
   })
 
   it('konu kimliğinden dersi önekle çözer', () => {
@@ -20,6 +25,9 @@ describe('Soru Bankası dersleri', () => {
     expect(konuDersi('trh11-lale')).toBe('tarih')
     expect(konuDersi('cog10-tektonik')).toBe('cografya')
     expect(konuDersi('cog11-iklim')).toBe('cografya')
+    expect(konuDersi('trk9-ses')).toBe('edebiyat')
+    expect(konuDersi('trk10-destan')).toBe('edebiyat')
+    expect(konuDersi('trk11-roman')).toBe('edebiyat')
     expect(konuDersi('bilinmeyen')).toBe('matematik')
     expect(konuDersi(undefined)).toBe('matematik')
   })
@@ -31,11 +39,13 @@ describe('Soru Bankası dersleri', () => {
     expect(dersAdi('biyoloji')).toBe('Biyoloji')
     expect(dersAdi('tarih')).toBe('Tarih')
     expect(dersAdi('cografya')).toBe('Coğrafya')
+    expect(dersAdi('edebiyat')).toBe('Edebiyat')
   })
 
   it('kayıttan ders tercihini çözer', () => {
     expect(bankaDersiCoz('tarih')).toBe('tarih')
     expect(bankaDersiCoz('cografya')).toBe('cografya')
+    expect(bankaDersiCoz('edebiyat')).toBe('edebiyat')
     expect(bankaDersiCoz('biyoloji')).toBe('biyoloji')
     expect(bankaDersiCoz('kimya')).toBe('kimya')
     expect(bankaDersiCoz('fizik')).toBe('fizik')
@@ -46,7 +56,7 @@ describe('Soru Bankası dersleri', () => {
 })
 
 describe('Soru Bankası dizinleri', () => {
-  it.each([['tarih', 'trh'], ['cografya', 'cog']] as const)('%s konuları veriliyse yüklenir, verisizse yakında görünür', (ders, onek) => {
+  it.each([['tarih', 'trh'], ['cografya', 'cog'], ['edebiyat', 'trk']] as const)('%s konuları veriliyse yüklenir, verisizse yakında görünür', (ders, onek) => {
     const siniflar = BANKA_DIZINLERI[ders]
     expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])
     for (const sinif of siniflar) {

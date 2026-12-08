@@ -1,6 +1,6 @@
 /* Bu dosya soru-bankasi-aktar.mjs tarafından veri eşlemesiyle güncellenir. */
 import { programBul } from '../konu'
-import type { BankaDersi } from './ders'
+import { programDersi, type BankaDersi } from './ders'
 import type { BankaSorusu } from './tip'
 
 export type BankaKonusu = { id: string; ad: string; sayi: number; yukle?: () => Promise<{ default: BankaSorusu[] }> }
@@ -337,9 +337,50 @@ export const AKTARILAN_KONULAR: Record<string, Pick<BankaKonusu, 'sayi' | 'yukle
   'trh9-ticaret': { sayi: 22, yukle: () => import('./veri/trh9-ticaret.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'trh9-uretim': { sayi: 32, yukle: () => import('./veri/trh9-uretim.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'trh9-yonetim': { sayi: 37, yukle: () => import('./veri/trh9-yonetim.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-ahenk': { sayi: 12, yukle: () => import('./veri/trk10-ahenk.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-anonim': { sayi: 12, yukle: () => import('./veri/trk10-anonim.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-destan': { sayi: 12, yukle: () => import('./veri/trk10-destan.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-fiil': { sayi: 12, yukle: () => import('./veri/trk10-fiil.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-imge': { sayi: 12, yukle: () => import('./veri/trk10-imge.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-masal': { sayi: 12, yukle: () => import('./veri/trk10-masal.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-mesnevi': { sayi: 12, yukle: () => import('./veri/trk10-mesnevi.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-milli': { sayi: 24, yukle: () => import('./veri/trk10-milli.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-milli-turler': { sayi: 24, yukle: () => import('./veri/trk10-milli-turler.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk10-sozcuk-turleri': { sayi: 12, yukle: () => import('./veri/trk10-sozcuk-turleri.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-asik': { sayi: 24, yukle: () => import('./veri/trk11-asik.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-belgesel': { sayi: 24, yukle: () => import('./veri/trk11-belgesel.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-biyografi': { sayi: 24, yukle: () => import('./veri/trk11-biyografi.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-divan-ani': { sayi: 24, yukle: () => import('./veri/trk11-divan-ani.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-eposta': { sayi: 24, yukle: () => import('./veri/trk11-eposta.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-karagoz': { sayi: 24, yukle: () => import('./veri/trk11-karagoz.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-kucurek': { sayi: 24, yukle: () => import('./veri/trk11-kucurek.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-mektup': { sayi: 23, yukle: () => import('./veri/trk11-mektup.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-mulakat': { sayi: 24, yukle: () => import('./veri/trk11-mulakat.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-muze': { sayi: 24, yukle: () => import('./veri/trk11-muze.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-orhun': { sayi: 24, yukle: () => import('./veri/trk11-orhun.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-radyo': { sayi: 24, yukle: () => import('./veri/trk11-radyo.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-roman': { sayi: 24, yukle: () => import('./veri/trk11-roman.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-tiyatro': { sayi: 24, yukle: () => import('./veri/trk11-tiyatro.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk11-turk-dunyasi-hikaye': { sayi: 24, yukle: () => import('./veri/trk11-turk-dunyasi-hikaye.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-anlatici': { sayi: 12, yukle: () => import('./veri/trk9-anlatici.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-cumle': { sayi: 12, yukle: () => import('./veri/trk9-cumle.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-deneme': { sayi: 12, yukle: () => import('./veri/trk9-deneme.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-edebiyat': { sayi: 11, yukle: () => import('./veri/trk9-edebiyat.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-hikaye': { sayi: 12, yukle: () => import('./veri/trk9-hikaye.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-noktalama': { sayi: 12, yukle: () => import('./veri/trk9-noktalama.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-paragraf': { sayi: 10, yukle: () => import('./veri/trk9-paragraf.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-sanat': { sayi: 11, yukle: () => import('./veri/trk9-sanat.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-ses': { sayi: 12, yukle: () => import('./veri/trk9-ses.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-siir': { sayi: 10, yukle: () => import('./veri/trk9-siir.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-soz': { sayi: 10, yukle: () => import('./veri/trk9-soz.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-sozcuk': { sayi: 12, yukle: () => import('./veri/trk9-sozcuk.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-tiyatro': { sayi: 12, yukle: () => import('./veri/trk9-tiyatro.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-varlik': { sayi: 12, yukle: () => import('./veri/trk9-varlik.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-yapi': { sayi: 11, yukle: () => import('./veri/trk9-yapi.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'trk9-yazim': { sayi: 12, yukle: () => import('./veri/trk9-yazim.json') as unknown as Promise<{ default: BankaSorusu[] }> },
 }
 
 /** Bir dersin 9–11 dizini: programdaki her konu; verisi gelmemiş konu `sayi: 0` ("Yakında"). */
-function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as const).map((sinif) => { const program = programBul(ders, sinif); return { sinif, temalar: (program?.temalar ?? []).map((tema) => ({ id: tema.id, ad: tema.ad, konular: tema.konular.map((konu) => ({ id: konu.id, ad: konu.ad, ...(AKTARILAN_KONULAR[konu.id] ?? { sayi: 0 }) })) })) } }) }
-export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji'), tarih: dizinKur('tarih'), cografya: dizinKur('cografya') }
+function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as const).map((sinif) => { const program = programBul(programDersi(ders), sinif); return { sinif, temalar: (program?.temalar ?? []).map((tema) => ({ id: tema.id, ad: tema.ad, konular: tema.konular.map((konu) => ({ id: konu.id, ad: konu.ad, ...(AKTARILAN_KONULAR[konu.id] ?? { sayi: 0 }) })) })) } }) }
+export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji'), tarih: dizinKur('tarih'), cografya: dizinKur('cografya'), edebiyat: dizinKur('edebiyat') }
 export function bankaKonusuBul(id: string): BankaKonusu | undefined { return Object.values(BANKA_DIZINLERI).flat().flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).find((konu) => konu.id === id) }

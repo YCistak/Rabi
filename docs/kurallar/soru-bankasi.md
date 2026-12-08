@@ -27,6 +27,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Yeni soru partisi `scripts/soru-bankasi-aktar.mjs` ile doğrulanarak aktarılır. Her soru kod denetimi ve bağımsız kör çözümden geçmeden yayımlanmaz.
 
 - Aktarma betiğinin dizini bütün `veri/` klasöründen kurulur; tek dersi aktarmak ötekileri düşürmez.
+- Edebiyat (`trk`) Konu Anlatımı'nda `turkce` programıdır; eşleme `programDersi` (`lib/soru-bankasi/ders.ts`). Ders
+  sekmesi `grid-flow-col`: 6 ders 375 px'e ancak sığıyor (sekme başına ~2 px pay), 7. ders ya da uzun ad eklenirse yeniden ölç.
 - Zaten var olan aynı soru tekrar eklenmez. Bir soruyu düzeltmek gerekiyorsa onu mevcut
   indeksinde düzenle, yeniden sıralama. Bir giriş dosyasında doğrulama hatası varsa parti
   yazılmaz ve `--denetle` dahil komut hata koduyla çıkar.

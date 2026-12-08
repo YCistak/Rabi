@@ -47,6 +47,7 @@ const DERS_VURGUSU: Record<BankaDersi, string> = {
   biyoloji: 'var(--konu-biyoloji-ok)',
   tarih: 'var(--konu-tarih-ok)',
   cografya: 'var(--konu-cografya-ok)',
+  edebiyat: 'var(--konu-turkce-ok)',
 }
 
 function SekilSec({ gorsel, ders }: { gorsel: BankaGorseli; ders?: BankaDersi }) {
