@@ -22,9 +22,6 @@ export interface Kullanici {
  * Giriş sağlayıcısı soyutlaması. Uygulama kodu yalnız bunu bilir; Firebase
  * (ya da başka bir backend) `lib/bulut/<adapter>/` altında bu arayüzü uygular.
  */
-/** Tek adımlı e-posta girişinin sonucu: `yeniHesap` doğruysa hesap bu çağrıda açıldı. */
-export type EpostaDevamSonucu = { kullanici: Kullanici; yeniHesap: boolean }
-
 export interface KimlikSaglayici {
   mevcut(): Kullanici | null
   /** Oturum değişimini dinler; abonelik iptal işlevi döner. İlk durumu da bildirir. */
@@ -32,13 +29,6 @@ export interface KimlikSaglayici {
   girisYap(s: 'google' | 'apple'): Promise<Sonuc<Kullanici>>
   epostaIleKayit(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
   epostaIleGiris(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
-  /**
-   * Tek adımlı e-posta girişi: önce giriş dener; hesap yoksa (ya da e-posta
-   * numaralandırma koruması yüzünden "geçersiz kimlik" geldiyse) hesap açar.
-   * Hesap açılırsa doğrulama e-postasını ÇAĞIRAN gönderir (`dogrulamaGonder`).
-   * Hesap varsa ve parola yanlışsa `yetki` ("Şifre yanlış") döner.
-   */
-  epostaIleDevam(eposta: string, parola: string): Promise<Sonuc<EpostaDevamSonucu>>
   dogrulamaGonder(): Promise<Sonuc<void>>
   /**
    * Sunucudan hesabı yeniler ve kimlik jetonunu tazeler (kurallar `email_verified`

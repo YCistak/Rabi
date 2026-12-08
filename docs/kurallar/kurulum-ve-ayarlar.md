@@ -30,6 +30,11 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   aynı), `poz="el-sallayan"`, yanında ayrıca 👋 yok. Alttaki üç noktanın
   **sonuncusu** dolu. Yeni süs eklemeden sor: adı öne mi çıkarıyor, yarışıyor mu?
 
+- **Çevrimiçi hesap bayrağı açıksa** tanışma ekranında hesap seçimi görünür. Sağlayıcı
+  uygunluğu Ayarlar'daki mevcut kimlik akışını takip eder. Oturum açan öğrenci
+  mevcut yaş/rıza adımını tamamlar. Üyelik istemeyen öğrenci, kayıtların cihazda
+  kalacağını söyleyen pencerede üye olmadan devam etmeyi seçince sınıf seçimine geçer. Bayrak kapalıyken mevcut tanışma ve hesapsız akış değişmez.
+
 - **Kurulum sonu "uygulaman hazır" ekranı** (`kurulum-hazir.tsx`, kutucuklar
   `lib/kurulum-hazir.ts`). Dolan çubuk/sayaç yok (kullanıcı kaldırttı); ekran
   kendiliğinden kalkmaz, `onBitir` "Başlayalım"da. Altı kutucuk, her birinin alt

@@ -47,8 +47,9 @@ export type KimlikKolu = {
   bilgi: KimlikBilgisi | null
   googleIleGir: () => Promise<void>
   appleIleGir: () => Promise<void>
-  /** Tek adım: giriş dener, hesap yoksa açar (yeni hesapta doğrulama e-postası gider). */
-  epostaIleDevam: (eposta: string, parola: string) => Promise<void>
+  epostaIleGir: (eposta: string, parola: string) => Promise<void>
+  /** Hesap açar; başarılıysa doğrulama e-postası da hemen gider. */
+  epostaIleKayitOl: (eposta: string, parola: string) => Promise<void>
   sifreSifirla: (eposta: string) => Promise<void>
   dogrulamaGonder: () => Promise<void>
   dogrulamayiYenile: () => Promise<void>
@@ -193,26 +194,12 @@ export function useKimlik(): KimlikKolu {
     bilgi,
     googleIleGir: () => calistir((s) => s.girisYap('google')),
     appleIleGir: () => calistir((s) => s.girisYap('apple')),
-    epostaIleDevam: async (e, p) => {
-      const s = saglayici.current
-      if (!s) return
-      setMesgul(true)
-      setBilgi(null)
-      let yeniHesap = false
-      try {
-        const sonuc = await s.epostaIleDevam(e, p)
-        if (!sonuc.tamam) {
-          if (sonuc.hata.kod !== 'iptal') setBilgi({ tur: 'hata', metin: sonuc.hata.message })
-          return
-        }
-        yeniHesap = sonuc.deger.yeniHesap
-        setEpostaDogrulandi(s.epostaDogrulandiMi())
-      } finally {
-        setMesgul(false)
-      }
-      // Yeni hesapta doğrulama e-postası hemen gönderilir (plan §6.2).
-      if (yeniHesap) {
-        await calistir((x) => x.dogrulamaGonder(), 'Hesap açıldı. Doğrulama e-postası gönderildi; gelen kutunu ve spam klasörünü kontrol et.')
+    epostaIleGir: (e, p) => calistir((s) => s.epostaIleGiris(e, p)),
+    epostaIleKayitOl: async (e, p) => {
+      await calistir((s) => s.epostaIleKayit(e, p))
+      // Kayıt başarılıysa doğrulama e-postası hemen gönderilir (plan §6.2).
+      if (saglayici.current?.mevcut()) {
+        await calistir((s) => s.dogrulamaGonder(), 'Hesap açıldı. Doğrulama e-postası gönderildi; gelen kutunu ve spam klasörünü kontrol et.')
         setSonGonderim(Date.now())
         setSimdi(Date.now())
       }

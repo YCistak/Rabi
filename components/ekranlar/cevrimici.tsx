@@ -3,18 +3,17 @@
 /**
  * Çevrimiçi / Giriş — Ayarlar'dan açılan ekran (yalnız derleme bayrağı açıkken).
  *
- * Hesap: Google, Apple (yalnız iOS), tek adımlı e-posta/şifre girişi (hesap
- * yoksa açılır), şifremi unuttum, e-posta doğrulama, çıkış, hesabı sil. Giriş
+ * Hesap: Google, Apple (yalnız iOS), e-posta/şifre (Giriş yap / Hesap aç), şifremi unuttum, e-posta doğrulama, çıkış, hesabı sil. Giriş
  * tek başına veri göndermez; yaş + açık rıza ekranından sonra Yedekleme kartı
  * açılır (Faz 1). Doğrulanmamış e-posta hesabı hiçbir çevrimiçi özelliği
  * (yedek, arkadaş, sıralama, oda) kullanamaz: yalnız doğrulama kartını görür. Faz 2: Arkadaşlar bölümü (kullanıcı adı
  * seçimi bu bölümün zorunlu ilk adımıdır). Faz 3: bölümün altında Çalışma Odası.
  */
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CloudDownload, CloudUpload, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
 import { ArkadaslarBolumu } from '@/components/ekranlar/arkadaslar'
-import { Alan, BaslikSatiri, Buton, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
@@ -58,22 +57,25 @@ function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
   return <Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not>
 }
 
-function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: KimlikKolu; yalnizEposta?: boolean; ust?: (kayit: boolean) => ReactNode }) {
+  const [kayit, setKayit] = useState(false)
   const [eposta, setEposta] = useState('')
   const [parola, setParola] = useState('')
 
   const epostaGecerli = eposta.trim().includes('@')
   const parolaGecerli = parola.length >= PAROLA_EN_AZ
   // Kısa parola uyarısı yalnız yazmaya başlandıktan sonra (boş kutuya azar yok).
-  const parolaUyarisi = parola.length > 0 && !parolaGecerli ? `Parola en az ${PAROLA_EN_AZ} karakter olmalı.` : null
+  const parolaUyarisi = kayit && parola.length > 0 && !parolaGecerli ? `Parola en az ${PAROLA_EN_AZ} karakter olmalı.` : null
 
   function gonder() {
     if (!epostaGecerli || !parolaGecerli || kimlik.mesgul) return
-    void kimlik.epostaIleDevam(eposta, parola)
+    void (kayit ? kimlik.epostaIleKayitOl(eposta, parola) : kimlik.epostaIleGir(eposta, parola))
   }
 
   return (
-    <Kart className="space-y-3">
+    <>
+      {ust?.(kayit)}
+    <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
       {kimlik.yasReddi && (
         <Not tur="uyari">
           {kimlik.yasReddi === 'silindi'
@@ -83,47 +85,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
               : RIZA_METINLERI.yasRet}
         </Not>
       )}
-      <div className="space-y-2">
-        <div>
-          <Etiket htmlFor="cevrimici-eposta">E-posta</Etiket>
-          <Alan
-            id="cevrimici-eposta"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            value={eposta}
-            onChange={(o) => setEposta(o.target.value)}
-          />
-        </div>
-        <div>
-          <Etiket htmlFor="cevrimici-parola">Parola</Etiket>
-          <Alan
-            id="cevrimici-parola"
-            type="password"
-            autoComplete="current-password"
-            value={parola}
-            onChange={(o) => setParola(o.target.value)}
-          />
-          {parolaUyarisi && <div className="mt-1 text-[11.5px] font-medium text-muted-foreground">{parolaUyarisi}</div>}
-        </div>
-      </div>
-
-      <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul} onClick={gonder}>
-        {kimlik.mesgul ? 'Bekle…' : 'Devam et'}
-      </Buton>
-      <Not>Hesabın yoksa bu e-posta ve parolayla otomatik açılır.</Not>
-
-      <Buton
-        bicim="hayalet"
-        className="w-full"
-        disabled={!epostaGecerli || kimlik.mesgul}
-        onClick={() => void kimlik.sifreSifirla(eposta)}
-      >
-        Şifremi unuttum
-      </Buton>
-
-      <div className="space-y-2">
+      {!yalnizEposta && <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />
           Google ile devam et
@@ -134,19 +96,82 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             Apple ile devam et
           </Buton>
         )}
+      </div>}
+
+      {!yalnizEposta && <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
+        <Cip secili={!kayit} onClick={() => setKayit(false)}>
+          Giriş yap
+        </Cip>
+        <Cip secili={kayit} onClick={() => setKayit(true)}>
+          Hesap aç
+        </Cip>
+      </div>}
+
+      <div className="space-y-2">
+        <div>
+          <Etiket htmlFor="cevrimici-eposta">E-posta</Etiket>
+          <Alan
+            id="cevrimici-eposta"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            placeholder={yalnizEposta ? 'ornek@eposta.com' : undefined}
+            value={eposta}
+            onChange={(o) => setEposta(o.target.value)}
+          />
+        </div>
+        <div>
+          <Etiket htmlFor="cevrimici-parola">Parola</Etiket>
+          <Alan
+            id="cevrimici-parola"
+            type="password"
+            autoComplete={kayit ? 'new-password' : 'current-password'}
+            placeholder={yalnizEposta ? 'Şifreni yaz' : undefined}
+            value={parola}
+            onChange={(o) => setParola(o.target.value)}
+          />
+          {parolaUyarisi && <div className="mt-1 text-[11.5px] font-medium text-muted-foreground">{parolaUyarisi}</div>}
+        </div>
       </div>
 
+      <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul} onClick={gonder}>
+        {kimlik.mesgul ? 'Bekle…' : kayit ? 'Hesap aç' : 'Giriş yap'}
+      </Buton>
+
+      {!kayit && (
+        <Buton
+          bicim="hayalet"
+          className="w-full"
+          disabled={!epostaGecerli || kimlik.mesgul}
+          onClick={() => void kimlik.sifreSifirla(eposta)}
+        >
+          Şifremi unuttum
+        </Buton>
+      )}
+
+      {yalnizEposta && (
+        <p className="flex flex-wrap items-center justify-center text-center text-[13px] font-medium text-muted-foreground">
+          {kayit ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?'}
+          <Buton type="button" bicim="hayalet" className="h-11 px-2 text-[13px] text-primary underline underline-offset-4"
+            disabled={kimlik.mesgul} onClick={() => { setKayit((deger) => !deger); setParola('') }}>
+            {kayit ? 'Giriş yap' : 'Hesap oluştur'}
+          </Buton>
+        </p>
+      )}
+
       <Bilgi kimlik={kimlik} />
-      <Not>
+      {!yalnizEposta && <Not>
         Giriş yapmak verini buluta göndermez; yalnızca hesabını açar. E-posta adresin arkadaşlarına
         görünmez.
-      </Not>
+      </Not>}
     </Kart>
+    </>
   )
 }
 
 /** Giriş sonrası tek seferlik yaş + veli bilgilendirme + KVKK açık rıza ekranı. */
-function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
   const [yas, setYas] = useState<YasSecimi | null>(null)
   const [veliOnayi, setVeliOnayi] = useState(false)
   const [kvkkOnayi, setKvkkOnayi] = useState(false)
@@ -207,7 +232,13 @@ function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
  * E-postası doğrulanmamış e-posta/şifre hesabı: hiçbir çevrimiçi özellik açılmaz.
  * Çıkış ve hesabı silme yolları açık kalır (yanlış e-postayla açılan hesap sıkışmasın).
  */
-function DogrulamaKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function DogrulamaKarti({ kimlik, baslikGoster = true, misafirDevam }: {
+  kimlik: KimlikKolu
+  /** Kurulumda sayfa başlığı kartın dışında gösterilir. */
+  baslikGoster?: boolean
+  /** Verilirse "Üye olmadan devam et" yolu eklenir (kurulum akışı). */
+  misafirDevam?: () => void
+}) {
   const k = kimlik.kullanici
   if (!k) return null
   const bekle = kimlik.tekrarGonderBekleme
@@ -215,7 +246,7 @@ function DogrulamaKarti({ kimlik }: { kimlik: KimlikKolu }) {
   return (
     <Kart className="space-y-3">
       <div>
-        <div className="text-[15px] font-bold">E-postanı doğrula</div>
+        {baslikGoster && <div className="text-[15px] font-bold">E-postanı doğrula</div>}
         {k.eposta && <div className="text-sm text-muted-foreground">{k.eposta}</div>}
       </div>
       <Not tur="uyari">
@@ -238,6 +269,12 @@ function DogrulamaKarti({ kimlik }: { kimlik: KimlikKolu }) {
         <LogOut size={16} aria-hidden />
         Çıkış yap
       </Buton>
+
+      {misafirDevam && (
+        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={misafirDevam}>
+          Üye olmadan devam et
+        </Buton>
+      )}
 
       <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
     </Kart>
