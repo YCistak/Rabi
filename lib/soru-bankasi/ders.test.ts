@@ -46,8 +46,7 @@ describe('Soru Bankası dizinleri', () => {
     expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])
     for (const sinif of siniflar) {
       const konular = sinif.temalar.flatMap((tema) => tema.konular)
-      // 9. sınıfın sorusu henüz yok (yakında); 10 ve 11 verili.
-      expect(konular.some((konu) => konu.sayi > 0)).toBe(sinif.sinif !== 9)
+      expect(konular.some((konu) => konu.sayi > 0)).toBe(true)
       for (const konu of konular) {
         expect(konu.id).toMatch(new RegExp(`^cog${sinif.sinif}-`))
         expect(bankaKonusuBul(konu.id)).toBe(konu)
