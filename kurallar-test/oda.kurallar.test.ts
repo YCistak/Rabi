@@ -1,0 +1,422 @@
+import { readFileSync } from 'node:fs'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  type RulesTestContext,
+  type RulesTestEnvironment,
+} from '@firebase/rules-unit-testing'
+import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+
+/**
+ * Faz 3 (Çalışma Odası) kural testleri: `database.rules.json` (RTDB: oda,
+ * üyelik/presence, ortak sayaç) ve `firestore.rules` (oda daveti + arkadaşlık
+ * doğrulaması). Yalnız emülatörde koşar: `npm run test:kurallar`.
+ */
+
+let ortam: RulesTestEnvironment
+const [FS_HOST, FS_PORT] = (process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8085').split(':')
+const [DB_HOST, DB_PORT] = (process.env.FIREBASE_DATABASE_EMULATOR_HOST ?? '127.0.0.1:8086').split(':')
+
+beforeAll(async () => {
+  ortam = await initializeTestEnvironment({
+    projectId: 'demo-rabi',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: FS_HOST, port: Number(FS_PORT) },
+    database: { rules: readFileSync('database.rules.json', 'utf8'), host: DB_HOST, port: Number(DB_PORT) },
+  })
+})
+afterAll(async () => {
+  await ortam?.cleanup()
+})
+beforeEach(async () => {
+  await ortam.clearFirestore()
+  await ortam.clearDatabase()
+})
+
+function hesap(uid: string, dogrulandi = true, saglayici = 'password'): RulesTestContext {
+  return ortam.authenticatedContext(uid, { email_verified: dogrulandi, firebase: { sign_in_provider: saglayici } } as never)
+}
+
+/** RTDB sunucu zaman damgası (compat SDK'da `ServerValue.TIMESTAMP` bu değer). */
+const ZS = { '.sv': 'timestamp' }
+const SAAT = 3_600_000
+const KOD = 'ABCDEFGH23'
+
+type Ham = Record<string, unknown>
+
+/** Kural dışı tohumlama: bir oda. */
+async function odaTohumla(oda: Ham, kod = KOD) {
+  await ortam.withSecurityRulesDisabled(async (c) => {
+    await c.database().ref(`odalar/${kod}`).set(oda)
+  })
+}
+
+/** `izinli` slot biçimi: u0..u5 → uid (en çok 6, rules'ta yapısal sınır). */
+const iz = (...uidler: string[]): Ham => Object.fromEntries(uidler.map((u, i) => [`u${i}`, u]))
+
+const uye = (ad: string, durum = 'calisiyor', katilma = Date.now()) => ({ ad, durum, katilma })
+
+/** A sahip; A, B, C izinli; A ve B bağlı. */
+const temelOda = (): Ham => ({
+  sahip: 'A',
+  olusturma: Date.now(),
+  izinli: iz('A', 'B', 'C'),
+  uyeler: { A: uye('ayse', 'calisiyor', 1000), B: uye('burak', 'mola', 2000) },
+})
+
+const sayacOrnegi = (o: Ham = {}): Ham => ({
+  durum: 'calisiyor',
+  asama: 'calisma',
+  toplam_sn: 1500,
+  kalan_sn: 1500,
+  baslangic: ZS,
+  tur_baslangic: ZS,
+  surum: 1,
+  ...o,
+})
+
+describe('RTDB: oda kurma', () => {
+  const yeni = (uid = 'A'): Ham => ({ sahip: uid, olusturma: ZS, izinli: iz(uid) })
+
+  it('doğrulanmış hesap kendi odasını kurar', async () => {
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}`).set(yeni()))
+  })
+
+  it('Google/Apple girişi e-posta doğrulaması olmadan da kurar; doğrulanmamış e-posta kuramaz', async () => {
+    await assertSucceeds(hesap('A', false, 'google.com').database().ref(`odalar/${KOD}`).set(yeni()))
+    await assertFails(hesap('B', false).database().ref(`odalar/ZZZZZZZZZZ`).set(yeni('B')))
+  })
+
+  it('doğrulanmamış e-posta hesabı sahipOda işareti yazamaz ama hesap silme temizliği (silme, okuma) açık', async () => {
+    const d = hesap('A', false).database()
+    await assertFails(d.ref('sahipOda/A').set(KOD))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref('sahipOda/A').set(KOD)
+    })
+    await assertSucceeds(d.ref('sahipOda/A').get())
+    await assertSucceeds(d.ref('sahipOda/A').remove())
+  })
+
+  it('doğrulanmamış e-posta hesabı kendi odasını silebilir (hesap silme), Google doğrulamasız da kurar', async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A') })
+    await assertSucceeds(hesap('A', false).database().ref(`odalar/${KOD}`).remove())
+    await assertSucceeds(hesap('G', false, 'apple.com').database().ref(`odalar/BCDEFGH234`).set(yeni('G')))
+  })
+
+  it('başkası adına sahip, ek izinli, ek üye ya da bozuk kod reddedilir', async () => {
+    const a = hesap('A').database()
+    await assertFails(a.ref(`odalar/${KOD}`).set(yeni('B')))
+    await assertFails(a.ref(`odalar/${KOD}`).set({ ...yeni(), izinli: iz('A', 'B') }))
+    await assertFails(a.ref(`odalar/${KOD}`).set({ ...yeni(), uyeler: { A: uye('ayse') } }))
+    await assertFails(a.ref(`odalar/${KOD}`).set({ ...yeni(), serbest: 'merhaba' }))
+    await assertFails(a.ref('odalar/abc').set(yeni()))
+    await assertFails(a.ref(`odalar/IIIIIIIIII`).set(yeni()))
+  })
+
+  it('var olan odanın üzerine yazılamaz', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('D').database().ref(`odalar/${KOD}`).set(yeni('D')))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}`).set(yeni('A')))
+  })
+
+  it('sahipOda: yalnız kendi kaydı, geçerli kodla', async () => {
+    const a = hesap('A').database()
+    await assertSucceeds(a.ref('sahipOda/A').set(KOD))
+    await assertSucceeds(a.ref('sahipOda/A').get())
+    await assertFails(a.ref('sahipOda/B').set(KOD))
+    await assertFails(hesap('B').database().ref('sahipOda/A').get())
+    await assertFails(a.ref('sahipOda/A').set('kisa'))
+    await assertSucceeds(a.ref('sahipOda/A').remove())
+  })
+})
+
+describe('RTDB: davet izni (izinli slotları) ve kapasite', () => {
+  const yol = (slot: string) => `odalar/${KOD}/izinli/${slot}`
+  beforeEach(async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A'), uyeler: { A: uye('ayse', 'calisiyor', 1000) } })
+  })
+
+  it('yalnız sahip izin yazar', async () => {
+    await assertSucceeds(hesap('A').database().ref(yol('u1')).set('B'))
+    await assertFails(hesap('B').database().ref(yol('u2')).set('C'))
+    await assertFails(hesap('B').database().ref(yol('u2')).set('B'))
+    await assertFails(hesap('A', false).database().ref(yol('u2')).set('C'))
+  })
+
+  it('oda en çok 6 kişilik (sahip dahil): 7. slot yapısal olarak yok', async () => {
+    const a = hesap('A').database()
+    const uidler = ['B', 'C', 'D', 'E', 'F']
+    for (const [i, u] of uidler.entries()) await assertSucceeds(a.ref(yol(`u${i + 1}`)).set(u))
+    await assertFails(a.ref(yol('u6')).set('G'))
+    await assertFails(a.ref(yol('u7')).set('G'))
+    await assertFails(a.ref(yol('G')).set('G'))
+    await assertSucceeds(a.ref(yol('u5')).remove())
+    await assertSucceeds(a.ref(yol('u5')).set('G'))
+  })
+
+  it('izin değeri yalnız uid dizgesi', async () => {
+    const a = hesap('A').database()
+    await assertFails(a.ref(yol('u1')).set(true))
+    await assertFails(a.ref(yol('u1')).set('b-c'))
+    await assertFails(a.ref(yol('u1')).set('merhaba nasılsın?'))
+  })
+
+  it('izinli kendi iznini bırakabilir; başkasınınkini bırakamaz', async () => {
+    await hesap('A').database().ref(yol('u1')).set('B')
+    await assertFails(hesap('C').database().ref(yol('u1')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('u1')).remove())
+  })
+})
+
+describe('RTDB: okuma ve katılım (presence)', () => {
+  beforeEach(async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { A: uye('ayse', 'calisiyor', 1000) } })
+  })
+
+  it('yalnız izinli okur; oda listesi kimseye açık değil', async () => {
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}`).get())
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).get())
+    await assertFails(hesap('B').database().ref('odalar').get())
+  })
+
+  it('izinli ve doğrulanmış hesap kendi adına katılır', async () => {
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).set(uye('burak', 'calisiyor', ZS as never)))
+  })
+
+  it('izinsiz, başkası adına ya da doğrulanmamış hesap katılamaz', async () => {
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}/uyeler/X`).set(uye('xavier', 'calisiyor', ZS as never)))
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/uyeler/C`).set(uye('can', 'calisiyor', ZS as never)))
+    await assertFails(hesap('B', false).database().ref(`odalar/${KOD}/uyeler/B`).set(uye('burak', 'calisiyor', ZS as never)))
+  })
+
+  it('alan doğrulama: serbest metin, geçersiz durum, ek alan, sahte katılma zamanı reddedilir', async () => {
+    const b = hesap('B').database().ref(`odalar/${KOD}/uyeler/B`)
+    await assertFails(b.set({ ad: 'Merhaba Dünya, nasılsınız?', durum: 'calisiyor', katilma: ZS }))
+    await assertFails(b.set({ ad: 'BURAK', durum: 'calisiyor', katilma: ZS }))
+    await assertFails(b.set({ ad: 'bu', durum: 'calisiyor', katilma: ZS }))
+    await assertFails(b.set({ ad: 'burak', durum: 'sohbet', katilma: ZS }))
+    await assertFails(b.set({ ad: 'burak', durum: 'calisiyor', katilma: ZS, mesaj: 'selam' }))
+    await assertFails(b.set({ ad: 'burak', durum: 'calisiyor', katilma: 5 }))
+    await assertFails(b.set({ ad: 'burak', durum: 'calisiyor' }))
+  })
+
+  it('üye kendi durumunu günceller, başkasınınkini değiştiremez', async () => {
+    await hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).set(uye('burak', 'calisiyor', ZS as never))
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).update({ durum: 'mola' }))
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).update({ durum: 'tatil' }))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/uyeler/B`).update({ durum: 'calisiyor' }))
+  })
+
+  it('bayat odaya (12 saatten eski) katılım kapanır', async () => {
+    await odaTohumla({ ...temelOda(), olusturma: Date.now() - 13 * SAAT, uyeler: { A: uye('ayse') } }, 'BAYATODA22')
+    await assertFails(hesap('B').database().ref('odalar/BAYATODA22/uyeler/B').set(uye('burak', 'calisiyor', ZS as never)))
+  })
+
+  it('ayrılma: üye kendi kaydını, sahip herkesinkini siler; başkası silemez', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('C').database().ref(`odalar/${KOD}/uyeler/B`).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).remove())
+    await hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).set(uye('burak', 'calisiyor', ZS as never))
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/uyeler/B`).remove())
+  })
+})
+
+describe('RTDB: ortak sayaç (yalnız sahip)', () => {
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('bağlı sahip yazar; diğer üye yazamaz', async () => {
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi()))
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi()))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi()))
+  })
+
+  it('bağlı olmayan sahip yazamaz (devir gerekir)', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak') } })
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi()))
+  })
+
+  it('alan doğrulama: süre, kalan, zaman damgaları, ek alan', async () => {
+    const s = hesap('A').database().ref(`odalar/${KOD}/sayac`)
+    await assertFails(s.set(sayacOrnegi({ toplam_sn: 10, kalan_sn: 10 })))
+    await assertFails(s.set(sayacOrnegi({ toplam_sn: 20_000, kalan_sn: 20_000 })))
+    await assertFails(s.set(sayacOrnegi({ kalan_sn: 2000 })))
+    await assertFails(s.set(sayacOrnegi({ kalan_sn: -1 })))
+    await assertFails(s.set(sayacOrnegi({ asama: 'uyku' })))
+    await assertFails(s.set(sayacOrnegi({ durum: 'bitti' })))
+    await assertFails(s.set(sayacOrnegi({ baslangic: 12345 })))
+    await assertFails(s.set(sayacOrnegi({ tur_baslangic: Date.now() + 60_000 })))
+    await assertFails(s.set(sayacOrnegi({ tur_baslangic: Date.now() - 2 * 86_400_000 })))
+    await assertFails(s.set(sayacOrnegi({ surum: 2 })))
+    await assertFails(s.set(sayacOrnegi({ mesaj: 'selam' })))
+    await assertSucceeds(s.set(sayacOrnegi()))
+  })
+
+  it('sürüm yalnız +1 artar; aynı sürümde tur bilgisi değiştirilemez', async () => {
+    const s = hesap('A').database().ref(`odalar/${KOD}/sayac`)
+    await assertSucceeds(s.set(sayacOrnegi()))
+    // duraklat: aynı sürüm, aynı tur
+    const mevcut = (await s.get()).val() as Ham
+    await assertSucceeds(s.set({ ...mevcut, durum: 'duraklatildi', kalan_sn: 900, baslangic: ZS }))
+    await assertFails(s.set({ ...mevcut, durum: 'duraklatildi', kalan_sn: 900, baslangic: ZS, tur_baslangic: Date.now() - 1000 }))
+    await assertFails(s.set({ ...mevcut, durum: 'duraklatildi', kalan_sn: 900, baslangic: ZS, toplam_sn: 3000 }))
+    // yeni tur: sürüm + 1; atlama olmaz
+    await assertFails(s.set(sayacOrnegi({ surum: 3 })))
+    await assertSucceeds(s.set(sayacOrnegi({ surum: 2, asama: 'mola', toplam_sn: 300, kalan_sn: 300 })))
+  })
+})
+
+describe('RTDB: sahip devri', () => {
+  it('sahip bağlı değilken bağlı bir izinli üye devralır', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak', 'mola', 2000), C: uye('can', 'calisiyor', 3000) } })
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/sahip`).set('B'))
+  })
+
+  it('sahip bağlıyken devralınamaz', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/sahip`).set('B'))
+  })
+
+  it('başkası adına devir, bağlı olmayan ya da izinsiz kişi devralamaz', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak') } })
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('C').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}/sahip`).set('X'))
+  })
+
+  it('devirden sonra yeni sahip sayacı yazar, eski sahip yazamaz', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak', 'mola', 2000) } })
+    await hesap('B').database().ref(`odalar/${KOD}/sahip`).set('B')
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi()))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`odalar/${KOD}/uyeler/A`).set(uye('ayse'))
+    })
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sayac`).set(sayacOrnegi({ surum: 1 })))
+  })
+})
+
+describe('RTDB: oda temizliği (Functions yok)', () => {
+  it('sahip odayı her zaman siler', async () => {
+    await odaTohumla(temelOda())
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('son çıkan: önce kendi presence\'ını siler, oda boşalınca odayı siler (iki adım)', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak') } })
+    // Presence sürerken sahip olmayan üye odayı silemez (başkası katılmış olabilir).
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}`).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/uyeler/B`).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('araya biri girdiyse (presence var) boş sanılan oda silinemez', async () => {
+    await odaTohumla({ ...temelOda(), uyeler: { C: uye('can') } })
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('başkaları bağlıyken sahip olmayan izinli odayı silemez', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('C').database().ref(`odalar/${KOD}`).remove())
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('kimse bağlı değilse (çöken istemciler) herhangi bir izinli siler; izinsiz silemez', async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A', 'B') })
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('bayat oda (12 saati geçmiş) bağlı üye olsa da izinli tarafından silinir', async () => {
+    await odaTohumla({ ...temelOda(), olusturma: Date.now() - 13 * SAAT })
+    await assertSucceeds(hesap('C').database().ref(`odalar/${KOD}`).remove())
+  })
+
+  it('oda kaydı yarım silinemez: kök alanlar tek tek silinmez', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).remove())
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/olusturma`).set(1))
+  })
+})
+
+// --- Firestore: oda daveti ----------------------------------------------------------------
+
+async function firestoreTohumla(arkadaslar: Array<[string, string]> = [['A', 'B']]) {
+  await ortam.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore()
+    await setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', yas_grubu: '18+', kod: 'AAAA2222', ad_degisim: Timestamp.now(), sema_surumu: 1 })
+    await setDoc(doc(db, 'kullanicilar', 'B'), { kullanici_adi: 'burak', yas_grubu: '18+', kod: 'BBBB3333', ad_degisim: Timestamp.now(), sema_surumu: 1 })
+    for (const [x, y] of arkadaslar) {
+      await setDoc(doc(db, 'arkadaslar', x, 'liste', y), { kullanici_adi: y, zaman: Timestamp.now() })
+      await setDoc(doc(db, 'arkadaslar', y, 'liste', x), { kullanici_adi: x, zaman: Timestamp.now() })
+    }
+  })
+}
+
+const davet = (ek: Ham = {}) => ({ gonderen: 'A', gonderen_ad: 'ayse', zaman: serverTimestamp(), ...ek })
+
+describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
+  beforeEach(async () => {
+    await firestoreTohumla()
+  })
+  const yol = (alici = 'B', kod = KOD) => ['oda_davetleri', alici, 'liste', kod] as const
+
+  it('kabul edilmiş arkadaşa davet yazılır', async () => {
+    await assertSucceeds(setDoc(doc(hesap('A').firestore(), ...yol()), davet()))
+  })
+
+  it('arkadaş olmayana, kendine ya da başkası adına davet yazılamaz', async () => {
+    const a = hesap('A').firestore()
+    await assertFails(setDoc(doc(a, ...yol('X')), davet()))
+    await assertFails(setDoc(doc(a, ...yol('A')), davet()))
+    await assertFails(setDoc(doc(hesap('X').firestore(), ...yol('B')), davet({ gonderen: 'X' })))
+    await assertFails(setDoc(doc(a, ...yol('B')), davet({ gonderen: 'B' })))
+  })
+
+  it('arkadaşlık bağı kopmuşsa (engel dahil) davet yazılamaz', async () => {
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await deleteDoc(doc(c.firestore(), 'arkadaslar', 'A', 'liste', 'B'))
+    })
+    await assertFails(setDoc(doc(hesap('A').firestore(), ...yol()), davet()))
+  })
+
+  it('doğrulanmamış e-posta hesabı davet yazamaz', async () => {
+    await assertFails(setDoc(doc(hesap('A', false).firestore(), ...yol()), davet()))
+  })
+
+  it('alan doğrulama: ad profildeki adla aynı, serbest metin/ek alan yok, zaman sunucu saati, kod biçimi', async () => {
+    const a = hesap('A').firestore()
+    await assertFails(setDoc(doc(a, ...yol()), davet({ gonderen_ad: 'baskasi' })))
+    await assertFails(setDoc(doc(a, ...yol()), davet({ mesaj: 'gel!' })))
+    await assertFails(setDoc(doc(a, ...yol()), davet({ zaman: Timestamp.fromMillis(5) })))
+    await assertFails(setDoc(doc(a, ...yol('B', 'kisa')), davet()))
+    await assertFails(setDoc(doc(a, ...yol('B', 'IIIIIIIIII')), davet()))
+  })
+
+  it('yalnız alıcı okur; güncelleme yok; alıcı ya da gönderen siler, üçüncü kişi silemez', async () => {
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    await assertSucceeds(getDoc(doc(hesap('B').firestore(), ...yol())))
+    await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'oda_davetleri', 'B', 'liste')))
+    await assertFails(getDoc(doc(hesap('A').firestore(), ...yol())))
+    await assertFails(getDoc(doc(hesap('X').firestore(), ...yol())))
+    await assertFails(getDocs(collection(hesap('X').firestore(), 'oda_davetleri', 'B', 'liste')))
+    await assertFails(updateDoc(doc(hesap('A').firestore(), ...yol()), { gonderen_ad: 'ayse' }))
+    await assertFails(deleteDoc(doc(hesap('X').firestore(), ...yol())))
+    await assertSucceeds(deleteDoc(doc(hesap('A').firestore(), ...yol())))
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    await assertSucceeds(deleteDoc(doc(hesap('B').firestore(), ...yol())))
+  })
+
+  it('hesap silme: gönderen kendi gönderdiği davetleri koleksiyon grubundan bulup siler; başkasınınkini bulamaz', async () => {
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    const a = hesap('A').firestore()
+    const bulunan = await assertSucceeds(getDocs(query(collectionGroup(a, 'liste'), where('gonderen', '==', 'A'))))
+    if (bulunan.size !== 1) throw new Error(`1 davet beklenirdi, ${bulunan.size} bulundu`)
+    await assertSucceeds(deleteDoc(bulunan.docs[0].ref))
+    // Başkasının gönderdiği davetler sorgulanamaz; sorgusuz grup okuması da kapalı.
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    await assertFails(getDocs(query(collectionGroup(hesap('B').firestore(), 'liste'), where('gonderen', '==', 'A'))))
+    await assertFails(getDocs(collectionGroup(a, 'liste')))
+  })
+})

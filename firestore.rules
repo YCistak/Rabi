@@ -73,6 +73,341 @@ service cloud.firestore {
       }
     }
 
+    // ------------------------------------------------------------------
+    // Çevrimiçi hesap: bulut yedeği (Faz 1, plan v3 §4.1, §5.2).
+    //
+    // Uygulama bu yola Firebase JS SDK ile, oturum açmış kullanıcı olarak
+    // yazıyor (lib/bulut/firebase/depo.ts). Adlar ve sınırlar
+    // lib/bulut/sozlesme/yollar.ts ile BİREBİR aynı (yollar.test.ts denetler).
+    //
+    //   - yalnız sahibi okur/yazar (request.auth.uid == {uid});
+    //   - giriş yöntemi Google, Apple ya da e-posta/şifre (anonim yok);
+    //   - yedek yalnız açık rızayla gönderilir: zarfta riza_surumu >= 1;
+    //   - yazma için dogrulanmis() şart: Google/Apple ya da e-postası doğrulanmış
+    //     e-posta/şifre hesabı (karar değişti: doğrulanmamış hesap yedek de yazamaz).
+    //     İSTİSNA: okuma (get/list) ve silme yalnız sahiplik ister; hesap silme
+    //     akışı (tumunuSil: önce listeler, sonra siler) doğrulanmamış hesapta da çalışmalı;
+    //   - sürüm kilidi: yeni belge surum == 1, güncelleme surum + 1;
+    //   - alanlar sayılı, içerik en çok 900000 karakter (istemci baytla
+    //     ölçer, 1 MiB belge sınırının altında kalır);
+    //   - guncelleme sunucu saati (request.time).
+    // ------------------------------------------------------------------
+
+    function sahibi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function girisYontemiGecerli() {
+      return request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com', 'password'];
+    }
+
+    // Yedek yazma, arkadaş, sıralama, oda: e-postası doğrulanmış ya da
+    // Google/Apple ile girmiş hesap (sign_in_provider 'password' ise
+    // email_verified şart). Tek tanım burada; hesap silme yolları kullanmaz.
+    function dogrulanmis() {
+      return request.auth != null
+        && (request.auth.token.email_verified == true
+            || request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com']);
+    }
+
+    function zarfGecerli(v, belge) {
+      return v.keys().hasOnly(['anahtar', 'yil', 'sema_surumu', 'surum', 'icerik', 'boyut', 'guncelleme', 'riza_surumu'])
+        && v.keys().hasAll(['anahtar', 'yil', 'sema_surumu', 'surum', 'icerik', 'boyut', 'guncelleme', 'riza_surumu'])
+        && v.anahtar is string && v.anahtar.matches('^[a-zA-Z]{1,40}$')
+        // Bölünmeyen anahtar: yil null, belge kimliği = anahtar.
+        // Yıla bölünen: belge kimliği = anahtar-yıl (0 = tarihsiz kayıtlar).
+        && ((v.yil == null && belge == v.anahtar)
+            || (v.yil is int && v.yil >= 0 && v.yil <= 9999 && belge == v.anahtar + '-' + string(v.yil)))
+        && v.sema_surumu is int && v.sema_surumu >= 1 && v.sema_surumu <= 1000
+        && v.surum is int
+        && v.icerik is string && v.icerik.size() <= 900000
+        && v.boyut is int && v.boyut >= v.icerik.size() && v.boyut <= 900000
+        && v.riza_surumu is int && v.riza_surumu >= 1
+        && v.guncelleme == request.time;
+    }
+
+    match /kullanicilar/{uid}/belgeler/{belge} {
+      allow get, list: if sahibi(uid);
+      allow create: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && zarfGecerli(request.resource.data, belge)
+        && request.resource.data.surum == 1;
+      allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && zarfGecerli(request.resource.data, belge)
+        && request.resource.data.surum == resource.data.surum + 1
+        && request.resource.data.anahtar == resource.data.anahtar;
+      // Hesap silmede bütün belgeler silinir (lib/bulut/hesap-silme.ts).
+      allow delete: if sahibi(uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Çevrimiçi hesap: arkadaşlar, sıralama özeti (Faz 2, plan v3 §4.1-4.2).
+    //
+    // Adlar ve sınırlar lib/bulut/sozlesme/arkadas-yollar.ts ile BİREBİR aynı
+    // (arkadas-sozlesme.test.ts denetler). Hepsi dogrulanmis() ister:
+    // e-postası doğrulanmamış hesap arkadaş/sıralamaya giremez.
+    //
+    // Sunucu mantığı yok (Spark, Functions yok); bütün tutarlılık burada:
+    //   - kullanici_adlari/{ad}: benzersizlik = belge kimliği; adı seçen hesap
+    //     profil belgesiyle AYNI yazımda (batch) alır, eski ad aynı yazımda
+    //     bırakılır; bir hesap en çok bir ad tutar. Okuma KAPALI: ad -> uid
+    //     araması olmasın (18 altı yalnız arkadaş koduyla eklenir).
+    //   - kodlar/{kod}: arkadaş kodu -> uid; tek belge get, liste yok.
+    //   - istekler/{hedef}/gelen/{gonderen}: istek; engel ve zaten-arkadaş denetli.
+    //   - arkadaslar/{uid}/liste/{diger}: iki yönlü bağ, karşılıklı ve tek yazımda
+    //     (existsAfter), yalnız bekleyen istek varken kurulur.
+    //   - ozetler/{uid}/haftalar/{pazartesi}: yalnız sahibi yazar, yalnız sahibi
+    //     ve kabul edilmiş arkadaş okur (arkadaşlık exists() ile; bağ koparsa
+    //     okuma anında kapanır). Sayılar Rules'ta tavanlıdır; ham kayıtlar
+    //     denetlenemez (plan §4.2 dürüst sınır).
+    // ------------------------------------------------------------------
+
+    function belgeYolu(yol) {
+      return /databases/$(database)/documents/$(yol);
+    }
+
+    function adGecerli(ad) {
+      return ad is string
+        && ad.matches('^[a-z0-9][a-z0-9_.]{1,18}[a-z0-9]$')
+        && !ad.matches('.*[.][.].*')
+        && !ad.matches('.*[0-9]{7,}.*');
+    }
+
+    function tamSayi(v, alan, enAz, enCok) {
+      return v[alan] is int && v[alan] >= enAz && v[alan] <= enCok;
+    }
+
+    function profilYolu(uid) {
+      return /databases/$(database)/documents/kullanicilar/$(uid);
+    }
+
+    function adYolu(ad) {
+      return /databases/$(database)/documents/kullanici_adlari/$(ad);
+    }
+
+    function engelVarMi(uid, hedef) {
+      return exists(/databases/$(database)/documents/engeller/$(uid)/liste/$(hedef));
+    }
+
+    function profilGecerli(v) {
+      return v.keys().hasOnly(['kullanici_adi', 'yas_grubu', 'kod', 'ad_degisim', 'sema_surumu'])
+        && v.keys().hasAll(['kullanici_adi', 'yas_grubu', 'kod', 'ad_degisim', 'sema_surumu'])
+        && adGecerli(v.kullanici_adi)
+        && v.yas_grubu in ['13-17', '18+']
+        && v.kod is string && v.kod.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && v.ad_degisim is timestamp
+        && tamSayi(v, 'sema_surumu', 1, 1000);
+    }
+
+    match /kullanicilar/{uid} {
+      allow get: if sahibi(uid);
+      allow create: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && profilGecerli(request.resource.data)
+        && request.resource.data.ad_degisim == request.time
+        && getAfter(adYolu(request.resource.data.kullanici_adi)).data.uid == uid
+        && getAfter(/databases/$(database)/documents/kodlar/$(request.resource.data.kod)).data.uid == uid;
+      // Kod ve yaş grubu değişmez. Ad değişirse: bekleme süresi dolmuş, yeni ad
+      // bu hesaba ayrılmış ve eski ad aynı yazımda bırakılmış olmalı.
+      allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && profilGecerli(request.resource.data)
+        && request.resource.data.kod == resource.data.kod
+        && request.resource.data.yas_grubu == resource.data.yas_grubu
+        && (request.resource.data.kullanici_adi == resource.data.kullanici_adi
+            ? request.resource.data.ad_degisim == resource.data.ad_degisim
+            : (request.resource.data.ad_degisim == request.time
+               && request.time >= resource.data.ad_degisim + duration.value(7, 'd')
+               && getAfter(adYolu(request.resource.data.kullanici_adi)).data.uid == uid
+               && !existsAfter(adYolu(resource.data.kullanici_adi))));
+      allow delete: if sahibi(uid);
+    }
+
+    match /kullanici_adlari/{ad} {
+      allow read, update: if false;
+      allow create: if dogrulanmis() && girisYontemiGecerli()
+        && adGecerli(ad)
+        && request.resource.data.keys().hasOnly(['uid', 'olusturma'])
+        && request.resource.data.keys().hasAll(['uid', 'olusturma'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.olusturma == request.time
+        && getAfter(profilYolu(request.auth.uid)).data.kullanici_adi == ad;
+      allow delete: if sahibi(resource.data.uid);
+    }
+
+    match /kodlar/{kod} {
+      allow get: if dogrulanmis();
+      allow list, update: if false;
+      allow create: if dogrulanmis() && girisYontemiGecerli()
+        && kod.matches('^[A-HJ-NP-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['uid', 'olusturma'])
+        && request.resource.data.keys().hasAll(['uid', 'olusturma'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.olusturma == request.time
+        && getAfter(profilYolu(request.auth.uid)).data.kod == kod;
+      allow delete: if sahibi(resource.data.uid);
+    }
+
+    match /istekler/{hedef}/gelen/{gonderen} {
+      allow get: if sahibi(hedef) || sahibi(gonderen);
+      allow list: if sahibi(hedef);
+      allow create: if sahibi(gonderen) && dogrulanmis() && girisYontemiGecerli()
+        && gonderen != hedef
+        && request.resource.data.keys().hasOnly(['gonderen_adi', 'olusturma'])
+        && request.resource.data.keys().hasAll(['gonderen_adi', 'olusturma'])
+        && request.resource.data.olusturma == request.time
+        && request.resource.data.gonderen_adi == get(profilYolu(gonderen)).data.kullanici_adi
+        && exists(profilYolu(hedef))
+        && !engelVarMi(hedef, gonderen)
+        && !engelVarMi(gonderen, hedef)
+        && !exists(/databases/$(database)/documents/arkadaslar/$(gonderen)/liste/$(hedef));
+      allow update: if false;
+      allow delete: if sahibi(hedef) || sahibi(gonderen);
+    }
+
+    // Hesap silerken GİDEN bekleyen istekleri bulmak için koleksiyon grubu sorgusu:
+    // yalnız `gonderen_adi` kendi (güncel) kullanıcı adım olan istekler listelenir.
+    // Silme zaten yukarıdaki kuralla yalnız gönderene (belge kimliği = gönderen) açık.
+    match /{yol=**}/gelen/{gonderen} {
+      allow list: if request.auth != null
+        && resource.data.gonderen_adi == get(profilYolu(request.auth.uid)).data.kullanici_adi;
+    }
+
+    // Kabul eden = isteğin gönderildiği hesap (istekler/{kabulEden}/gelen/{gonderen}).
+    function kabulEden(uid, diger) {
+      return request.auth.uid == uid ? uid : diger;
+    }
+
+    function istekGonderen(uid, diger) {
+      return request.auth.uid == uid ? diger : uid;
+    }
+
+    match /arkadaslar/{uid}/liste/{diger} {
+      allow get, list: if sahibi(uid);
+      allow create: if (sahibi(uid) || sahibi(diger)) && dogrulanmis() && girisYontemiGecerli()
+        && uid != diger
+        && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
+        && request.resource.data.keys().hasAll(['ad', 'olusturma'])
+        && request.resource.data.olusturma == request.time
+        && request.resource.data.ad == get(profilYolu(diger)).data.kullanici_adi
+        && exists(/databases/$(database)/documents/istekler/$(kabulEden(uid, diger))/gelen/$(istekGonderen(uid, diger)))
+        && !engelVarMi(uid, diger)
+        && !engelVarMi(diger, uid)
+        && existsAfter(/databases/$(database)/documents/arkadaslar/$(diger)/liste/$(uid));
+      allow update: if false;
+      // İki taraf da bağı kesebilir (çıkar / engelle); iki belge birlikte silinir.
+      allow delete: if sahibi(uid) || sahibi(diger);
+    }
+
+    match /engeller/{uid}/liste/{hedef} {
+      allow get, list: if sahibi(uid);
+      allow create: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && hedef != uid
+        && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
+        && request.resource.data.keys().hasAll(['ad', 'olusturma'])
+        && adGecerli(request.resource.data.ad)
+        && request.resource.data.olusturma == request.time;
+      allow update: if false;
+      allow delete: if sahibi(uid);
+    }
+
+    // Şikâyet: yalnız create, sabit sebep, serbest metin yok. Okuma yok
+    // (geliştirici konsoldan görür). Hesap silinse de kayıt kalır (güvenlik kaydı).
+    match /sikayetler/{id} {
+      allow read, update, delete: if false;
+      allow create: if dogrulanmis() && girisYontemiGecerli()
+        && request.resource.data.keys().hasOnly(['kimden', 'hedef', 'sebep', 'zaman'])
+        && request.resource.data.keys().hasAll(['kimden', 'hedef', 'sebep', 'zaman'])
+        && request.resource.data.kimden == request.auth.uid
+        && request.resource.data.hedef is string
+        && request.resource.data.hedef.size() >= 1 && request.resource.data.hedef.size() <= 128
+        && request.resource.data.hedef != request.auth.uid
+        && request.resource.data.sebep in ['rahatsiz', 'sahte', 'uygunsuz_ad', 'diger']
+        && request.resource.data.zaman == request.time;
+    }
+
+    // Yedi günün sayıları TEK dizge: "st,sb,oy,pdk,pad,tur,osn" yedi kez, `;` ile.
+    // Tek `matches`, tavanları da içerir (st ≤ 1500, sb ≤ 1500, oy ≤ 5000,
+    // pdk ≤ 720, pad ≤ 48, tur ≤ 400, osn ≤ 14400). Neden dizge: Rules istek
+    // başına 1000 ifadeyle sınırlı, 49 alanı tek tek denetlemek sınırı aşıyor.
+    // Düzenli ifade lib/bulut/sozlesme/arkadas-dto.ts `gunlerDeseni()` ile
+    // üretilir; arkadas-sozlesme.test.ts bu satırın birebir aynı olduğunu denetler.
+    function gunlerGecerli(g) {
+      return g is string && g.matches('^(?:(?:0|[1-9][0-9]{0,2}|1[0-4][0-9]{2}|1500),(?:0|[1-9][0-9]{0,2}|1[0-4][0-9]{2}|1500),(?:0|[1-9][0-9]{0,2}|[1-4][0-9]{3}|5000),(?:0|[1-9][0-9]{0,1}|[1-6][0-9]{2}|7[0-1][0-9]{1}|720),(?:0|[1-9][0-9]{0,0}|[1-3][0-9]{1}|4[0-7]|48),(?:0|[1-9][0-9]{0,1}|[1-3][0-9]{2}|400),(?:0|[1-9][0-9]{0,3}|1[0-3][0-9]{3}|14[0-3][0-9]{2}|14400))(?:;(?:(?:0|[1-9][0-9]{0,2}|1[0-4][0-9]{2}|1500),(?:0|[1-9][0-9]{0,2}|1[0-4][0-9]{2}|1500),(?:0|[1-9][0-9]{0,2}|[1-4][0-9]{3}|5000),(?:0|[1-9][0-9]{0,1}|[1-6][0-9]{2}|7[0-1][0-9]{1}|720),(?:0|[1-9][0-9]{0,0}|[1-3][0-9]{1}|4[0-7]|48),(?:0|[1-9][0-9]{0,1}|[1-3][0-9]{2}|400),(?:0|[1-9][0-9]{0,3}|1[0-3][0-9]{3}|14[0-3][0-9]{2}|14400))){6}$');
+    }
+
+    // Oyun rekorları: en iyi en çok 3 oyun, her biri {o: oyun kimliği, d: doğru sayısı}.
+    // Oyun kimliği biçim olarak denetlenir (26 kimliği saymak değerlendirme sınırını
+    // aşardı); sahte kimlik yalnız kendi kartında görünür, zararsızdır.
+    function rekorGecerli(r, i) {
+      return r.size() <= i
+        || (r[i] is map && r[i].keys().hasOnly(['o', 'd'])
+            && r[i].o is string && r[i].o.matches('^[a-z]{3,20}$')
+            && r[i].d is int && r[i].d >= 0 && r[i].d <= 1000);
+    }
+
+    function rekorlarGecerli(r) {
+      return r is list && r.size() <= 3 && rekorGecerli(r, 0) && rekorGecerli(r, 1) && rekorGecerli(r, 2);
+    }
+
+    function ozetGecerli(v, uid) {
+      return v.keys().hasOnly(['kullanici_adi', 'baslangic', 'gunler', 'rozet_sayisi', 'seri', 'rekorlar', 'guncelleme'])
+        && v.kullanici_adi == get(profilYolu(uid)).data.kullanici_adi
+        && v.baslangic is timestamp
+        // Geçmişe/geleceğe belge uydurmayı engeller: hafta başı şimdiden en çok
+        // bir gün ileride, sekiz günden eski olamaz.
+        && v.baslangic <= request.time + duration.value(1, 'd')
+        && request.time < v.baslangic + duration.value(8, 'd')
+        && v.guncelleme == request.time
+        && v.rozet_sayisi is int && v.rozet_sayisi >= 0 && v.rozet_sayisi <= 500
+        && v.seri is int && v.seri >= 0 && v.seri <= 3650
+        && gunlerGecerli(v.gunler)
+        && rekorlarGecerli(v.rekorlar);
+    }
+
+    match /ozetler/{uid}/haftalar/{hafta} {
+      allow get: if sahibi(uid)
+        || (dogrulanmis() && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(uid)));
+      allow list: if sahibi(uid);
+      allow create, update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && hafta.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && ozetGecerli(request.resource.data, uid);
+      allow delete: if sahibi(uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Çalışma Odası daveti (Faz 3, plan v3 §4.4).
+    //
+    // RTDB kuralı Firestore'a bakamaz; bu yüzden ARKADAŞLIK doğrulaması burada
+    // yapılır: davet yalnız gönderenin kabul edilmiş arkadaşına yazılabilir
+    // (`arkadaslar/{gönderen}/liste/{alıcı}` bağı; engelleme bağı keser).
+    // Odaya girişi RTDB'deki `izinli` kaydı belirler; davet yalnız alıcıyı
+    // haberdar eder ve oda anahtarını taşır. Belge kimliği = oda kodu.
+    //   - yalnız alıcı okur; alıcı ya da gönderen siler; güncelleme yok;
+    //   - serbest metin yok: `gonderen_ad` gönderenin profilindeki adla aynı olmalı;
+    //   - `zaman` sunucu saati.
+    // Adlar `lib/bulut/sozlesme/oda-yollar.ts` ile aynı (oda-sozlesme.test.ts denetler).
+    // ------------------------------------------------------------------
+    match /oda_davetleri/{alici}/liste/{kod} {
+      allow get, list: if sahibi(alici);
+      allow create: if dogrulanmis() && girisYontemiGecerli()
+        && kod.matches('^[A-HJ-NP-Z2-9]{10}$')
+        && alici != request.auth.uid
+        && request.resource.data.keys().hasOnly(['gonderen', 'gonderen_ad', 'zaman'])
+        && request.resource.data.keys().hasAll(['gonderen', 'gonderen_ad', 'zaman'])
+        && request.resource.data.gonderen == request.auth.uid
+        && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(alici))
+        && request.resource.data.gonderen_ad == get(profilYolu(request.auth.uid)).data.kullanici_adi
+        && request.resource.data.zaman == request.time;
+      allow update: if false;
+      allow delete: if sahibi(alici)
+        || (dogrulanmis() && resource.data.gonderen == request.auth.uid);
+    }
+
+    // Hesap silerken GÖNDERDİĞİM davetleri bulmak için koleksiyon grubu sorgusu
+    // (`liste` adı arkadaş/engel koleksiyonlarında da var; onlarda `gonderen` alanı
+    // olmadığından bu kural orada hiçbir şey açmaz). Silme yukarıdaki kuralla.
+    match /{yol=**}/liste/{kod} {
+      allow list: if request.auth != null && resource.data.gonderen == request.auth.uid;
+    }
+
     // Başka her yol kapalı.
     match /{diger=**} {
       allow read, write: if false;

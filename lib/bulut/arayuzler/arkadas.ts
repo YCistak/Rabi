@@ -1,35 +1,112 @@
 import type { Sonuc } from '../hata'
+import type { YasGrubu } from './riza'
+import type { GunAlani, SikayetSebebi } from '../sozlesme/arkadas-yollar'
 
-/** TASLAK (Faz 2-3): arkadaş ve haftalık özet sözleşmesi. Faz 0'da uygulanmaz. */
-export interface ArkadasKarti {
+/**
+ * Arkadaş katmanı sözleşmesi (plan §8.2, Faz 2). Firebase tipi sızmaz; zaman
+ * epoch ms; hata fırlatılmaz, `Sonuc` döner. Bir uid için kurulur: başka
+ * kullanıcı adına işlem yolu arayüzde yoktur (Rules ayrıca engeller).
+ */
+
+/** Kullanıcının kendi (bulut) profili. `kod` arkadaş kodudur, değişmez. */
+export interface Profil {
   uid: string
   kullaniciAdi: string
-  rozetSayisi: number
+  yasGrubu: YasGrubu
+  /** Saklanan biçim (`XXXXXXXX`); gösterimde `kodGoster`. */
+  kod: string
+  /** Adın en son konduğu/değiştiği an (epoch ms). */
+  adDegisim: number
 }
 
-export interface GunOzeti {
-  /** Faz 3'te belirlenecek; şimdilik yalnız yer tutucu alanlar. */
-  soruSayisi: number
-  odakDakika: number
+export interface ArkadasKaydi {
+  uid: string
+  /** Arkadaşlık anındaki ad (yedek): güncel ad özet belgesinden gelir. */
+  kullaniciAdi: string
+  /** Epoch ms. */
+  zaman: number
 }
 
+export interface GelenIstek {
+  uid: string
+  kullaniciAdi: string
+  zaman: number
+}
+
+export interface EngelKaydi {
+  uid: string
+  kullaniciAdi: string
+  zaman: number
+}
+
+/** Bir günün özeti; alan anlamları `sozlesme/arkadas-yollar.ts` `GUN_TAVANLARI`nda. */
+export type GunOzeti = Record<GunAlani, number>
+
+export interface OyunRekoru {
+  oyun: string
+  dogru: number
+}
+
+/** Pazartesiden Pazara 7 gün. */
 export interface HaftalikOzet {
   uid: string
+  kullaniciAdi: string
+  /** Haftanın Pazartesi'si, `YYYY-AA-GG` (belge kimliği). */
   haftaKodu: string
+  /** Pazartesi 00:00 yerel, epoch ms. */
+  baslangic: number
   gunler: GunOzeti[]
-  /** Epoch ms. */
+  rozetSayisi: number
+  /** Günlük hedef serisi (gün). */
+  seri: number
+  /** En iyi en çok 3 oyun rekoru (tek turda doğru sayısı), büyükten küçüğe. */
+  rekorlar: OyunRekoru[]
+  /** Epoch ms (sunucu saati). */
   guncelleme: number
 }
 
-export interface ArkadasServisi {
+/** Yazılan özet: ad ve zaman sunucuda/profilde belirlenir. */
+export type OzetGirdisi = Omit<HaftalikOzet, 'guncelleme' | 'kullaniciAdi'>
+
+/** Profil ve kullanıcı adı işlemleri. */
+export interface ProfilServisi {
+  profilOku(): Promise<Sonuc<Profil | null>>
+  /**
+   * İlk seçimde profili (ve arkadaş kodunu) kurar, sonra adı değiştirir. `ad`
+   * HAM girdidir; `kullaniciAdiniDogrula` ile doğrulanıp katlanır. Hata
+   * kodları: `gecersiz` (biçim/filtre), `adAlinmis`, `adBeklemede`,
+   * `dogrulanmamis`, `cevrimdisi`…
+   */
+  kullaniciAdiKoy(ad: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>>
+}
+
+export interface ArkadasServisi extends ProfilServisi {
+  /** Arkadaş kodu: sunucuya gitmeden profilden (`profilOku`) bilinir; kolaylık işlevi. */
   kodum(): Promise<Sonuc<string>>
+  /** `kod` kullanıcının yazdığı HAM metindir (tire/boşluk/küçük harf olabilir). */
   kodlaIstekGonder(kod: string): Promise<Sonuc<void>>
-  gelenIstekler(): Promise<Sonuc<ArkadasKarti[]>>
+  gelenIstekler(): Promise<Sonuc<GelenIstek[]>>
+  /** Kabul: iki yönlü arkadaşlık tek yazımda kurulur. Ret: istek silinir. */
   istegiYanitla(uid: string, kabul: boolean): Promise<Sonuc<void>>
-  arkadaslar(): Promise<Sonuc<ArkadasKarti[]>>
-  engelle(uid: string): Promise<Sonuc<void>>
-  sikayetEt(uid: string, sebep: 'rahatsiz' | 'sahte' | 'diger'): Promise<Sonuc<void>>
-  ozetYaz(o: Omit<HaftalikOzet, 'guncelleme'>): Promise<Sonuc<void>>
-  /** Yalnız arkadaşlar, önbellekli. */
-  siralamaOku(haftaKodu: string): Promise<Sonuc<HaftalikOzet[]>>
+  arkadaslar(): Promise<Sonuc<ArkadasKaydi[]>>
+  /** İki yönlü bağı kaldırır (karşı taraf bilgilendirilmez). */
+  arkadasiCikar(uid: string): Promise<Sonuc<void>>
+  /** Engeller: bağı keser, bekleyen istekleri siler, yeni istek gelmez. */
+  engelle(uid: string, kullaniciAdi: string): Promise<Sonuc<void>>
+  engeliKaldir(uid: string): Promise<Sonuc<void>>
+  engellenenler(): Promise<Sonuc<EngelKaydi[]>>
+  /** Serbest metin yok: yalnız sabit sebep. */
+  sikayetEt(uid: string, sebep: SikayetSebebi): Promise<Sonuc<void>>
+  /**
+   * Kendi haftalık özetini yazar; buluttaki aynı haftanın özetiyle gün gün
+   * `max` alınarak birleştirilir (başka cihaz/oturum düşük sayıyla ezmesin).
+   */
+  ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>>
+  /**
+   * Verilen arkadaşların o haftaki özetleri (yalnız kabul edilmiş arkadaşın
+   * belgesi okunur; yoksa listede olmaz). Okuma bedeli: arkadaş sayısı.
+   */
+  siralamaOku(haftaKodu: string, uidler: string[]): Promise<Sonuc<HaftalikOzet[]>>
+  /** Hesap silmede: profil, ad, kod, özetler, arkadaş bağları, istekler, engeller. */
+  hesapVerisiniSil(): Promise<Sonuc<void>>
 }

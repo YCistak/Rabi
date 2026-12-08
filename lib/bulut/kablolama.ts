@@ -1,4 +1,9 @@
+import type { BulutDepo } from './arayuzler/depo'
+import type { ArkadasServisi } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
+import type { OdaServisi } from './arayuzler/oda'
+import { ArkadasOnbellegi } from './arkadas/onbellek'
+import { RIZA_SURUMU } from './riza'
 
 /**
  * "Hangi adapter?" sorusunun tek cevap yeri.
@@ -16,4 +21,36 @@ export function kimlikSaglayiciAl(): Promise<KimlikSaglayici | null> {
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return Promise.resolve(null)
   kimlikSozu ??= import('./firebase/kimlik').then((m) => m.firebaseKimlikOlustur())
   return kimlikSozu
+}
+
+/**
+ * Bir hesabın bulut yedek deposu. Yalnız giriş + rıza sonrasında çağrılır
+ * (çağıran denetler; Rules ayrıca sahiplik ve rıza alanını ister).
+ */
+export function bulutDepoAl(uid: string): Promise<BulutDepo | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return Promise.resolve(null)
+  return import('./firebase/depo').then((m) => m.firebaseDepoOlustur(uid, RIZA_SURUMU))
+}
+
+/**
+ * Bir hesabın arkadaş servisi (Faz 2): Firebase adapter'ı tembel yüklenir,
+ * okuma önbelleğiyle sarılır. `dogrulanmis`, Rules `dogrulanmis()` ile aynı
+ * koşulu verir (e-posta doğrulanmış ya da Google/Apple). Bayrak kapalıyken `null`.
+ */
+export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean): Promise<ArkadasOnbellegi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/arkadas')
+  return new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis))
+}
+
+/**
+ * Bir hesabın Çalışma Odası servisi (Faz 3): Firebase RTDB adapter'ı tembel
+ * yüklenir; `firebase/database` yalnız bu `import()`ın parçasında olur. Bağlantı
+ * `baglan()` çağrılana kadar KAPALI (Spark 100 eşzamanlı bağlantı sınırı).
+ * Bayrak kapalıyken `null`.
+ */
+export async function odaServisiAl(uid: string, kullaniciAdi: string, dogrulanmis: () => boolean): Promise<OdaServisi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/oda')
+  return m.firebaseOdaOlustur(uid, kullaniciAdi, dogrulanmis)
 }

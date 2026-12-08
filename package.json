@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:izle": "vitest",
+    "test:kurallar": "firebase emulators:exec --only firestore,database --project demo-rabi \"vitest run --config vitest.kurallar.config.ts\"",
     "sync": "next build && cap sync android",
     "sync:ios": "next build && cap sync ios && node scripts/ios-yol-duzelt.mjs",
     "apk": "npm run sync && cd android && ./gradlew assembleDebug",
@@ -44,6 +45,7 @@
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24",
     "@types/react": "^19",

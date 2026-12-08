@@ -1,0 +1,404 @@
+import {
+  child,
+  get,
+  goOffline,
+  goOnline,
+  onDisconnect,
+  onValue,
+  ref,
+  remove,
+  serverTimestamp,
+  set,
+  update,
+} from 'firebase/database'
+import {
+  Timestamp,
+  collection,
+  collectionGroup,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  serverTimestamp as fsSunucuZamani,
+  setDoc,
+  where,
+} from 'firebase/firestore'
+import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
+import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
+import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
+import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi } from '../oda/mantik'
+import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
+import { firestoreAl } from './baslat'
+import { firebaseHatasiniEsle } from './hata-esle'
+import { veritabaniAl } from './veritabani'
+
+/**
+ * `OdaServisi`nin Realtime Database (oda, presence, sayaç) + Firestore (davet)
+ * uygulaması. Yollar ve alan adları `sozlesme/oda-yollar.ts`, `database.rules.json`
+ * ve `firestore.rules`ta tanımlı. Firebase tipleri bu dosyadan dışarı çıkmaz.
+ *
+ * RTDB çevrimdışıyken yazma/okuma bekler (hata vermez): her işlem zaman
+ * aşımıyla sarılır ve `cevrimdisi` döner.
+ */
+
+const ISLEM_ZAMAN_ASIMI_MS = 12_000
+
+/** RTDB `PERMISSION_DENIED` (alt çizgili) ile Firestore `permission-denied` birlikte ele alınır. */
+export function odaHatasiniEsle(hata: unknown): BulutHatasi {
+  if (hata instanceof BulutHatasi) return hata
+  const metin = `${String((hata as { code?: unknown })?.code ?? '')} ${String((hata as { message?: unknown })?.message ?? '')}`.toLowerCase()
+  if (/permission[-_ ]denied|unauthenticated/.test(metin)) {
+    return new BulutHatasi('yetki', 'İşlem yapılamadı: yetkin yok, oda süresi dolmuş ya da e-postan doğrulanmamış.', hata)
+  }
+  if (/offline|disconnect|network|unavailable|zaman/.test(metin)) {
+    return new BulutHatasi('cevrimdisi', 'Bağlantı yok. İnternetini kontrol edip tekrar dene.', hata)
+  }
+  return firebaseHatasiniEsle(hata)
+}
+
+function zamanAsimli<T>(is: Promise<T>): Promise<T> {
+  return new Promise<T>((coz, red) => {
+    const sayac = setTimeout(() => red(new BulutHatasi('cevrimdisi', 'Zaman aşımı: bağlantı yok ya da yoğunluk var.')), ISLEM_ZAMAN_ASIMI_MS)
+    is.then(
+      (d) => {
+        clearTimeout(sayac)
+        coz(d)
+      },
+      (h) => {
+        clearTimeout(sayac)
+        red(h)
+      },
+    )
+  })
+}
+
+async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
+  try {
+    return tamam(await zamanAsimli(is()))
+  } catch (hata) {
+    return { tamam: false, hata: odaHatasiniEsle(hata) }
+  }
+}
+
+const yetkiYok = (hata: unknown) => odaHatasiniEsle(hata).kod === 'yetki'
+const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : 0)
+
+class RtdbOda implements OdaServisi {
+  private ofset = 0
+  private ofsetAboneligi: (() => void) | null = null
+  private kod: string | null = null
+  private devralmaDeneniyor = false
+
+  constructor(
+    private readonly uid: string,
+    private readonly ad: string,
+    private readonly dogrulanmis: () => boolean,
+  ) {}
+
+  private db() {
+    return veritabaniAl()
+  }
+
+  baglan(): void {
+    goOnline(this.db())
+    this.ofsetAboneligi ??= onValue(ref(this.db(), '.info/serverTimeOffset'), (s) => {
+      const v = s.val()
+      if (typeof v === 'number') this.ofset = v
+    })
+  }
+
+  async kapat(): Promise<void> {
+    await this.ayril()
+    this.ofsetAboneligi?.()
+    this.ofsetAboneligi = null
+    goOffline(this.db())
+  }
+
+  /** Yerel saat + RTDB `serverTimeOffset`: geri sayımın tek zaman kaynağı. */
+  sunucuSimdi(): number {
+    return Date.now() + this.ofset
+  }
+
+  private kapi(): Sonuc<never> | null {
+    return this.dogrulanmis() ? null : basarisiz('dogrulanmamis', 'Çalışma Odası için e-postanı doğrulaman gerekiyor.')
+  }
+
+  private odaRef(kod: string) {
+    return ref(this.db(), `${ODALAR_YOLU}/${kod}`)
+  }
+
+  private davetRef(alici: string, kod: string) {
+    return doc(firestoreAl(), ODA_DAVETLERI_KOLEKSIYONU, alici, ODA_DAVET_LISTE, kod)
+  }
+
+  /** Oda yok ya da okuma yetkisi yoksa (silinmiş/izin kalkmış) `null`: ikisi kullanıcıya aynı. */
+  private async odayiOku(kod: string): Promise<OdaGorunumu | null> {
+    try {
+      const s = await zamanAsimli(get(this.odaRef(kod)))
+      return odaGorunumuOku(kod, s.val())
+    } catch (hata) {
+      if (yetkiYok(hata)) return null
+      throw hata
+    }
+  }
+
+  /** Davet belgelerini (yalnız gönderenin silebildiği) en iyi çabayla siler. */
+  private async davetleriSil(kod: string, uidler: string[]): Promise<void> {
+    await Promise.all(uidler.filter((u) => u !== this.uid).map((u) => deleteDoc(this.davetRef(u, kod)).catch(() => undefined)))
+  }
+
+  private async odayiKaldir(o: OdaGorunumu): Promise<void> {
+    await this.davetleriSil(o.kod, o.izinli)
+    await remove(this.odaRef(o.kod))
+    if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
+  }
+
+  async odaOlustur(): Promise<Sonuc<string>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const isaret = (await get(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`))).val()
+      if (typeof isaret === 'string') {
+        const var_ = await this.odayiOku(isaret)
+        if (var_ && var_.sahip === this.uid) {
+          if (!odaBayatMi(var_.olusturma, this.sunucuSimdi())) return isaret
+          await this.odayiKaldir(var_)
+        }
+      }
+      // Kod çakışması çok nadir (32^10); yine de kural var olan odanın üzerine yazdırmaz.
+      for (let deneme = 0; ; deneme++) {
+        const kod = odaKoduUret()
+        try {
+          await set(this.odaRef(kod), { sahip: this.uid, olusturma: serverTimestamp(), izinli: { u0: this.uid } })
+          await set(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`), kod)
+          return kod
+        } catch (hata) {
+          if (!(yetkiYok(hata) && deneme < 2)) throw hata
+        }
+      }
+    })
+  }
+
+  async davetEt(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o) throw new BulutHatasi('bulunamadi', 'Oda bulunamadı.')
+      if (o.sahip !== this.uid) throw new BulutHatasi('yetki', 'Yalnız oda sahibi davet edebilir.')
+      const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli'))).val())
+      if (izinli.some((i) => i.uid === uid)) throw new BulutHatasi('zatenVar', 'Bu arkadaşın zaten davetli.')
+      const slot = bosSlot(izinli)
+      if (!slot) throw new BulutHatasi('kota', 'Oda dolu.')
+      // Önce Firestore: arkadaşlık doğrulaması davet kuralındadır (RTDB bakamaz).
+      try {
+        await setDoc(this.davetRef(uid, odaKodu), { gonderen: this.uid, gonderen_ad: this.ad, zaman: fsSunucuZamani() })
+      } catch (hata) {
+        if (yetkiYok(hata)) throw new BulutHatasi('yetki', 'Yalnız arkadaşlarını davet edebilirsin.', hata)
+        throw hata
+      }
+      try {
+        await set(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/izinli/${slot}`), uid)
+      } catch (hata) {
+        await deleteDoc(this.davetRef(uid, odaKodu)).catch(() => undefined)
+        throw hata
+      }
+    })
+  }
+
+  async davetiGeriAl(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      if (uid === this.uid) throw new BulutHatasi('gecersiz', 'Kendini çıkaramazsın.')
+      const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli'))).val())
+      const slot = izinli.find((i) => i.uid === uid)?.slot
+      if (slot) {
+        await update(ref(this.db()), {
+          [`${ODALAR_YOLU}/${odaKodu}/izinli/${slot}`]: null,
+          [`${ODALAR_YOLU}/${odaKodu}/uyeler/${uid}`]: null,
+        })
+      }
+      await deleteDoc(this.davetRef(uid, odaKodu)).catch(() => undefined)
+    })
+  }
+
+  async gelenDavetler(): Promise<Sonuc<OdaDavetiKaydi[]>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const s = await getDocs(collection(firestoreAl(), ODA_DAVETLERI_KOLEKSIYONU, this.uid, ODA_DAVET_LISTE))
+      const liste: OdaDavetiKaydi[] = []
+      for (const d of s.docs) {
+        const v = d.data()
+        if (typeof v.gonderen !== 'string' || typeof v.gonderen_ad !== 'string') continue
+        liste.push({ odaKodu: d.id, gonderen: v.gonderen, gonderenAd: v.gonderen_ad, zaman: ms(v.zaman) })
+      }
+      return liste.sort((a, b) => b.zaman - a.zaman)
+    })
+  }
+
+  async davetiReddet(odaKodu: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      await deleteDoc(this.davetRef(this.uid, odaKodu))
+      const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli')).catch(() => null))?.val())
+      const slot = izinli.find((i) => i.uid === this.uid)?.slot
+      if (slot) await remove(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/izinli/${slot}`)).catch(() => undefined)
+    })
+  }
+
+  async katil(odaKodu: string, durum: OdaDurumu): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    if (this.kod && this.kod !== odaKodu) await this.ayril()
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o || odaBayatMi(o.olusturma, this.sunucuSimdi())) {
+        await deleteDoc(this.davetRef(this.uid, odaKodu)).catch(() => undefined)
+        throw new BulutHatasi('bulunamadi', 'Oda artık yok.')
+      }
+      if (!o.izinli.includes(this.uid)) throw new BulutHatasi('yetki', 'Bu odaya davetli değilsin.')
+      const uyeRef = ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/uyeler/${this.uid}`)
+      // Önce bağlantı kopunca silinecek kaydı kur, sonra presence'ı yaz.
+      await onDisconnect(uyeRef).remove()
+      await set(uyeRef, uyeYaz(this.ad, durum, serverTimestamp()))
+      this.kod = odaKodu
+      await deleteDoc(this.davetRef(this.uid, odaKodu)).catch(() => undefined)
+    })
+  }
+
+  async durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const kod = this.kod
+    if (!kod) return basarisiz('bulunamadi', 'Odada değilsin.')
+    return sarmala(() => update(ref(this.db(), `${ODALAR_YOLU}/${kod}/uyeler/${this.uid}`), { durum: d }))
+  }
+
+  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void {
+    return onValue(
+      this.odaRef(odaKodu),
+      (s) => {
+        const g = odaGorunumuOku(odaKodu, s.val())
+        fn(g)
+        // Sahip devri: sahip bağlı değilse en eski bağlı üye devralır (kural: bağlı bir izinli üye).
+        if (g && !this.devralmaDeneniyor && sahipDevralmaliMi(g, this.uid)) {
+          this.devralmaDeneniyor = true
+          void (async () => {
+            try {
+              await set(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/sahip`), this.uid)
+              await set(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`), odaKodu)
+            } catch {
+              // Başkası önce devraldı ya da bağlantı gitti: sonraki anlık görüntü durumu düzeltir.
+            } finally {
+              this.devralmaDeneniyor = false
+            }
+          })()
+        }
+      },
+      // Okuma yetkisi düştü (oda silindi/izin kalktı): "oda yok" gibi davran.
+      () => fn(null),
+    )
+  }
+
+  async sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const sayacRef = child(this.odaRef(odaKodu), 'sayac')
+      const onceki = sayacOku((await get(sayacRef)).val())
+      const g = sayacGecisi(onceki, istek, this.sunucuSimdi())
+      if (!g.tamam) throw g.hata
+      const { yeniTur, ...alanlar } = g.deger
+      try {
+        await set(sayacRef, sayacYaz(alanlar, serverTimestamp(), yeniTur || !onceki ? serverTimestamp() : onceki.turBaslangic))
+      } catch (hata) {
+        if (yetkiYok(hata)) throw new BulutHatasi('yetki', 'Sayacı yalnız oda sahibi değiştirir.', hata)
+        throw hata
+      }
+    })
+  }
+
+  async ayril(): Promise<Sonuc<void>> {
+    const kod = this.kod
+    if (!kod) return tamamBos()
+    this.kod = null
+    return sarmala(async () => {
+      const uyeRef = ref(this.db(), `${ODALAR_YOLU}/${kod}/uyeler/${this.uid}`)
+      await onDisconnect(uyeRef).cancel()
+      await remove(uyeRef)
+      const o = await this.odayiOku(kod)
+      if (!o) return
+      if (o.uyeler.length === 0) {
+        // Son çıkan siler (kural: bağlı kimse yoksa izinli üye silebilir).
+        await this.odayiKaldir(o)
+        return
+      }
+      // Odada başkaları var: iznimi bırakırım; sahipsem en eski üye devralır.
+      const slot = izinliOku((await get(child(this.odaRef(kod), 'izinli'))).val()).find((i) => i.uid === this.uid)?.slot
+      if (slot) await remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/izinli/${slot}`))
+      if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
+    })
+  }
+
+  async bayatTemizle(): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const isaretRef = ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)
+      const isaret = (await get(isaretRef)).val()
+      if (typeof isaret !== 'string') return
+      const o = await this.odayiOku(isaret)
+      if (!o || o.sahip !== this.uid) await remove(isaretRef)
+      else if (odaBayatMi(o.olusturma, this.sunucuSimdi())) await this.odayiKaldir(o)
+    })
+  }
+
+  /**
+   * Hesap silmede: gelen davetler (Firestore, güvenilir) önce; sonra RTDB'de
+   * presence, sahibi olunan oda ve davetleri. Adımlar birbirinden bağımsız:
+   * biri (ör. RTDB henüz kurulu değil/çevrimdışı) düşse de öbürleri yapılır;
+   * ilk hata en sonda döner.
+   */
+  async hesapVerisiniSil(): Promise<Sonuc<void>> {
+    let ilkHata: unknown = null
+    const dene = async (is: () => Promise<unknown>) => {
+      try {
+        await zamanAsimli(is())
+      } catch (hata) {
+        ilkHata ??= hata
+      }
+    }
+    await dene(async () => {
+      const gelen = await getDocs(collection(firestoreAl(), ODA_DAVETLERI_KOLEKSIYONU, this.uid, ODA_DAVET_LISTE))
+      await Promise.all(gelen.docs.map((d) => deleteDoc(d.ref)))
+    })
+    // Gönderdiğim davetler (oda_davetleri/{alıcı}/liste/{kod}): alıcılar başka
+    // hesaplar; koleksiyon grubu sorgusuyla bulunur (kural/dizin: firestore.rules).
+    await dene(async () => {
+      const giden = await getDocs(query(collectionGroup(firestoreAl(), ODA_DAVET_LISTE), where('gonderen', '==', this.uid)))
+      await Promise.all(giden.docs.map((d) => deleteDoc(d.ref)))
+    })
+    await dene(async () => {
+      const s = await this.ayril()
+      if (!s.tamam) throw s.hata
+    })
+    await dene(async () => {
+      const isaretRef = ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)
+      const isaret = (await get(isaretRef)).val()
+      if (typeof isaret === 'string') {
+        const o = await this.odayiOku(isaret)
+        if (o && o.sahip === this.uid) await this.odayiKaldir(o)
+      }
+      await remove(isaretRef).catch(() => undefined)
+    })
+    return ilkHata === null ? tamamBos() : { tamam: false, hata: odaHatasiniEsle(ilkHata) }
+  }
+}
+
+/** `dogrulanmis`: Rules `dogrulanmis()` ile aynı (e-posta doğrulanmış ya da Google/Apple). */
+export function firebaseOdaOlustur(uid: string, kullaniciAdi: string, dogrulanmis: () => boolean): OdaServisi {
+  return new RtdbOda(uid, kullaniciAdi, dogrulanmis)
+}

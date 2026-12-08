@@ -1,0 +1,459 @@
+import {
+  Timestamp,
+  addDoc,
+  collection,
+  collectionGroup,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+  writeBatch,
+  type DocumentData,
+} from 'firebase/firestore'
+import type {
+  ArkadasKaydi,
+  ArkadasServisi,
+  EngelKaydi,
+  GelenIstek,
+  HaftalikOzet,
+  OyunRekoru,
+  OzetGirdisi,
+  Profil,
+} from '../arayuzler/arkadas'
+import type { YasGrubu } from '../arayuzler/riza'
+import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
+import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
+import { kodNormallestir, kodUret } from '../arkadas/kod'
+import { ozetGecerliMi, ozetleriBirlestir } from '../arkadas/ozet-hesap'
+import {
+  ARKADASLAR_KOLEKSIYONU,
+  ENGELLER_KOLEKSIYONU,
+  GELEN_KOLEKSIYONU,
+  HAFTALAR_KOLEKSIYONU,
+  ISTEKLER_KOLEKSIYONU,
+  KODLAR_KOLEKSIYONU,
+  KULLANICI_ADLARI_KOLEKSIYONU,
+  LISTE_KOLEKSIYONU,
+  OZETLER_KOLEKSIYONU,
+  SIKAYETLER_KOLEKSIYONU,
+  SIKAYET_SEBEPLERI,
+  type SikayetSebebi,
+} from '../sozlesme/arkadas-yollar'
+import { gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
+import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
+import { firestoreAl } from './baslat'
+import { firebaseHatasiniEsle } from './hata-esle'
+
+/**
+ * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
+ * `sozlesme/arkadas-yollar.ts` ile `firestore.rules`ta tanımlı; Firestore
+ * tipleri (`Timestamp`, hata nesneleri) bu dosyadan dışarı çıkmaz.
+ *
+ * İki yönlü yazımlar (ad ayırma + profil, arkadaşlık kabulü, engelleme) tek
+ * `writeBatch`tir: Rules `getAfter`/`existsAfter` ile bunları birlikte arar.
+ */
+
+/** Arkadaş bağlamında hata eşleme: izin hatası "yetki" (çağıran bağlama göre metni değiştirir). */
+export function arkadasHatasiniEsle(hata: unknown): BulutHatasi {
+  if (hata instanceof BulutHatasi) return hata
+  const kod = String((hata as { code?: unknown })?.code ?? '').toLowerCase()
+  if (kod.includes('permission-denied') || kod.includes('unauthenticated')) {
+    return new BulutHatasi('yetki', 'İşlem yapılamadı. E-postanın doğrulandığından ve bağlantının olduğundan emin ol.', hata)
+  }
+  return firebaseHatasiniEsle(hata)
+}
+
+async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
+  try {
+    return tamam(await is())
+  } catch (hata) {
+    return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+  }
+}
+
+const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
+
+// --- DTO (saf, SDK'sız sınanabilir kısımlar) -----------------------------------
+
+/** Özetin Firestore belgesi (zaman alanları hariç). Günler tek dizge (`arkadas-dto.ts`). */
+export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string, unknown> {
+  return {
+    kullanici_adi: kullaniciAdi,
+    rozet_sayisi: o.rozetSayisi,
+    seri: o.seri,
+    rekorlar: o.rekorlar.map((r) => ({ o: r.oyun, d: r.dogru })),
+    gunler: gunlerYaz(o.gunler),
+  }
+}
+
+/** Belgeden özet; `baslangicMs`/`guncellemeMs` adapter'ın zamandan çevirdiği sayılardır. */
+export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, baslangicMs: number, guncellemeMs: number): HaftalikOzet | null {
+  if (typeof d.kullanici_adi !== 'string') return null
+  const rekorlar: OyunRekoru[] = []
+  if (Array.isArray(d.rekorlar)) {
+    for (const r of d.rekorlar as Array<Record<string, unknown>>) {
+      if (typeof r?.o === 'string' && typeof r?.d === 'number') rekorlar.push({ oyun: r.o, dogru: r.d })
+    }
+  }
+  return {
+    uid,
+    kullaniciAdi: d.kullanici_adi,
+    haftaKodu,
+    baslangic: baslangicMs,
+    gunler: gunlerOku(d.gunler),
+    rozetSayisi: typeof d.rozet_sayisi === 'number' ? d.rozet_sayisi : 0,
+    seri: typeof d.seri === 'number' ? d.seri : 0,
+    rekorlar,
+    guncelleme: guncellemeMs,
+  }
+}
+
+function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
+  return belgedenOzet(uid, haftaKodu, d, ms(d.baslangic), ms(d.guncelleme))
+}
+
+function profilDto(uid: string, d: DocumentData): Profil | null {
+  if (typeof d.kullanici_adi !== 'string' || typeof d.kod !== 'string') return null
+  return {
+    uid,
+    kullaniciAdi: d.kullanici_adi,
+    yasGrubu: d.yas_grubu === '13-17' ? '13-17' : '18+',
+    kod: d.kod,
+    adDegisim: ms(d.ad_degisim),
+  }
+}
+
+// --- Servis ---------------------------------------------------------------------
+
+class FirestoreArkadas implements ArkadasServisi {
+  private profilOnbellegi: Profil | null = null
+
+  constructor(
+    private readonly uid: string,
+    private readonly dogrulanmis: () => boolean,
+  ) {}
+
+  private db() {
+    return firestoreAl()
+  }
+  private kapi(dogrulamaGerek = true): Sonuc<never> | null {
+    if (dogrulamaGerek && !this.dogrulanmis()) {
+      return basarisiz('dogrulanmamis', 'Arkadaşlık özellikleri için e-postanı doğrulaman gerekiyor.')
+    }
+    return null
+  }
+  private profilRef(uid = this.uid) {
+    return doc(this.db(), KULLANICILAR_KOLEKSIYONU, uid)
+  }
+  private listeRef(ana: string, uid: string, diger: string) {
+    return doc(this.db(), ana, uid, LISTE_KOLEKSIYONU, diger)
+  }
+  private istekRef(hedef: string, gonderen: string) {
+    return doc(this.db(), ISTEKLER_KOLEKSIYONU, hedef, GELEN_KOLEKSIYONU, gonderen)
+  }
+
+  private async kendiProfil(): Promise<Sonuc<Profil | null>> {
+    if (this.profilOnbellegi) return tamam(this.profilOnbellegi)
+    return sarmala(async () => {
+      const s = await getDoc(this.profilRef())
+      const p = s.exists() ? profilDto(this.uid, s.data()) : null
+      this.profilOnbellegi = p
+      return p
+    })
+  }
+
+  profilOku(): Promise<Sonuc<Profil | null>> {
+    this.profilOnbellegi = null
+    return this.kendiProfil()
+  }
+
+  async kullaniciAdiKoy(adHam: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    const k = kullaniciAdiniDogrula(adHam)
+    if (!k.tamam) return basarisiz('gecersiz', k.mesaj)
+    const m = await this.profilOku()
+    if (!m.tamam) return m
+    const mevcut = m.deger
+    if (mevcut?.kullaniciAdi === k.ad) return tamam(mevcut)
+    if (mevcut) {
+      const kalan = adDegisimiKalanMs(mevcut.adDegisim, Date.now())
+      if (kalan > 0) {
+        const gun = Math.ceil(kalan / 86_400_000)
+        return basarisiz('adBeklemede', `Adını yakın zamanda değiştirdin. ${gun} gün sonra tekrar değiştirebilirsin.`)
+      }
+    }
+    const alinmis = () => basarisiz<Profil>('adAlinmis', 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+
+    try {
+      let kod = mevcut?.kod
+      if (!kod) {
+        // Boş bir kod bul (okuma serbest, tek belge); çakışma çok nadir.
+        for (let i = 0; i < 4 && !kod; i++) {
+          const aday = kodUret()
+          if (!(await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, aday))).exists()) kod = aday
+        }
+        if (!kod) return basarisiz('bilinmeyen', 'Arkadaş kodu üretilemedi. Tekrar dene.')
+      }
+      const b = writeBatch(this.db())
+      b.set(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, k.ad), { uid: this.uid, olusturma: serverTimestamp() })
+      if (mevcut) b.delete(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, mevcut.kullaniciAdi))
+      else b.set(doc(this.db(), KODLAR_KOLEKSIYONU, kod), { uid: this.uid, olusturma: serverTimestamp() })
+      b.set(this.profilRef(), {
+        kullanici_adi: k.ad,
+        yas_grubu: mevcut?.yasGrubu ?? yasGrubu,
+        kod,
+        ad_degisim: serverTimestamp(),
+        sema_surumu: 1,
+      })
+      await b.commit()
+    } catch (hata) {
+      const e = arkadasHatasiniEsle(hata)
+      // Doğrulama ve bekleme ön kontrollerden geçti: izin hatası = ad başkasında (ya da yarışta kapıldı).
+      if (e.kod === 'yetki') return alinmis()
+      return { tamam: false, hata: e }
+    }
+    return this.profilOku().then((p) => (p.tamam && p.deger ? tamam(p.deger) : basarisiz('bilinmeyen', 'Profil okunamadı. Tekrar dene.')))
+  }
+
+  async kodum(): Promise<Sonuc<string>> {
+    const p = await this.kendiProfil()
+    if (!p.tamam) return p
+    return p.deger ? tamam(p.deger.kod) : basarisiz('bulunamadi', 'Önce bir kullanıcı adı seç.')
+  }
+
+  async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    const kod = kodNormallestir(kodHam)
+    if (!kod) return basarisiz('gecersiz', 'Kod 8 karakter olmalı (ör. ABCD-2345).')
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    const ben = m.deger
+    if (!ben) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    const yok = () => basarisiz<void>('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
+    try {
+      const k = await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, kod))
+      const hedef = k.exists() ? (k.data().uid as unknown) : null
+      if (typeof hedef !== 'string') return yok()
+      if (hedef === this.uid) return basarisiz('gecersiz', 'Bu senin kendi kodun.')
+      if ((await getDoc(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, hedef))).exists()) {
+        return basarisiz('zatenVar', 'Bu kişiyle zaten arkadaşsınız.')
+      }
+      if ((await getDoc(this.istekRef(hedef, this.uid))).exists()) return basarisiz('zatenVar', 'Bu kişiye zaten istek gönderdin.')
+      if ((await getDoc(this.istekRef(this.uid, hedef))).exists()) {
+        return basarisiz('zatenVar', 'Bu kişi sana zaten istek göndermiş. İstekler bölümünden kabul edebilirsin.')
+      }
+      try {
+        await setDoc(this.istekRef(hedef, this.uid), { gonderen_adi: ben.kullaniciAdi, olusturma: serverTimestamp() })
+      } catch (hata) {
+        // Engel (iki yönde de), silinmiş hesap: hangisi olduğu belli edilmez.
+        if (arkadasHatasiniEsle(hata).kod === 'yetki') return yok()
+        throw hata
+      }
+      return tamamBos()
+    } catch (hata) {
+      return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+    }
+  }
+
+  gelenIstekler(): Promise<Sonuc<GelenIstek[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU))
+      return s.docs
+        .map((d) => ({ uid: d.id, kullaniciAdi: String(d.data().gonderen_adi ?? ''), zaman: ms(d.data().olusturma) }))
+        .filter((i) => i.kullaniciAdi !== '')
+        .sort((a, b) => b.zaman - a.zaman)
+    })
+  }
+
+  async istegiYanitla(uid: string, kabul: boolean): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    if (!kabul) return sarmala(() => deleteDoc(this.istekRef(this.uid, uid)))
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    const ben = m.deger
+    if (!ben) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    try {
+      const s = await getDoc(this.istekRef(this.uid, uid))
+      if (!s.exists()) return basarisiz('bulunamadi', 'İstek bulunamadı (geri çekilmiş olabilir).')
+      const gonderenAdi = String(s.data().gonderen_adi ?? '')
+      const b = writeBatch(this.db())
+      b.set(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid), { ad: gonderenAdi, olusturma: serverTimestamp() })
+      b.set(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid), { ad: ben.kullaniciAdi, olusturma: serverTimestamp() })
+      b.delete(this.istekRef(this.uid, uid))
+      try {
+        await b.commit()
+      } catch (hata) {
+        if (arkadasHatasiniEsle(hata).kod === 'yetki') {
+          return basarisiz('yetki', 'İstek kabul edilemedi: engel, silinmiş hesap ya da ad değişikliği olabilir. İsteği reddedip yeniden iste.')
+        }
+        throw hata
+      }
+      return tamamBos()
+    } catch (hata) {
+      return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+    }
+  }
+
+  arkadaslar(): Promise<Sonuc<ArkadasKaydi[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      return s.docs
+        .map((d) => ({ uid: d.id, kullaniciAdi: String(d.data().ad ?? ''), zaman: ms(d.data().olusturma) }))
+        .sort((a, b) => a.kullaniciAdi.localeCompare(b.kullaniciAdi, 'tr'))
+    })
+  }
+
+  arkadasiCikar(uid: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const b = writeBatch(this.db())
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid))
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid))
+      await b.commit()
+    })
+  }
+
+  engelle(uid: string, kullaniciAdi: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    if (uid === this.uid) return Promise.resolve(basarisiz('gecersiz', 'Kendini engelleyemezsin.'))
+    return sarmala(async () => {
+      const b = writeBatch(this.db())
+      b.set(this.listeRef(ENGELLER_KOLEKSIYONU, this.uid, uid), { ad: kullaniciAdi, olusturma: serverTimestamp() })
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid))
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid))
+      b.delete(this.istekRef(this.uid, uid))
+      b.delete(this.istekRef(uid, this.uid))
+      await b.commit()
+    })
+  }
+
+  engeliKaldir(uid: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(() => deleteDoc(this.listeRef(ENGELLER_KOLEKSIYONU, this.uid, uid)))
+  }
+
+  engellenenler(): Promise<Sonuc<EngelKaydi[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      return s.docs.map((d) => ({ uid: d.id, kullaniciAdi: String(d.data().ad ?? ''), zaman: ms(d.data().olusturma) }))
+    })
+  }
+
+  sikayetEt(uid: string, sebep: SikayetSebebi): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    if (uid === this.uid || !(SIKAYET_SEBEPLERI as readonly string[]).includes(sebep)) {
+      return Promise.resolve(basarisiz('gecersiz', 'Şikâyet gönderilemedi.'))
+    }
+    return sarmala(async () => {
+      await addDoc(collection(this.db(), SIKAYETLER_KOLEKSIYONU), { kimden: this.uid, hedef: uid, sebep, zaman: serverTimestamp() })
+    })
+  }
+
+  async ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    if (o.uid !== this.uid || !ozetGecerliMi(o)) return basarisiz('gecersiz', 'Özet geçersiz.')
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    if (!m.deger) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    const ad = m.deger.kullaniciAdi
+    return sarmala(async () => {
+      const ref = doc(this.db(), OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU, o.haftaKodu)
+      const eskiBelge = await getDoc(ref)
+      let eski: OzetGirdisi | null = null
+      if (eskiBelge.exists()) {
+        const e = belgedenOzetTam(this.uid, o.haftaKodu, eskiBelge.data())
+        if (e) eski = { uid: e.uid, haftaKodu: e.haftaKodu, baslangic: e.baslangic, gunler: e.gunler, rozetSayisi: e.rozetSayisi, seri: e.seri, rekorlar: e.rekorlar }
+      }
+      const birlesik = ozetleriBirlestir(eski, o)
+      await setDoc(ref, {
+        ...ozetBelgesi(birlesik, ad),
+        baslangic: Timestamp.fromMillis(o.baslangic),
+        guncelleme: serverTimestamp(),
+      })
+    })
+  }
+
+  siralamaOku(haftaKodu: string, uidler: string[]): Promise<Sonuc<HaftalikOzet[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const sonuc = await Promise.all(
+        uidler.map(async (u) => {
+          try {
+            const s = await getDoc(doc(this.db(), OZETLER_KOLEKSIYONU, u, HAFTALAR_KOLEKSIYONU, haftaKodu))
+            return s.exists() ? belgedenOzetTam(u, haftaKodu, s.data()) : null
+          } catch (hata) {
+            // Arkadaşlığı koparmış ya da engelle kapanmış belge: listede görünmez.
+            if (arkadasHatasiniEsle(hata).kod === 'yetki') return null
+            throw hata
+          }
+        }),
+      )
+      return sonuc.filter((o): o is HaftalikOzet => o !== null)
+    })
+  }
+
+  async hesapVerisiniSil(): Promise<Sonuc<void>> {
+    return sarmala(async () => {
+      const db = this.db()
+      const sil = async (refler: Array<ReturnType<typeof doc>>) => {
+        for (let i = 0; i < refler.length; i += 400) {
+          const b = writeBatch(db)
+          for (const r of refler.slice(i, i + 400)) b.delete(r)
+          await b.commit()
+        }
+      }
+      const profil = await getDoc(this.profilRef())
+      const ozetler = await getDocs(collection(db, OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU))
+      await sil(ozetler.docs.map((d) => d.ref))
+      // Karşı taraftaki bağ da silinir (iki taraf da silebilir).
+      const arkadaslar = await getDocs(collection(db, ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      await sil([...arkadaslar.docs.map((d) => d.ref), ...arkadaslar.docs.map((d) => this.listeRef(ARKADASLAR_KOLEKSIYONU, d.id, this.uid))])
+      const engeller = await getDocs(collection(db, ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      await sil(engeller.docs.map((d) => d.ref))
+      const gelen = await getDocs(collection(db, ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU))
+      await sil(gelen.docs.map((d) => d.ref))
+      if (profil.exists()) {
+        const p = profilDto(this.uid, profil.data())
+        // Giden (başkalarına gönderilmiş, bekleyen) istekler: istekler/{hedef}/gelen/{ben}.
+        // Hedefler bilinmediği için koleksiyon grubu sorgusu; kural ve dizin konsolda
+        // yayımlanmamışsa bu adım sessizce atlanır (hesap silme engellenmez).
+        if (p) {
+          try {
+            const giden = await getDocs(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi)))
+            await sil(giden.docs.filter((d) => d.id === this.uid).map((d) => d.ref))
+          } catch {
+            // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
+          }
+        }
+        const refler = [this.profilRef()]
+        if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), doc(db, KODLAR_KOLEKSIYONU, p.kod))
+        await sil(refler)
+      }
+      this.profilOnbellegi = null
+    })
+  }
+}
+
+/** `dogrulanmis`: Rules `dogrulanmis()` ile aynı (e-posta doğrulanmış ya da Google/Apple). */
+export function firebaseArkadasOlustur(uid: string, dogrulanmis: () => boolean): ArkadasServisi {
+  return new FirestoreArkadas(uid, dogrulanmis)
+}

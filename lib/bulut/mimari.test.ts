@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest'
  */
 
 const KOK = process.cwd()
-const ATLANAN = new Set(['node_modules', 'out', '.next', 'android', 'ios', '.claude', '.git', 'reports'])
+// `kurallar-test/`: Rules testleri emülatöre Firebase SDK ile bağlanır; uygulama kodu değil.
+const ATLANAN = new Set(['node_modules', 'out', '.next', 'android', 'ios', '.claude', '.git', 'reports', 'kurallar-test'])
 const FIREBASE_KLASORU = ['lib', 'bulut', 'firebase'].join('/')
 
 function dosyalar(klasor: string): string[] {

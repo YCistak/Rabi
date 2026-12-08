@@ -11,6 +11,11 @@ export interface Kullanici {
    */
   eposta?: string
   kullaniciAdi?: string
+  /**
+   * Hesabın açıldığı an (epoch ms), sağlayıcı biliyorsa. 13 yaş altı beyanında
+   * "az önce açılmış hesap" silinir (`hesap-silme.ts` → `yasReddiniUygula`).
+   */
+  olusturma?: number
 }
 
 /**
@@ -25,7 +30,10 @@ export interface KimlikSaglayici {
   epostaIleKayit(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
   epostaIleGiris(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
   dogrulamaGonder(): Promise<Sonuc<void>>
-  /** Sunucudan hesabı yeniler; e-posta doğrulandı mı bilgisini döner. */
+  /**
+   * Sunucudan hesabı yeniler ve kimlik jetonunu tazeler (kurallar `email_verified`
+   * iddiasını jetondan okur); e-posta doğrulandı mı bilgisini döner.
+   */
   dogrulamayiYenile(): Promise<Sonuc<boolean>>
   sifreSifirla(eposta: string): Promise<Sonuc<void>>
   epostaDogrulandiMi(): boolean
@@ -33,6 +41,10 @@ export interface KimlikSaglayici {
   /**
    * `yenidenGiris` taze giriş yaptırır (aynı adapter'ın giriş işlevlerinden
    * biriyle). Apple'da `yenidenGiris` `girisYap('apple')` olmalı; token iptali adapter'ın işidir; iptal olmazsa hesap silinmez.
+   *
+   * `onceSil`: taze girişten sonra, hesap silinmeden ÖNCE çalışır (bulut yedek
+   * belgeleri; hesap silinince Rules artık izin vermez). Başarısızsa hesap
+   * silinmez, hata döner.
    */
-  hesabiSil(yenidenGiris: () => Promise<void>): Promise<Sonuc<void>>
+  hesabiSil(yenidenGiris: () => Promise<void>, onceSil?: () => Promise<Sonuc<void>>): Promise<Sonuc<void>>
 }

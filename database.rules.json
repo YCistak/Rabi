@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sahipOda": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')))",
+        ".validate": "newData.isString() && newData.val().matches(/^[A-HJ-NP-Z2-9]{10}$/)"
+      }
+    },
+    "odalar": {
+      "$kod": {
+        ".read": "auth != null && (data.child('izinli').child('u0').val() === auth.uid || data.child('izinli').child('u1').val() === auth.uid || data.child('izinli').child('u2').val() === auth.uid || data.child('izinli').child('u3').val() === auth.uid || data.child('izinli').child('u4').val() === auth.uid || data.child('izinli').child('u5').val() === auth.uid)",
+        ".write": "(auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')) && !data.exists() && newData.child('sahip').val() === auth.uid && newData.child('izinli').child('u0').val() === auth.uid && !newData.child('izinli').child('u1').exists() && !newData.child('izinli').child('u2').exists() && !newData.child('izinli').child('u3').exists() && !newData.child('izinli').child('u4').exists() && !newData.child('izinli').child('u5').exists() && !newData.child('uyeler').exists() && !newData.child('sayac').exists() || (auth != null && data.exists() && !newData.exists() && (data.child('izinli').child('u0').val() === auth.uid || data.child('izinli').child('u1').val() === auth.uid || data.child('izinli').child('u2').val() === auth.uid || data.child('izinli').child('u3').val() === auth.uid || data.child('izinli').child('u4').val() === auth.uid || data.child('izinli').child('u5').val() === auth.uid) && (data.child('sahip').val() === auth.uid || !data.child('uyeler').exists() || data.child('olusturma').val() + 43200000 < now))",
+        ".validate": "$kod.matches(/^[A-HJ-NP-Z2-9]{10}$/) && newData.hasChildren(['sahip', 'olusturma', 'izinli'])",
+        "sahip": {
+          ".write": "(auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')) && data.exists() && newData.val() === auth.uid && data.val() !== auth.uid && (root.child('odalar').child($kod).child('izinli').child('u0').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === auth.uid) && root.child('odalar').child($kod).child('uyeler').child(auth.uid).exists() && !root.child('odalar').child($kod).child('uyeler').child(data.val()).exists()",
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "olusturma": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "izinli": {
+          "$slot": {
+            ".write": "(auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')) && root.child('odalar').child($kod).child('sahip').val() === auth.uid || auth != null && !newData.exists() && data.val() === auth.uid",
+            ".validate": "$slot.matches(/^u[0-5]$/) && newData.isString() && newData.val().matches(/^[A-Za-z0-9]{1,128}$/)"
+          }
+        },
+        "uyeler": {
+          "$uid": {
+            ".write": "(auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')) && auth.uid === $uid && (root.child('odalar').child($kod).child('izinli').child('u0').val() === $uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === $uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === $uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === $uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === $uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === $uid) && root.child('odalar').child($kod).child('olusturma').val() + 43200000 > now || auth != null && !newData.exists() && (auth.uid === $uid || root.child('odalar').child($kod).child('sahip').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['ad', 'durum', 'katilma'])",
+            "ad": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_.]{3,20}$/)"
+            },
+            "durum": {
+              ".validate": "newData.val() === 'calisiyor' || newData.val() === 'mola'"
+            },
+            "katilma": {
+              ".validate": "newData.isNumber() && newData.val() === now"
+            },
+            "$diger": {
+              ".validate": false
+            }
+          }
+        },
+        "sayac": {
+          ".write": "(auth != null && (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')) && root.child('odalar').child($kod).child('sahip').val() === auth.uid && root.child('odalar').child($kod).child('uyeler').child(auth.uid).exists()",
+          ".validate": "newData.hasChildren(['durum', 'asama', 'toplam_sn', 'kalan_sn', 'baslangic', 'tur_baslangic', 'surum']) && (!data.exists() || newData.child('surum').val() !== data.child('surum').val() || (newData.child('tur_baslangic').val() === data.child('tur_baslangic').val() && newData.child('asama').val() === data.child('asama').val() && newData.child('toplam_sn').val() === data.child('toplam_sn').val()))",
+          "durum": {
+            ".validate": "newData.val() === 'calisiyor' || newData.val() === 'duraklatildi'"
+          },
+          "asama": {
+            ".validate": "newData.val() === 'calisma' || newData.val() === 'mola'"
+          },
+          "toplam_sn": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 60 && newData.val() <= 10800"
+          },
+          "kalan_sn": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= newData.parent().child('toplam_sn').val()"
+          },
+          "baslangic": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "tur_baslangic": {
+            ".validate": "newData.isNumber() && newData.val() <= now && newData.val() > now - 86400000"
+          },
+          "surum": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && (!data.exists() ? newData.val() === 1 : (newData.val() === data.val() || newData.val() === data.val() + 1))"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

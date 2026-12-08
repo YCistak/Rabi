@@ -1,17 +1,100 @@
 import type { Sonuc } from '../hata'
 
-/** TASLAK (Faz 4): ortak oda / presence sözleşmesi. Faz 0'da uygulanmaz. */
+/**
+ * Çalışma Odası sözleşmesi (plan v3 §4.4, Faz 3). Firebase tipi sızmaz; zaman
+ * epoch ms; hata fırlatılmaz, `Sonuc` döner. Bir uid için kurulur.
+ *
+ * Güven modeli: oda yalnız kabul edilmiş arkadaşlar arasındadır. Davet
+ * arkadaş listesinden gönderilir; arkadaşlık doğrulaması davet kaydı yazılırken
+ * Firestore kuralında yapılır (RTDB Firestore'a bakamaz). Odaya girmek için
+ * sahibin yazdığı `izinli` kaydı şarttır. Sohbet ve serbest metin yoktur.
+ */
+
+/** Üyenin kendi durumu. */
 export type OdaDurumu = 'calisiyor' | 'mola'
+export type SayacDurumu = 'calisiyor' | 'duraklatildi'
+export type SayacAsamasi = 'calisma' | 'mola'
 
 export interface OdaUyesi {
   uid: string
   kullaniciAdi: string
   durum: OdaDurumu
+  /** Katılma anı (sunucu saati); sahip devrinde "en eski üye" buna göre seçilir. */
+  katilma: number
 }
 
+/**
+ * Ortak sayaç kaydı. Zaman SUNUCU saatindedir: `baslangic`, `kalanSn`in geçerli
+ * olduğu andır. Çalışırken kalan = kalanSn - (şimdi - baslangic); duraklamışken
+ * kalan = kalanSn. İstemci saati hesaba girmez (`sayacHesapla`).
+ */
+export interface OdaSayaci {
+  durum: SayacDurumu
+  asama: SayacAsamasi
+  toplamSn: number
+  kalanSn: number
+  baslangic: number
+  /** Turun ilk başladığı an (yerel pomodoro kaydında başlangıç). */
+  turBaslangic: number
+  /** Her yeni turda +1; duraklat/devam aynı turdur. Aynı turu iki kez saymamak için. */
+  surum: number
+}
+
+export interface OdaGorunumu {
+  kod: string
+  sahip: string
+  olusturma: number
+  /** Davet edilmiş ya da girmiş uidler (sahip dahil), kapasiteye sayılır. */
+  izinli: string[]
+  /** Şu an bağlı olanlar; katılma sırasına göre. */
+  uyeler: OdaUyesi[]
+  sayac: OdaSayaci | null
+}
+
+export interface OdaDavetiKaydi {
+  odaKodu: string
+  gonderen: string
+  gonderenAd: string
+  zaman: number
+}
+
+/** Yalnız sahibin yaptığı sayaç işlemleri. */
+export type SayacIstegi =
+  | { tur: 'baslat'; asama: SayacAsamasi; toplamSn: number }
+  | { tur: 'duraklat' }
+  | { tur: 'devam' }
+
 export interface OdaServisi {
+  /** Bağlantıyı açar (Oda ekranı açılırken). Bayrak/rıza kontrolü çağırandadır. */
+  baglan(): void
+  /** Odadan çıkar ve bağlantıyı KAPATIR (`goOffline`); ekrandan çıkınca çağrılır. */
+  kapat(): Promise<void>
+  /** Sunucu saati (epoch ms): yerel saat + `serverTimeOffset`. Geri sayım buradan hesaplanır. */
+  sunucuSimdi(): number
+
+  /** Sahibi olduğun odayı kurar; zaten (canlı) varsa onun kodunu döner. Üye olarak girmez. */
+  odaOlustur(): Promise<Sonuc<string>>
+  /** Yalnız sahip; yalnız kabul edilmiş arkadaş (Firestore kuralı). Kapasite dolmuşsa `kota`. */
+  davetEt(odaKodu: string, uid: string): Promise<Sonuc<void>>
+  /** Sahip: bekleyen davet yerini boşaltır. */
+  davetiGeriAl(odaKodu: string, uid: string): Promise<Sonuc<void>>
+  gelenDavetler(): Promise<Sonuc<OdaDavetiKaydi[]>>
+  davetiReddet(odaKodu: string): Promise<Sonuc<void>>
+
+  /** Presence kurar (`onDisconnect` ile bağlantı kopunca otomatik ayrılma); gelen daveti siler. */
   katil(odaKodu: string, durum: OdaDurumu): Promise<Sonuc<void>>
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
-  uyeleriDinle(odaKodu: string, fn: (u: OdaUyesi[]) => void): () => void
+  /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */
+  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void
+  /** Yalnız sahip. */
+  sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>>
+  /**
+   * Odadan tamamen çıkar (izin de gider; dönmek için yeni davet gerekir). Son
+   * çıkan odayı ve davetlerini siler; sahip ayrılırsa en eski üye devralır.
+   */
   ayril(): Promise<Sonuc<void>>
+  /** Bayat/boş kendi odanı siler (ekran açılışında istemci temizliği). */
+  bayatTemizle(): Promise<Sonuc<void>>
+  /** Hesap silmede: odalar, davetler, presence. */
+  hesapVerisiniSil(): Promise<Sonuc<void>>
 }

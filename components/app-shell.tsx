@@ -85,6 +85,7 @@ import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
 import { CevrimiciEkrani } from '@/components/ekranlar/cevrimici'
+import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
@@ -352,7 +353,7 @@ function RabiUygulamasi() {
     (guncelle: (onceki: Kaynak[]) => Kaynak[]) => setKaynaklarHam((onceki) => guncelle(kaynaklariCoz(onceki))),
     [setKaynaklarHam],
   )
-  const [soruBankasiHam, setSoruBankasiHam] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
+  const [soruBankasiHam, setSoruBankasiHam, soruBankasiHazir] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
   const soruBankasi = useMemo(() => kaydiCoz(soruBankasiHam), [soruBankasiHam])
   const setSoruBankasi = useCallback((guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => setSoruBankasiHam((onceki) => guncelle(kaydiCoz(onceki))), [setSoruBankasiHam])
   const [soruBankasiTestleriHam, setSoruBankasiTestleriHam] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
@@ -1405,7 +1406,12 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
-            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <CevrimiciEkrani />}
+            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
+              <CevrimiciEkrani
+                // Odada biten çalışma turu normal pomodoro kaydıdır: yerel depo tek doğru kaynak.
+                onSeansBitti={(seans) => { if (!tanitim.tanitimdaMi) setPomodoroGecmis((o) => [...o, seans]) }}
+              />
+            )}
           </GeriBaglami.Provider>
         ) : (
           <>
@@ -1574,6 +1580,7 @@ function RabiUygulamasi() {
   return (
     <>
       {icerik}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} />}
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(

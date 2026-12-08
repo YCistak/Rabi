@@ -24,6 +24,10 @@ export const YAS_SECENEKLERI: ReadonlyArray<{ deger: YasSecimi; ad: string }> = 
 export const RIZA_METINLERI = {
   yasRet:
     'Çevrimiçi bölüm 13 yaşından küçükler için değil. Rabi’nin diğer tüm özellikleri, internetsiz ve hesapsız, eskisi gibi çalışmaya devam eder. Çevrimiçi hesabından çıkış yapıldı.',
+  yasRetSilindi:
+    'Çevrimiçi bölüm 13 yaşından küçükler için değil. Az önce açılan çevrimiçi hesap silindi. Rabi’nin diğer tüm özellikleri, internetsiz ve hesapsız, eskisi gibi çalışmaya devam eder.',
+  yasRetSilinemedi:
+    'Çevrimiçi bölüm 13 yaşından küçükler için değil. Hesap şu an silinemedi (bağlantı olmayabilir); çıkış yapıldı ve hesaba hiçbir veri gönderilmedi. Rabi’nin diğer tüm özellikleri eskisi gibi çalışır.',
   veliBilgi:
     '13–17 yaş arasındaysan çevrimiçi bölümü kullanmadan önce velinin bilgilendirilmesi ve onay vermesi gerekir. Bu bölümde hesap açılır, ileride yedekleme ve arkadaşlık gibi özellikler eklenir. Velin istediği zaman hesabın silinmesini isteyebilir.',
   veliKutu: 'Velim bilgilendirildi ve onay verdi.',

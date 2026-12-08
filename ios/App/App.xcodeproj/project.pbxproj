@@ -33,6 +33,7 @@
 		DDC84D0B18FFFA4744959D88 /* KalkanGorunumu.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 97953AADAE06C8B84A6280AE /* KalkanGorunumu.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F06FF156F513F0ED40E602CD /* PomodoroEtkinligi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4FE96816B56D27848F81D9 /* PomodoroEtkinligi.swift */; };
 		FA1E4D4011C0EA79F4FB0F38 /* tavsan_yuz.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F5945D08BDBCBE47A95F710 /* tavsan_yuz.png */; };
+		7A1B00012F00000000000006 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7A1B00012F00000000000005 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -108,6 +109,7 @@
 		C516C5A8C3EF008C94074DCC /* EkranSuresiEklentisi.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EkranSuresiEklentisi.swift; sourceTree = "<group>"; };
 		DF30B17E4C879D3BC75659D3 /* KilitSayaci.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = KilitSayaci.entitlements; sourceTree = "<group>"; };
 		F7A9115C3A5CB00393F7ADB1 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		7A1B00012F00000000000005 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -195,6 +197,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				7A1B00012F00000000000002 /* AnaDenetleyici.swift */,
 				7A1B00012F00000000000004 /* PrivacyInfo.xcprivacy */,
+				7A1B00012F00000000000005 /* GoogleService-Info.plist */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -369,6 +372,7 @@
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				7A1B00012F00000000000003 /* PrivacyInfo.xcprivacy in Resources */,
+				7A1B00012F00000000000006 /* GoogleService-Info.plist in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,

@@ -46,6 +46,7 @@ import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
 import { kaydiCoz } from './soru-bankasi/mantik'
 import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
+import { depoDegisti } from './bulut/senkron/olay'
 
 export const ANAHTARLAR = {
   denemeler: 'rabi-denemeler',
@@ -216,6 +217,21 @@ export const ANAHTARLAR = {
   oyunModu: 'rabi-oyun-modu',
   ayarlar: 'rabi-ayarlar',
   sonBildirim: 'rabi-son-bildirim',
+  /**
+   * Çevrimiçi yedeğin senkron durumu: hangi belge hangi sürümde gönderildi,
+   * günlük yazma sayacı, kota duraklaması (`lib/bulut/senkron/durum.ts`).
+   * Yedeğe **girmiyor**: bu cihazın kuyruğu, veri değil. Yalnız bulut bayrağı
+   * açık derlemede ve giriş + rıza sonrasında yazılır.
+   */
+  bulutSenkron: 'rabi-bulut-senkron',
+  /**
+   * Soru Bankası günlük sayacı: tarih → o gün ilk kez cevaplanan soru
+   * (`lib/bulut/arkadas/soru-sayaci.ts`). Soru Bankası kaydı tarih tutmadığı
+   * için yalnız arkadaş özeti bunu okur. Yalnız bulut bayrağı açık derlemede
+   * yazılır. Yedeğe ve buluta **girmiyor**: cihaza özgü, özet belgesi
+   * başka cihazın sayısıyla `max` alınarak birleşir.
+   */
+  soruSayaci: 'rabi-soru-sayaci',
 } as const
 
 /**
@@ -471,7 +487,11 @@ function yaz<T>(anahtar: string, deger: T) {
     localStorage.setItem(anahtar, JSON.stringify(deger))
   } catch {
     // kota dolu / gizli sekme — sessizce geç, uygulama çalışmaya devam etsin
+    return
   }
+  // Bulut yedeğine tek temas noktası (plan §8.4). Bayrak kapalı derlemede
+  // gövdesi boş; açıkken yalnız "bu anahtar değişti" der, bulutu beklemez.
+  depoDegisti(anahtar)
 }
 
 /**
@@ -550,6 +570,7 @@ export function paylasilanDepoyuGuncelle<T>(
   if (deger === onceki) return { deger, degisti: false }
   try {
     localStorage.setItem(anahtar, JSON.stringify(deger))
+    depoDegisti(anahtar)
     return { deger, degisti: true }
   } catch {
     return { deger: onceki, degisti: false }
