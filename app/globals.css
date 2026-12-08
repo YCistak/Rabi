@@ -10,6 +10,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-hesap-kenar: var(--hesap-kenar);
   --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -229,6 +230,7 @@ body {
   --secili-kenar: transparent;
   --muted-foreground: #6b6764;
   --border: #eae9e6;
+  --hesap-kenar: #858585;
   /* Rabi'nin konuşma balonu (Yeni deneme › Dersleri düzenle). Açıkta kart
      gibi beyaz ve kenarlı: turuncumsu `--primary-soft` sayfada sırıtıyordu.
      Koyuda sıcak kahve, kenarsız. */
@@ -550,6 +552,7 @@ body {
   --secili-kenar: rgb(255 240 225 / 0.1);
   --muted-foreground: #ab9f94;
   --border: #3a322b;
+  --hesap-kenar: #858585;
   --rabi-balon: #3b2519;
   --rabi-balon-kenar: transparent;
   --input: #3a322b;

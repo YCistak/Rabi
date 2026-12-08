@@ -46,7 +46,7 @@ function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
   return <Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not>
 }
 
-function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function GirisKarti({ kimlik, yalnizEposta = false }: { kimlik: KimlikKolu; yalnizEposta?: boolean }) {
   const [kayit, setKayit] = useState(false)
   const [eposta, setEposta] = useState('')
   const [parola, setParola] = useState('')
@@ -62,9 +62,9 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
   }
 
   return (
-    <Kart className="space-y-3">
+    <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
       {kimlik.yasReddi && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
-      <div className="space-y-2">
+      {!yalnizEposta && <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />
           Google ile devam et
@@ -75,7 +75,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             Apple ile devam et
           </Buton>
         )}
-      </div>
+      </div>}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
         <Cip secili={!kayit} onClick={() => setKayit(false)}>
@@ -95,6 +95,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
+            placeholder={yalnizEposta ? 'ornek@eposta.com' : undefined}
             value={eposta}
             onChange={(o) => setEposta(o.target.value)}
           />
@@ -105,6 +106,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             id="cevrimici-parola"
             type="password"
             autoComplete={kayit ? 'new-password' : 'current-password'}
+            placeholder={yalnizEposta ? 'Şifreni yaz' : undefined}
             value={parola}
             onChange={(o) => setParola(o.target.value)}
           />
@@ -128,16 +130,16 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
       )}
 
       <Bilgi kimlik={kimlik} />
-      <Not>
+      {!yalnizEposta && <Not>
         Giriş yapmak verini buluta göndermez; yalnızca hesabını açar. E-posta adresin arkadaşlarına
         görünmez.
-      </Not>
+      </Not>}
     </Kart>
   )
 }
 
 /** Giriş sonrası tek seferlik yaş + veli bilgilendirme + KVKK açık rıza ekranı. */
-function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
   const [yas, setYas] = useState<YasSecimi | null>(null)
   const [veliOnayi, setVeliOnayi] = useState(false)
   const [kvkkOnayi, setKvkkOnayi] = useState(false)
