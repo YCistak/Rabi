@@ -14,3 +14,35 @@ describe('kablolama', () => {
     expect(await kimlikSaglayiciAl()).toBeNull()
   })
 })
+
+describe('kablolama — bulut deposu ve olay kancası', () => {
+  it('bayrak kapalıyken bulut deposu yüklenmez', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '0')
+    const { bulutDepoAl } = await import('./kablolama')
+    expect(await bulutDepoAl('u1')).toBeNull()
+  })
+
+  it('bayrak kapalıyken depoDegisti hiçbir dinleyiciyi çağırmaz (no-op)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '0')
+    const { depoDegisti, depoDinleyicisiKur } = await import('./senkron/olay')
+    let sayac = 0
+    const birak = depoDinleyicisiKur(() => (sayac += 1))
+    depoDegisti('rabi-denemeler')
+    birak()
+    expect(sayac).toBe(0)
+  })
+
+  it('bayrak açıkken depoDegisti dinleyiciye iletir; dinleyici hatası yerel yazmayı bozmaz', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '1')
+    const { depoDegisti, depoDinleyicisiKur } = await import('./senkron/olay')
+    const gelen: string[] = []
+    const birak = depoDinleyicisiKur((a) => {
+      gelen.push(a)
+      throw new Error('senkron hatası')
+    })
+    expect(() => depoDegisti('rabi-denemeler')).not.toThrow()
+    birak()
+    depoDegisti('rabi-hedef')
+    expect(gelen).toEqual(['rabi-denemeler'])
+  })
+})

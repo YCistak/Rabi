@@ -15,9 +15,11 @@ import type { KimlikSaglayici, Kullanici } from './arayuzler/kimlik'
 import type { Sonuc } from './hata'
 import type { RizaGirdisi, RizaKarari } from './riza'
 import { rizaGecerliMi, rizaVer as rizaKaydet } from './riza'
-import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
+import { hesabiSilVeTemizle, yasReddiniUygula, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
-import { kimlikSaglayiciAl } from './kablolama'
+import { bulutDepoAl, kimlikSaglayiciAl } from './kablolama'
+import { tamamBos } from './hata'
+import { senkronDurumunuSil, senkronuDurdur } from './senkron/baslatici'
 
 export type KimlikBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
 
@@ -42,9 +44,12 @@ export type KimlikKolu = {
   cikisYap: () => Promise<void>
   /** Bu hesap için bu sürümün yaş + rıza kaydı geçerli mi. */
   rizaVar: boolean
-  /** Az önce 13 yaş altı beyanıyla çıkış yapıldı (giriş ekranında nazik ret gösterilir). */
-  yasReddi: boolean
-  /** Formu değerlendirir; tamamsa kaydeder, 13 altıysa çıkış yapar. */
+  /**
+   * Az önce 13 yaş altı beyanı yapıldı (giriş ekranında nazik ret gösterilir):
+   * yeni hesap silindi, silinemedi (çıkış yapıldı) ya da eski hesaptan çıkış.
+   */
+  yasReddi: false | 'silindi' | 'silinemedi' | 'cikis'
+  /** Formu değerlendirir; tamamsa kaydeder, 13 altıysa yeni hesabı siler (olmazsa çıkış yapar). */
   rizaVer: (girdi: RizaGirdisi) => Promise<RizaKarari>
   /**
    * Hesabı siler. Apple'da her zaman, öbürlerinde `zorunluYenidenGiris` ile
@@ -71,7 +76,7 @@ export function useKimlik(): KimlikKolu {
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<KimlikBilgisi | null>(null)
   const [rizaVar, setRizaVar] = useState(false)
-  const [yasReddi, setYasReddi] = useState(false)
+  const [yasReddi, setYasReddi] = useState<KimlikKolu['yasReddi']>(false)
   const [yenidenGirisGerek, setYenidenGirisGerek] = useState(false)
 
   useEffect(() => {
@@ -160,7 +165,11 @@ export function useKimlik(): KimlikKolu {
       setEpostaDogrulandi(sonuc.deger)
       if (!sonuc.deger) setBilgi({ tur: 'bilgi', metin: 'E-posta henüz doğrulanmamış. Bağlantıya dokunduktan sonra tekrar dene.' })
     },
-    cikisYap: () => calistir((s) => s.cikisYap()),
+    cikisYap: async () => {
+      await calistir((s) => s.cikisYap())
+      // Çıkıştan sonra arka plan senkronu durur; kuyruk durumu yeniden giriş için kalır.
+      if (!saglayici.current?.mevcut()) senkronuDurdur()
+    },
     rizaVar,
     yasReddi,
     yenidenGirisGerek,
@@ -170,8 +179,16 @@ export function useKimlik(): KimlikKolu {
       const karar = rizaKaydet(yerelRizaDeposu, k.uid, girdi)
       if (karar.sonuc === 'tamam') setRizaVar(true)
       if (karar.sonuc === 'ret') {
-        setYasReddi(true)
-        await calistir((s) => s.cikisYap())
+        const s = saglayici.current
+        if (!s) return karar
+        setMesgul(true)
+        setBilgi(null)
+        try {
+          // 13 altı: rıza hiç verilmedi, buluta veri gitmedi; yeni hesap silinir.
+          setYasReddi(await yasReddiniUygula(s, yerelRizaDeposu))
+        } finally {
+          setMesgul(false)
+        }
       }
       return karar
     },
@@ -184,8 +201,16 @@ export function useKimlik(): KimlikKolu {
       setYenidenGirisGerek(false)
       try {
         const yeniden = k.saglayici === 'apple' || zorunluYenidenGiris ? yenidenGirisIslevi(s, k.saglayici) : null
-        const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}))
-        if (sonuc.tamam) return true
+        // Bulut yedeği taze girişten sonra, hesaptan önce silinir.
+        const bulutuSil = async () => {
+          const depo = await bulutDepoAl(k.uid)
+          return depo ? depo.tumunuSil() : tamamBos()
+        }
+        const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), bulutuSil)
+        if (sonuc.tamam) {
+          senkronDurumunuSil()
+          return true
+        }
         if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)
         if (sonuc.hata.kod !== 'iptal') setBilgi({ tur: 'hata', metin: silmeHataMetni(sonuc.hata.kod, sonuc.hata.message) })
         return false
