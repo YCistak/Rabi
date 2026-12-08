@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -530,5 +530,22 @@ describe('mevcut kurallar bozulmadı', () => {
     await assertFails(getDoc(doc(c.firestore(), 'hatali-sorular', 'x')))
     await assertFails(setDoc(doc(c.firestore(), 'baska-koleksiyon', 'x'), { a: 1 }))
     await assertFails(setDoc(doc(c.firestore(), 'arkadaslar', 'A'), { a: 1 }))
+  })
+})
+
+describe('hesap silme: giden bekleyen istekler', () => {
+  it('gönderen, kendi adıyla koleksiyon grubunu sorgulayıp giden isteğini siler; başkası listeleyemez', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+    const a = hesap('A').firestore()
+    const s = await assertSucceeds(getDocs(query(collectionGroup(a, 'gelen'), where('gonderen_adi', '==', 'ayse'))))
+    if (s.size !== 1) throw new Error(`1 istek beklenirdi, ${s.size} bulundu`)
+    // Başkasının adıyla sorgu ve sorgusuz grup okuması kapalı.
+    await assertFails(getDocs(query(collectionGroup(hesap('B').firestore(), 'gelen'), where('gonderen_adi', '==', 'ayse'))))
+    await assertFails(getDocs(query(collectionGroup(a, 'gelen'), where('gonderen_adi', '==', 'berk'))))
+    await assertFails(getDocs(collectionGroup(a, 'gelen')))
+    // Silme yalnız gönderende (ve hedefte); üçüncü kişide değil.
+    await assertFails(deleteDoc(istekRef(hesap('C'), 'B', 'A')))
+    await assertSucceeds(deleteDoc(s.docs[0].ref))
   })
 })

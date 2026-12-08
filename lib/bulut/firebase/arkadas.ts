@@ -2,12 +2,15 @@ import {
   Timestamp,
   addDoc,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore'
@@ -430,6 +433,17 @@ class FirestoreArkadas implements ArkadasServisi {
       await sil(gelen.docs.map((d) => d.ref))
       if (profil.exists()) {
         const p = profilDto(this.uid, profil.data())
+        // Giden (başkalarına gönderilmiş, bekleyen) istekler: istekler/{hedef}/gelen/{ben}.
+        // Hedefler bilinmediği için koleksiyon grubu sorgusu; kural ve dizin konsolda
+        // yayımlanmamışsa bu adım sessizce atlanır (hesap silme engellenmez).
+        if (p) {
+          try {
+            const giden = await getDocs(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi)))
+            await sil(giden.docs.filter((d) => d.id === this.uid).map((d) => d.ref))
+          } catch {
+            // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
+          }
+        }
         const refler = [this.profilRef()]
         if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), doc(db, KODLAR_KOLEKSIYONU, p.kod))
         await sil(refler)

@@ -11,7 +11,18 @@ import {
   set,
   update,
 } from 'firebase/database'
-import { Timestamp, collection, deleteDoc, doc, getDocs, serverTimestamp as fsSunucuZamani, setDoc } from 'firebase/firestore'
+import {
+  Timestamp,
+  collection,
+  collectionGroup,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  serverTimestamp as fsSunucuZamani,
+  setDoc,
+  where,
+} from 'firebase/firestore'
 import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
@@ -363,6 +374,12 @@ class RtdbOda implements OdaServisi {
     await dene(async () => {
       const gelen = await getDocs(collection(firestoreAl(), ODA_DAVETLERI_KOLEKSIYONU, this.uid, ODA_DAVET_LISTE))
       await Promise.all(gelen.docs.map((d) => deleteDoc(d.ref)))
+    })
+    // Gönderdiğim davetler (oda_davetleri/{alıcı}/liste/{kod}): alıcılar başka
+    // hesaplar; koleksiyon grubu sorgusuyla bulunur (kural/dizin: firestore.rules).
+    await dene(async () => {
+      const giden = await getDocs(query(collectionGroup(firestoreAl(), ODA_DAVET_LISTE), where('gonderen', '==', this.uid)))
+      await Promise.all(giden.docs.map((d) => deleteDoc(d.ref)))
     })
     await dene(async () => {
       const s = await this.ayril()

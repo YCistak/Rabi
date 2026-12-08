@@ -288,5 +288,18 @@ describe('sahip devri ve temizlik', () => {
     expect(m.odalar.has(kod)).toBe(false)
     expect(await dg(b.gelenDavetler())).toEqual([])
   })
+
+  it('hesap silme: gönderdiği davetler alıcıların kutusundan da silinir', async () => {
+    const { m, kur } = dunya()
+    m.arkadasYap('A', 'B')
+    const [a, b] = [kur('A'), kur('B')]
+    const kod = await dg(a.odaOlustur())
+    await a.davetEt(kod, 'B')
+    // Oda silinmeden (başkası katılmış gibi) yalnız davet kalıntısını sına.
+    m.odalar.delete(kod)
+    expect((await dg(b.gelenDavetler())).length).toBe(1)
+    await a.hesapVerisiniSil()
+    expect(await dg(b.gelenDavetler())).toEqual([])
+  })
 })
 

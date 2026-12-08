@@ -261,6 +261,16 @@ describe('hesap silme', () => {
   })
 })
 
+describe('hesap silme: giden istekler', () => {
+  it('başkalarına gönderilmiş bekleyen istek de silinir', async () => {
+    const { dunya, a, pb } = await iki()
+    expect((await a.kodlaIstekGonder(pb.kod)).tamam).toBe(true)
+    expect(dunya.istekler.get('B')?.has('A')).toBe(true)
+    expect((await a.hesapVerisiniSil()).tamam).toBe(true)
+    expect(dunya.istekler.get('B')?.has('A') ?? false).toBe(false)
+  })
+})
+
 describe('arıza', () => {
   it('çevrimdışı ve enjekte hata `Sonuc` olarak döner, fırlatmaz', async () => {
     const { dunya, a } = await iki()

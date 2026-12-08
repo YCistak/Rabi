@@ -320,6 +320,8 @@ class BellekArkadas implements ArkadasServisi {
     for (const diger of this.d.arkadaslar.get(this.uid)?.keys() ?? []) this.d.arkadaslar.get(diger)?.delete(this.uid)
     this.d.arkadaslar.delete(this.uid)
     this.d.istekler.delete(this.uid)
+    // Giden bekleyen istekler (başkalarının gelen kutusunda).
+    for (const gelen of this.d.istekler.values()) gelen.delete(this.uid)
     this.d.engeller.delete(this.uid)
     for (const a of [...this.d.ozetler.keys()]) if (a.startsWith(`${this.uid}/`)) this.d.ozetler.delete(a)
     this.yaz()

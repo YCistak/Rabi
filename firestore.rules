@@ -260,6 +260,14 @@ service cloud.firestore {
       allow delete: if sahibi(hedef) || sahibi(gonderen);
     }
 
+    // Hesap silerken GİDEN bekleyen istekleri bulmak için koleksiyon grubu sorgusu:
+    // yalnız `gonderen_adi` kendi (güncel) kullanıcı adım olan istekler listelenir.
+    // Silme zaten yukarıdaki kuralla yalnız gönderene (belge kimliği = gönderen) açık.
+    match /{yol=**}/gelen/{gonderen} {
+      allow list: if request.auth != null
+        && resource.data.gonderen_adi == get(profilYolu(request.auth.uid)).data.kullanici_adi;
+    }
+
     // Kabul eden = isteğin gönderildiği hesap (istekler/{kabulEden}/gelen/{gonderen}).
     function kabulEden(uid, diger) {
       return request.auth.uid == uid ? uid : diger;
@@ -389,6 +397,13 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if sahibi(alici)
         || (dogrulanmis() && resource.data.gonderen == request.auth.uid);
+    }
+
+    // Hesap silerken GÖNDERDİĞİM davetleri bulmak için koleksiyon grubu sorgusu
+    // (`liste` adı arkadaş/engel koleksiyonlarında da var; onlarda `gonderen` alanı
+    // olmadığından bu kural orada hiçbir şey açmaz). Silme yukarıdaki kuralla.
+    match /{yol=**}/liste/{kod} {
+      allow list: if request.auth != null && resource.data.gonderen == request.auth.uid;
     }
 
     // Başka her yol kapalı.

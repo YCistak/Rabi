@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 
 /**
  * Faz 3 (Çalışma Odası) kural testleri: `database.rules.json` (RTDB: oda,
@@ -390,5 +390,17 @@ describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
     await assertSucceeds(deleteDoc(doc(hesap('A').firestore(), ...yol())))
     await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
     await assertSucceeds(deleteDoc(doc(hesap('B').firestore(), ...yol())))
+  })
+
+  it('hesap silme: gönderen kendi gönderdiği davetleri koleksiyon grubundan bulup siler; başkasınınkini bulamaz', async () => {
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    const a = hesap('A').firestore()
+    const bulunan = await assertSucceeds(getDocs(query(collectionGroup(a, 'liste'), where('gonderen', '==', 'A'))))
+    if (bulunan.size !== 1) throw new Error(`1 davet beklenirdi, ${bulunan.size} bulundu`)
+    await assertSucceeds(deleteDoc(bulunan.docs[0].ref))
+    // Başkasının gönderdiği davetler sorgulanamaz; sorgusuz grup okuması da kapalı.
+    await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
+    await assertFails(getDocs(query(collectionGroup(hesap('B').firestore(), 'liste'), where('gonderen', '==', 'A'))))
+    await assertFails(getDocs(collectionGroup(a, 'liste')))
   })
 })

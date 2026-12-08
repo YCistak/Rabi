@@ -315,6 +315,10 @@ class BellekOda implements OdaServisi {
     if (kod) this.m.odayiSil(kod)
     this.m.sahipOda.delete(this.uid)
     this.m.davetler.delete(this.uid)
+    // Gönderdiği davetler başkalarının gelen kutusundan da silinir.
+    for (const liste of this.m.davetler.values()) {
+      for (const [kod, d] of [...liste]) if (d.gonderen === this.uid) liste.delete(kod)
+    }
     // Başkalarının odalarındaki `izinli` kaydı burada bilinmez (gerçek adapter'da da öyle):
     // oda ömrüyle (en çok 12 saat) ya da son çıkanın silmesiyle gider.
     return tamamBos()
