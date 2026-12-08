@@ -4,7 +4,7 @@ import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'rea
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
-import { GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
+import { DogrulamaKarti, GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
@@ -32,8 +32,9 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   const epostaDugmesi = useRef<HTMLButtonElement>(null)
   const donusOdak = useRef<'misafir' | 'hesap' | null>(null)
   const baslik = useRef<HTMLHeadingElement>(null)
+  // Doğrulanmamış e-posta hesabı rıza/tamam sayfasına geçmeden önce doğrulama kartını görür.
   const sayfa = kimlik.kullanici
-    ? kimlik.rizaVar ? 'tamam' : 'riza'
+    ? !kimlik.cevrimiciKullanilabilir ? 'dogrula' : kimlik.rizaVar ? 'tamam' : 'riza'
     : epostaAcik ? 'eposta' : 'secim'
 
   useLayoutEffect(() => {
@@ -52,10 +53,10 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   }, [misafirAcik])
 
   useLayoutEffect(() => {
-    if (sayfa !== 'secim' && misafirAcik) setMisafirAcik(false)
+    if (sayfa !== 'secim' && sayfa !== 'dogrula' && misafirAcik) setMisafirAcik(false)
   }, [sayfa, misafirAcik])
 
-  const misafirPenceresiAcik = sayfa === 'secim' && misafirAcik
+  const misafirPenceresiAcik = (sayfa === 'secim' || sayfa === 'dogrula') && misafirAcik
 
   return (
     <div inert={misafirPenceresiAcik} aria-hidden={misafirPenceresiAcik ? true : undefined} className="mx-auto flex en-az-ekran max-w-md flex-col px-4 pt-[calc(1.5rem+var(--guvenli-ust))] pb-[calc(1.5rem+var(--guvenli-alt))]">
@@ -122,6 +123,14 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             </h1>
           )} />
         </div>
+      ) : sayfa === 'dogrula' ? (
+        <>
+          <h1 ref={baslik} tabIndex={-1} className="mb-4 font-display text-2xl font-extrabold focus:outline-none">
+            E-postanı doğrula
+          </h1>
+          {/* Öğrenci takılmasın: doğrulamadan da üyeliksiz kuruluma devam edilebilir. */}
+          <DogrulamaKarti kimlik={kimlik} baslikGoster={false} misafirDevam={() => setMisafirAcik(true)} />
+        </>
       ) : (
         <>
           <h1 ref={baslik} tabIndex={-1} className="font-display text-2xl font-extrabold focus:outline-none">
