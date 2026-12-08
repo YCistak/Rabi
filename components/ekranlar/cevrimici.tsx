@@ -7,11 +7,13 @@
  * şifremi unuttum, e-posta doğrulama durumu, çıkış, hesabı sil. Giriş tek
  * başına veri göndermez; yaş + açık rıza ekranından sonra Yedekleme kartı
  * açılır (Faz 1). Doğrulanmamış e-posta hesabı da yedek yapabilir; arkadaş,
- * sıralama ve oda (Faz 2+) doğrulama ister.
+ * sıralama ve oda doğrulama ister. Faz 2: Arkadaşlar bölümü (kullanıcı adı
+ * seçimi bu bölümün zorunlu ilk adımıdır).
  */
 
 import { useState } from 'react'
 import { CloudDownload, CloudUpload, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
+import { ArkadaslarBolumu } from '@/components/ekranlar/arkadaslar'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
@@ -38,6 +40,7 @@ export function CevrimiciEkrani() {
       ) : kimlik.kullanici ? (
         <div className="space-y-3">
           <HesapKarti kimlik={kimlik} />
+          <ArkadaslarBolumu kimlik={kimlik} />
           <YedeklemeKarti kimlik={kimlik} />
         </div>
       ) : (

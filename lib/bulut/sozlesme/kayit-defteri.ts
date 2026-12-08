@@ -144,6 +144,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
+  soruSayaci: gitmez('Arkadaş özeti için bu cihazın günlük Soru Bankası sayacı; özet belgesi max ile birleşir.'),
   }
 }
 

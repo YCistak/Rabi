@@ -1,5 +1,7 @@
 import type { BulutDepo } from './arayuzler/depo'
+import type { ArkadasServisi } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
+import { ArkadasOnbellegi } from './arkadas/onbellek'
 import { RIZA_SURUMU } from './riza'
 
 /**
@@ -27,4 +29,15 @@ export function kimlikSaglayiciAl(): Promise<KimlikSaglayici | null> {
 export function bulutDepoAl(uid: string): Promise<BulutDepo | null> {
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return Promise.resolve(null)
   return import('./firebase/depo').then((m) => m.firebaseDepoOlustur(uid, RIZA_SURUMU))
+}
+
+/**
+ * Bir hesabın arkadaş servisi (Faz 2): Firebase adapter'ı tembel yüklenir,
+ * okuma önbelleğiyle sarılır. `dogrulanmis`, Rules `dogrulanmis()` ile aynı
+ * koşulu verir (e-posta doğrulanmış ya da Google/Apple). Bayrak kapalıyken `null`.
+ */
+export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean): Promise<ArkadasOnbellegi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/arkadas')
+  return new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis))
 }

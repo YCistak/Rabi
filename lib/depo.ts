@@ -224,6 +224,14 @@ export const ANAHTARLAR = {
    * açık derlemede ve giriş + rıza sonrasında yazılır.
    */
   bulutSenkron: 'rabi-bulut-senkron',
+  /**
+   * Soru Bankası günlük sayacı: tarih → o gün ilk kez cevaplanan soru
+   * (`lib/bulut/arkadas/soru-sayaci.ts`). Soru Bankası kaydı tarih tutmadığı
+   * için yalnız arkadaş özeti bunu okur. Yalnız bulut bayrağı açık derlemede
+   * yazılır. Yedeğe ve buluta **girmiyor**: cihaza özgü, özet belgesi
+   * başka cihazın sayısıyla `max` alınarak birleşir.
+   */
+  soruSayaci: 'rabi-soru-sayaci',
 } as const
 
 /**

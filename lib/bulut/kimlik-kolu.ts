@@ -17,7 +17,9 @@ import type { RizaGirdisi, RizaKarari } from './riza'
 import { rizaGecerliMi, rizaVer as rizaKaydet } from './riza'
 import { hesabiSilVeTemizle, yasReddiniUygula, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
-import { bulutDepoAl, kimlikSaglayiciAl } from './kablolama'
+import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl } from './kablolama'
+import { yayinDurumunuSifirla } from './arkadas/yayinci'
+import { yerelProfilIpucu } from './yerel-profil'
 import { tamamBos } from './hata'
 import { senkronDurumunuSil, senkronuDurdur } from './senkron/baslatici'
 
@@ -201,14 +203,20 @@ export function useKimlik(): KimlikKolu {
       setYenidenGirisGerek(false)
       try {
         const yeniden = k.saglayici === 'apple' || zorunluYenidenGiris ? yenidenGirisIslevi(s, k.saglayici) : null
-        // Bulut yedeği taze girişten sonra, hesaptan önce silinir.
+        // Bulut yedeği ve arkadaş verisi (profil, ad, kod, özetler, bağlar, engeller)
+        // taze girişten sonra, hesaptan önce silinir.
         const bulutuSil = async () => {
           const depo = await bulutDepoAl(k.uid)
-          return depo ? depo.tumunuSil() : tamamBos()
+          const yedek = depo ? await depo.tumunuSil() : tamamBos()
+          if (!yedek.tamam) return yedek
+          const arkadas = await arkadasServisiAl(k.uid, () => true)
+          return arkadas ? arkadas.hesapVerisiniSil() : tamamBos()
         }
         const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), bulutuSil)
         if (sonuc.tamam) {
           senkronDurumunuSil()
+          yerelProfilIpucu.sil(k.uid)
+          yayinDurumunuSifirla(k.uid)
           return true
         }
         if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)
