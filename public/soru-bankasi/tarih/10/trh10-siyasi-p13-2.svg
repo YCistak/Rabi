@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 190" width="640" height="190" font-family="Nunito, sans-serif">
+  <rect width="640" height="190" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">XVII. yüzyıldan seçilmiş gelişmeler</text>
+  <line x1="20" y1="90" x2="615" y2="90" stroke="#6b7480" stroke-width="2"/>
+  <polygon points="624,90 612,84 612,96" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="69" cy="90" r="4"/>
+    <circle cx="191" cy="90" r="4"/>
+    <circle cx="314" cy="90" r="4"/>
+    <circle cx="436" cy="90" r="4"/>
+    <circle cx="558" cy="90" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="69" y="71">1663</text>
+    <text x="191" y="71">1664</text>
+    <text x="314" y="71">1669</text>
+    <text x="436" y="71">1672</text>
+    <text x="558" y="71">1683</text>
+    <text x="69" y="122">Uyvar’ın<tspan x="69" dy="20">alınışı</tspan></text>
+    <text x="191" y="122" font-weight="700">K</text>
+    <text x="191" y="150">Vasvar<tspan x="191" dy="20">Antlaşması</tspan></text>
+    <text x="314" y="122" font-weight="700">L</text>
+    <text x="314" y="150">Kandiye’nin<tspan x="314" dy="20">teslimi</tspan></text>
+    <text x="436" y="122" font-weight="700">M</text>
+    <text x="436" y="150">Bucaş<tspan x="436" dy="20">Antlaşması</tspan></text>
+    <text x="558" y="122">II. Viyana<tspan x="558" dy="20">Kuşatması</tspan></text>
+  </g>
+</svg>

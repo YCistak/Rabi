@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 285" width="550" height="285" font-family="Nunito, sans-serif">
+<rect width="550" height="285" fill="#ffffff"/>
+<path d="M30 44 H477 V95 Q368 112 266 92 T30 112 Z" fill="#dff0dc" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M30 112 Q160 75 266 92 T477 95 V148 Q388 179 251 150 T30 163 Z" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M30 163 Q142 127 251 150 T477 148 V210 H30 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.3"/>
+<text x="54" y="73" font-size="16" fill="#222222">Üst düzlük   ·   1850 m   ·   Otlak</text>
+<text x="77" y="130" font-size="16" fill="#222222">Kayalık yamaç</text>
+<text x="54" y="188" font-size="16" fill="#222222">Alt düzlük   ·   950 m   ·   Tarlalar ve evler</text>
+<text x="512" y="45" font-size="16" fill="#222222">K</text>
+<path d="M518 83 V53 M512 62 L518 53 L524 62" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="30" y="271" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

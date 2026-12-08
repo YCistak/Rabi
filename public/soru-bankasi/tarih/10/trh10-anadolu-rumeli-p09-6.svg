@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 166" width="480" height="166" font-family="Nunito, sans-serif">
+  <rect width="480" height="166" fill="#ffffff"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.8">
+    <line x1="20" y1="79" x2="460" y2="79"/>
+    <polyline points="451,74 460,79 451,84"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.5">
+    <line x1="68" y1="71" x2="68" y2="88"/>
+    <line x1="182" y1="71" x2="182" y2="88"/>
+    <line x1="296" y1="71" x2="296" y2="88"/>
+    <line x1="410" y1="71" x2="410" y2="88"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="68" y="113"><tspan x="68">Bursa’nın</tspan><tspan x="68" dy="21">alınması</tspan></text>
+    <text x="182" y="113"><tspan x="182">Çimpe’nin</tspan><tspan x="182" dy="21">alınması</tspan></text>
+    <text x="296" y="113"><tspan x="296">I. Kosova</tspan><tspan x="296" dy="21">Savaşı</tspan></text>
+    <text x="410" y="113"><tspan x="410">Niğbolu</tspan><tspan x="410" dy="21">Savaşı</tspan></text>
+  </g>
+  <g fill="#222222" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="44" y="59">I</text>
+    <text x="125" y="59">II</text>
+    <text x="239" y="59">III</text>
+    <text x="353" y="59">IV</text>
+    <text x="435" y="59">V</text>
+  </g>
+</svg>

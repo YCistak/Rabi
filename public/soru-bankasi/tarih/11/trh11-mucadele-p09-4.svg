@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 282" width="600" height="282" font-family="Nunito, sans-serif">
+  <rect width="600" height="282" fill="#ffffff"/>
+  <text x="300" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#222222">Adriyatik çevresi ve Mora</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="16" y="46" width="276" height="176" rx="6"/>
+    <rect x="308" y="46" width="276" height="176" rx="6"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15" font-weight="700">
+    <text x="154" y="71">1699 · Karlofça sonrası</text>
+    <text x="446" y="71">1718 · Pasarofça sonrası</text>
+  </g>
+  <g fill="#ffffff" stroke="#c8642a" stroke-width="2">
+    <rect x="132" y="90" width="144" height="48" rx="5"/>
+    <rect x="424" y="90" width="144" height="48" rx="5"/>
+    <rect x="159" y="168" width="110" height="36" rx="5"/>
+  </g>
+  <rect x="451" y="168" width="110" height="36" rx="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <g fill="#222222" text-anchor="middle" font-size="14">
+    <text x="204" y="110"><tspan x="204">Dalmaçya</tspan><tspan x="204" dy="17">seçili kıyı kesimi</tspan></text>
+    <text x="496" y="110"><tspan x="496">Dalmaçya</tspan><tspan x="496" dy="17">seçili kıyı kesimi</tspan></text>
+    <text x="214" y="191">Mora</text>
+    <text x="506" y="191">Mora</text>
+  </g>
+  <g fill="#6b7480" text-anchor="middle" font-size="14">
+    <text x="78" y="145"><tspan x="78">Adriyatik</tspan><tspan x="78" dy="17">Denizi</tspan></text>
+    <text x="370" y="145"><tspan x="370">Adriyatik</tspan><tspan x="370" dy="17">Denizi</tspan></text>
+  </g>
+  <rect x="33" y="241" width="16" height="16" rx="3" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <rect x="215" y="241" width="16" height="16" rx="3" fill="#ffffff" stroke="#c8642a" stroke-width="2"/>
+  <g font-size="14" fill="#222222">
+    <text x="57" y="254">Osmanlı yönetimi</text>
+    <text x="239" y="254">Venedik yönetimi</text>
+    <text x="566" y="254" text-anchor="end" fill="#6b7480">Ölçeksiz gösterim</text>
+  </g>
+</svg>

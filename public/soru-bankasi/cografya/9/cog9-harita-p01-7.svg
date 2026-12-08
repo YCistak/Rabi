@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 430" width="600" height="430" font-family="Nunito, sans-serif">
+<rect width="600" height="430" fill="#ffffff"/>
+<text x="300" y="28" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">Eş yükselti eğrileri (izohips) şeması</text>
+<path d="M40,110 L110,110 Q150,110 180,60 Q210,110 250,110 L350,110 Q390,110 420,160 Q450,110 490,110 L560,110" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<path d="M40,190 L110,190 Q150,190 180,140 Q210,190 250,190 L350,190 Q390,190 420,240 Q450,190 490,190 L560,190" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<path d="M40,270 L110,270 Q150,270 180,220 Q210,270 250,270 L350,270 Q390,270 420,320 Q450,270 490,270 L560,270" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<path d="M40,350 L110,350 Q150,350 180,300 Q210,350 250,350 L350,350 Q390,350 420,400 Q450,350 490,350 L560,350" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<text x="44" y="103" font-size="13" fill="#222222">400 m</text>
+<text x="44" y="183" font-size="13" fill="#222222">300 m</text>
+<text x="44" y="263" font-size="13" fill="#222222">200 m</text>
+<text x="44" y="343" font-size="13" fill="#222222">100 m</text>
+<circle cx="180" cy="180" r="4.5" fill="#1f5fa8"/>
+<text x="190" y="185" font-size="15" font-weight="700" fill="#222222">K</text>
+<circle cx="420" cy="280" r="4.5" fill="#1f5fa8"/>
+<text x="430" y="285" font-size="15" font-weight="700" fill="#222222">L</text>
+</svg>

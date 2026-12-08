@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 250" width="580" height="250" font-family="Nunito, sans-serif">
+  <rect width="580" height="250" fill="#ffffff"/>
+  <rect x="24" y="112" width="532" height="26" rx="5" fill="#eef5fb"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <path d="M29 125 H550 M544 120 L550 125 L544 130"/>
+    <path d="M44 125 V107 H91 V88 M332 125 V107 H300 V88 M524 125 V107 H492 V96"/>
+    <path d="M172 125 V154 M492 125 V154 H460 V166"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="44" cy="125" r="4.5"/>
+    <circle cx="172" cy="125" r="4.5"/>
+    <circle cx="332" cy="125" r="4.5"/>
+    <circle cx="492" cy="125" r="4.5"/>
+    <circle cx="524" cy="125" r="4.5"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="91" y="30" font-weight="700">1551</text>
+    <text x="91" y="52">Trablusgarp alındı</text>
+    <text x="91" y="73" font-size="14">Akdeniz</text>
+    <text x="300" y="30" font-weight="700">1560</text>
+    <text x="300" y="52">Cerbe Deniz Savaşı kazanıldı</text>
+    <text x="300" y="73" font-size="14">Akdeniz</text>
+    <text x="492" y="21" font-weight="700">1566</text>
+    <text x="492" y="43" font-size="14">Kanuni vefat etti,</text>
+    <text x="492" y="62" font-size="14">ardından Zigetvar alındı</text>
+    <text x="492" y="83" font-size="14">Orta Avrupa</text>
+    <text x="172" y="185" font-weight="700">1555</text>
+    <text x="172" y="207">Amasya Antlaşması</text>
+    <text x="460" y="185" font-weight="700">1565</text>
+    <text x="460" y="207">Malta kuşatıldı, alınamadı</text>
+    <text x="460" y="228" font-size="14">Akdeniz</text>
+  </g>
+</svg>

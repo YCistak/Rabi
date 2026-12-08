@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 435 220" width="435" height="220" font-family="Nunito, sans-serif">
+  <rect width="435" height="220" fill="#ffffff"/>
+  <line x1="95" y1="21" x2="95" y2="200" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="90,195 100,195 95,204" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="95" cy="38" r="4"/>
+    <circle cx="95" cy="83" r="4"/>
+    <circle cx="95" cy="128" r="4"/>
+    <circle cx="95" cy="173" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="end" font-weight="700">
+    <text x="76" y="44">1097</text>
+    <text x="76" y="89">1101</text>
+    <text x="76" y="134">1144</text>
+    <text x="76" y="179">1147</text>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="114" y="44">İznik Bizans’a geçti</text>
+    <text x="114" y="89">Yeni Haçlı orduları Anadolu’da yenildi</text>
+    <text x="114" y="134">Zengi Urfa’yı Haçlılardan aldı</text>
+    <text x="114" y="179">II. Haçlı Seferi başladı</text>
+  </g>
+</svg>

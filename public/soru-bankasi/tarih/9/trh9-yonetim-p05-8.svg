@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 240" width="500" height="240" font-family="Nunito, sans-serif">
+  <rect width="500" height="240" fill="#ffffff"/>
+  <path d="M158 104 L195 70 L256 26 L304 58 L349 104 L312 114 L275 101 L244 111 L207 100 Z" fill="#eef5fb"/>
+  <g stroke="#222222" stroke-width="1.7" fill="none">
+    <path d="M55 142 H445"/>
+    <path d="M142 142 L250 58 L358 142" stroke-dasharray="5 5"/>
+    <line x1="55" y1="210" x2="91" y2="210"/>
+    <line x1="217" y1="210" x2="253" y2="210" stroke-dasharray="5 5"/>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="55" cy="142" r="12"/>
+    <circle cx="142" cy="142" r="12"/>
+    <circle cx="250" cy="142" r="12"/>
+    <circle cx="358" cy="142" r="12"/>
+    <circle cx="445" cy="142" r="12"/>
+    <circle cx="250" cy="58" r="12"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <g text-anchor="middle">
+      <text x="55" y="147">K</text>
+      <text x="142" y="147">O</text>
+      <text x="250" y="147">L</text>
+      <text x="358" y="147">S</text>
+      <text x="445" y="147">M</text>
+      <text x="250" y="63">N</text>
+    </g>
+    <text x="101" y="215">Araba yolu</text>
+    <text x="263" y="215">Dar dağ patikası</text>
+  </g>
+</svg>

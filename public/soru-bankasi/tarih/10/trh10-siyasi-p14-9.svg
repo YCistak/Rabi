@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 255" width="520" height="255" font-family="Nunito, sans-serif">
+  <rect width="520" height="255" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4">
+    <rect x="22" y="36" width="218" height="163" rx="8"/>
+    <rect x="258" y="103" width="119" height="44" rx="6"/>
+    <rect x="395" y="78" width="103" height="94" rx="8"/>
+  </g>
+  <path d="M46 125 H477" fill="none" stroke="#6b7480" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <path d="M471 120 L477 125 L471 130" fill="none" stroke="#6b7480" stroke-width="1.8"/>
+  <g fill="#ffffff" stroke="#c8642a" stroke-width="1.5">
+    <ellipse cx="85" cy="154" rx="36" ry="15"/>
+    <ellipse cx="179" cy="154" rx="48" ry="15"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="131" y="64" font-weight="700">Kuzey Ege</text>
+    <text x="85" y="160">Limni</text>
+    <text x="179" y="160">Bozcaada</text>
+    <text x="317" y="77">Çanakkale</text>
+    <text x="317" y="96">Boğazı</text>
+    <text x="446" y="99">Marmara</text>
+    <text x="446" y="117">Denizi</text>
+    <text x="101" y="108" font-size="14">Deniz yolu</text>
+    <text x="260" y="232" font-size="14" fill="#6b7480">Şematik gösterim · Ölçeksiz</text>
+  </g>
+</svg>

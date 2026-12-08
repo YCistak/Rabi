@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 315" width="520" height="315" font-family="Nunito, sans-serif">
+<rect width="520" height="315" fill="#ffffff"/>
+<text x="13" y="22" font-size="15" fill="#222222">Yük hatları (şematik, ölçeksizdir)</text>
+<path d="M475 67 V43 M470 50 L475 42 L480 50" fill="none" stroke="#222222" stroke-width="1.6"/><text x="469" y="36" font-size="15" fill="#222222">K</text>
+<rect x="12" y="45" width="48" height="182" fill="#d9e4f2"/>
+<path d="M60 134 H426" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M250 55 V228" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="15" y="157" font-size="15" fill="#222222">Liman</text>
+<text x="261" y="56" font-size="15" fill="#222222">İç pazar deposu</text>
+<circle cx="130" cy="134" r="5" fill="#222222"/>
+<text x="139" y="127" font-size="15" fill="#222222">K</text>
+<circle cx="250" cy="134" r="5" fill="#222222"/>
+<text x="259" y="127" font-size="15" fill="#222222">L</text>
+<circle cx="374" cy="134" r="5" fill="#222222"/>
+<text x="383" y="127" font-size="15" fill="#222222">M</text>
+<circle cx="250" cy="89" r="5" fill="#222222"/>
+<text x="259" y="82" font-size="15" fill="#222222">N</text>
+<circle cx="250" cy="193" r="5" fill="#222222"/>
+<text x="259" y="186" font-size="15" fill="#222222">P</text>
+<path d="M35 260 H70" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="80" y="265" font-size="15" fill="#222222">Liman hattı</text>
+<path d="M235 260 H270" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="280" y="265" font-size="15" fill="#222222">Depo hattı</text>
+<circle cx="43" cy="289" r="5" fill="#222222"/>
+<text x="58" y="294" font-size="15" fill="#222222">Sanayi alanı</text>
+</svg>

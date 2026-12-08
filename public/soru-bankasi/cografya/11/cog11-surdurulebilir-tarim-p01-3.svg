@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 280" width="520" height="280" font-family="Nunito, sans-serif">
+<rect width="520" height="280" fill="#ffffff"/>
+<text x="18" y="26" font-size="18" fill="#222222">Ovada mısır ekimi ve sulama sıklığı</text>
+<text x="470" y="60" font-size="14" fill="#222222">Kuzey</text>
+<path d="M 491 100 L 491 69 M 485 78 L 491 69 L 497 78" fill="none" stroke="#222222" stroke-width="1.8"/>
+<rect x="20" y="43" width="168" height="128" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/><rect x="188" y="43" width="256" height="64" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/><rect x="188" y="107" width="256" height="64" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+<text x="92" y="111" font-size="16" fill="#222222">P</text><text x="288" y="79" font-size="16" fill="#222222">R</text><circle cx="314" cy="73" r="5" fill="#1f5fa8"/><text x="288" y="143" font-size="16" fill="#222222">S</text><circle cx="314" cy="137" r="5" fill="#1f5fa8"/>
+<rect x="21" y="190" width="19" height="15" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/><text x="52" y="204" font-size="15" fill="#222222">Mısırın ekili alan içindeki payı yüksek</text>
+<circle cx="30" cy="228" r="5" fill="#1f5fa8"/><text x="52" y="233" font-size="15" fill="#222222">Sulama sırası seyrekleşmiş</text>
+<text x="18" y="264" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

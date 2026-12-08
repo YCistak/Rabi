@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 192" width="520" height="192" font-family="Nunito, sans-serif">
+<rect width="520" height="192" fill="#ffffff"/>
+<rect x="16" y="12" width="488" height="146" rx="6" fill="#eef5fb"/>
+<text x="260" y="39" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">1755 Lizbon Depremi sonrası</text>
+<line x1="36" y1="82" x2="483" y2="82" stroke="#6b7480" stroke-width="1.5"/>
+<polyline points="477,77 484,82 477,87" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+<g text-anchor="middle" font-size="15" fill="#222222">
+  <circle cx="66" cy="82" r="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="66" y="110"><tspan x="66" dy="0">Enkazın</tspan><tspan x="66" dy="19">kaldırılmaya</tspan><tspan x="66" dy="19">başlanması</tspan></text>
+  <circle cx="190" cy="82" r="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="190" y="110"><tspan x="190" dy="0">Tehlikeli</tspan><tspan x="190" dy="19">duvarların</tspan><tspan x="190" dy="19">sökülmesi</tspan></text>
+  <circle cx="326" cy="82" r="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="326" y="110"><tspan x="326" dy="0">Sokağın</tspan><tspan x="326" dy="19">yayalara</tspan><tspan x="326" dy="19">açılması</tspan></text>
+  <circle cx="456" cy="82" r="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="456" y="110"><tspan x="456" dy="0">Kalıcı konutlar</tspan><tspan x="456" dy="19">için temel</tspan><tspan x="456" dy="19">atılması</tspan></text>
+</g>
+<text x="260" y="180" text-anchor="middle" font-size="13" fill="#6b7480">Soldan sağa olay sırası · Aralıklar ölçekli değildir.</text>
+</svg>

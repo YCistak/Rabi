@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 228" width="560" height="228" font-family="Nunito, sans-serif">
+  <rect width="560" height="228" fill="#ffffff"/>
+  <text x="280" y="31" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Moğol ilerleyişi ve Kösedağ Savaşı</text>
+  <text x="67" y="72" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">Batı</text>
+  <text x="493" y="72" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">Doğu</text>
+  <rect x="24" y="101" width="512" height="105" rx="5" fill="#eef5fb"/>
+  <line x1="92" y1="101" x2="468" y2="101" stroke="#1f5fa8" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <polygon points="94,96 84,101 94,106" fill="#1f5fa8"/>
+  <circle cx="106" cy="101" r="4" fill="#1f5fa8"/>
+  <text x="106" y="130" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Sivas</text>
+  <text x="106" y="154" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1243</text>
+  <text x="106" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Savaş sonrası işgal</text>
+  <circle cx="280" cy="101" r="4" fill="#1f5fa8"/>
+  <text x="280" y="130" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Kösedağ</text>
+  <text x="280" y="154" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1243</text>
+  <text x="280" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Selçuklu yenilgisi</text>
+  <circle cx="454" cy="101" r="4" fill="#1f5fa8"/>
+  <text x="454" y="130" text-anchor="middle" font-size="17" font-weight="bold" fill="#222222">Erzurum</text>
+  <text x="454" y="154" text-anchor="middle" font-size="16" font-weight="normal" fill="#222222">1242</text>
+  <text x="454" y="181" text-anchor="middle" font-size="14" font-weight="normal" fill="#222222">Moğolların fethi</text>
+</svg>

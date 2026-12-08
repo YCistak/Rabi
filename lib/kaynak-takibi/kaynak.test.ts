@@ -147,7 +147,7 @@ describe('kaynak kaydı', () => {
 })
 
 describe('yedek', () => {
-  // Zaman aşımı geniş: depo içe aktarımı tüm veri modüllerini yüklüyor, dört derste veri büyüdü.
+  // Depo içe aktarımı Soru Bankası dahil tüm veri modüllerini yüklediği için süre geniş.
   it('kaynaklar yedekten süzülerek okunur, eski yedekte alan yoksa dokunulmaz', async () => {
     const { yedegiDogrula } = await import('../depo')
     const temelYedek = {

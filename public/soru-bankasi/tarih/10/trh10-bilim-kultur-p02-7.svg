@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 184" width="470" height="184" font-family="Nunito, sans-serif">
+  <rect width="470" height="184" fill="#ffffff"/>
+  <rect x="23" y="18" width="423" height="148" rx="5" fill="#eef5fb"/>
+  <line x1="48" y1="37" x2="48" y2="150" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="43,145 48,151 53,145" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="48" cy="41" r="4" fill="#1f5fa8"/>
+  <circle cx="48" cy="95" r="4" fill="#1f5fa8"/>
+  <circle cx="48" cy="129" r="4" fill="#1f5fa8"/>
+  <g font-size="16" fill="#222222">
+    <text x="66" y="46" font-weight="700">1513</text>
+    <text x="119" y="46">Dünya haritasını çizer.</text>
+    <text x="66" y="100" font-weight="700">1521</text>
+    <text x="119" y="100">Kitab-ı Bahriye’nin ilk biçimini hazırlar.</text>
+    <text x="66" y="134" font-weight="700">1526</text>
+    <text x="119" y="134">Kitab-ı Bahriye’yi yeniden düzenler.</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 193" width="480" height="193" font-family="Nunito, sans-serif">
+<rect width="480" height="193" fill="#ffffff"/>
+<rect x="18" y="22" width="127" height="98" fill="#dff0dc" stroke="#222222" stroke-width="1.4"/>
+<rect x="145" y="22" width="143" height="98" fill="#fbe6d6" stroke="#222222" stroke-width="1.4"/>
+<rect x="288" y="22" width="137" height="98" fill="#d9e4f2" stroke="#222222" stroke-width="1.4"/>
+<path d="M 450 49 v -18 m -5 7 l 5 -7 l 5 7" fill="none" stroke="#222222" stroke-width="1.6"/><text x="444" y="26" font-size="14" fill="#222222">K</text>
+<path d="M 48 83 L 390 55" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="48" cy="83" r="4" fill="#222222"/><text x="43" y="74" font-size="16" fill="#222222">A</text>
+<circle cx="390" cy="55" r="4" fill="#222222"/><text x="385" y="46" font-size="16" fill="#222222">B</text>
+<rect x="18" y="149" width="19" height="15" fill="#dff0dc" stroke="#222222" stroke-width="1.4"/>
+<text x="44" y="163" font-size="16" fill="#222222">Orman</text>
+<rect x="145" y="149" width="19" height="15" fill="#fbe6d6" stroke="#222222" stroke-width="1.4"/>
+<text x="172" y="163" font-size="16" fill="#222222">Tarım</text>
+<rect x="288" y="149" width="19" height="15" fill="#d9e4f2" stroke="#222222" stroke-width="1.4"/>
+<text x="314" y="163" font-size="16" fill="#222222">Yerleşim</text>
+</svg>

@@ -10,6 +10,8 @@ const DERS_NOKTASI: Record<BankaDersi, string> = {
   fizik: 'bg-konu-fizik-dolgu',
   kimya: 'bg-konu-kimya-dolgu',
   biyoloji: 'bg-konu-biyoloji-dolgu',
+  tarih: 'bg-konu-tarih-dolgu',
+  cografya: 'bg-konu-cografya-dolgu',
   edebiyat: 'bg-konu-turkce-dolgu',
 }
 
@@ -24,9 +26,10 @@ export function SoruBankasiGiris({ ders, sinif, kayit, onDers, onSinif, onKonu }
   const yuzde = bilgi.cozulen === 0 ? null : Math.round((bilgi.dogru / bilgi.cozulen) * 100)
   return <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28">
     <h1 className="font-display text-2xl font-extrabold tracking-tight">Soru Bankası</h1>
-    {/* Ders ve sınıf aynı sade sekmeyle seçilir; ders sekmesi biraz alçak, sınıf onun altında. */}
-    <div role="group" aria-label="Ders" className="mt-4 grid grid-flow-col gap-1 rounded-[18px] bg-muted/70 p-1">
-      {BANKA_DERSLERI.map((d) => <button key={d.id} type="button" onClick={() => onDers(d.id)} aria-pressed={ders === d.id} className={`min-h-[44px] rounded-[14px] font-display text-[15px] font-extrabold transition ${ders === d.id ? 'golge-kart bg-secili text-foreground ring-1 ring-secili-kenar' : 'text-muted-foreground active:bg-card/60'}`}>{d.ad}</button>)}
+    {/* Ders ve sınıf aynı sade sekmeyle seçilir; ders sekmesi biraz alçak, sınıf onun altında.
+        Yedi ders dar telefona tek satırda sığmadığı için ders sekmesi sağa kayar. */}
+    <div role="group" aria-label="Ders" className="mt-4 flex gap-1 overflow-x-auto rounded-[18px] bg-muted/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {BANKA_DERSLERI.map((d) => <button key={d.id} type="button" onClick={() => onDers(d.id)} aria-pressed={ders === d.id} className={`min-h-[44px] shrink-0 rounded-[14px] px-3.5 font-display text-[15px] font-extrabold transition ${ders === d.id ? 'golge-kart bg-secili text-foreground ring-1 ring-secili-kenar' : 'text-muted-foreground active:bg-card/60'}`}>{d.ad}</button>)}
     </div>
     <div role="group" aria-label="Sınıf" className="mt-2 grid grid-cols-3 gap-1 rounded-[18px] bg-muted/70 p-1">
       {([9, 10, 11] as const).map((deger) => <button key={deger} type="button" onClick={() => onSinif(deger)} aria-pressed={sinif === deger} className={`min-h-[52px] rounded-[14px] font-display text-base font-extrabold transition ${sinif === deger ? 'golge-kart bg-secili text-foreground ring-1 ring-secili-kenar' : 'text-muted-foreground active:bg-card/60'}`}><span className="rakam">{deger}.</span> sınıf</button>)}

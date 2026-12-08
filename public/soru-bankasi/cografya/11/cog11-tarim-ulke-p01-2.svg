@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 280" width="540" height="280" font-family="Nunito, sans-serif">
+  <rect width="540" height="280" fill="#ffffff"/>
+  <rect x="20" y="18" width="500" height="174" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="21" y="19" width="95" height="172" fill="#d9e4f2"/>
+  <rect x="116" y="48" width="208" height="122" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="none" stroke="#1f5fa8" stroke-width="2">
+    <path d="M 297 67 L 255 109 H 116 M 294 151 L 252 109 M 198 64 V 109"/>
+  </g>
+  <rect x="110" y="103" width="12" height="12" fill="#c8642a"/>
+  <g fill="#222222" font-size="16">
+    <text x="44" y="111">Deniz</text>
+    <circle cx="172" cy="139" r="4"/><text x="183" y="145">K</text>
+    <circle cx="377" cy="72" r="4"/><text x="388" y="78">L</text>
+    <circle cx="431" cy="151" r="4"/><text x="442" y="157">M</text>
+    <text x="488" y="39">K</text>
+  </g>
+  <path d="M 494 73 V 46 M 489 53 L 494 46 L 499 53" fill="none" stroke="#222222" stroke-width="1.5"/>
+  <rect x="23" y="211" width="16" height="13" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="273" y="211" width="13" height="13" fill="#c8642a"/>
+  <line x1="371" y1="218" x2="395" y2="218" stroke="#1f5fa8" stroke-width="2"/>
+  <g fill="#222222" font-size="15">
+    <text x="47" y="223">Pompayla suyu boşaltılan alan</text><text x="294" y="223">Pompa</text><text x="402" y="223">Kanal</text>
+    <circle cx="30" cy="248" r="4"/><text x="48" y="253">Tarla</text><text x="274" y="253">Şematik, ölçeksizdir.</text>
+  </g>
+</svg>

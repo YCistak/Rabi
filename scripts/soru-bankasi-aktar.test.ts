@@ -130,4 +130,20 @@ describe('soru bankası aktarımı', () => {
     expect(sonuc.stderr).toContain('mevcut soru farklı bilgilerle')
     expect(readFileSync(hedefDosya(KONU), 'utf8')).toBe(JSON.stringify([eski]))
   })
+
+  // Programdaki kayıtlı kimlik `cog10-dirençli-alan` yeniden adlandırılmaz; Türkçe küçük harf geçer.
+  it('Türkçe küçük harfli konu kimliğini kabul eder, büyük harfi reddeder', () => {
+    const { hedefDosya, girdi, calistir } = ortam()
+    const id = 'cog10-dirençli-alan'
+    girdi(id, [soru(id, 'Dirençli alan', 1)])
+    const sonuc = calistir()
+    expect(sonuc.status, sonuc.stderr).toBe(0)
+    expect(existsSync(hedefDosya(id))).toBe(true)
+
+    const kotu = ortam()
+    kotu.girdi('cog10-Dirençli', [soru('cog10-Dirençli', 'Büyük harf', 1)])
+    const ret = kotu.calistir()
+    expect(ret.status).toBe(1)
+    expect(ret.stderr).toContain('konu kimliği geçersiz')
+  })
 })

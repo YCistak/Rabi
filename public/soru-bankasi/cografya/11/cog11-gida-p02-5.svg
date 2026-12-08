@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" width="400" height="210" font-family="Nunito, sans-serif">
+  <rect width="400" height="210" fill="#ffffff"/>
+  <rect x="10" y="10" width="380" height="150" rx="8" fill="#eef5fb"/>
+  <g fill="#222222" font-size="17">
+    <circle cx="52" cy="125" r="5"/>
+    <text x="65" y="131">K · Nisan</text>
+    <circle cx="213" cy="125" r="5"/>
+    <text x="226" y="131">L · Mayıs</text>
+    <circle cx="213" cy="49" r="5"/>
+    <text x="226" y="55">M · Temmuz</text>
+    <text x="361" y="31" font-size="13" text-anchor="middle">Kuzey</text>
+  </g>
+  <path d="M361 65 V40 M355 48 L361 40 L367 48" fill="none" stroke="#222222" stroke-width="2"/>
+  <circle cx="17" cy="177" r="5" fill="#222222"/>
+  <text x="30" y="182" fill="#222222" font-size="14">Konaklama alanı · Toplu çiçeklenmenin başladığı ay</text>
+  <text x="12" y="203" fill="#6b7480" font-size="13">Şematik harita, ölçeksizdir.</text>
+</svg>

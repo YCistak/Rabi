@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 210" width="620" height="210" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="620" height="210" fill="#ffffff"/>
+  <text x="310" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Osmanlı Devleti’nde Bazı Siyasi ve Askerî Gelişmeler (1326–1413)</text>
+
+  <line x1="26" y1="112" x2="594" y2="112" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+
+  <line x1="58" y1="106" x2="58" y2="82" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="58" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="58" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1326</text>
+  <text x="58" y="75" text-anchor="middle" font-size="13" fill="#222222">Bursa’nın Fethi</text>
+
+  <line x1="158" y1="118" x2="158" y2="142" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="158" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="158" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1331</text>
+  <text x="158" y="175" text-anchor="middle" font-size="13" fill="#222222">İznik’in Fethi</text>
+
+  <line x1="258" y1="106" x2="258" y2="82" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="258" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="258" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1371</text>
+  <text x="258" y="75" text-anchor="middle" font-size="13" fill="#222222">Çirmen Savaşı</text>
+
+  <line x1="358" y1="118" x2="358" y2="142" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="358" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="358" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1389</text>
+  <text x="358" y="175" text-anchor="middle" font-size="13" fill="#222222">I. Kosova</text>
+
+  <line x1="458" y1="106" x2="458" y2="82" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="458" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="458" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1402</text>
+  <text x="458" y="75" text-anchor="middle" font-size="13" fill="#222222">Ankara Savaşı</text>
+
+  <line x1="558" y1="118" x2="558" y2="142" stroke="#6b7480" stroke-width="1.3"/>
+  <circle cx="558" cy="112" r="5.5" fill="#1f5fa8"/>
+  <text x="558" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1413</text>
+  <text x="558" y="175" text-anchor="middle" font-size="13" fill="#222222">Fetret’in Sonu</text>
+
+  <text x="594" y="200" text-anchor="end" font-size="13" fill="#6b7480">Çizelge ölçeksizdir.</text>
+  <circle cx="108" cy="112" r="13" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="108" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">I</text>
+
+  <circle cx="208" cy="112" r="13" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="208" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">II</text>
+
+  <circle cx="308" cy="112" r="13" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="308" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">III</text>
+
+  <circle cx="408" cy="112" r="13" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="408" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">IV</text>
+
+  <circle cx="508" cy="112" r="13" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="508" y="117" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">V</text>
+</svg>

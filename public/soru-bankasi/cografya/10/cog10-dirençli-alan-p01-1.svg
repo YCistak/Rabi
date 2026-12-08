@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="Nunito, sans-serif">
+<rect width="480" height="250" fill="#ffffff"/>
+<rect x="20" y="20" width="405" height="155" fill="#eef5fb"/>
+<polygon points="22,20 151,20 132,86 165,175 22,175" fill="#d9e4f2"/>
+<line x1="32" y1="99" x2="406" y2="99" stroke="#222222" stroke-width="2"/>
+<circle cx="68" cy="99" r="4" fill="#222222"/><text x="75" y="92" font-size="17" fill="#222222">K</text>
+<circle cx="111" cy="48" r="4" fill="#222222"/><text x="118" y="41" font-size="17" fill="#222222">L</text>
+<circle cx="218" cy="99" r="4" fill="#222222"/><text x="225" y="92" font-size="17" fill="#222222">M</text>
+<circle cx="304" cy="54" r="4" fill="#222222"/><text x="311" y="47" font-size="17" fill="#222222">N</text>
+<circle cx="365" cy="151" r="4" fill="#222222"/><text x="372" y="144" font-size="17" fill="#222222">P</text>
+<text x="444" y="24" font-size="14" fill="#222222">K</text><line x1="450" y1="55" x2="450" y2="31" stroke="#222222" stroke-width="2"/><path d="M445 39 L450 31 L455 39" fill="none" stroke="#222222" stroke-width="1.5"/>
+<rect x="20" y="193" width="22" height="16" fill="#d9e4f2"/>
+<text x="50" y="207" font-size="15" fill="#222222">Taşkın alanı</text>
+<line x1="199" y1="200" x2="229" y2="200" stroke="#222222" stroke-width="2"/>
+<text x="237" y="207" font-size="15" fill="#222222">Ana yol</text>
+<text x="20" y="234" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

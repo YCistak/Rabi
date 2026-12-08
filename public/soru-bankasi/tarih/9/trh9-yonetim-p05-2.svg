@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 240" width="500" height="240" font-family="Nunito, sans-serif">
+  <rect width="500" height="240" fill="#ffffff"/>
+  <path d="M187 0 C174 54 215 89 198 136 C189 164 187 190 201 240 L237 240 C223 190 225 164 234 136 C251 89 210 54 223 0 Z" fill="#eef5fb"/>
+  <g fill="none" stroke="#222222" stroke-width="1.7">
+    <line x1="90" y1="60" x2="90" y2="180"/>
+    <path d="M90 60 H258 L325 120"/>
+    <path d="M90 180 H258 L325 120"/>
+    <line x1="325" y1="120" x2="440" y2="120"/>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.2">
+    <line x1="208" y1="49" x2="208" y2="56"/>
+    <line x1="207" y1="185" x2="207" y2="200"/>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="208" cy="60" r="4"/>
+    <rect x="188" y="175" width="44" height="10" rx="2"/>
+    <circle cx="90" cy="60" r="12"/>
+    <circle cx="90" cy="180" r="12"/>
+    <circle cx="325" cy="120" r="12"/>
+    <circle cx="440" cy="120" r="12"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="14">
+    <text x="90" y="65">M</text>
+    <text x="90" y="185">K</text>
+    <text x="325" y="125">L</text>
+    <text x="440" y="125">N</text>
+    <text x="208" y="43">Sığ geçit</text>
+    <text x="207" y="216">Taş köprü</text>
+    <text x="218" y="117" fill="#1f5fa8" transform="rotate(90 218 117)">Nehir</text>
+  </g>
+</svg>

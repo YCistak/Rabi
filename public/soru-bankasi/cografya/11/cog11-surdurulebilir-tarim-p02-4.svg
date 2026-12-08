@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 285" width="520" height="285" font-family="Nunito, sans-serif">
+<rect width="520" height="285" fill="#ffffff"/>
+<g fill="#222222" font-size="16">
+<text x="20" y="27">Elma bahçeleri ve don görülen alanlar</text>
+<text x="455" y="57" text-anchor="middle" font-size="13">Kuzey</text>
+<path d="M455 90 L455 65 M449 73 L455 65 L461 73" fill="none" stroke="#222222" stroke-width="1.6"/>
+<rect x="25" y="48" width="185" height="58" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+
+<text x="117" y="83" text-anchor="middle">K</text>
+<rect x="210" y="48" width="185" height="58" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="216" y="54" width="173" height="46" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="302" y="83" text-anchor="middle">L</text>
+<rect x="25" y="106" width="185" height="58" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="31" y="112" width="173" height="46" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="117" y="141" text-anchor="middle">M</text>
+<rect x="210" y="106" width="185" height="58" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+
+<text x="302" y="141" text-anchor="middle">N</text>
+<text x="25" y="192" font-size="14">Elma bahçesi oranı</text>
+<rect x="25" y="204" width="24" height="16" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<text x="58" y="218" font-size="14">Yüksek</text>
+<rect x="144" y="204" width="24" height="16" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<text x="177" y="218" font-size="14">Düşük</text>
+<rect x="25" y="231" width="24" height="16" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="58" y="245" font-size="14">Don görülen kesim</text>
+<text x="25" y="272" font-size="13">Şematik, ölçeksizdir.</text>
+</g>
+</svg>

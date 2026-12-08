@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Nunito, sans-serif">
+<rect width="560" height="300" fill="#ffffff"/>
+<text x="10" y="19" text-anchor="start" font-size="15" fill="#222222">Yükselti (m)</text>
+<path d="M65 31 V210 H520" fill="none" stroke="#6b7480" stroke-width="2" />
+<text x="65" y="231" text-anchor="middle" font-size="15" fill="#222222">0</text>
+<text x="285" y="231" text-anchor="middle" font-size="15" fill="#222222">100</text>
+<text x="505" y="231" text-anchor="middle" font-size="15" fill="#222222">200</text>
+<text x="55" y="62" text-anchor="end" font-size="15" fill="#222222">180</text>
+<text x="55" y="122" text-anchor="end" font-size="15" fill="#222222">160</text>
+<text x="55" y="182" text-anchor="end" font-size="15" fill="#222222">140</text>
+<text x="288" y="253" text-anchor="middle" font-size="15" fill="#222222">Yatay uzaklık (m)</text>
+<path d="M65 57 L148 117 L278 194 L420 117 L505 57" fill="none" stroke="#222222" stroke-width="2" />
+<path d="M148 117 H268 L275 123 H285 L293 117 H420 L278 194 Z" fill="#fbe6d6" stroke="#c8642a" stroke-width="2" />
+<text x="280" y="148" text-anchor="middle" font-size="15" fill="#222222">Kum ve çakıl</text>
+<text x="384" y="180" text-anchor="start" font-size="15" fill="#222222">Ana kaya</text>
+<text x="280" y="279" text-anchor="middle" font-size="15" fill="#222222">Akarsu yatağı, kesitin ortasındadır.</text>
+</svg>

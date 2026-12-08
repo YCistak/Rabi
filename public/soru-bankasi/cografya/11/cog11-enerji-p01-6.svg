@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" font-family="Nunito, sans-serif">
+<rect width="600" height="300" fill="#ffffff"/>
+<text x="280" y="25" font-size="19" text-anchor="middle" fill="#222222">Doğal gazın sevkiyat güzergâhı</text>
+<rect x="20" y="84" width="145" height="118" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="92.5" y="117" font-size="16" text-anchor="middle" fill="#222222">Dış pazar</text><rect x="180" y="84" width="185" height="118" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="272.5" y="117" font-size="16" text-anchor="middle" fill="#222222">Türkiye</text><rect x="380" y="84" width="160" height="118" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="460" y="117" font-size="16" text-anchor="middle" fill="#222222">Üretim sahası</text><path d="M 476 155 H 85" fill="none" stroke="#222222" stroke-width="2"/><path d="M -7 -4 L 0 0 L -7 4" transform="translate(325 155) rotate(180)" fill="none" stroke="#222222" stroke-width="2"/><path d="M -7 -4 L 0 0 L -7 4" transform="translate(85 155) rotate(180)" fill="none" stroke="#222222" stroke-width="2"/><circle cx="476" cy="155" r="4" fill="#222222"/>
+<path d="M 570 76 V 49 M 565 57 L 570 49 L 575 57" fill="none" stroke="#222222" stroke-width="2"/><text x="570" y="43" font-size="14" text-anchor="middle" fill="#222222">K</text>
+<text x="300" y="257" font-size="15" text-anchor="middle" fill="#222222">Oklu çizgi: doğal gaz boru hattı ve sevkiyat yönü</text>
+<text x="300" y="284" font-size="13" text-anchor="middle" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

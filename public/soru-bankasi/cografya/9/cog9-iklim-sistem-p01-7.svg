@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="600" height="250" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#c8642a"/></marker>
+</defs>
+<rect width="600" height="250" fill="#ffffff"/>
+<rect x="10" y="35" width="190" height="200" rx="10" fill="none" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="205" y="35" width="190" height="200" rx="10" fill="none" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="400" y="35" width="190" height="200" rx="10" fill="none" stroke="#6b7480" stroke-width="1.4"/>
+<text x="105" y="26" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">I</text>
+<text x="300" y="26" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">II</text>
+<text x="495" y="26" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">III</text>
+<line x1="10" y1="215" x2="200" y2="215" stroke="#222222" stroke-width="1.6"/>
+<polygon points="35,215 120,90 195,215" fill="#dff0dc" stroke="#222222" stroke-width="1.6"/>
+<line x1="22" y1="200" x2="92" y2="112" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+<path d="M50 86 L100 86 A10.5 10.5 0 0 0 95 67 A14 14 0 0 0 69 58 A17.5 17.5 0 0 0 50 86 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<line x1="205" y1="215" x2="395" y2="215" stroke="#222222" stroke-width="1.6"/>
+<polygon points="250,215 394,215 394,120" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.6"/>
+<text x="352" y="203" font-size="14" fill="#222222" text-anchor="middle">Soğuk hava</text>
+<line x1="225" y1="200" x2="365" y2="112" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+<text x="248" y="142" font-size="14" fill="#c8642a" text-anchor="middle">Sıcak hava</text>
+<path d="M333 92 L383 92 A10.5 10.5 0 0 0 378 73 A14 14 0 0 0 352 64 A17.5 17.5 0 0 0 333 92 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<rect x="400" y="203" width="190" height="12" fill="#fbe6d6"/>
+<line x1="400" y1="215" x2="590" y2="215" stroke="#222222" stroke-width="1.6"/>
+<circle cx="432" cy="70" r="11" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+<g stroke="#c8642a" stroke-width="1.6" stroke-linecap="round">
+<line x1="446" y1="70" x2="452" y2="70"/>
+<line x1="418" y1="70" x2="412" y2="70"/>
+<line x1="432" y1="56" x2="432" y2="50"/>
+<line x1="432" y1="84" x2="432" y2="90"/>
+<line x1="442" y1="60" x2="446" y2="56"/>
+<line x1="422" y1="60" x2="418" y2="56"/>
+<line x1="442" y1="80" x2="446" y2="84"/>
+<line x1="422" y1="80" x2="418" y2="84"/>
+</g>
+<line x1="485" y1="198" x2="485" y2="122" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="520" y1="198" x2="520" y2="115" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+<line x1="555" y1="198" x2="555" y2="122" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+<path d="M495 104 L545 104 A10.5 10.5 0 0 0 540 85 A14 14 0 0 0 514 76 A17.5 17.5 0 0 0 495 104 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<text x="495" y="231" font-size="14" fill="#222222" text-anchor="middle">Isınan yüzey</text>
+</svg>

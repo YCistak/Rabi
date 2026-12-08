@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 250" width="540" height="250" font-family="Nunito, sans-serif">
+<rect width="540" height="250" fill="#ffffff"/>
+<rect x="16" y="12" width="234" height="100" fill="#dff0dc"/>
+<rect x="16" y="114" width="234" height="72" fill="#fbe6d6"/>
+<rect x="252" y="12" width="277" height="174" fill="#eef5fb"/>
+<text x="496" y="25" font-size="15" fill="#222222">K</text><path d="M501 51V31m-5 7 5-7 5 7" fill="none" stroke="#222222" stroke-width="2" />
+<text x="27" y="34" font-size="15" fill="#222222">K ülkesi</text>
+<text x="27" y="138" font-size="15" fill="#222222">L ülkesi</text>
+<text x="333" y="35" font-size="15" fill="#222222">M ülkesi</text>
+<circle cx="84" cy="65" r="5" fill="#222222"/>
+<circle cx="84" cy="158" r="5" fill="#222222"/>
+<path d="M89 65H248m-8-5 8 5-8 5" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<path d="M89 67L160 93 245 150m-5-10 6 11-12-1" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<circle cx="252" cy="65" r="5" fill="#222222"/>
+<circle cx="252" cy="153" r="5" fill="#222222"/>
+<text x="266" y="70" font-size="15" fill="#222222">Kuzey kapısı</text>
+<text x="266" y="158" font-size="15" fill="#222222">Güney kapısı</text>
+<circle cx="32" cy="211" r="5" fill="#222222"/>
+<text x="45" y="216" font-size="15" fill="#222222">Gaz sahası (K ve L)</text>
+<path d="M218 211h35m-8-5 8 5-8 5" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="266" y="216" font-size="15" fill="#222222">Boru hattı ve akış yönü</text>
+<text x="448" y="236" font-size="15" fill="#222222">Ölçeksizdir.</text></svg>

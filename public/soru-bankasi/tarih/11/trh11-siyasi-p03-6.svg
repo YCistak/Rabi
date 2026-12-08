@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 244" width="460" height="244" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M 0 0 L 6 3 L 0 6 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="460" height="244" fill="#ffffff"/>
+  <text x="20" y="29" font-size="17" font-weight="700" fill="#222222">Osmanlı Devleti’nde 1908–1909</text>
+  <line x1="30" y1="107" x2="430" y2="107" stroke="#6b7480" stroke-width="1.8" marker-end="url(#ok)"/>
+  <g fill="#1f5fa8">
+    <circle cx="88" cy="107" r="5"/>
+    <circle cx="229" cy="107" r="5"/>
+    <circle cx="370" cy="107" r="5"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="88" y="87">Temmuz 1908</text>
+    <text x="229" y="87">Sonbahar 1908</text>
+    <text x="370" y="87">Nisan 1909</text>
+  </g>
+  <g fill="#eef5fb">
+    <rect x="23" y="126" width="130" height="62" rx="7"/>
+    <rect x="164" y="126" width="130" height="62" rx="7"/>
+    <rect x="305" y="126" width="130" height="62" rx="7"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="88" y="152"><tspan x="88">Anayasal</tspan><tspan x="88" dy="20">yönetime dönüş</tspan></text>
+    <text x="229" y="163" font-size="17" font-weight="700">K</text>
+    <text x="370" y="152"><tspan x="370">İstanbul’da</tspan><tspan x="370" dy="20">ayaklanma</tspan></text>
+  </g>
+  <text x="430" y="222" text-anchor="end" font-size="13" fill="#222222">Aralıklar ölçekli değildir.</text>
+</svg>

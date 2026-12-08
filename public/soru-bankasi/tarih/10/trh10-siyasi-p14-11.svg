@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 260" width="580" height="260" font-family="Nunito, sans-serif">
+  <rect width="580" height="260" fill="#ffffff"/>
+  <rect x="50" y="24" width="480" height="36" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="290" y="47" fill="#222222" font-size="16" text-anchor="middle" font-weight="700">Girit Savaşı · Osmanlı Devleti ve Venedik</text>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <path d="M50 60 V76 M530 60 V76"/>
+    <path d="M32 152 H551 M545 147 L551 152 L545 157"/>
+    <path d="M50 152 V130 M410 152 V137 H276 V130 M530 152 V130 M430 152 V182"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="50" cy="152" r="4.5"/>
+    <circle cx="410" cy="152" r="4.5"/>
+    <circle cx="430" cy="152" r="4.5"/>
+    <circle cx="530" cy="152" r="4.5"/>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="50" y="88" font-weight="700">1645</text>
+    <text x="50" y="112">Hanya Kalesi alındı.</text>
+    <text x="276" y="88" text-anchor="middle" font-weight="700">1663</text>
+    <text x="276" y="106" text-anchor="middle">Uyvar Habsburglardan</text>
+    <text x="276" y="123" text-anchor="middle">alındı.</text>
+    <text x="530" y="88" text-anchor="end" font-weight="700">1669</text>
+    <text x="530" y="112" text-anchor="end">Kandiye teslim oldu.</text>
+    <text x="430" y="203" text-anchor="middle" font-weight="700">1664</text>
+    <text x="430" y="222" text-anchor="middle">Vasvar Antlaşması ile</text>
+    <text x="430" y="240" text-anchor="middle">Uyvar Osmanlılarda kaldı.</text>
+  </g>
+</svg>

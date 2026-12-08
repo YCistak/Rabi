@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 228" width="500" height="228" font-family="Nunito, sans-serif">
+<rect width="500" height="228" fill="#ffffff"/>
+<text x="20" y="24" font-size="18" fill="#222222">Türkiye · Maden sahalarının işletme durumu</text>
+<rect x="20" y="38" width="414" height="119" rx="22" fill="#dff0dc" stroke="#6b7480" stroke-width="1.6"/>
+<path d="M462 89 L462 52 M456 62 L462 52 L468 62" fill="none" stroke="#222222" stroke-width="1.8"/>
+<text x="456" y="45" font-size="16" fill="#222222">K</text>
+<rect x="88" y="61" width="12" height="12" fill="#1f5fa8" stroke="#222222" stroke-width="1.6"/>
+<rect x="301" y="62" width="12" height="12" fill="#1f5fa8" stroke="#222222" stroke-width="1.6"/>
+<rect x="181" y="123" width="12" height="12" fill="#1f5fa8" stroke="#222222" stroke-width="1.6"/>
+<circle cx="202" cy="69" r="7" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+<circle cx="370" cy="129" r="7" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+<rect x="27" y="175" width="12" height="12" fill="#1f5fa8" stroke="#222222" stroke-width="1.6"/>
+<text x="49" y="187" font-size="16" fill="#222222">İşletilen saha</text>
+<circle cx="227" cy="181" r="7" fill="#ffffff" stroke="#222222" stroke-width="1.6"/>
+<text x="242" y="187" font-size="16" fill="#222222">İşletilmeyen yatak</text>
+<text x="20" y="216" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

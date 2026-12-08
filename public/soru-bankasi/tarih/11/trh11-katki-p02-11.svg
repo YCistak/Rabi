@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" width="520" height="250" font-family="Nunito, sans-serif">
+  <rect width="520" height="250" fill="#ffffff"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="131" y="34">Osmanlı darüşşifası</text>
+    <text x="389" y="34">İkinci sağlık yapısı</text>
+  </g>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <path d="M48 89H82V193H48Z M180 89H214V193H180Z M306 89H340V193H306Z M438 89H472V193H438Z"/>
+    <path d="M48 123H82 M48 158H82 M180 123H214 M180 158H214 M306 123H340 M438 123H472"/>
+  </g>
+  <rect x="340" y="58" width="98" height="31" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.4">
+    <path d="M82 89H180 M82 193H107 M155 193H180 M340 193H365 M413 193H438"/>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="131" y="146">Avlu</text>
+    <text x="389" y="146">Avlu</text>
+    <text x="389" y="78">Servis bölümü</text>
+    <text x="131" y="213">Giriş</text>
+    <text x="389" y="213">Giriş</text>
+  </g>
+  <rect x="194" y="225" width="14" height="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="217" y="237" fill="#222222" font-size="14">Hasta odaları</text>
+</svg>

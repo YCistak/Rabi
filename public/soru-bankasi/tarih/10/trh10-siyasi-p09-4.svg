@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 278" width="480" height="278" font-family="Nunito, sans-serif">
+  <rect width="480" height="278" fill="#ffffff"/>
+  <rect x="18" y="16" width="444" height="200" rx="8" fill="#eef5fb"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="tasari" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#c8642a"/>
+    </marker>
+  </defs>
+  <path d="M226 75 Q163 105 123 143" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <path d="M254 75 Q284 113 316 172" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tasari)"/>
+  <rect x="195" y="35" width="94" height="40" rx="20" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="65" y="145" width="91" height="37" rx="18" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="245" y="174" width="180" height="34" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="242" y="61">Sicilya</text>
+    <text x="111" y="169">Cerbe</text>
+    <text x="335" y="196">Trablusgarp</text>
+  </g>
+  <text x="351" y="49" font-size="15" fill="#6b7480" text-anchor="middle">Akdeniz</text>
+  <line x1="36" y1="243" x2="64" y2="243" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="226" y1="243" x2="254" y2="243" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tasari)"/>
+  <g fill="#222222" font-size="15">
+    <text x="78" y="248">İzlenen yön</text>
+    <text x="269" y="248">İlk tasarlanan yön</text>
+  </g>
+</svg>

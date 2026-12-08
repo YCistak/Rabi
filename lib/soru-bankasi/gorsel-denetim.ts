@@ -200,8 +200,12 @@ const MATEMATIK: Record<string, (g: Ham) => boolean> = {
   katman: (g) => Array.isArray(g.katmanlar) && g.katmanlar.every((a) => !!a && typeof (a as Ham).ad === 'string'),
 }
 
-/** Yalnız Soru Bankası'nın kendi klasöründeki dosya; üst klasör, adres ve sorgu geçemez. */
-const SVG_YOLU = /^soru-bankasi\/[a-z]+\/(?:9|10|11)\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/
+/**
+ * Yalnız Soru Bankası'nın kendi klasöründeki dosya; üst klasör, adres ve sorgu geçemez.
+ * Dosya adı konu kimliğiyle başladığı için Türkçe küçük harf de geçer: programdaki kayıtlı
+ * kimlik `cog10-dirençli-alan`, kayıtlı kimlik yeniden adlandırılmaz.
+ */
+const SVG_YOLU = /^soru-bankasi\/[a-z]+\/(?:9|10|11)\/[a-z0-9çğıöşü]+(?:-[a-z0-9çğıöşü]+)*\.svg$/
 
 function svgGorselHatasi(g: Ham): string | null {
   // `$` satır sonunu da kabul edebildiği için boşluk ayrıca elenir.

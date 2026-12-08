@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 340" width="580" height="340" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="okGri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="580" height="340" fill="#ffffff"/>
+  <text x="290" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XIV. Yüzyılın İkinci Yarısında Rumeli’deki İlerleyiş (Bir Bölümü)</text>
+
+  <g>
+    <line x1="544" y1="78" x2="544" y2="50" stroke="#6b7480" stroke-width="1.5" marker-end="url(#okGri)"/>
+    <text x="544" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">K</text>
+  </g>
+
+  <text x="78" y="55" text-anchor="middle" font-size="13" fill="#6b7480">Tuna Yönü</text>
+  <rect x="30" y="64" width="96" height="36" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="78" y="87" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Sofya</text>
+
+  <rect x="176" y="86" width="96" height="36" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="224" y="109" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Filibe</text>
+
+  <rect x="316" y="136" width="112" height="46" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="372" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Edirne</text>
+  <text x="372" y="174" text-anchor="middle" font-size="13" fill="#1f5fa8">(Merkez)</text>
+
+  <rect x="176" y="190" width="96" height="36" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="224" y="213" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Serez</text>
+
+  <text x="78" y="226" text-anchor="middle" font-size="13" fill="#6b7480">Makedonya Yönü</text>
+
+  <ellipse cx="508" cy="176" rx="56" ry="28" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="508" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">İstanbul</text>
+  <text x="508" y="190" text-anchor="middle" font-size="13" fill="#c8642a">(Bizans)</text>
+
+  <rect x="330" y="246" width="108" height="34" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="384" y="268" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Gelibolu</text>
+
+  <text x="394" y="226" font-size="13" fill="#6b7480">Rumeli’ye giriş yolu</text>
+  <line x1="384" y1="246" x2="384" y2="188" stroke="#6b7480" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#okGri)"/>
+  <line x1="316" y1="148" x2="277" y2="115" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="176" y1="102" x2="132" y2="87" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="316" y1="168" x2="277" y2="199" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="176" y1="210" x2="132" y2="218" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+
+  <rect x="24" y="294" width="532" height="34" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+  <line x1="38" y1="311" x2="66" y2="311" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="76" y="316" font-size="13" fill="#222222">Osmanlı ilerleyiş yönü</text>
+  <rect x="244" y="304" width="18" height="14" rx="3" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="270" y="316" font-size="13" fill="#222222">Osmanlı hâkimiyeti</text>
+  <ellipse cx="426" cy="311" rx="10" ry="7" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="444" y="316" font-size="13" fill="#222222">Bizans merkezi</text>
+</svg>

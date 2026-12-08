@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 176" width="540" height="176" font-family="Nunito, sans-serif">
+  <rect width="540" height="176" fill="#ffffff"/>
+  <rect x="20" y="22" width="500" height="132" rx="8" fill="#eef5fb"/>
+  <line x1="54" y1="85" x2="498" y2="85" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="491,80 498,85 491,90" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="112" cy="85" r="4"/>
+    <circle cx="270" cy="85" r="4"/>
+    <circle cx="428" cy="85" r="4"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="112" y="64">K · 1230</text>
+    <text x="270" y="64">L · 1240</text>
+    <text x="428" y="64">M · 1243</text>
+    <text x="112" y="119">Yassıçemen Savaşı</text>
+    <text x="270" y="119">Babailer İsyanı</text>
+    <text x="428" y="119">Kösedağ Savaşı</text>
+  </g>
+</svg>

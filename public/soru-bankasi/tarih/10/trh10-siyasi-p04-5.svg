@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" width="640" height="290" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="okKoyu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="290" fill="#ffffff"/>
+  <text x="320" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">1463–1538 Dönemi Osmanlı Kara ve Deniz Gelişmeleri</text>
+  <rect x="8" y="36" width="624" height="80" rx="8" fill="#eef5fb"/>
+  <rect x="8" y="170" width="624" height="80" rx="8" fill="#fdf4ed"/>
+  <text x="16" y="52" text-anchor="start" font-size="13" font-weight="700" fill="#1f5fa8">Kara Cephesi</text>
+  <text x="16" y="244" text-anchor="start" font-size="13" font-weight="700" fill="#c8642a">Deniz Cephesi</text>
+  <line x1="323.5" y1="36" x2="323.5" y2="258" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="30" y1="146" x2="618" y2="146" stroke="#222222" stroke-width="2" marker-end="url(#okKoyu)"/>
+  <g stroke="#6b7480" stroke-width="1.2">
+    <line x1="40" y1="141" x2="40" y2="151"/><line x1="110" y1="141" x2="110" y2="151"/><line x1="180" y1="141" x2="180" y2="151"/>
+    <line x1="250" y1="141" x2="250" y2="151"/><line x1="320" y1="141" x2="320" y2="151"/><line x1="390" y1="141" x2="390" y2="151"/>
+    <line x1="460" y1="141" x2="460" y2="151"/><line x1="530" y1="141" x2="530" y2="151"/><line x1="600" y1="141" x2="600" y2="151"/>
+  </g>
+  <text x="110" y="135" text-anchor="middle" font-size="13" fill="#6b7480">1470</text>
+  <text x="250" y="135" text-anchor="middle" font-size="13" fill="#6b7480">1490</text>
+  <text x="390" y="135" text-anchor="middle" font-size="13" fill="#6b7480">1510</text>
+  <text x="530" y="135" text-anchor="middle" font-size="13" fill="#6b7480">1530</text>
+  <line x1="61" y1="146" x2="70" y2="106" stroke="#1f5fa8" stroke-width="1.5"/>
+  <line x1="131" y1="146" x2="200" y2="106" stroke="#1f5fa8" stroke-width="1.5"/>
+  <line x1="439" y1="146" x2="395" y2="106" stroke="#1f5fa8" stroke-width="1.5"/>
+  <line x1="502" y1="146" x2="525" y2="106" stroke="#1f5fa8" stroke-width="1.5"/>
+  <line x1="145" y1="146" x2="145" y2="186" stroke="#c8642a" stroke-width="1.5"/>
+  <line x1="474" y1="146" x2="440" y2="186" stroke="#c8642a" stroke-width="1.5"/>
+  <line x1="586" y1="146" x2="566" y2="186" stroke="#c8642a" stroke-width="1.5"/>
+  <rect x="12" y="62" width="116" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="70" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1463</text>
+  <text x="70" y="97" text-anchor="middle" font-size="13" fill="#222222">Bosna'nın Fethi</text>
+  <rect x="142" y="62" width="116" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="200" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1473</text>
+  <text x="200" y="97" text-anchor="middle" font-size="13" fill="#222222">Otlukbeli Savaşı</text>
+  <rect x="337" y="62" width="116" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="395" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1517</text>
+  <text x="395" y="97" text-anchor="middle" font-size="13" fill="#222222">Ridaniye Savaşı</text>
+  <rect x="467" y="62" width="116" height="44" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="525" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1526</text>
+  <text x="525" y="97" text-anchor="middle" font-size="13" fill="#222222">Mohaç Savaşı</text>
+  <rect x="89" y="186" width="112" height="44" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+  <text x="145" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1475</text>
+  <text x="145" y="221" text-anchor="middle" font-size="13" fill="#222222">Kefe'nin Fethi</text>
+  <rect x="382" y="186" width="116" height="44" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+  <text x="440" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1522</text>
+  <text x="440" y="221" text-anchor="middle" font-size="13" fill="#222222">Rodos'un Fethi</text>
+  <rect x="510" y="186" width="112" height="44" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+  <text x="566" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1538</text>
+  <text x="566" y="221" text-anchor="middle" font-size="13" fill="#222222">Preveze Zaferi</text>
+  <circle cx="61" cy="146" r="4.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="131" cy="146" r="4.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="439" cy="146" r="4.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="502" cy="146" r="4.5" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="145" cy="146" r="4.5" fill="#c8642a" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="474" cy="146" r="4.5" fill="#c8642a" stroke="#ffffff" stroke-width="1.4"/>
+  <circle cx="586" cy="146" r="4.5" fill="#c8642a" stroke="#ffffff" stroke-width="1.4"/>
+  <text x="180" y="276" text-anchor="middle" font-size="13" fill="#6b7480">XV. yüzyıl (1401–1500)</text>
+  <text x="470" y="276" text-anchor="middle" font-size="13" fill="#6b7480">XVI. yüzyıl (1501–1600)</text>
+</svg>

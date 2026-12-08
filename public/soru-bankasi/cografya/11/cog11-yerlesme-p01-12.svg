@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 240" width="550" height="240" font-family="Nunito, sans-serif">
+<rect x="0" y="0" width="550" height="240" fill="white" stroke="white" stroke-width="1.4"/>
+<text x="75" y="32" font-size="16" fill="#222222">Batı</text>
+<rect x="22" y="46" width="154" height="107" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<circle cx="46" cy="75" r="4" fill="#222222"/>
+<circle cx="81" cy="75" r="4" fill="#222222"/>
+<circle cx="116" cy="75" r="4" fill="#222222"/>
+<circle cx="151" cy="75" r="4" fill="#222222"/>
+<circle cx="46" cy="127" r="4" fill="#222222"/>
+<circle cx="81" cy="127" r="4" fill="#222222"/>
+<circle cx="116" cy="127" r="4" fill="#222222"/>
+<circle cx="151" cy="127" r="4" fill="#222222"/>
+<text x="229" y="32" font-size="16" fill="#222222">Orta</text>
+<rect x="176" y="46" width="154" height="107" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<circle cx="200" cy="75" r="4" fill="#222222"/>
+<polygon points="235,69 229,80 241,80" fill="#c8642a"/>
+<circle cx="270" cy="75" r="4" fill="#222222"/>
+<polygon points="305,69 299,80 311,80" fill="#c8642a"/>
+<circle cx="200" cy="127" r="4" fill="#222222"/>
+<polygon points="235,121 229,132 241,132" fill="#c8642a"/>
+<circle cx="270" cy="127" r="4" fill="#222222"/>
+<polygon points="305,121 299,132 311,132" fill="#c8642a"/>
+<text x="383" y="32" font-size="16" fill="#222222">Doğu</text>
+<rect x="330" y="46" width="154" height="107" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<polygon points="354,69 348,80 360,80" fill="#c8642a"/>
+<polygon points="389,69 383,80 395,80" fill="#c8642a"/>
+<polygon points="424,69 418,80 430,80" fill="#c8642a"/>
+<polygon points="459,69 453,80 465,80" fill="#c8642a"/>
+<polygon points="354,121 348,132 360,132" fill="#c8642a"/>
+<polygon points="389,121 383,132 395,132" fill="#c8642a"/>
+<polygon points="424,121 418,132 430,132" fill="#c8642a"/>
+<polygon points="459,121 453,132 465,132" fill="#c8642a"/>
+<circle cx="29" cy="181" r="4" fill="#222222"/>
+<text x="44" y="187" font-size="16" fill="#222222">Konut</text>
+<polygon points="295,175 289,186 301,186" fill="#c8642a"/>
+<text x="309" y="187" font-size="16" fill="#222222">Atölye</text>
+<text x="27" y="222" font-size="16" fill="#222222">Şematik, ölçeksizdir.</text>
+<text x="508" y="22" font-size="16" fill="#222222">K</text><path d="M514 54V30 M508 39L514 30L520 39" fill="none" stroke="#222222" stroke-width="2"/>
+</svg>
