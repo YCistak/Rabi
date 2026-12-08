@@ -2,7 +2,7 @@
 
 Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md](../../AGENTS.md).
 
-## Ağa çıkan beş istisna
+## Ağa çıkan istisnalar (beş + bayrakla kapalı altıncı)
 
 **1. Hatalı soru bildirimi ve öneri/hata bildirimi.** Soru havuzları elle yazıldı;
 hataları öğrenmenin başka yolu yok.
@@ -91,6 +91,20 @@ konuşarak anlatması ("80 matematik, 65 kimya sorusu çözdüm, TYT denemesinde
   (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`), gizlilik
   sayfaları (`public/gizlilik/index.html`, `public/gizlilik/veri-ozeti.html`), Play
   Console Data Safety, App Store Connect App Privacy.
+
+**6. Çevrimiçi hesap (Firebase Auth) — Faz 0, derleme bayrağı varsayılan KAPALI.**
+Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.md` dosyası.
+- `NEXT_PUBLIC_BULUT_ACIK=1` verilmedikçe (`lib/bulut/bayrak.ts`, `next.config.mjs` her
+  zaman 0/1 gömer) Çevrimiçi ekranı ve Firebase parçası derlemeden ayıklanır; ağ çağrısı yok.
+  Bayrağı açmadan önce konsol ayarları bitmiş olmalı (`firebase-panel-adimlari.md`).
+- Firebase paketleri (`firebase/*`, `@capacitor-firebase/*`) **yalnız `lib/bulut/firebase/`
+  içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
+  `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
+  (eklentinin peer aralığı 13'ü dışlıyor).
+- Faz 0'da yalnız giriş var (Google, Apple yalnız iOS, e-posta/şifre); kullanıcı verisi
+  buluta gitmez. Yaş kapısı/rıza, yedek, arkadaş sonraki fazlarda; bunlar gelmeden
+  bayrak yayında açılmaz. Gizlilik sayfaları, Data Safety, App Privacy ve
+  `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte güncellenir.
 
 ## Yasal metinler
 

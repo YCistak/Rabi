@@ -33,6 +33,8 @@ export type Ekran =
   | 'yasal'
   /** Öneri ve hata bildir — o da yalnızca Ayarlar'dan. */
   | 'geri-bildirim'
+  /** Çevrimiçi / Giriş — yalnız Ayarlar'dan ve yalnız `NEXT_PUBLIC_BULUT_ACIK=1` iken. */
+  | 'cevrimici'
 
 /** Kutucuk zeminleri — tasarımdaki aileler. */
 export type KartRengi = 'mavi' | 'pembe' | 'krem' | 'nane' | 'lavanta' | 'deniz'

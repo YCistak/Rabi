@@ -83,6 +83,7 @@ import { YasalEkrani } from '@/components/ekranlar/yasal'
 import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
+import { CevrimiciEkrani } from '@/components/ekranlar/cevrimici'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
@@ -1389,6 +1390,7 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
+            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <CevrimiciEkrani />}
           </GeriBaglami.Provider>
         ) : (
           <>
@@ -1477,6 +1479,7 @@ function RabiUygulamasi() {
                 bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
                 onYasalAc={() => setEkran('yasal')}
                 onGeriBildirimAc={() => setEkran('geri-bildirim')}
+                onCevrimiciAc={process.env.NEXT_PUBLIC_BULUT_ACIK === '1' ? () => setEkran('cevrimici') : undefined}
                 onTanitimiBaslat={() => {
                   // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
                   tanitim.tanitimiSifirla()

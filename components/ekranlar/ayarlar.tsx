@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  Cloud,
   Download,
   GraduationCap,
   Images,
@@ -124,6 +125,7 @@ export function AyarlarEkrani({
   bekleyenBildirim,
   onYasalAc,
   onGeriBildirimAc,
+  onCevrimiciAc,
   onTanitimiBaslat,
   bekleyenGeriBildirim,
   yedeklenecek,
@@ -136,6 +138,8 @@ export function AyarlarEkrani({
   /** Gizlilik ve Koşullar ekranını açar. */
   onYasalAc: () => void
   onGeriBildirimAc: () => void
+  /** Çevrimiçi / Giriş ekranını açar; derleme bayrağı kapalıyken verilmez ve satır görünmez. */
+  onCevrimiciAc?: () => void
   /** Tanıtım kayıtlarını sıfırlar ve ana turu başlatır. */
   onTanitimiBaslat: () => void
   bekleyenGeriBildirim: number
@@ -663,6 +667,14 @@ export function AyarlarEkrani({
             onClick={onGeriBildirimAc}
             sag={<ChevronRight size={18} className="shrink-0 text-muted-foreground/50" aria-hidden />}
           />
+          {onCevrimiciAc && (
+            <Satir
+              Simge={Cloud}
+              baslik="Çevrimiçi / Giriş"
+              onClick={onCevrimiciAc}
+              sag={<ChevronRight size={18} className="shrink-0 text-muted-foreground/50" aria-hidden />}
+            />
+          )}
           <Satir
             Simge={RotateCcw}
             baslik="Tanıtımı yeniden başlat"
