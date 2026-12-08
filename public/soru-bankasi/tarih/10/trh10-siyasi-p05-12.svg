@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 224" width="600" height="224" font-family="Nunito, sans-serif">
+  <rect width="600" height="224" fill="#ffffff"/>
+  <rect x="24" y="48" width="552" height="97" rx="8" fill="#eef5fb"/>
+  <g font-size="17" fill="#222222" text-anchor="middle">
+    <text x="111" y="89">Batıya giden hat</text>
+    <text x="290" y="89">Sicilya ile Tunus arası</text>
+    <text x="485" y="89">Doğuya giden hat</text>
+  </g>
+  <line x1="44" y1="116" x2="556" y2="116" stroke="#1f5fa8" stroke-width="2"/>
+  <g stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 4">
+    <line x1="97" y1="116" x2="97" y2="163"/>
+    <line x1="279" y1="116" x2="279" y2="163"/>
+    <line x1="416" y1="116" x2="416" y2="163"/>
+    <line x1="530" y1="116" x2="530" y2="163"/>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="97" cy="163" r="5"/>
+    <circle cx="279" cy="163" r="5"/>
+    <circle cx="416" cy="163" r="5"/>
+    <circle cx="530" cy="163" r="5"/>
+  </g>
+  <g font-size="16" fill="#222222" text-anchor="middle">
+    <text x="97" y="188">Cezayir</text>
+    <text x="279" y="188">Tunus</text>
+    <text x="416" y="188">Trablusgarp</text>
+    <text x="530" y="188">İskenderiye</text>
+  </g>
+  <line x1="24" y1="26" x2="48" y2="26" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="56" y="31" fill="#222222" font-size="14">Deniz yolu</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 232" width="600" height="232" font-family="Nunito, sans-serif">
+  <rect width="600" height="232" fill="#ffffff"/>
+  <text x="300" y="29" font-size="21" text-anchor="middle" fill="#222222" font-weight="700">Haçlı Seferleri döneminde seçili olaylar</text>
+  <line x1="21" y1="118" x2="574" y2="118" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="565,112 574,118 565,124" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <line x1="90" y1="118" x2="90" y2="137" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="90" cy="118" r="5" fill="#1f5fa8"/>
+  <text x="90" y="156" font-size="19" text-anchor="middle" fill="#222222" font-weight="700">1187</text>
+  <text x="90" y="181" font-size="17" text-anchor="middle" fill="#222222">Kudüs'ün</text>
+  <text x="90" y="202" font-size="17" text-anchor="middle" fill="#222222">Eyyubilere geçmesi</text>
+  <line x1="187.6" y1="118" x2="187.6" y2="102" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="187.6" cy="118" r="5" fill="#1f5fa8"/>
+  <text x="187.6" y="95" font-size="19" text-anchor="middle" fill="#222222" font-weight="700">1204</text>
+  <text x="187.6" y="54" font-size="17" text-anchor="middle" fill="#222222">İstanbul'un Haçlıların</text>
+  <text x="187.6" y="74" font-size="17" text-anchor="middle" fill="#222222">eline geçmesi</text>
+  <line x1="515" y1="118" x2="515" y2="137" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="515" cy="118" r="5" fill="#1f5fa8"/>
+  <text x="515" y="156" font-size="19" text-anchor="middle" fill="#222222" font-weight="700">1261</text>
+  <text x="515" y="181" font-size="17" text-anchor="middle" fill="#222222">Doğu Roma'nın</text>
+  <text x="515" y="202" font-size="17" text-anchor="middle" fill="#222222">İstanbul'a dönüşü</text>
+</svg>

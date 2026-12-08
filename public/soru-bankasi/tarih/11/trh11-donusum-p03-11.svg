@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 194" width="600" height="194" font-family="Nunito, sans-serif">
+<rect width="600" height="194" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="#222222"/></marker></defs>
+<text x="300" y="25" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">Kanun-i Esasi’de dilekçe ve şikâyet</tspan></text>
+<rect x="20" y="47" width="262" height="66" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="151" y="74" text-anchor="middle" font-size="15" fill="#222222"><tspan x="151" dy="0">K · Kişisel veya kamusal</tspan><tspan x="151" dy="20">konuda dilekçe</tspan></text>
+<line x1="151" y1="113" x2="151" y2="138" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="20" y="141" width="262" height="37" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<text x="151" y="165" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="151" dy="0">İlgili makam</tspan></text>
+<rect x="318" y="47" width="262" height="66" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="449" y="74" text-anchor="middle" font-size="15" fill="#222222"><tspan x="449" dy="0">L · Memurun kanuna aykırı</tspan><tspan x="449" dy="20">işlemine dair imzalı şikâyet</tspan></text>
+<line x1="449" y1="113" x2="449" y2="138" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="318" y="141" width="262" height="37" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<text x="449" y="165" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="449" dy="0">Meclis-i Umumi</tspan></text>
+</svg>

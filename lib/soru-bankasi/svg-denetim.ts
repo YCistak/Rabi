@@ -1,5 +1,5 @@
 /*
-  Hazır SVG şekillerinin güvenlik denetimi (saf; kimya, biyoloji ve coğrafya;
+  Hazır SVG şekillerinin güvenlik denetimi (saf; kimya, biyoloji, tarih ve coğrafya;
   `scripts/kimya-donustur.mjs` Node'un tip ayıklamasıyla içe aktarıyor).
 
   Şekiller `<img>` ile gösterildiği için içlerindeki betik zaten çalışmaz; yine

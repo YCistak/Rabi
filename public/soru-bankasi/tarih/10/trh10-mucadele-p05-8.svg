@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" width="600" height="180" font-family="Nunito, sans-serif">
+  <rect width="600" height="180" fill="#ffffff"/>
+  <text x="300" y="25" text-anchor="middle" font-size="15" fill="#222222">Olayların sırası</text>
+  <line x1="35" y1="77" x2="564" y2="77" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="564,72 575,77 564,82" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="75" cy="77" r="5"/>
+    <circle cx="225" cy="77" r="5"/>
+    <circle cx="375" cy="77" r="5"/>
+    <circle cx="525" cy="77" r="5"/>
+  </g>
+  <g text-anchor="middle" fill="#222222">
+    <text x="75" y="61" font-size="16">1071</text>
+    <text x="75" y="104" font-size="16" font-weight="700">I</text>
+    <text x="75" y="126" font-size="15">Malazgirt<tspan x="75" dy="18">Savaşı</tspan></text>
+    <text x="225" y="61" font-size="16">1097</text>
+    <text x="225" y="104" font-size="16" font-weight="700">II</text>
+    <text x="225" y="126" font-size="15">İznik’in Bizans’a<tspan x="225" dy="18">geçişi</tspan></text>
+    <text x="375" y="61" font-size="16">1176</text>
+    <text x="375" y="104" font-size="16" font-weight="700">III</text>
+    <text x="375" y="126" font-size="15">Miryokefalon<tspan x="375" dy="18">Savaşı</tspan></text>
+    <text x="525" y="61" font-size="16">1243</text>
+    <text x="525" y="104" font-size="16" font-weight="700">IV</text>
+    <text x="525" y="126" font-size="15">Kösedağ<tspan x="525" dy="18">Savaşı</tspan></text>
+  </g>
+  <text x="300" y="169" text-anchor="middle" font-size="13" fill="#6b7480">Aralıklar ölçekli değildir.</text>
+</svg>

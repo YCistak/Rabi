@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 326" width="388" height="326" font-family="Nunito, sans-serif">
+  <rect width="388" height="326" fill="#ffffff"/>
+  <path d="M194 54 V270" fill="none" stroke="#6b7480" stroke-width="1.8"/>
+  <rect x="105" y="16" width="178" height="38" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="194" y="41" fill="#222222" font-size="17" text-anchor="middle">Doğu Akdeniz</text>
+  <rect x="105" y="80" width="178" height="38" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <text x="194" y="105" fill="#222222" font-size="17" text-anchor="middle">İskenderiye</text>
+  <rect x="105" y="144" width="178" height="38" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <text x="194" y="169" fill="#222222" font-size="17" text-anchor="middle">Kahire</text>
+  <rect x="105" y="208" width="178" height="38" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <text x="194" y="233" fill="#222222" font-size="17" text-anchor="middle">Süveyş</text>
+  <rect x="105" y="272" width="178" height="38" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="194" y="297" fill="#222222" font-size="17" text-anchor="middle">Kızıldeniz</text>
+</svg>

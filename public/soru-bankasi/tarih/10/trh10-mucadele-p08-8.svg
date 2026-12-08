@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240" width="540" height="240" font-family="Nunito, sans-serif">
+  <rect width="540" height="240" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.4">
+    <rect x="24" y="92" width="138" height="54" rx="5"/>
+    <rect x="356" y="24" width="160" height="54" rx="5"/>
+    <rect x="173" y="70" width="130" height="54" rx="5"/>
+    <rect x="184" y="159" width="130" height="54" rx="5"/>
+    <rect x="346" y="120" width="144" height="54" rx="5"/>
+  </g>
+  <g fill="#1f5fa8" font-size="15" font-weight="bold" text-anchor="middle">
+    <text x="93" y="113">K</text>
+    <text x="436" y="45">L</text>
+    <text x="238" y="91">M</text>
+    <text x="249" y="180">N</text>
+    <text x="418" y="141">P</text>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="93" y="134">Doğu Anadolu</text>
+    <text x="436" y="66">Maveraünnehir</text>
+    <text x="238" y="112">Azerbaycan</text>
+    <text x="249" y="201">Irak</text>
+    <text x="418" y="162">Horasan</text>
+  </g>
+</svg>

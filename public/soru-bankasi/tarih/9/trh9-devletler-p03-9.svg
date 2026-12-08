@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 302" width="640" height="302" font-family="Nunito, sans-serif">
+  <rect width="640" height="302" fill="#ffffff"/>
+  <text x="22" y="29" font-size="16" font-weight="700" fill="#222222">Dördüncü Haçlı Seferi sonrasında seçili siyasi oluşumlar</text>
+  <rect x="22" y="54" width="196" height="176" rx="8" fill="#eef5fb"/>
+  <rect x="395" y="54" width="223" height="176" rx="8" fill="#eef5fb"/>
+  <text x="39" y="78" font-size="14" font-weight="700" fill="#222222">Balkanlar</text>
+  <text x="410" y="78" font-size="14" font-weight="700" fill="#222222">Anadolu</text>
+  <g stroke="#222222" stroke-width="1.6" stroke-dasharray="5 4" fill="none">
+    <line x1="191" y1="123" x2="233" y2="129"/>
+    <line x1="386" y1="143" x2="412" y2="147"/>
+    <line x1="23" y1="266" x2="63" y2="266"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4">
+    <rect x="38" y="103" width="153" height="40" rx="5"/>
+    <rect x="38" y="170" width="153" height="40" rx="5"/>
+    <rect x="233" y="112" width="153" height="48" rx="5"/>
+    <rect x="412" y="132" width="188" height="36" rx="5"/>
+    <rect x="412" y="181" width="188" height="36" rx="5"/>
+  </g>
+  <g text-anchor="middle" font-size="14" fill="#222222">
+    <text x="114" y="128">Bulgar Çarlığı</text>
+    <text x="114" y="195">Epir Despotluğu</text>
+    <text x="309" y="132">Latin İmparatorluğu</text>
+    <text x="309" y="150" font-size="13">İstanbul çevresi</text>
+    <text x="506" y="155">İznik İmparatorluğu</text>
+    <text x="506" y="204">Trabzon Rum İmparatorluğu</text>
+  </g>
+  <line x1="22" y1="247" x2="618" y2="247" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="74" y="271" font-size="14" fill="#222222">Ortak kara sınırı (seçili)</text>
+  <text x="618" y="271" text-anchor="end" font-size="13" fill="#222222">Şematik, ölçekli değildir.</text>
+</svg>

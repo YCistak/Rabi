@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 350" width="580" height="350" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="580" height="350" fill="#ffffff"/>
+  <text x="290" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XV. Yüzyıl Ortalarında İstanbul ve Çevresi (Şematik)</text>
+
+  <rect x="30" y="42" width="520" height="44" rx="6" fill="#d9e4f2"/>
+  <text x="290" y="69" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Karadeniz</text>
+
+  <rect x="252" y="84" width="76" height="176" fill="#d9e4f2"/>
+
+  <rect x="30" y="256" width="520" height="44" rx="6" fill="#d9e4f2"/>
+  <text x="290" y="283" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Marmara Denizi</text>
+
+  <rect x="30" y="92" width="214" height="158" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="115" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Osmanlı Rumeli</text>
+  <text x="115" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Toprakları</text>
+
+  <rect x="92" y="194" width="152" height="56" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="168" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">İstanbul ve Çevresi</text>
+  <text x="168" y="236" text-anchor="middle" font-size="13" fill="#6b7480">(Bizans)</text>
+
+  <circle cx="244" cy="154" r="6" fill="#c8642a"/>
+  <text x="232" y="160" text-anchor="end" font-size="13" font-weight="700" fill="#c8642a">Rumeli Hisarı</text>
+  <text x="232" y="177" text-anchor="end" font-size="13" fill="#6b7480">(1452)</text>
+
+  <rect x="336" y="92" width="214" height="158" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="443" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Osmanlı Anadolu</text>
+  <text x="443" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Toprakları</text>
+
+  <circle cx="336" cy="154" r="6" fill="#c8642a"/>
+  <text x="348" y="166" text-anchor="start" font-size="13" font-weight="700" fill="#c8642a">Anadolu Hisarı</text>
+  <text x="348" y="183" text-anchor="start" font-size="13" fill="#6b7480">(I. Bayezid dönemi)</text>
+
+  <line x1="252" y1="154" x2="328" y2="154" stroke="#c8642a" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="290" y1="92" x2="290" y2="216" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ok)"/>
+  <text x="290" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">Boğaz</text>
+
+  <rect x="36" y="318" width="14" height="14" rx="2" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="56" y="330" font-size="13" fill="#222222">Osmanlı toprağı</text>
+
+  <rect x="190" y="318" width="14" height="14" rx="2" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="210" y="330" font-size="13" fill="#222222">Bizans toprağı</text>
+
+  <circle cx="342" cy="325" r="5" fill="#c8642a"/>
+  <text x="354" y="330" font-size="13" fill="#222222">Hisar</text>
+
+  <line x1="418" y1="325" x2="448" y2="325" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ok)"/>
+  <text x="458" y="330" font-size="13" fill="#222222">Deniz yolu</text>
+</svg>

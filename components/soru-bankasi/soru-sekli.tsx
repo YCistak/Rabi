@@ -45,6 +45,7 @@ const DERS_VURGUSU: Record<BankaDersi, string> = {
   fizik: 'var(--konu-fizik-ok)',
   kimya: 'var(--konu-kimya-ok)',
   biyoloji: 'var(--konu-biyoloji-ok)',
+  tarih: 'var(--konu-tarih-ok)',
   cografya: 'var(--konu-cografya-ok)',
 }
 

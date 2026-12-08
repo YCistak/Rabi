@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="520" height="260" fill="#ffffff"/>
+  <rect x="26" y="33" width="300" height="177" rx="10" fill="#eef5fb"/>
+  <rect x="342" y="33" width="152" height="177" rx="10" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="176" y="62">Ege Denizi</text>
+    <text x="418" y="62">Anadolu</text>
+  </g>
+  <g fill="#ffffff" stroke="#6b7480" stroke-width="1.4">
+    <ellipse cx="120" cy="101" rx="54" ry="23"/>
+    <ellipse cx="149" cy="173" rx="49" ry="23"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="120" y="107">Midilli</text>
+    <text x="149" y="179">Sakız</text>
+    <text x="415" y="147">İzmir</text>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)">
+    <line x1="383" y1="140" x2="176" y2="110"/>
+    <line x1="383" y1="144" x2="199" y2="172"/>
+    <line x1="138" y1="234" x2="168" y2="234"/>
+  </g>
+  <circle cx="383" cy="142" r="4" fill="#c8642a"/>
+  <text x="182" y="239" fill="#222222" font-size="15">Çaka Beyliği’nin sefer hattı</text>
+</svg>

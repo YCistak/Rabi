@@ -2,16 +2,17 @@
  * Soru Bankası'ndaki dersler.
  *
  * Ders ayrı bir alanda tutulmuyor: konu kimliğinin öneki söylüyor (`mat10-…`,
- * `fzk11-…`, `kim9-…`, `byl9-…`, `cog10-…`). Böylece kayıt anahtarları ve eski kayıtlar olduğu gibi kalıyor;
+ * `fzk11-…`, `kim9-…`, `byl9-…`, `trh9-…`, `cog10-…`). Böylece kayıt anahtarları ve eski kayıtlar olduğu gibi kalıyor;
  * yeni ders eklemek bu listeye bir satır eklemek demek.
  */
-export type BankaDersi = 'matematik' | 'fizik' | 'kimya' | 'biyoloji' | 'cografya'
+export type BankaDersi = 'matematik' | 'fizik' | 'kimya' | 'biyoloji' | 'tarih' | 'cografya'
 
 export const BANKA_DERSLERI: { id: BankaDersi; ad: string; onek: string }[] = [
   { id: 'matematik', ad: 'Matematik', onek: 'mat' },
   { id: 'fizik', ad: 'Fizik', onek: 'fzk' },
   { id: 'kimya', ad: 'Kimya', onek: 'kim' },
   { id: 'biyoloji', ad: 'Biyoloji', onek: 'byl' },
+  { id: 'tarih', ad: 'Tarih', onek: 'trh' },
   { id: 'cografya', ad: 'Coğrafya', onek: 'cog' },
 ]
 

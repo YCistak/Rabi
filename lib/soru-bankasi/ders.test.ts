@@ -4,8 +4,8 @@ import { BANKA_DIZINLERI, bankaKonusuBul } from './dizin'
 
 describe('Soru Bankası dersleri', () => {
   it('beş ders tanınır ve sıraları bellidir', () => {
-    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji', 'cografya'])
-    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl', 'cog'])
+    expect(BANKA_DERSLERI.map((d) => d.id)).toEqual(['matematik', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya'])
+    expect(BANKA_DERSLERI.map((d) => d.onek)).toEqual(['mat', 'fzk', 'kim', 'byl', 'trh', 'cog'])
   })
 
   it('konu kimliğinden dersi önekle çözer', () => {
@@ -15,6 +15,9 @@ describe('Soru Bankası dersleri', () => {
     expect(konuDersi('byl9-onem')).toBe('biyoloji')
     expect(konuDersi('byl10-hucre')).toBe('biyoloji')
     expect(konuDersi('byl11-sinir')).toBe('biyoloji')
+    expect(konuDersi('trh9-fayda')).toBe('tarih')
+    expect(konuDersi('trh10-siyasi')).toBe('tarih')
+    expect(konuDersi('trh11-lale')).toBe('tarih')
     expect(konuDersi('cog10-tektonik')).toBe('cografya')
     expect(konuDersi('cog11-iklim')).toBe('cografya')
     expect(konuDersi('bilinmeyen')).toBe('matematik')
@@ -26,10 +29,12 @@ describe('Soru Bankası dersleri', () => {
     expect(dersAdi('fizik')).toBe('Fizik')
     expect(dersAdi('kimya')).toBe('Kimya')
     expect(dersAdi('biyoloji')).toBe('Biyoloji')
+    expect(dersAdi('tarih')).toBe('Tarih')
     expect(dersAdi('cografya')).toBe('Coğrafya')
   })
 
   it('kayıttan ders tercihini çözer', () => {
+    expect(bankaDersiCoz('tarih')).toBe('tarih')
     expect(bankaDersiCoz('cografya')).toBe('cografya')
     expect(bankaDersiCoz('biyoloji')).toBe('biyoloji')
     expect(bankaDersiCoz('kimya')).toBe('kimya')
@@ -41,14 +46,14 @@ describe('Soru Bankası dersleri', () => {
 })
 
 describe('Soru Bankası dizinleri', () => {
-  it('Coğrafya konuları veriliyse yüklenir, verisizse yakında görünür', () => {
-    const siniflar = BANKA_DIZINLERI.cografya
+  it.each([['tarih', 'trh'], ['cografya', 'cog']] as const)('%s konuları veriliyse yüklenir, verisizse yakında görünür', (ders, onek) => {
+    const siniflar = BANKA_DIZINLERI[ders]
     expect(siniflar.map((s) => s.sinif)).toEqual([9, 10, 11])
     for (const sinif of siniflar) {
       const konular = sinif.temalar.flatMap((tema) => tema.konular)
       expect(konular.some((konu) => konu.sayi > 0)).toBe(true)
       for (const konu of konular) {
-        expect(konu.id).toMatch(new RegExp(`^cog${sinif.sinif}-`))
+        expect(konu.id).toMatch(new RegExp(`^${onek}${sinif.sinif}-`))
         expect(bankaKonusuBul(konu.id)).toBe(konu)
         // sayı ile yükleyici birlikte gelir: verisiz konu "yakında" kalır
         expect(konu.yukle === undefined).toBe(konu.sayi === 0)

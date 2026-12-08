@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 170" width="480" height="170" font-family="Nunito, sans-serif">
+  <rect width="480" height="170" fill="#ffffff"/>
+  <rect x="16" y="14" width="448" height="142" rx="6" fill="#eef5fb"/>
+  <line x1="34" y1="73" x2="443" y2="73" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="436,68 443,73 436,78" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="86" cy="73" r="4"/>
+    <circle cx="190" cy="73" r="4"/>
+    <circle cx="398" cy="73" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="86" y="52">1540’lar</text>
+    <text x="190" y="52">1550’ler</text>
+    <text x="398" y="52">1570’ler</text>
+    <text x="86" y="104">Şehzade</text>
+    <text x="190" y="104">Süleymaniye</text>
+    <text x="398" y="104">Selimiye</text>
+    <text x="86" y="128">İstanbul</text>
+    <text x="190" y="128">İstanbul</text>
+    <text x="398" y="128">Edirne</text>
+  </g>
+</svg>

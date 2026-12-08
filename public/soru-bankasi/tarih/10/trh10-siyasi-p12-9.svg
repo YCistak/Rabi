@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 268" width="400" height="268" font-family="Nunito, sans-serif">
+  <rect width="400" height="268" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="65" y="18" width="270" height="39" rx="6"/>
+    <rect x="65" y="105" width="270" height="39" rx="6"/>
+    <rect x="65" y="192" width="270" height="39" rx="6"/>
+  </g>
+  <g stroke="#6b7480" stroke-width="1.5" fill="none">
+    <path d="M200 62 V100 M195 68 L200 62 L205 68 M195 94 L200 100 L205 94"/>
+    <path d="M200 149 V187 M195 155 L200 149 L205 155 M195 181 L200 187 L205 181"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="200" y="43">Karadeniz limanları</text>
+    <text x="200" y="130">Trabzon Limanı</text>
+    <text x="200" y="217">Anadolu’nun iç kesimleri</text>
+  </g>
+  <g fill="#6b7480" font-size="14">
+    <text x="218" y="86">Deniz yolu</text>
+    <text x="218" y="173">Kara yolu</text>
+    <text x="200" y="254" text-anchor="middle">Şematik gösterim, ölçekli değildir.</text>
+  </g>
+</svg>

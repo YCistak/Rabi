@@ -10,6 +10,7 @@ const DERS_NOKTASI: Record<BankaDersi, string> = {
   fizik: 'bg-konu-fizik-dolgu',
   kimya: 'bg-konu-kimya-dolgu',
   biyoloji: 'bg-konu-biyoloji-dolgu',
+  tarih: 'bg-konu-tarih-dolgu',
   cografya: 'bg-konu-cografya-dolgu',
 }
 
