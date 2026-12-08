@@ -150,7 +150,12 @@ export function KurulumHesabi({ ad, onDevam, children }: {
         <KurulumMisafirOnayi
           onKapat={() => { donusOdak.current = 'misafir'; setMisafirAcik(false) }}
           onHesap={() => { donusOdak.current = 'hesap'; setMisafirAcik(false) }}
-          onMisafir={() => { setMisafirAcik(false); onDevam() }}
+          onMisafir={() => {
+            setMisafirAcik(false)
+            // Doğrulanmamış hesap girişli kalmasın: önce çıkış, hata olsa da kuruluma devam.
+            if (sayfa === 'dogrula') void Promise.resolve(kimlik.cikisYap()).catch(() => undefined).then(onDevam)
+            else onDevam()
+          }}
         />
       )}
     </div>
