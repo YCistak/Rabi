@@ -79,6 +79,7 @@ export const AKTARILAN_KONULAR: Record<string, Pick<BankaKonusu, 'sayi' | 'yukle
   'cog10-asinma': { sayi: 11, yukle: () => import('./veri/cog10-asinma.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'cog10-beseri-etkilesim': { sayi: 12, yukle: () => import('./veri/cog10-beseri-etkilesim.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'cog10-cbs-uygulama': { sayi: 12, yukle: () => import('./veri/cog10-cbs-uygulama.json') as unknown as Promise<{ default: BankaSorusu[] }> },
+  'cog10-dirençli-alan': { sayi: 12, yukle: () => import('./veri/cog10-dirençli-alan.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'cog10-ekonomi-ozellik': { sayi: 12, yukle: () => import('./veri/cog10-ekonomi-ozellik.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'cog10-iyi-uygulama': { sayi: 12, yukle: () => import('./veri/cog10-iyi-uygulama.json') as unknown as Promise<{ default: BankaSorusu[] }> },
   'cog10-korunma': { sayi: 12, yukle: () => import('./veri/cog10-korunma.json') as unknown as Promise<{ default: BankaSorusu[] }> },

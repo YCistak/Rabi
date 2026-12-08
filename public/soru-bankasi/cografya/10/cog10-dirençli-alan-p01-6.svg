@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="Nunito, sans-serif">
+<rect width="480" height="250" fill="#ffffff"/>
+<rect x="20" y="20" width="202" height="151" fill="#fbe6d6"/>
+<rect x="222" y="20" width="203" height="151" fill="#dff0dc"/>
+<line x1="34" y1="108" x2="399" y2="108" stroke="#222222" stroke-width="2"/>
+<circle cx="66" cy="108" r="4" fill="#222222"/><text x="73" y="101" font-size="17" fill="#222222">K</text>
+<circle cx="140" cy="52" r="4" fill="#222222"/><text x="147" y="45" font-size="17" fill="#222222">M</text>
+<circle cx="261" cy="108" r="4" fill="#222222"/><text x="268" y="101" font-size="17" fill="#222222">L</text>
+<circle cx="330" cy="63" r="4" fill="#222222"/><text x="337" y="56" font-size="17" fill="#222222">N</text>
+<circle cx="361" cy="146" r="4" fill="#222222"/><text x="368" y="139" font-size="17" fill="#222222">P</text>
+<text x="444" y="24" font-size="14" fill="#222222">K</text><line x1="450" y1="55" x2="450" y2="31" stroke="#222222" stroke-width="2"/><path d="M445 39 L450 31 L455 39" fill="none" stroke="#222222" stroke-width="1.5"/>
+<rect x="20" y="184" width="20" height="16" fill="#fbe6d6"/>
+<text x="47" y="198" font-size="15" fill="#222222">Suya doygun alüvyon</text>
+<rect x="249" y="184" width="20" height="16" fill="#dff0dc"/>
+<text x="276" y="198" font-size="15" fill="#222222">Sağlam kaya</text>
+<line x1="20" y1="227" x2="44" y2="227" stroke="#222222" stroke-width="2"/>
+<text x="51" y="232" font-size="15" fill="#222222">Araç yolu</text>
+<text x="246" y="232" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

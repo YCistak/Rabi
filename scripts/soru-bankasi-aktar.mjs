@@ -8,8 +8,9 @@ const argumanlar = process.argv.slice(2)
 const denetle = argumanlar.includes('--denetle')
 const kaynak = argumanlar.find((deger) => deger !== '--denetle')
 if (!kaynak) throw new Error('Kullanım: node scripts/soru-bankasi-aktar.mjs <kaynakKlasör> [--denetle]')
-// Konu kimliğinin öneki dersi söyler (lib/soru-bankasi/ders.ts).
-const KONU_KIMLIGI = /^(mat|fzk|kim|byl|cog)[a-z0-9-]+$/
+// Konu kimliğinin öneki dersi söyler (lib/soru-bankasi/ders.ts). Türkçe küçük harf de
+// geçer: programdaki kayıtlı kimlik `cog10-dirençli-alan`, kayıtlı kimlik yeniden adlandırılmaz.
+const KONU_KIMLIGI = /^(mat|fzk|kim|byl|cog)[a-z0-9çğıöşü-]+$/
 const kok = resolve(kaynak); const hedef = resolve('lib/soru-bankasi/veri'); const hatalar = []; const aktarilan = []
 
 const mevcut = new Map()
