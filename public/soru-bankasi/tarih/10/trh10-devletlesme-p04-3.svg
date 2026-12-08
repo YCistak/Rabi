@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 320" width="610" height="320" font-family="Nunito, sans-serif">
+  <rect width="610" height="320" fill="#ffffff"/>
+
+  <g stroke="#6b7480" stroke-width="1.6" fill="none">
+    <line x1="305" y1="56" x2="305" y2="74"/>
+    <line x1="156" y1="74" x2="454" y2="74"/>
+    <line x1="156" y1="74" x2="156" y2="92"/>
+    <line x1="454" y1="74" x2="454" y2="92"/>
+
+    <line x1="156" y1="128" x2="156" y2="146"/>
+    <line x1="83" y1="146" x2="229" y2="146"/>
+    <line x1="83" y1="146" x2="83" y2="164"/>
+    <line x1="229" y1="146" x2="229" y2="164"/>
+
+    <line x1="454" y1="128" x2="454" y2="146"/>
+    <line x1="381" y1="146" x2="527" y2="146"/>
+    <line x1="381" y1="146" x2="381" y2="164"/>
+    <line x1="527" y1="146" x2="527" y2="164"/>
+
+    <line x1="83" y1="208" x2="83" y2="230"/>
+    <line x1="229" y1="208" x2="229" y2="230"/>
+    <line x1="527" y1="208" x2="527" y2="230"/>
+  </g>
+
+  <g>
+    <rect x="195" y="18" width="220" height="38" rx="6" fill="#1f5fa8"/>
+    <text x="305" y="42" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Osmanlı Kara Ordusu</text>
+  </g>
+
+  <g>
+    <rect x="56" y="92" width="200" height="36" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+    <text x="156" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Kapıkulu Askerleri</text>
+
+    <rect x="354" y="92" width="200" height="36" rx="6" fill="#eef5fb" stroke="#c8642a" stroke-width="1.8"/>
+    <text x="454" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Eyalet Askerleri</text>
+  </g>
+
+  <g>
+    <rect x="18" y="164" width="130" height="44" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+    <text x="83" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Piyadeler</text>
+
+    <rect x="164" y="164" width="130" height="44" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+    <text x="229" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Süvariler</text>
+
+    <rect x="316" y="164" width="130" height="44" rx="5" fill="#eef5fb" stroke="#c8642a" stroke-width="1.4"/>
+    <text x="381" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">
+      <tspan x="381" dy="0">Tımarlı</tspan>
+      <tspan x="381" dy="16">Sipahiler</tspan>
+    </text>
+
+    <rect x="462" y="164" width="130" height="44" rx="5" fill="#eef5fb" stroke="#c8642a" stroke-width="1.4"/>
+    <text x="527" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">
+      <tspan x="527" dy="0">Yardımcı</tspan>
+      <tspan x="527" dy="16">Kuvvetler</tspan>
+    </text>
+  </g>
+
+  <g>
+    <rect x="18" y="230" width="130" height="74" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+    <text x="83" y="250" text-anchor="middle" font-size="13" fill="#222222">Yeniçeriler</text>
+    <text x="83" y="271" text-anchor="middle" font-size="13" fill="#222222">Cebeciler</text>
+    <text x="83" y="294" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">I</text>
+
+    <rect x="164" y="230" width="130" height="74" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+    <text x="229" y="250" text-anchor="middle" font-size="13" fill="#222222">Ulufeciler</text>
+    <text x="229" y="271" text-anchor="middle" font-size="13" fill="#222222">Garipler</text>
+    <text x="229" y="294" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">II</text>
+
+    <rect x="462" y="230" width="130" height="74" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+    <text x="527" y="260" text-anchor="middle" font-size="13" fill="#222222">Akıncılar</text>
+    <text x="527" y="286" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">III</text>
+  </g>
+</svg>

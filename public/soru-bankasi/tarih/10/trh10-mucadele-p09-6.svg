@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 186" width="560" height="186" font-family="Nunito, sans-serif">
+  <rect width="560" height="186" fill="#ffffff"/>
+  <text x="280" y="28" text-anchor="middle" fill="#222222" font-size="18" font-weight="700">Türkiye Selçuklularını etkileyen gelişmeler</text>
+  <line x1="27" y1="91" x2="532" y2="91" stroke="#6b7480" stroke-width="2"/>
+  <polygon points="532,86 544,91 532,96" fill="#6b7480"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="62" cy="91" r="5"/>
+    <circle cx="169" cy="91" r="5"/>
+    <circle cx="276" cy="91" r="5"/>
+    <circle cx="383" cy="91" r="5"/>
+    <circle cx="490" cy="91" r="5"/>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="62" y="72">K</text>
+    <text x="169" y="72">L</text>
+    <text x="276" y="72">M</text>
+    <text x="383" y="72">N</text>
+    <text x="490" y="72">P</text>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="62" y="117">İznik’in<tspan x="62" dy="19">kaybı</tspan></text>
+    <text x="169" y="117">Miryokefalon<tspan x="169" dy="19">Savaşı</tspan></text>
+    <text x="276" y="117">IV. Haçlı<tspan x="276" dy="19">Seferi</tspan></text>
+    <text x="383" y="117">Alanya’nın<tspan x="383" dy="19">alınışı</tspan></text>
+    <text x="490" y="117">Kösedağ<tspan x="490" dy="19">Savaşı</tspan></text>
+  </g>
+  <text x="532" y="165" text-anchor="end" fill="#6b7480" font-size="13">Zaman</text>
+</svg>

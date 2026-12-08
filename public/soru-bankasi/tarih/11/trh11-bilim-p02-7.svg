@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 290" width="600" height="290" font-family="Nunito, sans-serif">
+  <rect width="600" height="290" fill="#ffffff"/>
+  <g text-anchor="middle" font-size="18" font-weight="700" fill="#222222">
+    <text x="153" y="30">Sokak cephesi</text>
+    <text x="451" y="30">Kat planı</text>
+  </g>
+  <g stroke="#222222" stroke-width="1.7">
+    <path d="M45 106 L77 75 H229 L261 106 Z" fill="#eef5fb"/>
+    <rect x="45" y="106" width="216" height="126" fill="#ffffff"/>
+    <rect x="45" y="119" width="216" height="23" fill="#eef5fb"/>
+    <path d="M80 218 V174 A13 13 0 0 1 106 174 V218 Z M140 218 V174 A13 13 0 0 1 166 174 V218 Z M200 218 V174 A13 13 0 0 1 226 174 V218 Z" fill="#eef5fb"/>
+    <path d="M93 165 V218 M153 165 V218 M213 165 V218 M80 189 H106 M140 189 H166 M200 189 H226" fill="none"/>
+  </g>
+  <g fill="none" stroke="#c8642a" stroke-width="1.5">
+    <path d="M73 130 L83 123 L93 130 L83 137 Z M108 130 L118 123 L128 130 L118 137 Z M143 130 L153 123 L163 130 L153 137 Z M178 130 L188 123 L198 130 L188 137 Z M213 130 L223 123 L233 130 L223 137 Z"/>
+  </g>
+  <g stroke="#222222" stroke-width="1.7">
+    <rect x="346" y="62" width="210" height="170" fill="#ffffff"/>
+    <rect x="346" y="112" width="210" height="65" fill="#eef5fb" stroke="none"/>
+    <path d="M346 112 H429 M473 112 H556 M346 177 H429 M473 177 H556" fill="none"/>
+  </g>
+  <path d="M378 232 H403 M438 232 H463 M498 232 H523" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <path d="M33 246 H273 M332 246 H570" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="451" y="92">Mutfak</text>
+    <text x="451" y="150">İç avlu</text>
+    <text x="451" y="210">Kabul odası</text>
+    <text x="451" y="268">Sokak</text>
+  </g>
+</svg>

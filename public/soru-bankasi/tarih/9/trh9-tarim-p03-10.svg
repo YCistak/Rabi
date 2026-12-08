@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 246" width="640" height="246" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="246" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Ön Asya’da Tarih Öncesinden Yazıya Geçiş (Yaklaşık Tarihler)</text>
+
+  <line x1="34" y1="135" x2="614" y2="135" stroke="#222222" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="418" y="122" text-anchor="middle" font-size="13" fill="#6b7480">Zaman yönü (Milat’a doğru)</text>
+
+  <line x1="45" y1="130" x2="45" y2="140" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="45" y="157" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 10.000</text>
+  <line x1="124" y1="131" x2="124" y2="139" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="202" y1="131" x2="202" y2="139" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="359" y1="130" x2="359" y2="140" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="359" y="157" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 6.000</text>
+  <line x1="438" y1="130" x2="438" y2="140" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="438" y="157" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 5.000</text>
+  <line x1="516" y1="130" x2="516" y2="140" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="516" y="157" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 4.000</text>
+  <line x1="595" y1="131" x2="595" y2="139" stroke="#6b7480" stroke-width="1.2"/>
+
+  <line x1="76" y1="96" x2="76" y2="135" stroke="#c8642a" stroke-width="1.6"/>
+  <circle cx="76" cy="135" r="5" fill="#c8642a"/>
+  <rect x="10" y="46" width="194" height="50" rx="7" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="107" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">~MÖ 9600</text>
+  <text x="107" y="85" text-anchor="middle" font-size="13" fill="#222222">Göbeklitepe (anıtsal yapılar)</text>
+
+  <line x1="163" y1="135" x2="163" y2="176" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="163" cy="135" r="5" fill="#1f5fa8"/>
+  <rect x="56" y="176" width="214" height="50" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="163" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">~MÖ 8500</text>
+  <text x="163" y="215" text-anchor="middle" font-size="13" fill="#222222">Evcil tahıl ekilen ilk köyler</text>
+
+  <line x1="281" y1="96" x2="281" y2="135" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="281" cy="135" r="5" fill="#1f5fa8"/>
+  <rect x="216" y="46" width="166" height="50" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="299" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">~MÖ 7000</text>
+  <text x="299" y="85" text-anchor="middle" font-size="13" fill="#222222">Çatalhöyük yerleşimi</text>
+
+  <line x1="556" y1="96" x2="556" y2="135" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="556" cy="135" r="5" fill="#1f5fa8"/>
+  <rect x="410" y="46" width="210" height="50" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="515" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">~MÖ 3500</text>
+  <text x="515" y="85" text-anchor="middle" font-size="13" fill="#222222">İlk büyük şehir (Uruk)</text>
+
+  <line x1="579" y1="135" x2="579" y2="176" stroke="#c8642a" stroke-width="1.6"/>
+  <circle cx="579" cy="135" r="5" fill="#c8642a"/>
+  <rect x="444" y="176" width="176" height="50" rx="7" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="532" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">~MÖ 3200</text>
+  <text x="532" y="215" text-anchor="middle" font-size="13" fill="#222222">Çivi yazısının icadı</text>
+</svg>

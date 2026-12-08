@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 296" width="480" height="296" font-family="Nunito, sans-serif">
+  <rect width="480" height="296" fill="#ffffff"/>
+  <rect x="16" y="18" width="448" height="258" rx="8" fill="#eef5fb"/>
+  <defs>
+    <marker id="zaman" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <g fill="#222222" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="207" y="50">Habsburglar</text>
+    <text x="370" y="50">Safeviler</text>
+  </g>
+  <path d="M100 77 V255" fill="none" stroke="#6b7480" stroke-width="1.6" marker-end="url(#zaman)"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.2">
+    <path d="M94 84 H106 M94 128 H106 M94 180 H106 M94 232 H106"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="end">
+    <text x="82" y="89">1590</text>
+    <text x="82" y="133">1593</text>
+    <text x="82" y="185">1603</text>
+    <text x="82" y="237">1606</text>
+  </g>
+  <g fill="#ffffff" stroke-width="1.5">
+    <rect x="125" y="109" width="164" height="38" rx="5" stroke="#1f5fa8"/>
+    <rect x="125" y="213" width="164" height="38" rx="5" stroke="#1f5fa8"/>
+    <rect x="299" y="65" width="150" height="38" rx="5" stroke="#c8642a"/>
+    <rect x="299" y="158" width="150" height="44" rx="5" stroke="#c8642a"/>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="207" y="133">Savaş başladı</text>
+    <text x="207" y="237">Zitvatorok Antlaşması</text>
+    <text x="374" y="81"><tspan x="374">Ferhat Paşa</tspan><tspan x="374" dy="16">Antlaşması</tspan></text>
+    <text x="374" y="176"><tspan x="374">Savaş yeniden</tspan><tspan x="374" dy="17">başladı</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 184" width="540" height="184" font-family="Nunito, sans-serif">
+  <rect width="540" height="184" fill="#ffffff"/>
+  <text x="270" y="33" fill="#222222" font-size="17" text-anchor="middle">Olay sırası</text>
+  <line x1="40" y1="86" x2="508" y2="86" stroke="#6b7480" stroke-width="2"/>
+  <polyline points="499,80 508,86 499,92" fill="none" stroke="#6b7480" stroke-width="2"/>
+  <g fill="#1f5fa8">
+    <circle cx="62" cy="86" r="4"/>
+    <circle cx="165" cy="86" r="4"/>
+    <circle cx="268" cy="86" r="4"/>
+    <circle cx="371" cy="86" r="4"/>
+    <circle cx="474" cy="86" r="4"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="62" y="70">1353</text>
+    <text x="165" y="70">1389</text>
+    <text x="268" y="70">1402</text>
+    <text x="371" y="70">1448</text>
+    <text x="474" y="70">1453</text>
+    <text x="62" y="116">Çimpe’nin<tspan x="62" dy="20">alınması</tspan></text>
+    <text x="165" y="116">I. Kosova<tspan x="165" dy="20">Savaşı</tspan></text>
+    <text x="268" y="116">Ankara<tspan x="268" dy="20">Savaşı</tspan></text>
+    <text x="371" y="116">II. Kosova<tspan x="371" dy="20">Savaşı</tspan></text>
+    <text x="474" y="116">İstanbul’un<tspan x="474" dy="20">fethi</tspan></text>
+  </g>
+</svg>

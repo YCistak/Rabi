@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" width="480" height="220" font-family="Nunito, sans-serif">
+  <rect width="480" height="220" fill="#ffffff"/>
+  <rect x="52" y="44" width="402" height="132" rx="26" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="252" y="116" text-anchor="middle" font-size="16" fill="#222222">Anadolu</text>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="306" cy="44" r="14"/>
+    <circle cx="157" cy="176" r="14"/>
+    <circle cx="52" cy="112" r="14"/>
+    <circle cx="260" cy="176" r="14"/>
+    <circle cx="410" cy="44" r="14"/>
+  </g>
+  <g text-anchor="middle" font-size="16" font-weight="bold" fill="#222222">
+    <text x="306" y="50">A</text>
+    <text x="157" y="182">B</text>
+    <text x="52" y="118">C</text>
+    <text x="260" y="182">D</text>
+    <text x="410" y="50">E</text>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="306" y="81">Sinop</text>
+    <text x="157" y="152">Antalya</text>
+    <text x="96" y="118">İzmir</text>
+    <text x="260" y="152">Alanya</text>
+    <text x="410" y="81">Trabzon</text>
+  </g>
+</svg>

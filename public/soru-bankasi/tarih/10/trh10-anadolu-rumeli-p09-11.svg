@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" font-family="Nunito, sans-serif">
+  <rect width="480" height="270" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <path d="M38 100 H143 V31 H159 V100 H372 Q384 100 384 112 V120 Q384 132 372 132 H202 V146 H38 Q28 146 28 136 V110 Q28 100 38 100 Z"/>
+    <ellipse cx="291" cy="208" rx="52" ry="15"/>
+  </g>
+  <g fill="#1f5fa8" font-size="16" text-anchor="middle">
+    <text x="104" y="129">Marmara Denizi</text>
+    <text x="285" y="122">Körfez</text>
+    <text x="291" y="245">İznik Gölü</text>
+    <text x="130" y="70" text-anchor="end">İstanbul Boğazı</text>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="159" cy="65" r="4"/>
+    <circle cx="301" cy="100" r="4"/>
+    <circle cx="384" cy="116" r="4"/>
+    <circle cx="190" cy="146" r="4"/>
+    <circle cx="343" cy="208" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="172" y="71">Üsküdar</text>
+    <text x="301" y="84" text-anchor="middle">Hereke</text>
+    <text x="396" y="122">İzmit</text>
+    <text x="190" y="172" text-anchor="middle">Yalova</text>
+    <text x="355" y="214">İznik</text>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <line x1="429" y1="70" x2="429" y2="45"/>
+    <polyline points="423,52 429,45 435,52"/>
+  </g>
+  <text x="429" y="36" text-anchor="middle" fill="#222222" font-size="15">K</text>
+</svg>

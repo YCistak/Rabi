@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 174" width="640" height="174" font-family="Nunito, sans-serif">
+  <rect width="640" height="174" fill="#ffffff"/>
+  <text x="24" y="29" font-size="16" font-weight="700" fill="#222222">Büyük Selçuklu Devleti · Seçili gelişmeler</text>
+  <line x1="28" y1="81" x2="610" y2="81" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="602,75 610,81 602,87" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="100" cy="81" r="4"/>
+    <circle cx="233" cy="81" r="4"/>
+    <circle cx="374" cy="81" r="4"/>
+    <circle cx="560" cy="81" r="4"/>
+  </g>
+  <g font-size="15" font-weight="700" text-anchor="middle" fill="#222222">
+    <text x="100" y="65">1040</text>
+    <text x="233" y="65">1055</text>
+    <text x="374" y="65">1071</text>
+    <text x="560" y="65">1092</text>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="#222222">
+    <text x="100" y="111">Dandanakan</text>
+    <text x="100" y="131">Savaşı</text>
+    <text x="233" y="111">Tuğrul Bey’in</text>
+    <text x="233" y="131">Bağdat’a girişi</text>
+    <text x="374" y="111">Malazgirt</text>
+    <text x="374" y="131">Savaşı</text>
+    <text x="560" y="111">Melikşah’ın</text>
+    <text x="560" y="131">ölümü</text>
+  </g>
+</svg>

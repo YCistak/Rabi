@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 164" width="640" height="164" font-family="Nunito, sans-serif">
+  <rect width="640" height="164" fill="#ffffff"/>
+  <line x1="45" y1="78" x2="606" y2="78" stroke="#6b7480" stroke-width="1.8"/>
+  <polyline points="597,71 606,78 597,85" fill="none" stroke="#6b7480" stroke-width="1.8"/>
+  <g fill="#1f5fa8">
+    <circle cx="66" cy="78" r="5"/>
+    <circle cx="126" cy="78" r="5"/>
+    <circle cx="396" cy="78" r="5"/>
+    <circle cx="576" cy="78" r="5"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="17">
+    <text x="66" y="58" font-weight="bold">K</text>
+    <text x="126" y="58" font-weight="bold">L</text>
+    <text x="396" y="58" font-weight="bold">M</text>
+    <text x="576" y="58" font-weight="bold">N</text>
+    <text x="66" y="110">1090</text>
+    <text x="126" y="110">1110</text>
+    <text x="396" y="110">1200</text>
+    <text x="576" y="110">1260</text>
+    <text x="575" y="136" font-size="14">Zaman</text>
+  </g>
+</svg>

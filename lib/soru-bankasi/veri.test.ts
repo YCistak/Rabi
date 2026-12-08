@@ -9,7 +9,10 @@ describe('Soru Bankası verisi', () => {
     const BANKA_DIZINI = Object.values(BANKA_DIZINLERI).flat()
     const konuKimlikleri = new Set(BANKA_DIZINI.flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).map((konu) => konu.id))
     for (const konu of BANKA_DIZINI.flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular)) {
-      if (!konu.yukle) continue
+      if (!konu.yukle) {
+        expect(konu.sayi, konu.id).toBe(0)
+        continue
+      }
       const sorular = (await konu.yukle()).default
       expect(sorular).toHaveLength(konu.sayi)
       expect(new Set(sorular.map((soru) => `${soru.soru}|${soru.gorsel && 'yol' in soru.gorsel ? soru.gorsel.yol : ''}`)).size).toBe(sorular.length)

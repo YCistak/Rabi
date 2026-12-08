@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 268" width="440" height="268" font-family="Nunito, sans-serif">
+  <rect width="440" height="268" fill="#ffffff"/>
+  <text x="26" y="28" font-size="17" fill="#222222">Vaka kaydı bulunan köy sayısı</text>
+  <g stroke="#6b7480" stroke-width="1.2" opacity="0.35">
+    <line x1="58" y1="59" x2="414" y2="59"/>
+    <line x1="58" y1="103" x2="414" y2="103"/>
+    <line x1="58" y1="147" x2="414" y2="147"/>
+  </g>
+  <path d="M58 51 V191 H414" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#222222" font-size="15" text-anchor="end">
+    <text x="48" y="64">6</text>
+    <text x="48" y="108">4</text>
+    <text x="48" y="152">2</text>
+    <text x="48" y="196">0</text>
+  </g>
+  <rect x="112" y="147" width="40" height="44" fill="#1f5fa8"/>
+  <rect x="162" y="59" width="40" height="132" fill="#c8642a"/>
+  <rect x="274" y="81" width="40" height="110" fill="#1f5fa8"/>
+  <rect x="324" y="125" width="40" height="66" fill="#c8642a"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="132" y="141">2</text>
+    <text x="182" y="53">6</text>
+    <text x="294" y="75">5</text>
+    <text x="344" y="119">3</text>
+    <text x="157" y="214">K kazası</text>
+    <text x="319" y="214">L kazası</text>
+  </g>
+  <rect x="123" y="235" width="14" height="14" fill="#1f5fa8"/>
+  <rect x="233" y="235" width="14" height="14" fill="#c8642a"/>
+  <g fill="#222222" font-size="16">
+    <text x="144" y="248">İlk hafta</text>
+    <text x="254" y="248">İkinci hafta</text>
+  </g>
+</svg>

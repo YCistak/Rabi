@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" width="480" height="270" font-family="Nunito, sans-serif">
+  <rect width="480" height="270" fill="#ffffff"/>
+  <rect x="28" y="222" width="260" height="32" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <path d="M132 45 L174 70 L260 125 L236 221" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <g fill="none" stroke="#1f5fa8" stroke-width="1.6">
+    <polyline points="209,84 216,97 201,95"/>
+    <polyline points="254,174 247,183 245,171"/>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="66" cy="53" r="4"/>
+    <circle cx="174" cy="70" r="4"/>
+    <circle cx="260" cy="125" r="4"/>
+    <circle cx="126" cy="178" r="4"/>
+    <circle cx="390" cy="162" r="4"/>
+    <circle cx="315" cy="203" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="66" y="78" text-anchor="middle">Sofya</text>
+    <text x="178" y="55">Filibe</text>
+    <text x="272" y="126">Edirne</text>
+    <text x="126" y="203" text-anchor="middle">Gümülcine</text>
+    <text x="390" y="148" text-anchor="middle">Tekirdağ</text>
+    <text x="327" y="209">Gelibolu</text>
+    <text x="158" y="244" text-anchor="middle">Ege Denizi</text>
+  </g>
+  <text x="176" y="119" text-anchor="middle" fill="#1f5fa8" font-size="16">Meriç</text>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <line x1="429" y1="70" x2="429" y2="45"/>
+    <polyline points="423,52 429,45 435,52"/>
+  </g>
+  <text x="429" y="36" text-anchor="middle" fill="#222222" font-size="15">K</text>
+</svg>

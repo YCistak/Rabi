@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 355" width="580" height="355" font-family="Nunito, sans-serif">
+  <rect width="580" height="355" fill="#ffffff"/>
+  <text x="290" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">Güney deniz bağlantıları</text>
+  <g fill="none" stroke="#6b7480" stroke-width="2">
+    <polyline points="100,109 132,162 207,227 322,254"/>
+    <polyline points="470,110 463,160 411,213 367,250"/>
+    <line x1="215" y1="200" x2="190" y2="212"/>
+  </g>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="34" y="66" width="132" height="44" rx="6"/>
+    <rect x="422" y="66" width="133" height="44" rx="6"/>
+    <rect x="268" y="250" width="169" height="48" rx="6"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="100" y="94">Kızıldeniz</text>
+    <text x="488" y="94">Basra Körfezi</text>
+    <text x="352" y="280">Hint Okyanusu</text>
+  </g>
+  <g fill="#1f5fa8" font-size="15">
+    <text x="29" y="177">Babülmendep</text>
+    <text x="58" y="197">Boğazı</text>
+    <text x="476" y="161">Hürmüz</text>
+    <text x="476" y="181">Boğazı</text>
+  </g>
+  <circle cx="216" cy="199" r="5" fill="#c8642a"/>
+  <text x="228" y="204" fill="#222222" font-size="16">Aden</text>
+  <text x="290" y="326" text-anchor="middle" fill="#6b7480" font-size="14">Şematik gösterim · Ölçeksiz</text>
+</svg>

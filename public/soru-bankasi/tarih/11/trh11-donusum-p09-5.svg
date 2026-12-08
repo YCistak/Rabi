@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 238" width="570" height="238" font-family="Nunito, sans-serif">
+  <rect width="570" height="238" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#c8642a"/>
+    </marker>
+  </defs>
+  <text x="24" y="28" font-size="17" font-weight="700" fill="#222222">Berlin Antlaşması sonrası (1878)</text>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="24" y="50" width="200" height="61" rx="8"/>
+    <rect x="24" y="138" width="200" height="61" rx="8"/>
+    <rect x="346" y="145" width="200" height="61" rx="8"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="124" y="74" font-weight="700">Kuzey Dobruca</text>
+    <text x="124" y="96">Romanya</text>
+    <text x="124" y="162" font-weight="700">Varna</text>
+    <text x="124" y="184">Bulgaristan Prensliği (özerk)</text>
+    <text x="446" y="169" font-weight="700">Anadolu</text>
+    <text x="446" y="191">Doğrudan Osmanlı idaresi</text>
+  </g>
+  <g fill="none" stroke="#c8642a" stroke-width="1.5" marker-end="url(#ok)">
+    <line x1="124" y1="112" x2="124" y2="135"/>
+    <line x1="226" y1="169" x2="343" y2="175"/>
+    <line x1="25" y1="221" x2="54" y2="221"/>
+  </g>
+  <text x="62" y="226" font-size="13" fill="#222222">Göç yönü</text>
+</svg>

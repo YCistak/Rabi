@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 234" width="430" height="234" font-family="Nunito, sans-serif">
+  <rect width="430" height="234" fill="#ffffff"/>
+  <rect x="126" y="22" width="178" height="47" rx="4" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="215" y="52" font-size="20" font-weight="700" text-anchor="middle" fill="#222222">Meclis-i Umumi</text>
+  <path d="M215 69 V99 M112 120 V99 H318 V120" fill="none" stroke="#6b7480" stroke-width="1.7"/>
+  <rect x="22" y="120" width="180" height="89" rx="4" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="228" y="120" width="180" height="89" rx="4" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#222222">
+    <text x="112" y="146" font-size="20" font-weight="700">K</text>
+    <text x="318" y="146" font-size="20" font-weight="700">L</text>
+    <text x="112" y="173" font-size="18"><tspan x="112">Üyeler seçimle</tspan><tspan x="112" dy="21">belirlenir.</tspan></text>
+    <text x="318" y="173" font-size="18"><tspan x="318">Üyeleri padişah</tspan><tspan x="318" dy="21">atar.</tspan></text>
+  </g>
+</svg>

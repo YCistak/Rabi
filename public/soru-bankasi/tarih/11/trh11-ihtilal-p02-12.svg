@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 200" width="540" height="200" font-family="Nunito, sans-serif">
+  <rect width="540" height="200" fill="#ffffff"/>
+  <rect x="20" y="46" width="500" height="122" rx="8" fill="#eef5fb"/>
+  <text x="270" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#222222">Fransa’da yönetim değişiklikleri</text>
+  <line x1="40" y1="94" x2="501" y2="94" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="494,88 501,94 494,100" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="103" cy="94" r="4"/>
+    <circle cx="270" cy="94" r="4"/>
+    <circle cx="437" cy="94" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="103" y="77" font-weight="700">1792</text>
+    <text x="270" y="77" font-weight="700">1799</text>
+    <text x="437" y="77" font-weight="700">1804</text>
+    <text x="103" y="122">Cumhuriyetin<tspan x="103" dy="19">ilanı</tspan></text>
+    <text x="270" y="122">Konsüllük yönetiminin<tspan x="270" dy="19">kurulması</tspan></text>
+    <text x="437" y="122">İmparatorluğun<tspan x="437" dy="19">ilanı</tspan></text>
+  </g>
+  <text x="270" y="188" text-anchor="middle" font-size="13" fill="#222222">Zaman aralıkları ölçekli değildir.</text>
+</svg>
