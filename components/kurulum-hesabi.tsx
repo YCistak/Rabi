@@ -1,17 +1,20 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
 import { GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
+import { yasalBelgeBul } from '@/lib/veri/yasal'
 
 function AppleSimgesi() {
   return <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
     <path d="M17.1 12.4c0-2 1.6-3 1.7-3.1-1-1.5-2.7-1.7-3.2-1.7-1.3-.1-2.7.8-3.4.8-.8 0-2-.8-3.2-.8-1.7 0-3.1.9-4 2.3-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.8 3-.8 1.5 0 1.9.8 3.1.7 1.3 0 2.1-1.1 2.9-2.2.9-1.3 1.3-2.6 1.4-2.7-.1 0-2.4-.9-2.4-4.3zM14.8 6.2c.7-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.3 1.9-1.2 3 1.1.1 2.3-.5 3-1.3z"/>
   </svg>
 }
+
+const YASAL_BAGLANTILAR = ['sozlesme', 'gizlilik'].map(yasalBelgeBul).filter(belge => belge !== null)
 
 const KENARLI_BUTON = 'w-full bg-card px-2 ring-1 ring-inset ring-hesap-kenar'
 
@@ -74,7 +77,19 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             {kimlik.bilgi && <div role="status"><Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not></div>}
             {kimlik.yasReddi && <div role="status"><Not tur="uyari">Yaş koşulu nedeniyle hesabınla devam edemezsin. Kurulumu üye olmadan sürdürebilirsin.</Not></div>}
           </div>
-          <div className="min-h-4 flex-[5]" aria-hidden />
+          <div className="flex min-h-11 flex-[5] flex-col justify-end">
+            <nav aria-label="Yasal belgeler" className="-mb-2 grid grid-cols-[auto_0.25rem_auto] items-center justify-center gap-x-2.5">
+              {YASAL_BAGLANTILAR.map((belge, sira) => (
+                <Fragment key={belge.id}>
+                  {sira > 0 && <span aria-hidden className="size-1 rounded-full bg-muted-foreground/60" />}
+                  <a href={belge.url} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-[12px] font-semibold text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    {belge.ad}
+                  </a>
+                </Fragment>
+              ))}
+            </nav>
+          </div>
         </>
       ) : (
         <>
