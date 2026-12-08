@@ -9,7 +9,7 @@ const denetle = argumanlar.includes('--denetle')
 const kaynak = argumanlar.find((deger) => deger !== '--denetle')
 if (!kaynak) throw new Error('Kullanım: node scripts/soru-bankasi-aktar.mjs <kaynakKlasör> [--denetle]')
 // Konu kimliğinin öneki dersi söyler (lib/soru-bankasi/ders.ts).
-const KONU_KIMLIGI = /^(mat|fzk|kim|byl)[a-z0-9-]+$/
+const KONU_KIMLIGI = /^(mat|fzk|kim|byl|trk)[a-z0-9-]+$/
 const kok = resolve(kaynak); const hedef = resolve('lib/soru-bankasi/veri'); const hatalar = []; const aktarilan = []
 
 const mevcut = new Map()
@@ -109,7 +109,7 @@ for (const { id, sorular } of aktarilan) sayilar.set(id, sorular.length)
 const satirlar = [...sayilar].map(([id, sayi]) => ({ id, sayi })).sort((a, b) => a.id.localeCompare(b.id)).map(({ id, sayi }) => `  '${id}': { sayi: ${sayi}, yukle: () => import('./veri/${id}.json') as unknown as Promise<{ default: BankaSorusu[] }> },`).join('\n')
 const dizin = `/* Bu dosya soru-bankasi-aktar.mjs tarafından veri eşlemesiyle güncellenir. */
 import { programBul } from '../konu'
-import type { BankaDersi } from './ders'
+import { programDersi, type BankaDersi } from './ders'
 import type { BankaSorusu } from './tip'
 
 export type BankaKonusu = { id: string; ad: string; sayi: number; yukle?: () => Promise<{ default: BankaSorusu[] }> }
@@ -121,8 +121,8 @@ ${satirlar}
 }
 
 /** Bir dersin 9–11 dizini: programdaki her konu; verisi gelmemiş konu \`sayi: 0\` ("Yakında"). */
-function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as const).map((sinif) => { const program = programBul(ders, sinif); return { sinif, temalar: (program?.temalar ?? []).map((tema) => ({ id: tema.id, ad: tema.ad, konular: tema.konular.map((konu) => ({ id: konu.id, ad: konu.ad, ...(AKTARILAN_KONULAR[konu.id] ?? { sayi: 0 }) })) })) } }) }
-export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji') }
+function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as const).map((sinif) => { const program = programBul(programDersi(ders), sinif); return { sinif, temalar: (program?.temalar ?? []).map((tema) => ({ id: tema.id, ad: tema.ad, konular: tema.konular.map((konu) => ({ id: konu.id, ad: konu.ad, ...(AKTARILAN_KONULAR[konu.id] ?? { sayi: 0 }) })) })) } }) }
+export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji'), edebiyat: dizinKur('edebiyat') }
 export function bankaKonusuBul(id: string): BankaKonusu | undefined { return Object.values(BANKA_DIZINLERI).flat().flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).find((konu) => konu.id === id) }
 `
 if (!denetle) {
