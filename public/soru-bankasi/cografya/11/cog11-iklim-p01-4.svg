@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 266" width="590" height="266" font-family="Nunito, sans-serif">
+<rect width="590" height="266" fill="#ffffff"/>
+<text x="258" y="25" font-size="16" text-anchor="middle" fill="#222222">Konut kümeleri ve su baskını alanı</text>
+<rect x="18" y="40" width="500" height="146" fill="#eef5fb"/>
+<rect x="18" y="102" width="500" height="56" fill="#d9e4f2"/>
+<text x="554" y="42" font-size="14" text-anchor="middle" fill="#222222">Kuzey</text><line x1="554" y1="78" x2="554" y2="50" stroke="#6b7480" stroke-width="1.6"/><path d="M548 57 L554 49 L560 57" fill="none" stroke="#222222" stroke-width="1.6"/>
+<text x="68" y="62" font-size="16" text-anchor="middle" fill="#222222">K</text>
+<line x1="118" y1="40" x2="118" y2="186" stroke="#6b7480" stroke-width="1.6"/>
+<text x="168" y="62" font-size="16" text-anchor="middle" fill="#222222">L</text>
+<line x1="218" y1="40" x2="218" y2="186" stroke="#6b7480" stroke-width="1.6"/>
+<text x="268" y="62" font-size="16" text-anchor="middle" fill="#222222">M</text>
+<line x1="318" y1="40" x2="318" y2="186" stroke="#6b7480" stroke-width="1.6"/>
+<text x="368" y="62" font-size="16" text-anchor="middle" fill="#222222">N</text>
+<line x1="418" y1="40" x2="418" y2="186" stroke="#6b7480" stroke-width="1.6"/>
+<text x="468" y="62" font-size="16" text-anchor="middle" fill="#222222">P</text>
+<circle cx="66" cy="120" r="5" fill="#222222"/>
+<circle cx="44" cy="83" r="5" fill="#222222"/>
+<circle cx="147" cy="118" r="5" fill="#222222"/>
+<circle cx="190" cy="126" r="5" fill="#222222"/>
+<circle cx="167" cy="144" r="5" fill="#222222"/>
+<circle cx="251" cy="123" r="5" fill="#222222"/>
+<circle cx="284" cy="141" r="5" fill="#222222"/>
+<circle cx="367" cy="130" r="5" fill="#222222"/>
+<circle cx="340" cy="84" r="5" fill="#222222"/>
+<circle cx="448" cy="78" r="5" fill="#222222"/>
+<circle cx="482" cy="90" r="5" fill="#222222"/>
+<circle cx="469" cy="172" r="5" fill="#222222"/>
+<circle cx="42" cy="215" r="5" fill="#222222"/>
+<text x="114" y="220" font-size="16" text-anchor="middle" fill="#222222">Konut kümesi</text>
+<rect x="223" y="206" width="24" height="17" fill="#d9e4f2"/>
+<text x="339" y="220" font-size="16" text-anchor="middle" fill="#222222">Su baskını alanı</text>
+<text x="296" y="250" font-size="14" text-anchor="middle" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

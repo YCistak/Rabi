@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" width="600" height="250" font-family="Nunito, sans-serif">
+<rect width="600" height="250" fill="#ffffff"/>
+<text x="24" y="29" text-anchor="start" font-size="16" fill="#222222">Kıyı ovasında ulaşım ve üretim</text>
+<rect x="24" y="44" width="507" height="145" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<rect x="24" y="44" width="70" height="145" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.5"/>
+<text x="59" y="92" text-anchor="middle" font-size="14" fill="#222222">Deniz</text>
+<line x1="94" y1="120" x2="312" y2="120" stroke="#6b7480" stroke-width="2"/>
+<line x1="312" y1="120" x2="526" y2="65" stroke="#6b7480" stroke-width="2"/>
+<line x1="312" y1="120" x2="526" y2="171" stroke="#6b7480" stroke-width="2"/>
+<text x="104" y="158" text-anchor="start" font-size="16" fill="#222222">Liman</text>
+<text x="301" y="151" text-anchor="start" font-size="16" fill="#222222">Kavşak</text>
+<path d="M 94 120 L 72 120 L 72 112" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="112" cy="105" r="5" fill="#c8642a"/>
+<circle cx="131" cy="129" r="5" fill="#c8642a"/>
+<circle cx="149" cy="109" r="5" fill="#c8642a"/>
+<circle cx="108" cy="136" r="5" fill="#c8642a"/>
+<rect x="301" y="104" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="316" y="124" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="334" y="99" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<rect x="290" y="128" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="565" y="26" text-anchor="middle" font-size="16" fill="#222222">K</text>
+<line x1="565" y1="57" x2="565" y2="33" stroke="#222222" stroke-width="2"/>
+<path d="M 561 39 L 565 32 L 569 39" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="34" cy="214" r="5" fill="#c8642a"/>
+<text x="48" y="219" text-anchor="start" font-size="16" fill="#222222">Yağ fabrikası</text>
+<rect x="201" y="210" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="220" y="219" text-anchor="start" font-size="16" fill="#222222">Makine fabrikası</text>
+<line x1="401" y1="214" x2="432" y2="214" stroke="#6b7480" stroke-width="2"/>
+<text x="444" y="219" text-anchor="start" font-size="16" fill="#222222">Kara yolu</text>
+<text x="577" y="242" text-anchor="end" font-size="13" fill="#222222">Ölçeksizdir.</text>
+</svg>

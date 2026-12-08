@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 375" width="560" height="375" font-family="Nunito, sans-serif">
+<rect width="560" height="375" fill="#ffffff"/>
+<rect x="20" y="20" width="520" height="280" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<polygon points="21,175 539,170 539,232 21,237" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<polyline points="21,205 120,195 220,210 320,198 420,208 539,200" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<rect x="295" y="21" width="90" height="278" fill="none" stroke="#c8642a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="340" y1="21" x2="340" y2="299" stroke="#c8642a" stroke-width="2"/>
+<circle cx="318" cy="90" r="6" fill="#222222"/>
+<text x="304" y="80" font-size="15" font-weight="700" fill="#222222">K</text>
+<circle cx="150" cy="222" r="6" fill="#222222"/>
+<text x="161" y="227" font-size="15" font-weight="700" fill="#222222">L</text>
+<circle cx="355" cy="222" r="6" fill="#222222"/>
+<text x="364" y="227" font-size="15" font-weight="700" fill="#222222">M</text>
+<circle cx="470" cy="90" r="6" fill="#222222"/>
+<text x="481" y="95" font-size="15" font-weight="700" fill="#222222">N</text>
+<circle cx="470" cy="264" r="6" fill="#222222"/>
+<text x="481" y="269" font-size="15" font-weight="700" fill="#222222">P</text>
+<line x1="30" y1="326" x2="60" y2="326" stroke="#1f5fa8" stroke-width="2"/>
+<text x="68" y="331" font-size="13" fill="#222222">Akarsu</text>
+<rect x="140" y="319" width="24" height="14" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="172" y="331" font-size="13" fill="#222222">Taşkın alanı</text>
+<rect x="290" y="319" width="24" height="14" fill="none" stroke="#c8642a" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="322" y="331" font-size="13" fill="#222222">Fay zonu</text>
+<line x1="410" y1="326" x2="440" y2="326" stroke="#c8642a" stroke-width="2"/>
+<text x="448" y="331" font-size="13" fill="#222222">Fay hattı</text>
+<circle cx="36" cy="354" r="6" fill="#222222"/>
+<text x="48" y="359" font-size="13" fill="#222222">Yerleşim alanı</text>
+<text x="290" y="359" font-size="13" fill="#6b7480">Şematik, ölçeksizdir.</text>
+</svg>

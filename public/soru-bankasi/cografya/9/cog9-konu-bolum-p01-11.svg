@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" width="520" height="360" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker>
+</defs>
+<rect width="520" height="360" fill="#ffffff"/>
+<rect x="20" y="225" width="480" height="55" fill="#d9e4f2"/>
+<polygon points="60,40 440,40 480,85 480,240 40,240 30,95" fill="#dff0dc" stroke="#222222" stroke-width="1.5"/>
+<text x="250" y="268" font-size="13" fill="#222222" text-anchor="middle">Deniz</text>
+<ellipse cx="108" cy="180" rx="32" ry="18" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<ellipse cx="262" cy="212" rx="36" ry="18" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<ellipse cx="345" cy="110" rx="26" ry="15" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<polyline points="100,60 112,110 96,160 118,200 128,240" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="262,55 250,100 270,150 254,200 264,240" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<polyline points="410,60 420,110 404,160 428,200 436,240" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<line x1="34" y1="306" x2="66" y2="306" stroke="#1f5fa8" stroke-width="2"/>
+<text x="74" y="311" font-size="13" fill="#222222">Akarsu</text>
+<ellipse cx="160" cy="306" rx="16" ry="9" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<text x="184" y="311" font-size="13" fill="#222222">Nüfus yoğunluğu yüksek alan</text>
+<line x1="470" y1="340" x2="470" y2="305" stroke="#222222" stroke-width="1.5" marker-end="url(#ok)"/>
+<text x="470" y="298" font-size="14" fill="#222222" text-anchor="middle">K</text>
+<text x="34" y="344" font-size="13" fill="#6b7480">Şematik, ölçeksizdir.</text>
+</svg>

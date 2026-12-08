@@ -11,6 +11,7 @@ const DERS_NOKTASI: Record<BankaDersi, string> = {
   kimya: 'bg-konu-kimya-dolgu',
   biyoloji: 'bg-konu-biyoloji-dolgu',
   tarih: 'bg-konu-tarih-dolgu',
+  cografya: 'bg-konu-cografya-dolgu',
 }
 
 export function SoruBankasiGiris({ ders, sinif, kayit, onDers, onSinif, onKonu }: { ders: BankaDersi; sinif: 9 | 10 | 11; kayit: SoruBankasiKaydi; onDers: (ders: BankaDersi) => void; onSinif: (sinif: 9 | 10 | 11) => void; onKonu: (konu: BankaKonusu) => void }) {

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 245" width="520" height="245" font-family="Nunito, sans-serif">
+<rect width="520" height="245" fill="#ffffff"/>
+<rect x="16" y="15" width="484" height="155" rx="12" fill="#eef5fb"/>
+<rect x="46" y="29" width="150" height="127" rx="18" fill="#dff0dc"/><line x1="158" y1="117" x2="334" y2="94" stroke="#222222" stroke-width="2"/><line x1="350" y1="48" x2="334" y2="94" stroke="#222222" stroke-width="2"/><rect x="328" y="88" width="12" height="12" rx="0" fill="#c8642a"/>
+<circle cx="158" cy="117" r="4" fill="#222222"/><text x="166" y="113" font-size="15" fill="#222222">T</text><circle cx="84" cy="61" r="4" fill="#222222"/><text x="92" y="57" font-size="15" fill="#222222">R</text><circle cx="350" cy="48" r="4" fill="#222222"/><text x="358" y="44" font-size="15" fill="#222222">P</text><circle cx="273" cy="143" r="4" fill="#222222"/><text x="281" y="139" font-size="15" fill="#222222">S</text><circle cx="410" cy="115" r="4" fill="#222222"/><text x="418" y="111" font-size="15" fill="#222222">U</text>
+<line x1="475" y1="64" x2="475" y2="40" stroke="#222222" stroke-width="2"/><line x1="475" y1="40" x2="470" y2="48" stroke="#222222" stroke-width="2"/><line x1="475" y1="40" x2="480" y2="48" stroke="#222222" stroke-width="2"/><text x="452" y="31" font-size="13" fill="#222222">Kuzey</text>
+<rect x="18" y="183" width="17" height="15" rx="0" fill="#dff0dc"/><text x="42" y="196" font-size="15" fill="#222222">Yem üretim alanı</text><rect x="192" y="184" width="12" height="12" rx="0" fill="#c8642a"/><text x="212" y="196" font-size="15" fill="#222222">Süt soğutma merkezi</text><line x1="398" y1="190" x2="423" y2="190" stroke="#222222" stroke-width="2"/><text x="430" y="196" font-size="15" fill="#222222">Yol</text>
+<text x="16" y="231" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

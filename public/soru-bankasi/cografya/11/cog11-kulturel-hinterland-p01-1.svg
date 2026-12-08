@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" font-family="Nunito, sans-serif">
+<rect width="520" height="260" fill="#ffffff"/>
+<text x="18" y="25" font-size="18" fill="#222222">Bir göç arşivinde yer alan Balkan kasabaları</text>
+<rect x="18" y="38" width="484" height="146" rx="10" fill="#eef5fb"/>
+<path d="M477 85V53 M471 62L477 53L483 62" stroke="#222222" stroke-width="1.6" fill="none"/>
+<text x="454" y="101" font-size="13" fill="#222222">Kuzey</text>
+<circle cx="66" cy="73" r="4" fill="#222222"/><text x="74" y="78" font-size="16" fill="#222222">P</text><circle cx="76" cy="95" r="6" fill="#1f5fa8"/>
+<circle cx="177" cy="127" r="4" fill="#222222"/><text x="185" y="132" font-size="16" fill="#222222">R</text><rect x="181" y="143" width="12" height="12" fill="#c8642a"/>
+<circle cx="295" cy="84" r="4" fill="#222222"/><text x="303" y="89" font-size="16" fill="#222222">S</text><circle cx="305" cy="106" r="6" fill="#1f5fa8"/><rect x="319" y="100" width="12" height="12" fill="#c8642a"/>
+<circle cx="386" cy="152" r="4" fill="#222222"/><text x="394" y="157" font-size="16" fill="#222222">Edirne</text>
+<circle cx="24" cy="206" r="6" fill="#1f5fa8"/><text x="37" y="211" font-size="15" fill="#222222">Edirne’ye gönderilmiş aile mektubu</text>
+<rect x="18" y="223" width="12" height="12" fill="#c8642a"/><text x="37" y="235" font-size="15" fill="#222222">Edirne’ye taşınan aileye ait göç belgesi</text>
+<text x="356" y="253" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

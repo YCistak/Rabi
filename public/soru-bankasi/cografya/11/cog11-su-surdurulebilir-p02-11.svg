@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486 240" width="486" height="240" font-family="Nunito, sans-serif">
+<rect width="486" height="240" fill="#ffffff"/>
+<path d="M 32 50 L 32 28 M 27 35 L 32 27 L 37 35" fill="none" stroke="#222222" stroke-width="1.6"/><text x="32" y="21" font-size="15" text-anchor="middle" fill="#222222">K</text>
+<text x="259" y="32" font-size="15" text-anchor="middle" fill="#222222">Şematik harita · Krokiler eş ölçeklidir</text>
+<text x="123" y="68" font-size="15" text-anchor="middle" fill="#222222">1. yıl · ekim</text>
+<text x="363" y="68" font-size="15" text-anchor="middle" fill="#222222">2. yıl · ekim</text>
+<rect x="10" y="80" width="226" height="111" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="250" y="80" width="226" height="111" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<path d="M 29 137 Q 30 93 79 96 Q 100 97 109 123 Q 121 130 141 120 Q 176 88 202 112 Q 230 148 194 163 Q 168 174 143 139 Q 125 132 107 140 Q 91 177 56 170 Q 29 167 29 137 Z" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M 278 136 Q 278 110 312 110 Q 346 104 346 136 Q 344 162 309 162 Q 278 167 278 136 Z" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.6"/>
+<path d="M 391 136 Q 391 117 416 117 Q 441 111 441 136 Q 439 155 413 155 Q 391 160 391 136 Z" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.6"/>
+<rect x="145" y="208" width="18" height="14" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.4"/>
+<text x="185" y="221" font-size="15" text-anchor="middle" fill="#222222">Su</text>
+<rect x="235" y="208" width="18" height="14" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<text x="279" y="221" font-size="15" text-anchor="middle" fill="#222222">Kara</text>
+</svg>

@@ -8,8 +8,9 @@ const argumanlar = process.argv.slice(2)
 const denetle = argumanlar.includes('--denetle')
 const kaynak = argumanlar.find((deger) => deger !== '--denetle')
 if (!kaynak) throw new Error('Kullanım: node scripts/soru-bankasi-aktar.mjs <kaynakKlasör> [--denetle]')
-// Konu kimliğinin öneki dersi söyler (lib/soru-bankasi/ders.ts).
-const KONU_KIMLIGI = /^(mat|fzk|kim|byl|trh)[a-z0-9-]+$/
+// Konu kimliğinin öneki dersi söyler (lib/soru-bankasi/ders.ts). Türkçe küçük harf de
+// geçer: programdaki kayıtlı kimlik `cog10-dirençli-alan`, kayıtlı kimlik yeniden adlandırılmaz.
+const KONU_KIMLIGI = /^(mat|fzk|kim|byl|trh|cog)[a-z0-9çğıöşü-]+$/
 const kok = resolve(kaynak); const hedef = resolve('lib/soru-bankasi/veri'); const hatalar = []; const aktarilan = []
 
 const mevcut = new Map()
@@ -122,7 +123,7 @@ ${satirlar}
 
 /** Bir dersin 9–11 dizini: programdaki her konu; verisi gelmemiş konu \`sayi: 0\` ("Yakında"). */
 function dizinKur(ders: BankaDersi): BankaSinifi[] { return ([9, 10, 11] as const).map((sinif) => { const program = programBul(ders, sinif); return { sinif, temalar: (program?.temalar ?? []).map((tema) => ({ id: tema.id, ad: tema.ad, konular: tema.konular.map((konu) => ({ id: konu.id, ad: konu.ad, ...(AKTARILAN_KONULAR[konu.id] ?? { sayi: 0 }) })) })) } }) }
-export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji'), tarih: dizinKur('tarih') }
+export const BANKA_DIZINLERI: Record<BankaDersi, BankaSinifi[]> = { matematik: dizinKur('matematik'), fizik: dizinKur('fizik'), kimya: dizinKur('kimya'), biyoloji: dizinKur('biyoloji'), tarih: dizinKur('tarih'), cografya: dizinKur('cografya') }
 export function bankaKonusuBul(id: string): BankaKonusu | undefined { return Object.values(BANKA_DIZINLERI).flat().flatMap((sinif) => sinif.temalar).flatMap((tema) => tema.konular).find((konu) => konu.id === id) }
 `
 if (!denetle) {

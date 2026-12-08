@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="Nunito, sans-serif">
+<rect width="480" height="250" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker></defs>
+<line x1="450" y1="60" x2="450" y2="34" stroke="#222222" stroke-width="1.8"/>
+<path d="M445 39 L450 29 L455 39 Z" fill="#222222"/>
+<text x="444" y="23" font-size="16" fill="#222222">K</text>
+<circle cx="53" cy="68" r="4" fill="#222222"/>
+<text x="65" y="74" font-size="16" fill="#222222">Söğüt  A/B</text>
+<circle cx="255" cy="48" r="4" fill="#222222"/>
+<text x="266" y="54" font-size="16" fill="#222222">Ilgın  A/A</text>
+<circle cx="233" cy="143" r="4" fill="#222222"/>
+<text x="244" y="149" font-size="16" fill="#222222">Badem  B/A</text>
+<circle cx="369" cy="182" r="4" fill="#222222"/>
+<text x="381" y="187" font-size="16" fill="#222222">Çınar  B/B</text>
+<rect x="103" y="111" width="12" height="12" fill="#c8642a"/>
+<text x="123" y="123" font-size="16" fill="#222222">A</text>
+<rect x="352" y="94" width="12" height="12" fill="#c8642a"/>
+<text x="372" y="106" font-size="16" fill="#222222">B</text>
+<circle cx="22" cy="213" r="4" fill="#222222"/>
+<text x="31" y="218" font-size="14" fill="#222222">Köy</text>
+<rect x="89" y="207" width="12" height="12" fill="#c8642a"/>
+<text x="107" y="218" font-size="14" fill="#222222">Merkez</text>
+<text x="200" y="218" font-size="14" fill="#222222">Sıralama: okul / hastane</text>
+<text x="18" y="239" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

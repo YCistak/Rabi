@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" width="520" height="310" font-family="Nunito, sans-serif">
+<rect width="520" height="310" fill="#ffffff"/>
+<text x="486" y="22" font-size="15" fill="#222222">K</text><path d="M492 50V29l-5 8m5-8 5 8" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="145" y="53" width="81" height="28" fill="#fbe6d6"/>
+<path d="M50 67H433V202H50Z M50 134H433 M271 67V202" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="50" cy="67" r="4" fill="#222222"/><text x="58" y="59" font-size="15" fill="#222222">Yayla</text>
+<circle cx="50" cy="202" r="4" fill="#222222"/><text x="58" y="194" font-size="15" fill="#222222">Tesis</text>
+<circle cx="433" cy="67" r="4" fill="#222222"/><text x="441" y="59" font-size="15" fill="#222222">P</text>
+<circle cx="433" cy="134" r="4" fill="#222222"/><text x="441" y="126" font-size="15" fill="#222222">R</text>
+<circle cx="433" cy="202" r="4" fill="#222222"/><text x="441" y="194" font-size="15" fill="#222222">S</text>
+<circle cx="271" cy="134" r="4" fill="#222222"/><text x="279" y="126" font-size="15" fill="#222222">M</text>
+<text x="109" y="60" font-size="15" fill="#222222">I</text>
+<text x="111" y="128" font-size="15" fill="#222222">II</text>
+<text x="110" y="196" font-size="15" fill="#222222">III</text>
+<path d="M265 168l12 14m0-14-12 14" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="28" y="230" width="20" height="13" fill="#fbe6d6"/>
+<text x="57" y="242" font-size="15" fill="#222222">Çığ tehlike alanı</text>
+<path d="M263 229l12 14m0-14-12 14" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="284" y="242" font-size="15" fill="#222222">Kapalı geçiş</text>
+<text x="25" y="273" font-size="14" fill="#222222">P, R ve S toplanma noktalarıdır.</text>
+<text x="22" y="296" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

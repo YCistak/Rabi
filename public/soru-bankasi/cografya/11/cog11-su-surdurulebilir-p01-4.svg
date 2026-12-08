@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 264" width="600" height="264" font-family="Nunito, sans-serif">
+<rect width="600" height="264" fill="#ffffff"/>
+<g transform="translate(12 5)">
+<text x="138" y="23" font-size="15" fill="#222222" text-anchor="middle">1. yıl · Eylül</text>
+<rect x="2" y="34" width="276" height="156" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="253" y="55" font-size="15" fill="#222222" text-anchor="middle">Kuzey</text>
+<path d="M253 82 V61 M248 68 L253 61 L258 68" fill="none" stroke="#222222" stroke-width="1.5"/>
+<ellipse cx="124" cy="119" rx="76" ry="48" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.8"/>
+<circle cx="200" cy="119" r="3.5" fill="#222222"/>
+<text x="213" y="124" font-size="15" fill="#222222" text-anchor="middle">K</text>
+</g>
+<g transform="translate(306 5)">
+<text x="138" y="23" font-size="15" fill="#222222" text-anchor="middle">2. yıl · Eylül</text>
+<rect x="2" y="34" width="276" height="156" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="253" y="55" font-size="15" fill="#222222" text-anchor="middle">Kuzey</text>
+<path d="M253 82 V61 M248 68 L253 61 L258 68" fill="none" stroke="#222222" stroke-width="1.5"/>
+<ellipse cx="112" cy="119" rx="55" ry="32" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.8"/>
+<circle cx="200" cy="119" r="3.5" fill="#222222"/>
+<text x="213" y="124" font-size="15" fill="#222222" text-anchor="middle">K</text>
+</g>
+<rect x="63" y="211" width="23" height="14" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="95" y="224" font-size="15" fill="#222222" text-anchor="start">Açık su</text>
+<circle cx="278" cy="217" r="3.5" fill="#222222"/>
+<text x="290" y="224" font-size="15" fill="#222222" text-anchor="start">K · Sabit iskele</text>
+<text x="300" y="251" font-size="15" fill="#222222" text-anchor="middle">Krokiler şematiktir.</text>
+</svg>
