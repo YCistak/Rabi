@@ -91,22 +91,25 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             </nav>
           </div>
         </>
+      ) : sayfa === 'eposta' ? (
+        // Otomatik dış boşluk yalnız sığan ekranda ortalar; klavye/ufak
+        // ekranda alan yetmezse sıfıra iner ve form normal kaydırılabilir.
+        <div className="my-auto">
+          <Buton type="button" bicim="hayalet" className="mb-5 px-2" disabled={kimlik.mesgul} onClick={() => setEpostaAcik(false)}>
+            <ArrowLeft size={16} aria-hidden /> Hesap seçenekleri
+          </Buton>
+          <GirisKarti kimlik={kimlik} yalnizEposta ust={(kayit) => (
+            <h1 ref={baslik} tabIndex={-1} className="mb-4 font-display text-2xl font-extrabold focus:outline-none">
+              {kayit ? 'Hesap Oluştur' : 'Giriş Yap'}
+            </h1>
+          )} />
+        </div>
       ) : (
         <>
-          {sayfa === 'eposta' && (
-            <Buton type="button" bicim="hayalet" className="mb-5 self-start px-2" disabled={kimlik.mesgul} onClick={() => setEpostaAcik(false)}>
-              <ArrowLeft size={16} aria-hidden /> Hesap seçenekleri
-            </Buton>
-          )}
           <h1 ref={baslik} tabIndex={-1} className="font-display text-2xl font-extrabold focus:outline-none">
-            {sayfa === 'eposta' ? 'E-posta ve şifre' : sayfa === 'riza' ? 'Yaş ve gizlilik' : 'Hesabın hazır'}
+            {sayfa === 'riza' ? 'Yaş ve gizlilik' : 'Hesabın hazır'}
           </h1>
-          {sayfa === 'eposta' && <p className="mt-1 text-sm text-muted-foreground">Hesabın varsa giriş yap, yoksa yeni bir hesap oluştur.</p>}
-          {sayfa === 'eposta' ? (
-            <div className="mt-4">
-              <GirisKarti kimlik={kimlik} yalnizEposta />
-            </div>
-          ) : sayfa === 'riza' ? (
+          {sayfa === 'riza' ? (
             <RizaKarti kimlik={kimlik} />
           ) : (
             <div className="space-y-3">

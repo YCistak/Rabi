@@ -9,7 +9,7 @@
  * sonraki fazlarda, açık rıza ekranıyla gelecek.
  */
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
@@ -46,7 +46,7 @@ function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
   return <Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not>
 }
 
-export function GirisKarti({ kimlik, yalnizEposta = false }: { kimlik: KimlikKolu; yalnizEposta?: boolean }) {
+export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: KimlikKolu; yalnizEposta?: boolean; ust?: (kayit: boolean) => ReactNode }) {
   const [kayit, setKayit] = useState(false)
   const [eposta, setEposta] = useState('')
   const [parola, setParola] = useState('')
@@ -62,6 +62,8 @@ export function GirisKarti({ kimlik, yalnizEposta = false }: { kimlik: KimlikKol
   }
 
   return (
+    <>
+      {ust?.(kayit)}
     <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
       {kimlik.yasReddi && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
       {!yalnizEposta && <div className="space-y-2">
@@ -77,14 +79,14 @@ export function GirisKarti({ kimlik, yalnizEposta = false }: { kimlik: KimlikKol
         )}
       </div>}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
+      {!yalnizEposta && <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
         <Cip secili={!kayit} onClick={() => setKayit(false)}>
           Giriş yap
         </Cip>
         <Cip secili={kayit} onClick={() => setKayit(true)}>
           Hesap aç
         </Cip>
-      </div>
+      </div>}
 
       <div className="space-y-2">
         <div>
@@ -129,12 +131,23 @@ export function GirisKarti({ kimlik, yalnizEposta = false }: { kimlik: KimlikKol
         </Buton>
       )}
 
+      {yalnizEposta && (
+        <p className="flex flex-wrap items-center justify-center text-center text-[13px] font-medium text-muted-foreground">
+          {kayit ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?'}
+          <Buton type="button" bicim="hayalet" className="h-11 px-2 text-[13px] text-primary underline underline-offset-4"
+            disabled={kimlik.mesgul} onClick={() => { setKayit((deger) => !deger); setParola('') }}>
+            {kayit ? 'Giriş yap' : 'Hesap oluştur'}
+          </Buton>
+        </p>
+      )}
+
       <Bilgi kimlik={kimlik} />
       {!yalnizEposta && <Not>
         Giriş yapmak verini buluta göndermez; yalnızca hesabını açar. E-posta adresin arkadaşlarına
         görünmez.
       </Not>}
     </Kart>
+    </>
   )
 }
 
