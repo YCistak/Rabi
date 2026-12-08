@@ -7,6 +7,7 @@ import { Buton, Not } from '@/components/ui'
 import { GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
+import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
 
 function AppleSimgesi() {
   return <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -26,6 +27,10 @@ export function KurulumHesabi({ ad, onDevam, children }: {
 }) {
   const kimlik = useKimlik()
   const [epostaAcik, setEpostaAcik] = useState(false)
+  const [misafirAcik, setMisafirAcik] = useState(false)
+  const misafirTetikleyici = useRef<HTMLButtonElement>(null)
+  const epostaDugmesi = useRef<HTMLButtonElement>(null)
+  const donusOdak = useRef<'misafir' | 'hesap' | null>(null)
   const baslik = useRef<HTMLHeadingElement>(null)
   const sayfa = kimlik.kullanici
     ? kimlik.rizaVar ? 'tamam' : 'riza'
@@ -39,8 +44,21 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   const yerli = Capacitor.isNativePlatform()
   const hazirDegil = !kimlik.hazir || kimlik.kullanilamiyor || kimlik.mesgul
 
+  useLayoutEffect(() => {
+    if (misafirAcik || donusOdak.current === null) return
+    if (donusOdak.current === 'hesap' && !epostaDugmesi.current?.disabled) epostaDugmesi.current?.focus()
+    else misafirTetikleyici.current?.focus()
+    donusOdak.current = null
+  }, [misafirAcik])
+
+  useLayoutEffect(() => {
+    if (sayfa !== 'secim' && misafirAcik) setMisafirAcik(false)
+  }, [sayfa, misafirAcik])
+
+  const misafirPenceresiAcik = sayfa === 'secim' && misafirAcik
+
   return (
-    <div className="mx-auto flex en-az-ekran max-w-md flex-col px-4 pt-[calc(1.5rem+var(--guvenli-ust))] pb-[calc(1.5rem+var(--guvenli-alt))]">
+    <div inert={misafirPenceresiAcik} aria-hidden={misafirPenceresiAcik ? true : undefined} className="mx-auto flex en-az-ekran max-w-md flex-col px-4 pt-[calc(1.5rem+var(--guvenli-ust))] pb-[calc(1.5rem+var(--guvenli-alt))]">
       {sayfa === 'secim' ? (
         <>
           <div className="flex-[3]" aria-hidden />
@@ -65,10 +83,10 @@ export function KurulumHesabi({ ad, onDevam, children }: {
                 <AppleSimgesi /> Apple ile devam et
               </Buton>
             )}
-            <Buton type="button" bicim="ikincil" className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => setEpostaAcik(true)}>
+            <Buton type="button" bicim="ikincil" ref={epostaDugmesi} className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => setEpostaAcik(true)}>
               <Mail size={18} aria-hidden /> E-posta ve şifreyle devam et
             </Buton>
-            <Buton type="button" bicim="hayalet" onClick={onDevam} disabled={kimlik.mesgul}
+            <Buton type="button" bicim="hayalet" ref={misafirTetikleyici} onClick={() => setMisafirAcik(true)} disabled={kimlik.mesgul}
               className="h-11 justify-self-center px-3 text-[13px] font-semibold underline decoration-muted-foreground/50 underline-offset-4">
               Üye olmadan devam et
             </Buton>
@@ -118,6 +136,13 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             </div>
           )}
         </>
+      )}
+      {misafirPenceresiAcik && (
+        <KurulumMisafirOnayi
+          onKapat={() => { donusOdak.current = 'misafir'; setMisafirAcik(false) }}
+          onHesap={() => { donusOdak.current = 'hesap'; setMisafirAcik(false) }}
+          onMisafir={() => { setMisafirAcik(false); onDevam() }}
+        />
       )}
     </div>
   )
