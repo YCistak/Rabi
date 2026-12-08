@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 468 351" width="468" height="351" font-family="Nunito, sans-serif">
+  <rect width="468" height="351" fill="#ffffff"/>
+  <rect x="12" y="12" width="444" height="200" rx="4" fill="#eef5fb"/>
+  <path d="M18 56 Q71 27 126 40 Q158 56 136 99 Q109 126 64 124 Q23 117 18 56 Z" fill="#dff0dc"/>
+  <path d="M162 16 Q191 60 175 95 Q156 149 204 207 L288 207 Q231 160 248 115 Q272 67 236 16 Z" fill="#d9e4f2"/>
+  <path d="M204 16 Q243 68 218 109 Q199 158 258 207" stroke="#1f5fa8" stroke-width="2" fill="none"/>
+  <path d="M295 24 Q345 36 376 62 T407 128 L380 170 Q351 121 330 109 T282 48 Z" fill="#fbe6d6"/>
+  <path d="M279 22 Q303 67 343 101 Q368 121 385 161 L410 203" stroke="#222222" stroke-width="2" fill="none"/>
+  <g fill="#222222" font-size="16">
+    <circle cx="80" cy="83" r="4"/><text x="90" y="88">K</text>
+    <circle cx="196" cy="125" r="4"/><text x="181" y="118">L</text>
+    <circle cx="353" cy="97" r="4"/><text x="363" y="100">M</text>
+    <text x="401" y="34" font-size="14">Kuzey</text>
+    <text x="291" y="81" font-size="14">Yol</text>
+  </g>
+  <path d="M418 67 V42 M413 50 L418 42 L423 50" stroke="#222222" stroke-width="2" fill="none"/>
+  <text x="248" y="145" fill="#1f5fa8" font-size="14">Dere</text>
+  <g font-size="14" fill="#222222">
+    <rect x="16" y="225" width="20" height="14" fill="#dff0dc"/>
+    <text x="45" y="237">Yağıştan sonra su biriken eski kayma alanı</text>
+    <rect x="16" y="254" width="20" height="14" fill="#d9e4f2"/>
+    <text x="45" y="266">Taşkında su altında kalan düzlük</text>
+    <rect x="16" y="283" width="20" height="14" fill="#fbe6d6"/>
+    <text x="45" y="295">Eteğinde yol açılınca çatlaklar gelişen yamaç</text>
+  </g>
+  <text x="16" y="333" font-size="13" fill="#6b7480">Şematik, ölçeksizdir.</text>
+</svg>

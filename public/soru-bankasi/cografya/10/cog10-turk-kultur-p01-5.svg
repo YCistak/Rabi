@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" width="520" height="220" font-family="Nunito, sans-serif">
+  <rect width="520" height="220" fill="#ffffff"/>
+  <text x="15" y="24" text-anchor="start" font-size="15" fill="#222222">Destan derlemeleri • Şematik, ölçeksizdir</text>
+  <path d="M480 61 L480 41 M475 48 L480 41 L485 48" stroke="#222222" stroke-width="1.6" fill="none"/>
+  <text x="480" y="34" text-anchor="middle" font-size="14" fill="#222222">K</text>
+  <ellipse cx="83" cy="119" rx="54" ry="36" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="83" y="113" text-anchor="middle" font-size="15" fill="#222222">P</text>
+  <ellipse cx="236" cy="97" rx="54" ry="36" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="236" y="91" text-anchor="middle" font-size="15" fill="#222222">R</text>
+  <ellipse cx="390" cy="116" rx="54" ry="36" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/><text x="390" y="110" text-anchor="middle" font-size="15" fill="#222222">S</text>
+  <circle cx="83" cy="132" r="7" fill="#1f5fa8"/><circle cx="224" cy="110" r="7" fill="#1f5fa8"/><polygon points="248,102 240,116 256,116" fill="#c8642a"/><polygon points="390,121 382,135 398,135" fill="#c8642a"/>
+  <circle cx="44" cy="185" r="7" fill="#1f5fa8"/><text x="61" y="190" text-anchor="start" font-size="15" fill="#222222">Atı bulma</text><polygon points="227,177 219,191 235,191" fill="#c8642a"/><text x="245" y="190" text-anchor="start" font-size="15" fill="#222222">Yurda dönüş</text>
+</svg>

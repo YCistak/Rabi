@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Nunito, sans-serif">
+  <rect width="560" height="300" fill="white"/>
+  <path d="M 518 59 V 31 M 512 40 L 518 31 L 524 40" stroke="#222222" stroke-width="1.6" fill="none"/>
+  <text x="513" y="23" font-size="16" fill="#222222">K</text>
+  <defs><marker id="uc" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#1f5fa8" stroke-width="1.2"/></marker></defs>
+  <text x="18" y="27" font-size="18" fill="#222222">Atölyelere günlük iş yolculukları</text>
+  <line x1="260" y1="45" x2="260" y2="228" stroke="#6b7480" stroke-dasharray="5 5" stroke-width="1.6"/>
+  <line x1="62" y1="85" x2="139" y2="130" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <line x1="65" y1="191" x2="139" y2="145" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <line x1="325" y1="81" x2="166" y2="131" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <line x1="333" y1="84" x2="399" y2="136" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <line x1="480" y1="94" x2="425" y2="135" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <line x1="486" y1="204" x2="426" y2="151" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#uc)"/>
+  <circle cx="60" cy="83" r="4" fill="#222222"/>
+  <text x="45" y="74" font-size="16" fill="#222222">Ardıç</text>
+  <circle cx="63" cy="193" r="4" fill="#222222"/>
+  <text x="48" y="184" font-size="16" fill="#222222">Kavak</text>
+  <circle cx="329" cy="80" r="4" fill="#222222"/>
+  <text x="314" y="71" font-size="16" fill="#222222">Çınar</text>
+  <circle cx="483" cy="91" r="4" fill="#222222"/>
+  <text x="468" y="82" font-size="16" fill="#222222">Söğüt</text>
+  <circle cx="489" cy="207" r="4" fill="#222222"/>
+  <text x="474" y="198" font-size="16" fill="#222222">Ilgın</text>
+  <rect x="141" y="126" width="22" height="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+  <text x="147" y="143" font-size="16" fill="#222222">R</text>
+  <rect x="401" y="132" width="22" height="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+  <text x="407" y="149" font-size="16" fill="#222222">S</text>
+  <text x="18" y="254" font-size="15" fill="#222222">Nokta: Köy     Kare: Kasaba     Ok: İş yolculuğu</text>
+  <text x="18" y="279" font-size="14" fill="#222222">Kesikli çizgi: İlçe sınırı • Şematik, ölçeksizdir.</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 265" width="560" height="265" font-family="Nunito, sans-serif">
+<rect width="560" height="265" fill="#ffffff"/>
+<text x="10" y="19" text-anchor="start" font-size="15" fill="#222222">Yükselti (m)</text>
+<path d="M65 31 V210 H520" fill="none" stroke="#6b7480" stroke-width="2" />
+<text x="65" y="231" text-anchor="middle" font-size="15" fill="#222222">0</text>
+<text x="285" y="231" text-anchor="middle" font-size="15" fill="#222222">200</text>
+<text x="505" y="231" text-anchor="middle" font-size="15" fill="#222222">400</text>
+<text x="55" y="60" text-anchor="end" font-size="15" fill="#222222">2400</text>
+<text x="55" y="190" text-anchor="end" font-size="15" fill="#222222">2200</text>
+<text x="288" y="253" text-anchor="middle" font-size="15" fill="#222222">Yatay uzaklık (m)</text>
+<path d="M65 55 Q98 64 115 106 Q136 173 180 183 Q230 191 285 185 Q344 185 380 177 Q408 170 427 116 Q448 64 505 55" fill="none" stroke="#222222" stroke-width="2" />
+<path d="M340 183 Q352 179 362 159 Q372 141 382 149 Q395 156 398 168 Q378 180 340 183 Z" fill="#fbe6d6" stroke="#c8642a" stroke-width="2" />
+<text x="275" y="173" text-anchor="start" font-size="15" fill="#222222">K</text>
+<text x="377" y="139" text-anchor="start" font-size="15" fill="#222222">L</text>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 235" width="580" height="235" font-family="Nunito, sans-serif">
+<rect width="580" height="235" fill="#ffffff"/>
+<text x="22" y="28" font-size="15" font-weight="bold" fill="#222222">İki düzlüğün şematik konumu</text>
+<text x="511" y="24" font-size="15" fill="#222222">Kuzey</text><line x1="533" y1="51" x2="533" y2="32" stroke="#6b7480" stroke-width="2"/><path d="M528 38 L533 31 L538 38" fill="none" stroke="#222222" stroke-width="1.5"/>
+<rect x="23" y="50" width="465" height="141" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/><circle cx="67" cy="77" r="5" fill="#1f5fa8"/><text x="82" y="82" font-size="15" fill="#222222">K · Toprak yılın büyük bölümünde donmuş.</text><circle cx="161" cy="155" r="5" fill="#1f5fa8"/><text x="176" y="151" font-size="15" fill="#222222">L · Yazlar sıcak,</text><text x="176" y="173" font-size="15" fill="#222222">yıl boyunca yağış az.</text><circle cx="31" cy="214" r="5" fill="#1f5fa8"/><text x="44" y="219" font-size="15" fill="#222222">İncelenen alan</text><text x="374" y="219" font-size="15" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

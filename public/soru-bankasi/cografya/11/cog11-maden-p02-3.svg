@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 245" width="520" height="245" font-family="Nunito, sans-serif">
+<rect width="520" height="245" fill="#ffffff"/>
+<g fill="#222222" font-size="16">
+<text x="20" y="24">Türkiye · Şematik harita, ölçeksizdir.</text>
+<rect x="20" y="42" width="480" height="132" rx="20" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="472" y="67">K</text><path d="M478 99 V74 M472 81 L478 74 L484 81" fill="none" stroke="#222222" stroke-width="1.6"/>
+<path d="M36 140 L155 123 L283 132 L404 99 L456 110" fill="none" stroke="#6b7480" stroke-width="2" stroke-dasharray="6 3"/>
+<circle cx="87" cy="82" r="10" fill="#1f5fa8"/><text x="82" y="67">P</text>
+<circle cx="155" cy="123" r="5" fill="#1f5fa8"/><text x="150" y="108">R</text>
+<circle cx="248" cy="83" r="5" fill="#1f5fa8"/><text x="243" y="68">S</text>
+<circle cx="404" cy="99" r="10" fill="#1f5fa8"/><text x="399" y="84">T</text>
+<circle cx="350" cy="145" r="5" fill="#1f5fa8"/><text x="345" y="130">U</text>
+<circle cx="32" cy="204" r="10" fill="#1f5fa8"/><text x="48" y="209">Büyük yatak</text><circle cx="174" cy="204" r="5" fill="#1f5fa8"/><text x="187" y="209">Küçük yatak</text><path d="M310 204 h36" stroke="#6b7480" stroke-width="2" stroke-dasharray="6 3"/><text x="354" y="209">Demir yolu</text>
+</g>
+</svg>

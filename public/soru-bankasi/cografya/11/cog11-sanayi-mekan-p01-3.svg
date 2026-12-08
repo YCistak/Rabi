@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 229" width="600" height="229" font-family="Nunito, sans-serif">
+<rect width="600" height="229" fill="#ffffff"/>
+<text x="565" y="26" text-anchor="middle" font-size="16" fill="#222222">K</text>
+<line x1="565" y1="57" x2="565" y2="33" stroke="#222222" stroke-width="2"/>
+<path d="M 561 39 L 565 32 L 569 39" fill="none" stroke="#222222" stroke-width="1.5"/>
+<text x="22" y="43" text-anchor="start" font-size="16" fill="#222222">İlk dönem</text>
+<rect x="22" y="64" width="122" height="65" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+<text x="83" y="102" text-anchor="middle" font-size="15" fill="#222222">Tarla</text>
+<rect x="144" y="64" width="122" height="65" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="205" y="102" text-anchor="middle" font-size="15" fill="#222222">Konut</text>
+<rect x="22" y="129" width="122" height="65" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+<text x="83" y="167" text-anchor="middle" font-size="15" fill="#222222">Tarla</text>
+<rect x="144" y="129" width="122" height="65" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/>
+<text x="205" y="167" text-anchor="middle" font-size="15" fill="#222222">Tarla</text>
+<text x="290" y="43" text-anchor="start" font-size="16" fill="#222222">İkinci dönem</text>
+<rect x="290" y="64" width="122" height="65" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.5"/>
+<text x="351" y="102" text-anchor="middle" font-size="15" fill="#222222">Fabrika</text>
+<rect x="412" y="64" width="122" height="65" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="473" y="102" text-anchor="middle" font-size="15" fill="#222222">Konut</text>
+<rect x="290" y="129" width="122" height="65" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.5"/>
+<text x="351" y="167" text-anchor="middle" font-size="15" fill="#222222">Depo</text>
+<rect x="412" y="129" width="122" height="65" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="473" y="167" text-anchor="middle" font-size="15" fill="#222222">Konut</text>
+<text x="22" y="215" text-anchor="start" font-size="14" fill="#222222">Parsel sınırları her iki krokide de aynıdır.</text>
+</svg>

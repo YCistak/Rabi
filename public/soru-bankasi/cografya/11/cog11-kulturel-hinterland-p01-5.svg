@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260" width="520" height="260" font-family="Nunito, sans-serif">
+<rect width="520" height="260" fill="#ffffff"/>
+<text x="18" y="25" font-size="18" fill="#222222">Balkanlar’da incelenen üç yerleşme</text>
+<rect x="18" y="38" width="484" height="146" rx="10" fill="#eef5fb"/>
+<path d="M477 85V53 M471 62L477 53L483 62" stroke="#222222" stroke-width="1.6" fill="none"/>
+<text x="454" y="101" font-size="13" fill="#222222">Kuzey</text>
+<circle cx="60" cy="81" r="4" fill="#222222"/><text x="68" y="86" font-size="16" fill="#222222">A</text><circle cx="70" cy="103" r="6" fill="#1f5fa8"/><rect x="84" y="97" width="12" height="12" fill="#c8642a"/>
+<circle cx="197" cy="135" r="4" fill="#222222"/><text x="205" y="140" font-size="16" fill="#222222">B</text><circle cx="207" cy="157" r="6" fill="#1f5fa8"/>
+<circle cx="332" cy="88" r="4" fill="#222222"/><text x="340" y="93" font-size="16" fill="#222222">C</text><rect x="336" y="104" width="12" height="12" fill="#c8642a"/>
+<circle cx="24" cy="206" r="6" fill="#1f5fa8"/><text x="37" y="211" font-size="15" fill="#222222">Eski kayıtlarda Anadolu ile ortak zanaat çalışması</text>
+<rect x="18" y="223" width="12" height="12" fill="#c8642a"/><text x="37" y="235" font-size="15" fill="#222222">Güncel kayıtlarda Türkiye ile ortak zanaat çalışması</text>
+<text x="356" y="253" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

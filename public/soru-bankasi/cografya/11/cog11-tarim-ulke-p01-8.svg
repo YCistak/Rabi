@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 261" width="540" height="261" font-family="Nunito, sans-serif">
+  <rect width="540" height="261" fill="#ffffff"/>
+  <rect x="18" y="16" width="504" height="183" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="321" y="17" width="38" height="181" fill="#d9e4f2"/>
+  <text x="338" y="181" transform="rotate(-90 338 181)" fill="#222222" font-size="15">Kanal</text>
+  <g fill="none" stroke="#6b7480" stroke-width="2">
+    <path d="M 85 76 H 462 M 85 159 H 251"/>
+  </g>
+  <g stroke="#c8642a" stroke-width="2"><line x1="316" y1="71" x2="364" y2="71"/><line x1="316" y1="81" x2="364" y2="81"/></g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <circle cx="85" cy="76" r="4"/><text x="85" y="60">Çiçek serası</text>
+    <circle cx="462" cy="76" r="4"/><text x="460" y="60">Liman</text>
+    <circle cx="85" cy="159" r="4"/><text x="85" y="145">Süt çiftliği</text>
+    <circle cx="251" cy="159" r="4"/><text x="251" y="145">Mandıra</text>
+    <text x="497" y="37">K</text>
+  </g>
+  <path d="M 497 65 V 43 M 492 50 L 497 43 L 502 50" fill="none" stroke="#222222" stroke-width="1.5"/>
+  <line x1="22" y1="226" x2="51" y2="226" stroke="#6b7480" stroke-width="2"/>
+  <path d="M 158 223 H 186 M 158 229 H 186" stroke="#c8642a" stroke-width="2"/>
+  <g fill="#222222" font-size="15"><text x="59" y="231">Karayolu</text><text x="195" y="231">Köprü</text><text x="354" y="231">Şematik, ölçeksizdir.</text></g>
+</svg>

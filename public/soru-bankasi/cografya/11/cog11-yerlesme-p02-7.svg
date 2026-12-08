@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 250" width="510" height="250" font-family="Nunito, sans-serif">
+<rect width="510" height="250" fill="#ffffff"/>
+<text x="475" y="24" font-size="16" fill="#222222">K</text><line x1="481" y1="32" x2="481" y2="61" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="475" y2="43" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="487" y2="43" stroke="#6b7480" stroke-width="2"/>
+<text x="65" y="52" font-size="16" fill="#222222">Batı Mahallesi</text>
+<text x="300" y="52" font-size="16" fill="#222222">Doğu Mahallesi</text>
+<rect x="13" y="85" width="73" height="44" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="23" y="113" font-size="15" fill="#222222">Konut</text>
+<rect x="92" y="85" width="73" height="44" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="102" y="113" font-size="15" fill="#222222">Konut</text>
+<rect x="171" y="85" width="73" height="44" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<text x="181" y="113" font-size="15" fill="#222222">Dükkân</text>
+<rect x="250" y="85" width="73" height="44" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<text x="260" y="113" font-size="15" fill="#222222">Dükkân</text>
+<rect x="329" y="85" width="73" height="44" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<text x="339" y="113" font-size="15" fill="#222222">Dükkân</text>
+<rect x="408" y="85" width="73" height="44" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<text x="418" y="113" font-size="15" fill="#222222">Dükkân</text>
+<line x1="12" y1="147" x2="480" y2="147" stroke="#6b7480" stroke-width="2"/>
+<line x1="12" y1="172" x2="480" y2="172" stroke="#6b7480" stroke-width="2"/>
+<text x="145" y="165" font-size="15" fill="#222222">Cadde</text>
+<path d="M 326 59 V 194" fill="none" stroke="#222222" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="229" y="210" font-size="14" fill="#222222">Mahalle sınırı</text>
+<text x="322" y="237" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

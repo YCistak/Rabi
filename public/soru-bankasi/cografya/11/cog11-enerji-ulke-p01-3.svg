@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210" font-family="Nunito, sans-serif">
+<rect width="560" height="210" fill="#ffffff"/>
+<defs>
+<marker id="mavi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker>
+<marker id="turuncu" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#c8642a"/></marker>
+</defs>
+<text x="212" y="28" font-size="15" fill="#222222" text-anchor="middle">Doğal gazın taşınması</text>
+<rect x="24" y="65" width="166" height="85" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="190" y="65" width="149" height="85" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="339" y="65" width="195" height="85" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.4"/>
+<text x="104" y="88" font-size="15" fill="#222222" text-anchor="middle">R</text>
+<text x="264" y="88" font-size="15" fill="#222222" text-anchor="middle">P</text>
+<text x="438" y="88" font-size="15" fill="#222222" text-anchor="middle">S</text>
+<line x1="82" y1="109" x2="448" y2="109" stroke="#1f5fa8" stroke-width="2" marker-end="url(#mavi)"/>
+<circle cx="79" cy="109" r="5" fill="#222222"/>
+<circle cx="455" cy="109" r="5" fill="#222222"/>
+<text x="80" y="137" font-size="15" fill="#222222" text-anchor="middle">Gaz sahası</text>
+<text x="451" y="137" font-size="15" fill="#222222" text-anchor="middle">Tüketim merkezi</text>
+<line x1="28" y1="178" x2="78" y2="178" stroke="#1f5fa8" stroke-width="2" marker-end="url(#mavi)"/>
+<text x="178" y="183" font-size="15" fill="#222222" text-anchor="middle">Boru hattı ve akış yönü</text>
+<text x="451" y="184" font-size="13" fill="#222222" text-anchor="middle">Şematik, ölçeksizdir.</text>
+<text x="513" y="25" font-size="13" fill="#222222" text-anchor="middle">Kuzey</text>
+<path d="M513 52 V32 M508 40 L513 32 L518 40" fill="none" stroke="#222222" stroke-width="1.6"/>
+</svg>

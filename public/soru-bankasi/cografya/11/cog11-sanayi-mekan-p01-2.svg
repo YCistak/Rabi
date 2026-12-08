@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 242" width="600" height="242" font-family="Nunito, sans-serif">
+<rect width="600" height="242" fill="#ffffff"/>
+<text x="24" y="29" text-anchor="start" font-size="16" fill="#222222">Üretim tesisleri ve ana yollar</text>
+<rect x="24" y="43" width="500" height="136" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<line x1="25" y1="116" x2="523" y2="116" stroke="#6b7480" stroke-width="2"/>
+<line x1="270" y1="44" x2="270" y2="178" stroke="#6b7480" stroke-width="2"/>
+<circle cx="60" cy="104" r="5" fill="#c8642a"/>
+<circle cx="99" cy="127" r="5" fill="#c8642a"/>
+<circle cx="150" cy="107" r="5" fill="#c8642a"/>
+<circle cx="198" cy="126" r="5" fill="#c8642a"/>
+<circle cx="238" cy="105" r="5" fill="#c8642a"/>
+<circle cx="306" cy="127" r="5" fill="#c8642a"/>
+<circle cx="351" cy="105" r="5" fill="#c8642a"/>
+<circle cx="397" cy="125" r="5" fill="#c8642a"/>
+<circle cx="448" cy="105" r="5" fill="#c8642a"/>
+<circle cx="498" cy="128" r="5" fill="#c8642a"/>
+<circle cx="421" cy="67" r="5" fill="#c8642a"/>
+<text x="565" y="26" text-anchor="middle" font-size="16" fill="#222222">K</text>
+<line x1="565" y1="57" x2="565" y2="33" stroke="#222222" stroke-width="2"/>
+<path d="M 561 39 L 565 32 L 569 39" fill="none" stroke="#222222" stroke-width="1.5"/>
+<circle cx="36" cy="206" r="5" fill="#c8642a"/>
+<text x="49" y="211" text-anchor="start" font-size="16" fill="#222222">Üretim tesisi</text>
+<line x1="188" y1="206" x2="221" y2="206" stroke="#6b7480" stroke-width="2"/>
+<text x="230" y="211" text-anchor="start" font-size="16" fill="#222222">Ana yol</text>
+<text x="573" y="232" text-anchor="end" font-size="13" fill="#222222">Ölçeksizdir.</text>
+</svg>
