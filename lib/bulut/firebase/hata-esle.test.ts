@@ -25,6 +25,13 @@ describe('firebaseHatasiniEsle', () => {
     expect(firebaseHatasiniEsle(kodlu('', 'The user canceled the sign-in flow.')).kod).toBe('iptal')
   })
 
+  it('iOS Apple iptalini (ASAuthorizationError 1001) ve "cancelled" yazımını tanır', () => {
+    expect(
+      firebaseHatasiniEsle(kodlu('', "The operation couldn't be completed. (com.apple.AuthenticationServices.AuthorizationError error 1001.)")).kod,
+    ).toBe('iptal')
+    expect(firebaseHatasiniEsle(kodlu('', 'Sign-in cancelled by user')).kod).toBe('iptal')
+  })
+
   it('yanlış parola ile kullanıcı yok aynı mesajı verir (numaralandırma)', () => {
     const a = firebaseHatasiniEsle(kodlu('auth/wrong-password'))
     const b = firebaseHatasiniEsle(kodlu('auth/user-not-found'))

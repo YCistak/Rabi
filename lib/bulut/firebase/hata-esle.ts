@@ -10,7 +10,7 @@ import { BulutHatasi, type BulutHataKodu } from '../hata'
 const TABLO: Array<{ ara: RegExp; kod: BulutHataKodu; mesaj: string }> = [
   { ara: /network-request-failed|unavailable/, kod: 'cevrimdisi', mesaj: 'Bağlantı yok. İnternetini kontrol edip tekrar dene.' },
   { ara: /too-many-requests|quota-exceeded|resource-exhausted/, kod: 'kota', mesaj: 'Çok fazla deneme yapıldı ya da günlük sınır doldu. Biraz sonra tekrar dene.' },
-  { ara: /user-cancelled|popup-closed-by-user|cancelled-popup-request|canceled|12501/, kod: 'iptal', mesaj: 'Giriş iptal edildi.' },
+  { ara: /user-cancelled|popup-closed-by-user|cancelled-popup-request|cancell?ed|12501|authorizationerror error 1001/, kod: 'iptal', mesaj: 'Giriş iptal edildi.' },
   { ara: /requires-recent-login/, kod: 'yenidenGirisGerek', mesaj: 'Bu işlem için yeniden giriş yapman gerekiyor.' },
   { ara: /email-already-in-use|account-exists-with-different-credential|credential-already-in-use/, kod: 'cakisma', mesaj: 'Bu e-posta ile zaten bir hesap var. Hesabı oluştururken kullandığın yöntemle gir.' },
   { ara: /invalid-email|weak-password|missing-email|missing-password|invalid-credential-format/, kod: 'gecersiz', mesaj: 'E-posta ya da parola geçersiz. Parola en az 8 karakter olmalı.' },
