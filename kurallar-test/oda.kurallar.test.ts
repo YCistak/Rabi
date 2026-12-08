@@ -88,6 +88,22 @@ describe('RTDB: oda kurma', () => {
     await assertFails(hesap('B', false).database().ref(`odalar/ZZZZZZZZZZ`).set(yeni('B')))
   })
 
+  it('doğrulanmamış e-posta hesabı sahipOda işareti yazamaz ama hesap silme temizliği (silme, okuma) açık', async () => {
+    const d = hesap('A', false).database()
+    await assertFails(d.ref('sahipOda/A').set(KOD))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref('sahipOda/A').set(KOD)
+    })
+    await assertSucceeds(d.ref('sahipOda/A').get())
+    await assertSucceeds(d.ref('sahipOda/A').remove())
+  })
+
+  it('doğrulanmamış e-posta hesabı kendi odasını silebilir (hesap silme), Google doğrulamasız da kurar', async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A') })
+    await assertSucceeds(hesap('A', false).database().ref(`odalar/${KOD}`).remove())
+    await assertSucceeds(hesap('G', false, 'apple.com').database().ref(`odalar/BCDEFGH234`).set(yeni('G')))
+  })
+
   it('başkası adına sahip, ek izinli, ek üye ya da bozuk kod reddedilir', async () => {
     const a = hesap('A').database()
     await assertFails(a.ref(`odalar/${KOD}`).set(yeni('B')))

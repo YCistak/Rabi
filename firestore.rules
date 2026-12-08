@@ -83,9 +83,10 @@ service cloud.firestore {
     //   - yalnız sahibi okur/yazar (request.auth.uid == {uid});
     //   - giriş yöntemi Google, Apple ya da e-posta/şifre (anonim yok);
     //   - yedek yalnız açık rızayla gönderilir: zarfta riza_surumu >= 1;
-    //   - e-posta doğrulaması YEDEK İÇİN ŞART DEĞİL (karar: doğrulanmamış
-    //     hesap yalnız yedek yapabilir); arkadaş/sıralama/oda için
-    //     dogrulanmis() kullanılır (Faz 2 bölümü aşağıda);
+    //   - yazma için dogrulanmis() şart: Google/Apple ya da e-postası doğrulanmış
+    //     e-posta/şifre hesabı (karar değişti: doğrulanmamış hesap yedek de yazamaz).
+    //     İSTİSNA: okuma (get/list) ve silme yalnız sahiplik ister; hesap silme
+    //     akışı (tumunuSil: önce listeler, sonra siler) doğrulanmamış hesapta da çalışmalı;
     //   - sürüm kilidi: yeni belge surum == 1, güncelleme surum + 1;
     //   - alanlar sayılı, içerik en çok 900000 karakter (istemci baytla
     //     ölçer, 1 MiB belge sınırının altında kalır);
@@ -100,8 +101,9 @@ service cloud.firestore {
       return request.auth.token.firebase.sign_in_provider in ['google.com', 'apple.com', 'password'];
     }
 
-    // Arkadaş, sıralama, oda: e-postası doğrulanmış ya da
-    // Google/Apple ile girmiş hesap.
+    // Yedek yazma, arkadaş, sıralama, oda: e-postası doğrulanmış ya da
+    // Google/Apple ile girmiş hesap (sign_in_provider 'password' ise
+    // email_verified şart). Tek tanım burada; hesap silme yolları kullanmaz.
     function dogrulanmis() {
       return request.auth != null
         && (request.auth.token.email_verified == true
@@ -126,10 +128,10 @@ service cloud.firestore {
 
     match /kullanicilar/{uid}/belgeler/{belge} {
       allow get, list: if sahibi(uid);
-      allow create: if sahibi(uid) && girisYontemiGecerli()
+      allow create: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && zarfGecerli(request.resource.data, belge)
         && request.resource.data.surum == 1;
-      allow update: if sahibi(uid) && girisYontemiGecerli()
+      allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && zarfGecerli(request.resource.data, belge)
         && request.resource.data.surum == resource.data.surum + 1
         && request.resource.data.anahtar == resource.data.anahtar;
