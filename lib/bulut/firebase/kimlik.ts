@@ -14,7 +14,7 @@ import {
   type User,
 } from 'firebase/auth'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
-import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
+import type { EpostaDevamSonucu, KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 import { kimlikAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 
@@ -35,6 +35,14 @@ function kullaniciyaCevir(u: User | null): Kullanici | null {
     eposta: u.email ?? undefined,
     ...(Number.isFinite(olusturma) ? { olusturma } : {}),
   }
+}
+
+const YANLIS_SIFRE = 'Şifre yanlış. Hesabı Google veya Apple ile açtıysan o düğmeyle gir.'
+
+/** Firebase hata kodu + mesajı, küçük harfle (eşleme için). */
+function hataMetni(hata: unknown): string {
+  const o = (typeof hata === 'object' && hata !== null ? hata : {}) as { code?: unknown; message?: unknown }
+  return `${String(o.code ?? '')} ${String(o.message ?? '')}`.toLowerCase()
 }
 
 /** Her işlem aynı kalıpla biter: istisna → `BulutHatasi` → `Sonuc`. */
@@ -102,6 +110,30 @@ class FirebaseKimlik implements KimlikSaglayici {
     })
   }
 
+  epostaIleDevam(eposta: string, parola: string): Promise<Sonuc<EpostaDevamSonucu>> {
+    return sarmala(async () => {
+      const e = eposta.trim()
+      const auth = kimlikAl()
+      try {
+        const g = await signInWithEmailAndPassword(auth, e, parola)
+        return { kullanici: kullaniciyaCevir(g.user) as Kullanici, yeniHesap: false }
+      } catch (ilk) {
+        const kod = hataMetni(ilk)
+        if (/wrong-password/.test(kod)) throw new BulutHatasi('yetki', YANLIS_SIFRE, ilk)
+        // Numaralandırma koruması açıkken "hesap yok" ile "parola yanlış" aynı kodu verir.
+        if (!/invalid-credential|user-not-found|invalid-login-credentials/.test(kod)) throw ilk
+      }
+      try {
+        const g = await createUserWithEmailAndPassword(auth, e, parola)
+        return { kullanici: kullaniciyaCevir(g.user) as Kullanici, yeniHesap: true }
+      } catch (ikinci) {
+        // Hesap zaten var: demek ki ilk denemedeki hata yanlış paroladan.
+        if (/email-already-in-use/.test(hataMetni(ikinci))) throw new BulutHatasi('yetki', YANLIS_SIFRE, ikinci)
+        throw ikinci
+      }
+    })
+  }
+
   async dogrulamaGonder(): Promise<Sonuc<void>> {
     const u = kimlikAl().currentUser
     if (!u) return basarisiz('yetki', 'Önce giriş yapmalısın.')
@@ -113,6 +145,9 @@ class FirebaseKimlik implements KimlikSaglayici {
     if (!u) return basarisiz('yetki', 'Önce giriş yapmalısın.')
     return sarmala(async () => {
       await u.reload()
+      // Kurallar `email_verified` iddiasını kimlik jetonundan okur; jeton tazelenmezse
+      // doğrulama sonrası da ~1 saat reddedilir.
+      await u.getIdToken(true)
       return u.emailVerified
     })
   }

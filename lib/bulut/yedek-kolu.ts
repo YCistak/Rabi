@@ -32,7 +32,7 @@ export function useYedekleme(kimlik: KimlikKolu): YedekKolu {
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<YedekBilgisi | null>(null)
   const uid = kimlik.kullanici?.uid ?? null
-  const izinli = Boolean(uid && kimlik.rizaVar)
+  const izinli = Boolean(uid && kimlik.rizaVar && kimlik.cevrimiciKullanilabilir)
 
   useEffect(() => senkronYoneticisi().abone(setDurum), [])
 

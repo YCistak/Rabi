@@ -1,5 +1,6 @@
 import type { KimlikSaglayici } from '../arayuzler/kimlik'
 import { bulutDepoAl } from '../kablolama'
+import { cevrimiciKullanilabilirMi } from '../kullanilabilir'
 import { rizaGecerliMi } from '../riza'
 import { yerelRizaDeposu } from '../yerel-riza'
 import { yerelDurumDeposu } from './durum'
@@ -29,7 +30,8 @@ const tarayiciYerel: YerelErisim = {
 }
 
 export function izinVarMi(kimlik: KimlikSaglayici, uid: string): boolean {
-  return kimlik.mevcut()?.uid === uid && rizaGecerliMi(yerelRizaDeposu.oku(uid))
+  const k = kimlik.mevcut()
+  return k?.uid === uid && cevrimiciKullanilabilirMi(k, kimlik.epostaDogrulandiMi()) && rizaGecerliMi(yerelRizaDeposu.oku(uid))
 }
 
 export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Promise<boolean> {

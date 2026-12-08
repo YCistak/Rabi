@@ -38,6 +38,7 @@ vi.mock('firebase/auth', () => ({
 }))
 vi.mock('./baslat', () => ({ kimlikAl: () => ({ currentUser: kullanici() }) }))
 
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth'
 import { firebaseKimlikOlustur } from './kimlik'
 
 describe('FirebaseKimlik.hesabiSil', () => {
@@ -92,5 +93,62 @@ describe('FirebaseKimlik.hesabiSil', () => {
     const k = firebaseKimlikOlustur()
     const s = await k.hesabiSil(async () => {})
     expect(!s.tamam && s.hata.kod).toBe('yenidenGirisGerek')
+  })
+})
+
+describe('FirebaseKimlik.epostaIleDevam', () => {
+  const giris = vi.mocked(signInWithEmailAndPassword)
+  const kayit = vi.mocked(createUserWithEmailAndPassword)
+  const hata = (code: string) => Object.assign(new Error(code), { code })
+  const basari = { user: { uid: 'e1', providerData: [{ providerId: 'password' }], email: 'a@b.c' } } as never
+
+  beforeEach(() => {
+    giris.mockReset()
+    kayit.mockReset()
+  })
+
+  it('giriş başarılıysa hesap açmaz', async () => {
+    giris.mockResolvedValueOnce(basari)
+    const s = await firebaseKimlikOlustur().epostaIleDevam(' a@b.c ', 'parola123')
+    expect(s.tamam && s.deger.yeniHesap).toBe(false)
+    expect(kayit).not.toHaveBeenCalled()
+    expect(giris.mock.calls[0]?.[1]).toBe('a@b.c')
+  })
+
+  it.each(['auth/invalid-credential', 'auth/user-not-found'])('%s gelirse hesap açar', async (kod) => {
+    giris.mockRejectedValueOnce(hata(kod))
+    kayit.mockResolvedValueOnce(basari)
+    const s = await firebaseKimlikOlustur().epostaIleDevam('a@b.c', 'parola123')
+    expect(s.tamam && s.deger.yeniHesap).toBe(true)
+  })
+
+  it('kayıt email-already-in-use verirse "Şifre yanlış" (yetki)', async () => {
+    giris.mockRejectedValueOnce(hata('auth/invalid-credential'))
+    kayit.mockRejectedValueOnce(hata('auth/email-already-in-use'))
+    const s = await firebaseKimlikOlustur().epostaIleDevam('a@b.c', 'yanlis')
+    expect(!s.tamam && s.hata.kod).toBe('yetki')
+    expect(!s.tamam && s.hata.message).toContain('Şifre yanlış')
+  })
+
+  it('doğrudan wrong-password da "Şifre yanlış"; hesap açılmaz', async () => {
+    giris.mockRejectedValueOnce(hata('auth/wrong-password'))
+    const s = await firebaseKimlikOlustur().epostaIleDevam('a@b.c', 'yanlis')
+    expect(!s.tamam && s.hata.message).toContain('Şifre yanlış')
+    expect(kayit).not.toHaveBeenCalled()
+  })
+
+  it('weak-password anlaşılır Türkçe mesaj verir', async () => {
+    giris.mockRejectedValueOnce(hata('auth/invalid-credential'))
+    kayit.mockRejectedValueOnce(hata('auth/weak-password'))
+    const s = await firebaseKimlikOlustur().epostaIleDevam('a@b.c', 'zayif')
+    expect(!s.tamam && s.hata.kod).toBe('gecersiz')
+    expect(!s.tamam && s.hata.message).toContain('zayıf')
+  })
+
+  it('ağ hatası ve çok deneme hesap açmayı denemeden döner', async () => {
+    giris.mockRejectedValueOnce(hata('auth/network-request-failed'))
+    const s = await firebaseKimlikOlustur().epostaIleDevam('a@b.c', 'parola123')
+    expect(!s.tamam && s.hata.kod).toBe('cevrimdisi')
+    expect(kayit).not.toHaveBeenCalled()
   })
 })

@@ -13,6 +13,7 @@ import type { ArkadasKaydi, EngelKaydi, GelenIstek, HaftalikOzet, Profil } from 
 import type { Sonuc } from './hata'
 import type { KimlikKolu } from './kimlik-kolu'
 import { arkadasServisiAl } from './kablolama'
+import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { haftaKodu, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
 import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
@@ -61,8 +62,7 @@ export type ArkadasKolu = {
 
 /** Rules `dogrulanmis()` ile aynı koşul. */
 export function arkadasVerilebilirMi(kimlik: Pick<KimlikKolu, 'kullanici' | 'epostaDogrulandi'>): boolean {
-  const k = kimlik.kullanici
-  return Boolean(k && (k.saglayici !== 'eposta' || kimlik.epostaDogrulandi))
+  return cevrimiciKullanilabilirMi(kimlik.kullanici, kimlik.epostaDogrulandi)
 }
 
 export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {

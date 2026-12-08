@@ -1,5 +1,5 @@
 import { BulutHatasi, basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
-import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
+import type { EpostaDevamSonucu, KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 
 type Hesap = { uid: string; eposta: string; parola: string | null; saglayici: Saglayici; dogrulandi: boolean; olusturma: number }
 
@@ -102,6 +102,22 @@ export class BellekKimlik implements KimlikSaglayici {
     this.oturum = hesap
     this.bildir()
     return tamam(this.kullanici(hesap) as Kullanici)
+  }
+
+  async epostaIleDevam(eposta: string, parola: string): Promise<Sonuc<EpostaDevamSonucu>> {
+    const e = eposta.trim().toLowerCase()
+    const hesap = this.eposta(e)
+    // Gerçek adapter gibi: önce giriş; olmazsa (hesap yok ya da yanlış parola) kayıt dener.
+    if (hesap && hesap.parola !== null && hesap.parola === parola) {
+      const g = await this.epostaIleGiris(eposta, parola)
+      return g.tamam ? tamam({ kullanici: g.deger, yeniHesap: false }) : g
+    }
+    if (hesap) {
+      const hata = this.basla()
+      return hata ?? basarisiz('yetki', 'Şifre yanlış.')
+    }
+    const k = await this.epostaIleKayit(eposta, parola)
+    return k.tamam ? tamam({ kullanici: k.deger, yeniHesap: true }) : k
   }
 
   async dogrulamaGonder(): Promise<Sonuc<void>> {

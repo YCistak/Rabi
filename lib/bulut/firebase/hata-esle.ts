@@ -13,7 +13,8 @@ const TABLO: Array<{ ara: RegExp; kod: BulutHataKodu; mesaj: string }> = [
   { ara: /user-cancelled|popup-closed-by-user|cancelled-popup-request|cancell?ed|12501|authorizationerror error 1001/, kod: 'iptal', mesaj: 'Giriş iptal edildi.' },
   { ara: /requires-recent-login/, kod: 'yenidenGirisGerek', mesaj: 'Bu işlem için yeniden giriş yapman gerekiyor.' },
   { ara: /email-already-in-use|account-exists-with-different-credential|credential-already-in-use/, kod: 'cakisma', mesaj: 'Bu e-posta ile zaten bir hesap var. Hesabı oluştururken kullandığın yöntemle gir.' },
-  { ara: /invalid-email|weak-password|missing-email|missing-password|invalid-credential-format/, kod: 'gecersiz', mesaj: 'E-posta ya da parola geçersiz. Parola en az 8 karakter olmalı.' },
+  { ara: /weak-password/, kod: 'gecersiz', mesaj: 'Parola çok zayıf. En az 8 karakter olsun; harf ve rakam karıştır.' },
+  { ara: /invalid-email|missing-email|missing-password|invalid-credential-format/, kod: 'gecersiz', mesaj: 'E-posta ya da parola geçersiz. Parola en az 8 karakter olmalı.' },
   { ara: /invalid-credential|wrong-password|user-not-found|invalid-login-credentials/, kod: 'yetki', mesaj: 'E-posta ya da parola yanlış.' },
   { ara: /user-disabled|permission-denied|operation-not-allowed|unauthorized-domain/, kod: 'yetki', mesaj: 'Bu giriş yöntemi şu an kullanılamıyor.' },
 ]

@@ -21,6 +21,10 @@ describe('firebaseHatasiniEsle', () => {
     expect(firebaseHatasiniEsle(kodlu(code)).kod).toBe(beklenen)
   })
 
+  it('weak-password kendi mesajını alır', () => {
+    expect(firebaseHatasiniEsle(kodlu('auth/weak-password')).message).toContain('zayıf')
+  })
+
   it('eklentinin iptal kodunu (mesajdan) tanır', () => {
     expect(firebaseHatasiniEsle(kodlu('', 'The user canceled the sign-in flow.')).kod).toBe('iptal')
   })

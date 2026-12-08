@@ -113,4 +113,40 @@ describe('BellekKimlik — kimlik akışı', () => {
     expect(!a.tamam && a.hata.kod).toBe('yetki')
     expect(!b.tamam && b.hata.kod).toBe('yetki')
   })
+
+  describe('epostaIleDevam (tek adımlı giriş)', () => {
+    it('hesap yoksa açar (yeniHesap), doğrulanmamış başlar', async () => {
+      const k = new BellekKimlik()
+      const s = await k.epostaIleDevam('Yeni@Ornek.test', 'gizli-parola')
+      expect(s.tamam && s.deger.yeniHesap).toBe(true)
+      expect(k.mevcut()?.eposta).toBe('yeni@ornek.test')
+      expect(k.epostaDogrulandiMi()).toBe(false)
+    })
+
+    it('hesap varsa doğru parolayla girer (yeniHesap yok)', async () => {
+      const k = new BellekKimlik()
+      await k.epostaIleKayit('a@b.test', 'gizli-parola')
+      await k.cikisYap()
+      const s = await k.epostaIleDevam('a@b.test', 'gizli-parola')
+      expect(s.tamam && s.deger.yeniHesap).toBe(false)
+      expect(k.mevcut()?.eposta).toBe('a@b.test')
+    })
+
+    it('hesap varsa yanlış parolayla "Şifre yanlış" verir, yeni hesap açmaz', async () => {
+      const k = new BellekKimlik()
+      await k.epostaIleKayit('a@b.test', 'gizli-parola')
+      await k.cikisYap()
+      const s = await k.epostaIleDevam('a@b.test', 'yanlis-parola')
+      expect(!s.tamam && s.hata.kod).toBe('yetki')
+      expect(!s.tamam && s.hata.message).toContain('Şifre yanlış')
+      expect(k.mevcut()).toBeNull()
+    })
+
+    it('kısa parola hesap açmayı reddeder', async () => {
+      const k = new BellekKimlik()
+      const s = await k.epostaIleDevam('a@b.test', '123')
+      expect(!s.tamam && s.hata.kod).toBe('gecersiz')
+      expect(k.mevcut()).toBeNull()
+    })
+  })
 })

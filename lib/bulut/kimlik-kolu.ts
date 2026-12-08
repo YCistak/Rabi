@@ -21,6 +21,7 @@ import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from '
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
 import { yerelProfilIpucu } from './yerel-profil'
 import { tamamBos } from './hata'
+import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { senkronDurumunuSil, senkronuDurdur } from './senkron/baslatici'
 
 export type KimlikBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -32,14 +33,22 @@ export type KimlikKolu = {
   kullanilamiyor: boolean
   kullanici: Kullanici | null
   epostaDogrulandi: boolean
+  /**
+   * Bulut yedeği, arkadaşlar, sıralama ve oda kullanılabilir mi: Google/Apple ya da
+   * e-postası doğrulanmış hesap. Doğrulanmamış e-posta hesabı yalnız çıkış yapabilir,
+   * doğrulama bağlantısını yenileyebilir ve hesabını silebilir.
+   */
+  cevrimiciKullanilabilir: boolean
+  /** "Tekrar gönder" için kalan bekleme (sn); 0 ise gönderilebilir. */
+  tekrarGonderBekleme: number
   /** Apple girişi yalnız iOS'ta var (Android'de gösterilmez, plan §6). */
   appleVar: boolean
   mesgul: boolean
   bilgi: KimlikBilgisi | null
   googleIleGir: () => Promise<void>
   appleIleGir: () => Promise<void>
-  epostaIleGir: (eposta: string, parola: string) => Promise<void>
-  epostaIleKayitOl: (eposta: string, parola: string) => Promise<void>
+  /** Tek adım: giriş dener, hesap yoksa açar (yeni hesapta doğrulama e-postası gider). */
+  epostaIleDevam: (eposta: string, parola: string) => Promise<void>
   sifreSifirla: (eposta: string) => Promise<void>
   dogrulamaGonder: () => Promise<void>
   dogrulamayiYenile: () => Promise<void>
@@ -61,6 +70,9 @@ export type KimlikKolu = {
   /** Silme `yenidenGirisGerek` ile durdu; ekran "yeniden giriş yap ve sil" sunar. */
   yenidenGirisGerek: boolean
 }
+
+/** Doğrulama e-postasını art arda göndermeye karşı bekleme (sn). */
+export const DOGRULAMA_BEKLEME_SN = 60
 
 /** Silme hatalarının Türkçe karşılığı; öbür hatalar adapter'ın kendi mesajıyla gösterilir. */
 export function silmeHataMetni(kod: string, mesaj: string): string {
@@ -97,6 +109,9 @@ export function useKimlik(): KimlikKolu {
   const [kullanici, setKullanici] = useState<Kullanici | null>(null)
   const [epostaDogrulandi, setEpostaDogrulandi] = useState(false)
   const [mesgul, setMesgul] = useState(false)
+  // Son doğrulama e-postasının gönderildiği an (epoch ms) ve ekranı tazeleyen saniye sayacı.
+  const [sonGonderim, setSonGonderim] = useState<number | null>(null)
+  const [simdi, setSimdi] = useState(() => Date.now())
   const [bilgi, setBilgi] = useState<KimlikBilgisi | null>(null)
   const [rizaVar, setRizaVar] = useState(false)
   const [yasReddi, setYasReddi] = useState<KimlikKolu['yasReddi']>(false)
@@ -133,6 +148,19 @@ export function useKimlik(): KimlikKolu {
     }
   }, [])
 
+  useEffect(() => {
+    if (sonGonderim === null) return
+    const t = setInterval(() => {
+      const n = Date.now()
+      setSimdi(n)
+      if (n - sonGonderim >= DOGRULAMA_BEKLEME_SN * 1000) clearInterval(t)
+    }, 1000)
+    return () => clearInterval(t)
+  }, [sonGonderim])
+
+  const tekrarGonderBekleme =
+    sonGonderim === null ? 0 : Math.max(0, Math.ceil((sonGonderim + DOGRULAMA_BEKLEME_SN * 1000 - simdi) / 1000))
+
   /** İşlemi çalıştırır; `iptal` kodu sessiz geçilir, başarıda `basari` metni gösterilir. */
   const calistir = useCallback(async <T,>(is: (s: KimlikSaglayici) => Promise<Sonuc<T>>, basari?: string) => {
     const s = saglayici.current
@@ -158,22 +186,58 @@ export function useKimlik(): KimlikKolu {
     kullanilamiyor,
     kullanici,
     epostaDogrulandi,
+    cevrimiciKullanilabilir: cevrimiciKullanilabilirMi(kullanici, epostaDogrulandi),
+    tekrarGonderBekleme,
     appleVar: Capacitor.getPlatform() === 'ios',
     mesgul,
     bilgi,
     googleIleGir: () => calistir((s) => s.girisYap('google')),
     appleIleGir: () => calistir((s) => s.girisYap('apple')),
-    epostaIleGir: (e, p) => calistir((s) => s.epostaIleGiris(e, p)),
-    epostaIleKayitOl: async (e, p) => {
-      await calistir((s) => s.epostaIleKayit(e, p))
-      // Kayıt başarılıysa doğrulama e-postası hemen gönderilir (plan §6.2).
-      if (saglayici.current?.mevcut()) {
-        await calistir((s) => s.dogrulamaGonder(), 'Hesap açıldı. Doğrulama e-postası gönderildi; gelen kutunu ve spam klasörünü kontrol et.')
+    epostaIleDevam: async (e, p) => {
+      const s = saglayici.current
+      if (!s) return
+      setMesgul(true)
+      setBilgi(null)
+      let yeniHesap = false
+      try {
+        const sonuc = await s.epostaIleDevam(e, p)
+        if (!sonuc.tamam) {
+          if (sonuc.hata.kod !== 'iptal') setBilgi({ tur: 'hata', metin: sonuc.hata.message })
+          return
+        }
+        yeniHesap = sonuc.deger.yeniHesap
+        setEpostaDogrulandi(s.epostaDogrulandiMi())
+      } finally {
+        setMesgul(false)
+      }
+      // Yeni hesapta doğrulama e-postası hemen gönderilir (plan §6.2).
+      if (yeniHesap) {
+        await calistir((x) => x.dogrulamaGonder(), 'Hesap açıldı. Doğrulama e-postası gönderildi; gelen kutunu ve spam klasörünü kontrol et.')
+        setSonGonderim(Date.now())
+        setSimdi(Date.now())
       }
     },
     sifreSifirla: (e) =>
       calistir((s) => s.sifreSifirla(e), 'Bu adreste bir hesap varsa şifre sıfırlama e-postası gönderildi. Günlük gönderim sınırı olduğundan birkaç dakika bekle.'),
-    dogrulamaGonder: () => calistir((s) => s.dogrulamaGonder(), 'Doğrulama e-postası gönderildi.'),
+    dogrulamaGonder: async () => {
+      if (tekrarGonderBekleme > 0) return
+      const s = saglayici.current
+      if (!s) return
+      setMesgul(true)
+      setBilgi(null)
+      try {
+        const sonuc = await s.dogrulamaGonder()
+        if (sonuc.tamam) {
+          setSonGonderim(Date.now())
+          setSimdi(Date.now())
+          setBilgi({ tur: 'bilgi', metin: 'Doğrulama e-postası gönderildi.' })
+        } else if (sonuc.hata.kod !== 'iptal') {
+          setBilgi({ tur: 'hata', metin: sonuc.hata.message })
+        }
+      } finally {
+        setMesgul(false)
+      }
+    },
     dogrulamayiYenile: async () => {
       const s = saglayici.current
       if (!s) return
