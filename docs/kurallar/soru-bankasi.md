@@ -121,7 +121,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   boyu, İleri al, Temizle onaylı; çubuğun üstünde, yukarı açılır). Üstte yalnız ince başlık çubuğu kalır:
   araçlar başparmağın yanında, soru ekranın üstünden başlar. Sayfa görünümünde gizli. Kalem seçiliyken her
   yere yazılır: kâğıda da sorunun üstüne de. El'deyken kâğıdın başında "Kalemi seç, buraya yaz" düğmesi
-  durur (o soruda çizim yokken).
+  durur (o soruda çizim yokken). El seçiliyken ayar düğmesi pasiftir (`disabled`, soluk) ve açık ayar kartı kapanır.
 - **Alttaki A–E şık çubuğu ve uzun basış / kaydırma / sağ tıkla eleme kaldırıldı — kullanıcı kararı
   2026-12** (cevap sorudaki listeden veriliyor; uzun basış görünmez ve kaydırmayla karışıyordu). Geri getirme.
 - **Şık listesi** (`SoruKagidi`): kökün altında sıkışık — çözerken kısa ve orta şıklar 2 sütun (eleme

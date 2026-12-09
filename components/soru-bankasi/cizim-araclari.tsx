@@ -110,11 +110,13 @@ export function AracCubugu({
       <button
         type="button"
         onClick={onAyar}
+        disabled={ayar.arac === 'el'}
+        aria-disabled={ayar.arac === 'el'}
         aria-expanded={ayarAcik}
         aria-label="Renk, kalınlık, temizle"
         title="Renk, kalınlık, temizle"
         className={cn(
-          'grid size-11 shrink-0 place-items-center rounded-[14px] active:scale-[0.92]',
+          'grid size-11 shrink-0 place-items-center rounded-[14px] active:scale-[0.92] disabled:opacity-30 disabled:active:scale-100',
           ayarAcik && 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]',
         )}
       >

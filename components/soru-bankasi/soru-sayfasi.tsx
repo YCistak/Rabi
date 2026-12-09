@@ -507,6 +507,8 @@ export function TestOturumu({
   const aracSec = (yeni: KaralamaAraci) => {
     aracSecildi.current = true
     setAyar((eski) => ({ ...eski, arac: yeni }))
+    // El'de ayar düğmesi pasif; açık kart kalmasın.
+    if (yeni === 'el') setAyarPaneli(false)
   }
   const girdiGeldi = (tur: GirdiTuru): KaralamaAraci => {
     if (!cizimHazir) return 'el'
@@ -789,13 +791,13 @@ export function TestOturumu({
                 <AracCubugu
                   ayar={aracAyari}
                   geriAlinabilir={gecmis.geri.length > 0}
-                  ayarAcik={ayarPaneli}
+                  ayarAcik={ayarPaneli && arac !== 'el'}
                   kilitli={!cizimHazir}
                   onSec={aracSec}
                   onGeriAl={geriAl}
                   onAyar={() => setAyarPaneli((a) => !a)}
                 />
-                {ayarPaneli && (
+                {ayarPaneli && arac !== 'el' && (
                   <AracAyarPaneli
                     ayar={aracAyari}
                     ileriAlinabilir={gecmis.ileri.length > 0}
