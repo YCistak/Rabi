@@ -1,20 +1,22 @@
 'use client'
 
 /**
- * Çevrimiçi → Arkadaşlar (Faz 2; Çalışma Odası Faz 3'te alt kart olarak eklendi): kullanıcı adı seçimi, kodum, kodla ekle,
+ * Çevrimiçi → Arkadaşlar (Faz 2; Çalışma Odası Faz 3'te alt kart olarak eklendi): kodum, kodla ekle,
  * istekler, liste, arkadaş kartı ve arkadaşlar arası haftalık sıralama.
  *
  * Yeni mekanik yok: avatar yok (kullanıcı adı + rozet sayısı + istatistikler),
  * genel sıralama yok (yalnız arkadaşlar), sohbet ve serbest metin yok
  * (şikâyet sebebi sabit seçenek). Soru Takibi elle girildiği için kartta
  * "elle girildi" notu durur. Mantık `lib/bulut/arkadas*` altında; burası çizer.
+ * İlk kullanıcı adı seçimi burada değil, `kullanici-adi-adimi.tsx`te (girişten
+ * sonra ilk adım); burada yalnız adı değiştirme formu (`KullaniciAdiDegistir`) var.
  */
 
 import { useEffect, useState } from 'react'
 import { Ban, Check, Copy, Flag, RefreshCw, UserMinus, UserPlus, X } from 'lucide-react'
 import { Alan, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
 import { CalismaOdasiKarti } from '@/components/ekranlar/calisma-odasi'
-import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
+import type { ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
 import { METRIK_ADLARI, haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
@@ -38,49 +40,28 @@ const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
 
 const oyunAdi = (id: string) => OYUNLAR.find((o) => o.id === id)?.ad ?? id
 
-/** Çevrimiçi ekranının Arkadaşlar bölümü; yalnız giriş + rıza varken çizilir. */
+/**
+ * Çevrimiçi ekranının Arkadaşlar bölümü; giriş + rıza + kullanıcı adı varken
+ * çizilir (`ark` üst ekrandan gelir: profil tek yerde okunur).
+ */
 export function ArkadaslarBolumu({
   kimlik,
+  ark,
   onSeansBitti,
 }: {
   kimlik: KimlikKolu
+  ark: ArkadasKolu
   /** Çalışma Odası'nda biten çalışma turu (yerel pomodoro geçmişine eklenir). */
   onSeansBitti: (seans: PomodoroSeans) => void
 }) {
-  const ark = useArkadas(kimlik)
   const [sekme, setSekme] = useState<Sekme>('siralama')
 
-  if (!ark.kullanilabilir) {
-    return (
-      <Kart className="space-y-2">
-        <div className="text-[15px] font-bold">Arkadaşlar</div>
-        {ark.bilgi ? (
-          <Not tur="uyari">{ark.bilgi.metin}</Not>
-        ) : (
-          <Not tur="uyari">
-            Arkadaş özellikleri için e-postanı doğrulaman gerekiyor. Doğruladıktan sonra yukarıdaki “Doğruladım”a dokun.
-          </Not>
-        )}
-      </Kart>
-    )
-  }
-  if (ark.profil === undefined) {
-    return (
-      <Kart>
-        <Not>Yükleniyor…</Not>
-      </Kart>
-    )
-  }
-  // Rıza sonrası, arkadaş özelliklerinden önce zorunlu adım.
-  if (ark.profil === null) return <AdKarti ark={ark} ilk />
+  if (!ark.kullanilabilir || !ark.profil) return null
 
   return (
     <div className="space-y-3">
       <Kart className="space-y-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="text-[15px] font-bold">Arkadaşlar</div>
-          <div className="text-sm font-semibold text-muted-foreground">@{ark.profil.kullaniciAdi}</div>
-        </div>
+        <div className="text-[15px] font-bold">Arkadaşlar</div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Arkadaş bölümleri">
           <Cip secili={sekme === 'siralama'} onClick={() => setSekme('siralama')}>
@@ -111,19 +92,15 @@ export function ArkadaslarBolumu({
       </Kart>
 
       <CalismaOdasiKarti uid={kimlik.kullanici?.uid ?? null} ark={ark} onSeansBitti={onSeansBitti} />
-
-      <AdKarti ark={ark} />
     </div>
   )
 }
 
-/** Kullanıcı adı seçimi (ilk kurulumda zorunlu) ve değiştirme. */
-function AdKarti({ ark, ilk = false }: { ark: ArkadasKolu; ilk?: boolean }) {
-  const [acik, setAcik] = useState(ilk)
+/** Kullanıcı adını değiştirme formu (hesap kartında "Değiştir"le açılır). */
+export function KullaniciAdiDegistir({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }) {
   const [ad, setAd] = useState('')
   const [hata, setHata] = useState<string | null>(null)
   const profil = ark.profil
-
   const sonuc = ad.trim() === '' ? null : kullaniciAdiniDogrula(ad)
   const kalan = profil ? adDegisimiKalanMs(profil.adDegisim, Date.now()) : 0
   const kalanGun = Math.ceil(kalan / 86_400_000)
@@ -134,77 +111,55 @@ function AdKarti({ ark, ilk = false }: { ark: ArkadasKolu; ilk?: boolean }) {
     setHata(null)
     const h = await ark.adKoy(ad)
     if (h) setHata(h)
-    else {
-      setAd('')
-      setAcik(false)
-    }
+    else onKapat()
   }
 
-  if (!ilk && !acik) {
+  if (kalan > 0) {
     return (
-      <Kart className="space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="text-sm text-muted-foreground">Kullanıcı adın</div>
-          <div className="text-[15px] font-bold">@{profil?.kullaniciAdi}</div>
-        </div>
-        {kalan > 0 ? (
-          <Not>Adını {kalanGun} gün sonra değiştirebilirsin.</Not>
-        ) : (
-          <Buton bicim="ikincil" className="w-full" onClick={() => setAcik(true)}>
-            Kullanıcı adını değiştir
-          </Buton>
-        )}
-      </Kart>
+      <div className="space-y-2">
+        <Not>Adını {kalanGun} gün sonra değiştirebilirsin.</Not>
+        <Buton bicim="hayalet" boy="kucuk" className="w-full" onClick={onKapat}>
+          Tamam
+        </Buton>
+      </div>
     )
   }
 
   return (
-    <Kart className="space-y-3">
-      <div className="text-[15px] font-bold">{ilk ? 'Bir kullanıcı adı seç' : 'Kullanıcı adını değiştir'}</div>
-      {ilk && (
-        <Not>
-          Arkadaşların seni bu adla görür. Gerçek adını, telefon numaranı ya da başka kişisel bilgini yazma.
-          Yalnız arkadaşların görür; sohbet ve serbest mesaj yok.
-        </Not>
-      )}
-      <div>
-        <Etiket htmlFor="arkadas-ad">Kullanıcı adı</Etiket>
-        <Alan
-          id="arkadas-ad"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={40}
-          placeholder="ör. matematik_kurdu"
-          value={ad}
-          onChange={(o) => {
-            setAd(o.target.value)
-            setHata(null)
-          }}
-        />
-        <div className="mt-1 text-[11.5px] font-medium text-muted-foreground">
-          3–20 karakter: harf, rakam, alt çizgi (_) ve nokta (.). Türkçe harfler sadeleşir (ç→c, ğ→g…).
-        </div>
-        {sonuc?.tamam && sonuc.ad !== ad.trim() && (
-          <div className="mt-1 text-[12px] font-semibold">
-            Adın şöyle kaydedilir: <span className="rakam">{sonuc.ad}</span>
-          </div>
+    <div className="space-y-2">
+      <Etiket htmlFor="arkadas-ad">Yeni kullanıcı adı</Etiket>
+      <Alan
+        id="arkadas-ad"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={40}
+        placeholder={profil?.kullaniciAdi}
+        value={ad}
+        onChange={(o) => {
+          setAd(o.target.value)
+          setHata(null)
+        }}
+      />
+      <div className="text-[12px] font-semibold">
+        {sonuc && !sonuc.tamam ? (
+          <span className="text-danger">{sonuc.mesaj}</span>
+        ) : sonuc?.tamam && sonuc.ad !== ad.trim() ? (
+          <span className="text-muted-foreground">Şöyle kaydedilir: @{sonuc.ad}</span>
+        ) : (
+          <span className="text-muted-foreground">Değiştirince 7 gün yeniden değiştiremezsin.</span>
         )}
-        {sonuc && !sonuc.tamam && <div className="mt-1 text-[12px] font-semibold text-danger">{sonuc.mesaj}</div>}
       </div>
       {hata && <Not tur="tehlike">{hata}</Not>}
-      {!ilk && <Not>Adını sık değiştiremezsin: değiştirdikten sonra 7 gün beklemen gerekir. Eski adın başkasına açılır.</Not>}
       <div className="flex gap-2">
-        {!ilk && (
-          <Buton bicim="ikincil" className="flex-1" disabled={ark.mesgul} onClick={() => setAcik(false)}>
-            Vazgeç
-          </Buton>
-        )}
+        <Buton bicim="ikincil" className="flex-1" disabled={ark.mesgul} onClick={onKapat}>
+          Vazgeç
+        </Buton>
         <Buton className="flex-1" disabled={!sonuc?.tamam || ayni || ark.mesgul} onClick={() => void kaydet()}>
           {ark.mesgul ? 'Bekle…' : 'Kaydet'}
         </Buton>
       </div>
-    </Kart>
+    </div>
   )
 }
 

@@ -35,6 +35,14 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   mevcut yaş/rıza adımını tamamlar. Üyelik istemeyen öğrenci, kayıtların cihazda
   kalacağını söyleyen pencerede üye olmadan devam etmeyi seçince sınıf seçimine geçer. Bayrak kapalıyken mevcut tanışma ve hesapsız akış değişmez.
 
+- **Giriş sonrası sıra** (kurulum ve Ayarlar → Çevrimiçi aynı): doğrulama (yalnız e-posta
+  hesabı) → yaş/rıza → **kullanıcı adı** (yoksa ilk sorulan; `kullanici-adi-adimi.tsx`).
+  Rıza önce: ad yazımı yaş grubunu profile bir kez yazar (Rules değiştirtmez) ve o rızadan
+  gelir. Rabi balonunda "Ben sana <ad> diyorum. Arkadaşların seni hangi adla görsün?"
+  ("bulsun" değil: ad ile arama yok, yalnız kod). Alan kayıtlı addan `adOnerisi` ile dolu
+  gelir. Kurulumda "Sonra seçerim" var (ağsız kapan olmasın); Ayarlar'da yeniden sorulur.
+  Görsel dil (kullanıcı istedi, 2026-12-09): uzun Not paragrafı yok, bilgi bir kez, tek
+  birincil eylem, çıkış/hesabı sil en altta sakin. Spam satırı yalnız doğrulama kartında.
 - **Kurulum sonu "uygulaman hazır" ekranı** (`kurulum-hazir.tsx`, kutucuklar
   `lib/kurulum-hazir.ts`). Dolan çubuk/sayaç yok (kullanıcı kaldırttı); ekran
   kendiliğinden kalkmaz, `onBitir` "Başlayalım"da. Altı kutucuk, her birinin alt

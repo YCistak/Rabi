@@ -1,11 +1,13 @@
 'use client'
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
 import { DogrulamaKarti, GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
-import { useKimlik } from '@/lib/bulut/kimlik-kolu'
+import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
+import { useKullaniciAdi } from '@/lib/bulut/arkadas-kolu'
+import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { senkronuIsaretle } from '@/lib/bulut/senkron/baslatici'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
@@ -132,27 +134,24 @@ export function KurulumHesabi({ ad, onDevam, children }: {
           )} />
         </div>
       ) : sayfa === 'dogrula' ? (
-        <>
-          <h1 ref={baslik} tabIndex={-1} className="mb-4 font-display text-2xl font-extrabold focus:outline-none">
+        <div className="my-auto">
+          <h1 ref={baslik} tabIndex={-1} className="mb-5 font-display text-2xl font-extrabold focus:outline-none">
             E-postanı doğrula
           </h1>
           {/* Öğrenci takılmasın: doğrulamadan da üyeliksiz kuruluma devam edilebilir. */}
-          <DogrulamaKarti kimlik={kimlik} baslikGoster={false} misafirDevam={() => setMisafirAcik(true)} />
-        </>
-      ) : (
-        <>
-          <h1 ref={baslik} tabIndex={-1} className="font-display text-2xl font-extrabold focus:outline-none">
-            {sayfa === 'riza' ? 'Yaş ve gizlilik' : 'Hesabın hazır'}
+          <DogrulamaKarti kimlik={kimlik} misafirDevam={() => setMisafirAcik(true)} />
+        </div>
+      ) : sayfa === 'riza' ? (
+        <div className="my-auto">
+          <h1 ref={baslik} tabIndex={-1} className="mb-4 font-display text-2xl font-extrabold focus:outline-none">
+            Yaş ve gizlilik
           </h1>
-          {sayfa === 'riza' ? (
-            <RizaKarti kimlik={kimlik} />
-          ) : (
-            <div className="space-y-3">
-              {kimlik.bilgi && <div role="status"><Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not></div>}
-              <Buton className="w-full" type="button" disabled={kimlik.mesgul} onClick={onDevam}>Devam</Buton>
-            </div>
-          )}
-        </>
+          <RizaKarti kimlik={kimlik} baslikGoster={false} />
+        </div>
+      ) : (
+        <div className="my-auto">
+          <HesapTamam kimlik={kimlik} ad={ad} baslik={baslik} onDevam={onDevam} />
+        </div>
       )}
       {misafirPenceresiAcik && (
         <KurulumMisafirOnayi
@@ -166,6 +165,45 @@ export function KurulumHesabi({ ad, onDevam, children }: {
           }}
         />
       )}
+    </div>
+  )
+}
+
+/**
+ * Giriş + rıza tamam: kullanıcı adı yoksa ilk sorulan şey o (kaydedince
+ * kurulum sürer); varsa kısa bir "tekrar hoş geldin" ve Devam.
+ */
+function HesapTamam({ kimlik, ad, baslik, onDevam }: {
+  kimlik: KimlikKolu
+  ad: string
+  baslik: RefObject<HTMLHeadingElement | null>
+  onDevam: () => void
+}) {
+  const kol = useKullaniciAdi(kimlik)
+
+  useLayoutEffect(() => {
+    baslik.current?.focus({ preventScroll: true })
+  }, [kol.profil, baslik])
+
+  if (kol.profil === undefined) {
+    return (
+      <div className="space-y-2">
+        <div role="status"><Not>Hesabın hazırlanıyor…</Not></div>
+        <Buton type="button" bicim="hayalet" className="w-full" onClick={onDevam}>Şimdilik geç</Buton>
+      </div>
+    )
+  }
+  if (kol.profil === null) {
+    return <KullaniciAdiAdimi kayitliAd={ad} mesgul={kol.mesgul} adKoy={kol.adKoy} onTamam={onDevam} onAtla={onDevam} baslikRef={baslik} />
+  }
+  return (
+    <div className="space-y-4">
+      <RabiBalonu poz="sevinen">
+        <h1 ref={baslik} tabIndex={-1} className="text-[15px] leading-snug font-extrabold text-foreground focus:outline-none">
+          Tekrar hoş geldin, <span className="text-primary">@{kol.profil.kullaniciAdi}</span>!
+        </h1>
+      </RabiBalonu>
+      <Buton className="w-full" type="button" onClick={onDevam}>Devam</Buton>
     </div>
   )
 }

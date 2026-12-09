@@ -210,7 +210,7 @@ export function useKimlik(): KimlikKolu {
       await calistir((s) => s.epostaIleKayit(e, p))
       // Kayıt başarılıysa doğrulama e-postası hemen gönderilir (plan §6.2).
       if (saglayici.current?.mevcut()) {
-        await calistir((s) => s.dogrulamaGonder(), 'Hesap açıldı. Doğrulama e-postası gönderildi; gelen kutunu ve spam klasörünü kontrol et.')
+        await calistir((s) => s.dogrulamaGonder(), 'Hesap açıldı, doğrulama e-postası gönderildi.')
         setSonGonderim(Date.now())
         setSimdi(Date.now())
       }
