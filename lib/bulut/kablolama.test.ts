@@ -28,6 +28,12 @@ describe('kablolama — bulut deposu ve olay kancası', () => {
     expect(await arkadasServisiAl('u1', () => true)).toBeNull()
   })
 
+  it('bayrak kapalıyken oda servisi yüklenmez', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '0')
+    const { odaServisiAl } = await import('./kablolama')
+    expect(await odaServisiAl('u1', 'ayse', () => true)).toBeNull()
+  })
+
   it('bayrak kapalıyken depoDegisti hiçbir dinleyiciyi çağırmaz (no-op)', async () => {
     vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '0')
     const { depoDegisti, depoDinleyicisiKur } = await import('./senkron/olay')

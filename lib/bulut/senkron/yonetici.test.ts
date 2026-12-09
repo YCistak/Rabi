@@ -4,7 +4,8 @@ import { BellekDepo } from '../bellek/depo'
 import { bellekDurumDeposu } from './durum'
 import { SenkronMotoru } from './motor'
 import { depoDegisti } from './olay'
-import { ACILIS_GECIKMESI, DEGISIKLIK_GECIKMESI, SenkronYoneticisi, type Zamanlayici } from './yonetici'
+import type { GeriYuklemeUygulayici } from './motor'
+import { ACILIS_GECIKMESI, DEGISIKLIK_GECIKMESI, SenkronYoneticisi, type OtomatikBirlestirme, type Zamanlayici } from './yonetici'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -39,7 +40,7 @@ function sahteZaman() {
   return z
 }
 
-function kur() {
+function kur(durumDeposu = bellekDurumDeposu()) {
   const z = sahteZaman()
   const depo = new BellekDepo(() => z.simdi())
   const harita = new Map<string, string>([[ANAHTARLAR.ayarlar, '{"ad":"A"}']])
@@ -47,12 +48,23 @@ function kur() {
     uid: 'u1',
     depo,
     yerel: { oku: (k) => harita.get(k) ?? null, yaz: (k, v) => void harita.set(k, v) },
-    durumDeposu: bellekDurumDeposu(),
+    durumDeposu,
     izinVar: () => true,
     saat: () => z.simdi(),
   })
   const y = new SenkronYoneticisi(z, false)
-  return { z, depo, motor, y, harita }
+  return { z, depo, motor, y, harita, durumDeposu }
+}
+
+/** Birleşen değerleri haritaya yazan uygulayıcı + çağrı sayacı. */
+function otomatik(harita: Map<string, string>) {
+  const birlesenler: number[] = []
+  const uygula: GeriYuklemeUygulayici = async (d) => {
+    for (const [k, v] of Object.entries(d)) harita.set(ANAHTARLAR[k as keyof typeof ANAHTARLAR], JSON.stringify(v))
+    return { elenenYanlisSoru: 0 }
+  }
+  const oto: OtomatikBirlestirme = { uygulayici: async () => uygula, birlesti: (r) => void birlesenler.push(r.anahtarSayisi) }
+  return { oto, birlesenler }
 }
 
 describe('senkron yöneticisi (zamanlama)', () => {
@@ -102,5 +114,51 @@ describe('senkron yöneticisi (zamanlama)', () => {
     depoDegisti(ANAHTARLAR.ayarlar)
     await z.ilerle(DEGISIKLIK_GECIKMESI * 2)
     expect(depo.cagriSayisi).toBe(0)
+  })
+
+  it('yeni cihaz: buluttaki yedek kendiliğinden birleştirilir, sonra birleşik hâl gönderilir', async () => {
+    const { z, depo, motor, y, harita } = kur()
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ad: 'Bulut' }))
+    const { oto, birlesenler } = otomatik(harita)
+    y.baslat(motor, 'u1', oto)
+    await z.ilerle(ACILIS_GECIKMESI)
+    expect(birlesenler).toEqual([1])
+    expect(harita.get(ANAHTARLAR.ayarlar)).toBe('{"ad":"Bulut"}')
+    expect(y.durum().tur).toBe('acik')
+    expect(motor.durum().ilkEslesme).toBe(true)
+    y.durdur()
+  })
+
+  it('otomatik birleştirme verilmezse yeni cihazda bekler (buluta yazmaz)', async () => {
+    const { z, depo, motor, y } = kur()
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ad: 'Bulut' }))
+    y.baslat(motor, 'u1')
+    await z.ilerle(ACILIS_GECIKMESI)
+    expect(y.durum().tur).toBe('geriYuklemeBekliyor')
+    expect(depo.yazmaSayisi).toBe(0)
+    y.durdur()
+  })
+
+  it('bulut daha yeniyse yalnız oturumun ilk gönderiminde birleştirilir', async () => {
+    const durumDeposu = bellekDurumDeposu()
+    const ilk = kur(durumDeposu)
+    ilk.y.baslat(ilk.motor, 'u1')
+    await ilk.z.ilerle(ACILIS_GECIKMESI)
+    ilk.y.durdur()
+    // Başka telefon ayarları daha sonra değiştirdi.
+    const { z, depo, motor, y, harita } = kur(durumDeposu)
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ad: 'Öbür telefon' }))
+    // Bulut belgesini bu motorun deposuna da taşı (aynı durum, yeni bellek depo).
+    const { oto, birlesenler } = otomatik(harita)
+    durumDeposu.yaz({ ...motor.durum(), ilkEslesme: true, belgeler: {}, degisim: { ayarlar: z.simdi() - 60_000 } })
+    y.baslat(motor, 'u1', oto)
+    await z.ilerle(ACILIS_GECIKMESI)
+    expect(birlesenler).toEqual([1])
+    expect(harita.get(ANAHTARLAR.ayarlar)).toBe('{"ad":"Öbür telefon"}')
+    // Oturum ortasında yeni "bulut daha yeni" birleştirmez (sayfa yenilenmesin).
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ad: 'Üçüncü' }))
+    await y.calistir()
+    expect(birlesenler).toEqual([1])
+    y.durdur()
   })
 })

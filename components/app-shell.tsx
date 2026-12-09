@@ -1406,7 +1406,13 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
-            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <CevrimiciEkrani />}
+            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
+              <CevrimiciEkrani
+                ad={ayarlar.ad}
+                // Odada biten çalışma turu normal pomodoro kaydıdır: yerel depo tek doğru kaynak.
+                onSeansBitti={(seans) => { if (!tanitim.tanitimdaMi) setPomodoroGecmis((o) => [...o, seans]) }}
+              />
+            )}
           </GeriBaglami.Provider>
         ) : (
           <>
@@ -1575,7 +1581,7 @@ function RabiUygulamasi() {
   return (
     <>
       {icerik}
-      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} />}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(

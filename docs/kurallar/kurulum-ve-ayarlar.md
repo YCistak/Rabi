@@ -30,6 +30,25 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   aynı), `poz="el-sallayan"`, yanında ayrıca 👋 yok. Alttaki üç noktanın
   **sonuncusu** dolu. Yeni süs eklemeden sor: adı öne mi çıkarıyor, yarışıyor mu?
 
+- **Çevrimiçi hesap bayrağı açıksa** tanışma ekranında hesap seçimi görünür. Sağlayıcı
+  uygunluğu Ayarlar'daki mevcut kimlik akışını takip eder. Oturum açan öğrenci
+  doğrudan kullanıcı adı adımına geçer (yaş/rıza ekranı yok). Üyelik istemeyen öğrenci, kayıtların cihazda
+  kalacağını söyleyen pencerede üye olmadan devam etmeyi seçince sınıf seçimine geçer. Bayrak kapalıyken mevcut tanışma ve hesapsız akış değişmez.
+
+- **Giriş sonrası sıra** (kurulum ve Ayarlar → Çevrimiçi aynı): doğrulama (yalnız e-posta
+  hesabı) → **kullanıcı adı** (yoksa ilk sorulan; `kullanici-adi-adimi.tsx`) → bitti.
+  **Yaş seçimi, veli bilgilendirme ve KVKK rıza ekranı yok (kullanıcı kararı, 2026-12-09).**
+  Yerine giriş seçeneklerinin hemen altında tek satır soluk metin: "Devam ederek
+  Kullanıcı Sözleşmesi'ni ve Gizlilik Politikası'nı kabul etmiş olursun." (`YasalKabulSatiri`,
+  `cevrimici.tsx`; bağlantılar `yasalBelgeBul`). Onay kutusu ve ayrı ekran eklenmez; satır
+  kurulumda ve Ayarlar'da aynı bileşen, ekranda bir kez (kurulumdaki ayrı yasal bağlantı
+  satırı kalktı). Başarılı her girişte kabul (sürüm + tarih) `useKimlik` içinde yerel depoya
+  yazılır; yaş grubu hiçbir yerde toplanmaz/yazılmaz. Sözleşmede: 13 yaşından küçükler
+  çevrimiçi özellikleri kullanamaz, 13–17 velisinin bilgisi ve onayıyla kullanır. Rabi balonunda "Ben sana <ad> diyorum. Arkadaşların seni hangi adla görsün?"
+  ("bulsun" değil: ad ile arama yok, yalnız kod). Alan kayıtlı addan `adOnerisi` ile dolu
+  gelir. Kurulumda "Sonra seçerim" var (ağsız kapan olmasın); Ayarlar'da yeniden sorulur.
+  Görsel dil (kullanıcı istedi, 2026-12-09): uzun Not paragrafı yok, bilgi bir kez, tek
+  birincil eylem, çıkış/hesabı sil en altta sakin. Spam satırı yalnız doğrulama kartında.
 - **Kurulum sonu "uygulaman hazır" ekranı** (`kurulum-hazir.tsx`, kutucuklar
   `lib/kurulum-hazir.ts`). Dolan çubuk/sayaç yok (kullanıcı kaldırttı); ekran
   kendiliğinden kalkmaz, `onBitir` "Başlayalım"da. Altı kutucuk, her birinin alt

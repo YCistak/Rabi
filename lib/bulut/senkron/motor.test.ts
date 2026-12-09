@@ -116,11 +116,13 @@ describe('senkron motoru', () => {
   })
 
   it('çakışma: rozetler rozetId ile, oyun turları tarih+oyun+saniye ile birleşir', async () => {
-    const { motor, depo, yerel } = kurulum({ yerel: { [ANAHTARLAR.rozetler]: [{ rozetId: 'r1', tarih: '2026-06-01' }] } })
+    const { motor, depo, yerel, durumDeposu } = kurulum({ yerel: { [ANAHTARLAR.rozetler]: [{ rozetId: 'r1', tarih: '2026-06-01' }] } })
     depo.disaridanYaz('rozetler', JSON.stringify([{ rozetId: 'r2', tarih: '2026-05-01' }]))
     depo.disaridanYaz('oyunGecmisi', JSON.stringify([{ tarih: '2026-06-01', oyun: 'ses', saniye: 30, dogru: 3 }]))
     yerel.ayarla(ANAHTARLAR.oyunGecmisi, [{ tarih: '2026-06-02', oyun: 'ses', saniye: 40, dogru: 4 }])
-    await motor.gonder({ zorla: true })
+    // İlk eşleşme önceden yapılmış (bu bulutu tanıyan cihaz): gönderimde birleşir.
+    durumDeposu.yaz({ ...motor.durum(), ilkEslesme: true })
+    await motor.gonder()
     expect((icerik(depo, 'rozetler') as Array<{ rozetId: string }>).map((r) => r.rozetId).sort()).toEqual(['r1', 'r2'])
     expect(icerik(depo, 'oyunGecmisi')).toHaveLength(2)
   })
@@ -160,13 +162,6 @@ describe('senkron motoru', () => {
     expect(icerik(depo, 'ayarlar')).toEqual({ ad: 'A' })
   })
 
-  it('"Şimdi yedekle" kota gününde bir kez yeniden dener', async () => {
-    const { motor, depo } = kurulum({ yerel: { [ANAHTARLAR.ayarlar]: { ad: 'A' } } })
-    depo.kalanYazma = 0
-    await motor.gonder()
-    depo.kalanYazma = null
-    expect((await motor.gonder({ zorla: true })).tur).toBe('tamam')
-  })
 
   it('çevrimdışı: hiçbir şey kaybolmaz, bağlantı gelince gönderilir', async () => {
     const { motor, depo } = kurulum({ yerel: { [ANAHTARLAR.ayarlar]: { ad: 'A' } } })
@@ -233,14 +228,6 @@ describe('senkron motoru', () => {
     expect(icerik(depo, 'denemeler', 2025)).toEqual([{ id: 'eski', tarih: '2025-04-01' }])
   })
 
-  it('yeni cihazda "Şimdi yedekle" bilinçli seçimle bu cihazdakini gönderir', async () => {
-    const depo = new BellekDepo(() => Date.parse('2026-06-01T00:00:00'))
-    depo.disaridanYaz('hedef', JSON.stringify({ bolum: 'bulut' }))
-    const { motor } = kurulum({ depo, yerel: { [ANAHTARLAR.hedef]: { bolum: 'cihaz' } } })
-    expect((await motor.gonder()).tur).toBe('geriYuklemeBekliyor')
-    expect((await motor.gonder({ zorla: true })).tur).toBe('tamam')
-    expect(icerik(depo, 'hedef')).toEqual({ bolum: 'cihaz' })
-  })
 
   it('daha yeni şemayla yazılmış bulut yedeği geri yüklenmez (uygulamayı güncelle)', async () => {
     const depo = new BellekDepo()

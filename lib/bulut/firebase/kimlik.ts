@@ -113,6 +113,9 @@ class FirebaseKimlik implements KimlikSaglayici {
     if (!u) return basarisiz('yetki', 'Önce giriş yapmalısın.')
     return sarmala(async () => {
       await u.reload()
+      // Kurallar `email_verified` iddiasını kimlik jetonundan okur; jeton tazelenmezse
+      // doğrulama sonrası da ~1 saat reddedilir.
+      await u.getIdToken(true)
       return u.emailVerified
     })
   }

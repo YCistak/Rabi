@@ -21,8 +21,8 @@ async function iki() {
   const dunya = new BellekDunya(saat)
   const a = dunya.servis('A')
   const b = dunya.servis('B')
-  const pa = await a.kullaniciAdiKoy('Ayşe', '18+')
-  const pb = await b.kullaniciAdiKoy('berk', '13-17')
+  const pa = await a.kullaniciAdiKoy('Ayşe')
+  const pb = await b.kullaniciAdiKoy('berk')
   if (!pa.tamam || !pb.tamam) throw new Error('kurulum')
   return { dunya, a, b, pa: pa.deger, pb: pb.deger }
 }
@@ -41,20 +41,19 @@ describe('kullanıcı adı seçme', () => {
     const { pa } = await iki()
     expect(pa.kullaniciAdi).toBe('ayse')
     expect(pa.kod).toHaveLength(8)
-    expect(pa.yasGrubu).toBe('18+')
   })
 
   it('aynı adı iki kullanıcı alamaz (büyük/küçük ve Türkçe harf farkı sayılmaz)', async () => {
     const { dunya } = await iki()
     const c = dunya.servis('C')
-    const r = await c.kullaniciAdiKoy('AYŞE', '18+')
+    const r = await c.kullaniciAdiKoy('AYŞE')
     expect(!r.tamam && r.hata.kod).toBe('adAlinmis')
   })
 
   it('geçersiz ve filtreye takılan adı reddeder', async () => {
     const c = new BellekDunya(saat).servis('C')
     for (const ad of ['a', 'ali veli', 'ali@x', 'orospu']) {
-      const r = await c.kullaniciAdiKoy(ad, '18+')
+      const r = await c.kullaniciAdiKoy(ad)
       expect(!r.tamam && r.hata.kod).toBe('gecersiz')
     }
   })
@@ -62,27 +61,27 @@ describe('kullanıcı adı seçme', () => {
   it('değişiklik yedi gün dolmadan reddedilir, sonra eski ad serbest kalır', async () => {
     const { dunya, a } = await iki()
     t += 2 * GUN
-    const erken = await a.kullaniciAdiKoy('yeni_ad', '18+')
+    const erken = await a.kullaniciAdiKoy('yeni_ad')
     expect(!erken.tamam && erken.hata.kod).toBe('adBeklemede')
     t += 6 * GUN
-    const p = await a.kullaniciAdiKoy('yeni_ad', '18+')
+    const p = await a.kullaniciAdiKoy('yeni_ad')
     expect(p.tamam && p.deger.kullaniciAdi).toBe('yeni_ad')
     // Kod değişmez, eski ad bırakılır, başkası alabilir.
     expect(p.tamam && p.deger.kod).toBe(dunya.profiller.get('A')?.kod)
-    const c = await dunya.servis('C').kullaniciAdiKoy('ayse', '18+')
+    const c = await dunya.servis('C').kullaniciAdiKoy('ayse')
     expect(c.tamam).toBe(true)
   })
 
   it('aynı adı yeniden koymak işlem yapmaz', async () => {
     const { a, dunya } = await iki()
     const yaz = dunya.yazmaSayisi
-    expect((await a.kullaniciAdiKoy('Ayse', '18+')).tamam).toBe(true)
+    expect((await a.kullaniciAdiKoy('Ayse')).tamam).toBe(true)
     expect(dunya.yazmaSayisi).toBe(yaz)
   })
 
   it('doğrulanmamış hesap ad seçemez', async () => {
     const d = new BellekDunya(saat)
-    const r = await d.servis('X', { dogrulanmis: () => false }).kullaniciAdiKoy('xavier', '18+')
+    const r = await d.servis('X', { dogrulanmis: () => false }).kullaniciAdiKoy('xavier')
     expect(!r.tamam && r.hata.kod).toBe('dogrulanmamis')
   })
 })
@@ -135,7 +134,7 @@ describe('arkadaş isteği', () => {
     const dunya = new BellekDunya(saat)
     const a = dunya.servis('A')
     const x = dunya.servis('X', { dogrulanmis: () => false })
-    const pa = await a.kullaniciAdiKoy('ayse', '18+')
+    const pa = await a.kullaniciAdiKoy('ayse')
     const r = await x.kodlaIstekGonder(pa.tamam ? pa.deger.kod : '')
     expect(!r.tamam && r.hata.kod).toBe('dogrulanmamis')
     const s = await x.siralamaOku('2026-12-07', ['A'])
@@ -208,7 +207,7 @@ describe('haftalık özet', () => {
   it('yalnız sahibi yazar; arkadaş okur; yabancı okuyamaz', async () => {
     const { dunya, a, b, pb } = await iki()
     const c = dunya.servis('C')
-    await c.kullaniciAdiKoy('cem', '18+')
+    await c.kullaniciAdiKoy('cem')
     await arkadasOl(a, b, pb.kod)
     expect((await b.ozetYaz(ozetGirdisi('B', 40))).tamam).toBe(true)
     const baskasi = await a.ozetYaz(ozetGirdisi('B'))
@@ -257,7 +256,17 @@ describe('hesap silme', () => {
     expect([...dunya.ozetler.keys()].some((k) => k.startsWith('A/'))).toBe(false)
     const lb = await b.arkadaslar()
     expect(lb.tamam && lb.deger).toEqual([])
-    expect((await dunya.servis('C').kullaniciAdiKoy('ayse', '18+')).tamam).toBe(true)
+    expect((await dunya.servis('C').kullaniciAdiKoy('ayse')).tamam).toBe(true)
+  })
+})
+
+describe('hesap silme: giden istekler', () => {
+  it('başkalarına gönderilmiş bekleyen istek de silinir', async () => {
+    const { dunya, a, pb } = await iki()
+    expect((await a.kodlaIstekGonder(pb.kod)).tamam).toBe(true)
+    expect(dunya.istekler.get('B')?.has('A')).toBe(true)
+    expect((await a.hesapVerisiniSil()).tamam).toBe(true)
+    expect(dunya.istekler.get('B')?.has('A') ?? false).toBe(false)
   })
 })
 

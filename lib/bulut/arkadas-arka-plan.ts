@@ -18,6 +18,7 @@ import { ANAHTARLAR, depo } from '../depo'
 import type { SoruBankasiKaydi } from '../soru-bankasi/tip'
 import { bugun } from '../utils'
 import { kimlikSaglayiciAl, arkadasServisiAl } from './kablolama'
+import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { sayaciArtir, sayaciCoz, soruBankasiFarki } from './arkadas/soru-sayaci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
@@ -72,7 +73,7 @@ export function useOzetYayini(): void {
       birak = s.dinle((k) => {
         temizle()
         if (!k || !yerelProfilIpucu.var(k.uid) || !rizaGecerliMi(yerelRizaDeposu.oku(k.uid))) return
-        if (k.saglayici === 'eposta' && !s.epostaDogrulandiMi()) return
+        if (!cevrimiciKullanilabilirMi(k, s.epostaDogrulandiMi())) return
         const uid = k.uid
         const yayinla = async () => {
           const servis = await arkadasServisiAl(uid, () => true)

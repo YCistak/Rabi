@@ -3,29 +3,37 @@
 /**
  * Çevrimiçi / Giriş — Ayarlar'dan açılan ekran (yalnız derleme bayrağı açıkken).
  *
- * Hesap: Google, Apple (yalnız iOS), e-posta/şifre ile giriş ve kayıt,
- * şifremi unuttum, e-posta doğrulama durumu, çıkış, hesabı sil. Giriş tek
- * başına veri göndermez; yaş + açık rıza ekranından sonra Yedekleme kartı
- * açılır (Faz 1). Doğrulanmamış e-posta hesabı da yedek yapabilir; arkadaş,
- * sıralama ve oda doğrulama ister. Faz 2: Arkadaşlar bölümü (kullanıcı adı
- * seçimi bu bölümün zorunlu ilk adımıdır).
+ * Hesap: Google, Apple (yalnız iOS), e-posta/şifre (Giriş yap / Hesap aç), şifremi unuttum, e-posta doğrulama, çıkış, hesabı sil. Giriş
+ * tek başına veri göndermez. Yasal kabul ayrı ekran değil: giriş seçeneklerinin
+ * altındaki tek satır (`YasalKabulSatiri`). Sıra: doğrulama (yalnız e-posta
+ * hesabı) → kullanıcı adı (yoksa ilk sorulan) → hesap kartı (ad, otomatik
+ * yedek durumu), Arkadaşlar + Çalışma Odası, en altta sakin çıkış / hesabı sil.
+ * Görsel dil (kullanıcı istedi, 2026-12-09): uzun açıklama yok, bilgi bir kez,
+ * tek birincil eylem; tehlikeli eylem geri planda.
  */
 
-import { useState } from 'react'
-import { CloudDownload, CloudUpload, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
-import { ArkadaslarBolumu } from '@/components/ekranlar/arkadaslar'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
+import { useState, type ReactNode } from 'react'
+import { Rabi } from '@/components/maskot/rabi'
+import { Cloud, LogIn, LogOut, Trash2 } from 'lucide-react'
+import { ArkadaslarBolumu, KullaniciAdiDegistir } from '@/components/ekranlar/arkadaslar'
+import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
+import { useArkadas } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
-import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
-import type { YedekDurumTuru } from '@/lib/bulut/senkron/yonetici'
+import type { PomodoroSeans } from '@/lib/types'
+import { yasalBelgeBul } from '@/lib/veri/yasal'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
 const PAROLA_EN_AZ = 8
 
 const SAGLAYICI_ADI = { google: 'Google', apple: 'Apple', eposta: 'E-posta' } as const
 
-export function CevrimiciEkrani() {
+export function CevrimiciEkrani({ ad, onSeansBitti }: {
+  /** Ayarlar'daki ad: kullanıcı adı adımında "Ben sana … diyorum" ve öneri için. */
+  ad: string
+  onSeansBitti: (seans: PomodoroSeans) => void
+}) {
   const kimlik = useKimlik()
 
   return (
@@ -35,14 +43,10 @@ export function CevrimiciEkrani() {
         <Not>Yükleniyor…</Not>
       ) : kimlik.kullanilamiyor ? (
         <Not tur="uyari">Çevrimiçi özellikler bu sürümde kapalı.</Not>
-      ) : kimlik.kullanici && !kimlik.rizaVar ? (
-        <RizaKarti kimlik={kimlik} />
+      ) : kimlik.kullanici && !kimlik.cevrimiciKullanilabilir ? (
+        <DogrulamaKarti kimlik={kimlik} />
       ) : kimlik.kullanici ? (
-        <div className="space-y-3">
-          <HesapKarti kimlik={kimlik} />
-          <ArkadaslarBolumu kimlik={kimlik} />
-          <YedeklemeKarti kimlik={kimlik} />
-        </div>
+        <GirisliGorunum kimlik={kimlik} ad={ad} onSeansBitti={onSeansBitti} />
       ) : (
         <GirisKarti kimlik={kimlik} />
       )}
@@ -55,7 +59,7 @@ function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
   return <Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not>
 }
 
-function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
+export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: KimlikKolu; yalnizEposta?: boolean; ust?: (kayit: boolean) => ReactNode }) {
   const [kayit, setKayit] = useState(false)
   const [eposta, setEposta] = useState('')
   const [parola, setParola] = useState('')
@@ -71,17 +75,10 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
   }
 
   return (
-    <Kart className="space-y-3">
-      {kimlik.yasReddi && (
-        <Not tur="uyari">
-          {kimlik.yasReddi === 'silindi'
-            ? RIZA_METINLERI.yasRetSilindi
-            : kimlik.yasReddi === 'silinemedi'
-              ? RIZA_METINLERI.yasRetSilinemedi
-              : RIZA_METINLERI.yasRet}
-        </Not>
-      )}
-      <div className="space-y-2">
+    <>
+      {ust?.(kayit)}
+    <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
+      {!yalnizEposta && <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />
           Google ile devam et
@@ -92,16 +89,16 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             Apple ile devam et
           </Buton>
         )}
-      </div>
+      </div>}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
+      {!yalnizEposta && <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
         <Cip secili={!kayit} onClick={() => setKayit(false)}>
           Giriş yap
         </Cip>
         <Cip secili={kayit} onClick={() => setKayit(true)}>
           Hesap aç
         </Cip>
-      </div>
+      </div>}
 
       <div className="space-y-2">
         <div>
@@ -112,6 +109,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
+            placeholder={yalnizEposta ? 'ornek@eposta.com' : undefined}
             value={eposta}
             onChange={(o) => setEposta(o.target.value)}
           />
@@ -122,6 +120,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
             id="cevrimici-parola"
             type="password"
             autoComplete={kayit ? 'new-password' : 'current-password'}
+            placeholder={yalnizEposta ? 'Şifreni yaz' : undefined}
             value={parola}
             onChange={(o) => setParola(o.target.value)}
           />
@@ -132,6 +131,7 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
       <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul} onClick={gonder}>
         {kimlik.mesgul ? 'Bekle…' : kayit ? 'Hesap aç' : 'Giriş yap'}
       </Buton>
+      <YasalKabulSatiri />
 
       {!kayit && (
         <Buton
@@ -144,195 +144,187 @@ function GirisKarti({ kimlik }: { kimlik: KimlikKolu }) {
         </Buton>
       )}
 
+      {yalnizEposta && (
+        <p className="flex flex-wrap items-center justify-center text-center text-[13px] font-medium text-muted-foreground">
+          {kayit ? 'Zaten hesabın var mı?' : 'Hesabın yok mu?'}
+          <Buton type="button" bicim="hayalet" className="h-11 px-2 text-[13px] text-primary underline underline-offset-4"
+            disabled={kimlik.mesgul} onClick={() => { setKayit((deger) => !deger); setParola('') }}>
+            {kayit ? 'Giriş yap' : 'Hesap oluştur'}
+          </Buton>
+        </p>
+      )}
+
       <Bilgi kimlik={kimlik} />
-      <Not>
+      {!yalnizEposta && <Not>
         Giriş yapmak verini buluta göndermez; yalnızca hesabını açar. E-posta adresin arkadaşlarına
         görünmez.
-      </Not>
+      </Not>}
     </Kart>
+    </>
   )
 }
 
-/** Giriş sonrası tek seferlik yaş + veli bilgilendirme + KVKK açık rıza ekranı. */
-function RizaKarti({ kimlik }: { kimlik: KimlikKolu }) {
-  const [yas, setYas] = useState<YasSecimi | null>(null)
-  const [veliOnayi, setVeliOnayi] = useState(false)
-  const [kvkkOnayi, setKvkkOnayi] = useState(false)
-
-  const tamam = yas !== null && yas !== '13-alti' && kvkkOnayi && (yas !== '13-17' || veliOnayi)
-
+/**
+ * Yasal kabul satırı: ayrı ekran ya da onay kutusu yok; giriş seçeneklerinin
+ * hemen altında küçük, soluk tek satır. Girişle birlikte kabul sayılır ve
+ * kayıt `useKimlik` içinde yazılır. Kurulumda ve Ayarlar'da aynı bileşen.
+ */
+export function YasalKabulSatiri({ className = '' }: { className?: string }) {
+  const baglanti = 'font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  const sozlesme = yasalBelgeBul('sozlesme')
+  const gizlilik = yasalBelgeBul('gizlilik')
+  if (!sozlesme || !gizlilik) return null
   return (
-    <Kart className="space-y-3">
-      <div className="text-[15px] font-bold">Başlamadan önce</div>
-
-      <div className="space-y-2" role="group" aria-label="Yaş aralığı">
-        {YAS_SECENEKLERI.map((s) => (
-          <SecimSatiri key={s.deger} ad={s.ad} secili={yas === s.deger} onClick={() => setYas(s.deger)} />
-        ))}
-      </div>
-
-      {yas === '13-alti' && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
-
-      {yas === '13-17' && (
-        <>
-          <Not>{RIZA_METINLERI.veliBilgi}</Not>
-          <SecimSatiri ad={RIZA_METINLERI.veliKutu} secili={veliOnayi} onClick={() => setVeliOnayi((d) => !d)} />
-        </>
-      )}
-
-      {(yas === '13-17' || yas === '18+') && (
-        <>
-          <Not>{RIZA_METINLERI.kvkkOzet}</Not>
-          <SecimSatiri ad={RIZA_METINLERI.kvkkKutu} secili={kvkkOnayi} onClick={() => setKvkkOnayi((d) => !d)} />
-        </>
-      )}
-
-      <Bilgi kimlik={kimlik} />
-
-      {yas === '13-alti' ? (
-        <Buton className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}>
-          Anladım, çıkış yap
-        </Buton>
-      ) : (
-        <>
-          <Buton
-            className="w-full"
-            disabled={!tamam || kimlik.mesgul}
-            onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}
-          >
-            Onayla ve devam et
-          </Buton>
-          <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
-            Vazgeç ve çıkış yap
-          </Buton>
-        </>
-      )}
-    </Kart>
+    <p className={`text-center text-[11.5px] leading-snug font-medium text-balance text-muted-foreground/80 ${className}`}>
+      Devam ederek{' '}
+      <a href={sozlesme.url} target="_blank" rel="noopener noreferrer" className={baglanti}>{sozlesme.ad}</a>
+      ’ni ve{' '}
+      <a href={gizlilik.url} target="_blank" rel="noopener noreferrer" className={baglanti}>{gizlilik.ad}</a>
+      ’nı kabul etmiş olursun.
+    </p>
   )
 }
 
-function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
+/**
+ * E-postası doğrulanmamış e-posta/şifre hesabı: hiçbir çevrimiçi özellik açılmaz.
+ * Rabi balonunda tek cümle + adres; birincil eylem "Doğruladım". Çıkış ve
+ * hesabı silme yolları altta sakin (yanlış e-postayla açılan hesap sıkışmasın).
+ */
+export function DogrulamaKarti({ kimlik, misafirDevam }: {
+  kimlik: KimlikKolu
+  /** Verilirse "Üye olmadan devam et" yolu eklenir (kurulum akışı). */
+  misafirDevam?: () => void
+}) {
   const k = kimlik.kullanici
   if (!k) return null
-  const epostaHesabi = k.saglayici === 'eposta'
+  const bekle = kimlik.tekrarGonderBekleme
 
   return (
-    <Kart className="space-y-3">
-      <div>
-        <div className="text-[15px] font-bold">{SAGLAYICI_ADI[k.saglayici]} ile giriş yapıldı</div>
-        {k.eposta && <div className="text-sm text-muted-foreground">{k.eposta}</div>}
+    <div className="space-y-4">
+      <RabiBalonu poz="megafonlu">
+        <p className="text-[15px] leading-snug font-extrabold text-foreground">
+          Sana bir doğrulama bağlantısı gönderdim. Ona dokun, sonra buraya dön.
+        </p>
+        {k.eposta && <p className="mt-1 truncate text-[13px] font-bold text-primary">{k.eposta}</p>}
+      </RabiBalonu>
+
+      <div className="space-y-2">
+        <Buton className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.dogrulamayiYenile()}>
+          {kimlik.mesgul ? 'Bekle…' : 'Doğruladım'}
+        </Buton>
+        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul || bekle > 0} onClick={() => void kimlik.dogrulamaGonder()}>
+          {bekle > 0 ? <span className="rakam">Tekrar gönder ({bekle})</span> : 'Tekrar gönder'}
+        </Buton>
+        <p className="text-center text-[12.5px] font-semibold text-muted-foreground">E-posta gelmediyse spam/gereksiz klasörüne bak.</p>
       </div>
 
-      {epostaHesabi &&
-        (kimlik.epostaDogrulandi ? (
-          <Not>
-            <MailCheck size={14} className="mr-1 inline" aria-hidden />
-            E-postan doğrulandı.
-          </Not>
-        ) : (
-          <>
-            <Not tur="uyari">
-              E-postan henüz doğrulanmadı. Doğrulanmamış hesap yalnız yedekleme yapabilir; arkadaşlık
-              özellikleri doğrulama ister.
-            </Not>
-            <div className="flex gap-2">
-              <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={() => void kimlik.dogrulamaGonder()}>
-                Tekrar gönder
-              </Buton>
-              <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={() => void kimlik.dogrulamayiYenile()}>
-                <RefreshCw size={16} aria-hidden />
-                Doğruladım
-              </Buton>
-            </div>
-          </>
-        ))}
+      <div role="status">
+        <Bilgi kimlik={kimlik} />
+      </div>
 
-      <Bilgi kimlik={kimlik} />
-
-      <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
-        <LogOut size={16} aria-hidden />
-        Çıkış yap
-      </Buton>
-
-      <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
-    </Kart>
+      <div className="space-y-1 border-t border-border pt-3">
+        {misafirDevam && (
+          <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={misafirDevam}>
+            Üye olmadan devam et
+          </Buton>
+        )}
+        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
+          <LogOut size={16} aria-hidden />
+          Çıkış yap
+        </Buton>
+        <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
+      </div>
+    </div>
   )
 }
 
-const DURUM_ADI: Record<YedekDurumTuru, string> = {
-  kapali: 'Kapalı',
-  acik: 'Açık',
-  gonderiliyor: 'Yedekleniyor…',
-  duraklatildi: 'Duraklatıldı',
-  kota: 'Bugünlük duraklatıldı',
-  cevrimdisi: 'Çevrimdışı',
-  geriYuklemeBekliyor: 'Seçim bekleniyor',
-  hata: 'Sorun var',
+/**
+ * Giriş tamam. Kullanıcı adı yoksa ilk ve tek gösterilen şey ad adımı;
+ * varsa hesap kartı, arkadaşlar, en altta hesap işlemleri.
+ */
+function GirisliGorunum({ kimlik, ad, onSeansBitti }: { kimlik: KimlikKolu; ad: string; onSeansBitti: (seans: PomodoroSeans) => void }) {
+  const ark = useArkadas(kimlik)
+  const [adDegisiyor, setAdDegisiyor] = useState(false)
+  const k = kimlik.kullanici
+  if (!k) return null
+
+  if (ark.kullanilabilir && ark.profil === null) {
+    return <KullaniciAdiAdimi kayitliAd={ad} mesgul={ark.mesgul} adKoy={ark.adKoy} />
+  }
+
+  return (
+    <div className="space-y-3">
+      <Kart className="space-y-3">
+        <div className="flex items-center gap-3">
+          <Rabi poz="el-sallayan" boyut={52} className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[18px] font-extrabold">
+              {ark.profil ? `@${ark.profil.kullaniciAdi}` : 'Hesabın'}
+            </div>
+            <div className="truncate text-[13px] font-semibold text-muted-foreground">{k.eposta ?? `${SAGLAYICI_ADI[k.saglayici]} hesabı`}</div>
+          </div>
+          {ark.profil && !adDegisiyor && (
+            <Buton bicim="hayalet" boy="kucuk" className="shrink-0 text-primary" onClick={() => setAdDegisiyor(true)}>
+              Değiştir
+            </Buton>
+          )}
+        </div>
+        {adDegisiyor && <KullaniciAdiDegistir ark={ark} onKapat={() => setAdDegisiyor(false)} />}
+        <div className="border-t border-border pt-3">
+          <YedekDurumu kimlik={kimlik} />
+        </div>
+        {ark.bilgi && ark.profil === undefined && <Not tur="tehlike">{ark.bilgi.metin}</Not>}
+      </Kart>
+
+      <ArkadaslarBolumu kimlik={kimlik} ark={ark} onSeansBitti={onSeansBitti} />
+
+      <div className="space-y-1 pt-2">
+        <div role="status">
+          <Bilgi kimlik={kimlik} />
+        </div>
+        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
+          <LogOut size={16} aria-hidden />
+          Çıkış yap
+        </Buton>
+        <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
+      </div>
+    </div>
+  )
 }
 
-function zamanMetni(ms: number | null): string {
-  if (!ms) return 'Henüz yedeklenmedi'
+function zamanMetni(ms: number): string {
   return new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 }
 
 /**
- * Yedekleme kartı (Faz 1): son senkron, durum, "Şimdi yedekle" ve onaylı
- * "Buluttan geri yükle". Fotoğraflar buluta çıkmaz.
+ * Yedek durumu: tek satır. Yedekleme ve buluttakiyle birleştirme tamamen
+ * otomatik (elle düğme yok); yalnız sorun varsa kısa bir not çıkar.
  */
-function YedeklemeKarti({ kimlik }: { kimlik: KimlikKolu }) {
-  const yedek = useYedekleme(kimlik)
-  const [onay, setOnay] = useState(false)
-  const d = yedek.durum
-  const mesgul = yedek.mesgul || d.tur === 'gonderiliyor'
+function YedekDurumu({ kimlik }: { kimlik: KimlikKolu }) {
+  const d = useYedekleme(kimlik)
+  const satir =
+    d.tur === 'gonderiliyor'
+      ? 'Yedekleniyor…'
+      : d.tur === 'geriYuklemeBekliyor'
+        ? 'Buluttaki yedek birleştiriliyor…'
+        : d.sonSenkron
+          ? `Son yedek: ${zamanMetni(d.sonSenkron)}`
+          : 'Yedek kendiliğinden alınır'
+  const sorun =
+    d.tur === 'hata' || d.tur === 'kota' || d.tur === 'duraklatildi' || d.tur === 'cevrimdisi'
+      ? d.mesaj
+      : d.buyukBelgeSayisi > 0
+        ? 'Bazı kayıtlar bulut sınırını aştı; telefonunda güvende duruyorlar.'
+        : undefined
 
   return (
-    <Kart className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <div className="text-[15px] font-bold">Yedekleme</div>
-        <div className="text-sm font-semibold text-muted-foreground">{DURUM_ADI[d.tur]}</div>
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
+        <Cloud size={16} aria-hidden className="shrink-0" />
+        <span className="rakam">{satir}</span>
       </div>
-      <div className="text-sm text-muted-foreground">
-        Son yedek: <span className="rakam">{zamanMetni(d.sonSenkron)}</span>
-      </div>
-
-      {d.mesaj && <Not tur={d.tur === 'hata' ? 'tehlike' : d.tur === 'geriYuklemeBekliyor' ? 'uyari' : 'bilgi'}>{d.mesaj}</Not>}
-      {d.bulutDahaYeni && (
-        <Not tur="uyari">Bazı veriler başka bir telefonda daha yeni. Almak için “Buluttan geri yükle”yi kullan.</Not>
-      )}
-      {d.buyukBelgeSayisi > 0 && (
-        <Not tur="uyari">Bazı kayıtlar bulut sınırını aştığı için yedeklenemedi; telefonunda güvende duruyorlar.</Not>
-      )}
-      {yedek.bilgi && <Not tur={yedek.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{yedek.bilgi.metin}</Not>}
-
-      <div className="flex gap-2">
-        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => void yedek.simdiYedekle()}>
-          <CloudUpload size={16} aria-hidden />
-          Şimdi yedekle
-        </Buton>
-        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => setOnay(true)}>
-          <CloudDownload size={16} aria-hidden />
-          Buluttan geri yükle
-        </Buton>
-      </div>
-
-      <Not>
-        Değişiklikler kendiliğinden yedeklenir. Fotoğraflar ve çizimler buluta çıkmaz, yalnız bu telefonda
-        kalır.
-      </Not>
-
-      <Onay
-        acik={onay}
-        baslik="Buluttaki yedek yüklensin mi?"
-        aciklama="Buluttaki yedek bu telefondakilerle birleştirilir; listelerden hiçbir kayıt silinmez, ayarlar ve hedef buluttakiyle değişir. Önce bu telefonun hâli ayrıca saklanır."
-        onayMetni="Evet, yükle"
-        tehlikeli={false}
-        onOnayla={() => {
-          setOnay(false)
-          void yedek.geriYukle()
-        }}
-        onIptal={() => setOnay(false)}
-      />
-    </Kart>
+      {sorun && <Not tur={d.tur === 'hata' ? 'tehlike' : 'uyari'}>{sorun}</Not>}
+    </div>
   )
 }
 
@@ -342,10 +334,10 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
   const [onay, setOnay] = useState(false)
 
   return (
-    <div className="space-y-2 border-t border-border pt-3">
+    <div className="space-y-2">
       {!acik ? (
-        <Buton bicim="hayalet" className="w-full text-danger" disabled={kimlik.mesgul} onClick={() => setAcik(true)}>
-          <Trash2 size={16} aria-hidden />
+        <Buton bicim="hayalet" boy="kucuk" className="w-full text-danger/80" disabled={kimlik.mesgul} onClick={() => setAcik(true)}>
+          <Trash2 size={14} aria-hidden />
           Hesabı sil
         </Buton>
       ) : (

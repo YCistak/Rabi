@@ -13,12 +13,12 @@ import type { ArkadasKaydi, EngelKaydi, GelenIstek, HaftalikOzet, Profil } from 
 import type { Sonuc } from './hata'
 import type { KimlikKolu } from './kimlik-kolu'
 import { arkadasServisiAl } from './kablolama'
+import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { haftaKodu, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
 import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
-import { yerelRizaDeposu } from './yerel-riza'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
 
@@ -61,14 +61,81 @@ export type ArkadasKolu = {
 
 /** Rules `dogrulanmis()` ile aynı koşul. */
 export function arkadasVerilebilirMi(kimlik: Pick<KimlikKolu, 'kullanici' | 'epostaDogrulandi'>): boolean {
-  const k = kimlik.kullanici
-  return Boolean(k && (k.saglayici !== 'eposta' || kimlik.epostaDogrulandi))
+  return cevrimiciKullanilabilirMi(kimlik.kullanici, kimlik.epostaDogrulandi)
+}
+
+/** Kullanıcı adını yazar ve yerel profil ipucunu günceller. */
+async function adiKaydet(s: ArkadasOnbellegi, uid: string, ad: string): Promise<Sonuc<Profil>> {
+  const r = await s.kullaniciAdiKoy(ad)
+  if (r.tamam) yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
+  return r
+}
+
+export type KullaniciAdiKolu = {
+  /** `undefined`: okunuyor, `null`: henüz seçilmemiş. */
+  profil: Profil | null | undefined
+  mesgul: boolean
+  /** Hata varsa Türkçe metin, tamamsa `null`. */
+  adKoy: (ad: string) => Promise<string | null>
+}
+
+/**
+ * Kurulumdaki kullanıcı adı adımı için hafif kanca: yalnız profili okur ve
+ * adı yazar. `useArkadas` profil gelince arkadaş listesini ve sıralamayı da
+ * okurdu (Spark okuma bütçesi; kurulumda gerekmiyor).
+ */
+export function useKullaniciAdi(kimlik: KimlikKolu): KullaniciAdiKolu {
+  const uid = kimlik.kullanici?.uid ?? null
+  const aktif = Boolean(uid && arkadasVerilebilirMi(kimlik))
+  const servis = useRef<ArkadasOnbellegi | null>(null)
+  const [profil, setProfil] = useState<Profil | null | undefined>(undefined)
+  const [mesgul, setMesgul] = useState(false)
+
+  useEffect(() => {
+    if (!aktif || !uid) {
+      servis.current = null
+      setProfil(undefined)
+      return
+    }
+    let iptal = false
+    void arkadasServisiAl(uid, () => true).then(async (s) => {
+      if (!s || iptal) return
+      servis.current = s
+      const p = await s.profilOku()
+      if (iptal) return
+      // Okunamazsa ad sorulur; ad zaten varsa yazım benzersizlik hatasıyla döner.
+      setProfil(p.tamam ? p.deger : null)
+      if (p.tamam && p.deger) yerelProfilIpucu.yaz(uid, p.deger.kullaniciAdi)
+    })
+    return () => {
+      iptal = true
+    }
+  }, [aktif, uid])
+
+  const adKoy = useCallback(
+    async (ad: string): Promise<string | null> => {
+      const s = servis.current
+      if (!s || !uid) return 'Çevrimiçi servis hazır değil.'
+      setMesgul(true)
+      try {
+        const r = await adiKaydet(s, uid, ad)
+        if (!r.tamam) return r.hata.message
+        setProfil(r.deger)
+        return null
+      } finally {
+        setMesgul(false)
+      }
+    },
+    [uid],
+  )
+
+  return { profil, mesgul, adKoy }
 }
 
 export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const uid = kimlik.kullanici?.uid ?? null
   const dogrulandi = arkadasVerilebilirMi(kimlik)
-  const aktif = Boolean(uid && kimlik.rizaVar && dogrulandi)
+  const aktif = Boolean(uid && dogrulandi)
 
   const servis = useRef<ArkadasOnbellegi | null>(null)
   const [kullanilabilir, setKullanilabilir] = useState(false)
@@ -203,12 +270,9 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       if (!s || !uid) return 'Çevrimiçi servis hazır değil.'
       setMesgul(true)
       try {
-        // Yaş grubu yalnız ilk kurulumda yazılır (Rules değişmesine izin vermez); bilinmiyorsa temkinli olan.
-        const yas = yerelRizaDeposu.oku(uid)?.yasGrubu ?? '13-17'
-        const r = await s.kullaniciAdiKoy(ad, yas)
+        const r = await adiKaydet(s, uid, ad)
         if (!r.tamam) return r.hata.message
         setProfil(r.deger)
-        yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
         return null
       } finally {
         setMesgul(false)

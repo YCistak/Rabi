@@ -1,5 +1,4 @@
 import type { Sonuc } from '../hata'
-import type { YasGrubu } from './riza'
 import type { GunAlani, SikayetSebebi } from '../sozlesme/arkadas-yollar'
 
 /**
@@ -12,7 +11,6 @@ import type { GunAlani, SikayetSebebi } from '../sozlesme/arkadas-yollar'
 export interface Profil {
   uid: string
   kullaniciAdi: string
-  yasGrubu: YasGrubu
   /** Saklanan biçim (`XXXXXXXX`); gösterimde `kodGoster`. */
   kod: string
   /** Adın en son konduğu/değiştiği an (epoch ms). */
@@ -77,7 +75,7 @@ export interface ProfilServisi {
    * kodları: `gecersiz` (biçim/filtre), `adAlinmis`, `adBeklemede`,
    * `dogrulanmamis`, `cevrimdisi`…
    */
-  kullaniciAdiKoy(ad: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>>
+  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>>
 }
 
 export interface ArkadasServisi extends ProfilServisi {

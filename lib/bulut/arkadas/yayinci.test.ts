@@ -19,7 +19,7 @@ const dunya = new BellekDunya(() => t)
 
 async function kur() {
   const servis = dunya.servis('A')
-  await servis.kullaniciAdiKoy('ayse', '18+')
+  await servis.kullaniciAdiKoy('ayse')
   return servis
 }
 
