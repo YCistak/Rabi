@@ -1,15 +1,14 @@
 'use client'
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
-import { DogrulamaKarti, GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
+import { DogrulamaKarti, GirisKarti, YasalKabulSatiri } from '@/components/ekranlar/cevrimici'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { useKullaniciAdi } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { senkronuIsaretle } from '@/lib/bulut/senkron/baslatici'
-import { yasalBelgeBul } from '@/lib/veri/yasal'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
 
 function AppleSimgesi() {
@@ -17,8 +16,6 @@ function AppleSimgesi() {
     <path d="M17.1 12.4c0-2 1.6-3 1.7-3.1-1-1.5-2.7-1.7-3.2-1.7-1.3-.1-2.7.8-3.4.8-.8 0-2-.8-3.2-.8-1.7 0-3.1.9-4 2.3-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.8 3-.8 1.5 0 1.9.8 3.1.7 1.3 0 2.1-1.1 2.9-2.2.9-1.3 1.3-2.6 1.4-2.7-.1 0-2.4-.9-2.4-4.3zM14.8 6.2c.7-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.3 1.9-1.2 3 1.1.1 2.3-.5 3-1.3z"/>
   </svg>
 }
-
-const YASAL_BAGLANTILAR = ['sozlesme', 'gizlilik'].map(yasalBelgeBul).filter(belge => belge !== null)
 
 const KENARLI_BUTON = 'w-full bg-card px-2 ring-1 ring-inset ring-hesap-kenar'
 
@@ -35,9 +32,9 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   const epostaDugmesi = useRef<HTMLButtonElement>(null)
   const donusOdak = useRef<'misafir' | 'hesap' | null>(null)
   const baslik = useRef<HTMLHeadingElement>(null)
-  // Doğrulanmamış e-posta hesabı rıza/tamam sayfasına geçmeden önce doğrulama kartını görür.
+  // Doğrulanmamış e-posta hesabı tamam sayfasına geçmeden önce doğrulama kartını görür.
   const sayfa = kimlik.kullanici
-    ? !kimlik.cevrimiciKullanilabilir ? 'dogrula' : kimlik.rizaVar ? 'tamam' : 'riza'
+    ? !kimlik.cevrimiciKullanilabilir ? 'dogrula' : 'tamam'
     : epostaAcik ? 'eposta' : 'secim'
 
   useLayoutEffect(() => {
@@ -46,7 +43,7 @@ export function KurulumHesabi({ ad, onDevam, children }: {
 
   // Yedek kurulum bitince arka planda kendiliğinden başlasın (burada başlamaz:
   // buluttakiyle birleştirme sayfayı yenileyip kurulumu keserdi).
-  const isaretlenecek = kimlik.kullanici && kimlik.cevrimiciKullanilabilir && kimlik.rizaVar ? kimlik.kullanici.uid : null
+  const isaretlenecek = kimlik.kullanici && kimlik.cevrimiciKullanilabilir ? kimlik.kullanici.uid : null
   useEffect(() => {
     if (isaretlenecek) senkronuIsaretle(isaretlenecek)
   }, [isaretlenecek])
@@ -97,6 +94,7 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             <Buton type="button" bicim="ikincil" ref={epostaDugmesi} className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => setEpostaAcik(true)}>
               <Mail size={18} aria-hidden /> E-posta ve şifreyle devam et
             </Buton>
+            <YasalKabulSatiri className="px-2" />
             <Buton type="button" bicim="hayalet" ref={misafirTetikleyici} onClick={() => setMisafirAcik(true)} disabled={kimlik.mesgul}
               className="h-11 justify-self-center px-3 text-[13px] font-semibold underline decoration-muted-foreground/50 underline-offset-4">
               Üye olmadan devam et
@@ -104,21 +102,8 @@ export function KurulumHesabi({ ad, onDevam, children }: {
             {!kimlik.hazir && <div role="status"><Not>Hesap seçenekleri hazırlanıyor…</Not></div>}
             {kimlik.kullanilamiyor && <div role="status"><Not tur="uyari">Hesap seçenekleri şu anda kullanılamıyor. Üye olmadan devam edebilirsin.</Not></div>}
             {kimlik.bilgi && <div role="status"><Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not></div>}
-            {kimlik.yasReddi && <div role="status"><Not tur="uyari">Yaş koşulu nedeniyle hesabınla devam edemezsin. Kurulumu üye olmadan sürdürebilirsin.</Not></div>}
           </div>
-          <div className="flex min-h-11 flex-[5] flex-col justify-end">
-            <nav aria-label="Yasal belgeler" className="-mb-2 grid grid-cols-[auto_0.25rem_auto] items-center justify-center gap-x-2.5">
-              {YASAL_BAGLANTILAR.map((belge, sira) => (
-                <Fragment key={belge.id}>
-                  {sira > 0 && <span aria-hidden className="size-1 rounded-full bg-muted-foreground/60" />}
-                  <a href={belge.url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-[12px] font-semibold text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                    {belge.ad}
-                  </a>
-                </Fragment>
-              ))}
-            </nav>
-          </div>
+          <div className="flex-[5]" aria-hidden />
         </>
       ) : sayfa === 'eposta' ? (
         // Otomatik dış boşluk yalnız sığan ekranda ortalar; klavye/ufak
@@ -140,13 +125,6 @@ export function KurulumHesabi({ ad, onDevam, children }: {
           </h1>
           {/* Öğrenci takılmasın: doğrulamadan da üyeliksiz kuruluma devam edilebilir. */}
           <DogrulamaKarti kimlik={kimlik} misafirDevam={() => setMisafirAcik(true)} />
-        </div>
-      ) : sayfa === 'riza' ? (
-        <div className="my-auto">
-          <h1 ref={baslik} tabIndex={-1} className="mb-4 font-display text-2xl font-extrabold focus:outline-none">
-            Yaş ve gizlilik
-          </h1>
-          <RizaKarti kimlik={kimlik} baslikGoster={false} />
         </div>
       ) : (
         <div className="my-auto">
@@ -170,7 +148,7 @@ export function KurulumHesabi({ ad, onDevam, children }: {
 }
 
 /**
- * Giriş + rıza tamam: kullanıcı adı yoksa ilk sorulan şey o (kaydedince
+ * Giriş tamam: kullanıcı adı yoksa ilk sorulan şey o (kaydedince
  * kurulum sürer); varsa kısa bir "tekrar hoş geldin" ve Devam.
  */
 function HesapTamam({ kimlik, ad, baslik, onDevam }: {

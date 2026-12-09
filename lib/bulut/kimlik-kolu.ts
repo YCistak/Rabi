@@ -13,9 +13,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import type { KimlikSaglayici, Kullanici } from './arayuzler/kimlik'
 import type { Sonuc } from './hata'
-import type { RizaGirdisi, RizaKarari } from './riza'
-import { rizaGecerliMi, rizaVer as rizaKaydet } from './riza'
-import { hesabiSilVeTemizle, yasReddiniUygula, yenidenGirisIslevi } from './hesap-silme'
+import { kabulKaydet } from './riza'
+import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
 import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
@@ -55,15 +54,6 @@ export type KimlikKolu = {
   dogrulamaGonder: () => Promise<void>
   dogrulamayiYenile: () => Promise<void>
   cikisYap: () => Promise<void>
-  /** Bu hesap için bu sürümün yaş + rıza kaydı geçerli mi. */
-  rizaVar: boolean
-  /**
-   * Az önce 13 yaş altı beyanı yapıldı (giriş ekranında nazik ret gösterilir):
-   * yeni hesap silindi, silinemedi (çıkış yapıldı) ya da eski hesaptan çıkış.
-   */
-  yasReddi: false | 'silindi' | 'silinemedi' | 'cikis'
-  /** Formu değerlendirir; tamamsa kaydeder, 13 altıysa yeni hesabı siler (olmazsa çıkış yapar). */
-  rizaVer: (girdi: RizaGirdisi) => Promise<RizaKarari>
   /**
    * Hesabı siler. Apple'da her zaman, öbürlerinde `zorunluYenidenGiris` ile
    * önce taze giriş yaptırılır. Başarıyla biterse `true`.
@@ -115,8 +105,6 @@ export function useKimlik(): KimlikKolu {
   const [sonGonderim, setSonGonderim] = useState<number | null>(null)
   const [simdi, setSimdi] = useState(() => Date.now())
   const [bilgi, setBilgi] = useState<KimlikBilgisi | null>(null)
-  const [rizaVar, setRizaVar] = useState(false)
-  const [yasReddi, setYasReddi] = useState<KimlikKolu['yasReddi']>(false)
   const [yenidenGirisGerek, setYenidenGirisGerek] = useState(false)
 
   useEffect(() => {
@@ -132,9 +120,10 @@ export function useKimlik(): KimlikKolu {
         }
         saglayici.current = s
         aboneligiBirak = s.dinle((k) => {
+          // Girişli oturum = yasal metinlerin kabulü (giriş ekranındaki satır); kayıt
+          // diğer dinleyicilerden önce, kullanıcı durumu yayılmadan yazılır.
+          if (k) kabulKaydet(yerelRizaDeposu, k.uid)
           setKullanici(k)
-          setRizaVar(k ? rizaGecerliMi(yerelRizaDeposu.oku(k.uid)) : false)
-          if (k) setYasReddi(false)
           setEpostaDogrulandi(k ? s.epostaDogrulandiMi() : false)
           setHazir(true)
         })
@@ -255,28 +244,7 @@ export function useKimlik(): KimlikKolu {
       // Çıkıştan sonra arka plan senkronu durur; kuyruk durumu yeniden giriş için kalır.
       if (!saglayici.current?.mevcut()) senkronuDurdur()
     },
-    rizaVar,
-    yasReddi,
     yenidenGirisGerek,
-    rizaVer: async (girdi) => {
-      const k = saglayici.current?.mevcut()
-      if (!k) return { sonuc: 'eksik' }
-      const karar = rizaKaydet(yerelRizaDeposu, k.uid, girdi)
-      if (karar.sonuc === 'tamam') setRizaVar(true)
-      if (karar.sonuc === 'ret') {
-        const s = saglayici.current
-        if (!s) return karar
-        setMesgul(true)
-        setBilgi(null)
-        try {
-          // 13 altı: rıza hiç verilmedi, buluta veri gitmedi; yeni hesap silinir.
-          setYasReddi(await yasReddiniUygula(s, yerelRizaDeposu))
-        } finally {
-          setMesgul(false)
-        }
-      }
-      return karar
-    },
     hesabiSil: async (zorunluYenidenGiris = false) => {
       const s = saglayici.current
       const k = s?.mevcut()

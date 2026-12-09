@@ -19,7 +19,6 @@ import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
-import { yerelRizaDeposu } from './yerel-riza'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
 
@@ -65,14 +64,9 @@ export function arkadasVerilebilirMi(kimlik: Pick<KimlikKolu, 'kullanici' | 'epo
   return cevrimiciKullanilabilirMi(kimlik.kullanici, kimlik.epostaDogrulandi)
 }
 
-/**
- * Kullanıcı adını yazar. Yaş grubu yalnız ilk kurulumda yazılır (Rules
- * değişmesine izin vermez) ve rıza kaydından gelir; bu yüzden ad adımı
- * rızadan SONRA gelir. Bilinmiyorsa temkinli olan.
- */
+/** Kullanıcı adını yazar ve yerel profil ipucunu günceller. */
 async function adiKaydet(s: ArkadasOnbellegi, uid: string, ad: string): Promise<Sonuc<Profil>> {
-  const yas = yerelRizaDeposu.oku(uid)?.yasGrubu ?? '13-17'
-  const r = await s.kullaniciAdiKoy(ad, yas)
+  const r = await s.kullaniciAdiKoy(ad)
   if (r.tamam) yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
   return r
 }
@@ -92,7 +86,7 @@ export type KullaniciAdiKolu = {
  */
 export function useKullaniciAdi(kimlik: KimlikKolu): KullaniciAdiKolu {
   const uid = kimlik.kullanici?.uid ?? null
-  const aktif = Boolean(uid && kimlik.rizaVar && arkadasVerilebilirMi(kimlik))
+  const aktif = Boolean(uid && arkadasVerilebilirMi(kimlik))
   const servis = useRef<ArkadasOnbellegi | null>(null)
   const [profil, setProfil] = useState<Profil | null | undefined>(undefined)
   const [mesgul, setMesgul] = useState(false)
@@ -141,7 +135,7 @@ export function useKullaniciAdi(kimlik: KimlikKolu): KullaniciAdiKolu {
 export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const uid = kimlik.kullanici?.uid ?? null
   const dogrulandi = arkadasVerilebilirMi(kimlik)
-  const aktif = Boolean(uid && kimlik.rizaVar && dogrulandi)
+  const aktif = Boolean(uid && dogrulandi)
 
   const servis = useRef<ArkadasOnbellegi | null>(null)
   const [kullanilabilir, setKullanilabilir] = useState(false)

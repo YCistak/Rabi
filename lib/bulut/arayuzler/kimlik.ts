@@ -11,10 +11,7 @@ export interface Kullanici {
    */
   eposta?: string
   kullaniciAdi?: string
-  /**
-   * Hesabın açıldığı an (epoch ms), sağlayıcı biliyorsa. 13 yaş altı beyanında
-   * "az önce açılmış hesap" silinir (`hesap-silme.ts` → `yasReddiniUygula`).
-   */
+  /** Hesabın açıldığı an (epoch ms), sağlayıcı biliyorsa. */
   olusturma?: number
 }
 

@@ -22,7 +22,7 @@ import { senkronYoneticisi, type YedekDurumu } from './senkron/yonetici'
 export function useYedekleme(kimlik: KimlikKolu): YedekDurumu {
   const [durum, setDurum] = useState<YedekDurumu>(() => senkronYoneticisi().durum())
   const uid = kimlik.kullanici?.uid ?? null
-  const izinli = Boolean(uid && kimlik.rizaVar && kimlik.cevrimiciKullanilabilir)
+  const izinli = Boolean(uid && kimlik.cevrimiciKullanilabilir)
 
   useEffect(() => senkronYoneticisi().abone(setDurum), [])
 

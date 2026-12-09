@@ -4,8 +4,9 @@
  * Çevrimiçi / Giriş — Ayarlar'dan açılan ekran (yalnız derleme bayrağı açıkken).
  *
  * Hesap: Google, Apple (yalnız iOS), e-posta/şifre (Giriş yap / Hesap aç), şifremi unuttum, e-posta doğrulama, çıkış, hesabı sil. Giriş
- * tek başına veri göndermez. Sıra: doğrulama (yalnız e-posta hesabı) → yaş +
- * açık rıza → kullanıcı adı (yoksa ilk sorulan) → hesap kartı (ad, otomatik
+ * tek başına veri göndermez. Yasal kabul ayrı ekran değil: giriş seçeneklerinin
+ * altındaki tek satır (`YasalKabulSatiri`). Sıra: doğrulama (yalnız e-posta
+ * hesabı) → kullanıcı adı (yoksa ilk sorulan) → hesap kartı (ad, otomatik
  * yedek durumu), Arkadaşlar + Çalışma Odası, en altta sakin çıkış / hesabı sil.
  * Görsel dil (kullanıcı istedi, 2026-12-09): uzun açıklama yok, bilgi bir kez,
  * tek birincil eylem; tehlikeli eylem geri planda.
@@ -16,12 +17,12 @@ import { Rabi } from '@/components/maskot/rabi'
 import { Cloud, LogIn, LogOut, Trash2 } from 'lucide-react'
 import { ArkadaslarBolumu, KullaniciAdiDegistir } from '@/components/ekranlar/arkadaslar'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
 import { useArkadas } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
-import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
 import type { PomodoroSeans } from '@/lib/types'
+import { yasalBelgeBul } from '@/lib/veri/yasal'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
 const PAROLA_EN_AZ = 8
@@ -44,8 +45,6 @@ export function CevrimiciEkrani({ ad, onSeansBitti }: {
         <Not tur="uyari">Çevrimiçi özellikler bu sürümde kapalı.</Not>
       ) : kimlik.kullanici && !kimlik.cevrimiciKullanilabilir ? (
         <DogrulamaKarti kimlik={kimlik} />
-      ) : kimlik.kullanici && !kimlik.rizaVar ? (
-        <RizaKarti kimlik={kimlik} />
       ) : kimlik.kullanici ? (
         <GirisliGorunum kimlik={kimlik} ad={ad} onSeansBitti={onSeansBitti} />
       ) : (
@@ -79,15 +78,6 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
     <>
       {ust?.(kayit)}
     <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
-      {kimlik.yasReddi && (
-        <Not tur="uyari">
-          {kimlik.yasReddi === 'silindi'
-            ? RIZA_METINLERI.yasRetSilindi
-            : kimlik.yasReddi === 'silinemedi'
-              ? RIZA_METINLERI.yasRetSilinemedi
-              : RIZA_METINLERI.yasRet}
-        </Not>
-      )}
       {!yalnizEposta && <div className="space-y-2">
         <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
           <LogIn size={16} aria-hidden />
@@ -141,6 +131,7 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
       <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul} onClick={gonder}>
         {kimlik.mesgul ? 'Bekle…' : kayit ? 'Hesap aç' : 'Giriş yap'}
       </Buton>
+      <YasalKabulSatiri />
 
       {!kayit && (
         <Buton
@@ -173,65 +164,24 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
   )
 }
 
-/** Giriş sonrası tek seferlik yaş + veli bilgilendirme + KVKK açık rıza ekranı. */
-export function RizaKarti({ kimlik, baslikGoster = true }: {
-  kimlik: KimlikKolu
-  /** Kurulumda sayfa başlığı kartın dışında ("Yaş ve gizlilik"); iki başlık olmasın. */
-  baslikGoster?: boolean
-}) {
-  const [yas, setYas] = useState<YasSecimi | null>(null)
-  const [veliOnayi, setVeliOnayi] = useState(false)
-  const [kvkkOnayi, setKvkkOnayi] = useState(false)
-
-  const tamam = yas !== null && yas !== '13-alti' && kvkkOnayi && (yas !== '13-17' || veliOnayi)
-
+/**
+ * Yasal kabul satırı: ayrı ekran ya da onay kutusu yok; giriş seçeneklerinin
+ * hemen altında küçük, soluk tek satır. Girişle birlikte kabul sayılır ve
+ * kayıt `useKimlik` içinde yazılır. Kurulumda ve Ayarlar'da aynı bileşen.
+ */
+export function YasalKabulSatiri({ className = '' }: { className?: string }) {
+  const baglanti = 'font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+  const sozlesme = yasalBelgeBul('sozlesme')
+  const gizlilik = yasalBelgeBul('gizlilik')
+  if (!sozlesme || !gizlilik) return null
   return (
-    <Kart className="space-y-3">
-      {baslikGoster && <div className="text-[15px] font-bold">Başlamadan önce</div>}
-
-      <div className="space-y-2" role="group" aria-label="Yaş aralığı">
-        {YAS_SECENEKLERI.map((s) => (
-          <SecimSatiri key={s.deger} ad={s.ad} secili={yas === s.deger} onClick={() => setYas(s.deger)} />
-        ))}
-      </div>
-
-      {yas === '13-alti' && <Not tur="uyari">{RIZA_METINLERI.yasRet}</Not>}
-
-      {yas === '13-17' && (
-        <>
-          <Not>{RIZA_METINLERI.veliBilgi}</Not>
-          <SecimSatiri ad={RIZA_METINLERI.veliKutu} secili={veliOnayi} onClick={() => setVeliOnayi((d) => !d)} />
-        </>
-      )}
-
-      {(yas === '13-17' || yas === '18+') && (
-        <>
-          <Not>{RIZA_METINLERI.kvkkOzet}</Not>
-          <SecimSatiri ad={RIZA_METINLERI.kvkkKutu} secili={kvkkOnayi} onClick={() => setKvkkOnayi((d) => !d)} />
-        </>
-      )}
-
-      <Bilgi kimlik={kimlik} />
-
-      {yas === '13-alti' ? (
-        <Buton className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}>
-          Anladım, çıkış yap
-        </Buton>
-      ) : (
-        <>
-          <Buton
-            className="w-full"
-            disabled={!tamam || kimlik.mesgul}
-            onClick={() => void kimlik.rizaVer({ yas, veliOnayi, kvkkOnayi })}
-          >
-            Onayla ve devam et
-          </Buton>
-          <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
-            Vazgeç ve çıkış yap
-          </Buton>
-        </>
-      )}
-    </Kart>
+    <p className={`text-center text-[11.5px] leading-snug font-medium text-balance text-muted-foreground/80 ${className}`}>
+      Devam ederek{' '}
+      <a href={sozlesme.url} target="_blank" rel="noopener noreferrer" className={baglanti}>{sozlesme.ad}</a>
+      ’ni ve{' '}
+      <a href={gizlilik.url} target="_blank" rel="noopener noreferrer" className={baglanti}>{gizlilik.ad}</a>
+      ’nı kabul etmiş olursun.
+    </p>
   )
 }
 
@@ -289,7 +239,7 @@ export function DogrulamaKarti({ kimlik, misafirDevam }: {
 }
 
 /**
- * Giriş + rıza tamam. Kullanıcı adı yoksa ilk ve tek gösterilen şey ad adımı;
+ * Giriş tamam. Kullanıcı adı yoksa ilk ve tek gösterilen şey ad adımı;
  * varsa hesap kartı, arkadaşlar, en altta hesap işlemleri.
  */
 function GirisliGorunum({ kimlik, ad, onSeansBitti }: { kimlik: KimlikKolu; ad: string; onSeansBitti: (seans: PomodoroSeans) => void }) {

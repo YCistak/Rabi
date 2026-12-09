@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Çevrimiçi kullanıcı adı adımı: girişten (ve rızadan) sonra adı olmayan
+ * Çevrimiçi kullanıcı adı adımı: girişten sonra adı olmayan
  * hesaba ilk sorulan şey. Kurulumda (`kurulum-hesabi.tsx`) ve Ayarlar →
  * Çevrimiçi'de aynı bileşen; Arkadaşlar bölümündeki eski "kullanıcı adı seç"
  * kartının yerine geçti (iki yerde ayrı kart yok).
