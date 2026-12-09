@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adDegisimiKalanMs, adiKatla, kullaniciAdiniDogrula, yasakliMi } from './kullanici-adi'
+import { adOnerisi, adDegisimiKalanMs, adiKatla, kullaniciAdiniDogrula, yasakliMi } from './kullanici-adi'
 
 const gecerli = (ham: string) => {
   const s = kullaniciAdiniDogrula(ham)
@@ -82,3 +82,27 @@ describe('ad değiştirme sınırı', () => {
     expect(adDegisimiKalanMs(t, t + 9 * GUN)).toBe(0)
   })
 })
+
+describe('kayıtlı addan kullanıcı adı önerisi', () => {
+  it('Türkçe harfleri sadeleştirir, küçük harfe çevirir, boşluğu alt çizgi yapar', () => {
+    expect(adOnerisi('Asaf')).toBe('asaf')
+    expect(adOnerisi('Çağrı')).toBe('cagri')
+    expect(adOnerisi('  İrem Şükran ')).toBe('irem_sukran')
+    expect(adOnerisi("Ayşe-Nur O'Brien")).toBe('aysenur_obrien')
+  })
+
+  it('kurallara uymazsa boş bırakır', () => {
+    expect(adOnerisi('')).toBe('')
+    expect(adOnerisi('Al')).toBe('')
+    expect(adOnerisi('😀')).toBe('')
+    expect(adOnerisi('ali@x.com')).toBe('')
+  })
+
+  it('uzun adı 20 karaktere kırpar, sonda ayraç bırakmaz', () => {
+    const o = adOnerisi('Muhammed Mustafa Abdullah')
+    expect(o.length).toBeLessThanOrEqual(20)
+    expect(o).toBe('muhammed_mustafa_abd')
+    expect(adOnerisi('Abdurrahman Mehmet A')).toBe('abdurrahman_mehmet_a')
+  })
+})
+
