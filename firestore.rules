@@ -189,10 +189,9 @@ service cloud.firestore {
     }
 
     function profilGecerli(v) {
-      return v.keys().hasOnly(['kullanici_adi', 'yas_grubu', 'kod', 'ad_degisim', 'sema_surumu'])
-        && v.keys().hasAll(['kullanici_adi', 'yas_grubu', 'kod', 'ad_degisim', 'sema_surumu'])
+      return v.keys().hasOnly(['kullanici_adi', 'kod', 'ad_degisim', 'sema_surumu'])
+        && v.keys().hasAll(['kullanici_adi', 'kod', 'ad_degisim', 'sema_surumu'])
         && adGecerli(v.kullanici_adi)
-        && v.yas_grubu in ['13-17', '18+']
         && v.kod is string && v.kod.matches('^[A-HJ-NP-Z2-9]{8}$')
         && v.ad_degisim is timestamp
         && tamSayi(v, 'sema_surumu', 1, 1000);
@@ -205,12 +204,11 @@ service cloud.firestore {
         && request.resource.data.ad_degisim == request.time
         && getAfter(adYolu(request.resource.data.kullanici_adi)).data.uid == uid
         && getAfter(/databases/$(database)/documents/kodlar/$(request.resource.data.kod)).data.uid == uid;
-      // Kod ve yaş grubu değişmez. Ad değişirse: bekleme süresi dolmuş, yeni ad
+      // Kod değişmez. Ad değişirse: bekleme süresi dolmuş, yeni ad
       // bu hesaba ayrılmış ve eski ad aynı yazımda bırakılmış olmalı.
       allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && profilGecerli(request.resource.data)
         && request.resource.data.kod == resource.data.kod
-        && request.resource.data.yas_grubu == resource.data.yas_grubu
         && (request.resource.data.kullanici_adi == resource.data.kullanici_adi
             ? request.resource.data.ad_degisim == resource.data.ad_degisim
             : (request.resource.data.ad_degisim == request.time

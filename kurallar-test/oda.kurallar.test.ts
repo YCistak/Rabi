@@ -345,8 +345,8 @@ describe('RTDB: oda temizliği (Functions yok)', () => {
 async function firestoreTohumla(arkadaslar: Array<[string, string]> = [['A', 'B']]) {
   await ortam.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore()
-    await setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', yas_grubu: '18+', kod: 'AAAA2222', ad_degisim: Timestamp.now(), sema_surumu: 1 })
-    await setDoc(doc(db, 'kullanicilar', 'B'), { kullanici_adi: 'burak', yas_grubu: '18+', kod: 'BBBB3333', ad_degisim: Timestamp.now(), sema_surumu: 1 })
+    await setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', kod: 'AAAA2222', ad_degisim: Timestamp.now(), sema_surumu: 1 })
+    await setDoc(doc(db, 'kullanicilar', 'B'), { kullanici_adi: 'burak', kod: 'BBBB3333', ad_degisim: Timestamp.now(), sema_surumu: 1 })
     for (const [x, y] of arkadaslar) {
       await setDoc(doc(db, 'arkadaslar', x, 'liste', y), { kullanici_adi: y, zaman: Timestamp.now() })
       await setDoc(doc(db, 'arkadaslar', y, 'liste', x), { kullanici_adi: x, zaman: Timestamp.now() })

@@ -24,7 +24,6 @@ import type {
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
-import type { YasGrubu } from '../arayuzler/riza'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
 import { kodNormallestir, kodUret } from '../arkadas/kod'
@@ -121,7 +120,6 @@ function profilDto(uid: string, d: DocumentData): Profil | null {
   return {
     uid,
     kullaniciAdi: d.kullanici_adi,
-    yasGrubu: d.yas_grubu === '13-17' ? '13-17' : '18+',
     kod: d.kod,
     adDegisim: ms(d.ad_degisim),
   }
@@ -171,7 +169,7 @@ class FirestoreArkadas implements ArkadasServisi {
     return this.kendiProfil()
   }
 
-  async kullaniciAdiKoy(adHam: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
     const kapi = this.kapi()
     if (kapi) return kapi
     const k = kullaniciAdiniDogrula(adHam)
@@ -205,7 +203,6 @@ class FirestoreArkadas implements ArkadasServisi {
       else b.set(doc(this.db(), KODLAR_KOLEKSIYONU, kod), { uid: this.uid, olusturma: serverTimestamp() })
       b.set(this.profilRef(), {
         kullanici_adi: k.ad,
-        yas_grubu: mevcut?.yasGrubu ?? yasGrubu,
         kod,
         ad_degisim: serverTimestamp(),
         sema_surumu: 1,

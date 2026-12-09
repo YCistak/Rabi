@@ -7,7 +7,6 @@ import type {
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
-import type { YasGrubu } from '../arayuzler/riza'
 import { basarisiz, type Sonuc } from '../hata'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '../sozlesme/arkadas-yollar'
 
@@ -51,9 +50,9 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   profilOku(): Promise<Sonuc<Profil | null>> {
     return this.ic.profilOku()
   }
-  kullaniciAdiKoy(ad: string, yas: YasGrubu): Promise<Sonuc<Profil>> {
+  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>> {
     // Ad değişince önbellekteki özetlerdeki ad eskir.
-    return this.sonra(this.ic.kullaniciAdiKoy(ad, yas))
+    return this.sonra(this.ic.kullaniciAdiKoy(ad))
   }
   kodum(): Promise<Sonuc<string>> {
     return this.ic.kodum()

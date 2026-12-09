@@ -7,7 +7,6 @@ import type {
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
-import type { YasGrubu } from '../arayuzler/riza'
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
 import { kodNormallestir, kodUret, type RastgeleKaynagi } from '../arkadas/kod'
@@ -111,7 +110,7 @@ class BellekArkadas implements ArkadasServisi {
     return tamam(p ? { ...p } : null)
   }
 
-  async kullaniciAdiKoy(adHam: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
     const h = this.basla()
     if (h) return h
     const k = kullaniciAdiniDogrula(adHam)
@@ -141,7 +140,7 @@ class BellekArkadas implements ArkadasServisi {
     }
     if (mevcut) this.d.adlar.delete(mevcut.kullaniciAdi)
     this.d.adlar.set(k.ad, this.uid)
-    const profil: Profil = { uid: this.uid, kullaniciAdi: k.ad, yasGrubu: mevcut?.yasGrubu ?? yasGrubu, kod, adDegisim: simdi }
+    const profil: Profil = { uid: this.uid, kullaniciAdi: k.ad, kod, adDegisim: simdi }
     this.d.profiller.set(this.uid, profil)
     this.yaz(3)
     return tamam({ ...profil })
