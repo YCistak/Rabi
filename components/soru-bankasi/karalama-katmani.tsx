@@ -1,7 +1,7 @@
 'use client'
 
 import { Minus, Plus } from 'lucide-react'
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
 import { geriKaydirmayiKilitle } from '@/lib/geri-kaydirma'
 import {
   DOKUNUS_HAREKET_ESIGI,
@@ -28,7 +28,6 @@ import {
   kistirmaGorunumu,
   lastikPayi,
   OLCEK_EN_COK,
-  sigdirmaOlcegi,
   tekerlekFarki,
   tekerlekOlcegi,
   yakinlikAdimi,
@@ -39,6 +38,7 @@ import {
   type Nokta,
   type ParmakCifti,
 } from '@/lib/soru-bankasi/gorunum'
+import { cizgiPayi, cizgiyiYerlestir, kagitDolulugu } from '@/lib/soru-bankasi/kagit'
 
 export type KaralamaAraci = 'kalem' | 'vurgu' | 'silgi' | 'el'
 export type GirdiTuru = 'mouse' | 'pen' | 'touch'
@@ -52,10 +52,8 @@ export type KaralamaKolu = {
   yakinlikAdimi: (yon: 1 | -1) => void
   /** Geçerli yakınlık (1 = %100). */
   yakinlik: () => number
-  /** Öğe görüş alanının altında kaldıysa, üstü görünür kalacak kadar yumuşakça kaydırır. */
+  /** Öğe görüş alanının dışındaysa (soru kökü görünür kalarak) yumuşakça ona kaydırır. */
   gorunurYap: (oge: Element) => void
-  /** İçeriğin %100'deki yüksekliği (panelin ilk boyu buna göre). */
-  icerikYuksekligi: () => number
 }
 
 /** Vurgulayıcının saydamlığı: canlıda tuvalin CSS opaklığı, bitmişte `globalAlpha`. */
@@ -140,12 +138,12 @@ type Props = {
   /** En küçük yakınlık (varsayılan %100). */
   enAzOlcek?: number
   /**
-   * Doluyken içerik görüş alanına sığdırılır (bu değer en küçük ölçek);
-   * daha uzunsa bu ölçekte kalır, alt kenarda "devamı var" gölgesi çıkar.
+   * İçeriğin altındaki boş kâğıt: `yaz` en az iki ekran boyu ve yazdıkça
+   * uzar; `oku` (inceleme) yalnız yazılmış yer kadar.
    */
-  sigdir?: number | null
-  /** Şıkların altında bir ekran boyu boş karalama alanı. */
-  bosluk?: boolean
+  kagit?: 'yaz' | 'oku'
+  /** Boş kâğıdın başında duran küçük öğe (ör. "Kalemi seç" düğmesi). */
+  kagitUstu?: React.ReactNode
   /** Zemin kareli kâğıt; kareler yakınlıkla birlikte büyür. */
   kareli?: boolean
   /** − %100 + göstergesi: bölmenin sağ üstünde ya da sağ altında, hep görünür. */
@@ -154,8 +152,9 @@ type Props = {
 }
 
 /**
- * Soru Bankası'nda kayan, yakınlaşan ve üstüne çizilen yüzey (soru bölmesi
- * ve karalama paneli aynı bileşen).
+ * Soru Bankası'nın defter sayfası: soru (ve çözüm kartı) üstte, altında boş
+ * kareli kâğıt; hepsi tek yüzeyde kayar, yakınlaşır ve üstüne çizilir. Kâğıda
+ * yazılan çizgi kâğıdın başına bağlanır (`lib/soru-bankasi/kagit.ts`).
  *
  * İçerik tek bir CSS dönüşümüyle kayar ve büyür; çizgiler görüş alanı
  * boyundaki tuvallerde, `devicePixelRatio` ile ekran çözünürlüğünde çizilir —
@@ -179,6 +178,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
   const vurguRef = useRef<HTMLCanvasElement>(null)
   const kaliciRef = useRef<HTMLCanvasElement>(null)
   const canliRef = useRef<HTMLCanvasElement>(null)
+  const kagitRef = useRef<HTMLDivElement>(null)
   const cubukRef = useRef<HTMLDivElement>(null)
   const yuzdeRef = useRef<HTMLSpanElement>(null)
   const eksiRef = useRef<HTMLButtonElement>(null)
@@ -202,7 +202,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     uygula: (g: Gorunum) => void
     ciz: () => void
     sifirla: () => void
-    sigdir: (anim: boolean) => void
     git: (g: Gorunum, anim: boolean) => void
     adim: (yon: 1 | -1) => void
     gorunurYap: (oge: Element) => void
@@ -222,7 +221,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     yakinlikAdimi: (yon) => islevler.current?.adim(yon),
     yakinlik: () => gorunum.current.olcek,
     gorunurYap: (oge) => islevler.current?.gorunurYap(oge),
-    icerikYuksekligi: () => icerikRef.current?.offsetHeight ?? 0,
   }))
 
   useEffect(() => {
@@ -253,6 +251,9 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     let kutu = { left: 0, top: 0, oran: 1 }
     let sonOlcek = -1
     let oran = window.devicePixelRatio || 1
+    /** Boş kâğıdın içerikteki başı; kâğıda bağlı çizgiler bu kadar aşağıda çizilir. */
+    const kagitBasiOku = () => kagitRef.current?.offsetTop ?? null
+    let kagitBasi = kagitBasiOku() ?? 0
 
     const kutuGuncelle = () => {
       const dikdortgen = alan.getBoundingClientRect()
@@ -286,20 +287,23 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     const cizgiCiz = (baglam: CanvasRenderingContext2D, cizgi: SayfaCizgisi) => {
       const silgi = cizgi.arac === 'silgi'
       const renk = silgi ? 'black' : renkler[cizgi.renk] || 'gray'
+      const pay = cizgiPayi(cizgi, kagitBasi)
       baglam.globalCompositeOperation = silgi ? 'destination-out' : 'source-over'
       baglam.globalAlpha = cizgi.arac === 'vurgu' ? VURGU_SAYDAMLIK : 1
       baglam.lineWidth = cizgi.kalinlik
       baglam.strokeStyle = renk
       baglam.fillStyle = renk
+      if (pay) baglam.translate(0, pay)
       baglam.beginPath()
       if (cizgi.noktalar.length === 1) {
         const [x, y] = cizgi.noktalar[0]
         baglam.arc(x, y, cizgi.kalinlik / 2, 0, Math.PI * 2)
         baglam.fill()
-        return
+      } else {
+        yolKur(baglam, yumusakYol(cizgi.noktalar))
+        baglam.stroke()
       }
-      yolKur(baglam, yumusakYol(cizgi.noktalar))
-      baglam.stroke()
+      if (pay) baglam.translate(0, -pay)
     }
 
     /** Bitmiş çizgiler (ve sürmekte olan silgi) çizim sırasıyla: silgi yalnız kendinden öncekini siler. */
@@ -320,7 +324,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       const liste = cizilen?.cizgi.arac === 'silgi' ? [...propsRef.current.cizgiler, cizilen.cizgi] : propsRef.current.cizgiler
       for (const cizgi of liste) {
         const [x1, y1, x2, y2] = cizgiSiniri(cizgi)
-        if (x2 < sol || x1 > sag || y2 < ust || y1 > alt) continue
+        const pay = cizgiPayi(cizgi, kagitBasi)
+        if (x2 < sol || x1 > sag || y2 + pay < ust || y1 + pay > alt) continue
         if (cizgi.arac === 'silgi') {
           cizgiCiz(vurguBaglam, cizgi)
           cizgiCiz(kaliciBaglam, cizgi)
@@ -478,32 +483,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       ataletKimligi = requestAnimationFrame(adim)
     }
 
-    /**
-     * Sığdırma: üst bölmede soru (kök + bütün şıklar) tamamen görünsün. Küçük
-     * ölçekte başlık satırı yakınlık göstergesinin boyunu korur (`--olcek`),
-     * bu yüzden boy ölçeğe bağlı ve iki kez ölçülür.
-     */
-    const sigdir = (anim: boolean) => {
-      const enAz = propsRef.current.sigdir
-      if (enAz === null || enAz === undefined) {
-        icerik.style.removeProperty('--olcek')
-        icerik.removeAttribute('data-kucuk')
-        alan.removeAttribute('data-tasiyor')
-        return
-      }
-      let s = 1
-      for (let i = 0; i < 2; i++) {
-        icerik.style.setProperty('--olcek', String(s))
-        icerik.toggleAttribute('data-kucuk', s < 0.85)
-        s = sigdirmaOlcegi(olcu.current.yukseklik, icerik.offsetHeight, enAz)
-      }
-      icerik.style.setProperty('--olcek', String(s))
-      icerik.toggleAttribute('data-kucuk', s < 0.85)
-      olcu.current = { ...olcu.current, icerikYukseklik: icerik.offsetHeight }
-      alan.toggleAttribute('data-tasiyor', olcu.current.icerikYukseklik * s > olcu.current.yukseklik - 2)
-      hedefeGit({ olcek: s, x: 0, y: 0 }, anim)
-    }
-
     // ── Yatay çekme (soru geçişi) ─────────────────────────────────────────
     const kayan = kayanRef.current!
     const yatayCek = (dx: number) => {
@@ -583,7 +562,11 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     }
 
     const silgiDegdiMi = (a: SayfaNoktasi, b: SayfaNoktasi, yaricap: number) =>
-      propsRef.current.cizgiler.some((c) => c.arac !== 'silgi' && silgiDegiyorMu(c, a, b, yaricap))
+      propsRef.current.cizgiler.some((c) => {
+        if (c.arac === 'silgi') return false
+        const pay = cizgiPayi(c, kagitBasi)
+        return silgiDegiyorMu(c, [a[0], a[1] - pay], [b[0], b[1] - pay], yaricap)
+      })
 
     const cizimiBaslat = (ekran: Nokta, zaman: number, arac: 'kalem' | 'vurgu' | 'silgi') => {
       const g = gorunum.current
@@ -631,10 +614,14 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       // Hiçbir şeye değmeyen silgi kayda geçmez (boş geri al adımı olmasın).
       const yaz = kaydet && bitti && (bitti.cizgi.arac !== 'silgi' || bitti.degdi)
       if (yaz) {
-        const cizgi: SayfaCizgisi = {
-          ...bitti.cizgi,
-          noktalar: noktalariSeyrelt(bitti.cizgi.noktalar, SEYRELTME / gorunum.current.olcek),
-        }
+        // Kâğıtta başlayan çizgi kâğıda bağlanır: kâğıt aşağı inince (çözüm
+        // kartı açıldı) onunla iner.
+        const bas = kagitBasiOku()
+        if (bas !== null) kagitBasi = bas
+        const cizgi = cizgiyiYerlestir(
+          { ...bitti.cizgi, noktalar: noktalariSeyrelt(bitti.cizgi.noktalar, SEYRELTME / gorunum.current.olcek) },
+          bas,
+        )
         // Kalıcı tuvale hemen eklenir; canlı tuval aynı karede silindiği için
         // çizgi bir an bile kaybolmaz. Prop gelince sıralı yeniden çizim yapılır.
         propsRef.current.onCizgiEkle(cizgi)
@@ -949,10 +936,13 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }
       alan.style.setProperty('--gorus-yuksekligi', `${yukseklik}px`)
       if (boyutDegisti || oran !== window.devicePixelRatio) tuvalleriBoyutla()
-      // Sığdırılan soru, bölme ya da içerik boyu değişince (panel açıldı,
-      // cevap bandı geldi, şekil yüklendi) yeniden sığar.
-      if (propsRef.current.sigdir != null && !ataletKimligi && isaretciler.size === 0) sigdir(false)
-      else uygula(gorunum.current)
+      // Cevap bandı ya da çözüm kartı geldi: kâğıt (ve ona bağlı çizgiler) indi.
+      const yeniBas = kagitBasiOku() ?? 0
+      if (yeniBas !== kagitBasi) {
+        kagitBasi = yeniBas
+        cizimIste(true, false)
+      }
+      uygula(gorunum.current)
     }
     olcGozlemcisi.observe(alan)
     olcGozlemcisi.observe(icerik)
@@ -972,24 +962,31 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     }
     const gorunurYap = (oge: Element) => {
       kutuGuncelle()
+      // Öğe yeni açılmış olabilir (çözüm kartı): sınır güncel içerik boyundan.
+      olcu.current = { ...olcu.current, icerikYukseklik: icerik.offsetHeight }
       const dikdortgen = oge.getBoundingClientRect()
       const ust = (dikdortgen.top - kutu.top) / kutu.oran
       const alt = (dikdortgen.bottom - kutu.top) / kutu.oran
       const yukseklik = olcu.current.yukseklik
-      if (alt <= yukseklik - 12) return
-      const gereken = alt - yukseklik + 16
-      const kok = icerik.querySelector('[data-soru-koku]')
-      const kokUst = kok ? (kok.getBoundingClientRect().top - kutu.top) / kutu.oran : Infinity
-      // Görünür yaparken soru kökünün ilk satırını üst kenarın dışına sürükleme.
-      const kokSiniri = Math.max(0, kokUst - 8)
-      const dy = Math.min(gereken, ust - 12, kokSiniri)
-      if (dy > 4) yumusakKaydir(dy)
+      let dy = 0
+      if (ust < 12) dy = ust - 12
+      else if (alt > yukseklik - 12) {
+        // Öğenin başı ekranın üçte birinden yukarı çıkmasın: üstündeki şıklar
+        // ve cevap bandı da görünsün.
+        dy = Math.min(alt - yukseklik + 16, ust - yukseklik * 0.35)
+        // Elden geldiğince soru kökünün ilk satırı üst kenardan çıkmasın...
+        const kok = icerik.querySelector('[data-soru-koku]')
+        const kokUst = kok ? (kok.getBoundingClientRect().top - kutu.top) / kutu.oran : -1
+        if (kokUst >= 0) dy = Math.min(dy, Math.max(0, kokUst - 8))
+        // ...ama uzun soruda öğenin başı (~140 px) yine de görünür olur.
+        dy = Math.max(dy, ust - (yukseklik - 140))
+      }
+      if (Math.abs(dy) > 4) yumusakKaydir(dy)
     }
 
     islevler.current = {
       uygula,
       gorunurYap,
-      sigdir,
       git: hedefeGit,
       adim: (yon) => {
         const g = gorunum.current
@@ -1005,8 +1002,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
         kilidiBirak()
         kayanSifirla()
         olcu.current = { ...olcu.current, icerikYukseklik: icerik.offsetHeight }
-        if (propsRef.current.sigdir != null) sigdir(false)
-        else uygula(GORUNUM_BASI)
+        kagitBasi = kagitBasiOku() ?? 0
+        uygula(GORUNUM_BASI)
         cizimIste(true, true)
       },
     }
@@ -1038,22 +1035,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     islevler.current?.ciz()
   }, [props.cizgiler])
 
-  // Sığdırma açıldı/kapandı: kapanınca soru %100'e kısa bir geçişle döner.
-  const sigdirVar = props.sigdir != null
-  const ilkSigdir = useRef(true)
-  useEffect(() => {
-    if (ilkSigdir.current) {
-      ilkSigdir.current = false
-      return
-    }
-    const islev = islevler.current
-    if (!islev) return
-    // Açılırken bölme küçülüyor; gözlemci her karede yeniden sığdırır.
-    islev.sigdir(false)
-    if (!sigdirVar) islev.git(GORUNUM_BASI, true)
-  }, [sigdirVar])
-
-  // Soru değişti: en üstten, %100 (ya da sığmış); kısa kayma geçişi.
+  // Soru değişti: en üstten, %100; kısa kayma geçişi.
   useLayoutEffect(() => {
     islevler.current?.sifirla()
     const kayan = kayanRef.current
@@ -1066,6 +1048,13 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
   }, [props.sayfaAnahtari])
 
   const gosterge = props.yakinlikGostergesi
+  const kagit = props.kagit ?? 'yaz'
+  // Kâğıt en alttaki yazının altında bir ekran boyu daha sürer: yazdıkça uzar.
+  const dolu = useMemo(() => kagitDolulugu(props.cizgiler), [props.cizgiler])
+  const kagitBoyu =
+    kagit === 'yaz'
+      ? `max(calc(2 * var(--gorus-yuksekligi, 100dvh)), calc(${dolu}px + var(--gorus-yuksekligi, 100dvh)))`
+      : `${dolu > 0 ? dolu + 32 : 16}px`
   return (
     <div
       ref={alanRef}
@@ -1078,18 +1067,14 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       <div ref={kayanRef} className="absolute inset-0">
         <div ref={icerikRef} className="absolute top-0 left-0 w-full origin-top-left">
           {props.children}
-          {/* Karalama boşluğu: şıkların altında en az bir ekran boyu ızgarasız alan. */}
-          {props.bosluk !== false && <div aria-hidden style={{ height: 'var(--gorus-yuksekligi, 100dvh)' }} />}
+          <div ref={kagitRef} data-kagit-basi style={{ height: kagitBoyu }}>
+            {props.kagitUstu}
+          </div>
         </div>
         <canvas ref={vurguRef} aria-hidden className="pointer-events-none absolute top-0 left-0" />
         <canvas ref={kaliciRef} aria-hidden className="pointer-events-none absolute top-0 left-0" />
         <canvas ref={canliRef} aria-hidden className="pointer-events-none absolute top-0 left-0" />
       </div>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[26px] opacity-0 transition-opacity [[data-tasiyor]>&]:opacity-100"
-        style={{ background: 'linear-gradient(transparent, color-mix(in srgb, var(--foreground) 10%, transparent))' }}
-      />
       <div
         ref={cubukRef}
         aria-hidden

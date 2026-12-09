@@ -11,7 +11,6 @@ import {
   tekerlekFarki,
   tekerlekOlcegi,
   lastikPayi,
-  sigdirmaOlcegi,
   yakinlikAdimi,
   gorunumSinirla,
   yatayEksenMi,
@@ -142,12 +141,5 @@ describe('küçülebilen görünüm (bölünmüş ekran)', () => {
     expect(yakinlikAdimi(1.13, -1, 0.5)).toBe(1)
     expect(yakinlikAdimi(0.5, -1, 0.5)).toBe(0.5)
     expect(yakinlikAdimi(4, 1, 0.5)).toBe(4)
-  })
-
-  it('soru üst bölmeye sığar; çok uzunsa en küçük ölçekte kalır', () => {
-    expect(sigdirmaOlcegi(406, 500, 0.6)).toBeCloseTo(0.8)
-    expect(sigdirmaOlcegi(406, 300, 0.6)).toBe(1)
-    expect(sigdirmaOlcegi(300, 1000, 0.6)).toBe(0.6)
-    expect(sigdirmaOlcegi(300, 0, 0.6)).toBe(1)
   })
 })

@@ -10,13 +10,12 @@ import {
   Flag,
   MoreVertical,
   Pause,
+  Pencil,
   Play,
   RotateCcw,
-  SlidersHorizontal,
   Square,
   Star,
   Timer,
-  Undo2,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BildirimSayfasi, type BildirimKolu } from '@/components/hata-bildir'
@@ -24,17 +23,14 @@ import { Rabi } from '@/components/maskot/rabi'
 import { Anahtar, GeriDugmesi } from '@/components/ui'
 import {
   BOS_GECMIS,
-  cizgiYuzeyi,
   gecmiseYaz,
   gecmisGeriAl,
   gecmisIleriAl,
-  type CizimYuzeyi,
   type KaralamaGecmisi,
   type SayfaCizgisi,
 } from '@/lib/cizim'
 import { useGeriKatmani } from '@/lib/geri'
 import { molaSuresi, sureMetni, sureSayiBirim } from '@/lib/soru-bankasi/bicim'
-import { SIGDIRMA_EN_AZ } from '@/lib/soru-bankasi/bolme'
 import { testCizimleriniOku, testCizimleriniSil, testCizimleriniYaz } from '@/lib/soru-bankasi/cizim-depo'
 import type { TestCizimleri } from '@/lib/soru-bankasi/cizim-kaydi'
 import { cizimOturumunuHazirla, cizimYazimiKur } from '@/lib/soru-bankasi/cizim-yazimi'
@@ -58,13 +54,13 @@ import type { SoruBankasiKaydi, SoruBankasiTestleri, TestSorusu } from '@/lib/so
 import { yildizDegistir, yildizliMi, type SoruBankasiYildizlari } from '@/lib/soru-bankasi/yildiz'
 import { cn } from '@/lib/utils'
 import { AltOnay } from './alt-sayfa'
-import { BolunmusEkran, PanelSekmeleri } from './bolunmus'
-import { AracAyarPaneli, AracDugmesi, AracSeridi, KALINLIKLAR, type CizimAyari } from './cizim-araclari'
+import { AracAyarPaneli, AracCubugu, KALINLIKLAR, type CizimAyari } from './cizim-araclari'
 import { IncelemeEkrani } from './incele'
 import { KaralamaKatmani, type GirdiTuru, type KaralamaAraci, type KaralamaKolu } from './karalama-katmani'
 import { OptikKagit, SayfaGorunumu } from './optik'
 import { dersStili, UstEtiket } from './ortak'
-import { CozumIcerigi, SoruKagidi, type CevapBandi } from './soru-kagidi'
+import { SikCubugu } from './sik-cubugu'
+import { CozumKarti, SoruKagidi, type CevapBandi } from './soru-kagidi'
 import { TestSonu } from './test-sonu'
 
 type KayitYaz = (guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => void
@@ -75,7 +71,6 @@ type YildizYaz = (guncelle: (onceki: SoruBankasiYildizlari) => SoruBankasiYildiz
 export type TestTanimi = { tur: 'konu'; konu: BankaKonusu; test: number } | { tur: 'serbest' }
 
 type Gorunum = 'soru' | 'sayfa' | 'sonuc' | 'incele'
-type PanelSekmesi = 'karalama' | 'cozum'
 
 const simdi = () => performance.now()
 /** Bundan kısa bakılıp hiçbir şey yapılmadan çıkılan test "yarım" sayılmaz. */
@@ -140,8 +135,12 @@ function SureHapi({ sureAl, goster, durdu, onBas }: { sureAl: () => number; gost
 }
 
 /**
- * Bir test oturumu: bölünmüş ekranda tek soru (ya da sayfa görünümü),
+ * Bir test oturumu: defter sayfasında tek soru (ya da sayfa görünümü),
  * sonunda sonuç ve çözümleri inceleme.
+ *
+ * Defter sayfası: soru ve sıkışık şık listesi üstte, altında boş kareli
+ * kâğıt; kalemle her yere yazılır. Cevap alttaki şık çubuğundan verilir;
+ * çözüm sayfanın içinde, şıkların altında kart olarak açılır.
  *
  * Her cevap anında doğru/yanlış gösterir ve kalıcı kayda yazılır (ilk cevap
  * kalıcı; tekrarda doğru cevap yanlışı düzeltir). Yarım konu testi (seçimler,
@@ -235,8 +234,8 @@ export function TestOturumu({
   const [seri, setSeri] = useState(0)
   const [animasyon, setAnimasyon] = useState<{ sira: number; sik: number; tur: 'pop' | 'salla' } | null>(null)
   const [cizimler, setCizimler] = useState<Record<number, KaralamaGecmisi>>({})
-  const [panelAcik, setPanelAcik] = useState(false)
-  const [sekme, setSekme] = useState<PanelSekmesi>('karalama')
+  /** Çözüm kartı açık sorular (soruya dönünce aynı hâlde). */
+  const [cozumAcik, setCozumAcik] = useState<Record<number, boolean>>({})
   const [ayar, setAyar] = useState<CizimAyari>(() => ({
     arac: ilkArac(),
     renk: { kalem: 'kursun', vurgu: 'vurgu' },
@@ -270,8 +269,6 @@ export function TestOturumu({
   const degerlendirme = useMemo(() => testDegerlendir(ogeler.map((o) => o.soru), secimler, onceki), [ogeler, secimler, onceki])
   const yildizli = useCallback((i: number) => !!ogeler[i] && yildizliMi(yildizlar, ogeler[i].konu, ogeler[i].sira), [yildizlar, ogeler])
   const gecmis = cizimler[sira] ?? BOS_GECMIS
-  const soruCizgileri = useMemo(() => gecmis.cizgiler.filter((c) => cizgiYuzeyi(c) === 'soru'), [gecmis])
-  const karalamaCizgileri = useMemo(() => gecmis.cizgiler.filter((c) => cizgiYuzeyi(c) === 'karalama'), [gecmis])
 
   // Eski sürümün "Sonra bak" işaretleri yıldıza dönüşür (aynı anlamı taşıyor).
   useEffect(() => {
@@ -380,13 +377,11 @@ export function TestOturumu({
   }, [cizimAnahtari, kaldigiYerden, cizimDenemesi])
 
   // ── Gezinme ─────────────────────────────────────────────────────────────
-  // Yeni soru temiz açılır: panel kapanır, karalama o soruda saklı kalır.
+  // Yeni soru en üstten açılır; çizimler ve çözüm kartının hâli o soruda kalır.
   const git = (hedef: number, gecis = true) => {
     if (hedef < 0 || hedef >= n || hedef === sira) return
     setGecisYonu(gecis ? (hedef > sira ? 'ileri' : 'geri') : null)
     setSira(hedef)
-    setPanelAcik(false)
-    setSekme('karalama')
     setAyarPaneli(false)
     setAnimasyon(null)
   }
@@ -435,10 +430,18 @@ export function TestOturumu({
   useGeriKatmani(gorunum !== 'incele', geri)
 
   // ── Cevap, eleme, yıldız ────────────────────────────────────────────────
-  const panelAc = (yeni: PanelSekmesi) => {
-    setSekme(yeni)
-    setPanelAcik(true)
+  /** Açılan çözüm kartına kaydırılsın (soru kökü görünür kalarak). */
+  const kartaKaydir = useRef(false)
+  const cozumuAc = (hedef: number, acik: boolean) => {
+    setCozumAcik((eski) => ({ ...eski, [hedef]: acik }))
+    if (acik && hedef === sira) kartaKaydir.current = true
   }
+  useEffect(() => {
+    if (!kartaKaydir.current) return
+    kartaKaydir.current = false
+    const kart = document.querySelector('[data-cozum-karti]')
+    if (kart) soruKolu.current?.gorunurYap(kart)
+  }, [cozumAcik, sira])
   const sec = (hedef: number, sik: number) => {
     if (bitti || secimler[hedef] !== undefined || !ogeler[hedef]) return
     const dogru = sik === ogeler[hedef].soru.dogru
@@ -456,8 +459,8 @@ export function TestOturumu({
     setKayit((eski) => cevapKaydet(eski, ogeler[hedef].konu, ogeler[hedef].sira, dogru ? 'd' : 'y', tekrar))
     if (hedef === sira && gorunum === 'soru') {
       setAnimasyon({ sira: hedef, sik, tur: dogru ? 'pop' : 'salla' })
-      // Yanlışta çözüm alt panelde açılır; soru üstte küçülüp görünür kalır.
-      if (!dogru) panelAc('cozum')
+      // Yanlışta çözüm şıkların altında açılır, sayfa ona kayar.
+      if (!dogru) cozumuAc(hedef, true)
     }
     titret(dogru ? 18 : [24, 50, 24])
   }
@@ -506,15 +509,13 @@ export function TestOturumu({
   const geriAl = () => gecmisiDegistir(gecmisGeriAl)
   const ileriAl = () => gecmisiDegistir(gecmisIleriAl)
   const temizle = () => gecmisiDegistir((g) => (g.cizgiler.length === 0 ? g : gecmiseYaz(g, [])))
-  const cizgiEkleyici = (yuzey: CizimYuzeyi) => (cizgi: SayfaCizgisi) =>
-    gecmisiDegistir((g) => gecmiseYaz(g, [...g.cizgiler, yuzey === 'karalama' ? { ...cizgi, yuzey } : cizgi]))
+  // Çizginin bölgesini (soru ya da kâğıt) yüzey belirler.
+  const cizgiEkle = (cizgi: SayfaCizgisi) => gecmisiDegistir((g) => gecmiseYaz(g, [...g.cizgiler, cizgi]))
 
   const aracSecildi = useRef(false)
   const aracSec = (yeni: KaralamaAraci) => {
     aracSecildi.current = true
     setAyar((eski) => ({ ...eski, arac: yeni }))
-    // Kalem seçilince karalama açılır, soru üstte küçülüp görünür kalır (okurken yaz).
-    if (yeni === 'kalem' && !panelAcik && gorunum === 'soru') panelAc('karalama')
   }
   const girdiGeldi = (tur: GirdiTuru): KaralamaAraci => {
     if (!cizimHazir) return 'el'
@@ -628,106 +629,10 @@ export function TestOturumu({
   // ── Soru çözme ekranı ───────────────────────────────────────────────────
   const sonSoru = sira === n - 1
   const cevapli = secim !== undefined || onceki[sira] !== undefined
-  const karalamada = panelAcik && sekme === 'karalama'
-  const cozumde = panelAcik && sekme === 'cozum'
   const bildirimKimligi = oge ? `${oge.konu}#${oge.sira}` : ''
   const aracAyari: CizimAyari = { ...ayar, arac }
-
-  const baslikSatiri = (
-    <>
-      <PanelSekmeleri<PanelSekmesi>
-        sekmeler={[
-          { id: 'karalama', ad: 'Karalama' },
-          { id: 'cozum', ad: 'Çözüm', nokta: secim !== undefined && !cozumde },
-        ]}
-        secili={panelAcik ? sekme : null}
-        onSec={(s) => {
-          if (panelAcik && sekme === s) setPanelAcik(false)
-          else panelAc(s)
-        }}
-      />
-      <div role="toolbar" aria-label="Çizim araçları" className="ml-auto flex items-center gap-0.5">
-        {!karalamada && (
-          <>
-            <AracDugmesi arac="kalem" ayar={aracAyari} onSec={aracSec} />
-            {/* Dar telefonda (360 px) sekmeler ve dört düğme sığmıyor: vurgulayıcı şeritte kalır. */}
-            <AracDugmesi arac="vurgu" ayar={aracAyari} onSec={aracSec} className="max-[379px]:hidden" />
-          </>
-        )}
-        <button
-          type="button"
-          onClick={geriAl}
-          disabled={gecmis.geri.length === 0}
-          aria-label="Geri al"
-          title="Geri al"
-          className="grid size-11 place-items-center rounded-[14px] active:scale-[0.92] disabled:opacity-30"
-        >
-          <Undo2 size={20} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setAyarPaneli((a) => !a)}
-          aria-expanded={ayarPaneli}
-          aria-label="Renk, kalınlık, temizle"
-          className={cn(
-            'grid size-11 place-items-center rounded-[14px] active:scale-[0.92]',
-            ayarPaneli && 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]',
-          )}
-        >
-          {ayarPaneli ? <ChevronDown size={20} /> : <SlidersHorizontal size={20} />}
-        </button>
-      </div>
-    </>
-  )
-
-  const panelGovdesi =
-    sekme === 'cozum' ? (
-      <div className="kareli-kagit absolute inset-0 overflow-y-auto overscroll-contain px-3 pt-3 pb-[26px]">
-        <CozumIcerigi soru={oge.soru} secim={secim} sure={bantlar[sira]?.sure} kip="coz" />
-      </div>
-    ) : (
-      <div className="absolute inset-0 flex flex-col">
-        <AracSeridi ayar={aracAyari} onSec={aracSec} />
-        <div className="relative min-h-0 flex-1">
-          {cizimDurumu !== 'hazir' && (
-            <div role="status" className="absolute inset-x-0 top-2 z-10 text-center text-[13px] font-bold text-muted-foreground">
-              {cizimDurumu === 'yukleniyor' ? (
-                'Çizimler hazırlanıyor…'
-              ) : (
-                <>
-                  Çizimler açılamadı.
-                  <button
-                    type="button"
-                    className="ml-2 font-black underline"
-                    onClick={() => {
-                      setCizimDurumu('yukleniyor')
-                      setCizimDenemesi((d) => d + 1)
-                    }}
-                  >
-                    Tekrar dene
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-          <KaralamaKatmani
-            sayfaAnahtari={`k${sira}`}
-            gecisYonu={null}
-            cizgiler={karalamaCizgileri}
-            arac={arac}
-            renk={renk}
-            kalinlik={kalinlik}
-            onCizgiEkle={cizgiEkleyici('karalama')}
-            onGirdi={girdiGeldi}
-            enAzOlcek={0.5}
-            kareli
-            yakinlikGostergesi="alt"
-          >
-            <div aria-hidden className="h-px" />
-          </KaralamaKatmani>
-        </div>
-      </div>
-    )
+  const tekSoru = gorunum === 'soru'
+  const kartAcik = secim !== undefined && !!cozumAcik[sira]
 
   return (
     <div className="fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
@@ -777,9 +682,42 @@ export function TestOturumu({
           ))}
         </div>
 
-        <div className="relative mt-1.5 flex min-h-0 flex-1 flex-col">
-          {gorunum === 'sayfa' ? (
-            <div className="relative min-h-0 flex-1">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {tekSoru && (
+            <div className="relative z-[12] shrink-0 bg-background shadow-[0_1px_0_var(--border)]">
+              <AracCubugu
+                ayar={aracAyari}
+                geriAlinabilir={gecmis.geri.length > 0}
+                ayarAcik={ayarPaneli}
+                kilitli={!cizimHazir}
+                onSec={aracSec}
+                onGeriAl={geriAl}
+                onAyar={() => setAyarPaneli((a) => !a)}
+              />
+              {ayarPaneli && (
+                <AracAyarPaneli
+                  ayar={aracAyari}
+                  ileriAlinabilir={gecmis.ileri.length > 0}
+                  cizgiVar={gecmis.cizgiler.length > 0}
+                  onRenk={(r) => setAyar((eski) => ({ ...eski, renk: { ...eski.renk, [eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: r } }))}
+                  onKademe={(k) =>
+                    setAyar((eski) => ({
+                      ...eski,
+                      kademe: { ...eski.kademe, [eski.arac === 'silgi' ? 'silgi' : eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: k },
+                    }))
+                  }
+                  onIleriAl={ileriAl}
+                  onTemizle={() => {
+                    setAyarPaneli(false)
+                    setTemizleOnayi(true)
+                  }}
+                />
+              )}
+            </div>
+          )}
+
+          <div className={cn('relative min-h-0 flex-1', !tekSoru && 'mt-1.5')}>
+            {gorunum === 'sayfa' ? (
               <SayfaGorunumu
                 baslik={ad}
                 ustYazi={altBaslik}
@@ -795,145 +733,161 @@ export function TestOturumu({
                   setGorunum('soru')
                   setGecisYonu(null)
                   setSira(i)
-                  setPanelAcik(false)
                 }}
               />
-            </div>
-          ) : (
-            <BolunmusEkran
-              tur="coz"
-              acik={panelAcik}
-              onAcik={(acik) => {
-                setPanelAcik(acik)
-                if (!acik) setAyarPaneli(false)
-              }}
-              anahtar={sira}
-              soruYuksekligi={() => soruKolu.current?.icerikYuksekligi() ?? 400}
-              soru={
-                <KaralamaKatmani
-                  ref={soruKolu}
-                  sayfaAnahtari={sira}
-                  gecisYonu={gecisYonu}
-                  cizgiler={soruCizgileri}
-                  arac={arac}
-                  renk={renk}
-                  kalinlik={kalinlik}
-                  onCizgiEkle={cizgiEkleyici('soru')}
-                  onGirdi={girdiGeldi}
-                  onUzunBas={uzunBas}
-                  onSikKaydir={(hedef) => {
-                    const sik = Number((hedef as HTMLElement).dataset.sikSira)
-                    if (!Number.isNaN(sik)) ele(sira, sik)
-                  }}
-                  gecilebilir={(yon) => sira + yon >= 0 && sira + yon < n}
-                  onYatayGecis={(yon) => git(sira + yon)}
-                  enAzOlcek={0.5}
-                  sigdir={panelAcik ? SIGDIRMA_EN_AZ : null}
-                  bosluk={false}
-                  kareli
-                  yakinlikGostergesi="ust"
-                >
-                  <SoruKagidi
-                    soru={oge.soru}
-                    numara={sira + 1}
-                    baslik={`${ad} · ${altBaslik}`}
-                    kip="coz"
-                    secim={secim}
-                    elenenler={elenenler[sira]}
-                    bant={
-                      // Kaldığı yerden dönülen testte bant kayıtta yok; seçimden yeniden kurulur.
-                      bantlar[sira] ??
-                      (secim !== undefined
-                        ? { dogru: secim === oge.soru.dogru, sure: anlikSoruSureleri(sayac.current, simdi())[sira] / 1000, seri: 0 }
-                        : undefined)
-                    }
-                    animasyon={animasyon?.sira === sira ? animasyon : null}
-                    elemeIpucu={ipucuAcik}
-                    onSec={(sik) => sec(sira, sik)}
-                    onEle={(sik) => ele(sira, sik)}
-                    onIpucuKapat={ipucuKapat}
-                    onCozum={() => panelAc('cozum')}
-                  />
-                </KaralamaKatmani>
-              }
-              baslik={baslikSatiri}
-              govde={panelGovdesi}
-              ek={(h) =>
-                ayarPaneli && (
-                  <AracAyarPaneli
-                    ayar={aracAyari}
-                    alt={h}
-                    ileriAlinabilir={gecmis.ileri.length > 0}
-                    cizgiVar={gecmis.cizgiler.length > 0}
-                    onRenk={(r) =>
-                      setAyar((eski) => ({ ...eski, renk: { ...eski.renk, [eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: r } }))
-                    }
-                    onKademe={(k) =>
-                      setAyar((eski) => ({
-                        ...eski,
-                        kademe: { ...eski.kademe, [eski.arac === 'silgi' ? 'silgi' : eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: k },
-                      }))
-                    }
-                    onIleriAl={ileriAl}
-                    onTemizle={() => {
-                      setAyarPaneli(false)
-                      setTemizleOnayi(true)
-                    }}
-                  />
-                )
-              }
-            />
-          )}
+            ) : (
+              <KaralamaKatmani
+                ref={soruKolu}
+                sayfaAnahtari={sira}
+                gecisYonu={gecisYonu}
+                cizgiler={gecmis.cizgiler}
+                arac={arac}
+                renk={renk}
+                kalinlik={kalinlik}
+                onCizgiEkle={cizgiEkle}
+                onGirdi={girdiGeldi}
+                onUzunBas={uzunBas}
+                onSikKaydir={(hedef) => {
+                  const sik = Number((hedef as HTMLElement).dataset.sikSira)
+                  if (!Number.isNaN(sik)) ele(sira, sik)
+                }}
+                gecilebilir={(yon) => sira + yon >= 0 && sira + yon < n}
+                onYatayGecis={(yon) => git(sira + yon)}
+                enAzOlcek={0.5}
+                kareli
+                yakinlikGostergesi="ust"
+                kagitUstu={
+                  arac === 'el' &&
+                  cizimHazir &&
+                  gecmis.cizgiler.length === 0 && (
+                    <div className="flex justify-center pt-5">
+                      <button
+                        type="button"
+                        onClick={() => aracSec('kalem')}
+                        className="flex h-11 items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--card)_80%,transparent)] px-4 text-[14px] font-extrabold text-muted-foreground shadow-[inset_0_0_0_1.5px_var(--border)] active:scale-[0.97]"
+                      >
+                        <Pencil size={16} aria-hidden /> Kalemi seç, buraya yaz
+                      </button>
+                    </div>
+                  )
+                }
+              >
+                <SoruKagidi
+                  soru={oge.soru}
+                  numara={sira + 1}
+                  baslik={`${ad} · ${altBaslik}`}
+                  kip="coz"
+                  secim={secim}
+                  elenenler={elenenler[sira]}
+                  bant={
+                    // Kaldığı yerden dönülen testte bant kayıtta yok; seçimden yeniden kurulur.
+                    bantlar[sira] ??
+                    (secim !== undefined
+                      ? { dogru: secim === oge.soru.dogru, sure: anlikSoruSureleri(sayac.current, simdi())[sira] / 1000, seri: 0 }
+                      : undefined)
+                  }
+                  animasyon={animasyon?.sira === sira ? animasyon : null}
+                  elemeIpucu={ipucuAcik}
+                  dokunulur={arac === 'el'}
+                  cozumAcik={kartAcik}
+                  onSec={(sik) => sec(sira, sik)}
+                  onEle={(sik) => ele(sira, sik)}
+                  onIpucuKapat={ipucuKapat}
+                  onCozum={() => cozumuAc(sira, !kartAcik)}
+                />
+                {kartAcik && <CozumKarti soru={oge.soru} secim={secim} kip="coz" onKapat={() => cozumuAc(sira, false)} />}
+              </KaralamaKatmani>
+            )}
 
-          <div className="relative z-[12] flex shrink-0 items-center gap-2.5 border-t border-border bg-background px-3.5 pt-2 pb-[calc(var(--guvenli-alt)+10px)]">
-            <button
-              type="button"
-              onClick={() => git(sira - 1)}
-              disabled={sira === 0}
-              aria-label="Önceki soru"
-              className="grid size-[54px] shrink-0 place-items-center rounded-full bg-muted active:scale-[0.93] disabled:opacity-30"
-            >
-              <ChevronLeft size={24} />
-            </button>
-            <button
-              type="button"
-              onClick={anaDugme}
-              className={cn(
-                'flex h-[54px] flex-1 items-center justify-center gap-2 rounded-[18px] text-[17px] font-black transition active:scale-[0.97]',
-                sonSoru ? 'bg-success-dolu text-white' : cevapli ? 'bg-primary-parlak text-white' : 'bg-muted text-foreground',
-              )}
-            >
-              {sonSoru ? (
-                <>
-                  <Check size={20} strokeWidth={3} aria-hidden /> Bitir
-                </>
-              ) : cevapli ? (
-                <>
-                  Sonraki <ArrowRight size={19} aria-hidden />
-                </>
-              ) : (
-                'Boş geç'
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => git(sira + 1)}
-              disabled={sonSoru}
-              aria-label="Sonraki soru"
-              className="grid size-[54px] shrink-0 place-items-center rounded-full bg-muted active:scale-[0.93] disabled:opacity-30"
-            >
-              <ChevronRight size={24} />
-            </button>
+            {tekSoru && cizimDurumu !== 'hazir' && (
+              <div
+                role="status"
+                className="absolute top-[60px] left-1/2 z-10 -translate-x-1/2 rounded-full bg-card px-3.5 py-2 text-[13px] font-bold whitespace-nowrap text-muted-foreground shadow-[0_0_0_1px_var(--border),0_6px_16px_-8px_rgba(0,0,0,0.3)]"
+              >
+                {cizimDurumu === 'yukleniyor' ? (
+                  'Çizimler hazırlanıyor…'
+                ) : (
+                  <>
+                    Çizimler açılamadı.
+                    <button
+                      type="button"
+                      className="ml-2 font-black underline"
+                      onClick={() => {
+                        setCizimDurumu('yukleniyor')
+                        setCizimDenemesi((d) => d + 1)
+                      }}
+                    >
+                      Tekrar dene
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {kisaBildirim && (
+              <div
+                role="status"
+                className="pointer-events-none absolute bottom-3 left-1/2 z-30 w-max max-w-[320px] -translate-x-1/2 rounded-[14px] bg-ters px-4 py-[11px] text-center text-[14px] leading-snug font-extrabold text-ters-yazi shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]"
+              >
+                {kisaBildirim}
+              </div>
+            )}
           </div>
 
-          {kisaBildirim && (
-            <div
-              role="status"
-              className="pointer-events-none absolute bottom-[96px] left-1/2 z-30 max-w-[320px] -translate-x-1/2 rounded-[14px] bg-ters px-4 py-[11px] text-center text-[14px] leading-snug font-extrabold text-ters-yazi shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]"
-            >
-              {kisaBildirim}
+          <div className="relative z-[12] shrink-0 border-t border-border bg-background px-3 pt-2 pb-[calc(var(--guvenli-alt)+8px)]">
+            {tekSoru && oge && (
+              <div className="mb-2">
+                <SikCubugu
+                  soru={oge.soru}
+                  secim={secim}
+                  elenenler={elenenler[sira]}
+                  animasyon={animasyon?.sira === sira ? animasyon : null}
+                  onSec={(sik) => sec(sira, sik)}
+                  onEle={(sik) => ele(sira, sik)}
+                />
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => git(sira - 1)}
+                disabled={sira === 0}
+                aria-label="Önceki soru"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-muted active:scale-[0.93] disabled:opacity-30"
+              >
+                <ChevronLeft size={24} />
+              </button>
+              <button
+                type="button"
+                onClick={anaDugme}
+                className={cn(
+                  'flex h-12 flex-1 items-center justify-center gap-2 rounded-[16px] text-[16.5px] font-black transition active:scale-[0.97]',
+                  sonSoru ? 'bg-success-dolu text-white' : cevapli ? 'bg-primary-parlak text-white' : 'bg-muted text-foreground',
+                )}
+              >
+                {sonSoru ? (
+                  <>
+                    <Check size={20} strokeWidth={3} aria-hidden /> Bitir
+                  </>
+                ) : cevapli ? (
+                  <>
+                    Sonraki <ArrowRight size={19} aria-hidden />
+                  </>
+                ) : (
+                  'Boş geç'
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => git(sira + 1)}
+                disabled={sonSoru}
+                aria-label="Sonraki soru"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-muted active:scale-[0.93] disabled:opacity-30"
+              >
+                <ChevronRight size={24} />
+              </button>
             </div>
-          )}
+          </div>
 
           {duraklatildi && (
             <div
@@ -975,7 +929,6 @@ export function TestOturumu({
                 onClick={() => {
                   setMenuAcik(false)
                   setGorunum((g) => (g === 'sayfa' ? 'soru' : 'sayfa'))
-                  setPanelAcik(false)
                 }}
                 className="flex min-h-12 w-full items-center gap-[11px] rounded-xl px-2.5 text-left text-[15px] font-extrabold active:bg-muted"
               >
@@ -1040,10 +993,7 @@ export function TestOturumu({
           sayfaGorunumu={gorunum === 'sayfa'}
           onGit={(i) => (gorunum === 'sayfa' ? setSira(i) : git(i))}
           onSec={sec}
-          onGorunum={() => {
-            setGorunum((g) => (g === 'sayfa' ? 'soru' : 'sayfa'))
-            setPanelAcik(false)
-          }}
+          onGorunum={() => setGorunum((g) => (g === 'sayfa' ? 'soru' : 'sayfa'))}
           onBitir={bitirIste}
           onKapat={() => setKagitAcik(false)}
         />
@@ -1102,7 +1052,7 @@ export function TestOturumu({
       {temizleOnayi && (
         <AltOnay
           baslik="Bu sorudaki çizimler silinsin mi?"
-          aciklama="Sorunun üstündeki ve karalamadaki her şey gider. İstersen “Geri al” ile geri getirirsin."
+          aciklama="Bu sorunun sayfasındaki her şey gider. İstersen “Geri al” ile geri getirirsin."
           onayMetni="Temizle"
           tehlikeli
           onOnayla={temizle}

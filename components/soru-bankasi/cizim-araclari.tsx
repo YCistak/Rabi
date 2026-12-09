@@ -1,6 +1,6 @@
 'use client'
 
-import { Eraser, Hand, Highlighter, Pencil, Redo2, Trash2 } from 'lucide-react'
+import { ChevronUp, Eraser, Hand, Highlighter, Pencil, Redo2, SlidersHorizontal, Trash2, Undo2 } from 'lucide-react'
 import type { Murekkep } from '@/lib/cizim'
 import { cn } from '@/lib/utils'
 import type { KaralamaAraci } from './karalama-katmani'
@@ -34,87 +34,103 @@ const ARAC_BILGISI = {
   el: { ikon: Hand, ad: 'El', tam: 'El: kaydır, çizme' },
 } as const
 
-function RenkNoktasi({ renk, buyuk }: { renk: Renk; buyuk?: boolean }) {
+function RenkNoktasi({ renk }: { renk: Renk }) {
   return (
     <i
       aria-hidden
-      className={cn('absolute rounded-full shadow-[0_0_0_2px_var(--background)]', buyuk ? 'right-[7px] bottom-[7px] size-2.5' : 'right-2 bottom-2 size-2')}
+      className="absolute right-[5px] bottom-[5px] size-2 rounded-full shadow-[0_0_0_2px_var(--muted)]"
       style={{ background: `var(--murekkep-${renk})` }}
     />
   )
 }
 
-/** Panel başlığındaki 44 px kare araç düğmesi. */
-export function AracDugmesi({
-  arac,
+/**
+ * Sayfanın tek araç çubuğu: Kalem · Vurgu · Silgi · El, Geri al ve ayarlar.
+ * Seçili araç adıyla yazılır, ötekiler yalnız ikon (360 px'e sığsın diye).
+ */
+export function AracCubugu({
   ayar,
+  geriAlinabilir,
+  ayarAcik,
+  kilitli,
   onSec,
-  className,
+  onGeriAl,
+  onAyar,
 }: {
-  arac: 'kalem' | 'vurgu'
   ayar: CizimAyari
+  geriAlinabilir: boolean
+  ayarAcik: boolean
+  /** Çizimler okunmadan araç seçilemez (eksik kayıtla üzerine yazılmasın). */
+  kilitli: boolean
   onSec: (arac: KaralamaAraci) => void
-  className?: string
+  onGeriAl: () => void
+  onAyar: () => void
 }) {
-  const bilgi = ARAC_BILGISI[arac]
-  const secili = ayar.arac === arac
   return (
-    <button
-      type="button"
-      onClick={() => onSec(arac)}
-      aria-pressed={secili}
-      aria-label={bilgi.tam}
-      title={bilgi.tam}
-      className={cn(
-        'relative grid size-11 shrink-0 place-items-center rounded-[14px] text-foreground transition active:scale-[0.92]',
-        secili && 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]',
-        className,
-      )}
-    >
-      <bilgi.ikon size={21} aria-hidden />
-      <RenkNoktasi renk={ayar.renk[arac]} buyuk />
-    </button>
-  )
-}
-
-/** Karalama sekmesinin araç şeridi: Kalem · Vurgu · Silgi · El. */
-export function AracSeridi({ ayar, onSec }: { ayar: CizimAyari; onSec: (arac: KaralamaAraci) => void }) {
-  return (
-    <div role="toolbar" aria-label="Karalama araçları" className="flex h-[54px] gap-1 bg-background px-2.5 py-[5px]">
-      {(['kalem', 'vurgu', 'silgi', 'el'] as const).map((arac) => {
-        const bilgi = ARAC_BILGISI[arac]
-        const secili = ayar.arac === arac
-        return (
-          <button
-            key={arac}
-            type="button"
-            onClick={() => onSec(arac)}
-            aria-pressed={secili}
-            aria-label={bilgi.tam}
-            className={cn(
-              'relative flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[13px] text-[14px] font-black transition active:scale-[0.96]',
-              secili ? 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]' : 'bg-muted text-muted-foreground',
-            )}
-          >
-            <bilgi.ikon size={18} aria-hidden />
-            <span className="truncate">{bilgi.ad}</span>
-            {(arac === 'kalem' || arac === 'vurgu') && <RenkNoktasi renk={ayar.renk[arac]} />}
-          </button>
-        )
-      })}
+    <div role="toolbar" aria-label="Çizim araçları" className="flex h-12 items-center gap-1 px-2">
+      <div className="flex items-center gap-0.5 rounded-[14px] bg-muted p-[3px]">
+        {(['kalem', 'vurgu', 'silgi', 'el'] as const).map((arac) => {
+          const bilgi = ARAC_BILGISI[arac]
+          const secili = ayar.arac === arac
+          return (
+            <button
+              key={arac}
+              type="button"
+              onClick={() => onSec(arac)}
+              disabled={kilitli && arac !== 'el'}
+              aria-pressed={secili}
+              aria-label={bilgi.tam}
+              title={bilgi.tam}
+              className={cn(
+                'relative flex h-[38px] min-w-10 items-center justify-center gap-1.5 rounded-[11px] text-[14px] font-black transition active:scale-[0.94] disabled:opacity-35',
+                secili
+                  ? 'bg-secili pr-3 pl-2.5 text-primary shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_1px_var(--secili-kenar)]'
+                  : 'text-muted-foreground',
+              )}
+            >
+              <bilgi.ikon size={19} aria-hidden />
+              {secili && <span>{bilgi.ad}</span>}
+              {!secili && (arac === 'kalem' || arac === 'vurgu') && <RenkNoktasi renk={ayar.renk[arac]} />}
+            </button>
+          )
+        })}
+      </div>
+      <span className="flex-1" />
+      <button
+        type="button"
+        onClick={onGeriAl}
+        disabled={!geriAlinabilir}
+        aria-label="Geri al"
+        title="Geri al"
+        className="grid size-11 shrink-0 place-items-center rounded-[14px] active:scale-[0.92] active:bg-muted disabled:opacity-30"
+      >
+        <Undo2 size={20} />
+      </button>
+      <button
+        type="button"
+        onClick={onAyar}
+        aria-expanded={ayarAcik}
+        aria-label="Renk, kalınlık, temizle"
+        title="Renk, kalınlık, temizle"
+        className={cn(
+          'grid size-11 shrink-0 place-items-center rounded-[14px] active:scale-[0.92]',
+          ayarAcik && 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]',
+        )}
+      >
+        {ayarAcik ? <ChevronUp size={20} /> : <SlidersHorizontal size={20} />}
+      </button>
     </div>
   )
 }
 
 /**
- * Renk, kalınlık (silgide boy), İleri al ve Temizle. Panelin üstünde açılan
- * küçük kart; Geri al başlıkta durduğu için burada yok.
+ * Renk, kalınlık (silgide boy), İleri al ve Temizle. Araç çubuğunun altında
+ * açılan küçük kart; Geri al çubukta durduğu için burada yok.
  */
 export function AracAyarPaneli({
   ayar,
   ileriAlinabilir,
   cizgiVar,
-  alt,
   onRenk,
   onKademe,
   onIleriAl,
@@ -123,8 +139,6 @@ export function AracAyarPaneli({
   ayar: CizimAyari
   ileriAlinabilir: boolean
   cizgiVar: boolean
-  /** Panelin alt kenarı ekranın altından ne kadar yukarıda (px). */
-  alt: number
   onRenk: (renk: Renk) => void
   onKademe: (kademe: Kademe) => void
   onIleriAl: () => void
@@ -138,8 +152,7 @@ export function AracAyarPaneli({
       role="dialog"
       aria-label="Kalem ayarları"
       data-arac-paneli
-      className="menu-girisi absolute right-2 z-20 w-[min(318px,calc(100%-16px))] rounded-[22px] bg-card p-3 shadow-[0_18px_40px_-10px_rgba(40,25,15,0.35),0_0_0_1px_var(--border)]"
-      style={{ bottom: alt + 8 }}
+      className="menu-girisi absolute top-full right-2 z-20 mt-1 w-[min(318px,calc(100%-16px))] rounded-[22px] bg-card p-3 shadow-[0_18px_40px_-10px_rgba(40,25,15,0.35),0_0_0_1px_var(--border)]"
     >
       {!silgi && (
         <div className="flex items-center justify-between gap-1.5">

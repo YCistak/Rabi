@@ -3274,8 +3274,8 @@ body {
 
 /*
   Soru Bankası — kareli kâğıt. Soru çözme ekranının bütün zemini (soru,
-  karalama, çözüm) aynı kâğıt; kare boyu yakınlıkla birlikte değişsin diye
-  soru ve karalama bölmesinde `background-size`/`-position` satır içi yazılır.
+  çözüm kartı, altındaki boş kâğıt) tek defter sayfası; kare boyu yakınlıkla
+  birlikte değişsin diye `background-size`/`-position` satır içi yazılır.
 */
 .kareli-kagit {
   background-color: var(--kagit-zemin);
@@ -3316,6 +3316,14 @@ body {
 .sik-salla {
   animation: sikSalla 0.36s ease;
 }
+/* Defter sayfasında açılan çözüm kartı. */
+@keyframes cozumGirisi {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.cozum-karti {
+  animation: cozumGirisi 0.22s ease-out;
+}
 /* Mola kartındaki tavşan yavaşça nefes alır. */
 @keyframes molaNefes {
   0%, 100% { transform: scale(1); }
@@ -3335,6 +3343,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sik-pop,
   .sik-salla,
+  .cozum-karti,
   .mola-nefes,
   .menu-girisi {
     animation: none;

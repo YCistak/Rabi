@@ -224,7 +224,11 @@ export type SayfaNoktasi = [number, number]
  */
 export type SayfaAraci = 'kalem' | 'vurgu' | 'silgi'
 export type Murekkep = 'kursun' | 'kirmizi' | 'mavi' | 'yesil'
-/** Çizginin durduğu yüzey: sorunun üstü ya da alttaki karalama paneli. */
+/**
+ * Çizginin bağlı olduğu bölge: sorunun üstü ya da sorunun altındaki boş kâğıt
+ * (noktalar kâğıdın başına göre; `lib/soru-bankasi/kagit.ts`). Ad, eski iki
+ * bölmeli ekranın karalama panelinden kalma; kayıtta durduğu için değişmez.
+ */
 export type CizimYuzeyi = 'soru' | 'karalama'
 
 export type SayfaCizgisi = {

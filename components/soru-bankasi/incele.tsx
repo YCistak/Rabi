@@ -1,20 +1,16 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Star, Timer } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Pencil, Star } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { GeriDugmesi } from '@/components/ui'
 import type { SayfaCizgisi } from '@/lib/cizim'
-import { cizgiYuzeyi } from '@/lib/cizim'
-import { sureMetni } from '@/lib/soru-bankasi/bicim'
-import { INCELEME_SIGDIRMA_EN_AZ } from '@/lib/soru-bankasi/bolme'
 import type { BankaDersi } from '@/lib/soru-bankasi/ders'
 import { useGeriKatmani } from '@/lib/geri'
 import type { TestSorusu } from '@/lib/soru-bankasi/tip'
 import { cn } from '@/lib/utils'
-import { BolunmusEkran, PanelSekmeleri } from './bolunmus'
-import { KaralamaKatmani, type KaralamaKolu } from './karalama-katmani'
+import { KaralamaKatmani } from './karalama-katmani'
 import { dersStili } from './ortak'
-import { CozumIcerigi, SoruKagidi } from './soru-kagidi'
+import { CozumKarti, SoruKagidi } from './soru-kagidi'
 
 export type IncelemeSuzgeci = 'tumu' | 'yanlis' | 'bos' | 'yildiz'
 const SUZGEC_ADI: Record<IncelemeSuzgeci, string> = { tumu: 'Tümü', yanlis: 'Yanlış', bos: 'Boş', yildiz: 'Yıldızlı' }
@@ -22,10 +18,13 @@ const LISTE_ADI: Record<IncelemeSuzgeci, string> = { tumu: 'tüm sorular', yanli
 
 const hic = () => {}
 const elAraci = () => 'el' as const
+const BOS: SayfaCizgisi[] = []
 
 /**
- * Çözümü incele: üstte soru (doğrusu işaretli), altta Çözüm / Karalaman
- * paneli; ‹ › ya da yana çekerek gezilir. Bitmiş testten (süzgeçli: Tümü,
+ * Çözümü incele: soru çözerkenki defter sayfasının aynısı, tek sayfa — soru
+ * (doğrusu işaretli), şık listesi, altında çözüm kartı ve kâğıt. "Karalaman"
+ * açıkken kayıtlı çizim sayfanın üstünde, yazıldığı yerde görünür. ‹ › ya
+ * da yana çekerek gezilir. Bitmiş testten (süzgeçli: Tümü,
  * Yanlış, Boş, Yıldızlı) ve Yanlışlarım / Yıldızlılar listesinden açılır;
  * listede hangi şıkkın seçildiği bilinmez (kalıcı kayıt yalnız d/y tutar).
  */
@@ -75,17 +74,12 @@ export function IncelemeEkrani({
   const gorunen = liste(suzgec)
   const [sira, setSira] = useState(() => baslangic ?? gorunen[0] ?? 0)
   const konum = Math.max(0, gorunen.indexOf(sira))
-  const [panelAcik, setPanelAcik] = useState(true)
-  const [sekme, setSekme] = useState<'cozum' | 'karalama'>('cozum')
+  const [karalamaGoster, setKaralamaGoster] = useState(true)
   const [gecis, setGecis] = useState<'ileri' | 'geri' | null>(null)
-  const soruKolu = useRef<KaralamaKolu>(null)
 
   const oge = ogeler[sira]
-  const cizgiler = useMemo(() => cizimler?.[sira] ?? [], [cizimler, sira])
-  const soruCizgileri = useMemo(() => cizgiler.filter((c) => cizgiYuzeyi(c) === 'soru'), [cizgiler])
-  const karalamaCizgileri = useMemo(() => cizgiler.filter((c) => cizgiYuzeyi(c) === 'karalama'), [cizgiler])
-  const karalamaVar = karalamaCizgileri.some((c) => c.arac !== 'silgi')
-  const gecerliSekme = sekme === 'karalama' && !karalamaVar ? 'cozum' : sekme
+  const cizgiler = useMemo(() => cizimler?.[sira] ?? BOS, [cizimler, sira])
+  const karalamaVar = cizgiler.some((c) => c.arac !== 'silgi')
 
   const git = (yeniKonum: number) => {
     const hedef = gorunen[yeniKonum]
@@ -104,6 +98,20 @@ export function IncelemeEkrani({
             <b className="block truncate text-[16.5px] font-black">{baslik}</b>
             <span className="block truncate text-[12.5px] font-bold text-muted-foreground">{alt}</span>
           </div>
+          {yildizli(sira) && <Star size={18} className="shrink-0 fill-current text-warning" aria-label="Yıldızlı" />}
+          {karalamaVar && (
+            <button
+              type="button"
+              onClick={() => setKaralamaGoster((g) => !g)}
+              aria-pressed={karalamaGoster}
+              className={cn(
+                'mr-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-black whitespace-nowrap active:scale-[0.96]',
+                karalamaGoster ? 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]' : 'bg-muted text-muted-foreground',
+              )}
+            >
+              <Pencil size={14} aria-hidden /> Karalaman
+            </button>
+          )}
         </div>
         {suzgecli && (
           <div className="flex shrink-0 gap-1.5 overflow-x-auto px-3.5 pt-0.5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -155,88 +163,27 @@ export function IncelemeEkrani({
         </div>
 
         {oge && (
-          <BolunmusEkran
-            tur="incele"
-            acik={panelAcik}
-            onAcik={setPanelAcik}
-            anahtar={sira}
-            soruYuksekligi={() => soruKolu.current?.icerikYuksekligi() ?? 400}
-            soru={
-              <KaralamaKatmani
-                ref={soruKolu}
-                sayfaAnahtari={sira}
-                gecisYonu={gecis}
-                cizgiler={soruCizgileri}
-                arac="el"
-                renk="kursun"
-                kalinlik={3}
-                onCizgiEkle={hic}
-                onGirdi={elAraci}
-                gecilebilir={(yon) => gorunen[konum + yon] !== undefined}
-                onYatayGecis={(yon) => git(konum + yon)}
-                enAzOlcek={0.5}
-                sigdir={panelAcik ? INCELEME_SIGDIRMA_EN_AZ : null}
-                bosluk={false}
-                kareli
-                yakinlikGostergesi="ust"
-              >
-                <SoruKagidi
-                  soru={oge.soru}
-                  numara={sira + 1}
-                  baslik={alt}
-                  kip="incele"
-                  secim={secimler?.[sira]}
-                  seninCevabin={!!secimler}
-                />
-              </KaralamaKatmani>
-            }
-            baslik={
-              <>
-                <PanelSekmeleri
-                  sekmeler={[
-                    { id: 'cozum', ad: 'Çözüm' },
-                    { id: 'karalama', ad: 'Karalaman', kapali: !karalamaVar },
-                  ]}
-                  secili={panelAcik ? gecerliSekme : null}
-                  onSec={(s) => {
-                    setSekme(s)
-                    setPanelAcik(true)
-                  }}
-                />
-                <span className="rakam ml-auto flex items-center gap-1.5 pr-1.5 text-[13px] font-black text-muted-foreground">
-                  {yildizli(sira) && <Star size={15} className="fill-current text-warning" aria-label="Yıldızlı" />}
-                  {sure !== undefined && (
-                    <>
-                      <Timer size={15} aria-hidden /> {sureMetni(sure)}
-                    </>
-                  )}
-                </span>
-              </>
-            }
-            govde={
-              gecerliSekme === 'cozum' ? (
-                <div className="kareli-kagit absolute inset-0 overflow-y-auto overscroll-contain px-3 pt-3 pb-[26px]">
-                  <CozumIcerigi soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
-                </div>
-              ) : (
-                <KaralamaKatmani
-                  sayfaAnahtari={`k${sira}`}
-                  gecisYonu={null}
-                  cizgiler={karalamaCizgileri}
-                  arac="el"
-                  renk="kursun"
-                  kalinlik={3}
-                  onCizgiEkle={hic}
-                  onGirdi={elAraci}
-                  enAzOlcek={0.5}
-                  kareli
-                  yakinlikGostergesi="alt"
-                >
-                  <div aria-hidden className="h-px" />
-                </KaralamaKatmani>
-              )
-            }
-          />
+          <div className="relative min-h-0 flex-1 shadow-[inset_0_1px_0_var(--border)]">
+            <KaralamaKatmani
+              sayfaAnahtari={sira}
+              gecisYonu={gecis}
+              cizgiler={karalamaGoster ? cizgiler : BOS}
+              arac="el"
+              renk="kursun"
+              kalinlik={3}
+              onCizgiEkle={hic}
+              onGirdi={elAraci}
+              gecilebilir={(yon) => gorunen[konum + yon] !== undefined}
+              onYatayGecis={(yon) => git(konum + yon)}
+              enAzOlcek={0.5}
+              kagit="oku"
+              kareli
+              yakinlikGostergesi="ust"
+            >
+              <SoruKagidi soru={oge.soru} numara={sira + 1} baslik={alt} kip="incele" secim={secimler?.[sira]} />
+              <CozumKarti soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
+            </KaralamaKatmani>
+          </div>
         )}
 
         <div className="flex shrink-0 items-center gap-2.5 border-t border-border bg-background px-3.5 pt-2 pb-[calc(var(--guvenli-alt)+10px)]">

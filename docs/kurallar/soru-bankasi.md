@@ -24,7 +24,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Karalamalar IndexedDB'de, **ayrı** veritabanında (`rabi-soru-bankasi-cizim`, `cizim-depo.ts`): fotoğraf
   deposu açılışta kaydı olmayanı öksüz sayıp siliyor. Yalnız son çizgiler (geçmiş değil), bir ondalık;
   test sıfırdan açılınca ve bitince silinir; "Tüm verileri sil" temizler. localStorage'a çizgi yazılmaz. Çizgi `yuzey` taşır
-  (`soru` ya da `karalama`; yoksa `soru`): iki yüzey tek geçmişte, tek geri al sırasında.
+  (yoksa `soru`): `soru` sayfanın başına, `karalama` sorunun altındaki boş kâğıdın başına göre (`lib/soru-bankasi/kagit.ts`);
+  bölge çizginin ilk noktasıyla seçilir. Çözüm kartı ya da cevap bandı açılınca kâğıt iner, kâğıttaki yazı onunla iner.
+  Eski karalama paneli çizgileri (`karalama`) böylece kâğıdın başına oturur; ad kayıtta durduğu için değişmez.
 - Sorular 12'şerli testlere bölünür. Aktarma betiği yalnız yeni soruları kararlı biçimde
   kolaydan zora sıralar ve konu dosyasının sonuna ekler; eski soruların yerini değiştirmez.
 - Veri olmayan program konuları listede "yakında" görünür ve açılamaz; ad/tema sınıf
@@ -79,29 +81,39 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Kareli kâğıt zemin (`.kareli-kagit`, `--kagit-zemin` / `--kare-cizgi` iki temada). Üst çubuk: geri ·
   "5 / 12" (cevap kâğıdını açar) · süre hapı (dokununca mola) · yıldız · ⋮ (Sayfa görünümü, Süreyi
   göster, Bu soruda hata bildir, Testi baştan başlat). Altında ince ilerleme şeridi.
-- **Bölünmüş ekran** (`bolunmus.tsx`, saf ölçüler `lib/soru-bankasi/bolme.ts`): altta Karalama / Çözüm
-  paneli; başlığa dokunmak açar/kapatır, sürüklemek boyunu değiştirir, kısa bırakılınca kapanır. Açılış
-  boyu sorudan hesaplanır, karalama en az ekranın %45'i. Panel açıkken soru üstte sığdırılır (en az
-  0,6; incelemede 0,42), sığmazsa kayar ve alt kenarda "devamı var" gölgesi çıkar. Soru değişince panel
-  kapanır (yeni soru temiz açılır), çizimler o soruda kalır.
-- Panel başlığı: sekmeler + Kalem · Vurgu (360 px'te yalnız şeritte: dört düğme sığmıyor) · Geri al ·
-  ayarlar (renkler, kalınlık/silgi boyu, İleri al, Temizle onaylı). Başlıktaki Kalem karalamayı açar.
-  Karalama sekmesinde 54 px şerit: Kalem · Vurgu · Silgi · El.
+- **Defter sayfası:** soru, sıkışık şık listesi, (açıksa) çözüm kartı ve altında boş kareli kâğıt **tek
+  yüzeyde** (`KaralamaKatmani`). Kâğıt en az iki ekran boyu, en alttaki yazının altında bir ekran daha
+  sürer (yazdıkça uzar). **İki bölmeli karalama/çözüm paneli kaldırıldı — kullanıcı kararı 2026-12: ilk
+  kez görene karışık.** Bölünmüş ekran, sığdırma ve panel geri getirilmez.
+- **Tek araç çubuğu** (`AracCubugu`, üst çubuğun altında): Kalem · Vurgu · Silgi · El (seçili olan adıyla,
+  ötekiler yalnız ikon; 360 px'e sığsın diye) · Geri al · ayarlar (renk, kalınlık/silgi boyu, İleri al,
+  Temizle onaylı; çubuğun altında açılır). Kalem seçiliyken her yere yazılır: kâğıda da sorunun üstüne de.
+  El'deyken kâğıdın başında "Kalemi seç, buraya yaz" düğmesi durur (o soruda çizim yokken).
+- **Şık çubuğu** (`sik-cubugu.tsx`): ekranın altında A–E, 48 px; cevap buradan verilir, sayfa ne kadar
+  kayarsa kaysın görünür. Uzun basış / sağ tık eler; elenmiş şıkka dokunmak geri getirir, seçmez. Uzun
+  basışı izleyen tıklama yutulur (ilk cevap kalıcı). Sayfa görünümünde gizli.
+- **Şık listesi** (`SoruKagidi`): kökün altında sıkışık ve salt okunur gibi — kısa şıklar 3, orta 2 sütun
+  (`sikDuzeni`), uzunlar satır satır küçük yazı. Yalnız **El** aracında dokunulur: dokunmak işaretler, sola
+  kaydırmak (`data-sik-kaydir`, 52 px) ya da uzun basmak eler; kalemle yazarken liste kâğıttır (yanlışlıkla
+  kalıcı cevap verilmesin). Cevaptan önce ve sonra şıkların boyu değişmez (sorunun üstündeki yazı kaymasın).
+  İlk seferde bir kez ipucu ("Şıkka basılı tut, şık elensin."), kapatılınca tercihe yazılır.
 - Silgi **sürükleyerek kısmi** siler (3 boy): silgi saklanan bir çizgidir, `destination-out` ile sırayla
   çizilir; hiçbir çizgiye değmeyen sürüş kaydedilmez (`silgiDegiyorMu` yalnız değdi mi diye bakar).
-- Yakınlık göstergesi her yüzeyde hep görünür (− %N +, %50–%400, %25 adım, `yakinlikAdimi`); soru
-  başlığı sağda göstergeye yer bırakır (`--olcek` ile büyüyen boşluk) ki kökü örtmesin.
-- Şık eleme üç yoldan: şıktaki göz, sola kaydırma (`data-sik-kaydir`, 52 px eşik), uzun basış / sağ tık.
-  İlk seferde bir kez ipucu ("Şıktaki göze dokun, şık elensin."), kapatılınca tercihe yazılır.
-- Cevapta: doğruda kısa büyüme ve "Doğru · 48 sn.[· N üst üste]" bandı; yanlışta sarsıntı, "Yanlış ·
-  Doğrusu B" bandı ve çözüm panelde kendiliğinden açılır. Çözüm sekmesi cevapsız soruda kilitli.
-- Alt çubuk: ‹ · Boş geç / Sonraki → / ✓ Bitir · ›. Boş varken bitirmek onay sorar ("Boşlara dön").
+- Yakınlık göstergesi sayfanın sağ üstünde hep görünür (− %N +, %50–%400, %25 adım, `yakinlikAdimi`);
+  soru başlığı sağda göstergeye 138 px yer bırakır ki kökü örtmesin.
+- Cevapta: çubukta ve listede doğru yeşil, yanlış seçim kırmızı, ötekiler soluk; doğruda kısa büyüme ve
+  "Doğru · 48 sn.[· N üst üste]" bandı; yanlışta sarsıntı, "Yanlış · Doğrusu B" bandı ve **çözüm kartı**
+  şıkların altında kendiliğinden açılır, sayfa ona kayar (`gorunurYap`: kartın başı görünür, elden geldiğince
+  kökün ilk satırı da). Bandın "Çözüm" düğmesi kartı açar/kapatır, kartta ✕ var; hâli soru başına
+  oturumda kalır (kayda girmez). Cevapsız soruda çözüm yok.
+- Alt çubuk (şık çubuğunun altında): ‹ · Boş geç / Sonraki → / ✓ Bitir · ›. Boş varken bitirmek onay
+  sorar ("Boşlara dön").
 - **Mola**: soru bulanıklaşır, bağdaş kurmuş Rabi, "Süre durdu", süre "4.46" biçiminde, Devam et.
   Süre soru soru tutulur (`sure.ts`); uygulama arka plana geçince durur.
 - Sayfa görünümü bütün testi kitap gibi alt alta gösterir; şıkka basmak cevaplar, "Çöz" soruyu açar.
 - Yarım test: seçimler, elemeler, yıldızlar, paslar, süreler, son soru ve görünüm `onOturumYaz` ile;
   çizimler IndexedDB'ye (500 ms gecikmeli, çıkışta ve arka plana geçişte hemen). Çizimler okunmadan
-  karalama kilitli (eksik kayıtla üzerine yazılmasın).
+  çizim araçları kilitli, sayfa El'de kalır (eksik kayıtla üzerine yazılmasın).
 - Masaüstü klavye: ← → soru, 1–5 / A–E şık, ↑ ↓ PageUp/PageDown, Ctrl+Z / Ctrl+Y.
 - Hesap makinesi yok (sınavda yok).
 
@@ -114,11 +126,13 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   gizli). Altta "Ana sayfaya dön" (Soru Bankası girişi) ve "Sıradaki test" (konunun sonraki testi, yoksa
   aynı sınıfta bitmemiş testi olan sonraki konu; karışıkta yeni karışık; yoksa gizli). Izgara,
   açıklama satırları ve "Gözden geçir" yok. Sütuna basmak o soruda incelemeyi açar.
-- **İnceleme** (`incele.tsx`): üstte soru, altta Çözüm / Karalaman paneli; süzgeç Tümü · Yanlış · Boş ·
-  Yıldızlı; ‹ › ya da yana çekerek gezilir.
+- **İnceleme** (`incele.tsx`): soru çözme ekranıyla aynı tek sayfa — soru, şık listesi, hep açık çözüm
+  kartı (durum satırıyla), altında yalnız yazılı yer kadar kâğıt. Çizim varsa başlıkta "Karalaman" çipi
+  kayıtlı çizimi sayfanın üstünde gösterir/gizler. Süzgeç Tümü · Yanlış · Boş · Yıldızlı; ‹ › ya da yana
+  çekerek gezilir.
 - Süre her yerde "1.05 dk." / "48 sn." (`lib/soru-bankasi/bicim.ts`); mola sayacı "4.46".
 
-## Karalama yüzeyi (`karalama-katmani.tsx`)
+## Defter yüzeyi (`karalama-katmani.tsx`)
 
 - Yüzey yerli kaydırmayla değil tek CSS dönüşümüyle kayar/büyür (`lib/soru-bankasi/gorunum.ts`):
   kalem seçiliyken tek parmak çizip iki parmak kaydırmanın başka yolu yok.

@@ -98,16 +98,6 @@ export function yakinlikAdimi(olcek: number, yon: 1 | -1, enAzOlcek = OLCEK_EN_A
   return aralikta(hedef / 100, enAzOlcek, OLCEK_EN_COK)
 }
 
-/**
- * Bölünmüş ekranda sorunun üst bölmeye sığdığı yakınlık: en çok %100, en az
- * `enAzOlcek` (daha uzun soru bölmede kendi içinde kayar). 6 px pay: son
- * şıkkın gölgesi bölmenin kenarına yapışmasın.
- */
-export function sigdirmaOlcegi(gorusYukseklik: number, icerikYukseklik: number, enAzOlcek: number): number {
-  if (icerikYukseklik <= 0) return 1
-  return aralikta((gorusYukseklik - 6) / icerikYukseklik, enAzOlcek, 1)
-}
-
 export type ParmakCifti = { ilk: Nokta; ikinci: Nokta }
 
 function uzaklik(a: Nokta, b: Nokta): number {
