@@ -91,8 +91,14 @@ export function SoruBankasiGiris({
   const yarimKonu = yarim ? bankaKonusuBul(yarim.konu) : undefined
 
   return (
-    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28">
+    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28 tablet:max-w-none tablet:px-0 tablet:pb-6">
       <BaslikSatiri baslik="Soru Bankası" />
+      {/* Tablette geniş sayfada iki sütun: solda ders, kaldığın yer ve kutular
+          (yapışık), sağda konular. Dar dikey tablette tek sütun. Telefonda bu
+          iki kutu sınıfsız blok, görünüm aynı. */}
+      <div className="tablet:@container">
+      <div className="tablet:@min-[46rem]:grid tablet:@min-[46rem]:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] tablet:@min-[46rem]:items-start tablet:@min-[46rem]:gap-x-7">
+      <div className="tablet:@min-[46rem]:sticky tablet:@min-[46rem]:top-[calc(1rem+var(--guvenli-ust))]">
       <button
         type="button"
         onClick={() => setSecimAcik(true)}
@@ -144,7 +150,10 @@ export function SoruBankasiGiris({
         ]}
       />
 
-      <h2 className="mx-1 mt-[22px] mb-0 font-display text-[17px] font-black">Konular</h2>
+      </div>
+
+      <div>
+      <h2 className="mx-1 mt-[22px] mb-0 font-display text-[17px] font-black tablet:@min-[46rem]:mt-1">Konular</h2>
       {!veri || konular.length === 0 ? (
         <div className="mt-4 flex flex-col items-center gap-2 text-center text-[14px] font-bold text-muted-foreground">
           <Rabi poz="kitapli" boyut={88} etiket="kitap okuyor" />
@@ -162,6 +171,9 @@ export function SoruBankasiGiris({
           </section>
         ))
       )}
+      </div>
+      </div>
+      </div>
 
       {secimAcik && (
         <SecimPenceresi ders={ders} sinif={sinif} kayit={kayit} onSec={onSecim} onKapat={() => setSecimAcik(false)} />

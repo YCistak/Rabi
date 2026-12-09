@@ -56,8 +56,8 @@ export function TestSonu({
   const ortalamaParca = sureSayiBirim(n > 0 ? toplam / n : 0)
 
   return (
-    <div className="fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
-      <main className="mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)]">
+    <div className="tam-ekran-katman fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
+      <main className="mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)] tablet:max-w-none">
         <div className="flex min-h-[54px] shrink-0 items-center gap-1 px-2">
           <button
             type="button"
@@ -73,18 +73,21 @@ export function TestSonu({
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        {/* Tablette içerik 52rem'de ortalı; dolgu kaydırma alanında ki çubuk kenarda kalsın. */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 tablet:px-[max(1rem,calc(50%-26rem))]">
           <section className="flex flex-col items-center px-5 pt-0.5 text-center">
             <Rabi poz={iyi ? 'sevinen' : dogru >= n / 2 ? 'basparmak' : 'dusunen'} boyut={112} etiket={iyi ? 'seviniyor' : 'düşünüyor'} />
             <h1 className="mt-0.5 font-display text-[24px] font-black">{cumle}</h1>
           </section>
 
-          <div className="rakam mt-3.5 grid grid-cols-3 gap-2">
+          {/* Tablette altı kutu tek satır. */}
+          <div className="tablet:mt-3.5 tablet:grid tablet:grid-cols-2 tablet:gap-2">
+          <div className="rakam mt-3.5 grid grid-cols-3 gap-2 tablet:mt-0">
             <BilgiKutusu baslik="Doğru" className="bg-success-soft text-success">{dogru}</BilgiKutusu>
             <BilgiKutusu baslik="Yanlış" className="bg-danger-soft text-danger">{yanlis}</BilgiKutusu>
             <BilgiKutusu baslik="Boş" className="bg-muted text-muted-foreground">{bos}</BilgiKutusu>
           </div>
-          <div className="rakam mt-2 grid grid-cols-3 gap-2">
+          <div className="rakam mt-2 grid grid-cols-3 gap-2 tablet:mt-0">
             <BilgiKutusu baslik="Net" className="golge-kart border border-secili-kenar bg-card">
               {net.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}
             </BilgiKutusu>
@@ -95,6 +98,7 @@ export function TestSonu({
               <SureDegeri {...ortalamaParca} />
             </BilgiKutusu>
           </div>
+          </div>
 
           <section className="golge-kart mt-2.5 rounded-[18px] border border-secili-kenar bg-card px-3.5 pt-3.5 pb-3">
             <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -104,7 +108,7 @@ export function TestSonu({
                 hedef {sureMetni(hedef)}
               </span>
             </div>
-            <div className="relative flex h-[164px] items-end gap-[5px]">
+            <div className="relative flex h-[164px] items-end gap-[5px] tablet:h-[220px] tablet:gap-2">
               <div
                 aria-hidden
                 className="pointer-events-none absolute -inset-x-1 z-[2] border-t-2 border-dashed border-warning opacity-85"
@@ -137,7 +141,7 @@ export function TestSonu({
                 )
               })}
             </div>
-            <div className="rakam mt-1.5 flex gap-[5px]">
+            <div className="rakam mt-1.5 flex gap-[5px] tablet:gap-2">
               {sonuclar.map((d, i) => (
                 <span
                   key={i}
@@ -166,7 +170,7 @@ export function TestSonu({
           )}
         </div>
 
-        <div className="flex shrink-0 gap-2 border-t border-border bg-background px-4 pt-2.5 pb-[calc(var(--guvenli-alt)+12px)]">
+        <div className="flex shrink-0 gap-2 border-t border-border bg-background px-4 pt-2.5 pb-[calc(var(--guvenli-alt)+12px)] tablet:px-[max(1rem,calc(50%-17rem))]">
           <button
             type="button"
             onClick={onAnaSayfa}

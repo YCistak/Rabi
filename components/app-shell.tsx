@@ -1627,6 +1627,8 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'soru',
   'devamsizlik',
   'notlar',
+  // Girişte iki sütun, konuda test ızgarası (`components/soru-bankasi/`).
+  'soru-bankasi',
 ])
 
 /**

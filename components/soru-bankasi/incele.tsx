@@ -9,7 +9,7 @@ import { useGeriKatmani } from '@/lib/geri'
 import type { TestSorusu } from '@/lib/soru-bankasi/tip'
 import { cn } from '@/lib/utils'
 import { KaralamaKatmani } from './karalama-katmani'
-import { dersStili } from './ortak'
+import { dersStili, TABLET_SORU_SUTUNU } from './ortak'
 import { CozumKarti, SoruKagidi } from './soru-kagidi'
 
 export type IncelemeSuzgeci = 'tumu' | 'yanlis' | 'bos' | 'yildiz'
@@ -90,8 +90,8 @@ export function IncelemeEkrani({
   const sure = sureler?.[sira]
 
   return (
-    <div className="fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
-      <main className="mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)]">
+    <div className="tam-ekran-katman fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
+      <main className="mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)] tablet:max-w-none">
         <div className="flex min-h-[54px] shrink-0 items-center gap-1 px-2">
           <GeriDugmesi onClick={onGeri} />
           <div className="min-w-0 flex-1 leading-tight">
@@ -180,13 +180,21 @@ export function IncelemeEkrani({
               kareli
               yakinlikGostergesi="ust"
             >
-              <SoruKagidi soru={oge.soru} numara={sira + 1} baslik={alt} kip="incele" secim={secimler?.[sira]} />
-              <CozumKarti soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
+              {/* Tablette soru çözme ekranındaki sütunda (kayıtlı karalama yerine
+                  otursun); yatayda çözüm sağ yanda (yakınlık göstergesinin altından başlar), dikeyde altında. */}
+              <div className="yatay:grid yatay:grid-cols-[40rem_minmax(0,1fr)] yatay:items-start">
+                <div className={TABLET_SORU_SUTUNU}>
+                  <SoruKagidi soru={oge.soru} numara={sira + 1} baslik={alt} kip="incele" secim={secimler?.[sira]} />
+                </div>
+                <div className={cn(TABLET_SORU_SUTUNU, 'yatay:max-w-[34rem] yatay:pt-14')}>
+                  <CozumKarti soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
+                </div>
+              </div>
             </KaralamaKatmani>
           </div>
         )}
 
-        <div className="flex shrink-0 items-center gap-2.5 border-t border-border bg-background px-3.5 pt-2 pb-[calc(var(--guvenli-alt)+10px)]">
+        <div className="flex shrink-0 items-center gap-2.5 border-t border-border bg-background px-3.5 pt-2 pb-[calc(var(--guvenli-alt)+10px)] tablet:px-[max(0.875rem,calc(50%-15rem))]">
           <button
             type="button"
             onClick={() => git(konum - 1)}

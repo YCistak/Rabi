@@ -32,7 +32,7 @@ export function ListeEkrani({
   const toplam = satirlar.reduce((a, s) => a + s.siralar.length, 0)
   const Ikon = tur === 'yanlis' ? RotateCcw : Star
   return (
-    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28" style={dersStili(ders)}>
+    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28 tablet:max-w-[40rem] tablet:px-0 tablet:pb-6" style={dersStili(ders)}>
       <UstBaslik baslik={tur === 'yanlis' ? 'Yanlışlarım' : 'Yıldızlılar'} alt={alt} />
       {toplam === 0 ? (
         <div className="mt-10 flex flex-col items-center gap-2 px-6 text-center">

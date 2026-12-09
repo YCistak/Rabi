@@ -67,8 +67,10 @@ export function KonuSayfasi({
   const soruBasi = ist.soruBasi === null ? null : sureSayiBirim(ist.soruBasi)
 
   return (
-    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28" style={dersStili(ders)}>
+    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28 tablet:max-w-none tablet:px-0 tablet:pb-6 tablet:@container" style={dersStili(ders)}>
       <UstBaslik alt={`${dersAdi(ders)}${yer ? ` · ${yer.sinif}. sınıf · ${yer.tema}` : ''}`} />
+      {/* Tablette (≥ 40rem) özet kartı ile iki kutu yan yana; testler ızgara. */}
+      <div className="tablet:@min-[40rem]:grid tablet:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] tablet:@min-[40rem]:gap-x-3">
       <section className="rounded-[22px] border-[1.5px] border-[color:var(--d-kenar)] bg-[color:var(--d)] p-4">
         <UstEtiket className="text-[color:var(--d-koyu)] opacity-80">Konu</UstEtiket>
         <h1 className="mt-1 font-display text-[22px] leading-tight font-black text-foreground">{konu.ad}</h1>
@@ -100,14 +102,16 @@ export function KonuSayfasi({
           { ad: 'Yanlışlarım', ikon: RotateCcw, ton: 'kirmizi', var: yanlisVar, onAc: () => onListe('yanlis') },
           { ad: 'Yıldızlılar', tamAd: 'Yıldızlı sorular', ikon: Star, ton: 'sari', var: yildizVar, onAc: () => onListe('yildiz') },
         ]}
+        className="tablet:@min-[40rem]:mt-0 tablet:@min-[40rem]:grid-cols-1 tablet:@min-[40rem]:grid-rows-2"
       />
+      </div>
 
       <h2 className="mx-1 mt-[22px] mb-2.5 font-display text-[17px] font-black">Testler</h2>
-      <ol className="relative pb-2">
-        {/* Yolun kesik çizgisi düğümlerin arkasında. */}
+      <ol className="relative pb-2 tablet:@min-[36rem]:grid tablet:@min-[36rem]:grid-cols-2 tablet:@min-[36rem]:gap-x-4 tablet:@min-[54rem]:grid-cols-3">
+        {/* Yolun kesik çizgisi düğümlerin arkasında; ızgarada yol yok. */}
         <span
           aria-hidden
-          className="absolute top-[30px] bottom-[30px] left-[21px] w-0.5"
+          className="absolute top-[30px] bottom-[30px] left-[21px] w-0.5 tablet:@min-[36rem]:hidden"
           style={{ background: 'repeating-linear-gradient(var(--border) 0 6px, transparent 6px 11px)' }}
         />
         {durumlar.map((d, test) => {

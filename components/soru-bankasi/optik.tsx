@@ -183,7 +183,7 @@ export function SayfaGorunumu({
   }, [])
   return (
     <div ref={kutuRef} className="kareli-kagit absolute inset-0 z-[9] overflow-y-auto px-3 pt-3 pb-10">
-      <div className="relative rounded-[20px] border border-secili-kenar bg-card px-4 pt-4 pb-2.5 shadow-[0_10px_28px_-14px_rgba(90,60,35,0.22)]">
+      <div className="relative rounded-[20px] border border-secili-kenar bg-card px-4 pt-4 pb-2.5 shadow-[0_10px_28px_-14px_rgba(90,60,35,0.22)] tablet:mx-auto tablet:max-w-[44rem] tablet:px-6">
         <div className="flex items-center justify-between gap-2.5 border-b-2 border-foreground pb-3">
           <span className="min-w-0 truncate text-[11px] font-black tracking-[0.09em] text-muted-foreground uppercase">{ustYazi}</span>
           <span className="shrink-0 rounded-[7px] border-2 border-primary-parlak px-2 py-0.5 text-[13px] font-black tracking-[0.05em] text-primary">

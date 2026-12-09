@@ -58,7 +58,7 @@ import { AracAyarPaneli, AracCubugu, KALINLIKLAR, type CizimAyari } from './cizi
 import { IncelemeEkrani } from './incele'
 import { KaralamaKatmani, type GirdiTuru, type KaralamaAraci, type KaralamaKolu } from './karalama-katmani'
 import { OptikKagit, SayfaGorunumu } from './optik'
-import { dersStili, UstEtiket } from './ortak'
+import { dersStili, TABLET_SORU_SUTUNU, UstEtiket } from './ortak'
 import { CozumKarti, SoruKagidi, type CevapBandi } from './soru-kagidi'
 import { TestSonu } from './test-sonu'
 
@@ -620,8 +620,9 @@ export function TestOturumu({
   const kartAcik = secim !== undefined && !!cozumAcik[sira]
 
   return (
-    <div className="fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
-      <main className="relative mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)]">
+    <div className="tam-ekran-katman fixed inset-0 z-50 bg-background" style={dersStili(ders)}>
+      {/* Tablette ekranın tamamı: soru solda okunur genişlikte, sağı kâğıt. */}
+      <main className="relative mx-auto flex h-full max-w-md flex-col pt-[var(--guvenli-ust)] tablet:max-w-none">
         <div className="relative z-[12] flex h-[52px] shrink-0 items-center gap-1 bg-background px-1.5">
           <GeriDugmesi onClick={testtenCik} etiket={kalici ? 'Testten çık (kaldığın yer kaydedilir)' : 'Testten çık'} />
           <button
@@ -719,6 +720,7 @@ export function TestOturumu({
                   )
                 }
               >
+                <div className={TABLET_SORU_SUTUNU}>
                 <SoruKagidi
                   soru={oge.soru}
                   numara={sira + 1}
@@ -740,6 +742,7 @@ export function TestOturumu({
                   onCozum={() => cozumuAc(sira, !kartAcik)}
                 />
                 {kartAcik && <CozumKarti soru={oge.soru} secim={secim} kip="coz" onKapat={() => cozumuAc(sira, false)} />}
+                </div>
               </KaralamaKatmani>
             )}
 
@@ -779,6 +782,8 @@ export function TestOturumu({
           </div>
 
           <div className="relative z-[12] shrink-0 border-t border-border bg-background px-2.5 pt-1 pb-[calc(var(--guvenli-alt)+8px)]">
+            {/* Tablette araç çubuğu ve gezinme altta ortada, telefondaki eninde. */}
+            <div className="tablet:mx-auto tablet:max-w-[30rem]">
             {tekSoru && (
               <div className="mb-1">
                 <AracCubugu
@@ -850,6 +855,7 @@ export function TestOturumu({
               >
                 <ChevronRight size={24} />
               </button>
+            </div>
             </div>
           </div>
 

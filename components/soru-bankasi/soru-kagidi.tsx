@@ -67,7 +67,8 @@ export function SoruKagidi({
   const onceSekil = /yukarıdaki/i.test(soru.soru)
   const sekil = soru.gorsel && (
     // Hazır SVG 600 birim genişlikte çizilmiş; dar ekranda yazısı okunsun diye kenar boşluğuna taşar.
-    <div className={soru.gorsel.tur === 'svg' ? '-mx-2 my-3' : 'my-3'}>
+    // Tablette ortalı (yatayda 26rem): sütun eninde şekil yatay ekranın boyunu dolduruyor, şıklar aşağıda kalıyordu.
+    <div className={cn(soru.gorsel.tur === 'svg' ? '-mx-2 my-3' : 'my-3', 'tablet:mx-auto tablet:max-w-[30rem] yatay:max-w-[26rem]')}>
       <SoruSekli gorsel={soru.gorsel} ders={konuDersi(soru.konu)} soru={soru} />
     </div>
   )
@@ -80,7 +81,7 @@ export function SoruKagidi({
   return (
     <article className="px-2.5 pt-2.5 pb-3">
       <div className="relative rounded-[20px] bg-[color-mix(in_srgb,var(--kagit-zemin)_74%,transparent)] px-3.5 pt-3.5 pb-1.5">
-        <div className="mb-2.5 flex min-h-10 items-center gap-2.5 pr-[138px]">
+        <div className="mb-2.5 flex min-h-10 items-center gap-2.5 pr-[138px] tablet:pr-0">
           <span className="rakam grid h-[34px] min-w-[34px] place-items-center rounded-[11px] bg-[color:var(--d-dolgu)] px-2 text-[17px] font-black text-white">
             {numara}
           </span>

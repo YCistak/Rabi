@@ -3133,6 +3133,14 @@ body {
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
 }
+/*
+  Tam ekran katmanın (Soru Bankası testi, sonucu, incelemesi: `tam-ekran-katman`)
+  içinden açılan pencere: ray katmanın altında kaldığı için görünmüyor, pencere
+  ekranın tam ortasına oturuyor (sağdan ray payı yok).
+*/
+:root[data-yerlesim='tablet'] .tam-ekran-katman .tablet-orta-zemin {
+  padding-right: calc(1.5rem + var(--guvenli-sag));
+}
 
 /*
   Tanıtım rehberi: başka ekrana geçilince spot ve balon eski yerden uçmuyor,

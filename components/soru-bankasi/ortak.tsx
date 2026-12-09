@@ -21,6 +21,14 @@ export function dersStili(ders: BankaDersi): React.CSSProperties {
   } as React.CSSProperties
 }
 
+/**
+ * Tablette sorunun sütunu (soru çözme ve inceleme aynı): soru okunur
+ * genişlikte solda, sağı ve altı tek kareli kâğıt. İki ekranda aynı olmalı,
+ * çünkü kayıtlı çizgiler içerik pikselinde: sütun değişirse sorunun üstüne
+ * yazılan not kayar.
+ */
+export const TABLET_SORU_SUTUNU = 'tablet:max-w-[36rem] yatay:max-w-[40rem]'
+
 export type Zorluk = 'Kolay' | 'Orta' | 'Zor'
 
 const ZORLUK_RENGI: Record<Zorluk, string> = {
@@ -54,9 +62,9 @@ const TON: Record<HizliKutu['ton'], string> = {
 }
 
 /** Kare hızlı başlat kutuları (girişte üç, konuda iki); sayı yazmaz. */
-export function HizliKutular({ kutular }: { kutular: HizliKutu[] }) {
+export function HizliKutular({ kutular, className }: { kutular: HizliKutu[]; className?: string }) {
   return (
-    <div className={cn('mt-2.5 grid gap-2', kutular.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+    <div className={cn('mt-2.5 grid gap-2', kutular.length === 2 ? 'grid-cols-2' : 'grid-cols-3', className)}>
       {kutular.map((k) => (
         <button
           key={k.ad}

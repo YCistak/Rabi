@@ -90,6 +90,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Liste** (`liste.tsx`): konu satırları "N soru"; satır o konunun sorularını incelemede ‹ › açar
   (kayıt seçilen şıkkı tutmadığı için "senin cevabın" yok); "Test yap · N soru" kaydırıcılı sayfayı açar.
 
+### Tablet (`data-yerlesim="tablet"`, kısa kenar ≥ 480 px, fare+imleçli masaüstünde kapalı)
+
+- Yalnız `tablet:` / `yatay:` sınıfları ve `tablet:@container` kırılımları; telefonda DOM'a eklenen kutular sınıfsız,
+  görünüm piksel piksel aynı. `soru-bankasi` `GENIS_SAYFALAR`da (60rem).
+- **Giriş:** kap ≥ 46rem iken iki sütun (solda yapışık ders kartı + Kaldığın yer + üç kutu, sağda konular); dar dikey
+  tablette tek sütun. **Konu:** ≥ 40rem özet kartı ile iki kutu yan yana; testler ≥ 36rem 2, ≥ 54rem 3 sütun ızgara
+  (ızgarada kesikli yol yok). Liste 40rem'de ortalı.
+- **Soru çözme ve inceleme:** ekranın tamamı tek defter yüzeyi; soru `TABLET_SORU_SUTUNU`nda (dikey 36rem, yatay 40rem)
+  solda, sağı ve altı kareli kâğıt. Sütun iki ekranda **aynı** kalmalı: çizgiler içerik pikselinde, değişirse sorunun
+  üstündeki not kayar. Şekil tablette ortalı (30rem, yatayda 26rem). İncelemede yatayda çözüm kartı sağ yanda (yakınlık
+  göstergesinin altından başlar), dikeyde altında. Araç çubuğu ve gezinme altta 30rem'de ortalı; sayfa görünümü 44rem.
+- **Sonuç:** 52rem'de ortalı, altı kutu tek satır, grafik 220 px.
+- Alt sayfalar (`AltSayfa`: başlat, ders seçimi, cevap kâğıdı, onaylar) `tablet-orta-*` ile ortada pencere; tam ekran
+  katman (`tam-ekran-katman`) içinden açılanlarda ray payı yok.
+- Masaüstünde denemek için `<html>`e `data-yerlesim="tablet"` ve `data-yon` elle yazılır (pencere boyu değişince betik
+  siler) ya da DevTools cihaz modu (dokunmatik) kullanılır.
+
 ## Soru çözme ekranı (`soru-sayfasi.tsx` → `TestOturumu`)
 
 - Kareli kâğıt zemin (`.kareli-kagit`, `--kagit-zemin` / `--kare-cizgi` iki temada). Üst çubuk: geri ·

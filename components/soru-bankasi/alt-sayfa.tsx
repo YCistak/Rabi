@@ -60,7 +60,8 @@ export function AltSayfa({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-[60] flex items-end justify-center bg-perde',
+        // Tablette ortada pencere (`tablet-orta-*`, hareket-ve-gecisler.md).
+        'tablet-orta-zemin fixed inset-0 z-[60] flex items-end justify-center bg-perde',
         kapaniyor ? 'katman-zemin-cikisi' : 'katman-zemin',
       )}
       onClick={() => kapat()}
@@ -71,7 +72,7 @@ export function AltSayfa({
         aria-modal="true"
         aria-label={etiket}
         className={cn(
-          'flex max-h-[88dvh] w-full max-w-md flex-col overflow-y-auto overscroll-contain rounded-t-[26px] bg-card px-4 pt-2.5 pb-[calc(var(--guvenli-alt)+18px)] shadow-[0_-12px_34px_rgba(90,60,35,0.18)]',
+          'tablet-orta-pencere flex max-h-[88dvh] w-full max-w-md flex-col overflow-y-auto overscroll-contain rounded-t-[26px] bg-card px-4 pt-2.5 tablet:px-5 tablet:pt-5 pb-[calc(var(--guvenli-alt)+18px)] shadow-[0_-12px_34px_rgba(90,60,35,0.18)]',
           kapaniyor ? 'alt-pencere-cikisi pointer-events-none' : 'alt-pencere-girisi',
           className,
         )}
@@ -81,7 +82,7 @@ export function AltSayfa({
           type="button"
           onClick={() => kapat()}
           aria-label="Kapat"
-          className="mx-auto flex h-6 w-16 shrink-0 items-center justify-center"
+          className="tablet-orta-tutamac mx-auto flex h-6 w-16 shrink-0 items-center justify-center"
         >
           <span className="h-1 w-10 rounded-sm bg-grid" />
         </button>
