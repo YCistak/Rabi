@@ -17,6 +17,11 @@ export type GorusOlcusu = {
   yukseklik: number
   /** İçeriğin %100'deki yüksekliği (karalama boşluğu dahil). */
   icerikYukseklik: number
+  /**
+   * En küçük yakınlık; verilmezse %100. Bölünmüş ekranda soru küçülerek
+   * üst bölmeye sığıyor, karalama da %50'ye kadar uzaklaşabiliyor.
+   */
+  enAzOlcek?: number
 }
 
 export const GORUNUM_BASI: Gorunum = { olcek: 1, x: 0, y: 0 }
@@ -29,12 +34,19 @@ function aralikta(deger: number, enAz: number, enCok: number): number {
   return Math.min(enCok, Math.max(enAz, deger))
 }
 
-/** İçeriğin kenarı görüş alanının içine girmesin; içerik kısa ise üstte dursun. */
+const enAz = (o: GorusOlcusu) => o.enAzOlcek ?? OLCEK_EN_AZ
+
+/**
+ * İçeriğin kenarı görüş alanının içine girmesin; içerik kısa ise üstte dursun.
+ * %100'ün altında içerik görüş alanından dar kalır: yatayda ortalanır.
+ */
 export function gorunumSinirla(g: Gorunum, o: GorusOlcusu): Gorunum {
-  const olcek = aralikta(g.olcek, OLCEK_EN_AZ, OLCEK_EN_COK)
-  const enAzX = Math.min(0, o.genislik - o.genislik * olcek)
+  const olcek = aralikta(g.olcek, enAz(o), OLCEK_EN_COK)
   const enAzY = Math.min(0, o.yukseklik - o.icerikYukseklik * olcek)
-  return { olcek, x: aralikta(g.x, enAzX, 0), y: aralikta(g.y, enAzY, 0) }
+  const y = aralikta(g.y, enAzY, 0)
+  if (olcek < 1) return { olcek, x: (o.genislik - o.genislik * olcek) / 2, y }
+  const enAzX = Math.min(0, o.genislik - o.genislik * olcek)
+  return { olcek, x: aralikta(g.x, enAzX, 0), y }
 }
 
 /** `dx`, `dy` içeriğin ekranda gideceği yön (parmakla aynı yön). */
@@ -44,7 +56,7 @@ export function gorunumKaydir(g: Gorunum, dx: number, dy: number, o: GorusOlcusu
 
 /** Ölçeği değiştirir; `odak` (görüş alanına göre) altındaki içerik yerinde kalır. */
 export function gorunumOlcekle(g: Gorunum, olcek: number, odak: Nokta, o: GorusOlcusu): Gorunum {
-  const hedef = aralikta(olcek, OLCEK_EN_AZ, OLCEK_EN_COK)
+  const hedef = aralikta(olcek, enAz(o), OLCEK_EN_COK)
   const oran = hedef / g.olcek
   return gorunumSinirla({ olcek: hedef, x: odak[0] - (odak[0] - g.x) * oran, y: odak[1] - (odak[1] - g.y) * oran }, o)
 }
@@ -71,8 +83,29 @@ export function tekerlekFarki(olay: TekerlekOlayi, sayfaYuksekligi: number): { d
  * olarak yolluyor) yakınlığı. Üstel: fare tekerleğinin bir çentiği (100 px)
  * ~%22, dokunmatik yüzeyin küçük farkları akıcı adımlar.
  */
-export function tekerlekOlcegi(olcek: number, dy: number): number {
-  return aralikta(olcek * Math.exp(-dy * 0.002), OLCEK_EN_AZ, OLCEK_EN_COK)
+export function tekerlekOlcegi(olcek: number, dy: number, enAzOlcek = OLCEK_EN_AZ): number {
+  return aralikta(olcek * Math.exp(-dy * 0.002), enAzOlcek, OLCEK_EN_COK)
+}
+
+/**
+ * − / + düğmeleri: yakınlık hep %25'in katlarında gider (%50, 75, 100 …
+ * 400). Kıstırma serbest bir değerde bıraksa da ilk basış en yakın kata
+ * oturur.
+ */
+export function yakinlikAdimi(olcek: number, yon: 1 | -1, enAzOlcek = OLCEK_EN_AZ): number {
+  const yuzde = Math.round(olcek * 100)
+  const hedef = yon > 0 ? (Math.floor(yuzde / 25) + 1) * 25 : (Math.ceil(yuzde / 25) - 1) * 25
+  return aralikta(hedef / 100, enAzOlcek, OLCEK_EN_COK)
+}
+
+/**
+ * Bölünmüş ekranda sorunun üst bölmeye sığdığı yakınlık: en çok %100, en az
+ * `enAzOlcek` (daha uzun soru bölmede kendi içinde kayar). 6 px pay: son
+ * şıkkın gölgesi bölmenin kenarına yapışmasın.
+ */
+export function sigdirmaOlcegi(gorusYukseklik: number, icerikYukseklik: number, enAzOlcek: number): number {
+  if (icerikYukseklik <= 0) return 1
+  return aralikta((gorusYukseklik - 6) / icerikYukseklik, enAzOlcek, 1)
 }
 
 export type ParmakCifti = { ilk: Nokta; ikinci: Nokta }
@@ -92,7 +125,7 @@ function orta(cift: ParmakCifti): Nokta {
 export function kistirmaGorunumu(g: Gorunum, onceki: ParmakCifti, sonraki: ParmakCifti, o: GorusOlcusu): Gorunum {
   const oncekiUzaklik = uzaklik(onceki.ilk, onceki.ikinci)
   const oran = oncekiUzaklik < 1 ? 1 : uzaklik(sonraki.ilk, sonraki.ikinci) / oncekiUzaklik
-  const olcek = aralikta(g.olcek * oran, OLCEK_EN_AZ, OLCEK_EN_COK)
+  const olcek = aralikta(g.olcek * oran, enAz(o), OLCEK_EN_COK)
   const [icerikX, icerikY] = icerikNoktasi(g, orta(onceki))
   const [yeniX, yeniY] = orta(sonraki)
   return gorunumSinirla({ olcek, x: yeniX - icerikX * olcek, y: yeniY - icerikY * olcek }, o)
@@ -100,7 +133,7 @@ export function kistirmaGorunumu(g: Gorunum, onceki: ParmakCifti, sonraki: Parma
 
 /** Çift dokunma/çift tık: %100'deyken dokunulan yere 2x, yakınken %100. */
 export function ciftDokunmaGorunumu(g: Gorunum, nokta: Nokta, o: GorusOlcusu): Gorunum {
-  if (g.olcek > 1.05) return gorunumOlcekle(g, 1, nokta, o)
+  if (Math.abs(g.olcek - 1) > 0.05) return gorunumOlcekle(g, 1, nokta, o)
   return gorunumOlcekle(g, CIFT_DOKUNMA_OLCEGI, nokta, o)
 }
 

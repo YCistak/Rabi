@@ -11,6 +11,9 @@ import {
   tekerlekFarki,
   tekerlekOlcegi,
   lastikPayi,
+  sigdirmaOlcegi,
+  yakinlikAdimi,
+  gorunumSinirla,
   yatayEksenMi,
   yatayGecis,
 } from './gorunum'
@@ -119,5 +122,32 @@ describe('yatay kaydırmayla soru geçişi', () => {
     expect(lastikPayi(-100, true)).toBe(-100)
     expect(lastikPayi(-100, false)).toBe(-25)
     expect(lastikPayi(-1000, false)).toBe(-64)
+  })
+})
+
+describe('küçülebilen görünüm (bölünmüş ekran)', () => {
+  const kucuk = { ...olcu, enAzOlcek: 0.5 }
+
+  it('%50e kadar uzaklaşır, dar içerik yatayda ortalanır', () => {
+    const g = gorunumOlcekle(GORUNUM_BASI, 0.2, [0, 0], kucuk)
+    expect(g.olcek).toBe(0.5)
+    expect(g.x).toBe(100)
+    expect(gorunumSinirla({ olcek: 0.8, x: -40, y: 0 }, kucuk).x).toBeCloseTo(40)
+  })
+
+  it('− / + %25in katlarında gider, sınırda durur', () => {
+    expect(yakinlikAdimi(1, 1, 0.5)).toBe(1.25)
+    expect(yakinlikAdimi(1, -1, 0.5)).toBe(0.75)
+    expect(yakinlikAdimi(1.13, 1, 0.5)).toBe(1.25)
+    expect(yakinlikAdimi(1.13, -1, 0.5)).toBe(1)
+    expect(yakinlikAdimi(0.5, -1, 0.5)).toBe(0.5)
+    expect(yakinlikAdimi(4, 1, 0.5)).toBe(4)
+  })
+
+  it('soru üst bölmeye sığar; çok uzunsa en küçük ölçekte kalır', () => {
+    expect(sigdirmaOlcegi(406, 500, 0.6)).toBeCloseTo(0.8)
+    expect(sigdirmaOlcegi(406, 300, 0.6)).toBe(1)
+    expect(sigdirmaOlcegi(300, 1000, 0.6)).toBe(0.6)
+    expect(sigdirmaOlcegi(300, 0, 0.6)).toBe(1)
   })
 })

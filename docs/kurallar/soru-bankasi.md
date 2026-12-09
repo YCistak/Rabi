@@ -11,15 +11,20 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   `{ sure (sn), dogru, yanlis, bos, tarih }`'i (`lib/soru-bankasi/testler.ts`, `testleriCoz` süzer).
   Yalnız "Bitir"de yazılır; yanlış tekrarı yazmaz. Yedeğe isteğe bağlı (`soruBankasiTestleri`);
   eski yedek mevcut sonuçlara dokunmaz.
-- `rabi-soru-bankasi-tercih` (son mod, sayaç gizli mi, eleme ipucu görüldü mü, şık düzeni) cihaz
-  tercihidir, yedeğe girmez. İçindeki `yarimSureler` eski sürümün; yalnız okunur.
-- Kayıt `rabi-soru-bankasi-oturumlar` (yarım test): `konu#test` → mod, son bakılan soru ve görünüm,
-  seçilen/elenen şıklar, sonra bak, pas, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
+- `rabi-soru-bankasi-tercih` (sayaç gizli mi, eleme ipucu görüldü mü, girişte seçili ders ve sınıf)
+  cihaz tercihidir, yedeğe girmez. Eski `mod` ve `sikDuzeni` alanları kayıtta durur, okunmaz.
+  İçindeki `yarimSureler` eski sürümün; yalnız okunur.
+- Kayıt `rabi-soru-bankasi-yildizlar`: konu → yıldızlı kaynak sıraları (`lib/soru-bankasi/yildiz.ts`,
+  `yildizlariCoz` süzer). Testten bağımsızdır (yıldız soruya aittir); yedeğe henüz girmez, "Tüm verileri
+  sil" siler. Eski yarım testteki "sonra bak" işaretleri açılışta yıldıza katılır.
+- Kayıt `rabi-soru-bankasi-oturumlar` (yarım test): `konu#test` → mod (hep `alistirma` yazılır; ayrıştırıcı
+  ister), son bakılan soru ve görünüm, seçilen/elenen şıklar, yıldızlı sıralar (`supheliler`), pas, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
   `oturumlariCoz` süzer, en çok 40, en eskisi düşer). Bitince ve "baştan başlat"ta silinir; yanlış tekrarı
   kaydedilmez; yedeğe girmez. Bir şey yapılmadan (< 15 sn, işaret yok) çıkılan test yarım sayılmaz.
 - Karalamalar IndexedDB'de, **ayrı** veritabanında (`rabi-soru-bankasi-cizim`, `cizim-depo.ts`): fotoğraf
   deposu açılışta kaydı olmayanı öksüz sayıp siliyor. Yalnız son çizgiler (geçmiş değil), bir ondalık;
-  test sıfırdan açılınca ve bitince silinir; "Tüm verileri sil" temizler. localStorage'a çizgi yazılmaz.
+  test sıfırdan açılınca ve bitince silinir; "Tüm verileri sil" temizler. localStorage'a çizgi yazılmaz. Çizgi `yuzey` taşır
+  (`soru` ya da `karalama`; yoksa `soru`): iki yüzey tek geçmişte, tek geri al sırasında.
 - Sorular 12'şerli testlere bölünür. Aktarma betiği yalnız yeni soruları kararlı biçimde
   kolaydan zora sıralar ve konu dosyasının sonuna ekler; eski soruların yerini değiştirmez.
 - Veri olmayan program konuları listede "yakında" görünür ve açılamaz; ad/tema sınıf
@@ -48,71 +53,82 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Renkleri anlamlı olduğundan koyu temada çevrilmez: `.sekil-kagidi` açık zemin, koyuda kısılmış parlaklık. Yazı okunsun
   diye sayfada 18rem sınırı uygulanmaz, soru görünümünde kenar boşluğuna taşar.
 
-## Test ekranı (`components/soru-bankasi/soru-sayfasi.tsx` → `TestOturumu`)
+## Ekranlar (taslak `taslak-v5`, kullanıcı onayı 2026-12)
 
-Kullanıcı isteği (2026-11): önce kitap sayfası, oradan soruyu büyütüp çözmek. Üç görünüm: **sayfa** →
-(Çöz) **soru** → **sonuç**. Geri: soru → sayfa → (bitmemişse) testten çık / (bitmişse) sonuç → konu.
+- **Alıştırma/Deneme modu kaldırıldı — kullanıcı kararı, 2026-12.** Her test anında doğru/yanlış
+  gösterir; hedef süre seçimi yok. Geri getirme.
+- Yığın: giriş → konu → liste (`components/ekranlar/soru-bankasi.tsx`); başlatma sayfası, test ve liste
+  incelemesi üstte açılır. Konu soruları dinamik içe aktarmayla yüklenip modül önbelleğinde kalır.
+- **Giriş** (`giris.tsx`): ders/sınıf kartı seçim sayfası açar; "Kaldığın yer" yalnız yarım test varsa;
+  Karışık test · Yanlışlarım · Yıldızlılar kare kutuları **sayı yazmaz**; konular tema başlıklı.
+- **Konu** (`konu.tsx`): üç başlıklı kutu (Çözülen sorular · Doğruluk oranı · Soru başına dakika),
+  d/y yığını, konunun Yanlışlarım/Yıldızlılar kutuları, testlerin yolu (bitmiş "11/12 doğru" + süre,
+  yarım Devam, sıradaki, yeni; her birinde zorluk çipi).
+- **Başlatma sayfası** (`baslat.tsx`): kapak, Soru/Zorluk kutuları, "Süreyi göster", Başla. Bitmiş testte
+  "Bu testi daha önce çözdün"; yarım testte yalnız "Kaldığın yerden devam et" ve "Baştan başla"
+  (baştan başla yarım kaydı ve çizimleri siler). Karışıkta 5·10·15·20 çipi; listede elle yazılmış
+  kaydırıcı (`kaydirici.tsx`, `input type=range` değil: 44 px tutamak, klavye, `data-surukleme-yok`).
+- Karışık test sınıfın bütün konularından önce hiç çözülmemiş soruları alır (`karisikSec`). Karışık,
+  liste ve tekrar testleri **serbest**: yarım kaydedilmez, sonuç `testler`e yazılmaz; cevapları kayda
+  `tekrar` olarak gider (listeden doğru çözülen yanlış listeden çıkar). Yalnız konu testi kalıcıdır.
+- **Liste** (`liste.tsx`): konu satırları "N soru"; satır o konunun sorularını incelemede ‹ › açar
+  (kayıt seçilen şıkkı tutmadığı için "senin cevabın" yok); "Test yap · N soru" kaydırıcılı sayfayı açar.
 
-- **Kitap sayfası** (`kitap-sayfasi.tsx`): kâğıt kart, üstte "MATEMATİK · konu" ve turuncu çerçeveli
-  TEST kutusu, altta "— 2 —". Sayfa başına 3–4 soru: `testSayfalari` (`lib/soru-bankasi/sayfa.ts`) soru
-  yüksekliğini tahmin eder (15 px yazı, 326 px metin genişliği) ve sırayı bozmadan bölen en ucuz
-  dizilişi seçer (bütçe 1150 px; kısa sorular dörder, şekilliler üçer; 5 soru 3 + 2). Yazı 15 px'ten
-  küçülmez; sayfa kendi içinde aşağı kayar, sayfalar yana kaydırma yakalamalı çevrilir, altta ‹ · nokta
-  göstergesi "Sayfa 2 / 4" · › · Bitir. Son sayfanın altında "Testin sonu" kartı.
-- Sayfada şıklar "A) …" kabarcıklı kitap düzeni (beş sütun yalnız ≤ 3 karakter, ≤ 13 iki sütun);
-  dokunuş işaretler (alıştırmada doğru/yanlış hemen boyanır), uzun basış/sağ tık eler. Şekil (çizim)
-  sayfada en çok 18rem; tablo ve akış küçültülmez. Soru başında numara, ★ sonra bak, Pas, ✎ çizim var.
-- **"Çöz"** soruyu tam ekrana büyütür: `soru-buyume` (clip-path sorunun kutusundan ekrana, 240 ms,
-  yalnız giriş). Sayfa altta kurulu kalır (`inert`): geçişte arkada görünür, dönüşte kaydırma yerinde
-  bekler; dönülen soru 1,1 sn halkayla vurgulanır.
-- **Soru görünümü:** üstte geri · "Soru 5" · kronometre · ☆ sonra bak · ⋮ görünüm · hata bayrağı;
-  altında 12'lik numara şeridi (boş gri, cevaplı turuncu / alıştırmada yeşil-kırmızı, pas kesik
-  kenarlı, sonra bak yıldızlı; 12 hücre 360 px'e sığar, uzun listede yana kayar). Altta araç çubuğu ve
-  ‹ · − %100 + · tek ana düğme: cevapsızda **Pas geç** (işaretleyip sonrakine), cevaplıda Sonraki,
-  sonda Bitir/Sonuç. El aracında %100'de yana çekmek soru değiştirir (`yatayGecis`, sınırda lastik).
-- ⋮ menüsü: şık düzeni **Kitap / Tek sütun / İki sütun** (`sikDuzeniSec`, sayfaya da uygulanır; iki
-  sütuna sığmayan uzun şık yine alt alta), süreyi göster, testi baştan başlat (onaylı).
-- **Kronometre** test açılınca sayar; dokununca durur ve sorular "Süre durdu" perdesiyle örtülür.
-  Süre soru soru tutulur (`lib/soru-bankasi/sure.ts`); sayfa görünümünde sayfanın ilk boş ya da en son
-  dokunulan sorusuna yazılır; uygulama arka plana geçince durur. Bitince donuk gösterilir.
-- Modlar konu ekranında seçilir. **Alıştırma**: şık seçilince doğru/yanlış, sonuç bandı ve çözüm.
-  **Deneme**: seçim değişir/boşa döner, kayda "Bitir"de yazılır. Çıkış sormaz (yarım test kayıtlı);
-  yalnız kaydedilmeyen yanlış tekrarı denemesinde cevap varken `useKapatmaOnayi` sorar.
-- Eleme: liste düzeninde ✕, uzun basış/sağ tık ya da "Şık ele" modu (dokunuş eler). Denemede elenen
-  seçili şık seçimden düşer.
-- Test sonu: d/y/b, süre, soru başına ortalama, net, **Gözden geçir** (yanlışlar · boş ve pas ·
-  sonra bak — açılan soru yalnız o listede gezilir; sayfa sayfa incele), ızgara, en çok vakit alan 3
-  soru, "Yanlışları tekrar çöz", "Sonraki test", "Konuya dön". Çizimler incelemede durur.
-- Masaüstü klavye: sayfada ← → sayfa; soruda ← → soru, 1–5 / A–E şık, ↑ ↓ PageUp/PageDown/Boşluk,
-  Ctrl+Z / Ctrl+Y.
+## Soru çözme ekranı (`soru-sayfasi.tsx` → `TestOturumu`)
+
+- Kareli kâğıt zemin (`.kareli-kagit`, `--kagit-zemin` / `--kare-cizgi` iki temada). Üst çubuk: geri ·
+  "5 / 12" (cevap kâğıdını açar) · süre hapı (dokununca mola) · yıldız · ⋮ (Sayfa görünümü, Süreyi
+  göster, Bu soruda hata bildir, Testi baştan başlat). Altında ince ilerleme şeridi.
+- **Bölünmüş ekran** (`bolunmus.tsx`, saf ölçüler `lib/soru-bankasi/bolme.ts`): altta Karalama / Çözüm
+  paneli; başlığa dokunmak açar/kapatır, sürüklemek boyunu değiştirir, kısa bırakılınca kapanır. Açılış
+  boyu sorudan hesaplanır, karalama en az ekranın %45'i. Panel açıkken soru üstte sığdırılır (en az
+  0,6; incelemede 0,42), sığmazsa kayar ve alt kenarda "devamı var" gölgesi çıkar. Soru değişince panel
+  kapanır (yeni soru temiz açılır), çizimler o soruda kalır.
+- Panel başlığı: sekmeler + Kalem · Vurgu (360 px'te yalnız şeritte: dört düğme sığmıyor) · Geri al ·
+  ayarlar (renkler, kalınlık/silgi boyu, İleri al, Temizle onaylı). Başlıktaki Kalem karalamayı açar.
+  Karalama sekmesinde 54 px şerit: Kalem · Vurgu · Silgi · El.
+- Silgi **sürükleyerek kısmi** siler (3 boy): silgi saklanan bir çizgidir, `destination-out` ile sırayla
+  çizilir; hiçbir çizgiye değmeyen sürüş kaydedilmez (`silgiDegiyorMu` yalnız değdi mi diye bakar).
+- Yakınlık göstergesi her yüzeyde hep görünür (− %N +, %50–%400, %25 adım, `yakinlikAdimi`); soru
+  başlığı sağda göstergeye yer bırakır (`--olcek` ile büyüyen boşluk) ki kökü örtmesin.
+- Şık eleme üç yoldan: şıktaki göz, sola kaydırma (`data-sik-kaydir`, 52 px eşik), uzun basış / sağ tık.
+  İlk seferde bir kez ipucu ("Şıktaki göze dokun, şık elensin."), kapatılınca tercihe yazılır.
+- Cevapta: doğruda kısa büyüme ve "Doğru · 48 sn.[· N üst üste]" bandı; yanlışta sarsıntı, "Yanlış ·
+  Doğrusu B" bandı ve çözüm panelde kendiliğinden açılır. Çözüm sekmesi cevapsız soruda kilitli.
+- Alt çubuk: ‹ · Boş geç / Sonraki → / ✓ Bitir · ›. Boş varken bitirmek onay sorar ("Boşlara dön").
+- **Mola**: soru bulanıklaşır, bağdaş kurmuş Rabi, "Süre durdu", süre "4.46" biçiminde, Devam et.
+  Süre soru soru tutulur (`sure.ts`); uygulama arka plana geçince durur.
+- Sayfa görünümü bütün testi kitap gibi alt alta gösterir; şıkka basmak cevaplar, "Çöz" soruyu açar.
+- Yarım test: seçimler, elemeler, yıldızlar, paslar, süreler, son soru ve görünüm `onOturumYaz` ile;
+  çizimler IndexedDB'ye (500 ms gecikmeli, çıkışta ve arka plana geçişte hemen). Çizimler okunmadan
+  karalama kilitli (eksik kayıtla üzerine yazılmasın).
+- Masaüstü klavye: ← → soru, 1–5 / A–E şık, ↑ ↓ PageUp/PageDown, Ctrl+Z / Ctrl+Y.
 - Hesap makinesi yok (sınavda yok).
 
-## Karalama ve görünüm (`karalama-katmani.tsx`)
+## Sonuç ve inceleme
 
-- Sayfa yerli kaydırmayla değil tek CSS dönüşümüyle kayar/büyür (`lib/soru-bankasi/gorunum.ts`):
-  kalem seçiliyken tek parmak çizip iki parmak kaydırmanın başka yolu yok. Şıkların altında en az bir
-  ekran boyu ızgarasız karalama boşluğu var; ayrı karalama kutusu yok.
-- Çizgiler içerik pikselinde (`SayfaCizgisi`, `lib/cizim.ts`), görüş alanı boyundaki iki tuvalde
-  `devicePixelRatio` ile çizilir; görünüm değişince yeniden çizilir. Canlı çizgi yalnız yeni parçasını
-  ekler (`yolParcasi`), çizim sırasında React state değişmez; bırakınca seyreltilip (RDP) bir kez kaydedilir.
-  Mürekkep değer değil ad: `--murekkep-<ad>` (iki temada); kurşun koyuda açık ton.
-- **Girdi kuralları:** dokunmatikte kalem/vurgulayıcı/silgi seçiliyken tek parmak çizer, iki parmak her
-  zaman kaydırır + kıstırır, El'de tek parmak kaydırır (bırakınca atalet). Kalem (stylus) görülünce
-  yalnız kalem çizer, parmak kaydırır. Fare: tekerlek her zaman kaydırır, Ctrl+tekerlek yakınlaştırır,
-  sol tuş araca göre, orta tuş kaydırır, sağ tık menü açmaz (şıkta eler). Kısa ve hareketsiz dokunuş
-  (≤ 8 px, ≤ 300 ms) alttaki düğmeye gider; düğmedeki hareketsiz dokunuş nokta bırakmaz; sürükleme
-  başlayınca işaretçi yakalanır, ardından gelen tıklama yutulur (şık üstünde başlayan çizgi şık seçmez).
-- Yakınlık %100–%400, odak parmak/imleç altında; El'de çift dokunma %100 ↔ 2x. − / %(sıfırla) / +
-  (0,5x adım) gezinme çubuğunda hep görünür; gösterge `onOlcek` ile yalnız kendini yeniler. Sayfanın
-  üstünde yüzen balon/hap yok (soru kökünü örtüyordu). Soru değişince en üst ve %100; 180 ms yatay kayma
-  (`soru-gecis-*`, azaltılmış harekette yok). Üst ve alt çubuklar yakınlaşmaz.
-- Yüzey `overflow: hidden`; odaklanan düğmeyi tarayıcı görünür yapmak için kutuyu yerli kaydırıyordu
-  (kayma sonraki soruya taşınıyordu): her yerli kayma anında sıfırlanır.
-- Silgi çizgiyi bütün siler (`silgiDegiyorMu`); bir sürüş tek geri al adımı. Geri al / ileri al /
-  hepsini temizle (onaylı, yine geri alınabilir) `KaralamaGecmisi` ile, soru başına; geçmiş oturumluk,
-  son çizgiler IndexedDB'ye yazılır (yukarıda).
-- Araç çubuğu: Kalem · Vurgulayıcı · Silgi · El · Geri al · İleri al · renk/kalınlık/temizle. Dar
-  ekranda (< 25rem) son üçü tek "kalem ayarı" balonunda (44 px hedefle 9 düğme 375 px'e sığmıyor).
-  Soldaki tutamak küçültür; küçükken yalnız etkin araç simgesi sol altta yüzer. Varsayılan araç
-  dokunmatikte El, ince işaretçide (fare) Kalem; öğrenci araç seçmediyse ilk fare/kalem girdisi Kalem'e geçirir.
+- **Sonuç** (`test-sonu.tsx`): Rabi + tek cümle; Doğru/Yanlış/Boş/Net/Toplam süre/Soru başı başlıklı
+  kutular; soru soru süre grafiği (sütun üstünde değer, derse göre sabit kesikli hedef çizgisi
+  `HEDEF_SURELER`: Mat 90, Fizik 75, Kimya 70, Biyoloji 55, Edebiyat 60, Tarih 45, Coğrafya 45 sn;
+  aşan sütun uyarı renginde). Grafiğin altında ayrı "Yanlışlarını tekrar çöz" (yanlış + boş; yoksa
+  gizli). Altta "Ana sayfaya dön" (Soru Bankası girişi) ve "Sıradaki test" (konunun sonraki testi, yoksa
+  aynı sınıfta bitmemiş testi olan sonraki konu; karışıkta yeni karışık; yoksa gizli). Izgara,
+  açıklama satırları ve "Gözden geçir" yok. Sütuna basmak o soruda incelemeyi açar.
+- **İnceleme** (`incele.tsx`): üstte soru, altta Çözüm / Karalaman paneli; süzgeç Tümü · Yanlış · Boş ·
+  Yıldızlı; ‹ › ya da yana çekerek gezilir.
+- Süre her yerde "1.05 dk." / "48 sn." (`lib/soru-bankasi/bicim.ts`); mola sayacı "4.46".
+
+## Karalama yüzeyi (`karalama-katmani.tsx`)
+
+- Yüzey yerli kaydırmayla değil tek CSS dönüşümüyle kayar/büyür (`lib/soru-bankasi/gorunum.ts`):
+  kalem seçiliyken tek parmak çizip iki parmak kaydırmanın başka yolu yok.
+- Çizgiler içerik pikselinde (`SayfaCizgisi`, `lib/cizim.ts`), üç tuvalde (vurgu altta, kalıcı, canlı)
+  `devicePixelRatio` ile çizilir. Mürekkep değer değil ad: `--murekkep-<ad>` (iki temada).
+- **Girdi kuralları:** dokunmatikte kalem/vurgu/silgi seçiliyken tek parmak çizer, iki parmak her zaman
+  kaydırır + kıstırır, El'de tek parmak kaydırır. Kalem (stylus) görülünce yalnız kalem çizer. Fare:
+  tekerlek kaydırır, Ctrl+tekerlek yakınlaştırır. Kısa ve hareketsiz dokunuş (≤ 8 px, ≤ 300 ms) alttaki
+  düğmeye gider. Varsayılan araç dokunmatikte El, ince işaretçide Kalem.
+- Ölçü gözlemcisi ölçümü bir sonraki kareye erteler: sığdırma içeriğin boyunu değiştiriyor, gözlemcinin
+  içinde yapılınca "ResizeObserver loop" hatası çıkıyordu.
+- Yüzey `overflow: hidden`; tarayıcının odak için yaptığı yerli kayma anında sıfırlanır.
 - Yanlış soru fotoğraf çizimi (`components/soru-cizimi.tsx`) ayrı yüzeydir, bu kurallar ona uygulanmaz.

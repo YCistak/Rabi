@@ -167,7 +167,8 @@ export function BildirimDugmesi({
   )
 }
 
-function BildirimSayfasi({
+/** Bildirim formu; düğmesini kendisi çizmeyen yerler (Soru Bankası ⋮ menüsü) doğrudan açar. */
+export function BildirimSayfasi({
   soru,
   kol,
   kayit,

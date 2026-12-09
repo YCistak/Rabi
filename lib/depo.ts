@@ -103,6 +103,13 @@ export const ANAHTARLAR = {
    */
   soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
   /**
+   * Soru Bankası'nda yıldızlanan sorular: konu → kaynak sıraları
+   * (`lib/soru-bankasi/yildiz.ts`, okurken `yildizlariCoz`). Yedeğe henüz
+   * **girmiyor** (yedek biçimi ayrı bir işte genişletilecek); "Tüm verileri sil"
+   * siler.
+   */
+  soruBankasiYildizlari: 'rabi-soru-bankasi-yildizlar',
+  /**
    * Konu haritasında en son seçili ders ve sınıf.
    *
    * Yedeğe girmiyor: kısayollarla aynı sebep — bu veri değil, bu cihazda

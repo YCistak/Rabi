@@ -310,6 +310,9 @@ body {
   --maskot-hale-dis: rgba(255, 255, 255, 0);
   /* Konu destesi zeminindeki nokta dokusu. */
   --nokta-desen: rgba(24, 23, 22, 0.07);
+  /* Soru Bankası soru çözme ekranının kareli kâğıdı: zemin ve kare çizgisi. */
+  --kagit-zemin: #fbfaf6;
+  --kare-cizgi: rgb(120 98 76 / 0.13);
 
   /*
     Ders aileleri — pastel zemin + üstünde okunan koyu ton.
@@ -591,6 +594,8 @@ body {
   --maskot-hale: rgba(255, 238, 220, 0.1);
   --maskot-hale-dis: rgba(255, 238, 220, 0);
   --nokta-desen: rgba(255, 245, 235, 0.06);
+  --kagit-zemin: #1e1915;
+  --kare-cizgi: rgb(255 236 214 / 0.07);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
 
@@ -3263,6 +3268,75 @@ body {
   .sohbet-imlec,
   .ses-dalga,
   .sohbet-nokta {
+    animation: none;
+  }
+}
+
+/*
+  Soru Bankası — kareli kâğıt. Soru çözme ekranının bütün zemini (soru,
+  karalama, çözüm) aynı kâğıt; kare boyu yakınlıkla birlikte değişsin diye
+  soru ve karalama bölmesinde `background-size`/`-position` satır içi yazılır.
+*/
+.kareli-kagit {
+  background-color: var(--kagit-zemin);
+  background-image:
+    linear-gradient(var(--kare-cizgi) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kare-cizgi) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Soru Bankası şıkları: sola kaydırınca "Ele" çıkar; cevapta kısa tepki. */
+.sik-kutusu[data-elenecek] {
+  background: var(--muted);
+}
+.sik-kutusu[data-elenecek]::before {
+  content: 'Ele';
+  position: absolute;
+  right: -64px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--muted-foreground);
+}
+@keyframes sikPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+@keyframes sikSalla {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.sik-pop {
+  animation: sikPop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sik-salla {
+  animation: sikSalla 0.36s ease;
+}
+/* Mola kartındaki tavşan yavaşça nefes alır. */
+@keyframes molaNefes {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.mola-nefes {
+  animation: molaNefes 3.6s ease-in-out infinite;
+}
+@keyframes menuGirisi {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.menu-girisi {
+  animation: menuGirisi 0.16s ease-out;
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sik-pop,
+  .sik-salla,
+  .mola-nefes,
+  .menu-girisi {
     animation: none;
   }
 }
