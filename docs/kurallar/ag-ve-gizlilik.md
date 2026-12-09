@@ -101,6 +101,11 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
   `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
   (eklentinin peer aralığı 13'ü dışlıyor).
+- **E-posta alan adı denetimi (DNS-over-HTTPS):** "Hesap aç"ta `createUser`dan önce
+  `lib/bulut/eposta-alan-adi.ts` Cloudflare'e (`cloudflare-dns.com/dns-query`) alan adının
+  MX, yoksa A kaydını sorar. **Yalnız `@` sonrası alan adı** gider, e-posta asla; 4 sn zaman
+  aşımı. Kesin "yok" (NXDOMAIN, kayıt yok, null MX) kaydı reddeder; ağ hatası/zaman aşımı
+  engellemez (son kapı doğrulama e-postası). Giriş yap ve şifre sıfırlamada çağrılmaz.
 - Giriş (Google, Apple yalnız iOS, e-posta/şifre) tek başına veri göndermez. **Faz 1
   bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yaş/rıza kaydıyla başlar;
   izin her gönderimde yeniden sorulur. Neyin gittiğini **yalnız**

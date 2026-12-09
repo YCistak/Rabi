@@ -23,6 +23,7 @@ import { yerelProfilIpucu } from './yerel-profil'
 import { tamamBos } from './hata'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { senkronDurumunuSil, senkronuDurdur } from './senkron/baslatici'
+import { GECERSIZ_EPOSTA_METNI, alanAdiDenetle } from './eposta-alan-adi'
 
 export type KimlikBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
 
@@ -48,7 +49,7 @@ export type KimlikKolu = {
   googleIleGir: () => Promise<void>
   appleIleGir: () => Promise<void>
   epostaIleGir: (eposta: string, parola: string) => Promise<void>
-  /** Hesap açar; başarılıysa doğrulama e-postası da hemen gider. */
+  /** Önce alan adını denetler (DNS), sonra hesap açar; başarılıysa doğrulama e-postası da hemen gider. */
   epostaIleKayitOl: (eposta: string, parola: string) => Promise<void>
   sifreSifirla: (eposta: string) => Promise<void>
   dogrulamaGonder: () => Promise<void>
@@ -196,6 +197,16 @@ export function useKimlik(): KimlikKolu {
     appleIleGir: () => calistir((s) => s.girisYap('apple')),
     epostaIleGir: (e, p) => calistir((s) => s.epostaIleGiris(e, p)),
     epostaIleKayitOl: async (e, p) => {
+      if (!saglayici.current) return
+      // Yazım hatalı alan adıyla hesap açılmasın (yalnız alan adı sorulur; ağ hatasında engellemez).
+      setMesgul(true)
+      setBilgi(null)
+      const alan = await alanAdiDenetle(e)
+      setMesgul(false)
+      if (alan === 'gecersiz') {
+        setBilgi({ tur: 'hata', metin: GECERSIZ_EPOSTA_METNI })
+        return
+      }
       await calistir((s) => s.epostaIleKayit(e, p))
       // Kayıt başarılıysa doğrulama e-postası hemen gönderilir (plan §6.2).
       if (saglayici.current?.mevcut()) {
