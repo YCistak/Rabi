@@ -113,6 +113,13 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, rıza kaydı, cihaz anahtarları,
   bildirim kuyrukları buluta çıkmaz. Yerel depo tek doğru kaynak; `lib/depo.ts` `yaz()`
   yalnız `depoDegisti` olayını çağırır (bayrak kapalıyken boş).
+- **Yedek tamamen otomatik** (kullanıcı istedi, 2026-12-09): elle "Şimdi yedekle" /
+  "Buluttan geri yükle" yok, ekranda yalnız "Son yedek" satırı. Yeni cihazda (bulutta yedek
+  var, ilk eşleşme yok) ve oturumun ilk başarılı gönderiminde bulut bazı belgelerde daha
+  yeniyse yönetici `geriYukle` ile birleştirir (listeler kayıpsız, tekiller bulut kazanır),
+  sonra sayfa yenilenir. Oturum ortasındaki "bulut daha yeni" bir sonraki açılışa kalır.
+  Kurulumda giriş yapılırsa senkron yalnız işaretlenir (`senkronuIsaretle`), kurulum bitince
+  başlar (yenileme kurulumu kesmesin).
 - Yalnız Spark: kota dolunca (`resource-exhausted`) o gün otomatik gönderim durur,
   kullanıcıya sakin not, ertesi gün kaldığı yerden; ücretli plana geçilmez. Günlük
   belge yazma tavanı istemcide (`GUNLUK_TAVAN`).

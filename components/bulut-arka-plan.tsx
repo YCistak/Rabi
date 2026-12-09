@@ -10,11 +10,13 @@ import type { SoruBankasiKaydi } from '@/lib/soru-bankasi/tip'
  * derlemede dal ve bu dosya çıktıdan ayıklanır. Son oturumda senkron açık
  * değilse ve profil yoksa hiçbir şey yüklemez (Firebase dahil).
  *
+ * `kurulumTamam`: yedek senkronu kurulum bitmeden başlamaz (otomatik birleştirme sayfayı yeniler).
+ *
  * `soruBankasi`: Soru Bankası günlük sayacı için (kayıt tarih tutmadığından
  * değişim buradan izlenir; `hazir` ilk yüklemeyi "geçmiş" sayıp atlar).
  */
-export function BulutArkaPlan({ soruBankasi, soruBankasiHazir }: { soruBankasi: SoruBankasiKaydi; soruBankasiHazir: boolean }) {
-  useBulutArkaPlan()
+export function BulutArkaPlan({ soruBankasi, soruBankasiHazir, kurulumTamam }: { soruBankasi: SoruBankasiKaydi; soruBankasiHazir: boolean; kurulumTamam: boolean }) {
+  useBulutArkaPlan(kurulumTamam)
   useSoruSayaci(soruBankasi, soruBankasiHazir)
   useOzetYayini()
   return null

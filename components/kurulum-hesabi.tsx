@@ -1,11 +1,12 @@
 'use client'
 
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
 import { DogrulamaKarti, GirisKarti, RizaKarti } from '@/components/ekranlar/cevrimici'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
+import { senkronuIsaretle } from '@/lib/bulut/senkron/baslatici'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
 
@@ -40,6 +41,13 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   useLayoutEffect(() => {
     baslik.current?.focus({ preventScroll: true })
   }, [sayfa])
+
+  // Yedek kurulum bitince arka planda kendiliğinden başlasın (burada başlamaz:
+  // buluttakiyle birleştirme sayfayı yenileyip kurulumu keserdi).
+  const isaretlenecek = kimlik.kullanici && kimlik.cevrimiciKullanilabilir && kimlik.rizaVar ? kimlik.kullanici.uid : null
+  useEffect(() => {
+    if (isaretlenecek) senkronuIsaretle(isaretlenecek)
+  }, [isaretlenecek])
 
   // JS adapter web'de yalnız e-postayı, Android'de Google'ı, iOS'ta her ikisini destekler.
   const yerli = Capacitor.isNativePlatform()

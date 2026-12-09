@@ -1580,7 +1580,7 @@ function RabiUygulamasi() {
   return (
     <>
       {icerik}
-      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} />}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(

@@ -11,13 +11,12 @@
  */
 
 import { useState, type ReactNode } from 'react'
-import { CloudDownload, CloudUpload, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
+import { Cloud, LogIn, LogOut, MailCheck, RefreshCw, Trash2 } from 'lucide-react'
 import { ArkadaslarBolumu } from '@/components/ekranlar/arkadaslar'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, SecimSatiri } from '@/components/ui'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { RIZA_METINLERI, YAS_SECENEKLERI, type YasSecimi } from '@/lib/bulut/riza'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
-import type { YedekDurumTuru } from '@/lib/bulut/senkron/yonetici'
 import type { PomodoroSeans } from '@/lib/types'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
@@ -43,7 +42,9 @@ export function CevrimiciEkrani({ onSeansBitti }: { onSeansBitti: (seans: Pomodo
         <div className="space-y-3">
           <HesapKarti kimlik={kimlik} />
           <ArkadaslarBolumu kimlik={kimlik} onSeansBitti={onSeansBitti} />
-          <YedeklemeKarti kimlik={kimlik} />
+          <Kart>
+            <YedekDurumu kimlik={kimlik} />
+          </Kart>
         </div>
       ) : (
         <GirisKarti kimlik={kimlik} />
@@ -312,80 +313,39 @@ function HesapKarti({ kimlik }: { kimlik: KimlikKolu }) {
   )
 }
 
-const DURUM_ADI: Record<YedekDurumTuru, string> = {
-  kapali: 'Kapalı',
-  acik: 'Açık',
-  gonderiliyor: 'Yedekleniyor…',
-  duraklatildi: 'Duraklatıldı',
-  kota: 'Bugünlük duraklatıldı',
-  cevrimdisi: 'Çevrimdışı',
-  geriYuklemeBekliyor: 'Seçim bekleniyor',
-  hata: 'Sorun var',
-}
-
-function zamanMetni(ms: number | null): string {
-  if (!ms) return 'Henüz yedeklenmedi'
+function zamanMetni(ms: number): string {
   return new Date(ms).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 }
 
 /**
- * Yedekleme kartı (Faz 1): son senkron, durum, "Şimdi yedekle" ve onaylı
- * "Buluttan geri yükle". Fotoğraflar buluta çıkmaz.
+ * Yedek durumu: tek satır. Yedekleme ve buluttakiyle birleştirme tamamen
+ * otomatik (elle düğme yok); yalnız sorun varsa kısa bir not çıkar.
  */
-function YedeklemeKarti({ kimlik }: { kimlik: KimlikKolu }) {
-  const yedek = useYedekleme(kimlik)
-  const [onay, setOnay] = useState(false)
-  const d = yedek.durum
-  const mesgul = yedek.mesgul || d.tur === 'gonderiliyor'
+function YedekDurumu({ kimlik }: { kimlik: KimlikKolu }) {
+  const d = useYedekleme(kimlik)
+  const satir =
+    d.tur === 'gonderiliyor'
+      ? 'Yedekleniyor…'
+      : d.tur === 'geriYuklemeBekliyor'
+        ? 'Buluttaki yedek birleştiriliyor…'
+        : d.sonSenkron
+          ? `Son yedek: ${zamanMetni(d.sonSenkron)}`
+          : 'Yedek kendiliğinden alınır'
+  const sorun =
+    d.tur === 'hata' || d.tur === 'kota' || d.tur === 'duraklatildi' || d.tur === 'cevrimdisi'
+      ? d.mesaj
+      : d.buyukBelgeSayisi > 0
+        ? 'Bazı kayıtlar bulut sınırını aştı; telefonunda güvende duruyorlar.'
+        : undefined
 
   return (
-    <Kart className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <div className="text-[15px] font-bold">Yedekleme</div>
-        <div className="text-sm font-semibold text-muted-foreground">{DURUM_ADI[d.tur]}</div>
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground">
+        <Cloud size={16} aria-hidden className="shrink-0" />
+        <span className="rakam">{satir}</span>
       </div>
-      <div className="text-sm text-muted-foreground">
-        Son yedek: <span className="rakam">{zamanMetni(d.sonSenkron)}</span>
-      </div>
-
-      {d.mesaj && <Not tur={d.tur === 'hata' ? 'tehlike' : d.tur === 'geriYuklemeBekliyor' ? 'uyari' : 'bilgi'}>{d.mesaj}</Not>}
-      {d.bulutDahaYeni && (
-        <Not tur="uyari">Bazı veriler başka bir telefonda daha yeni. Almak için “Buluttan geri yükle”yi kullan.</Not>
-      )}
-      {d.buyukBelgeSayisi > 0 && (
-        <Not tur="uyari">Bazı kayıtlar bulut sınırını aştığı için yedeklenemedi; telefonunda güvende duruyorlar.</Not>
-      )}
-      {yedek.bilgi && <Not tur={yedek.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{yedek.bilgi.metin}</Not>}
-
-      <div className="flex gap-2">
-        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => void yedek.simdiYedekle()}>
-          <CloudUpload size={16} aria-hidden />
-          Şimdi yedekle
-        </Buton>
-        <Buton bicim="ikincil" className="flex-1" disabled={mesgul || d.tur === 'kapali'} onClick={() => setOnay(true)}>
-          <CloudDownload size={16} aria-hidden />
-          Buluttan geri yükle
-        </Buton>
-      </div>
-
-      <Not>
-        Değişiklikler kendiliğinden yedeklenir. Fotoğraflar ve çizimler buluta çıkmaz, yalnız bu telefonda
-        kalır.
-      </Not>
-
-      <Onay
-        acik={onay}
-        baslik="Buluttaki yedek yüklensin mi?"
-        aciklama="Buluttaki yedek bu telefondakilerle birleştirilir; listelerden hiçbir kayıt silinmez, ayarlar ve hedef buluttakiyle değişir. Önce bu telefonun hâli ayrıca saklanır."
-        onayMetni="Evet, yükle"
-        tehlikeli={false}
-        onOnayla={() => {
-          setOnay(false)
-          void yedek.geriYukle()
-        }}
-        onIptal={() => setOnay(false)}
-      />
-    </Kart>
+      {sorun && <Not tur={d.tur === 'hata' ? 'tehlike' : 'uyari'}>{sorun}</Not>}
+    </div>
   )
 }
 

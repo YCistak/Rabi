@@ -3,9 +3,9 @@ import { bulutDepoAl } from '../kablolama'
 import { cevrimiciKullanilabilirMi } from '../kullanilabilir'
 import { rizaGecerliMi } from '../riza'
 import { yerelRizaDeposu } from '../yerel-riza'
-import { yerelDurumDeposu } from './durum'
+import { bosDurum, gunAnahtari, yerelDurumDeposu } from './durum'
 import { SenkronMotoru, type YerelErisim } from './motor'
-import { senkronYoneticisi } from './yonetici'
+import { senkronYoneticisi, type OtomatikBirlestirme } from './yonetici'
 
 /**
  * Motoru üretim bağımlılıklarıyla kurup yöneticiye verir. Yalnız giriş +
@@ -34,6 +34,15 @@ export function izinVarMi(kimlik: KimlikSaglayici, uid: string): boolean {
   return k?.uid === uid && cevrimiciKullanilabilirMi(k, kimlik.epostaDogrulandiMi()) && rizaGecerliMi(yerelRizaDeposu.oku(uid))
 }
 
+/**
+ * Buluttaki yedek kendiliğinden birleşir; ekranlar veriyi açılışta okuduğu
+ * için sonra sayfa yenilenir (dosyadan yedek geri yüklemedeki gibi).
+ */
+const OTOMATIK_BIRLESTIRME: OtomatikBirlestirme = {
+  uygulayici: async () => (await import('./yerel-uygula')).varsayilanYerelUygulayici(),
+  birlesti: () => window.location.reload(),
+}
+
 export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Promise<boolean> {
   if (!izinVarMi(kimlik, uid)) return false
   if (senkronYoneticisi().aktifUid() === uid) return true
@@ -52,7 +61,7 @@ export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Prom
   const d = motor.durum()
   d.aktif = true
   durumDeposu.yaz(d)
-  senkronYoneticisi().baslat(motor, uid)
+  senkronYoneticisi().baslat(motor, uid, OTOMATIK_BIRLESTIRME)
   return true
 }
 
@@ -68,6 +77,17 @@ export function senkronuDurdur(): void {
 export function senkronDurumunuSil(): void {
   senkronYoneticisi().durdur()
   yerelDurumDeposu().temizle()
+}
+
+/**
+ * Kurulumda giriş + rıza tamamlandı: senkron hemen BAŞLAMAZ (otomatik
+ * birleştirme sayfayı yenileyip kurulumu yarıda keserdi), yalnız arka plan
+ * başlatıcısı kurulum bitince başlatsın diye işaretlenir.
+ */
+export function senkronuIsaretle(uid: string): void {
+  const depo = yerelDurumDeposu()
+  const d = depo.oku()
+  depo.yaz(d && d.uid === uid ? { ...d, aktif: true } : bosDurum(uid, gunAnahtari(Date.now())))
 }
 
 /** Arka planda başlatılacak hesap (son oturumda senkron açıktı); yoksa `null`. */
