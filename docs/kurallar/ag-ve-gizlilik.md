@@ -107,10 +107,10 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   aşımı. Kesin "yok" (NXDOMAIN, kayıt yok, null MX) kaydı reddeder; ağ hatası/zaman aşımı
   engellemez (son kapı doğrulama e-postası). Giriş yap ve şifre sıfırlamada çağrılmaz.
 - Giriş (Google, Apple yalnız iOS, e-posta/şifre) tek başına veri göndermez. **Faz 1
-  bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yaş/rıza kaydıyla başlar;
+  bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yasal kabul kaydıyla (girişte yazılır, `lib/bulut/riza.ts`) başlar;
   izin her gönderimde yeniden sorulur. Neyin gittiğini **yalnız**
   `lib/bulut/sozlesme/kayit-defteri.ts` söyler (yeni yerel anahtar oraya yazılmazsa
-  derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, rıza kaydı, cihaz anahtarları,
+  derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, kabul kaydı, cihaz anahtarları,
   bildirim kuyrukları buluta çıkmaz. Yerel depo tek doğru kaynak; `lib/depo.ts` `yaz()`
   yalnız `depoDegisti` olayını çağırır (bayrak kapalıyken boş).
 - **Yedek tamamen otomatik** (kullanıcı istedi, 2026-12-09): elle "Şimdi yedekle" /
@@ -123,7 +123,7 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
 - Yalnız Spark: kota dolunca (`resource-exhausted`) o gün otomatik gönderim durur,
   kullanıcıya sakin not, ertesi gün kaldığı yerden; ücretli plana geçilmez. Günlük
   belge yazma tavanı istemcide (`GUNLUK_TAVAN`).
-- `firestore.rules` → `kullanicilar/{uid}/belgeler`: sahiplik, rıza alanı, sürüm kilidi,
+- `firestore.rules` → `kullanicilar/{uid}/belgeler`: sahiplik, `riza_surumu` alanı, sürüm kilidi,
   boyut. Kural testleri `npm run test:kurallar` (Firebase Emulator, Java 21, global
   `firebase` CLI; proje `demo-rabi`, gerçek projeye bağlanmaz). Konsola dağıtım
   kullanıcı elinden.
