@@ -745,13 +745,24 @@ body {
   --gorev-gri: #b0b5bd;
 }
 
-/* Soru Bankası'nın hazır SVG şekilleri: renkleri anlamlı (tanecik, uyarı
-   işareti), çevrilmez; koyu temada yalnız parlaklığı kısılır. */
+/* Soru Bankası'nın hazır SVG şekilleri (`<img>`, tema değişkeni içine
+   ulaşmaz). Koyu temada ters çevrilir ve renk çemberinde yarım tur döner:
+   beyaz zemin koyu, koyu mürekkep açık olur, renk tonu (mavi tanecik, kırmızı
+   uyarı) yerinde kalır. Açıklığı anlam taşıyan şekil (`sekil-cevrilir`
+   yoksa: siyah/beyaz katı, koyu bölge) açık kâğıtta kalır, yalnız kısılır.
+   Kural `lib/soru-bankasi/koyu-sekil.ts`. */
 .sekil-kagidi {
   background: var(--sekil-kagit);
 }
 :root[data-tema='koyu'] .sekil-kagidi {
   filter: brightness(0.88);
+}
+:root[data-tema='koyu'] .sekil-kagidi.sekil-cevrilir {
+  filter: none;
+  background: var(--card);
+}
+:root[data-tema='koyu'] .sekil-cevrilir img {
+  filter: invert(0.88) hue-rotate(180deg) saturate(1.2);
 }
 
 /*
@@ -3285,20 +3296,7 @@ body {
   background-size: 22px 22px;
 }
 
-/* Soru Bankası şıkları: sola kaydırınca "Ele" çıkar; cevapta kısa tepki. */
-.sik-kutusu[data-elenecek] {
-  background: var(--muted);
-}
-.sik-kutusu[data-elenecek]::before {
-  content: 'Ele';
-  position: absolute;
-  right: -64px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--muted-foreground);
-}
+/* Soru Bankası şıkları: cevapta kısa tepki. */
 @keyframes sikPop {
   0% { transform: scale(1); }
   45% { transform: scale(1.035); }

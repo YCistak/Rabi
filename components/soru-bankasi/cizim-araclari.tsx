@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronUp, Eraser, Hand, Highlighter, Pencil, Redo2, SlidersHorizontal, Trash2, Undo2 } from 'lucide-react'
+import { ChevronDown, Eraser, Hand, Highlighter, Pencil, Redo2, SlidersHorizontal, Trash2, Undo2 } from 'lucide-react'
 import type { Murekkep } from '@/lib/cizim'
 import { cn } from '@/lib/utils'
 import type { KaralamaAraci } from './karalama-katmani'
@@ -45,8 +45,9 @@ function RenkNoktasi({ renk }: { renk: Renk }) {
 }
 
 /**
- * Sayfanın tek araç çubuğu: Kalem · Vurgu · Silgi · El, Geri al ve ayarlar.
- * Seçili araç adıyla yazılır, ötekiler yalnız ikon (360 px'e sığsın diye).
+ * Sayfanın tek araç çubuğu (ekranın altında, gezinmenin üstünde): Kalem ·
+ * Vurgu · Silgi · El, Geri al ve ayarlar. Seçili araç adıyla yazılır,
+ * ötekiler yalnız ikon (360 px'e sığsın diye).
  */
 export function AracCubugu({
   ayar,
@@ -117,15 +118,16 @@ export function AracCubugu({
           ayarAcik && 'bg-primary-soft text-primary shadow-[inset_0_0_0_1.5px_var(--primary-parlak)]',
         )}
       >
-        {ayarAcik ? <ChevronUp size={20} /> : <SlidersHorizontal size={20} />}
+        {ayarAcik ? <ChevronDown size={20} /> : <SlidersHorizontal size={20} />}
       </button>
     </div>
   )
 }
 
 /**
- * Renk, kalınlık (silgide boy), İleri al ve Temizle. Araç çubuğunun altında
- * açılan küçük kart; Geri al çubukta durduğu için burada yok.
+ * Renk, kalınlık (silgide boy), İleri al ve Temizle. Alttaki araç çubuğunun
+ * üstünde, yukarı doğru açılan küçük kart; Geri al çubukta durduğu için
+ * burada yok.
  */
 export function AracAyarPaneli({
   ayar,
@@ -152,7 +154,9 @@ export function AracAyarPaneli({
       role="dialog"
       aria-label="Kalem ayarları"
       data-arac-paneli
-      className="menu-girisi absolute top-full right-2 z-20 mt-1 w-[min(318px,calc(100%-16px))] rounded-[22px] bg-card p-3 shadow-[0_18px_40px_-10px_rgba(40,25,15,0.35),0_0_0_1px_var(--border)]"
+      className="menu-girisi absolute right-2 bottom-full z-20 mb-1.5 w-[min(318px,calc(100%-16px))] rounded-[22px] bg-card p-3 shadow-[0_18px_40px_-10px_rgba(40,25,15,0.35),0_0_0_1px_var(--border)]"
+      // `.menu-girisi` yukarıdan büyür; bu kart alttan açılıyor.
+      style={{ transformOrigin: 'bottom right' }}
     >
       {!silgi && (
         <div className="flex items-center justify-between gap-1.5">

@@ -24,21 +24,22 @@ type KayitYaz = (guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => vo
 type TestlerYaz = (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => void
 
 /**
- * Bu cihazdaki tercih (yedeğe girmez): sayacın gizliliği, eleme ipucu
- * görüldü mü, girişte seçili ders ve sınıf. `mod` ve `sikDuzeni` eski
- * sürümden kalma, artık okunmuyor (kayıtlı alan silinmez). `yarimSureler`
+ * Bu cihazdaki tercih (yedeğe girmez): sayacın gizliliği, girişte seçili
+ * ders ve sınıf. `mod`, `sikDuzeni` ve `elemeOgrenildi` (uzun basışla eleme
+ * ipucu, eleme düğmesi gelince kalktı) eski sürümden kalma, artık okunmuyor
+ * (kayıtlı alan silinmez). `yarimSureler`
  * eski sürümün yarım alıştırma süresi: yalnız okunur.
  */
 type Tercih = {
   mod?: string
   sureGizli: boolean
-  elemeOgrenildi: boolean
+  elemeOgrenildi?: boolean
   sikDuzeni?: unknown
   ders?: BankaDersi
   sinif?: BankaSinifNo
   yarimSureler?: Record<string, number>
 }
-const VARSAYILAN_TERCIH: Tercih = { sureGizli: false, elemeOgrenildi: false }
+const VARSAYILAN_TERCIH: Tercih = { sureGizli: false }
 
 type Ekran =
   | { tur: 'giris' }
@@ -247,8 +248,6 @@ export function SoruBankasiEkrani({
         yildizlar={yildizlar}
         setYildizlar={setYildizlar}
         hataBildirimi={hataBildirimi}
-        elemeIpucu={!tercih.elemeOgrenildi}
-        onElemeOgrenildi={() => tercihYaz({ elemeOgrenildi: true })}
         onSureGoster={(goster) => tercihYaz({ sureGizli: !goster })}
         onOturumYaz={(oturum) => {
           if (oturumAnahtar) setOturumlar((eski) => oturumYaz(oturumlariCoz(eski), oturumAnahtar, oturum))

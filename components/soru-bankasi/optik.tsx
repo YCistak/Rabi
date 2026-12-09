@@ -196,7 +196,7 @@ export function SayfaGorunumu({
           const onceSekil = /yukarıdaki/i.test(oge.soru.soru)
           const sekil = oge.soru.gorsel && (
             <div className="my-2.5">
-              <SoruSekli gorsel={oge.soru.gorsel} ders={konuDersi(oge.soru.konu)} />
+              <SoruSekli gorsel={oge.soru.gorsel} ders={konuDersi(oge.soru.konu)} soru={oge.soru} />
             </div>
           )
           return (

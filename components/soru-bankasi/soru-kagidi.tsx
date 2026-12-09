@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, EyeOff, Lightbulb, Minus, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Eye, EyeOff, Lightbulb, Minus, X } from 'lucide-react'
 import { sureMetni } from '@/lib/soru-bankasi/bicim'
 import { konuDersi } from '@/lib/soru-bankasi/ders'
 import { sikDuzeni } from '@/lib/soru-bankasi/duzen'
@@ -18,12 +18,11 @@ export type CevapBandi = { dogru: boolean; sure: number; seri: number }
  * Defter sayfasının başındaki soru: numara, başlık, kök, şekil, öncüller,
  * sıkışık şık listesi ve (cevaplanınca) sonuç bandı.
  *
- * Şıklar burada yalnız okunmak için sıkışık durur (kısa şıklar 3 ya da 2
- * sütun, uzunlar satır satır küçük yazı): yazma alanını kaplamasınlar.
- * İşaretlemenin asıl yeri ekranın altındaki şık çubuğu (`SikCubugu`).
- * `dokunulur`ken (El aracı) listedeki şıkka dokunmak da işaretler, sola
- * kaydırmak (`data-sik-kaydir`) ya da uzun basmak (`data-uzun-bas`) eler;
- * kalemle yazarken liste yalnız kâğıttır (yanlışlıkla cevap verilmesin).
+ * Şıklar sıkışık durur (kısa şıklar 2 sütun — incelemede 3 —, uzunlar
+ * satır satır küçük yazı): yazma alanını kaplamasınlar. Cevap buradan
+ * verilir: şıkka kısa dokunuş her araçta işaretler (üstünde sürükleyince
+ * çizgi çizilir, bkz. `KaralamaKatmani`). Her şıkkın sağındaki göz düğmesi
+ * şıkkı eler / geri getirir; elenmiş şıkka dokunmak da geri getirir, seçmez.
  *
  * Başlık satırı sağda yakınlık göstergesine yer bırakır. Cevaptan önce ve
  * sonra şıkların boyu değişmez: sorunun üstüne yazılmış çizgi kaymasın.
@@ -37,12 +36,9 @@ export function SoruKagidi({
   elenenler = [],
   bant,
   animasyon,
-  elemeIpucu,
-  dokunulur = false,
   cozumAcik = false,
   onSec,
   onEle,
-  onIpucuKapat,
   onCozum,
 }: {
   soru: BankaSorusu
@@ -55,23 +51,24 @@ export function SoruKagidi({
   bant?: CevapBandi
   /** Yeni seçilen şıkkın kısa tepkisi. */
   animasyon?: { sik: number; tur: 'pop' | 'salla' } | null
-  elemeIpucu?: boolean
-  /** Listedeki şıkka dokunmak işaretler (El aracı). */
-  dokunulur?: boolean
   cozumAcik?: boolean
   onSec?: (sik: number) => void
   onEle?: (sik: number) => void
-  onIpucuKapat?: () => void
   onCozum?: () => void
 }) {
   const goster = kip === 'incele' || secim !== undefined
-  const duzen = sikDuzeni(soru.siklar)
-  const etkin = kip === 'coz' && !goster && dokunulur
+  // Çözerken her şıkkın yanında eleme düğmesi var: üç sütunda yazıya yer
+  // kalmıyor, kısa şıklar da iki sütuna dizilir. Cevaptan sonra düğmenin yeri
+  // boş durur (şıkların boyu değişmesin).
+  const elemeli = kip === 'coz'
+  const kitapDuzeni = sikDuzeni(soru.siklar)
+  const duzen = elemeli && kitapDuzeni === 'bes' ? 'iki' : kitapDuzeni
+  const etkin = kip === 'coz' && !goster
   const onceSekil = /yukarıdaki/i.test(soru.soru)
   const sekil = soru.gorsel && (
     // Hazır SVG 600 birim genişlikte çizilmiş; dar ekranda yazısı okunsun diye kenar boşluğuna taşar.
     <div className={soru.gorsel.tur === 'svg' ? '-mx-2 my-3' : 'my-3'}>
-      <SoruSekli gorsel={soru.gorsel} ders={konuDersi(soru.konu)} />
+      <SoruSekli gorsel={soru.gorsel} ders={konuDersi(soru.konu)} soru={soru} />
     </div>
   )
 
@@ -129,6 +126,7 @@ export function SoruKagidi({
                       : d === 'yanlis'
                         ? 'bg-danger-dolu text-white'
                         : 'text-muted-foreground shadow-[inset_0_0_0_1.5px_var(--muted-foreground)]',
+                    elenmis && 'opacity-45',
                   )}
                 >
                   {HARFLER[sik]}
@@ -144,15 +142,13 @@ export function SoruKagidi({
                 </span>
               </>
             )
-            const kutuSinifi = 'flex w-full items-start gap-2 py-[7px] pr-2 pl-1.5 text-left'
+            const kutuSinifi = 'flex min-w-0 flex-1 items-start gap-2 py-[7px] pr-2 pl-1.5 text-left'
             return (
               <div
                 key={sik}
                 data-sik-sira={sik}
-                data-uzun-bas={etkin ? '' : undefined}
-                data-sik-kaydir={etkin ? '' : undefined}
                 className={cn(
-                  'sik-kutusu relative rounded-xl bg-[color-mix(in_srgb,var(--card)_86%,transparent)] shadow-[inset_0_0_0_1px_var(--border)] transition-[background,box-shadow,opacity]',
+                  'relative flex rounded-xl bg-[color-mix(in_srgb,var(--card)_86%,transparent)] shadow-[inset_0_0_0_1px_var(--border)] transition-[background,box-shadow,opacity]',
                   d === 'dogru' && 'bg-success-soft shadow-[inset_0_0_0_1.5px_var(--success)]',
                   d === 'yanlis' && 'bg-danger-soft shadow-[inset_0_0_0_1.5px_var(--danger)]',
                   d === 'soluk' && 'opacity-55',
@@ -163,8 +159,8 @@ export function SoruKagidi({
                   <button
                     type="button"
                     onClick={() => (elenmis ? onEle?.(sik) : onSec?.(sik))}
-                    aria-label={etiket}
-                    className={cn(kutuSinifi, 'cursor-pointer active:scale-[0.98]')}
+                    aria-label={elenmis ? `${etiket}. Dokununca geri gelir` : etiket}
+                    className={cn(kutuSinifi, 'cursor-pointer rounded-xl active:scale-[0.98]')}
                   >
                     {ic}
                   </button>
@@ -173,11 +169,29 @@ export function SoruKagidi({
                     {ic}
                   </div>
                 )}
+                {elemeli && (
+                  <button
+                    type="button"
+                    disabled={!etkin}
+                    onClick={() => onEle?.(sik)}
+                    aria-pressed={elenmis}
+                    aria-label={elenmis ? `${HARFLER[sik]} şıkkını geri getir` : `${HARFLER[sik]} şıkkını ele`}
+                    title={elenmis ? 'Geri getir' : 'Ele'}
+                    className={cn(
+                      'grid min-h-9 w-9 shrink-0 place-items-center rounded-r-xl shadow-[inset_1px_0_0_var(--border)] active:bg-muted',
+                      elenmis ? 'bg-muted text-foreground' : 'text-muted-foreground',
+                      !etkin && 'invisible',
+                    )}
+                  >
+                    {elenmis ? <Eye size={17} aria-hidden /> : <EyeOff size={17} aria-hidden />}
+                  </button>
+                )}
                 {elenmis && (
                   <span
                     aria-hidden
                     className={cn(
-                      'pointer-events-none absolute top-1/2 right-2 left-8 h-0.5 rounded-sm bg-muted-foreground opacity-70',
+                      'pointer-events-none absolute top-1/2 left-8 h-0.5 rounded-sm bg-muted-foreground opacity-70',
+                      elemeli ? 'right-11' : 'right-2',
                       duzen === 'liste' ? '-rotate-[0.8deg]' : '-rotate-[6deg]',
                     )}
                   />
@@ -186,16 +200,6 @@ export function SoruKagidi({
             )
           })}
         </div>
-
-        {elemeIpucu && kip === 'coz' && !goster && (
-          <div className="mx-0.5 mt-0.5 mb-1.5 flex items-center gap-[7px] rounded-xl bg-muted py-1 pr-1 pl-2.5 text-[12.5px] leading-tight font-extrabold text-muted-foreground">
-            <EyeOff size={15} aria-hidden />
-            <span className="flex-1">Şıkka basılı tut, şık elensin.</span>
-            <button type="button" onClick={onIpucuKapat} aria-label="İpucunu kapat" className="grid size-8 place-items-center rounded-[10px]">
-              <X size={15} />
-            </button>
-          </div>
-        )}
 
         {kip === 'coz' && bant && (
           <div

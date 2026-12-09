@@ -58,16 +58,12 @@ export type KaralamaKolu = {
 
 /** Vurgulayıcının saydamlığı: canlıda tuvalin CSS opaklığı, bitmişte `globalAlpha`. */
 const VURGU_SAYDAMLIK = 0.38
-const UZUN_BASIS_MS = 450
 const CIFT_DOKUNMA_MS = 300
 const CIFT_DOKUNMA_UZAKLIK = 30
 /** İkinci parmak bu kadar erken gelirse ilk parmağın başlattığı çizgi kıstırmanın parçasıydı: atılır. */
 const KISTIRMA_PAYI_MS = 180
 /** Seyreltme toleransı, ekran pikseli: gözle ayırt edilmeyecek kadar küçük. */
 const SEYRELTME = 0.35
-/** Şıkkı sola kaydırarak eleme: bu kadar (içerik pikseli) çekilince bırakmak eler. */
-const SIK_ELEME_ESIGI = 52
-const SIK_KAYMA_SINIRI = 96
 
 type Isaretci = {
   tur: GirdiTuru
@@ -77,10 +73,10 @@ type Isaretci = {
   rol: 'cizim' | 'silgi' | 'kaydir' | 'kistir' | 'bos'
   hareketli: boolean
   ornekler: { x: number; y: number; zaman: number }[]
-  /** El ile kaydırmada ilk hareketin belirlediği eksen: yatay çekme soru değiştirir, şıkta sola çekme eler. */
-  eksen?: 'yatay' | 'dikey' | 'sik'
-  /** Elenebilir şık üstünde başlayan dokunuş. */
-  sik?: HTMLElement
+  /** El ile kaydırmada ilk hareketin belirlediği eksen: %100'de yatay çekme soru değiştirir. */
+  eksen?: 'yatay' | 'dikey'
+  /** Düğme (şık, eleme) üstünde başladı: çizgi sürüklenene dek görünmez, kısa dokunuş düğmeye gider. */
+  dugmede: boolean
 }
 
 type Cizilen = { cizgi: SayfaCizgisi; cizilenSira: number; baslangic: number; degdi: boolean }
@@ -127,10 +123,6 @@ type Props = {
   onCizgiEkle: (cizgi: SayfaCizgisi) => void
   /** Girdinin türü görülünce çağrılır; bu dokunuşta geçerli aracı döndürür. */
   onGirdi: (tur: GirdiTuru) => KaralamaAraci
-  /** Uzun basış ya da sağ tık (`data-uzun-bas`); işlendiyse true. */
-  onUzunBas?: (hedef: Element) => boolean
-  /** Şık sola kaydırılıp bırakıldı (`data-sik-kaydir`): ele. */
-  onSikKaydir?: (hedef: Element) => void
   /** O yönde soru var mı (yatay çekme sınırda lastik gibi direnir). */
   gecilebilir?: (yon: 1 | -1) => boolean
   /** El aracında %100'de yatay çekme: 1 sonraki soru, -1 önceki. */
@@ -167,9 +159,11 @@ type Props = {
  *
  * Düğmeler (şıklar, eleme gözü) tuvalin altında kendi tıklamalarını alır:
  * tuvaller dokunuş almaz, işaretçi olayları kabarcıkla bu yüzeye gelir. Kısa
- * ve hareketsiz dokunuş düğmeye gider; sürükleme başlayınca işaretçi yüzeye
- * yakalanır ve ardından gelen tıklama yutulur (şık üstünde başlayan çizgi şık
- * seçmez).
+ * ve hareketsiz dokunuş her araçta düğmeye gider; sürükleme başlayınca işaretçi
+ * yüzeye yakalanır ve ardından gelen tıklama yutulur (şık üstünde başlayan
+ * çizgi şık seçmez). Çizim aracıyla uzun ve hareketsiz basış (kalem ucu şıkta
+ * dinleniyor) ve kalem yazarken değen avuç da tıklamaz: yanlışlıkla kalıcı
+ * cevap verilmesin.
  */
 export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function KaralamaKatmani(props, kolRef) {
   const alanRef = useRef<HTMLDivElement>(null)
@@ -241,8 +235,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     let kilitBirak: (() => void) | null = null
     let tiklamaYutZamani = -Infinity
     let sonDokunma: { x: number; y: number; zaman: number } | null = null
-    let uzunBasZamanlayici: number | undefined
-    let sonUzunBas = -Infinity
     let ataletKimligi = 0
     let cizimIstendi = 0
     let kaliciKirli = false
@@ -507,28 +499,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }, 200)
     }
 
-    // ── Şıkkı kaydırarak eleme ────────────────────────────────────────────
-    const sikCek = (isaretci: Isaretci, dx: number) => {
-      const sik = isaretci.sik
-      if (!sik) return
-      const kayma = Math.max(-SIK_KAYMA_SINIRI, Math.min(0, dx / gorunum.current.olcek))
-      sik.style.transition = ''
-      sik.style.transform = `translateX(${kayma}px)`
-      sik.toggleAttribute('data-elenecek', kayma < -SIK_ELEME_ESIGI)
-    }
-    const sikBirak = (isaretci: Isaretci, iptal: boolean) => {
-      const sik = isaretci.sik
-      if (!sik) return
-      const gecti = !iptal && sik.hasAttribute('data-elenecek')
-      sik.removeAttribute('data-elenecek')
-      sik.style.transition = 'transform 180ms ease'
-      sik.style.transform = ''
-      window.setTimeout(() => {
-        sik.style.transition = ''
-      }, 200)
-      if (gecti) propsRef.current.onSikKaydir?.(sik)
-    }
-
     const ataletBaslat = (hiz: Nokta) => {
       ataletiDurdur()
       if (Math.hypot(hiz[0], hiz[1]) < 0.15) return
@@ -568,7 +538,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
         return silgiDegiyorMu(c, [a[0], a[1] - pay], [b[0], b[1] - pay], yaricap)
       })
 
-    const cizimiBaslat = (ekran: Nokta, zaman: number, arac: 'kalem' | 'vurgu' | 'silgi') => {
+    /** `gizli`: düğmede başladı; ilk nokta sürükleme başlayınca çizilir. */
+    const cizimiBaslat = (ekran: Nokta, zaman: number, arac: 'kalem' | 'vurgu' | 'silgi', gizli: boolean) => {
       const g = gorunum.current
       const p = propsRef.current
       const ilk = icerikNoktasi(g, ekran)
@@ -588,7 +559,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       if (arac === 'silgi') {
         silgiHalkasi = ekran
         cizimIste(true, true)
-      } else cizimIste(false, false)
+      } else if (!gizli) cizimIste(false, false)
     }
 
     const cizimeEkle = (ekran: Nokta) => {
@@ -642,10 +613,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     const tiklamayiYut = () => {
       tiklamaYutZamani = performance.now()
     }
-    const uzunBasiIptal = () => {
-      window.clearTimeout(uzunBasZamanlayici)
-      uzunBasZamanlayici = undefined
-    }
     const dokunmalar = () => [...isaretciler.values()].filter((i) => i.tur === 'touch' && i.rol !== 'bos')
     const parmakCifti = (): ParmakCifti | null => {
       const [ilk, ikinci] = [...isaretciler.values()].filter((i) => i.rol === 'kistir')
@@ -668,6 +635,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
         hedef: olay.target instanceof Element ? olay.target : null,
         rol: 'bos',
         hareketli: false,
+        dugmede: etkilesimliMi(olay.target instanceof Element ? olay.target : null),
         ornekler: [{ x: ekran[0], y: ekran[1], zaman: olay.timeStamp }],
       }
 
@@ -680,13 +648,11 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
           if ((ilk.rol === 'cizim' || ilk.rol === 'silgi') && cizilen) {
             cizimiBitir(olay.timeStamp - cizilen.baslangic > KISTIRMA_PAYI_MS && ilk.hareketli)
           }
-          if (ilk.eksen === 'sik') sikBirak(ilk, true)
           ilk.rol = 'kistir'
           ilk.hareketli = true
           isaretci.rol = 'kistir'
           isaretci.hareketli = true
           isaretciler.set(olay.pointerId, isaretci)
-          uzunBasiIptal()
           kilidiBirak()
           silgiHalkasi = null
           kistirmaOnceki = parmakCifti()
@@ -712,32 +678,14 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }
 
       isaretciler.set(olay.pointerId, isaretci)
-      // Elenebilir şık: parmak ve fare önce kaydırır (sola çekmek eler), kalem
-      // seçiliyken de. Kalem ucu her zaman çizer.
-      const sik = tur !== 'pen' ? isaretci.hedef?.closest<HTMLElement>('[data-sik-kaydir]') : null
-      if (sik) isaretci.sik = sik
       if (tur === 'mouse' && olay.button === 1) isaretci.rol = 'kaydir'
-      else if (sik) isaretci.rol = 'kaydir'
       else if (tur === 'touch' && kalemGoruldu) isaretci.rol = 'kaydir'
       else if (arac === 'el') isaretci.rol = 'kaydir'
       else isaretci.rol = arac === 'silgi' ? 'silgi' : 'cizim'
 
       if (isaretci.rol === 'cizim' || isaretci.rol === 'silgi') {
         kilitAl()
-        cizimiBaslat(ekran, olay.timeStamp, arac === 'vurgu' ? 'vurgu' : arac === 'silgi' ? 'silgi' : 'kalem')
-      }
-
-      const uzunHedef = isaretci.hedef?.closest('[data-uzun-bas]')
-      if (uzunHedef && propsRef.current.onUzunBas) {
-        uzunBasZamanlayici = window.setTimeout(() => {
-          uzunBasZamanlayici = undefined
-          if (isaretciler.get(olay.pointerId) !== isaretci || isaretci.hareketli) return
-          if (!propsRef.current.onUzunBas?.(uzunHedef)) return
-          sonUzunBas = performance.now()
-          if (isaretci.rol === 'cizim' || isaretci.rol === 'silgi') cizimiBitir(false)
-          isaretci.rol = 'bos'
-          tiklamayiYut()
-        }, UZUN_BASIS_MS)
+        cizimiBaslat(ekran, olay.timeStamp, arac === 'vurgu' ? 'vurgu' : arac === 'silgi' ? 'silgi' : 'kalem', isaretci.dugmede)
       }
     }
 
@@ -758,7 +706,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
 
       if (!isaretci.hareketli && Math.hypot(son[0] - isaretci.bas.x, son[1] - isaretci.bas.y) > DOKUNUS_HAREKET_ESIGI) {
         isaretci.hareketli = true
-        uzunBasiIptal()
         // Sürükleme artık yüzeyin: alttaki düğmeye tıklama gitmesin.
         try {
           alan.setPointerCapture(olay.pointerId)
@@ -770,7 +717,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       switch (isaretci.rol) {
         case 'cizim':
           for (const tekil of olaylar) cizimeEkle(nokta(tekil))
-          cizimIste(false, false)
+          // Düğmede başlayan çizgi sürüklenene dek görünmez: kısa dokunuş iz bırakmasın.
+          if (isaretci.hareketli || !isaretci.dugmede) cizimIste(false, false)
           break
         case 'silgi':
           for (const tekil of olaylar) cizimeEkle(nokta(tekil))
@@ -781,17 +729,13 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
           const dx = son[0] - isaretci.bas.x
           const dy = son[1] - isaretci.bas.y
           if (isaretci.hareketli && !isaretci.eksen) {
-            // Eksen bir kez seçilir: şıkta sola çekmek eler, %100'de yana
-            // çekmek soru değiştirir, yakınken yana kaydırmak sayfayı gezdirir.
-            if (isaretci.sik && dx < 0 && Math.abs(dx) > Math.abs(dy)) isaretci.eksen = 'sik'
-            else {
-              const yatay =
-                !!propsRef.current.onYatayGecis && gorunum.current.olcek <= 1.01 && yatayEksenMi(dx, dy)
-              isaretci.eksen = yatay ? 'yatay' : 'dikey'
-            }
+            // Eksen bir kez seçilir: %100'de yana çekmek soru değiştirir;
+            // yakınken ve uzakken yana kaydırmak sayfayı gezdirir.
+            const yatay =
+              !!propsRef.current.onYatayGecis && Math.abs(gorunum.current.olcek - 1) <= 0.01 && yatayEksenMi(dx, dy)
+            isaretci.eksen = yatay ? 'yatay' : 'dikey'
           }
-          if (isaretci.eksen === 'sik') sikCek(isaretci, dx)
-          else if (isaretci.eksen === 'yatay') yatayCek(dx)
+          if (isaretci.eksen === 'yatay') yatayCek(dx)
           else uygula(gorunumKaydir(gorunum.current, son[0] - isaretci.son[0], son[1] - isaretci.son[1], olcu.current))
           isaretci.ornekler.push({ x: son[0], y: son[1], zaman: olay.timeStamp })
           if (isaretci.ornekler.length > 8) isaretci.ornekler.shift()
@@ -812,7 +756,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       const isaretci = isaretciler.get(olay.pointerId)
       if (!isaretci) return
       isaretciler.delete(olay.pointerId)
-      uzunBasiIptal()
       const tik = !iptal && !isaretci.hareketli && olay.timeStamp - isaretci.bas.zaman <= DOKUNUS_SURE_ESIGI
       const etkilesimli = etkilesimliMi(isaretci.hedef)
 
@@ -824,17 +767,19 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
           break
         case 'cizim':
         case 'silgi':
-          // Düğmeye yapılan hareketsiz dokunuş tıklamadır, nokta bırakmaz.
-          // Farede çift tık iki nokta bırakmasın; çizgi ancak gerçekten
-          // sürüklenmişse kayda geçer.
+          // Hareketsiz dokunuş nokta bırakmaz (düğmede tıklamadır; farede çift
+          // tık iki nokta bırakmasın): çizgi ancak gerçekten sürüklenmişse
+          // kayda geçer — şıkın üstünde başlasa da.
           if (isaretci.rol === 'silgi' && olay.pointerType !== 'mouse') silgiHalkasi = null
-          cizimiBitir(isaretci.hareketli && !iptal && !etkilesimli)
+          cizimiBitir(isaretci.hareketli && !iptal)
+          // Çizim aracıyla düğmede uzun duran uç tıklamasın (kalem şıkta dinleniyor).
+          if (!tik && etkilesimli) tiklamayiYut()
+          break
+        case 'bos':
+          // Kalem yazarken değen avuç ya da kıstırmadan kalan parmak: düğmeye basmasın.
+          tiklamayiYut()
           break
         case 'kaydir':
-          if (isaretci.eksen === 'sik') {
-            sikBirak(isaretci, iptal)
-            break
-          }
           if (isaretci.eksen === 'yatay') {
             yatayBirak(isaretci, olay.timeStamp, iptal)
             break
@@ -876,13 +821,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }
     }
 
-    const sagTik = (olay: MouseEvent) => {
-      // Yüzeyde tarayıcı menüsü yok: çizgi yarıda kalmasın. Şıkta sağ tık elemedir.
-      olay.preventDefault()
-      if (performance.now() - sonUzunBas < 1000) return
-      const hedef = olay.target instanceof Element ? olay.target.closest('[data-uzun-bas]') : null
-      if (hedef && !cizilen) propsRef.current.onUzunBas?.(hedef)
-    }
+    // Yüzeyde tarayıcı menüsü yok: çizgi yarıda kalmasın.
+    const sagTik = (olay: MouseEvent) => olay.preventDefault()
 
     const ayrildi = (olay: PointerEvent) => {
       if (olay.pointerType === 'mouse' && silgiHalkasi && isaretciler.size === 0) {
@@ -990,7 +930,8 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       git: hedefeGit,
       adim: (yon) => {
         const g = gorunum.current
-        const odak: Nokta = [olcu.current.genislik / 2, Math.min(olcu.current.yukseklik / 3, 160)]
+        // Sayfanın başı görünürken başı yerinde kalsın (küçültünce üstte boşluk açılmasın).
+        const odak: Nokta = [olcu.current.genislik / 2, g.y >= 0 ? g.y : Math.min(olcu.current.yukseklik / 3, 160)]
         hedefeGit(gorunumOlcekle(g, yakinlikAdimi(g.olcek, yon, olcu.current.enAzOlcek), odak, olcu.current), true)
       },
       ciz: () => cizimIste(true, false),
@@ -1022,7 +963,6 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       if (olcumIstendi) cancelAnimationFrame(olcumIstendi)
       temaGozlemcisi.disconnect()
       ataletiDurdur()
-      uzunBasiIptal()
       window.clearTimeout(cubukZamanlayici)
       if (cizimIstendi) cancelAnimationFrame(cizimIstendi)
       kilidiBirak()

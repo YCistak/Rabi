@@ -37,16 +37,37 @@ function aralikta(deger: number, enAz: number, enCok: number): number {
 const enAz = (o: GorusOlcusu) => o.enAzOlcek ?? OLCEK_EN_AZ
 
 /**
- * İçeriğin kenarı görüş alanının içine girmesin; içerik kısa ise üstte dursun.
- * %100'ün altında içerik görüş alanından dar kalır: yatayda ortalanır.
+ * %100'ün altında dikeyde iki uçta bırakılan boşluk payı: görüş alanı
+ * yüksekliğinin `(1 − ölçek) × bu oran` kadarı (%75'te %12,5, %50'de %25).
+ * Ölçekle birlikte sıfıra iner, %100'e geçerken sınır sıçramaz.
+ */
+export const KUCUK_DIKEY_PAY_ORANI = 0.5
+
+/** Görünümün o ölçekte alabileceği kayma aralıkları (x ve y için [en az, en çok]). */
+export function kaymaSinirlari(olcek: number, o: GorusOlcusu): { x: [number, number]; y: [number, number] } {
+  const bosX = o.genislik - o.genislik * olcek
+  const bosY = o.yukseklik - o.icerikYukseklik * olcek
+  const pay = Math.max(0, 1 - olcek) * KUCUK_DIKEY_PAY_ORANI * o.yukseklik
+  return {
+    // Yakınken içerik görüş alanını taşar: kenarı içeri girmesin. Uzakken
+    // içerik dar: görüş alanının içinde sağa sola gezer, kenardan taşmaz.
+    x: [Math.min(0, bosX), Math.max(0, bosX)],
+    // Üst kenar en çok `pay` kadar aşağı, alt kenar en çok `pay` kadar yukarı
+    // gelir; içerik kısa ise üstte durur (yine ± pay).
+    y: [Math.min(0, bosY) - pay, pay],
+  }
+}
+
+/**
+ * İçeriği kayma sınırlarına çeker (`kaymaSinirlari`). %100 ve üstünde içerik
+ * kenarı görüş alanının içine girmez; altında her yöne biraz kayar (eskiden
+ * %100'ün altında yatay kilitliydi, üst sınır sıfırdı: içerik ekranın üstüne
+ * yapışıyor, yukarı çekmek boşa gidiyordu).
  */
 export function gorunumSinirla(g: Gorunum, o: GorusOlcusu): Gorunum {
   const olcek = aralikta(g.olcek, enAz(o), OLCEK_EN_COK)
-  const enAzY = Math.min(0, o.yukseklik - o.icerikYukseklik * olcek)
-  const y = aralikta(g.y, enAzY, 0)
-  if (olcek < 1) return { olcek, x: (o.genislik - o.genislik * olcek) / 2, y }
-  const enAzX = Math.min(0, o.genislik - o.genislik * olcek)
-  return { olcek, x: aralikta(g.x, enAzX, 0), y }
+  const sinir = kaymaSinirlari(olcek, o)
+  return { olcek, x: aralikta(g.x, ...sinir.x), y: aralikta(g.y, ...sinir.y) }
 }
 
 /** `dx`, `dy` içeriğin ekranda gideceği yön (parmakla aynı yön). */

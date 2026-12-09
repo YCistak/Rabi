@@ -59,7 +59,6 @@ import { IncelemeEkrani } from './incele'
 import { KaralamaKatmani, type GirdiTuru, type KaralamaAraci, type KaralamaKolu } from './karalama-katmani'
 import { OptikKagit, SayfaGorunumu } from './optik'
 import { dersStili, UstEtiket } from './ortak'
-import { SikCubugu } from './sik-cubugu'
 import { CozumKarti, SoruKagidi, type CevapBandi } from './soru-kagidi'
 import { TestSonu } from './test-sonu'
 
@@ -139,8 +138,10 @@ function SureHapi({ sureAl, goster, durdu, onBas }: { sureAl: () => number; gost
  * sonunda sonuç ve çözümleri inceleme.
  *
  * Defter sayfası: soru ve sıkışık şık listesi üstte, altında boş kareli
- * kâğıt; kalemle her yere yazılır. Cevap alttaki şık çubuğundan verilir;
- * çözüm sayfanın içinde, şıkların altında kart olarak açılır.
+ * kâğıt; kalemle her yere yazılır. Cevap listedeki şıkka dokunarak verilir
+ * (her araçta), eleme şıkkın yanındaki göz düğmesiyle; çözüm sayfanın
+ * içinde, şıkların altında kart olarak açılır. Araç çubuğu ekranın altında,
+ * gezinmenin üstünde; üstte yalnız ince başlık çubuğu.
  *
  * Her cevap anında doğru/yanlış gösterir ve kalıcı kayda yazılır (ilk cevap
  * kalıcı; tekrarda doğru cevap yanlışı düzeltir). Yarım konu testi (seçimler,
@@ -165,8 +166,6 @@ export function TestOturumu({
   yildizlar,
   setYildizlar,
   hataBildirimi,
-  elemeIpucu,
-  onElemeOgrenildi,
   onSureGoster,
   onOturumYaz,
   onOturumSil,
@@ -197,8 +196,6 @@ export function TestOturumu({
   yildizlar: SoruBankasiYildizlari
   setYildizlar: YildizYaz
   hataBildirimi: BildirimKolu
-  elemeIpucu: boolean
-  onElemeOgrenildi: () => void
   onSureGoster: (goster: boolean) => void
   onOturumYaz: (kayit: OturumKaydi) => void
   onOturumSil: () => void
@@ -251,7 +248,6 @@ export function TestOturumu({
   const [kisaBildirim, setKisaBildirim] = useState<string | null>(null)
   const [duraklatildi, setDuraklatildi] = useState(false)
   const [sureGoster, setSureGoster] = useState(ilkSureGoster)
-  const [ipucuAcik, setIpucuAcik] = useState(elemeIpucu)
   const [bitti, setBitti] = useState(false)
   const [soruSureleri, setSoruSureleri] = useState<number[]>([])
   const [incelemeBasi, setIncelemeBasi] = useState<number | undefined>(undefined)
@@ -464,10 +460,6 @@ export function TestOturumu({
     }
     titret(dogru ? 18 : [24, 50, 24])
   }
-  const ipucuKapat = () => {
-    setIpucuAcik(false)
-    onElemeOgrenildi()
-  }
   const ele = (hedef: number, sik: number) => {
     if (bitti || secimler[hedef] !== undefined) return
     setElenenler((eski) => {
@@ -478,7 +470,6 @@ export function TestOturumu({
       else yeni[hedef] = guncel
       return yeni
     })
-    if (ipucuAcik) ipucuKapat()
     titret(12)
   }
   const yildizDegis = () => {
@@ -525,12 +516,6 @@ export function TestOturumu({
       return 'kalem'
     }
     return ayar.arac
-  }
-  const uzunBas = (hedef: Element) => {
-    const sik = Number((hedef as HTMLElement).dataset.sikSira)
-    if (secim !== undefined || Number.isNaN(sik)) return false
-    ele(sira, sik)
-    return true
   }
   const arac = cizimHazir ? ayar.arac : 'el'
   const kalinlik = arac === 'el' ? 3 : KALINLIKLAR[arac][ayar.kademe[arac]]
@@ -683,39 +668,6 @@ export function TestOturumu({
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col">
-          {tekSoru && (
-            <div className="relative z-[12] shrink-0 bg-background shadow-[0_1px_0_var(--border)]">
-              <AracCubugu
-                ayar={aracAyari}
-                geriAlinabilir={gecmis.geri.length > 0}
-                ayarAcik={ayarPaneli}
-                kilitli={!cizimHazir}
-                onSec={aracSec}
-                onGeriAl={geriAl}
-                onAyar={() => setAyarPaneli((a) => !a)}
-              />
-              {ayarPaneli && (
-                <AracAyarPaneli
-                  ayar={aracAyari}
-                  ileriAlinabilir={gecmis.ileri.length > 0}
-                  cizgiVar={gecmis.cizgiler.length > 0}
-                  onRenk={(r) => setAyar((eski) => ({ ...eski, renk: { ...eski.renk, [eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: r } }))}
-                  onKademe={(k) =>
-                    setAyar((eski) => ({
-                      ...eski,
-                      kademe: { ...eski.kademe, [eski.arac === 'silgi' ? 'silgi' : eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: k },
-                    }))
-                  }
-                  onIleriAl={ileriAl}
-                  onTemizle={() => {
-                    setAyarPaneli(false)
-                    setTemizleOnayi(true)
-                  }}
-                />
-              )}
-            </div>
-          )}
-
           <div className={cn('relative min-h-0 flex-1', !tekSoru && 'mt-1.5')}>
             {gorunum === 'sayfa' ? (
               <SayfaGorunumu
@@ -746,11 +698,6 @@ export function TestOturumu({
                 kalinlik={kalinlik}
                 onCizgiEkle={cizgiEkle}
                 onGirdi={girdiGeldi}
-                onUzunBas={uzunBas}
-                onSikKaydir={(hedef) => {
-                  const sik = Number((hedef as HTMLElement).dataset.sikSira)
-                  if (!Number.isNaN(sik)) ele(sira, sik)
-                }}
                 gecilebilir={(yon) => sira + yon >= 0 && sira + yon < n}
                 onYatayGecis={(yon) => git(sira + yon)}
                 enAzOlcek={0.5}
@@ -787,12 +734,9 @@ export function TestOturumu({
                       : undefined)
                   }
                   animasyon={animasyon?.sira === sira ? animasyon : null}
-                  elemeIpucu={ipucuAcik}
-                  dokunulur={arac === 'el'}
                   cozumAcik={kartAcik}
                   onSec={(sik) => sec(sira, sik)}
                   onEle={(sik) => ele(sira, sik)}
-                  onIpucuKapat={ipucuKapat}
                   onCozum={() => cozumuAc(sira, !kartAcik)}
                 />
                 {kartAcik && <CozumKarti soru={oge.soru} secim={secim} kip="coz" onKapat={() => cozumuAc(sira, false)} />}
@@ -834,17 +778,37 @@ export function TestOturumu({
             )}
           </div>
 
-          <div className="relative z-[12] shrink-0 border-t border-border bg-background px-3 pt-2 pb-[calc(var(--guvenli-alt)+8px)]">
-            {tekSoru && oge && (
-              <div className="mb-2">
-                <SikCubugu
-                  soru={oge.soru}
-                  secim={secim}
-                  elenenler={elenenler[sira]}
-                  animasyon={animasyon?.sira === sira ? animasyon : null}
-                  onSec={(sik) => sec(sira, sik)}
-                  onEle={(sik) => ele(sira, sik)}
+          <div className="relative z-[12] shrink-0 border-t border-border bg-background px-2.5 pt-1 pb-[calc(var(--guvenli-alt)+8px)]">
+            {tekSoru && (
+              <div className="mb-1">
+                <AracCubugu
+                  ayar={aracAyari}
+                  geriAlinabilir={gecmis.geri.length > 0}
+                  ayarAcik={ayarPaneli}
+                  kilitli={!cizimHazir}
+                  onSec={aracSec}
+                  onGeriAl={geriAl}
+                  onAyar={() => setAyarPaneli((a) => !a)}
                 />
+                {ayarPaneli && (
+                  <AracAyarPaneli
+                    ayar={aracAyari}
+                    ileriAlinabilir={gecmis.ileri.length > 0}
+                    cizgiVar={gecmis.cizgiler.length > 0}
+                    onRenk={(r) => setAyar((eski) => ({ ...eski, renk: { ...eski.renk, [eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: r } }))}
+                    onKademe={(k) =>
+                      setAyar((eski) => ({
+                        ...eski,
+                        kademe: { ...eski.kademe, [eski.arac === 'silgi' ? 'silgi' : eski.arac === 'vurgu' ? 'vurgu' : 'kalem']: k },
+                      }))
+                    }
+                    onIleriAl={ileriAl}
+                    onTemizle={() => {
+                      setAyarPaneli(false)
+                      setTemizleOnayi(true)
+                    }}
+                  />
+                )}
               </div>
             )}
             <div className="flex items-center gap-2">

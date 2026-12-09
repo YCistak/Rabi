@@ -11,8 +11,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   `{ sure (sn), dogru, yanlis, bos, tarih }`'i (`lib/soru-bankasi/testler.ts`, `testleriCoz` süzer).
   Yalnız "Bitir"de yazılır; yanlış tekrarı yazmaz. Yedeğe isteğe bağlı (`soruBankasiTestleri`);
   eski yedek mevcut sonuçlara dokunmaz.
-- `rabi-soru-bankasi-tercih` (sayaç gizli mi, eleme ipucu görüldü mü, girişte seçili ders ve sınıf)
-  cihaz tercihidir, yedeğe girmez. Eski `mod` ve `sikDuzeni` alanları kayıtta durur, okunmaz.
+- `rabi-soru-bankasi-tercih` (sayaç gizli mi, girişte seçili ders ve sınıf) cihaz tercihidir, yedeğe
+  girmez. Eski `mod`, `sikDuzeni` ve `elemeOgrenildi` (uzun basış ipucu) alanları kayıtta durur, okunmaz.
   İçindeki `yarimSureler` eski sürümün; yalnız okunur.
 - Kayıt `rabi-soru-bankasi-yildizlar`: konu → yıldızlı kaynak sıraları (`lib/soru-bankasi/yildiz.ts`,
   `yildizlariCoz` süzer). Testten bağımsızdır (yıldız soruya aittir); yedeğe henüz girmez, "Tüm verileri
@@ -52,8 +52,22 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   SVG/`dangerouslySetInnerHTML` yok). Yol deseni `gorsel-denetim.ts`te, dosya içeriği izin listesiyle `svg-denetim.ts`te
   denetlenir (betik, olay, bağlantı, dış url, varlık kodu yok); sahipsiz dosya testten geçmez.
 - Soru metni en çok 800 karakter. Aynı cümle farklı şekillerle sorulabilir: tekrar denetimi cümle + şekil dosyasına bakar. `clipPath` izinli etikettir (`url(#kimlik)` ile sınırlı).
-- Renkleri anlamlı olduğundan koyu temada çevrilmez: `.sekil-kagidi` açık zemin, koyuda kısılmış parlaklık. Yazı okunsun
-  diye sayfada 18rem sınırı uygulanmaz, soru görünümünde kenar boşluğuna taşar.
+- Koyu temada hazır SVG ters çevrilip renk çemberinde yarım tur döner (`.sekil-cevrilir`): beyaz kâğıt koyu, mürekkep açık,
+  renk tonu (mavi tanecik, kırmızı uyarı) yerinde. Açıklığı anlam taşıyan şekil (soru/çözüm/açıklama "siyah", "beyaz",
+  "koyu", "açık renk", "parlak" diyorsa) çevrilmez, açık kâğıtta kısılır; kural `lib/soru-bankasi/koyu-sekil.ts`. Yazı
+  okunsun diye sayfada 18rem sınırı uygulanmaz, soru görünümünde kenar boşluğuna taşar.
+
+### Şekiller telefonda (bütün dersler)
+
+- Hiçbir şekil yana kaydırılmaz; 360 px'te tamamı görünür. Çizim şekilleri `viewBox` + `width: 100%` (tek `Svg` kökü,
+  `fill="currentColor"`: rengi yazılmamış yazı koyu temada siyah kalmasın). Bileşende sabit renk yok.
+- Akış şeması (`lib/soru-bankasi/akis.ts`) hep `SEKIL_GENISLIGI` genişliğinde: yazı satırlara bölünür, **kesilmez**
+  ("…" sorunun verisini düşürüyordu); yatay sıra yalnız ≤ 3 kısa adımda, karar varsa alt alta. Karar: "Karar" adlı ya da
+  "… mi?" diye biten adım; tek başına "?" eksik basamaktır.
+- Tablo (`lib/soru-bankasi/tablo.ts`) sütuna sığacak en büyük yazıyı seçer (14 → 11 px), hücre kelime aralarından kırılır;
+  tahmin yetmezse bileşen ölçüp `zoom` ile orantılı küçültür (`overflow-x-auto` yok).
+- `lib/soru-bankasi/sekil-denetimi.test.ts` bütün soruları tarar (akış kesik/taşma, tablo sığma, NaN, viewBox, sabit renk).
+  Koordinat etiketi yanlışlıkla `{ konum: [x, y] }` yazılmışsa `koordinatSahnesi` çevirir (fizikte iki soru boş çıkıyordu).
 
 ## Ekranlar (taslak `taslak-v5`, kullanıcı onayı 2026-12)
 
@@ -85,29 +99,35 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   yüzeyde** (`KaralamaKatmani`). Kâğıt en az iki ekran boyu, en alttaki yazının altında bir ekran daha
   sürer (yazdıkça uzar). **İki bölmeli karalama/çözüm paneli kaldırıldı — kullanıcı kararı 2026-12: ilk
   kez görene karışık.** Bölünmüş ekran, sığdırma ve panel geri getirilmez.
-- **Tek araç çubuğu** (`AracCubugu`, üst çubuğun altında): Kalem · Vurgu · Silgi · El (seçili olan adıyla,
-  ötekiler yalnız ikon; 360 px'e sığsın diye) · Geri al · ayarlar (renk, kalınlık/silgi boyu, İleri al,
-  Temizle onaylı; çubuğun altında açılır). Kalem seçiliyken her yere yazılır: kâğıda da sorunun üstüne de.
-  El'deyken kâğıdın başında "Kalemi seç, buraya yaz" düğmesi durur (o soruda çizim yokken).
-- **Şık çubuğu** (`sik-cubugu.tsx`): ekranın altında A–E, 48 px; cevap buradan verilir, sayfa ne kadar
-  kayarsa kaysın görünür. Uzun basış / sağ tık eler; elenmiş şıkka dokunmak geri getirir, seçmez. Uzun
-  basışı izleyen tıklama yutulur (ilk cevap kalıcı). Sayfa görünümünde gizli.
-- **Şık listesi** (`SoruKagidi`): kökün altında sıkışık ve salt okunur gibi — kısa şıklar 3, orta 2 sütun
-  (`sikDuzeni`), uzunlar satır satır küçük yazı. Yalnız **El** aracında dokunulur: dokunmak işaretler, sola
-  kaydırmak (`data-sik-kaydir`, 52 px) ya da uzun basmak eler; kalemle yazarken liste kâğıttır (yanlışlıkla
-  kalıcı cevap verilmesin). Cevaptan önce ve sonra şıkların boyu değişmez (sorunun üstündeki yazı kaymasın).
-  İlk seferde bir kez ipucu ("Şıkka basılı tut, şık elensin."), kapatılınca tercihe yazılır.
+- **Tek araç çubuğu** (`AracCubugu`, **ekranın altında**, gezinmenin üstünde): Kalem · Vurgu · Silgi · El
+  (seçili olan adıyla, ötekiler yalnız ikon; 360 px'e sığsın diye) · Geri al · ayarlar (renk, kalınlık/silgi
+  boyu, İleri al, Temizle onaylı; çubuğun üstünde, yukarı açılır). Üstte yalnız ince başlık çubuğu kalır:
+  araçlar başparmağın yanında, soru ekranın üstünden başlar. Sayfa görünümünde gizli. Kalem seçiliyken her
+  yere yazılır: kâğıda da sorunun üstüne de. El'deyken kâğıdın başında "Kalemi seç, buraya yaz" düğmesi
+  durur (o soruda çizim yokken).
+- **Alttaki A–E şık çubuğu ve uzun basış / kaydırma / sağ tıkla eleme kaldırıldı — kullanıcı kararı
+  2026-12** (cevap sorudaki listeden veriliyor; uzun basış görünmez ve kaydırmayla karışıyordu). Geri getirme.
+- **Şık listesi** (`SoruKagidi`): kökün altında sıkışık — çözerken kısa ve orta şıklar 2 sütun (eleme
+  düğmesine yer kalsın diye; incelemede kısa şıklar 3), uzunlar satır satır küçük yazı (`sikDuzeni`).
+  Cevap buradan verilir: şıkka **kısa dokunuş her araçta işaretler**; üstünde sürüklemek (kalem/vurgu/silgi)
+  çizer, El'de sayfayı kaydırır. Yanlışlıkla kalıcı cevap olmasın diye çizim aracıyla uzun ve hareketsiz
+  basış (> 300 ms, kalem ucu şıkta dinleniyor) ve kalem yazarken değen avuç tıklamaz; düğmede başlayan
+  çizgi sürüklenene dek görünmez (kısa dokunuş iz bırakmaz).
+- **Eleme**: her şıkkın sağında göz düğmesi (`EyeOff`, 36 px dokunma alanı); elenen şık soluk ve üstü
+  çizili, düğme `Eye` olur ve tekrar basınca geri gelir. Elenmiş şıkkın kendisine dokunmak da geri getirir,
+  seçmez. İpucu yok: düğme kendini anlatıyor. Cevaptan sonra düğmenin yeri boş kalır, şıkların boyu
+  değişmez (sorunun üstündeki yazı kaymasın).
 - Silgi **sürükleyerek kısmi** siler (3 boy): silgi saklanan bir çizgidir, `destination-out` ile sırayla
   çizilir; hiçbir çizgiye değmeyen sürüş kaydedilmez (`silgiDegiyorMu` yalnız değdi mi diye bakar).
 - Yakınlık göstergesi sayfanın sağ üstünde hep görünür (− %N +, %50–%400, %25 adım, `yakinlikAdimi`);
   soru başlığı sağda göstergeye 138 px yer bırakır ki kökü örtmesin.
-- Cevapta: çubukta ve listede doğru yeşil, yanlış seçim kırmızı, ötekiler soluk; doğruda kısa büyüme ve
+- Cevapta: listede doğru yeşil, yanlış seçim kırmızı, ötekiler soluk; doğruda kısa büyüme ve
   "Doğru · 48 sn.[· N üst üste]" bandı; yanlışta sarsıntı, "Yanlış · Doğrusu B" bandı ve **çözüm kartı**
   şıkların altında kendiliğinden açılır, sayfa ona kayar (`gorunurYap`: kartın başı görünür, elden geldiğince
   kökün ilk satırı da). Bandın "Çözüm" düğmesi kartı açar/kapatır, kartta ✕ var; hâli soru başına
   oturumda kalır (kayda girmez). Cevapsız soruda çözüm yok.
-- Alt çubuk (şık çubuğunun altında): ‹ · Boş geç / Sonraki → / ✓ Bitir · ›. Boş varken bitirmek onay
-  sorar ("Boşlara dön").
+- Gezinme (araç çubuğunun altında, `guvenli-alt` hesaplı): ‹ · Boş geç / Sonraki → / ✓ Bitir · ›. Boş
+  varken bitirmek onay sorar ("Boşlara dön").
 - **Mola**: soru bulanıklaşır, bağdaş kurmuş Rabi, "Süre durdu", süre "4.46" biçiminde, Devam et.
   Süre soru soru tutulur (`sure.ts`); uygulama arka plana geçince durur.
 - Sayfa görünümü bütün testi kitap gibi alt alta gösterir; şıkka basmak cevaplar, "Çöz" soruyu açar.
@@ -141,7 +161,13 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Girdi kuralları:** dokunmatikte kalem/vurgu/silgi seçiliyken tek parmak çizer, iki parmak her zaman
   kaydırır + kıstırır, El'de tek parmak kaydırır. Kalem (stylus) görülünce yalnız kalem çizer. Fare:
   tekerlek kaydırır, Ctrl+tekerlek yakınlaştırır. Kısa ve hareketsiz dokunuş (≤ 8 px, ≤ 300 ms) alttaki
-  düğmeye gider. Varsayılan araç dokunmatikte El, ince işaretçide Kalem.
+  düğmeye gider (her araçta); sürükleme başlayınca tıklama yutulur. Varsayılan araç dokunmatikte El, ince
+  işaretçide Kalem. Yana çekip soru değiştirmek yalnız %100'de; yakınken ve uzakken yana çekmek sayfayı
+  gezdirir.
+- **Kayma sınırları** (`kaymaSinirlari`, testli): %100 ve üstünde içeriğin kenarı görüş alanına girmez.
+  %100'ün altında dar içerik görüş alanının içinde sağa sola gezer; dikeyde iki uçta `(1 − ölçek) × 0,5 ×
+  görüş yüksekliği` boşluk payı (%75'te %12,5) — eskiden üst sınır sıfır ve yatay kilitliydi, küçültünce
+  sayfa ekranın üstüne yapışıyordu. − / + sayfanın başı görünürken başı yerinde tutar.
 - Ölçü gözlemcisi ölçümü bir sonraki kareye erteler: sığdırma içeriğin boyunu değiştiriyor, gözlemcinin
   içinde yapılınca "ResizeObserver loop" hatası çıkıyordu.
 - Yüzey `overflow: hidden`; tarayıcının odak için yaptığı yerli kayma anında sıfırlanır.
