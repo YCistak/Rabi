@@ -98,7 +98,11 @@ export function SoruBankasiGiris({
           iki kutu sınıfsız blok, görünüm aynı. */}
       <div className="tablet:@container">
       <div className="tablet:@min-[46rem]:grid tablet:@min-[46rem]:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] tablet:@min-[46rem]:items-start tablet:@min-[46rem]:gap-x-7">
-      <div className="tablet:@min-[46rem]:sticky tablet:@min-[46rem]:top-[calc(1rem+var(--guvenli-ust))]">
+      {/* Sol sütun, sağdaki "Konular" başlığı (4 + 25.5 px) ile ilk tema
+          etiketinin (20 + 17.25 + 8 px) altından başlar: ders kartı ilk konu
+          kartıyla aynı hizada. Başlıklar değişirse bu pay da değişir. Kenar
+          payı (dolgu değil) yapışınca düşer. */}
+      <div className="tablet:@min-[46rem]:sticky tablet:@min-[46rem]:top-[calc(1rem+var(--guvenli-ust))] tablet:@min-[46rem]:mt-[74.75px]">
       <button
         type="button"
         onClick={() => setSecimAcik(true)}
@@ -143,6 +147,7 @@ export function SoruBankasiGiris({
       )}
 
       <HizliKutular
+        className="tablet:@min-[46rem]:mt-3 tablet:@min-[46rem]:grid-cols-1 tablet:@min-[46rem]:*:min-h-[4.25rem] tablet:@min-[46rem]:*:flex-row tablet:@min-[46rem]:*:items-center tablet:@min-[46rem]:*:justify-start tablet:@min-[46rem]:*:gap-3 tablet:@min-[46rem]:*:px-3"
         kutular={[
           { ad: 'Karışık test', ikon: Shuffle, ton: 'turuncu', var: havuzVar, onAc: onKarisik },
           { ad: 'Yanlışlarım', ikon: RotateCcw, ton: 'kirmizi', var: yanlisVar, onAc: () => onListe('yanlis') },

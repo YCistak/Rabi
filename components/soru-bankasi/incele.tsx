@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Pencil, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Lightbulb, Pencil, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { GeriDugmesi } from '@/components/ui'
 import type { SayfaCizgisi } from '@/lib/cizim'
@@ -27,6 +27,8 @@ const BOS: SayfaCizgisi[] = []
  * da yana çekerek gezilir. Bitmiş testten (süzgeçli: Tümü,
  * Yanlış, Boş, Yıldızlı) ve Yanlışlarım / Yıldızlılar listesinden açılır;
  * listede hangi şıkkın seçildiği bilinmez (kalıcı kayıt yalnız d/y tutar).
+ * Listede soru numarası şeridi yok ve çözüm (doğru şık dahil) kapalı gelir:
+ * öğrenci önce kendi çözer, "Çözümü göster"le açar; soru değişince yine kapalı.
  */
 export function IncelemeEkrani({
   baslik,
@@ -75,6 +77,10 @@ export function IncelemeEkrani({
   const [sira, setSira] = useState(() => baslangic ?? gorunen[0] ?? 0)
   const konum = Math.max(0, gorunen.indexOf(sira))
   const [karalamaGoster, setKaralamaGoster] = useState(true)
+  // Listede (Yanlışlarım / Yıldızlılar) çözüm soru soru açılır; hangi sorunun
+  // açıldığı tutulur, soru değişince kendiliğinden kapalı başlar.
+  const [cozumuAcilan, setCozumuAcilan] = useState<number | null>(null)
+  const cozumGizli = !suzgecli && cozumuAcilan !== sira
   const [gecis, setGecis] = useState<'ileri' | 'geri' | null>(null)
 
   const oge = ogeler[sira]
@@ -140,6 +146,7 @@ export function IncelemeEkrani({
             })}
           </div>
         )}
+        {suzgecli && (
         <div className="flex shrink-0 gap-1.5 overflow-x-auto px-3.5 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {gorunen.map((i, k) => {
             const d = durum(i)
@@ -161,6 +168,7 @@ export function IncelemeEkrani({
             )
           })}
         </div>
+        )}
 
         {oge && (
           <div className="relative min-h-0 flex-1 shadow-[inset_0_1px_0_var(--border)]">
@@ -180,14 +188,34 @@ export function IncelemeEkrani({
               kareli
               yakinlikGostergesi="ust"
             >
-              {/* Tablette soru çözme ekranındaki sütunda (kayıtlı karalama yerine
-                  otursun); yatayda çözüm sağ yanda (yakınlık göstergesinin altından başlar), dikeyde altında. */}
-              <div className="yatay:grid yatay:grid-cols-[40rem_minmax(0,1fr)] yatay:items-start">
-                <div className={TABLET_SORU_SUTUNU}>
-                  <SoruKagidi soru={oge.soru} numara={sira + 1} baslik={alt} kip="incele" secim={secimler?.[sira]} />
+              {/* Tablette soru çözme ekranındaki sütunda, ortada (kayıtlı karalama
+                  sütunun sol kenarına bağlı, yerine oturur); yatayda çözüm sağ yanda
+                  (yakınlık göstergesinin altından başlar, ikisi birlikte ortalı), dikeyde altında. */}
+              <div className="yatay:grid yatay:grid-cols-[40rem_minmax(0,34rem)] yatay:items-start yatay:justify-center">
+                <div data-defter-sutunu className={TABLET_SORU_SUTUNU}>
+                  <SoruKagidi
+                    soru={oge.soru}
+                    numara={sira + 1}
+                    baslik={alt}
+                    kip="incele"
+                    secim={secimler?.[sira]}
+                    cevapGizli={cozumGizli}
+                  />
                 </div>
-                <div className={cn(TABLET_SORU_SUTUNU, 'yatay:max-w-[34rem] yatay:pt-14')}>
-                  <CozumKarti soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
+                <div className={cn(TABLET_SORU_SUTUNU, 'yatay:pt-14')}>
+                  {cozumGizli ? (
+                    <div className="flex justify-center px-2.5 pb-3">
+                      <button
+                        type="button"
+                        onClick={() => setCozumuAcilan(sira)}
+                        className="flex h-11 items-center gap-2 rounded-full bg-card px-5 text-[14.5px] font-black text-foreground shadow-[inset_0_0_0_1.5px_var(--border)] active:scale-[0.97]"
+                      >
+                        <Lightbulb size={17} className="text-warning" aria-hidden /> Çözümü göster
+                      </button>
+                    </div>
+                  ) : (
+                    <CozumKarti soru={oge.soru} secim={secimler?.[sira]} sure={sure} kip="incele" secimBilinmiyor={!secimler} />
+                  )}
                 </div>
               </div>
             </KaralamaKatmani>

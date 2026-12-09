@@ -23,11 +23,12 @@ export function dersStili(ders: BankaDersi): React.CSSProperties {
 
 /**
  * Tablette sorunun sütunu (soru çözme ve inceleme aynı): soru okunur
- * genişlikte solda, sağı ve altı tek kareli kâğıt. İki ekranda aynı olmalı,
- * çünkü kayıtlı çizgiler içerik pikselinde: sütun değişirse sorunun üstüne
- * yazılan not kayar.
+ * genişlikte ortada, iki yanı ve altı tek kareli kâğıt. Sorunun sütunu
+ * `data-defter-sutunu` taşır: kayıtlı çizgiler onun sol kenarına göre
+ * (`KaralamaKatmani`), sütun yer değiştirse de not soruyla gider. Eni iki
+ * ekranda aynı olmalı: en değişirse metin kırılır, not satırından kayar.
  */
-export const TABLET_SORU_SUTUNU = 'tablet:max-w-[36rem] yatay:max-w-[40rem]'
+export const TABLET_SORU_SUTUNU = 'tablet:mx-auto tablet:max-w-[36rem] yatay:max-w-[40rem]'
 
 export type Zorluk = 'Kolay' | 'Orta' | 'Zor'
 

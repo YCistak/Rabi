@@ -722,7 +722,7 @@ export function TestOturumu({
                   )
                 }
               >
-                <div className={TABLET_SORU_SUTUNU}>
+                <div data-defter-sutunu className={TABLET_SORU_SUTUNU}>
                 <SoruKagidi
                   soru={oge.soru}
                   numara={sira + 1}

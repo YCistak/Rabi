@@ -37,6 +37,7 @@ export function SoruKagidi({
   bant,
   animasyon,
   cozumAcik = false,
+  cevapGizli = false,
   onSec,
   onEle,
   onCozum,
@@ -52,11 +53,13 @@ export function SoruKagidi({
   /** Yeni seçilen şıkkın kısa tepkisi. */
   animasyon?: { sik: number; tur: 'pop' | 'salla' } | null
   cozumAcik?: boolean
+  /** İncelemede çözüm kapalıyken doğru şık da işaretlenmez (önce kendin çöz). */
+  cevapGizli?: boolean
   onSec?: (sik: number) => void
   onEle?: (sik: number) => void
   onCozum?: () => void
 }) {
-  const goster = kip === 'incele' || secim !== undefined
+  const goster = (kip === 'incele' && !cevapGizli) || secim !== undefined
   // Çözerken her şıkkın yanında eleme düğmesi var: üç sütunda yazıya yer
   // kalmıyor, kısa şıklar da iki sütuna dizilir. Cevaptan sonra düğmenin yeri
   // boş durur (şıkların boyu değişmesin).
@@ -81,7 +84,9 @@ export function SoruKagidi({
   return (
     <article className="px-2.5 pt-2.5 pb-3">
       <div className="relative rounded-[20px] bg-[color-mix(in_srgb,var(--kagit-zemin)_74%,transparent)] px-3.5 pt-3.5 pb-1.5">
-        <div className="mb-2.5 flex min-h-10 items-center gap-2.5 pr-[138px] tablet:pr-0">
+        {/* Sağda yakınlık göstergesine yer: telefonda hep, tablette (sütun
+            ortada) yalnız sütunun yanındaki kâğıt göstergeye yetmiyorsa. */}
+        <div className="mb-2.5 flex min-h-10 items-center gap-2.5 pr-[138px] tablet:pr-[max(0px,calc(138px-(100cqw-min(100cqw,36rem))/2))] yatay:pr-[max(0px,calc(138px-(100cqw-min(100cqw,40rem))/2))]">
           <span className="rakam grid h-[34px] min-w-[34px] place-items-center rounded-[11px] bg-[color:var(--d-dolgu)] px-2 text-[17px] font-black text-white">
             {numara}
           </span>

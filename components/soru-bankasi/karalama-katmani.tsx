@@ -246,6 +246,27 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     /** Boş kâğıdın içerikteki başı; kâğıda bağlı çizgiler bu kadar aşağıda çizilir. */
     const kagitBasiOku = () => kagitRef.current?.offsetTop ?? null
     let kagitBasi = kagitBasiOku() ?? 0
+    /**
+     * Soru sütununun (`data-defter-sutunu`) içerikteki sol kenarı. Bütün
+     * noktalar buna göre yazılır ve çizilirken bu kadar sağa kayar: tablette
+     * sütun ortada, ekran eni değişince (döndürme, başka cihaz) sorunun üstüne
+     * yazılan not soruyla birlikte gider. Telefonda ve eski kayıtlarda sütun
+     * solda (0), yani eski çizgiler aynı yerde kalır.
+     */
+    const solBasiOku = () => {
+      let x = 0
+      let oge = icerik.querySelector<HTMLElement>('[data-defter-sutunu]')
+      while (oge && oge !== icerik) {
+        x += oge.offsetLeft
+        oge = oge.offsetParent as HTMLElement | null
+      }
+      return x
+    }
+    let solBasi = solBasiOku()
+    const sutunNoktasi = (ekran: Nokta): SayfaNoktasi => {
+      const [x, y] = icerikNoktasi(gorunum.current, ekran)
+      return [x - solBasi, y]
+    }
 
     const kutuGuncelle = () => {
       const dikdortgen = alan.getBoundingClientRect()
@@ -285,7 +306,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       baglam.lineWidth = cizgi.kalinlik
       baglam.strokeStyle = renk
       baglam.fillStyle = renk
-      if (pay) baglam.translate(0, pay)
+      baglam.translate(solBasi, pay)
       baglam.beginPath()
       if (cizgi.noktalar.length === 1) {
         const [x, y] = cizgi.noktalar[0]
@@ -295,7 +316,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
         yolKur(baglam, yumusakYol(cizgi.noktalar))
         baglam.stroke()
       }
-      if (pay) baglam.translate(0, -pay)
+      baglam.translate(-solBasi, -pay)
     }
 
     /** Bitmiş çizgiler (ve sürmekte olan silgi) çizim sırasıyla: silgi yalnız kendinden öncekini siler. */
@@ -317,7 +338,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       for (const cizgi of liste) {
         const [x1, y1, x2, y2] = cizgiSiniri(cizgi)
         const pay = cizgiPayi(cizgi, kagitBasi)
-        if (x2 < sol || x1 > sag || y2 + pay < ust || y1 + pay > alt) continue
+        if (x2 + solBasi < sol || x1 + solBasi > sag || y2 + pay < ust || y1 + pay > alt) continue
         if (cizgi.arac === 'silgi') {
           cizgiCiz(vurguBaglam, cizgi)
           cizgiCiz(kaliciBaglam, cizgi)
@@ -337,6 +358,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }
       if (cizilen && cizilen.cizgi.arac !== 'silgi') {
         donusum(canliBaglam)
+        canliBaglam.translate(solBasi, 0)
         const { cizgi } = cizilen
         const renk = renkler[cizgi.renk] || 'gray'
         canliBaglam.globalAlpha = 1
@@ -542,7 +564,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
     const cizimiBaslat = (ekran: Nokta, zaman: number, arac: 'kalem' | 'vurgu' | 'silgi', gizli: boolean) => {
       const g = gorunum.current
       const p = propsRef.current
-      const ilk = icerikNoktasi(g, ekran)
+      const ilk = sutunNoktasi(ekran)
       const kalinlik = p.kalinlik / g.olcek
       cizilen = {
         cizgi: {
@@ -564,7 +586,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
 
     const cizimeEkle = (ekran: Nokta) => {
       if (!cizilen) return
-      const p = icerikNoktasi(gorunum.current, ekran)
+      const p = sutunNoktasi(ekran)
       const noktalar = cizilen.cizgi.noktalar
       const son = noktalar[noktalar.length - 1]
       if (Math.abs(p[0] - son[0]) + Math.abs(p[1] - son[1]) < 0.15 / gorunum.current.olcek) return
@@ -878,8 +900,10 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       if (boyutDegisti || oran !== window.devicePixelRatio) tuvalleriBoyutla()
       // Cevap bandı ya da çözüm kartı geldi: kâğıt (ve ona bağlı çizgiler) indi.
       const yeniBas = kagitBasiOku() ?? 0
-      if (yeniBas !== kagitBasi) {
+      const yeniSol = solBasiOku()
+      if (yeniBas !== kagitBasi || yeniSol !== solBasi) {
         kagitBasi = yeniBas
+        solBasi = yeniSol
         cizimIste(true, false)
       }
       uygula(gorunum.current)
@@ -944,6 +968,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
         kayanSifirla()
         olcu.current = { ...olcu.current, icerikYukseklik: icerik.offsetHeight }
         kagitBasi = kagitBasiOku() ?? 0
+        solBasi = solBasiOku()
         uygula(GORUNUM_BASI)
         cizimIste(true, true)
       },
@@ -1005,7 +1030,7 @@ export const KaralamaKatmani = forwardRef<KaralamaKolu, Props>(function Karalama
       }}
     >
       <div ref={kayanRef} className="absolute inset-0">
-        <div ref={icerikRef} className="absolute top-0 left-0 w-full origin-top-left">
+        <div ref={icerikRef} className="absolute top-0 left-0 w-full origin-top-left tablet:@container">
           {props.children}
           <div ref={kagitRef} data-kagit-basi style={{ height: kagitBoyu }}>
             {props.kagitUstu}

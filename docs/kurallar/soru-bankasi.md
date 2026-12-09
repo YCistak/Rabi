@@ -89,18 +89,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   `tekrar` olarak gider (listeden doğru çözülen yanlış listeden çıkar). Yalnız konu testi kalıcıdır.
 - **Liste** (`liste.tsx`): konu satırları "N soru"; satır o konunun sorularını incelemede ‹ › açar
   (kayıt seçilen şıkkı tutmadığı için "senin cevabın" yok); "Test yap · N soru" kaydırıcılı sayfayı açar.
+  Listeden açılan incelemede (Yanlışlarım ve Yıldızlılar) soru numarası şeridi yok, çözüm ve doğru şık
+  kapalı gelir: "Çözümü göster" açar, soru değişince yine kapalı (önce kendin çöz — kullanıcı istedi).
 
 ### Tablet (`data-yerlesim="tablet"`, kısa kenar ≥ 480 px, fare+imleçli masaüstünde kapalı)
 
 - Yalnız `tablet:` / `yatay:` sınıfları ve `tablet:@container` kırılımları; telefonda DOM'a eklenen kutular sınıfsız,
   görünüm piksel piksel aynı. `soru-bankasi` `GENIS_SAYFALAR`da (60rem).
-- **Giriş:** kap ≥ 46rem iken iki sütun (solda yapışık ders kartı + Kaldığın yer + üç kutu, sağda konular); dar dikey
-  tablette tek sütun. **Konu:** ≥ 40rem özet kartı ile iki kutu yan yana; testler ≥ 36rem 2, ≥ 54rem 3 sütun ızgara
+- **Giriş:** kap ≥ 46rem iken iki sütun (solda yapışık ders kartı + Kaldığın yer + üç kutu, sağda konular); sol
+  sütun "Konular" ve ilk tema başlığı kadar aşağıdan başlar (ders kartı ilk konu kartıyla aynı hizada, 74.75px —
+  başlıklar değişirse birlikte değişir), üç kutu alt alta satır. Dar dikey tablette tek sütun. **Konu:** ≥ 40rem özet kartı ile iki kutu yan yana; testler ≥ 36rem 2, ≥ 54rem 3 sütun ızgara
   (ızgarada kesikli yol yok). Liste 40rem'de ortalı.
 - **Soru çözme ve inceleme:** ekranın tamamı tek defter yüzeyi; soru `TABLET_SORU_SUTUNU`nda (dikey 36rem, yatay 40rem)
-  solda, sağı ve altı kareli kâğıt. Sütun iki ekranda **aynı** kalmalı: çizgiler içerik pikselinde, değişirse sorunun
-  üstündeki not kayar. Şekil tablette ortalı (30rem, yatayda 26rem). İncelemede yatayda çözüm kartı sağ yanda (yakınlık
-  göstergesinin altından başlar), dikeyde altında. Araç çubuğu ve gezinme altta 30rem'de ortalı; sayfa görünümü 44rem.
+  ortada, iki yanı ve altı kareli kâğıt (yanlara da yazılır). Çizgi noktaları sorunun sütununun (`data-defter-sutunu`)
+  sol kenarına göre yazılır (`KaralamaKatmani` → `solBasi`; eski kayıtlarda sütun soldaydı, yani 0 — uyumlu): en
+  değişince not soruyla gider. Sütunun **eni** iki ekranda aynı kalmalı (metin aynı kırılsın). Başlık satırı yakınlık
+  göstergesine yalnız yan kâğıt yetmezse yer bırakır (`cqw` hesabı, `soru-kagidi.tsx`). Şekil tablette ortalı (30rem, yatayda 26rem). İncelemede yatayda çözüm kartı sağ yanda (yakınlık
+  göstergesinin altından başlar, soru + çözüm birlikte ortalı), dikeyde altında. Araç çubuğu ve gezinme altta 30rem'de ortalı; sayfa görünümü 44rem.
 - **Sonuç:** 52rem'de ortalı, altı kutu tek satır, grafik 220 px.
 - Alt sayfalar (`AltSayfa`: başlat, ders seçimi, cevap kâğıdı, onaylar) `tablet-orta-*` ile ortada pencere; tam ekran
   katman (`tam-ekran-katman`) içinden açılanlarda ray payı yok.
@@ -163,8 +168,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   gizli). Altta "Ana sayfaya dön" (Soru Bankası girişi) ve "Sıradaki test" (konunun sonraki testi, yoksa
   aynı sınıfta bitmemiş testi olan sonraki konu; karışıkta yeni karışık; yoksa gizli). Izgara,
   açıklama satırları ve "Gözden geçir" yok. Sütuna basmak o soruda incelemeyi açar.
-- **İnceleme** (`incele.tsx`): soru çözme ekranıyla aynı tek sayfa — soru, şık listesi, hep açık çözüm
-  kartı (durum satırıyla), altında yalnız yazılı yer kadar kâğıt. Çizim varsa başlıkta "Karalaman" çipi
+- **İnceleme** (`incele.tsx`): soru çözme ekranıyla aynı tek sayfa — soru, şık listesi, çözüm
+  kartı (durum satırıyla; testten açılınca hep açık, listeden açılınca "Çözümü göster"le), altında yalnız yazılı yer kadar kâğıt. Çizim varsa başlıkta "Karalaman" çipi
   kayıtlı çizimi sayfanın üstünde gösterir/gizler. Süzgeç Tümü · Yanlış · Boş · Yıldızlı; ‹ › ya da yana
   çekerek gezilir.
 - Süre her yerde "1.05 dk." / "48 sn." (`lib/soru-bankasi/bicim.ts`); mola sayacı "4.46".
