@@ -128,9 +128,10 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   politikası yüzünden kullanılmıyor).
 - **Rahatsız Etme sahipliği kalıcı** (`OdakSuzgeci.kt`, `TercihKaydi`, `commit`):
   süreç öldürülünce `onDestroy` gelmiyor, susturma süresiz kalıyordu. Açılışta
-  `RabiUygulamasi` → `OdakServisi.artakalanSusturmayiKaldir` kaydı bırakır; yeni tur da
-  `etkinlestir`den önce aynı çağrıyla bayat kaydı temizler. Kayıt önce yazılır, sonra
-  süzgeç uygulanır; sırayı ters çevirme. Kullanıcı başka bir süzgeç seçtiyse (`GENEL`)
-  ona dokunulmaz.
+  `RabiUygulamasi` → `OdakServisi.artakalanSusturmayiKaldir` kaydı bırakır; servis
+  örneğinin ilk turu da (`calisiyor` false iken) `etkinlestir`den önce aynı çağrıyla
+  bayat kaydı temizler. Kayıt önce yazılır, sonra
+  süzgeç uygulanır; sırayı ters çevirme. `GENEL` sahiplikte süzgeç hâlâ PRIORITY ise
+  ALL'a dönülür, kullanıcı başka bir süzgeç seçtiyse ona dokunulmaz.
 - `com.android.vending` ve Play Games manifest `<queries>`de adıyla; `ONERILENLER`de
   işaretli gelir ama zorunlu değil.

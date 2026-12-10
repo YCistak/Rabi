@@ -812,13 +812,14 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       // yüklemede artık localStorage'a yazılmaz.
       yksKonuTakibi: nesne.yksKonuTakibi,
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
-      // kullanıcının mevcut kaynaklarına dokunulmuyor.
-      kaynakTakibi: nesne.kaynakTakibi === undefined ? undefined : kaynaklariCoz(nesne.kaynakTakibi),
-      soruBankasi: nesne.soruBankasi === undefined ? undefined : kaydiCoz(nesne.soruBankasi),
+      // kullanıcının mevcut kaynaklarına dokunulmuyor. `null` da "yok" sayılır:
+      // çözücü boş kayıt döndürüp mevcut verinin üstüne yazdırırdı.
+      kaynakTakibi: nesne.kaynakTakibi == null ? undefined : kaynaklariCoz(nesne.kaynakTakibi),
+      soruBankasi: nesne.soruBankasi == null ? undefined : kaydiCoz(nesne.soruBankasi),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // cihazdaki test sonuçlarına dokunulmuyor.
       soruBankasiTestleri:
-        nesne.soruBankasiTestleri === undefined ? undefined : testleriCoz(nesne.soruBankasiTestleri),
+        nesne.soruBankasiTestleri == null ? undefined : testleriCoz(nesne.soruBankasiTestleri),
       bilinmeyenKartlar: bilinmeyenKartlariCoz(nesne.bilinmeyenKartlar),
       pomodoroGecmis: suz(nesne.pomodoroGecmis, pomodoroSeansCoz),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede

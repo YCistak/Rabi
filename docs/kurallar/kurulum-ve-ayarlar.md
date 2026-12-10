@@ -60,5 +60,6 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   doğrulanır; bozuk kayıt atılır, sayısı kullanıcıya söylenir, tipte olan hiçbir alan
   düşürülmez (eski yedekler açılmalı). Boyut sınırı var. Yüklemeden önce mevcut veri
   `lib/geri-yukleme-kopyasi.ts` ile kopyalanır; açılış çökerse hata sınırı
-  (`components/hata-siniri.tsx`) "son yedek yüklemesini geri al" sunar. Nesne olmayan
-  bir isteğe bağlı bölüm "yok" sayılır, boş kayıtla mevcut verinin üstüne yazılmaz.
+  (`components/hata-siniri.tsx`) "son yedek yüklemesini geri al" sunar. Yedekte eksik ya da
+  `null` gelen isteğe bağlı bölüm (konu ilerlemesi, kaynaklar, soru bankası) "yok"
+  sayılır; çözücü boş kayıt döndürüp mevcut verinin üstüne yazdırmamalı.

@@ -36,6 +36,13 @@ describe('yedek alan doğrulaması', () => {
     expect(coz({ konuIlerleme: null }).konuIlerleme).toBeUndefined()
   })
 
+  it('null gelen kaynak ve soru bankası bölümlerini yok sayar', () => {
+    const yedek = coz({ kaynakTakibi: null, soruBankasi: null, soruBankasiTestleri: null })
+    expect(yedek.kaynakTakibi).toBeUndefined()
+    expect(yedek.soruBankasi).toBeUndefined()
+    expect(yedek.soruBankasiTestleri).toBeUndefined()
+  })
+
   it('yanlış katsayısı 0 olan şablonu korur', () => {
     const yedek = coz({ sablonlar: [{ id: 's', ad: 'Cezasız', dersler: [], yanlisKatsayi: 0 }] })
     expect(yedek.sablonlar[0]?.yanlisKatsayi).toBe(0)
