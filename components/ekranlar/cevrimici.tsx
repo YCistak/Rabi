@@ -18,7 +18,7 @@
 import { useState, type ReactNode } from 'react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Cloud, LogIn, LogOut, Trash2 } from 'lucide-react'
-import { ArkadaslarIcerigi, HaftalikSiralamaIcerigi, KullaniciAdiDegistir } from '@/components/ekranlar/arkadaslar'
+import { ArkadaslarIcerigi, HaftalikSiralamaIcerigi, KullaniciAdiDegistir, type ArkadasEylemleri } from '@/components/ekranlar/arkadaslar'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
 import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
@@ -71,10 +71,16 @@ export function HesapEkrani({ ad }: {
 }
 
 /** Sayfam'daki iki arkadaş satırının açtığı ekran: kapılar + içerik. */
-export function CevrimiciSayfasi({ sayfa, ad }: { sayfa: 'arkadaslar' | 'haftalik-siralama'; ad: string }) {
+export function CevrimiciSayfasi({ sayfa, ad, ...eylem }: { sayfa: 'arkadaslar' | 'haftalik-siralama'; ad: string } & ArkadasEylemleri) {
   return (
     <ProfilliSayfa baslik={sayfa === 'arkadaslar' ? 'Arkadaşlar' : 'Haftalık sıralama'} ad={ad}>
-      {(ark) => (sayfa === 'arkadaslar' ? <ArkadaslarIcerigi ark={ark} /> : <HaftalikSiralamaIcerigi ark={ark} />)}
+      {(ark) =>
+        sayfa === 'arkadaslar' ? (
+          <ArkadaslarIcerigi ark={ark} {...eylem} />
+        ) : (
+          <HaftalikSiralamaIcerigi ark={ark} onBirlikteCalis={eylem.onBirlikteCalis} />
+        )
+      }
     </ProfilliSayfa>
   )
 }

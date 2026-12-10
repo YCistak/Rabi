@@ -193,6 +193,8 @@ function RabiUygulamasi() {
   const [pomodoroDurumu, setPomodoroDurumu] = useState<PomodoroDurumu | null>(null)
   /** Birlikte çalışma odasında mı (`OdaSaglayici` bildiriyor); odadayken tek başına sayaç açılmaz. */
   const [odada, setOdada] = useState(false)
+  /** Arkadaş kartında "Birlikte çalış": oda kurulunca davet edilecek arkadaş. */
+  const [odaDaveti, setOdaDaveti] = useState<string | null>(null)
   const [pomodoroKalici, setPomodoroKalici] = useState<HTMLDivElement | null>(null)
   const [pomodoroYuvasi, setPomodoroYuvasi] = useState<HTMLDivElement | null>(null)
   // Sunucuda `document` yok; kap ilk çizimden sonra kuruluyor.
@@ -1473,11 +1475,21 @@ function RabiUygulamasi() {
                   setEkran('pomodoro')
                 }}
                 onArkadasEkle={() => setEkran('arkadaslar')}
+                davetEdilecek={odaDaveti}
+                onDavetEdildi={() => setOdaDaveti(null)}
               />
             )}
             {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'hesap' && <HesapEkrani ad={ayarlar.ad} />}
             {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (ekran === 'arkadaslar' || ekran === 'haftalik-siralama') && (
-              <CevrimiciSayfasi sayfa={ekran} ad={ayarlar.ad} />
+              <CevrimiciSayfasi
+                sayfa={ekran}
+                ad={ayarlar.ad}
+                onBirlikteCalis={(uid) => {
+                  setOdaDaveti(uid)
+                  setEkran('birlikte')
+                }}
+                denemePaylas={{ acik: ayarlar.denemePaylas, degistir: (acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik })) }}
+              />
             )}
           </GeriBaglami.Provider>
         ) : (

@@ -1,4 +1,5 @@
 import { haftaKodu, haftalikOzetHesapla, type YerelOzetVerisi } from './bulut/arkadas/ozet-hesap'
+import type { PaylasilanDeneme } from './bulut/arayuzler/arkadas'
 import { TUR_ADLARI } from './deneme-liste'
 import { haftaGunleriniCikar, type HaftaGunu } from './hafta-karti'
 import { denemeOzeti, netYaz, trendSerisi, yuvarla } from './hesap'
@@ -94,6 +95,26 @@ export function denemeGidisatlari(denemeler: readonly Deneme[], sablonlar: reado
     })
     .sort((a, b) => tyt(b.sablon) - tyt(a.sablon) || b.sonTarih.localeCompare(a.sonTarih))
     .map((x) => x.gidisat)
+}
+
+/**
+ * Arkadaşın paylaştığı netlerden kartın satırları (Sayfam'daki Denemelerim'in
+ * aynısı). Fark, paylaşılan son iki denemeden.
+ */
+export function paylasilandanGidisat(liste: readonly PaylasilanDeneme[]): DenemeGidisati[] {
+  return liste
+    .filter((p) => p.noktalar.length > 0)
+    .map((p) => {
+      const son = p.noktalar[p.noktalar.length - 1]!
+      const onceki = p.noktalar[p.noktalar.length - 2]
+      return {
+        sablonId: p.tur,
+        ad: TUR_ADLARI[p.tur],
+        sonNet: son.net,
+        fark: onceki ? yuvarla(son.net - onceki.net) : null,
+        noktalar: p.noktalar.slice(-GIDISAT_DENEMESI),
+      }
+    })
 }
 
 /** Gün → o günün denemesi. Aynı gün birden çoksa son girilen (kayıt sırası). */

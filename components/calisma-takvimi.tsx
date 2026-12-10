@@ -181,29 +181,33 @@ export function Denemelerim({
           </div>
         </Kart>
       ) : (
-        <Kart className="rounded-[22px] py-0">
-          {gidisatlar.map((g) => (
-            <GidisatSatiri key={g.sablonId} g={g} bugunIso={bugunIso} onAc={onAc} />
-          ))}
-        </Kart>
+        <GidisatKarti gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onAc} />
       )}
     </section>
   )
 }
 
-function GidisatSatiri({ g, bugunIso, onAc }: { g: DenemeGidisati; bugunIso: string; onAc: () => void }) {
+/** Satırların kartı; `onAc` yoksa salt okunur (arkadaş kartı). */
+export function GidisatKarti({ gidisatlar, bugunIso, onAc }: { gidisatlar: readonly DenemeGidisati[]; bugunIso: string; onAc?: () => void }) {
+  return (
+    <Kart className="rounded-[22px] py-0">
+      {gidisatlar.map((g) => (
+        <GidisatSatiri key={g.sablonId} g={g} bugunIso={bugunIso} onAc={onAc} />
+      ))}
+    </Kart>
+  )
+}
+
+function GidisatSatiri({ g, bugunIso, onAc }: { g: DenemeGidisati; bugunIso: string; onAc?: () => void }) {
   const ilk = g.noktalar[0]!
   const son = g.noktalar[g.noktalar.length - 1]!
   const artti = (g.fark ?? 0) > 0
   const Ok = artti ? ArrowUp : ArrowDown
   const farkSozu = g.fark ? `, öncekinden ${netKisa(Math.abs(g.fark))} ${artti ? 'fazla' : 'az'}` : ''
-  return (
-    <button
-      type="button"
-      onClick={onAc}
-      aria-label={`${g.ad} denemeleri, son net ${netKisa(g.sonNet)}${farkSozu}, ${kisaTarih(son.iso, bugunIso)}`}
-      className="flex h-[98px] w-full items-center justify-between gap-3 border-t border-border text-left transition first:border-t-0 active:opacity-70"
-    >
+  const etiket = `${g.ad} denemeleri, son net ${netKisa(g.sonNet)}${farkSozu}, ${kisaTarih(son.iso, bugunIso)}`
+  const sinif = 'flex h-[98px] w-full items-center justify-between gap-3 border-t border-border text-left first:border-t-0'
+  const ic = (
+    <>
       <span className="min-w-0">
         <span className="block truncate text-[13.5px] leading-[18px] font-extrabold text-muted-foreground">Son {g.ad}</span>
         <span className="rakam mt-0.5 flex items-baseline gap-[5px] whitespace-nowrap">
@@ -224,7 +228,16 @@ function GidisatSatiri({ g, bugunIso, onAc }: { g: DenemeGidisati; bugunIso: str
           <span>{kisaTarih(son.iso, bugunIso)}</span>
         </span>
       </span>
+    </>
+  )
+  return onAc ? (
+    <button type="button" onClick={onAc} aria-label={etiket} className={cn(sinif, 'transition active:opacity-70')}>
+      {ic}
     </button>
+  ) : (
+    <div role="group" aria-label={etiket} className={sinif}>
+      {ic}
+    </div>
   )
 }
 

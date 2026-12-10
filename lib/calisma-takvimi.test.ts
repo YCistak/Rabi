@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { YerelOzetVerisi } from './bulut/arkadas/ozet-hesap'
-import { cizgiNoktalari, denemeGidisatlari, denemeGunleri, gunTonlari, kisaTarih, netKisa, takvimGunleri } from './calisma-takvimi'
+import { cizgiNoktalari, denemeGidisatlari, denemeGunleri, gunTonlari, kisaTarih, netKisa, paylasilandanGidisat, takvimGunleri } from './calisma-takvimi'
 import { netYaz } from './hesap'
 import type { HaftaGunu } from './hafta-karti'
 import { HAZIR_SABLONLAR } from './sablonlar'
@@ -93,4 +93,24 @@ it('tarih başka yıldansa yılıyla', () => {
 
 it('kısa net: sondaki sıfırlar atılır, tam sayının sıfırı kalır', () => {
   expect([78.5, 73.25, 100, 0, -1.5].map(netKisa)).toEqual(['78,5', '73,25', '100', '0', `${netYaz(-1.5).slice(0, -1)}`])
+})
+
+describe('arkadaşın paylaştığı netler', () => {
+  it('TYT/AYT satırına çevrilir; fark son iki denemeden', () => {
+    const g = paylasilandanGidisat([
+      { tur: 'tyt', noktalar: [{ iso: '2026-11-15', net: 52.5 }, { iso: '2026-12-06', net: 56.75 }] },
+      { tur: 'ayt', noktalar: [{ iso: '2026-12-06', net: 40 }] },
+    ])
+    expect(g).toEqual([
+      { sablonId: 'tyt', ad: 'TYT', sonNet: 56.75, fark: 4.25, noktalar: [{ iso: '2026-11-15', net: 52.5 }, { iso: '2026-12-06', net: 56.75 }] },
+      { sablonId: 'ayt', ad: 'AYT', sonNet: 40, fark: null, noktalar: [{ iso: '2026-12-06', net: 40 }] },
+    ])
+  })
+
+  it('boş tür atlanır, en çok son 6 nokta', () => {
+    const noktalar = Array.from({ length: 8 }, (_, i) => ({ iso: `2026-11-0${i + 1}`, net: i }))
+    const g = paylasilandanGidisat([{ tur: 'ayt', noktalar: [] }, { tur: 'tyt', noktalar }])
+    expect(g).toHaveLength(1)
+    expect(g[0]!.noktalar.map((n) => n.net)).toEqual([2, 3, 4, 5, 6, 7])
+  })
 })

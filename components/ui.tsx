@@ -257,8 +257,11 @@ export function BaslikSatiri({
   sag,
   ortala,
   arac,
+  gizli,
 }: {
   baslik: string
+  /** Başlık yalnız ekran okuyucuya: sayfanın kendi büyük başlığı var (arkadaş kartı). */
+  gizli?: boolean
   /**
    * Araç ekranıysa sağa o aracın emojisi konur (`sag` verilmemişse). Araç
    * başlığında `ortala` yok sayılıyor — bkz. aşağıdaki not.
@@ -325,7 +328,7 @@ export function BaslikSatiri({
     <div className={cn('mb-4 flex justify-between gap-3', geri ? 'items-center' : 'items-end')}>
       <div className="flex min-w-0 items-center gap-2.5">
         {geriDugmesi}
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">{baslik}</h1>
+        <h1 className={cn('font-display text-2xl font-extrabold tracking-tight', gizli && 'sr-only')}>{baslik}</h1>
       </div>
       {sag}
     </div>

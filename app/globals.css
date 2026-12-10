@@ -296,6 +296,8 @@ body {
   --takvim-yazi: #1b1a19;
   --takvim-3-yazi: #ffffff;
   --deneme-cizgi: #f0b697;
+  /* Arkadaş kartında arkadaşın çubukları (yanında seninkiler turuncu). */
+  --karsilastirma-onun: #57514c;
   /*
     Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
     çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
@@ -596,6 +598,7 @@ body {
   --takvim-yazi: #ffffff;
   --takvim-3-yazi: #1a1612;
   --deneme-cizgi: #7d4a31;
+  --karsilastirma-onun: #b4aaa1;
   --murekkep-kursun: #ece4da;
   --murekkep-kirmizi: #ff7a66;
   --murekkep-mavi: #7fb0ff;
