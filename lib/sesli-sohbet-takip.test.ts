@@ -291,3 +291,148 @@ describe('çok mesajlı takip', () => {
     expect(cevap("tyt'ye girdim", 'deneme', 'tyt')).toBe('TYT, tamam. Ders ders doğru ve yanlışlarını anlat.')
   })
 })
+
+describe('veri taşımayan kısa cevaplar (2. tur)', () => {
+  it.each([
+    ['bilmiyorum tam saymadım', 'bilmiyorum'],
+    ['kaç yanlış hatırlamıyorum', 'bilmiyorum'],
+    ['yanlışları sonra söylerim', 'bilmiyorum'],
+    ['geç', 'gec'],
+    ['onu geç', 'gec'],
+    ['hmm', 'bekle'],
+    ['bi dakika', 'bekle'],
+    ['tamam buldum karneyi', 'bekle'],
+    ['slm', 'selam'],
+    ['tşk', 'tesekkur'],
+    ['eyv', 'tesekkur'],
+    ['tmm', 'onay'],
+    ['neyse ben kaçtım', 'veda'],
+    ['tarih coğrafya yok', 'cozmedim'],
+    ['fen yok', 'cozmedim'],
+    ['diğerlerini boş bıraktım', 'bitti'],
+  ] as const)('%s → %s', (metin, niyet) => {
+    expect(sohbetNiyeti(metin)).toBe(niyet)
+  })
+
+  it('benzer ama niyet olmayan sözler', () => {
+    expect(sohbetNiyeti('geçen hafta 300 soru')).not.toBe('gec')
+    expect(sohbetNiyeti('matematik 40')).toBeNull()
+    expect(sohbetNiyeti('tarih 3 yok')).not.toBe('cozmedim')
+  })
+
+  it('araya giren kısa cevap bağlamı korur, "geç" koparır', () => {
+    expect(sohbet(['fizik', 'hatırlamıyorum', '15']).birikim.sorular).toEqual([{ ders: 'Fizik', toplam: 15, dogru: 0, yanlis: 0 }])
+    expect(sohbet(['din kültürü 20 soru', 'bilmiyorum', 'ha 3 yanlıştı']).birikim.sorular).toEqual([
+      { ders: 'Din Kültürü', toplam: 20, dogru: 17, yanlis: 3 },
+    ])
+    expect(sohbet(['kimya', 'geç', '20']).birikim.sorular).toEqual([])
+  })
+
+  it('denemede yapılmayan dersler adlarıyla anılır', () => {
+    expect(cevap('tarih coğrafya yok', 'deneme', 'ayt-ea')).toBe('Tamam, Tarih ve Coğrafya yok. Başka ders var mı?')
+    expect(cevap('tarih coğrafya yok')).toMatch(/^Tamam, Tarih ve Coğrafya başka güne kaldı/)
+  })
+
+  it('denemede günlük soru isteği Soru Takibi’ne yönlendirilir', () => {
+    expect(cevap('bugün çözdüğüm soruları da gireyim', 'deneme')).toMatch(/Soru Takibi'ndeki/)
+  })
+})
+
+describe('Rabi’nin “N doğru mu?” sorusuna cevap (askıdaki sayı)', () => {
+  const dersler = (mesajlar: string[]) => sohbet(mesajlar, 'deneme', 'tyt').birikim.deneme?.dersler ?? []
+
+  it('onay sorulan sayıyı doğru yazar', () => {
+    expect(dersler(['türkçe 30', 'evet'])).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 0 }])
+    expect(dersler(['türkçe 30', 'aynen doğru'])).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 0 }])
+  })
+
+  it('yalnız yanlış söylenirse sorulan sayı doğrudur; baştaki "doğru" onu etiketler', () => {
+    expect(dersler(['türkçe otuz iki', 'dört yanlış'])).toEqual([{ dersId: 'turkce', dogru: 32, yanlis: 4 }])
+    expect(dersler(['türkçe 32', 'doğru 4 yanlış'])).toEqual([{ dersId: 'turkce', dogru: 32, yanlis: 4 }])
+  })
+
+  it('tam sonuç sorulan sayının yerine geçer; tek "yanlış" belirsizdir', () => {
+    expect(dersler(['türkçe 30', '28 doğru 4 yanlış'])).toEqual([{ dersId: 'turkce', dogru: 28, yanlis: 4 }])
+    expect(dersler(['türkçe 32', 'yanlış'])).toEqual([])
+  })
+
+  it('sorulan derse "hepsi doğru" şablondaki soru sayısıdır', () => {
+    expect(dersler(['fizik', 'hepsi doğru'])).toEqual([{ dersId: 'fizik', dogru: 7, yanlis: 0 }])
+  })
+})
+
+describe('işaretli tek sayı son kaydı düzeltir', () => {
+  it.each([
+    [['matematik 40 soru', '45 olacak'], { ders: 'Matematik', toplam: 45, dogru: 0, yanlis: 0 }],
+    [['türkçe 40 soru', 'pardon 45'], { ders: 'Türkçe', toplam: 45, dogru: 0, yanlis: 0 }],
+    [['geometri 40 tane', "yanlış söyledim 45'ti"], { ders: 'Matematik', toplam: 45, dogru: 0, yanlis: 0 }],
+    [['kimya otuz soru', 'yok otuz beş'], { ders: 'Kimya', toplam: 35, dogru: 0, yanlis: 0 }],
+    [['fizik 30 soru 5 yanlış', 'yanlış 6 olacak'], { ders: 'Fizik', toplam: 30, dogru: 24, yanlis: 6 }],
+    [['biyoloji 35 soru 25 doğru', '28 doğruydu aslında'], { ders: 'Biyoloji', toplam: 35, dogru: 28, yanlis: 0 }],
+    [['tarih 20 soru', 'yanlış sayısı 4 olacak'], { ders: 'Tarih', toplam: 20, dogru: 16, yanlis: 4 }],
+  ] as const)('%j', (mesajlar, beklenen) => {
+    expect(sohbet([...mesajlar]).birikim.sorular).toEqual([beklenen])
+  })
+
+  it('denemede doğru ya da yanlış düzelir', () => {
+    expect(sohbet(['türkçe 30 doğru 4 yanlış', 'doğru 33 olacak'], 'deneme').birikim.deneme?.dersler).toEqual([
+      { dersId: 'turkce', dogru: 33, yanlis: 4 },
+    ])
+    expect(sohbet(['matematik 22 doğru 4 yanlış', 'pardon 5 yanlış'], 'deneme').birikim.deneme?.dersler).toEqual([
+      { dersId: 'matematik', dogru: 22, yanlis: 5 },
+    ])
+    expect(sohbet(['türkçe 34 5', "yanlışlar 6'ydı"], 'deneme').birikim.deneme?.dersler).toEqual([
+      { dersId: 'turkce', dogru: 34, yanlis: 6 },
+    ])
+  })
+
+  it('emin olunamayan düzeltme yazılmaz, sorulur', () => {
+    // Son söylenen alan yanlış; 35 yanlış 30 soruya sığmaz.
+    const sigmayan = sohbet(['fizik 30 soru 5 yanlış', '35 olacak'])
+    expect(sigmayan.birikim.sorular).toEqual([{ ders: 'Fizik', toplam: 30, dogru: 25, yanlis: 5 }])
+    expect(sigmayan.cevaplar[1]).toMatch(/düzelteyim\?/)
+    // Son söylenen boş: hangi alanın düzeltildiği bilinmez.
+    const bosSonra = sohbet(['matematik 30 doğru 5 yanlış 2 boş', 'pardon 6'], 'deneme')
+    expect(bosSonra.birikim.deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 5 }])
+    // İşaretsiz tek sayı yeni bilgi olabilir, düzeltme sayılmaz.
+    expect(sohbet(['türkçe 40 soru', '45']).birikim.sorular).toEqual([{ ders: 'Türkçe', toplam: 40, dogru: 0, yanlis: 0 }])
+  })
+})
+
+describe('ders düzeltme kalıpları', () => {
+  it.each([
+    [['fizik 25 soru 5 yanlış', 'o fizik değil kimyaydı'], { ders: 'Kimya', toplam: 25, dogru: 20, yanlis: 5 }],
+    [['fizik 25 soru 5 yanlış', 'kimyaydı fizik değil'], { ders: 'Kimya', toplam: 25, dogru: 20, yanlis: 5 }],
+    [['matematik 30 soru', 'matematiği türkçe yap'], { ders: 'Türkçe', toplam: 30, dogru: 0, yanlis: 0 }],
+    [['kimya 20 soru 2 yanlış', 'kimya yazmışsın biyoloji olacak'], { ders: 'Biyoloji', toplam: 20, dogru: 18, yanlis: 2 }],
+    [['tarih 15', 'tarih yerine coğrafya'], { ders: 'Coğrafya', toplam: 15, dogru: 0, yanlis: 0 }],
+  ] as const)('%j', (mesajlar, beklenen) => {
+    expect(sohbet([...mesajlar]).birikim.sorular).toEqual([beklenen])
+  })
+
+  it('denemede de kayıt yeni derse taşınır', () => {
+    expect(sohbet(['matematik 30 5', 'matematiği türkçe yap'], 'deneme').birikim.deneme?.dersler).toEqual([
+      { dersId: 'turkce', dogru: 30, yanlis: 5 },
+    ])
+  })
+})
+
+describe('yarım cümle: dikte bölünmesi ve grup adı', () => {
+  it('etiketsiz kalan sayı sonraki mesajdaki etiketle birleşir', () => {
+    expect(sohbet(['matematik kırk soru beşi', 'yanlış']).birikim.sorular).toEqual([
+      { ders: 'Matematik', toplam: 40, dogru: 35, yanlis: 5 },
+    ])
+    expect(sohbet(['matematik yirmi beş doğru altı', 'yanlış'], 'deneme').birikim.deneme?.dersler).toEqual([
+      { dersId: 'matematik', dogru: 25, yanlis: 6 },
+    ])
+  })
+
+  it('denemede yalın grup adı sonraki sonuca bağlanır', () => {
+    expect(cevap('sosyal', 'deneme')).toBe("Sosyal'de kaç doğru, kaç yanlış yaptın?")
+    expect(sohbet(['Fen.', '11 doğru 6 yanlış.'], 'deneme').birikim.deneme?.toplu).toEqual([{ grup: 'fen', dogru: 11, yanlis: 6 }])
+  })
+
+  it('birleşik cümle tam anlaşılmazsa bağlanmaz', () => {
+    expect(sohbet(['fen 20', '5 yanlış']).birikim.sorular).toEqual([])
+  })
+})

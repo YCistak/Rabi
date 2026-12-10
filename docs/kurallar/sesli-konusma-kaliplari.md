@@ -405,6 +405,21 @@ bir şey yok`) `bitti` niyetidir. Deneme kipinde veri ve ders adı olmadan
 söylenen sınav/tür sözü (`tyt'ye girdim`, `denemeye girdim`) seçili şablonla
 tür onayı verir.
 
+Veri taşımayan kısa cevaplar da niyettir, "anlayamadım" almaz, kaydı değiştirmez ve
+bağlamı korur (araya girdiklerinde önceki soru/kayıt bağlamı kopmaz):
+
+| Niyet | Örnek | Cevap |
+| --- | --- | --- |
+| bilmiyorum | `bilmiyorum tam saymadım`, `kaç yanlış hatırlamıyorum`, `yanlışları sonra söylerim` | hatırlayınca söylersin |
+| geç | `geç`, `onu geç`, `pas`, `boşver` | geçilir; sorulan dersin bağlamı **kapanır** |
+| bekle | `hmm`, `ıı`, `bi dakika`, `dur bakayım`, `tamam buldum karneyi` | bekliyorum / dinliyorum |
+| klavye kısaltması | `slm`, `mrb` (selam); `tşk`, `eyv`, `saol` (teşekkür); `tmm`, `ok`, `evt` (onay); `kaçtım`, `gidiyorum` (veda) | ilgili niyet |
+| ad + yok | `tarih coğrafya yok`, `fen yok` | çalışmadım ailesi; denemede "Tamam, Tarih ve Coğrafya yok." |
+| kalanı boş (deneme) | `diğerlerini boş bıraktım`, `gerisi boş` | bitti; boş ders kaydı yazılmaz |
+
+Denemeler sohbetinde günlük soru girme isteği (`bugün çözdüğüm soruları da
+gireyim`, `soru takibine de ekle`) Soru Takibi'ne yönlendirilir.
+
 Çalışmadım ailesi olumsuz fiil kökünden tanınır (`çöz/çalış/bak/gir/yap/oku` +
 `-medim`/`-emedim`: `çözemedim`, `çalışamadım`, `kimyaya bakmadım`); `bugün/hiç
 soru yok` da bu ailedendir (`bugün soru yok konu çalıştım` → takdir). Tek başına
@@ -430,14 +445,34 @@ anılmışsa o ders. Gelecek zaman (`gireceğim`, `çözeceğim`, `giricem`) ve 
 | tek derslik kayıt | `yok 30 değil 35` / `yok 25 değil 27` / `yok 5 değil 4` | son kayıtta eski sayı tek yerde (toplam/doğru/yanlış) geçiyorsa düzeltilir; boş yoksa (doğru+yanlış=toplam) yanlış değişince toplam sabit kalıp doğru yeniden hesaplanır |
 | kayıtta Matematik var | `yok matematik değil fizikti` | kayıt Fizik'e taşınır (Fizik yoksa) |
 | kayıtta Fizik var | `fiziği 25 yap` / `olsun` | eklenmez, değiştirilir |
+| kayıtta Fizik var | `o fizik değil kimyaydı` / `kimyaydı fizik değil` / `fiziği kimya yap` / `fizik yazmışsın kimya olacak` / `fizik yerine kimya` | kayıt Kimya'ya taşınır (`değil` önceki adı eski yapar, yoksa ilk ad eskidir) |
+| tek derslik kayıt | `45 olacak`, `pardon 45`, `yok otuz beş`, `yanlış söyledim 45'ti` | işaretli tek sayı: alan sözü yoksa son kayıtta **en son söylenen alan** (toplam/doğru/yanlış) düzeltilir |
+| tek derslik kayıt | `yanlış 6 olacak`, `28 doğruydu aslında`, `pardon 5 yanlış`, `doğru 33 olacak`, `yanlışlar 6'ydı` | söylenen alan düzeltilir (soru kipinde yanlış değişince doğru yeniden hesaplanır) |
+| `türkçe 32` (deneme; Rabi "32 doğru mu?" sordu) | `evet` / `doğru 4 yanlış` / `dört yanlış` / `28 doğru 4 yanlış` | 32/0 · 32/4 · 32/4 · 28/4 |
+| `fizik` (deneme) | `hepsi doğru` | şablondaki soru sayısı kadar doğru (TYT Fizik 7/0) |
+| `Fen.` (deneme, yalın grup) | `11 doğru 6 yanlış` | Fen toplu 11/6 |
+| `matematik kırk soru beşi` / `matematik 25 doğru altı` (etiketsiz son sayı) | `yanlış` | iki mesaj tek cümle çözülür: 40/35/5 · 25/6 |
 
 Takip mesajında sayı/sonuç etrafındaki dolgu, `toplam`/`tane`, ayrılmış iyelik
 ekleri (`5 i yanlış`) ve olumlu çalışma fiilleri (`çözdüm`, `yaptım`) atlanır;
 olumsuz sözler (`yok`, `değil`), süre/test/net birimleri atlanmaz.
 
+Düzeltme işareti: `yok`, `hayır`, `pardon`, `aslında`, `olacak`, `olsun`, `yap`,
+`düzelt`, `doğrusu`, `yanlış söyledim/dedim/yazdım`, `özür dilerim` ya da sayı/alan
+sözündeki geçmiş eki (`45'ti`, `6'ydı`, `doğruydu`). Soru kipinde sonuçsuz kayda gelen
+`3 yanlıştı` düzeltme değil, eksik sonucun eklenmesidir. Son söylenen alan: son sonuç
+etiketi; etiketsizse soru kipinde tek sayı toplam, denemede iki çıplak sayının ikincisi
+yanlış; son etiket `boş` ise bilinmez.
+
+Yarım cümle birleştirmesi yalnız önceki mesaj hiç veri vermediyse, bir ders/grup adı
+içerip etiketsiz sayıyla bittiyse (ya da yalın grup adıysa) ve yeni mesaj sayı ya da
+sonuç sözüyle başlıyorsa denenir; birleşik metin tamamen (anlaşılmayansız) çözülmezse
+bağlanmaz.
+
 Bağlanmayanlar (belirsiz): iki ders söylenmiş mesajdan sonra dersi söylenmemiş
-sonuç; sonucu zaten olan derse ikinci sonuç; denemede dersi söylenmemiş sonuç
-(sıradaki dersin olabilir); denemede ders + tek sayı.
+sonuç; sonucu zaten olan derse işaretsiz ikinci sonuç (`3 yanlış`); denemede dersi
+söylenmemiş sonuç (sıradaki dersin olabilir); `N doğru mu?` sorusuna tek `yanlış`
+("hayır" da olabilir); kayda sığmayan ya da alanı bilinmeyen düzeltme (Rabi sorar).
 
 ## ÖNİŞLEME (yüzey biçimleri)
 
