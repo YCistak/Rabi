@@ -25,22 +25,36 @@ const GOLGE_HARF: Record<string, string> = { ı: 'i', ş: 's', ğ: 'g', ü: 'u',
  * metinde de geçerli olsun ve dokunulmayan yerlerin yazımı aynen kalsın.
  */
 function golgeCikar(metin: string): string {
+  // Önişleme aynı metnin gölgesini art arda onlarca kez ister (değişmeyen her
+  // adımda girdi aynı kalır); son sonucu saklamak bu tekrarları bedavaya indirir.
+  if (metin === sonGolgeGirdisi) return sonGolge
   let golge = ''
-  for (let i = 0; i < metin.length; i++) {
-    const c = metin[i]!
-    if (/\s/.test(c)) {
-      golge += ' '
-      continue
-    }
-    if (c === '’' || c === '‘' || c === '`') {
-      golge += "'"
-      continue
-    }
-    const kucuk = c.toLocaleLowerCase('tr-TR')
-    const sade = kucuk.length === 1 ? (GOLGE_HARF[kucuk] ?? kucuk) : c
-    golge += sade
-  }
+  for (let i = 0; i < metin.length; i++) golge += golgeKarakteri(metin[i]!)
+  sonGolgeGirdisi = metin
+  sonGolge = golge
   return golge
+}
+
+let sonGolgeGirdisi: string | null = null
+let sonGolge = ''
+
+/**
+ * Gölge karakter yalnız özgün karaktere bağlıdır; `toLocaleLowerCase('tr-TR')`
+ * her çağrıda ICU'ya gittiği için sonuç karakter başına bir kez hesaplanır.
+ */
+const golgeKarakterOnbellegi = new Map<string, string>()
+
+function golgeKarakteri(c: string): string {
+  let sade = golgeKarakterOnbellegi.get(c)
+  if (sade !== undefined) return sade
+  if (/\s/.test(c)) sade = ' '
+  else if (c === '’' || c === '‘' || c === '`') sade = "'"
+  else {
+    const kucuk = c.toLocaleLowerCase('tr-TR')
+    sade = kucuk.length === 1 ? (GOLGE_HARF[kucuk] ?? kucuk) : c
+  }
+  golgeKarakterOnbellegi.set(c, sade)
+  return sade
 }
 
 type Degisim = { bas: number; son: number; yeni: string }
