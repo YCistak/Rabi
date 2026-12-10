@@ -26,15 +26,15 @@ Kullanılan adlar sırasıyla şunları da kapsar:
 
 | Hedef | Konuşulan kökler |
 | --- | --- |
-| Türkçe | türkçe, türk, edebiyat, türk dili ve edebiyatı, tde, paragraf, dil bilgisi |
+| Türkçe | türkçe, türk, tr, edebiyat, edb, edeb, türk dili ve edebiyatı, tde, paragraf, dil bilgisi |
 | Matematik | matematik, mat, geometri, geo, problem |
 | Fizik | fizik, fiz, fzk |
 | Kimya | kimya, kim, kmy |
-| Biyoloji | biyoloji, biyo, bio, biy |
+| Biyoloji | biyoloji, biyo, bio, biy, byl |
 | Tarih | tarih, tar, trh, inkılap |
 | Coğrafya | coğrafya, coğ, cog |
-| Yabancı Dil | yabancı dil, ingilizce, ing, yds |
-| Felsefe | felsefe, fel, sosyoloji, psikoloji, mantık |
+| Yabancı Dil | yabancı dil, ingilizce, ing, ydt, yds |
+| Felsefe | felsefe, fel, fels, sosyoloji, psikoloji, mantık |
 | Din Kültürü | din, din kültürü, dkab |
 
 Kökler yalın veya şu çekimlerle gelebilir: belirtme (`matematiği`,
@@ -47,6 +47,40 @@ ekli biçimleri ancak yerleşik ve ayırt ediciyse kullanılır (`geodan`,
 `coğdan`); belirsiz grup adları `fen` ve `sosyal` ders diye uydurulmaz.
 Çok sözcüklü adlarda ek son sözcüktedir (`fen bilimlerinden`, `temel
 matematikten`) ve çözücü aynı yerden başlayan en uzun adı önce seçer.
+
+İki harfli `tr` yalnız ardından sayı ya da `dersi/testi/soru` gelirken
+Türkçedir (`tr 35d 5y`, `tr dersi`); başka yerde hece olabilir. `sos` yalnız
+grup adıdır (Sosyal). Kısaltma + ek gerçek bir sözcük oluşturuyorsa (`kimden`,
+`kime`, `tarla`) ders sayılmaz; kesmeli biçim (`kim'den`) sayılır.
+
+Uzun köklerde ek yığınları da tanınır: iyelik + hâl (`türkçemde`,
+`matematiğimde`, `tarihinden`, `kimyasında`) ve `-ki` (`matematikteki`).
+Çoğul (`problemler`, `problemlerden`, `paragraflar`) yalnız günlük soru
+anlatımında ders adıdır; deneme anlatımında çoğul ad yorumdur (`paragraflarda
+zorlandım`, `problemler kötüydü`) ve sonucu bölmez. Ünlü + k ile biten kökün
+yumuşaması (`genetiği`, `olasılığı`) kendiliğinden üretilir.
+
+**Yanlış duyma / yazım bozulmaları** (`biyolojik`, `geometrik`, `matamatik`,
+`cografiya`, `edebiat`, `inglizce`) ad tablosunda ilgili derse bağlıdır ama
+tanıyıcıya ipucu olarak verilmez. Gerçek ve başka anlamlı sözcükler
+(`fiziksel`, `kimyasal` tek başına) bu listeye girmez.
+
+**Konu adları (yalnız Soru Takibi):** herkesin aynı derse bağladığı konu adı
+ders yerine söylenebilir: `limitten 20 soru`, `hücreden 20 soru`, `mol
+konusundan 30 soru`, `kuvvet ve hareket 25 soru`, `osmanlı tarihinden 20 soru`,
+`iklim 20 soru`. Liste `lib/sesli-adlar.ts` → `KONU_ADLARI`. İki derse
+açılabilen (atom, denklem, basınç, enerji, vektör) ya da gündelik anlamı baskın
+(dalga, hareket, gaz, baz, kelime) adlar girmez. Aynı derse giden iki konu
+toplanır (`limit 20 türev 15 soru` → Matematik 35). Denemede konu adı ders
+sonucu değildir; sınır ya da anlaşılmayan parça da üretmez.
+
+**Numaralı AYT dersleri:** `tarih 1`, `tarih bir`, `tarih1`, `tarih-1`,
+`birinci tarih`, `tarih ikide`, `coğrafya ikiden`, `ikinci coğrafya`, `coğ 2`
+→ `tarih1`/`tarih2`/`cografya1`/`cografya2`. Numaranın ardından sonuç etiketi
+gelirse (`tarih 1 yanlış`, `tarih 1 de 3 ye`) ya da ardında hiç sayı yoksa
+numara sonuç sayısıdır, ad değil. Sözel'de yalın `tarih`/`coğrafya` iki teste
+gidebildiği için belirsizdir (anlaşılmayan); EA'da tek teste gider. TYT gibi
+numarasız şablonda numaralı ad ders adı olmaz (`tarih 1 3` = 1 doğru 3 yanlış).
 
 ### SAYI
 
