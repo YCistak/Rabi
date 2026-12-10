@@ -935,3 +935,357 @@ describe('deneme kipi: anlam kuralları', () => {
     expect(denemeCoz('10 boşum var').anlasilmayan).toEqual(['10 boşum var'])
   })
 })
+
+describe('deneme kipi: 2. tur', () => {
+  const denemeCoz = (metin: string, sablonId = 'tyt') =>
+    sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: sablonId, kip: 'deneme' })
+
+  it('a) ders sonucunun hemen ardındaki tutarlı ders netini sessizce yutar, tutarsızsa anlaşılmayana atar', () => {
+    expect(denemeCoz('türkçe 36 doğru 4 yanlış 35 net')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 36, yanlis: 4 }], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe 34 doğru 3 yanlış 3 boş 33,25 net')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 34, yanlis: 3 }], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('mat 30 doğru 8 yanlış 28 net türkçe 33 doğru 4 yanlış 32 net')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 33, yanlis: 4 },
+          { dersId: 'matematik', dogru: 30, yanlis: 8 },
+        ],
+        toplamNet: null,
+      },
+      anlasilmayan: [],
+    })
+    const tutarsiz = denemeCoz('türkçe 36 doğru 4 yanlış 30 net')
+    expect(tutarsiz.deneme?.dersler).toEqual([])
+    expect(tutarsiz.deneme?.toplamNet).toBeNull()
+    expect(tutarsiz.anlasilmayan.length).toBeGreaterThan(0)
+
+    const ondenNet = denemeCoz('otuz üç buçuk net çıktı türkçeden')
+    expect(ondenNet.deneme?.toplamNet).toBeNull()
+    expect(ondenNet.anlasilmayan.length).toBeGreaterThan(0)
+
+    const numaraliNet = denemeCoz('tarih ikide 8,75 net', 'ayt-soz')
+    expect(numaraliNet.deneme?.toplamNet).toBeNull()
+    expect(numaraliNet.anlasilmayan.length).toBeGreaterThan(0)
+
+    expect(denemeCoz('ingilizce 65 doğru 10 yanlış 62,5 net', 'ydt')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'ydt', dogru: 65, yanlis: 10 }], toplamNet: 62.5 },
+      anlasilmayan: [],
+    })
+  })
+
+  it('b) kıyas, ortalama ve hedef netlerini sonuç saymaz; güncel neti alır', () => {
+    expect(denemeCoz('geçen denemeden 5 net fazla yaptım türkçe 34 doğru 4 yanlış')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 34, yanlis: 4 }], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('geçen denemeye göre 7 net arttım')).toMatchObject({
+      deneme: { dersler: [], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('ortalama 80 net yapıyorum bu deneme türkçe 31 doğru 7 yanlış')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 31, yanlis: 7 }], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('denemelerde ortalamam 75 net')).toMatchObject({
+      deneme: { dersler: [], toplamNet: null },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('geçen hafta 72 netti bu denemede 81 net yaptım')).toMatchObject({
+      deneme: { toplamNet: 81 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('önceki denemede 64.5 yapmıştım şimdi 70.75 net çıktı')).toMatchObject({
+      deneme: { toplamNet: 70.75 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('hedefim 95 net ama bu tytden 84 net geldi')).toMatchObject({
+      deneme: { toplamNet: 84 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('geçen hafta ingilizce 62 netti şimdi 69.5 net yaptım', 'ydt')).toMatchObject({
+      deneme: { toplamNet: 69.5 },
+      anlasilmayan: [],
+    })
+  })
+
+  it('c) "N\'de N" / "N\'ta N" kalıbını doğru ve varsa yanlışa çevirir', () => {
+    expect(denemeCoz('matematik 40ta 40')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'matematik', dogru: 40, yanlis: 0 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe 40ta 37 3 yanlış')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 37, yanlis: 3 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('sosyal 20 de 20 fen 15 doğru 3 yanlış')).toMatchObject({
+      deneme: {
+        toplu: [
+          { grup: 'sosyal', dogru: 20, yanlis: 0 },
+          { grup: 'fen', dogru: 15, yanlis: 3 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('coğrafya 1 6da 6 coğrafya 2 11de 9 2 yanlış', 'ayt-soz')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'cografya1', dogru: 6, yanlis: 0 },
+          { dersId: 'cografya2', dogru: 9, yanlis: 2 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('tarih 12de 11 coğrafya 12de 10 2 yanlış din full', 'okul')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'tarih', dogru: 11, yanlis: 0 },
+          { dersId: 'cografya', dogru: 10, yanlis: 2 },
+          { dersId: 'din', dogru: 6, yanlis: 0 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('ingilizce 80de 74 4 yanlış 2 boş', 'ydt')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'ydt', dogru: 74, yanlis: 4 }] },
+      anlasilmayan: [],
+    })
+  })
+
+  it('d) "önce doğrular sonra yanlışlar" listesini ve sütunlu tabloları eşler', () => {
+    expect(denemeCoz('doğrularım türkçe 30 mat 25 fen 10 yanlışlarım türkçe 5 mat 8 fen 3')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 30, yanlis: 5 },
+          { dersId: 'matematik', dogru: 25, yanlis: 8 },
+        ],
+        toplu: [{ grup: 'fen', dogru: 10, yanlis: 3 }],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('doğrular: tr 34, mat 26\nyanlışlar: tr 4, mat 7')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 34, yanlis: 4 },
+          { dersId: 'matematik', dogru: 26, yanlis: 7 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('doğrularım edebiyat 20 tarih 1 8 tarih 2 9 yanlışlarım edebiyat 4 tarih 1 2 tarih 2 2', 'ayt-soz')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'edebiyat', dogru: 20, yanlis: 4 },
+          { dersId: 'tarih1', dogru: 8, yanlis: 2 },
+          { dersId: 'tarih2', dogru: 9, yanlis: 2 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe matematik fen sosyal doğru 30 25 10 15 yanlış 6 8 4 3')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 30, yanlis: 6 },
+          { dersId: 'matematik', dogru: 25, yanlis: 8 },
+        ],
+        toplu: [
+          { grup: 'fen', dogru: 10, yanlis: 4 },
+          { grup: 'sosyal', dogru: 15, yanlis: 3 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe mat\ndoğru 32 24\nyanlış 5 9')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 32, yanlis: 5 },
+          { dersId: 'matematik', dogru: 24, yanlis: 9 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+  })
+
+  it('e) boş + "gerisi doğru" kalıbında kalanı doğruya çevirir', () => {
+    expect(denemeCoz('türkçede sadece 2 boş bıraktım gerisi doğru')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 38, yanlis: 0 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('fen 4 boş 2 yanlış gerisi doğru')).toMatchObject({
+      deneme: { toplu: [{ grup: 'fen', dogru: 14, yanlis: 2 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('sosyal 4 yanlış başka yok gerisi doğru')).toMatchObject({
+      deneme: { toplu: [{ grup: 'sosyal', dogru: 16, yanlis: 4 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('edebiyatta 3ünü boş bıraktım gerisi doğru', 'ayt-ea')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'edebiyat', dogru: 21, yanlis: 0 }] },
+      anlasilmayan: [],
+    })
+  })
+
+  it('f) noktalı tarih, ekli "tarih 2nin hepsi doğru", harf önde, "boş bıraktım", felsefe alt dalları ve sayısız yorumu çözer', () => {
+    expect(denemeCoz('1. tarih 9 doğru 1 yanlış 2. tarih 10 doğru 1 yanlış', 'ayt-soz')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'tarih1', dogru: 9, yanlis: 1 },
+          { dersId: 'tarih2', dogru: 10, yanlis: 1 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('tarih 2nin hepsi doğru', 'ayt-soz')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'tarih2', dogru: 11, yanlis: 0 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe d 33 y 5 b 2')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 33, yanlis: 5 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz("Fen'i boş bıraktım. Türkçe 35 doğru 3 yanlış.")).toMatchObject({
+      deneme: {
+        dersler: [{ dersId: 'turkce', dogru: 35, yanlis: 3 }],
+        toplu: [{ grup: 'fen', dogru: 0, yanlis: 0 }],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('felsefe 5 din 5 full tarih 3 1 coğrafya 4 1')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'tarih', dogru: 3, yanlis: 1 },
+          { dersId: 'cografya', dogru: 4, yanlis: 1 },
+          { dersId: 'felsefe', dogru: 5, yanlis: 0 },
+          { dersId: 'din', dogru: 5, yanlis: 0 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe:30 mat:25 sos:15 fen:10 hepsi doğru sayısı')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 30, yanlis: 0 },
+          { dersId: 'matematik', dogru: 25, yanlis: 0 },
+        ],
+        toplu: [
+          { grup: 'sosyal', dogru: 15, yanlis: 0 },
+          { grup: 'fen', dogru: 10, yanlis: 0 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('mantık 3 doğru 1 yanlış psikoloji 4 doğru sosyoloji 3 doğru 1 yanlış', 'ayt-soz')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'felsefe', dogru: 10, yanlis: 2 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('tarih 2 doğru 1 yanlış değil ya tarih ikiden 9 doğru 2 yanlış din 5 doğru', 'ayt-soz')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'tarih2', dogru: 9, yanlis: 2 },
+          { dersId: 'din', dogru: 5, yanlis: 0 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    const belirsizYorum = denemeCoz('kimya 5 doğru 2 yanlış coğrafya şöyle böyle geçti')
+    expect(belirsizYorum.deneme?.dersler).toEqual([{ dersId: 'kimya', dogru: 5, yanlis: 2 }])
+    expect(belirsizYorum.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it('g) gerileme ve dikte düzeltmeleri: YDT neti, toplamda da, bölüm başlığı, tablo onlukları, sıralama ve dikte', () => {
+    expect(denemeCoz('ydt den 71,25 net', 'ydt')).toMatchObject({
+      deneme: { toplamNet: 71.25 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('ingilizce 66.25 net geldi', 'ydt')).toMatchObject({
+      deneme: { toplamNet: 66.25 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('abi ydt çok iyi geçti ingilizce 74 doğru 3 yanlış', 'ydt')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'ydt', dogru: 74, yanlis: 3 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('Türkçe 32 doğru 4 yanlış toplamda da 80 net')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 32, yanlis: 4 }], toplamNet: 80 },
+      anlasilmayan: [],
+    })
+    expect(
+      denemeCoz(
+        'sosyal bilimler 1 testinde edebiyat 20 doğru 4 yanlış tarih 1 7 doğru 3 yanlış coğrafya 1 4 doğru 2 yanlış',
+        'ayt-soz',
+      ),
+    ).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'edebiyat', dogru: 20, yanlis: 4 },
+          { dersId: 'tarih1', dogru: 7, yanlis: 3 },
+          { dersId: 'cografya1', dogru: 4, yanlis: 2 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(
+      denemeCoz('yalnız edebiyat ve tarih çözdüm edebiyat 20 doğru 4 yanlış tarih 6 doğru 4 yanlış', 'ayt-ea'),
+    ).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'edebiyat', dogru: 20, yanlis: 4 },
+          { dersId: 'tarih1', dogru: 6, yanlis: 4 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(
+      denemeCoz('sonra sosyale baktım tarih 4 doğru 1 yanlış coğrafya 3 doğru 2 yanlış felsefe 5 doğru din 4 doğru 1 yanlış'),
+    ).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'tarih', dogru: 4, yanlis: 1 },
+          { dersId: 'cografya', dogru: 3, yanlis: 2 },
+          { dersId: 'felsefe', dogru: 5, yanlis: 0 },
+          { dersId: 'din', dogru: 4, yanlis: 1 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('türkçe mat fen doğru 20 20 12 yanlış 5 6 7')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'turkce', dogru: 20, yanlis: 5 },
+          { dersId: 'matematik', dogru: 20, yanlis: 6 },
+        ],
+        toplu: [{ grup: 'fen', dogru: 12, yanlis: 7 }],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('mat 28 doğru 7 yanlış 5 boş fizik boş 3 9 doğru 2 yanlış', 'ayt-say')).toMatchObject({
+      deneme: {
+        dersler: [
+          { dersId: 'matematik', dogru: 28, yanlis: 7 },
+          { dersId: 'fizik', dogru: 9, yanlis: 2 },
+        ],
+      },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('sıralamam 50 bin geliyo tahmini türkçe 30 doğru 5 yanlış')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 30, yanlis: 5 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('kanka tyt 90 net 😍 sıralama 35 bin falan')).toMatchObject({
+      deneme: { toplamNet: 90 },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz('Türkçe 30 doğru 5 yalnız')).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 30, yanlis: 5 }] },
+      anlasilmayan: [],
+    })
+    expect(denemeCoz("TYT'ye girdim. Türkçe 29. Doğru. 6 yanlış.")).toMatchObject({
+      deneme: { dersler: [{ dersId: 'turkce', dogru: 29, yanlis: 6 }] },
+      anlasilmayan: [],
+    })
+  })
+})

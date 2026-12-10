@@ -219,15 +219,40 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 | toplam net | `toplam netim 85`, `toplam 80 net`, `ydt'den 60 net` | toplamNet |
 | boşlu sonuç | `matematik 20 doğru 5 yanlış 2 boş`, `20D5Y2B`, `2 boşum var 30 doğru 5 yanlış`, `boş 4`, `fen 10 doğru 4 yanlış 2 boş` | 20/5 (boş kaydedilmez) |
 | boş yok | `boşum yok`, `hiç boş bırakmadım`, `boşları saymadım` | sonucu değiştirmez |
+| boş + gerisi doğru | `türkçede 2 boş bıraktım gerisi doğru`, `fen 4 boş 2 yanlış gerisi doğru` | kalanı doğru (`soruSayisi − b − y`) |
+| N'de N / N'ta N | `matematik 40ta 40`, `türkçe 40ta 37 3 yanlış`, `tarih 12de 11`, `sosyal 20 de 20` | M sorudan K doğru (+ varsa Y yanlış) |
+| ders sonucu + ders neti | `türkçe 36 doğru 4 yanlış 35 net`, `edebiyat 21 doğru 3 yanlış 20,25 net` | `d − y/katsayı` ile tutarlıysa net sessizce yutulur, tutarsızsa anlaşılmayan |
+| kıyas / ortalama / hedef | `geçen denemeden 5 net fazla`, `ortalamam 75 net`, `hedefim 95 net ama 84 net geldi`, `önceki 64.5 şimdi 70.75 net` | kıyas/ortalama/hedef neti atlanır, varsa güncel net alınır |
+| doğrular / yanlışlar listesi | `doğrularım türkçe 30 mat 25 yanlışlarım türkçe 5 mat 8` | her dersin doğru ve yanlışı birleşir |
+| sütunlu / etiketli tablo | `türkçe mat \n doğru 32 24 \n yanlış 5 9`, `türkçe mat fen sosyal doğru 30 25 10 15 yanlış 6 8 4 3` | satır sırasıyla derslere dağıtılır |
+| harf önde D/Y/B | `türkçe d 33 y 5 b 2` | 33/5 (boş kaydedilmez) |
+| noktalı sıra ve ekli numaralı | `1. tarih 9 doğru 1 yanlış 2. tarih 10 doğru`, `tarih 2nin hepsi doğru` | `tarih1` / `tarih2` (`cografya1` / `cografya2`) |
+| hepsi doğru sayısı | `türkçe:30 mat:25 sos:15 fen:10 hepsi doğru sayısı` | hepsi `N` doğru / `0` yanlış |
 
 - Tek etiketin yanına etiketsiz bir sayı eklenmişse (`türkçe 30 doğru 5`) hangisi
   olduğu belirsizdir: parça `anlasilmayan`a gider. Tek çıplak sayı (`türkçe 25`) da öyle.
-- `N net` ders ya da grup adının hemen ardındaysa o dersin netidir: kaydedilmez,
-  `anlasilmayan`a gider ve toplam net sayılmaz. Sınav adı, `toplam` ya da adsız net
-  toplam nettir. Tek dersli şablonda (YDT) ders neti denemenin netidir.
-- Sayısız söylenen ad (`kimya yapmadım`, `matematik yok yok önce…`) başka veri varken
-  sessizce kayıt dışı kalır; `hiç` + olumsuz fiil ya da `hepsini boş` 0/0'dır. Mesajda
-  hiç veri yoksa yalın ad kullanıcıya sorulur.
+- `N net` ders ya da grup adının hemen ardındaysa (veya `otuz üç buçuk net çıktı türkçeden`
+  gibi sonrasındaki ders adının başka sonucu yoksa) o dersin netidir: kaydedilmez,
+  `anlasilmayan`a gider ve toplam net sayılmaz. Ders sonucunun (`d`, `y`) hemen ardındaki
+  net de o dersin netidir; `d − y/katsayı` ile tutarlıysa sessizce yutulur, tutarsızsa
+  `anlasilmayan`a gider. Sınav adı, `toplam` ya da adsız güncel net toplam nettir.
+  Tek dersli şablonda (YDT) ders neti denemenin netidir.
+- Kıyas (`geçen denemeden 5 net fazla`, `geçen hafta 72 netti`), ortalama (`ortalamam 75 net`),
+  hedef (`hedefim 95 net`) ve sıralama (`sıralamam 50 bin geliyo`) ifadeleri güncel
+  denemenin sonucu sayılmaz ve `anlasilmayan`a atılmaz.
+- Sayısız söylenen ad (`kimya yapmadım`, `matematik yok yok önce…`, başlık ya da son kesilme)
+  başka veri varken sessizce kayıt dışı kalır; aynı dersin veya grup üye derslerinin hemen
+  ardından sonucu veriliyorsa önündeki geçiş/yorum sözü (`sosyale baktım tarih 4 doğru…`,
+  `sosyal bilimler 1 testinde edebiyat…`, `abi ydt çok iyi geçti ingilizce 74 doğru…`)
+  kayıt dışı kalır. `hiç` + olumsuz fiil, `Fen'i boş bıraktım` ya da
+  `hepsini boş` 0/0'dır. Sayı taşımayan belirsiz yorum (`coğrafya şöyle böyle geçti`) ise
+  `anlasilmayan`a gider. Mesajda hiç veri yoksa yalın ad kullanıcıya sorulur.
+- Dikte kaynaklı noktalama (`29. Doğru.`) ve sayı ardındaki homofon (`5 yalnız`) deneme
+  kipinde sayı + sonuç etiketine düzeltilir.
+- Ders düzeltmesi (`tarih 2 doğru 1 yanlış değil ya tarih ikiden 9 doğru 2 yanlış`) ardından
+  yeni bir ders geliyorsa önceki iptal edilmiş sayılır.
+- Felsefe Grubu alt dalları (`mantık`, `psikoloji`, `sosyoloji`) ayrı söylenirse `felsefe`
+  altında toplanır.
 - Hiçbir ada bağlanmayan sonuç (`deneme çözdüm 30 doğru 5 yanlış`, bir dersten sonra
   gelen ikinci doğru/yanlış takımı) bir derse yazılmaz; `anlasilmayan`a gider, öndeki
   dersi düşürmez. Parçada düzeltme sözü (`yok`, `pardon`, `değil`) varsa takımlar ayrılmaz.
