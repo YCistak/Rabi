@@ -170,6 +170,7 @@ describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
     ['fizik 20 soru, yok yanlış söyledim 25 soru 4 yanlış', 'soru', 'fizik 25 soru 4 yanlış'],
     ['✅ mat 40\n✅ türkçe 30\n❌ fizik', 'soru', 'mat 40\ntürkçe 30\nhiç fizik'],
     ['a) mat 30 b) fiz 20', 'soru', 'mat 30 fiz 20'],
+    ['fen 12 3 sos 15 2 boş 3 toplam 61,5 net', 'deneme', 'fen 12 doğru 3 yanlış sosyal 15 doğru 2 yanlış 3 boş toplam 61,5 net'],
   ] as const)('%s', (girdi, kip, beklenen) => {
     expect(sesliOnisle(girdi, kip)).toBe(beklenen)
   })

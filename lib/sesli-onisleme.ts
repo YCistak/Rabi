@@ -293,6 +293,10 @@ function harfOkunuslari(metin: string): string {
 // --- 5. Ayraçlı sonuç ---
 
 const AYRAC_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|${SONRAKI_ETIKET})`
+// "sos 15 2 boş 3"te "boş" 2'nin değil 3'ün ön-etiketidir; ardından çıplak sayı gelen
+// etiket önceki iki sayının doğru/yanlışa açılmasını engellemez.
+const CIPLAK_SONRAKI_ETIKET = `(?:\\s+(?:(?:dogru|yanlis|bos)(?!\\s+\\d+(?!\\s*(?:dogru|yanlis|bos|[dyb]${SAG})))|net|soru|tane|test|dakika|saat|sayfa)|\\s+[dyb]${SAG})`
+const CIPLAK_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|${CIPLAK_SONRAKI_ETIKET})`
 
 /** "DERS 32/4", "DERS: 18/6", "40 soru 32-6" → doğru/yanlış. Yalnız ders adından ya da soru sayısından sonra. */
 function ayracliSonuclar(metin: string): string {
@@ -430,7 +434,7 @@ function ciplakIkiSayi(metin: string): string {
   const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
   return golgedeDegistir(
     metin,
-    `(${DERS_EKLI}(?:\\s*:)?\\s+)(\\d+)\\s+(\\d+)(?!\\s+\\d)${AYRAC_SONRASI_DEGIL}`,
+    `(${DERS_EKLI}(?:\\s*:)?\\s+)(\\d+)\\s+(\\d+)(?!\\s+\\d)${CIPLAK_SONRASI_DEGIL}`,
     // "mat 15 2. deneme": ikinci sayı sıra numarasıdır, yanlış sayısı değil.
     (es, ozgun) => (tuzakCakisirMi(tuzaklar(), es.index, es.index + es[0].length) ? null : `${ozgun(1)}${ozgun(2)} doğru ${ozgun(3)} yanlış`),
   )
@@ -798,6 +802,10 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = tekrarlananBaslangic(m)
   m = duzeltmeleriUygula(m)
   m = rakamYenidenBaslama(m)
-  if (kip === 'deneme') m = ciplakIkiSayi(m)
+  if (kip === 'deneme') {
+    m = ciplakIkiSayi(m)
+    // Çıplak sayılar açıldıktan sonra geride kalan "boş 3" gibi ön-etiketli sayılar da kanonikleşsin.
+    m = onEtiketliSayilar(m)
+  }
   return m.replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/gm, '')
 }

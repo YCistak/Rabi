@@ -1377,4 +1377,34 @@ describe('soru kipinde tuzak sayılar ve hesaplı sayılar', () => {
     expect(ondalik.deneme?.dersler).toEqual([])
     expect(ondalik.anlasilmayan.length).toBeGreaterThan(0)
   })
+
+  it('akşam bir 20 daha matematik ve denemede günlük soru yönlendirmesi', () => {
+    const soru = soruCoz('akşam bir 20 daha matematik çözdüm')
+    expect(soru.sorular).toEqual([{ ders: 'Matematik', toplam: 20, dogru: 0, yanlis: 0 }])
+    expect(soru.anlasilmayan).toEqual([])
+
+    const deneme = sesliMetniCoz('bugün de 40 soru matematik çözdüm', {
+      sablonlar: SECENEK_SABLONLAR,
+      varsayilanSablonId: 'tyt',
+      kip: 'deneme',
+    })
+    expect(deneme.yanlisYer).toBe('soru')
+    expect(deneme.anlasilmayan).toEqual([])
+
+    const toplu = sesliMetniCoz('fen 12 3 sos 15 2 boş 3 toplam 61,5 net', {
+      sablonlar: SECENEK_SABLONLAR,
+      varsayilanSablonId: 'tyt',
+      kip: 'deneme',
+    })
+    expect(toplu.deneme).toEqual({
+      sablonId: 'tyt',
+      dersler: [],
+      toplu: [
+        { grup: 'fen', dogru: 12, yanlis: 3 },
+        { grup: 'sosyal', dogru: 15, yanlis: 2 },
+      ],
+      toplamNet: 61.5,
+    })
+    expect(toplu.anlasilmayan).toEqual([])
+  })
 })
