@@ -86,6 +86,8 @@ import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
 import { CevrimiciSayfasi, HesapEkrani } from '@/components/ekranlar/cevrimici'
+import { BirlikteEkrani } from '@/components/birlikte/ekran'
+import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
@@ -188,10 +190,17 @@ function RabiUygulamasi() {
     yuvayı söktüğünde kap yalnızca DOM'dan düşüyor, bileşen yaşıyor.
   */
   const [pomodoroDurumu, setPomodoroDurumu] = useState<PomodoroDurumu | null>(null)
+  /** Birlikte çalışma odasında mı (`OdaSaglayici` bildiriyor); odadayken tek başına sayaç açılmaz. */
+  const [odada, setOdada] = useState(false)
   const [pomodoroKalici, setPomodoroKalici] = useState<HTMLDivElement | null>(null)
   const [pomodoroYuvasi, setPomodoroYuvasi] = useState<HTMLDivElement | null>(null)
   // Sunucuda `document` yok; kap ilk çizimden sonra kuruluyor.
   useEffect(() => setPomodoroKalici(document.createElement('div')), [])
+  // Odadayken Pomodoro'ya giden her yol (Araçlar, görev, bildirim) odaya çıkar:
+  // iki sayaç birden işleseydi aynı süre iki kez yazılırdı.
+  useYerlesimEtkisi(() => {
+    if (odada && ekran === 'pomodoro') setEkran('birlikte')
+  }, [odada, ekran])
   useLayoutEffect(() => {
     if (pomodoroYuvasi && pomodoroKalici && pomodoroKalici.parentElement !== pomodoroYuvasi) {
       pomodoroYuvasi.appendChild(pomodoroKalici)
@@ -1450,6 +1459,14 @@ function RabiUygulamasi() {
                 }}
               />
             )}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'birlikte' && (
+              <BirlikteEkrani
+                ad={ayarlar.ad}
+                onCik={() => setEkran(null)}
+                onPomodoro={() => setEkran('pomodoro')}
+                onArkadasEkle={() => setEkran('arkadaslar')}
+              />
+            )}
             {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'hesap' && <HesapEkrani ad={ayarlar.ad} />}
             {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (ekran === 'arkadaslar' || ekran === 'haftalik-siralama') && (
               <CevrimiciSayfasi sayfa={ekran} ad={ayarlar.ad} />
@@ -1587,7 +1604,7 @@ function RabiUygulamasi() {
     </div>
   )
 
-  return (
+  const govde = (
     <>
       {icerik}
       {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
@@ -1608,7 +1625,8 @@ function RabiUygulamasi() {
             // `geriGit` değil: o önce üstteki katmanı kapatıyor ve o katman
             // tam da bu çağrıyı yapan sahne — kendini yeniden çağırırdı.
             onArkaPlan={() => setEkran(null)}
-            baslatIstegi={pomodoroIstegi}
+            onBirlikte={process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && !tanitim.tanitimdaMi ? () => setEkran('birlikte') : undefined}
+            baslatIstegi={odada ? null : pomodoroIstegi}
           />
           </GeriBaglami.Provider>,
           pomodoroKalici,
@@ -1643,6 +1661,32 @@ function RabiUygulamasi() {
       {acilisBitti && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && <GuncellemeSeridi kol={guncelleme} />}
       {gecis !== 'yok' && <KurulumGecisi soluyor={gecis === 'soluyor'} />}
     </>
+  )
+
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return govde
+  return (
+    <OdaSaglayici
+      acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi}
+      ekranda={ekran === 'birlikte' && denemeFormu === null}
+      saatGizli={genelTest !== null}
+      mesguliyet={{ turCanli: pomodoroDurumu?.canli === true, formAcik: denemeFormu !== null, testAcik: genelTest !== null }}
+      onOdada={setOdada}
+      onAc={() => {
+        setDenemeFormu(null)
+        setEkran('birlikte')
+      }}
+      onKatil={() => {
+        // Onay alındı (`katilmaSorusu`). Süren tur: bileşen sökülünce sayacı, bildirimi ve odak kilidini kendisi bırakıyor.
+        tumKatmanlariKapat()
+        if (genelTest !== null) genelTestiBitir(genelTest)
+        setPomodoroDurumu(null)
+        setDenemeFormu(null)
+        setEkran('birlikte')
+      }}
+      onSeansBitti={(seans) => setPomodoroGecmis((o) => [...o, seans])}
+    >
+      {govde}
+    </OdaSaglayici>
   )
 }
 

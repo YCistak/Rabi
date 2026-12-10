@@ -1,7 +1,7 @@
 import type { BulutDepo } from './arayuzler/depo'
 import type { ArkadasServisi } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
-import type { OdaServisi } from './arayuzler/oda'
+import type { OdaDavetiKaydi, OdaServisi } from './arayuzler/oda'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
 import { RIZA_SURUMU } from './riza'
 
@@ -57,4 +57,14 @@ export async function odaServisiAl(uid: string, kullaniciAdi: string, dogrulanmi
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/oda')
   return m.firebaseOdaOlustur(uid, kullaniciAdi, dogrulanmis)
+}
+
+/**
+ * Gelen oda davetlerinin canlı dinleyicisi (yalnız Firestore; oda bağlantısı
+ * açmaz). Dönen işlev aboneliği keser. Bayrak kapalıyken hiçbir şey yüklenmez.
+ */
+export async function odaDavetleriniDinle(uid: string, fn: (davetler: OdaDavetiKaydi[]) => void): Promise<() => void> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
+  const m = await import('./firebase/oda-davet')
+  return m.firebaseOdaDavetleriniDinle(uid, fn)
 }

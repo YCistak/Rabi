@@ -6,23 +6,25 @@
  * düğme işlevleri ve yaşam döngüsü var. Firebase'i bilmez.
  *
  * Bağlantı yaşam döngüsü (Spark: 100 eşzamanlı RTDB bağlantısı): bağlantı
- * yalnız kullanıcı "Çalışma Odası"nı AÇINCA kurulur; kapatınca, ekrandan
- * çıkınca (bileşen sökülünce) odadan ayrılıp `goOffline` yapılır; uygulama
+ * yalnız oda kurulurken ya da davete katılırken açılır. Kanca uygulama
+ * kabuğunda yaşıyor (`components/birlikte/saglayici.tsx`): Pomodoro gibi oda da
+ * başka ekrana geçince sürer. Ayrılınca `goOffline` yapılır; uygulama
  * `ARKA_PLAN_BEKLEME_MS`'den uzun arka planda kalırsa da kapatılır.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ArkadasKaydi } from './arayuzler/arkadas'
-import type { OdaDavetiKaydi, OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
-import type { Sonuc } from './hata'
-import { odaServisiAl } from './kablolama'
+import type { OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
+import { tamam, type Sonuc } from './hata'
+import { arkadasServisiAl, odaServisiAl } from './kablolama'
+import type { OdaKimligi } from './oda-davet-kolu'
 import { sayacHesapla, type SayacGorunumu } from './oda/mantik'
 import { seansKarari } from './oda/seans'
-import { ARKA_PLAN_BEKLEME_MS } from './sozlesme/oda-yollar'
+import { ARKA_PLAN_BEKLEME_MS, ODA_KAPASITESI } from './sozlesme/oda-yollar'
 import { yeniId } from '../utils'
 import type { PomodoroSeans } from '../types'
 
-export type OdaFazi = 'kapali' | 'baglaniyor' | 'hazir' | 'odada'
+export type OdaFazi = 'kapali' | 'baglaniyor' | 'odada'
 export type OdaBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
 
 export type OdaKolu = {
@@ -31,44 +33,44 @@ export type OdaKolu = {
   /** Sunucu saatine göre ortak sayaç (her saniye tazelenir). */
   sayac: SayacGorunumu
   sahipMi: boolean
-  davetler: OdaDavetiKaydi[]
   /** Davet edilmiş ama henüz girmemiş arkadaşlar (uid → ad). */
   bekleyenler: Array<{ uid: string; kullaniciAdi: string }>
-  /** Davet edilebilecek arkadaşlar (odada/davetli olmayanlar). */
+  /** Davet edilebilecek arkadaşlar (odada/davetli olmayanlar); oda doluysa boş. */
   davetEdilebilir: ArkadasKaydi[]
+  arkadasYok: boolean
   mesgul: boolean
   bilgi: OdaBilgisi | null
-  ac: () => Promise<void>
+  /** Odadaki hesap; oda dışında `null`. */
+  uid: string | null
+  /** Sayacın bu telefonun saatine göre bitişi; işlemiyorsa `null`. */
+  bitisZamani: number | null
+  /** Bağlanır, kendi odanı kurar ve girer. */
+  odaKur: (kim: OdaKimligi) => Promise<void>
+  /** Odadan ayrılır ve bağlantıyı kapatır. */
   kapat: () => Promise<void>
-  odaKur: () => Promise<void>
   davetEt: (uid: string) => Promise<void>
   davetiGeriAl: (uid: string) => Promise<void>
-  davetiKabulEt: (odaKodu: string) => Promise<void>
-  davetiReddet: (odaKodu: string) => Promise<void>
+  davetiKabulEt: (kim: OdaKimligi, odaKodu: string) => Promise<void>
+  davetiReddet: (kim: OdaKimligi, odaKodu: string) => Promise<void>
   sayacBaslat: (asama: SayacAsamasi, dakika: number) => Promise<void>
   sayacDuraklat: () => Promise<void>
   sayacDevam: () => Promise<void>
-  ayril: () => Promise<void>
-}
-
-type Girdi = {
-  uid: string | null
-  kullaniciAdi: string | null
-  /** Arkadaş özellikleri açık mı (giriş + rıza + doğrulama + kullanıcı adı). */
-  aktif: boolean
-  arkadaslar: ArkadasKaydi[]
-  /** Odada biten çalışma turu: yerel pomodoro geçmişine normal kayıt olarak eklenir. */
-  onSeansBitti: (seans: PomodoroSeans) => void
 }
 
 const BOS_SAYAC = sayacHesapla(null, 0)
 
-export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: Girdi): OdaKolu {
+/** `onSeansBitti`: odada biten çalışma turu, yerel pomodoro geçmişine normal kayıt olarak eklenir. */
+export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   const servis = useRef<OdaServisi | null>(null)
   const dinlemeyiBirak = useRef<(() => void) | null>(null)
   const [faz, setFaz] = useState<OdaFazi>('kapali')
   const [oda, setOda] = useState<OdaGorunumu | null>(null)
-  const [davetler, setDavetler] = useState<OdaDavetiKaydi[]>([])
+  const [uid, setUid] = useState<string | null>(null)
+  const [arkadaslar, setArkadaslar] = useState<ArkadasKaydi[]>([])
+  /** Bağlantıyı açıp kapatan işler sırayla: biri kapatırken öteki açmasın (bağlantı tek ve ortak). */
+  const sira = useRef<Promise<unknown>>(Promise.resolve())
+  /** Her kapanışta artar: bağlanırken vazgeçilirse sonradan odaya girilmesin. */
+  const niyet = useRef(0)
   const [simdi, setSimdi] = useState(0)
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<OdaBilgisi | null>(null)
@@ -88,64 +90,59 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
     dinlemeyiBirak.current = null
   }, [])
 
-  /** Odadan ve bağlantıdan tamamen çık (ekran kapanışı, arka plan, kullanıcı). */
+  const siraya = useCallback(<T,>(is: () => Promise<T>): Promise<T> => {
+    const s = sira.current.then(is, is)
+    sira.current = s.catch(() => undefined)
+    return s
+  }, [])
+
+  /** Odadan ve bağlantıdan tamamen çık (Ayrıl, arka plan, hesap değişimi). */
   const kapat = useCallback(async () => {
+    niyet.current++
     dinlemeyiDurdur()
     const s = servis.current
     servis.current = null
     setOda(null)
+    setUid(null)
     setFaz('kapali')
-    if (s) await s.kapat()
-  }, [dinlemeyiDurdur])
-
-  const davetleriYenile = useCallback(async () => {
-    const s = servis.current
-    if (!s) return
-    const d = await s.gelenDavetler()
-    if (!hataBildir(d)) setDavetler(d.deger)
-  }, [hataBildir])
+    setBilgi(null)
+    if (s) await siraya(() => s.kapat())
+  }, [dinlemeyiDurdur, siraya])
 
   const dinle = useCallback(
     (kod: string) => {
       const s = servis.current
       if (!s) return
       dinlemeyiDurdur()
-      let goruldu = false
       dinlemeyiBirak.current = s.odayiDinle(kod, (g) => {
         if (g) {
-          goruldu = true
           setOda(g)
           setFaz('odada')
-        } else if (goruldu) {
+        } else {
           // Oda silindi ya da iznimiz kalktı.
-          setOda(null)
-          setFaz('hazir')
-          setBilgi({ tur: 'bilgi', metin: 'Oda kapandı.' })
-          dinlemeyiDurdur()
+          void kapat().then(() => setBilgi({ tur: 'bilgi', metin: 'Oda kapandı.' }))
         }
       })
+      // İlk bildirim "oda yok" olduysa abonelik kapanıştan sonra atandı.
+      if (!servis.current) dinlemeyiDurdur()
     },
-    [dinlemeyiDurdur],
+    [dinlemeyiDurdur, kapat],
   )
 
-  const ac = useCallback(async () => {
-    if (!aktif || !uid || !kullaniciAdi || servis.current) return
-    setFaz('baglaniyor')
-    setBilgi(null)
-    const s = await odaServisiAl(uid, kullaniciAdi, () => true)
+  /** Bağlantıyı açar; zaten açıksa (aynı hesap) olduğu gibi kullanır. */
+  const ac = useCallback(async (kim: OdaKimligi): Promise<boolean> => {
+    if (servis.current) return true
+    const s = await odaServisiAl(kim.uid, kim.kullaniciAdi, () => true)
     if (!s) {
       setFaz('kapali')
-      setBilgi({ tur: 'hata', metin: 'Çalışma Odası bu sürümde kapalı.' })
-      return
+      setBilgi({ tur: 'hata', metin: 'Birlikte çalışma bu sürümde kapalı.' })
+      return false
     }
     servis.current = s
+    setUid(kim.uid)
     s.baglan()
-    // Ekran açılışı temizliği: bayat/boş kendi odan silinir; sonra davetler okunur.
-    await s.bayatTemizle()
-    setSimdi(s.sunucuSimdi())
-    setFaz('hazir')
-    await davetleriYenile()
-  }, [aktif, uid, kullaniciAdi, davetleriYenile])
+    return true
+  }, [])
 
   /** Bir işlem: meşgul işareti, hata ise ileti. */
   const islem = useCallback(
@@ -165,19 +162,41 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
     [hataBildir],
   )
 
-  const girOda = useCallback(
-    async (kod: string) => {
-      const r = await islem((s) => s.katil(kod, 'calisiyor'))
-      if (r?.tamam) dinle(kod)
-      else await davetleriYenile()
+  /** Bağlan, odaya gir. `kodAl` sahibinde odayı kurar, davetlide davetin kodunu verir. */
+  const gir = useCallback(
+    (kim: OdaKimligi, kodAl: (s: OdaServisi) => Promise<Sonuc<string>>) => {
+      // Hemen: ekran bu arada ikinci bir oda kurmaya kalkmasın.
+      setFaz('baglaniyor')
+      setBilgi(null)
+      const benim = niyet.current
+      return siraya(async () => {
+        if (benim !== niyet.current) return
+        if (!(await ac(kim))) return
+        if (benim !== niyet.current) {
+          const s = servis.current
+          servis.current = null
+          setUid(null)
+          await s?.kapat()
+          return
+        }
+        const k = await islem(kodAl)
+        const r = k?.tamam ? await islem((s) => s.katil(k.deger, 'calisiyor')) : null
+        const s = servis.current
+        if (!s) return // bu sırada vazgeçildi
+        setSimdi(s.sunucuSimdi())
+        if (k?.tamam && r?.tamam) {
+          dinle(k.deger)
+          return
+        }
+        // Girilemedi: bağlantı boşuna açık kalmasın, hata ekranda dursun.
+        servis.current = null
+        setUid(null)
+        setFaz('kapali')
+        await s.kapat()
+      })
     },
-    [islem, dinle, davetleriYenile],
+    [siraya, ac, islem, dinle],
   )
-
-  const odaKur = useCallback(async () => {
-    const r = await islem((s) => s.odaOlustur())
-    if (r?.tamam) await girOda(r.deger)
-  }, [islem, girOda])
 
   const kod = oda?.kod ?? null
 
@@ -191,6 +210,7 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
   }, [faz])
 
   const sayac = oda ? sayacHesapla(oda.sayac, simdi) : BOS_SAYAC
+  const saatFarki = servis.current ? servis.current.sunucuSimdi() - Date.now() : 0
 
   // Tamamlanan çalışma turu → yerel pomodoro geçmişi (yerel depo tek doğru kaynak).
   useEffect(() => {
@@ -228,7 +248,7 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
     }
   }, [faz, kapat])
 
-  // Ekrandan çıkınca: odadan ayrıl ve bağlantıyı kapat.
+  // Kabuk sökülürse (pratikte uygulama kapanırken): odadan ayrıl ve bağlantıyı kapat.
   useEffect(() => {
     return () => {
       dinlemeyiBirak.current?.()
@@ -239,39 +259,65 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
     }
   }, [])
 
+  const sahipMi = Boolean(oda && uid && oda.sahip === uid)
+
+  // Davet listesi yalnız sahibe gerekiyor (sahiplik devralınınca da); okuma önbellekli.
+  useEffect(() => {
+    if (!sahipMi || !uid) return
+    let iptal = false
+    void arkadasServisiAl(uid, () => true)
+      .then((s) => s?.arkadaslar())
+      .then((l) => {
+        if (!iptal && l && !hataBildir(l)) setArkadaslar(l.deger)
+      })
+    return () => {
+      iptal = true
+    }
+  }, [sahipMi, uid, hataBildir])
+
   const izinli = new Set(oda?.izinli ?? [])
   const bekleyenler = (oda?.izinli ?? [])
     .filter((u) => u !== oda?.sahip && !oda?.uyeler.some((m) => m.uid === u))
     .map((u) => ({ uid: u, kullaniciAdi: arkadaslar.find((a) => a.uid === u)?.kullaniciAdi ?? 'davetli' }))
-  const sahipMi = Boolean(oda && uid && oda.sahip === uid)
 
   return {
     faz,
     oda,
     sayac,
     sahipMi,
-    davetler,
     bekleyenler,
-    davetEdilebilir: arkadaslar.filter((a) => !izinli.has(a.uid)),
+    davetEdilebilir: izinli.size >= ODA_KAPASITESI ? [] : arkadaslar.filter((a) => !izinli.has(a.uid)),
+    arkadasYok: arkadaslar.length === 0,
     mesgul,
     bilgi,
-    ac,
+    uid,
+    bitisZamani: sayac.durum === 'calisiyor' && oda?.sayac ? oda.sayac.baslangic + oda.sayac.kalanSn * 1000 - saatFarki : null,
+    odaKur: (kim) =>
+      gir(kim, async (s) => {
+        // Yeni oda kurmadan önce bayat kendi odan silinir.
+        await s.bayatTemizle()
+        return s.odaOlustur()
+      }),
     kapat,
-    odaKur,
     davetEt: async (hedef) => {
       if (!kod) return
-      const r = await islem((s) => s.davetEt(kod, hedef))
-      if (r?.tamam) setBilgi({ tur: 'bilgi', metin: 'Davet gönderildi.' })
+      await islem((s) => s.davetEt(kod, hedef))
     },
     davetiGeriAl: async (hedef) => {
       if (!kod) return
       await islem((s) => s.davetiGeriAl(kod, hedef))
     },
-    davetiKabulEt: girOda,
-    davetiReddet: async (odaKodu) => {
-      await islem((s) => s.davetiReddet(odaKodu))
-      await davetleriYenile()
-    },
+    davetiKabulEt: (kim, odaKodu) => gir(kim, async () => tamam(odaKodu)),
+    // Davet odada değilken geliyor: odadaki yeri boşaltmak için bağlantı kısa süre açılır.
+    davetiReddet: (kim, odaKodu) =>
+      siraya(async () => {
+        if (servis.current) return void (await servis.current.davetiReddet(odaKodu))
+        const s = await odaServisiAl(kim.uid, kim.kullaniciAdi, () => true)
+        if (!s) return
+        s.baglan()
+        await s.davetiReddet(odaKodu)
+        await s.kapat()
+      }),
     sayacBaslat: async (asama, dakika) => {
       if (!kod) return
       await islem((s) => s.sayacIstegiYap(kod, { tur: 'baslat', asama, toplamSn: dakika * 60 }))
@@ -283,13 +329,6 @@ export function useOda({ uid, kullaniciAdi, aktif, arkadaslar, onSeansBitti }: G
     sayacDevam: async () => {
       if (!kod) return
       await islem((s) => s.sayacIstegiYap(kod, { tur: 'devam' }))
-    },
-    ayril: async () => {
-      dinlemeyiDurdur()
-      setOda(null)
-      setFaz('hazir')
-      await islem((s) => s.ayril())
-      await davetleriYenile()
     },
   }
 }

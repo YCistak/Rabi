@@ -41,11 +41,14 @@ export type Ekran =
   | 'hesap'
   | 'arkadaslar'
   | 'haftalik-siralama'
+  /** Birlikte çalışma odası — Pomodoro'dan ya da davetle; aynı bayrakla. */
+  | 'birlikte'
 
 /** Sekmeden değil başka bir ekrandan açılanlar; geri onları o ekrana döndürür. */
 const UST_EKRAN: Partial<Record<Ekran, Ekran>> = {
   yasal: 'ayarlar',
   'geri-bildirim': 'ayarlar',
+  birlikte: 'pomodoro',
 }
 
 /** Geri gidince açılacak ekran; `null` ise sekmenin kendisi. */
