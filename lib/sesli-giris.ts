@@ -685,6 +685,8 @@ function dersleriTara<T>(
 
 const NET_DESENI =
   /(?<![a-z0-9])(\d+)(?:(?:[.,]|\s*(?:virgul|nokta)\s*)(\d+)|\s+(bucuk))?\s*net[a-z0-9]*(?![a-z0-9])/g
+const ON_NET_DESENI =
+  /(?<![a-z0-9])net(?:i|im|imiz|in)?(?:\s*[:=]\s*|\s+)(\d+)(?:(?:[.,]|\s*(?:virgul|nokta)\s*)(\d+)|\s+(bucuk))?(?!\s*(?:net|dogru|yanlis|bos|soru|tane|[dyb](?![a-z0-9])))(?![a-z0-9])/g
 // "ayrıca" bağlacındaki "ay", süre birimi değildir; aksi hâlde önceki
 // dersin soru sayısı da bağlaçla birlikte maskelenir.
 const SURE_DESENI = /(?<![a-z0-9])\d+(?:[.,]\d+)?(?:\s+bucuk)?\s+(?:saat|dakika|dk|saniye|sn|gun|hafta|ay(?!rica)|yil)\w*(?![a-z0-9])/g
@@ -717,10 +719,12 @@ function bosluklaMaskele(metin: string, desen: RegExp, onEslesme?: (es: RegExpEx
 /** Net ifadelerini ayıklar ve ders doğru/yanlış sayılarına karışmaması için maskeler. */
 function netAyiklaVeMaskele(metin: string): { temizMetin: string; net: number | null } {
   let net: number | null = null
-  const temizMetin = bosluklaMaskele(metin, NET_DESENI, (es) => {
+  const onEslesme = (es: RegExpExecArray) => {
     const deger = es[2] !== undefined ? Number(`${es[1]}.${es[2]}`) : es[3] ? Number(es[1]) + 0.5 : Number(es[1])
     if (net === null && Number.isFinite(deger) && deger >= 0 && deger <= EN_COK_SORU) net = deger
-  })
+  }
+  let temizMetin = bosluklaMaskele(metin, NET_DESENI, onEslesme)
+  temizMetin = bosluklaMaskele(temizMetin, ON_NET_DESENI, onEslesme)
   return { temizMetin, net }
 }
 
@@ -737,6 +741,7 @@ function soruDisiSayilariAyir(kesit: string): { temizMetin: string; maskeler: Sa
     })
 
   let temizMetin = maskele(kesit, NET_DESENI, 'net', false)
+  temizMetin = maskele(temizMetin, ON_NET_DESENI, 'net', false)
   temizMetin = maskele(temizMetin, SURE_DESENI, 'sure', true)
   temizMetin = maskele(temizMetin, SIRA_DESENI, 'sira', false)
   temizMetin = maskele(temizMetin, TEST_SIRA_DESENI, 'test', true)
@@ -777,9 +782,9 @@ const SONUC_BAGLACI_DESENI = '(?:\\s+ise)?'
 const KALAN_SONUC_DESENI =
   /(?<![a-z0-9])(?:(?:geri\s+)?kalan(?:i|lari)?|gerisi(?:ni)?)\s+(?:ise\s+|d[ea]\s+)?(dogru|yanlis|bos)\w*(?![a-z0-9])/g
 const SAYI_SON_ETIKETLERI: readonly { tur: SayiOgesi['tur']; desen: RegExp }[] = [
-  { tur: 'dogru', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9])`) },
-  { tur: 'yanlis', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*yanlis\\w*|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9])`) },
-  { tur: 'bos', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9])`) },
+  { tur: 'dogru', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9)])`) },
+  { tur: 'yanlis', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*yanlis\\w*|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9)])`) },
+  { tur: 'bos', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9)])`) },
   // Sonuçtan sonra denenir: "2'şer yanlış" her derse 2 yanlıştır, üleştirilen toplam değil.
   { tur: 'ulestirme', desen: /^\s*'?\s*(?:ser|sar|er|ar)(?![a-z0-9])/ },
 ]
@@ -1158,8 +1163,8 @@ function ikinciSonucuAyir(parca: string): number | null {
   return null
 }
 
-// Matematik/Türkçe/Felsefe testinin alt bölümleri: ayrı söylenen iki bölüm aynı derse toplanır.
-const ALT_BOLUM_DESENI = /^(?:geometri|geo|problem|paragraf|dil\s*bilgi|psikoloji|sosyoloji|mantik)/
+// Matematik/Türkçe/Felsefe/YDT testinin alt bölümleri: ayrı söylenen iki bölüm aynı derse toplanır.
+const ALT_BOLUM_DESENI = /^(?:geometri|geo|problem|paragraf|dil\s*bilgi|psikoloji|sosyoloji|mantik|kelime)/
 
 /**
  * Deneme ders sonucu. `bos` kaydedilmez; yalnız soru sayısı denetimine girer
@@ -1303,7 +1308,7 @@ const KIYAS_SKOR_DESENI =
   /(?<![a-z0-9])(?:gecen\s+(?:hafta|ay|gun|sefer|deneme\w*|tyt\w*|ayt\w*|ydt\w*)|onceki(?:\s+(?:deneme\w*|hafta|ay|sefer|tyt\w*|ayt\w*|ydt\w*))?|ortalama\w*|hedef\w*)(?:\s+(?:deneme\w*|sinav\w*|hafta|tyt\w*|ayt\w*|ydt\w*|d[ea]))*\s+(\d+(?:[.,]\d+)?)(?!\s*(?:\.|inci|nci|uncu|ncu|net|dogru|yanlis|bos|soru|tane|d(?![a-z])|y(?![a-z])|b(?![a-z])))\s*(?:(?:ydi|idi|du|tu|ti|di|yap\w*|cik\w*|gel\w*|al\w*|ol\w*|et\w*|bekl\w*)(?![a-z0-9]))?(?![a-z0-9])/g
 // "sıralamam 50 bin geliyo", "sıralama 35 bin falan": YKS sıralaması ders/deneme sonucu değildir.
 const SIRALAMA_DESENI =
-  /(?<![a-z0-9])(?:siralama\w*(?:\s*[:=])?(?:\s+(?:tahmini|yaklasik|ortalama|en\s+az|en\s+fazla|falan|icin|olarak))*\s+\d+(?:[.,]\d+)?(?:\s*(?:bin|milyon|k))?(?![a-z0-9])|\d+(?:[.,]\d+)?\s*(?:bin|milyon)(?:\s+(?:falan|civari|kadar|gel\w*|bekl\w*|ol\w*|siralama\w*))+(?![a-z0-9]))/g
+  /(?<![a-z0-9])(?:siralama\w*(?:\s*[:=])?(?:\s+(?:tahmini|yaklasik|ortalama|en\s+az|en\s+fazla|falan|icin|olarak))*\s+\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?(?:\s*(?:bin|milyon|k))?(?![a-z0-9])|\d+(?:[.,]\d+)?\s*(?:bin|milyon)(?:\s+(?:falan|civari|kadar|gel\w*|bekl\w*|ol\w*|siralama\w*))+(?![a-z0-9]))/g
 
 const LISTE_BASLIK_DESENI =
   /(?<![a-z0-9])(dogru|yanlis|bos)(?:lar(?:im|imiz|i)?|im|um)?(?:\s+sayilar(?:im|imiz|i)?)?(?![a-z0-9])\s*:?\s*/g
@@ -1356,6 +1361,7 @@ function numaraliAdlariNoktaIleTamamla(
     if (!es || es.index === undefined) return bulgu
     const no = es[1]!
     const temel = kok.startsWith('tar') ? 'tarih' : 'cografya'
+    if (!sablonDersleri.some((d) => d.id === `${temel}1` || d.id === `${temel}2`)) return bulgu
     const hedefId = `${temel}${no}`
     const hedef = sablonDersleri.find((d) => d.id === hedefId) ?? null
     if (!hedef && kipliDeneme) {
@@ -1620,12 +1626,12 @@ function denemeBolumleriniCoz(
   const bulunanEtiketleri = new Map<string, Set<string>>()
 
   const kayitEkle = (hedef: SablonDers | null, cozulen: DenemeSayilari | null, hamParca: string, etiket = '') => {
-    const sinir = sablon.tur === 'okul' ? EN_COK_SORU : Math.min(hedef?.soruSayisi ?? EN_COK_SORU, EN_COK_SORU)
+    const sinir = Math.min(hedef?.soruSayisi ?? EN_COK_SORU, EN_COK_SORU)
     // Boş kayda girmez ama söylenen d + y + b soru sayısını aşıyorsa sonuç imkânsızdır.
     const sayilar = cozulen ? { dogru: cozulen.dogru, yanlis: cozulen.yanlis } : null
     const soruToplami = cozulen ? cozulen.dogru + cozulen.yanlis + cozulen.bos : 0
     if (!hedef || !sayilar || sayilar.dogru < 0 || sayilar.yanlis < 0 || soruToplami > sinir) {
-      if (kipliDeneme && hedef && sayilar && soruToplami > sinir && sablon.tur !== 'okul') {
+      if (kipliDeneme && hedef && sayilar && soruToplami > sinir) {
         fazlaSoru.set(hedef.ad, hedef.soruSayisi)
         return
       }
@@ -1661,7 +1667,7 @@ function denemeBolumleriniCoz(
     const hamDenemeMetni = hazir.norm.slice(bolum.bas, bolum.son)
     // "önceki denemede 64.5 yapmıştım", "geçen sefer 62 ydi": kıyas puanı maskelenir.
     let temizMetin = bosluklaMaskele(hamDenemeMetni, KIYAS_SKOR_DESENI)
-    // "toplam netim 85" netin sayıdan önce söylendiği tek yaygın biçimdir.
+    // "toplam netim 85" ve "neti 78 çıktı denemenin": netin sayıdan önce geldiği biçimler.
     const netler: NetOgesi[] = []
     temizMetin = bosluklaMaskele(temizMetin, /(?<![a-z0-9])toplam(?:da)?(?:\s+(?:d[ea]|ise))?\s+net[a-z]*\s+(\d+)(?:(?:[.,]|\s*(?:virgul|nokta)\s*)(\d+)|\s+(bucuk))?(?![a-z0-9])/g, (es) => {
       const deger = es[2] !== undefined ? Number(`${es[1]}.${es[2]}`) : es[3] ? Number(es[1]) + 0.5 : Number(es[1])
@@ -1671,6 +1677,14 @@ function denemeBolumleriniCoz(
       const deger = es[2] !== undefined ? Number(`${es[1]}.${es[2]}`) : es[3] ? Number(es[1]) + 0.5 : Number(es[1])
       netler.push({ bas: es.index ?? 0, son: (es.index ?? 0) + es[0].length, deger, toplamSozu: false, kiyasMi: false })
     })
+    temizMetin = bosluklaMaskele(temizMetin, ON_NET_DESENI, (es) => {
+      const deger = es[2] !== undefined ? Number(`${es[1]}.${es[2]}`) : es[3] ? Number(es[1]) + 0.5 : Number(es[1])
+      const son = (es.index ?? 0) + es[0].length
+      const toplamSozu = /^\s*(?:(?:cikti|geldi|oldu|var)\s+)*(?:toplam\w*|genel|deneme\w*|tyt|ayt|ydt)(?![a-z0-9])/.test(
+        hamDenemeMetni.slice(son),
+      )
+      netler.push({ bas: es.index ?? 0, son, deger, toplamSozu, kiyasMi: false })
+    })
     temizMetin = bosluklaMaskele(temizMetin, SIRALAMA_DESENI)
     netler.sort((a, b) => a.bas - b.bas)
     let oncekiNetSon = 0
@@ -1679,25 +1693,47 @@ function denemeBolumleriniCoz(
       oncekiNetSon = net.son
     }
 
-    // Süre deneme sonucu değildir; sonuç sayılarına karışmasın ama kullanıcıya sorulsun.
+    // Süre deneme sonucu değildir; "2 saat çalıştım" gibi çalışma süresi sorulur,
+    // ancak "70 dakikada bitirdim" gibi test bitirme süresi sınav anlatımıdır.
     // Test adedi deseni burada kullanılmaz: "coğrafya-1 testi"ndeki 1 ders adının parçasıdır.
     temizMetin = bosluklaMaskele(temizMetin, SURE_DESENI, (es) => {
       const bas = es.index ?? 0
       const son = bas + es[0].length
+      const sinavSuresiMi =
+        /(?:saat|dakika|dk|saniye|sn)(?:'?(?:d[ae]|t[ae]))$/.test(es[0]) ||
+        /^\s*(?:d[ae]\s+(?:bitir|coz|tamamla|yap)|t[ae]\s+(?:bitir|coz|tamamla|yap)|surdu)(?![a-z0-9])/.test(hamDenemeMetni.slice(son))
+      if (sinavSuresiMi) return
       const ham = hazir.hamKesit(bolum.bas + bas, bolum.bas + son + (/^\s*[a-z]+/.exec(hamDenemeMetni.slice(son))?.[0].length ?? 0))
       if (ham) anlasilmayan.add(ham)
     })
+    temizMetin = siraliSorulariAc(temizMetin, false)
     // "tarih 2 doğru 3 yanlış": addaki son sayının ardından sonuç etiketi geliyorsa
     // sayı ad numarası değil sonuçtur; ad kısa biçimiyle yeniden eşlenir.
+    const ydtAltBolumuMu = (bas: number, son: number) =>
+      sablon.tur === 'ydt' && sablon.dersler.length === 1 && /^paragraf/.test(temizMetin.slice(bas, son))
     const hamBulgular = dersleriTara(temizMetin, hedefler, yedekSinirlar).map((bulgu) => {
+      if (bulgu.hedef === null && ydtAltBolumuMu(bulgu.bas, bulgu.son)) {
+        return { hedef: sablon.dersler[0]!, bas: bulgu.bas, son: bulgu.son }
+      }
       const sonSayi = /\s+\d+$/.exec(temizMetin.slice(bulgu.bas, bulgu.son))
       if (!sonSayi || !/^\s*(?:dogru|yanlis|bos)|^\s*[dyb](?![a-z0-9])/.test(temizMetin.slice(bulgu.son))) return bulgu
       const kisa = dersleriTara(temizMetin.slice(bulgu.bas, bulgu.son - sonSayi[0].length), hedefler, yedekSinirlar)[0]
       return kisa ? { hedef: kisa.hedef, bas: bulgu.bas + kisa.bas, son: bulgu.bas + kisa.son } : bulgu
     })
+    if (sablon.tur === 'ydt' && sablon.dersler.length === 1) {
+      for (const es of temizMetin.matchAll(/(?<![a-z0-9])kelime(?:\s+kism\w*)?(?![a-z0-9])/g)) {
+        const bas = es.index ?? 0
+        const son = bas + es[0].length
+        if (!hamBulgular.some((b) => bas < b.son && b.bas < son)) {
+          hamBulgular.push({ hedef: sablon.dersler[0]!, bas, son })
+        }
+      }
+      hamBulgular.sort((a, b) => a.bas - b.bas)
+    }
     const denemedeOlmayanBulgular = dersleriTara(temizMetin, TUM_AD_HEDEFLERI).filter((bulgu) => {
       const ad = bulgu.hedef
       if (!ad) return false
+      if (ydtAltBolumuMu(bulgu.bas, bulgu.son)) return false
       const dersVar = ad.dersKimlikleri.some((id) => sablon.dersler.some((ders) => ders.id === id))
       const grupVar = ad.grup !== null && topluGrupDersleri(sablon.dersler, ad.grup).length >= 2
       return !dersVar && !grupVar
@@ -1778,7 +1814,12 @@ function denemeBolumleriniCoz(
     if (sablon.dersler.length > 1) {
       for (const net of netler) {
         if (net.kiyasMi || net.toplamSozu) continue
-        if (/(?<![a-z0-9])(?:toplam\w*|genel|tyt|ayt|ydt|deneme\w*)(?:'?[a-z]+)?(?:\s+(?:d[ea]n?|t[ea]n?|ise|olarak|icin))*\s*$/.test(hamDenemeMetni.slice(0, net.bas))) {
+        if (
+          /(?<![a-z0-9])(?:toplam\w*|genel|tyt|ayt|ydt|deneme\w*)(?:'?[a-z]+)?(?:\s+(?:d[ea]n?|t[ea]n?|ise|olarak|icin))*\s*$/.test(
+            hamDenemeMetni.slice(0, net.bas),
+          ) ||
+          /^\s*(?:(?:cikti|geldi|oldu|var)\s+)*(?:toplam\w*|genel|deneme\w*|tyt|ayt|ydt)(?![a-z0-9])/.test(hamDenemeMetni.slice(net.son))
+        ) {
           continue
         }
         const oncekiAd = [...siraliAdlar].reverse().find((ad) => ad.son <= net.bas)
@@ -1872,8 +1913,22 @@ function denemeBolumleriniCoz(
       const bulgu = bulgular[sira]!
       if (islenenBaslar.has(bulgu.bas)) continue
       const sonraki = bulgular[sira + 1]
-      const parcaSon = sonraki?.bas ?? temizMetin.length
-      const parca = temizMetin.slice(bulgu.son, parcaSon)
+      let parcaSon = sonraki?.bas ?? temizMetin.length
+      let parca = temizMetin.slice(bulgu.son, parcaSon)
+      // "ilk test 32 4 ikinci test 25 8": mevcut dersin sonucundan sonra belirsiz bir
+      // "test" bölümü geliyorsa dersi bölmez, yalnız kalan kısmı anlaşılmayana ayırır.
+      const testSiniri = /(?<![a-z0-9])test(?:i|te|ten|de|den|e)?(?![a-z0-9])/.exec(parca)
+      if (
+        testSiniri?.index !== undefined &&
+        /\d|hepsi\s+dogru|yanlis\w*\s+yok/.test(parca.slice(0, testSiniri.index)) &&
+        /\d|dogru|yanlis|bos/.test(parca.slice(testSiniri.index + testSiniri[0].length))
+      ) {
+        const artikBas = bulgu.son + testSiniri.index
+        const artikHam = hazir.hamKesit(bolum.bas + artikBas, bolum.bas + parcaSon)
+        if (artikHam) anlasilmayan.add(artikHam)
+        parcaSon = artikBas
+        parca = temizMetin.slice(bulgu.son, parcaSon)
+      }
       if (bulgu.hedef === null && (grupBulgulari.some((grup) => grup.bas === bulgu.bas) || (kipliDeneme && denemedeOlmayanBulgular.some((ad) => ad.bas === bulgu.bas)))) continue
       if (bulgu.hedef && sonraki?.hedef?.id === bulgu.hedef.id && /^[\s,;-]*$/.test(parca)) continue
       const baskaAdVar = sira + 1 < bulgular.length || grupBulgulari.some((g) => g.bas > bulgu.bas)
@@ -2368,12 +2423,27 @@ function soruCarpimlariniAc(kesit: string): string {
  * dışarıda kalanın boş mu yanlış mı olduğu bilinmediğinden yanlış uydurulmaz
  * (hesapta boş gibi taşınır, boş kayda geçmez). "8. soruyu çözemedim" sonuç değildir.
  */
-function siraliSorulariAc(kesit: string): string {
+const SIRA_EKI_DESENI = "(?:\\.|'?(?:inci|nci|unci|uncu|ncu))"
+const SIRALI_SORU_LISTE_DESENI = new RegExp(
+  `(?<![a-z0-9])((?:\\d+\\s*(?:${SIRA_EKI_DESENI}\\s*)?(?:(?:,|ve|ile)\\s*)?)*\\d+\\s*${SIRA_EKI_DESENI}\\s*)soru\\w*`,
+  'g',
+)
+
+function siraliSorulariAc(kesit: string, testListesiAc = true): string {
   let m = kesit
-  for (const es of kesit.matchAll(/(?<![a-z0-9])((?:\d+\s*\.\s*(?:(?:,|ve|ile)\s*)?)+)soru\w*/g)) {
-    const bas = es.index ?? 0
-    const son = bas + es[0].length
-    const adet = (es[1]!.match(/\d+/g) ?? []).length
+  for (const es of kesit.matchAll(SIRALI_SORU_LISTE_DESENI)) {
+    let bas = es.index ?? 0
+    let listeMetin = es[1]!
+    // "tarih 1 2. soru" gibi numaralı ders adındaki 1/2 soru numarası sanılmasın.
+    const onDers = /(?:tarih|tar|cografya|cog)\s+$/.exec(kesit.slice(0, bas))
+    const onNumara = onDers ? /^([12]\s+)/.exec(listeMetin) : null
+    if (onNumara) {
+      bas += onNumara[1]!.length
+      listeMetin = listeMetin.slice(onNumara[1]!.length)
+    }
+    const son = (es.index ?? 0) + es[0].length
+    const adet = (listeMetin.match(/\d+/g) ?? []).length
+    if (adet === 0) continue
     const ardi = kesit.slice(son)
     const sonuc = /^(?:\s+(?:d[ea]|ise))?\s+(yanlis|bos)\w*(?:\s+(?:yaptim|biraktim|cikti|oldu|gitti))?(?![a-z0-9])/.exec(ardi)
     const haric = /^\s+(?:haric|disinda)\s+(?:hepsi(?:ni)?|tamami(?:ni)?|gerisi(?:ni)?|kalani)(?:\s+d[ea])?\s+dogru\w*(?:\s+(?:yaptim|cikti))?(?![a-z0-9])/.exec(ardi)
@@ -2381,8 +2451,9 @@ function siraliSorulariAc(kesit: string): string {
     if (sonuc) m = araligaYaz(m, bas, son + sonuc[0].length, `${adet} ${sonuc[1]}`)
     else if (haric) m = araligaYaz(m, bas, son + haric[0].length, `${adet} bos kalani dogru`)
     else if (cozulmedi) m = araligaYaz(m, bas, son + cozulmedi[0].length)
-    else m = araligaYaz(m, bas, bas + es[1]!.length)
+    else m = araligaYaz(m, bas, bas + listeMetin.length)
   }
+  if (!testListesiAc) return m
   // "test 7 bitti", "testi 1 ve 2": numara, test adedi değil.
   return desenleDegistir(m, TEST_LISTESI_DESENI, (es) => es[0].replace(/\d+/g, (s) => ' '.repeat(s.length)))
 }
@@ -2435,14 +2506,88 @@ function soruKipiZamanMaskele(norm: string): string {
  * sorulmaz (güncel net deneme çözümünde ayrıca alınır).
  */
 const KIYAS_ONCESI_DESENI = /(?:onceki|gecen|ortalama\w*|hedef\w*|eskiden|evvelki)\s+(?:\S+\s+){0,3}$/
+const KIYAS_BASLANGIC_GENIS_DESENI =
+  /(?<![a-z0-9])(?:gecen(?:\s+(?:hafta|ay|gun|sefer|deneme\w*|tyt\w*|ayt\w*|ydt\w*|sozel\w*|sayisal\w*|esit\s+agirlik\w*|okul\w*))?|onceki(?:\s+(?:deneme\w*|hafta|ay|sefer|tyt\w*|ayt\w*|ydt\w*))?|evvelki|eski|(?:(?:sinif|okul|genel|turkiye)\s+)?ortalama\w*|hedef\w*|kankam\w*|arkadasim\w*|kardesim\w*|(?:o|onun)(?=\s+(?!zaman|yuzden|kadar|da\s+var)(?:[a-z]+\s+){0,3}\d))(?![a-z0-9])/g
+const KIYAS_SIFIRLAMA_TEK_DESENI =
+  /(?<![a-z0-9])(?:bu\s+(?:deneme\w*|sefer|tyt\w*|ayt\w*|ydt\w*|sinav\w*)|bunda|simdi|bugun|su\s+an|ama|fakat|lakin|ancak|benimki\w*|bense|bende|benim|ben)(?![a-z0-9])/
+const KISI_SIFIRLAMA_DESENI = /(?<![a-z0-9])(?:benimki\w*|bense|bende|benim|ben)(?![a-z0-9])/
+
+/**
+ * Denemede geçmiş/hedef/ortalama/başkası kıyas parçalarının maskelenecek
+ * aralıklarını bulur. Kıyasın içindeki ders adı, hemen ardından güncel ders
+ * sonucu geliyorsa korunur ("geçen deneme türkçe 28 doğruydu bu sefer 33 doğru 5 yanlış").
+ */
+function denemeKiyasAraliklari(norm: string): { bas: number; son: number }[] {
+  const araliklar: { bas: number; son: number }[] = []
+  let imlec = 0
+  for (const es of norm.matchAll(KIYAS_BASLANGIC_GENIS_DESENI)) {
+    const bas = es.index ?? 0
+    if (bas < imlec) continue
+    const araBas = bas + es[0].length
+    const kalan = norm.slice(araBas)
+    const cumleBitisi = /[.!?\n]/.exec(kalan)?.index
+    const cumleSonu = cumleBitisi !== undefined ? araBas + cumleBitisi : norm.length
+    const cumleIci = norm.slice(araBas, cumleSonu)
+    const oMi = es[0] === 'o' || es[0] === 'onun'
+    if (oMi && !KISI_SIFIRLAMA_DESENI.test(cumleIci)) continue
+
+    const sifirEs = KIYAS_SIFIRLAMA_TEK_DESENI.exec(cumleIci)
+    let spanSon: number
+    if (sifirEs?.index !== undefined) {
+      spanSon = araBas + sifirEs.index
+    } else {
+      spanSon = cumleSonu
+      const dersler = dersleriTara(norm.slice(bas, spanSon), SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
+      if (dersler.length > 0 && /\d/.test(norm.slice(bas, bas + dersler[0]!.bas))) {
+        spanSon = bas + dersler[0]!.bas
+      }
+    }
+    if (spanSon <= bas) continue
+
+    const icDersler = dersleriTara(norm.slice(bas, spanSon), SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
+    if (icDersler.length === 0) {
+      araliklar.push({ bas, son: spanSon })
+    } else {
+      const kuyruk = norm.slice(spanSon)
+      const kuyrukDersler = dersleriTara(kuyruk, SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
+      const ilkKuyruk = kuyruk.slice(0, kuyrukDersler[0]?.bas ?? kuyruk.length)
+      const netVar = new RegExp(NET_DESENI.source).test(ilkKuyruk) || new RegExp(ON_NET_DESENI.source).test(ilkKuyruk)
+      const sonucVar =
+        !netVar &&
+        (sonucIzVarMi(denemeParcasiniDuzenle(ilkKuyruk)) || HEPSI_DOGRU_DESENI.test(ilkKuyruk) || BOS_TEST_DESENI.test(ilkKuyruk))
+      if (sonucVar) {
+        const sonDers = icDersler[icDersler.length - 1]!
+        if (sonDers.bas > 0) araliklar.push({ bas, son: bas + sonDers.bas })
+        if (bas + sonDers.son < spanSon) araliklar.push({ bas: bas + sonDers.son, son: spanSon })
+      } else {
+        araliklar.push({ bas, son: spanSon })
+      }
+    }
+    imlec = spanSon
+  }
+  return araliklar
+}
+
+/** Deneme kipinde geçmiş/hedef/başkası sonuç sayılarını boşlukla maskeler. */
+function denemeKiyasSonuclariniMaskele(norm: string): string {
+  let m = norm
+  for (const a of denemeKiyasAraliklari(norm)) {
+    m = araligaYaz(m, a.bas, a.son)
+  }
+  return m
+}
 
 function tuzaklariAyikla(hazir: HazirMetin, kip?: SesliKip): { hazir: HazirMetin; anlasilmayan: string[]; maskeVar: boolean } {
   let norm = hazir.norm
   const anlasilmayan: string[] = []
   const tuzaklar = tuzakSayiAraliklari(hazir.norm)
+  const kiyasAraliklari = kip === 'deneme' ? denemeKiyasAraliklari(hazir.norm) : []
   for (const t of tuzaklar) {
     norm = araligaYaz(norm, t.bas, t.son)
-    const kiyasNeti = kip === 'deneme' && t.tur === 'ondalik' && KIYAS_ONCESI_DESENI.test(hazir.norm.slice(0, t.bas))
+    const kiyasNeti =
+      kip === 'deneme' &&
+      t.tur === 'ondalik' &&
+      (KIYAS_ONCESI_DESENI.test(hazir.norm.slice(0, t.bas)) || kiyasAraliklari.some((a) => t.bas >= a.bas && t.son <= a.son))
     if (t.anlasilmayanMi && !kiyasNeti) anlasilmayan.push(hazir.hamKesit(t.bas, t.son))
   }
   // "iki üç tane yanlışım", "iki üç test": ardışık iki küçük sayı aralıktır, kesin sayı
@@ -2956,13 +3101,78 @@ function denemeDikteDuzelt(metin: string): string {
     .replace(/(\d+[ \t]+)yaln[ıi]z(?![a-zçğıöşü0-9])/gi, '$1yanlış')
 }
 
+/** Karne / optik tablo satırını ("Türkçe 40 32 5 3 30,75", "|", sekme) D/Y/B biçimine açar. */
+function karneSatirlariniCoz(metin: string, sablon: Sablon): string {
+  const hedefler = sablonDersHedefleri(sablon.dersler)
+  const satirDeseni =
+    /^\s*(?:[-•*]\s*)?(.+?)\s*(?:[:|]\s*|\s+)(\d+)\s*(?:\|\s*|\s+)(\d+)\s*(?:\|\s*|\s+)(\d+)\s*(?:\|\s*|\s+)(\d+)\s*(?:\|\s*|\s+)(\d+(?:[.,]\d+)?)\s*$/
+  return metin
+    .split('\n')
+    .map((satir) => {
+      const es = satirDeseni.exec(satir)
+      if (!es) return satir
+      const etiket = es[1]!.trim()
+      const s = Number(es[2])
+      const d = Number(es[3])
+      const y = Number(es[4])
+      const b = Number(es[5])
+      const netStr = es[6]!
+      if (s <= 0 || d + y + b !== s) return satir
+      const sade = metniHazirla(etiket).norm
+      if (!sade) return satir
+      if (/^(?:genel\s+)?toplam$/.test(sade)) return `toplam ${netStr} net`
+
+      const netDeger = Number(netStr.replace(',', '.'))
+      const tutarli = Math.abs(netDeger - netHesapla(d, y, sablon.yanlisKatsayi)) < 0.001
+      const ders = dersleriTara(sade, hedefler, [], false).find((bulgu) => bulgu.bas === 0 && bulgu.son === sade.length)?.hedef
+      if (ders && (sablon.tur === 'okul' || ders.soruSayisi === s)) {
+        return tutarli ? `${etiket} ${d} doğru ${y} yanlış ${b} boş` : `${etiket} ${d} doğru ${y} yanlış ${b} boş ${netStr} net`
+      }
+      const grup = topluGrupBulgulari(sade).find((g) => g.bas === 0 && g.son === sade.length)?.grup
+      if (grup) {
+        const uyeler = topluGrupDersleri(sablon.dersler, grup)
+        const grupToplami = uyeler.reduce((t, x) => t + x.soruSayisi, 0)
+        if (uyeler.length >= 2 && (sablon.tur === 'okul' || grupToplami === s)) {
+          return tutarli ? `${etiket} ${d} doğru ${y} yanlış ${b} boş` : `${etiket} ${d} doğru ${y} yanlış ${b} boş ${netStr} net`
+        }
+      }
+      return satir
+    })
+    .join('\n')
+}
+
+/** TYT şablonunda ders adı olmadan söylenen "ilk/birinci/1. test"i Türkçe'ye çevirir. */
+function ilkTestiCoz(metin: string, sablon: Sablon): string {
+  if (sablon.tur !== 'tyt') return metin
+  const hedefler = sablonDersHedefleri(sablon.dersler)
+  return metin.replace(
+    /(^|\s)(?:ilk|birinci|1\.)\s+test(i|te|ten|de|den|e)?(?![a-zçğıöşü0-9])/gi,
+    (tam, on: string, ek: string | undefined, yer: number) => {
+      const ardiNorm = metniHazirla(metin.slice(yer + tam.length)).norm
+      const ardiDers = dersleriTara(ardiNorm, hedefler, GRUP_ANAHTARLARI, false).some((b) => b.bas === 0)
+      if (ardiDers) return tam
+      const kucukEk = ek?.toLocaleLowerCase('tr-TR')
+      const yeniEk = kucukEk === 'te' || kucukEk === 'de' ? 'de' : kucukEk === 'ten' || kucukEk === 'den' ? 'den' : kucukEk === 'e' ? 'ye' : ''
+      return `${on}türkçe${yeniEk}`
+    },
+  )
+}
+
 /** Konuşma tanıma metnini Soru Takibi ve Deneme kayıtlarına dönüştürür. */
 export function sesliMetniCoz(
   metin: string,
   secenek: { sablonlar: Sablon[]; varsayilanSablonId: string; kip?: SesliKip },
 ): SesliCozum {
-  const duzeltilmis =
+  const seciliSablon = secenek.kip === 'deneme' ? secenek.sablonlar.find((s) => s.id === secenek.varsayilanSablonId) : undefined
+  let duzeltilmis =
     secenek.kip === 'deneme' ? ondeHarfSonuclariAc(denemeDikteDuzelt(duyulaniDuzelt(metin))) : duyulaniDuzelt(metin)
+  if (secenek.kip === 'deneme' && seciliSablon) {
+    duzeltilmis = karneSatirlariniCoz(duzeltilmis, seciliSablon)
+    duzeltilmis = ilkTestiCoz(duzeltilmis, seciliSablon)
+    if (!seciliSablon.dersler.some((d) => /1$/.test(d.id))) {
+      duzeltilmis = duzeltilmis.replace(/(^|(?<=\s))[12]\.\s+(?=(?:tarih|tar|coğrafya|coğ|cog)\b)/gi, '$1')
+    }
+  }
   let onislenmis: string
   if (secenek.kip === 'deneme') {
     const { korunmus, sayilar } = tabloSayilariniKoru(duzeltilmis)
@@ -3011,7 +3221,8 @@ export function sesliMetniCoz(
   }
 
   if (secenek.kip === 'deneme') {
-    const maskelenen = denemeKipindeGunlukSoruyuMaskele(hazir.norm)
+    const kiyasMaskeli = denemeKiyasSonuclariniMaskele(hazir.norm)
+    const maskelenen = denemeKipindeGunlukSoruyuMaskele(kiyasMaskeli)
     // Maskeleme uzunluğu korur; ilk hazırlıktaki izleri saklamak, çözülemeyen
     // parçayı kullanıcının Türkçe karakterli ham söyleyişiyle göstermemizi sağlar.
     const denemeHazir: HazirMetin = { ...hazir, norm: maskelenen.metin }
