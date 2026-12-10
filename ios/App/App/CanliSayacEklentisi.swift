@@ -23,6 +23,7 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "CanliSayac"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "baslat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "odaGoster", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "duraklat", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bitir", returnType: CAPPluginReturnPromise),
     ]
@@ -74,6 +75,34 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
         Task {
             let basladi = await CanliSayac.baslat(durum, kilitAcik: kilitAcik)
             call.resolve(["basladi": basladi])
+        }
+    }
+
+    /// Birlikte çalışmanın ortak turu; `bitisZamani` 0 ise duraklatılmış. Her
+    /// değişiklikte bütün hâliyle gelir, var olan etkinlik güncellenir.
+    @objc func odaGoster(_ call: CAPPluginCall) {
+        guard #available(iOS 16.2, *) else {
+            call.resolve()
+            return
+        }
+        let bitisMs = call.getDouble("bitisZamani") ?? 0
+        let durum = PomodoroEtkinligi.ContentState(
+            bitis: bitisMs > 0 ? Date(timeIntervalSince1970: bitisMs / 1000) : nil,
+            donukKalan: call.getDouble("kalanSaniye") ?? 0,
+            toplam: call.getDouble("toplamSaniye") ?? 0,
+            asama: call.getString("asama") ?? "Birlikte",
+            ders: nil,
+            mola: call.getBool("mola") ?? false,
+            oda: PomodoroEtkinligi.Oda(
+                tur: call.getString("anahtar") ?? "",
+                sahip: call.getBool("sahip") ?? false,
+                kisi: call.getInt("kisi") ?? 1,
+                harfler: Array((call.getArray("harfler", String.self) ?? []).prefix(4))
+            )
+        )
+        Task {
+            _ = await CanliSayac.baslat(durum, kilitAcik: false)
+            call.resolve()
         }
     }
 

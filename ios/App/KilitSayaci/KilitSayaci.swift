@@ -57,18 +57,43 @@ struct PomodoroSayaci: Widget {
                     .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Cubuk(durum: durum, bayat: bayat)
-                        .padding(.horizontal, 4)
-                        .padding(.top, 4)
+                    VStack(spacing: 10) {
+                        Cubuk(durum: durum, bayat: bayat)
+                        if let oda = durum.oda {
+                            Odadakiler(oda: oda, calisiyor: calisiyorMu(durum, bayat))
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                    .padding(.top, 4)
                 }
             } compactLeading: {
-                Maskot(boyut: 22)
+                if let oda = durum.oda {
+                    HStack(spacing: 4) {
+                        Image(systemName: "person.2.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("\(oda.kisi)")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundColor(.white)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(oda.kisi) kişi")
+                } else {
+                    Maskot(boyut: 22)
+                }
             } compactTrailing: {
-                SayacYazisi(durum: durum, bayat: bayat)
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    // Akan sayı bütün genişliği istiyor; sabitlenmezse ada
-                    // ekranın yarısına uzar. Saatli sürede (prova) bir hane daha.
-                    .frame(width: durum.toplam >= 3600 ? 62 : 46, alignment: .trailing)
+                HStack(spacing: 4) {
+                    if durum.oda != nil && durum.bitis == nil {
+                        Image(systemName: "pause.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(soluk)
+                            .accessibilityLabel("Duraklatıldı")
+                    }
+                    SayacYazisi(durum: durum, bayat: bayat)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        // Akan sayı bütün genişliği istiyor; sabitlenmezse ada
+                        // ekranın yarısına uzar. Saatli sürede (prova) bir hane daha.
+                        .frame(width: durum.toplam >= 3600 ? 62 : 46, alignment: .trailing)
+                }
             } minimal: {
                 Maskot(boyut: 22)
             }
@@ -101,6 +126,9 @@ private struct KilitEkrani: View {
                 }
             }
             Cubuk(durum: durum, bayat: bayat)
+            if let oda = durum.oda {
+                Odadakiler(oda: oda, calisiyor: calisiyorMu(durum, bayat))
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
@@ -120,6 +148,12 @@ private func baslik(_ durum: PomodoroEtkinligi.ContentState, _ bayat: Bool) -> S
 private func bittiMi(_ durum: PomodoroEtkinligi.ContentState) -> Bool {
     guard let bitis = durum.bitis else { return false }
     return bitis <= Date()
+}
+
+/// Sayaç işliyor ve mola değil. Kişi kişi durum değil, turun durumu: telefon
+/// kilitliyken kimin ne yaptığı bilinmiyor.
+private func calisiyorMu(_ durum: PomodoroEtkinligi.ContentState, _ bayat: Bool) -> Bool {
+    durum.bitis != nil && !durum.mola && !bayat && !bittiMi(durum)
 }
 
 /// Aşamanın başı: bitişten toplam süre kadar geri. Duraklama varsa gerçek
@@ -199,7 +233,9 @@ private struct Dugmeler: View {
     let boyut: CGFloat
 
     var body: some View {
-        if #available(iOS 17.0, *) {
+        if let oda = durum.oda {
+            OdaDugmeleri(durum: durum, oda: oda, bayat: bayat, boyut: boyut)
+        } else if #available(iOS 17.0, *) {
             HStack(spacing: 10) {
                 // Süre dolduysa duraklatacak bir şey yok; yalnızca bitir.
                 if !(bayat || bittiMi(durum)) {
@@ -223,6 +259,73 @@ private struct Dugmeler: View {
         } else {
             Maskot(boyut: boyut)
         }
+    }
+}
+
+/// Ortak turun düğmeleri uygulamayı açar, komutu web uygular (`odaKomutuCoz`).
+/// Niyet (`PomodoroKomutuNiyeti`) değil bağlantı: askıdaki uygulama odaya
+/// ulaşamaz ve sayaç yalnız bu telefonda durmuş görünürdü.
+private struct OdaDugmeleri: View {
+    let durum: PomodoroEtkinligi.ContentState
+    let oda: PomodoroEtkinligi.Oda
+    let bayat: Bool
+    let boyut: CGFloat
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if oda.sahip && !(bayat || bittiMi(durum)) {
+                let isliyor = durum.bitis != nil
+                dugme(isliyor ? "duraklat" : "devam", simge: isliyor ? "pause.fill" : "play.fill",
+                      renk: amber, etiket: isliyor ? "Duraklat" : "Devam et")
+            }
+            dugme("ayril", simge: "rectangle.portrait.and.arrow.right", renk: .white, etiket: "Ayrıl")
+        }
+    }
+
+    @ViewBuilder
+    private func dugme(_ komut: String, simge: String, renk: Color, etiket: String) -> some View {
+        if let adres = URL(string: "rabi://oda/\(komut)?tur=\(oda.tur)") {
+            Link(destination: adres) {
+                Yuvarlak(simge: simge, renk: renk, boyut: boyut)
+            }
+            .accessibilityLabel(etiket)
+        }
+    }
+}
+
+/// Harf daireleri (en çok dört, fazlası "+2") ve "3 kişi çalışıyor".
+private struct Odadakiler: View {
+    let oda: PomodoroEtkinligi.Oda
+    let calisiyor: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            HStack(spacing: -5) {
+                ForEach(Array(oda.harfler.enumerated()), id: \.offset) { sira, harf in
+                    Text(harf)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                        .frame(width: 26, height: 26)
+                        // İlk harf benim: amberin koyusu, ötekiler gri.
+                        .background(Circle().fill(sira == 0
+                            ? Color(red: 0x5E / 255, green: 0x32 / 255, blue: 0x20 / 255)
+                            : Color(red: 0x4A / 255, green: 0x48 / 255, blue: 0x46 / 255)))
+                        .overlay(Circle().stroke(zemin, lineWidth: 2))
+                }
+            }
+            if oda.kisi > oda.harfler.count {
+                Text("+\(oda.kisi - oda.harfler.count)")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(.white)
+            }
+            Spacer(minLength: 8)
+            Text("\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")")
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(.white)
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")")
     }
 }
 
