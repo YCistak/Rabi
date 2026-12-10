@@ -142,6 +142,7 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   belge. Realtime Database bağlantısı açmaz. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
   (kullanıcı adı, arkadaş listesi, haftalık istatistik, şikâyet/engel kayıtları), Data
   Safety, App Privacy ve `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte
+  (profil resmi kimliği ve paylaşılan deneme netleri de arkadaşlara giden veriye eklenir)
   güncellenir (bu dal onlara dokunmadı).
 
 ## Yasal metinler

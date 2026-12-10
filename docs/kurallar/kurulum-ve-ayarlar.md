@@ -42,7 +42,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
   - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
     hafta yalnız bu cihazın kaydı.
-  - **Arkadaş kartı** (5. tur tasarımı, 2026-12-10): üstte harf, @ad, seri/rozet ve "Birlikte
+  - **Arkadaş kartı** (5. tur tasarımı, 2026-12-10): üstte profil resmi ya da harf, @ad, seri/rozet ve "Birlikte
     çalış" (odayı kurar, o arkadaşı davet eder); Çıkar / Şikâyet et / Engelle "⋯" menüsünde.
     "Bu hafta" ikinizin günlerini yan yana çizer (`KarsilastirmaKarti`; arkadaş koyu, sen
     turuncu). Paylaştıysa "Denemeleri": Denemelerim'in satırları salt okunur
@@ -54,6 +54,19 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     Kural `denemeler` alanını tanımıyorsa (eski kural yayında) istemci sessizce netsiz yazar.
     Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`, 42 gün tutulur) bu yüzden
     bayraktan bağımsız.
+  - **Profil resmi** (kullanıcı istedi, 2026-12-10): fotoğraf yükleme **yok**; Rabi'nin 12 baş
+    kırpımından biri (`lib/profil-resmi.ts`, `public/profil/rabi-NN.webp`, 192 px, üretici
+    `scripts/profil-resmi-uret.mjs`). Hesap kartındaki daireye dokununca ızgara açılır,
+    dokunulan seçilir (Kaydet yok); ilk kutu varsayılana (Rabi'nin kafası / harf) döner.
+    Kurulumda sorulmaz. `Ayarlar.profilResmi`, bayrak kapalıyken de yerelde çalışır.
+    Arkadaşlara yalnız **kimlik** gider (haftalık özette isteğe bağlı `resim`; kural biçimi
+    `^rabi-[0-9]{2}$` denetler, liste değil). Kimlik bir kez yayımlandı mı değişmez; yeni
+    resim sona yeni numarayla eklenir. Bilinmeyen kimlik ya da özeti olmayan kişi harfle
+    görünür. Görülen arkadaş resimleri `rabi-profil-resimleri`nde (yedeğe girmez, çıkışta
+    silinir). Canlı etkinlik, dinamik ada ve Android bildirimi harf dairesinde kalır (yerel
+    görsel paketleme ayrı iş).
+  - Arkadaş kartında adı bilinmeyen oyun kimliği rekor satırı olarak gösterilmez (eskiden
+    ham kimlik yazıyordu, "tarih").
 
 - **Çevrimiçi hesap bayrağı açıksa** tanışma ekranında hesap seçimi görünür. Sağlayıcı
   uygunluğu Sayfam → Hesap'taki mevcut kimlik akışını takip eder. Oturum açan öğrenci
