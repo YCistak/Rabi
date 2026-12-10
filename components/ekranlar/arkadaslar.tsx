@@ -26,7 +26,7 @@ import { useGeriKatmani } from '@/lib/geri'
 import { paylasilandanGidisat } from '@/lib/calisma-takvimi'
 import { ANAHTARLAR, depo } from '@/lib/depo'
 import { gunSirasi, haftaGunleriniCikar } from '@/lib/hafta-karti'
-import { OYUNLAR } from '@/lib/oyunlar/tanim'
+import { adliRekorlar } from '@/lib/bulut/arkadas/rekor-adi'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
 import { bugun, cn } from '@/lib/utils'
 
@@ -52,7 +52,6 @@ const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
   diger: 'Diğer',
 }
 
-const oyunAdi = (id: string) => OYUNLAR.find((o) => o.id === id)?.ad ?? id
 
 type Kisi = { uid: string; ad: string }
 
@@ -367,6 +366,7 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
   const [menu, setMenu] = useState(false)
   const bugunIso = bugun()
   const denemeler = ozet?.denemeler ? paylasilandanGidisat(ozet.denemeler) : []
+  const rekorlar = ozet ? adliRekorlar(ozet.rekorlar) : []
   return (
     <AltGorunum
       baslik={`@${kisi.ad}`}
@@ -411,7 +411,7 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
               <GidisatKarti gidisatlar={denemeler} bugunIso={bugunIso} />
             </section>
           )}
-          {ozet.rekorlar.length > 0 && <Rekorlar ad={kisi.ad} rekorlar={ozet.rekorlar} />}
+          {rekorlar.length > 0 && <Rekorlar ad={kisi.ad} rekorlar={rekorlar} />}
         </>
       ) : (
         <div className="flex flex-col items-center py-4 text-center">
@@ -427,7 +427,7 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
 }
 
 /** Oyun rekorları: arkadaşınki ve seninki yan yana (seninki bu cihazdan). */
-function Rekorlar({ ad, rekorlar }: { ad: string; rekorlar: readonly { oyun: string; dogru: number }[] }) {
+function Rekorlar({ ad, rekorlar }: { ad: string; rekorlar: readonly { oyun: string; ad: string; dogru: number }[] }) {
   const [benim] = useState(() => depo.oku<Record<string, { enIyiDogru?: number } | undefined>>(ANAHTARLAR.oyunlar, {}))
   return (
     <section>
@@ -447,7 +447,7 @@ function Rekorlar({ ad, rekorlar }: { ad: string; rekorlar: readonly { oyun: str
               const sen = benim[r.oyun]?.enIyiDogru
               return (
                 <tr key={r.oyun} className="h-12 border-t border-border">
-                  <th scope="row" className="truncate text-left font-bold">{oyunAdi(r.oyun)}</th>
+                  <th scope="row" className="truncate text-left font-bold">{r.ad}</th>
                   <td className="rakam text-right font-extrabold">{tamYaz(r.dogru)}</td>
                   <td className="rakam text-right font-extrabold text-primary">{typeof sen === 'number' && sen > 0 ? tamYaz(sen) : '–'}</td>
                 </tr>
