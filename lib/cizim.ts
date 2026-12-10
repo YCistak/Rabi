@@ -217,16 +217,33 @@ export function pinchYakinligi(y: Yakinlik, onceki: ParmakCifti, sonraki: Parmak
 // ---------------------------------------------------------------------------
 
 export type SayfaNoktasi = [number, number]
-export type SayfaAraci = 'kalem' | 'vurgu'
+/**
+ * Silgi de bir çizgidir: geçtiği yeri, kendisinden önce çizilenlerden siler
+ * (tuvalde `destination-out`). Sürükleyerek kısmi silme böyle yapılıyor;
+ * eskiden silgi değdiği çizgiyi bütün siliyordu.
+ */
+export type SayfaAraci = 'kalem' | 'vurgu' | 'silgi'
 export type Murekkep = 'kursun' | 'kirmizi' | 'mavi' | 'yesil'
+/**
+ * Çizginin bağlı olduğu bölge: sorunun üstü ya da sorunun altındaki boş kâğıt
+ * (noktalar kâğıdın başına göre; `lib/soru-bankasi/kagit.ts`). Ad, eski iki
+ * bölmeli ekranın karalama panelinden kalma; kayıtta durduğu için değişmez.
+ */
+export type CizimYuzeyi = 'soru' | 'karalama'
 
 export type SayfaCizgisi = {
   arac: SayfaAraci
-  /** Kalemde mürekkep adı; vurgulayıcı her zaman `vurgu`. */
+  /** Kalemde mürekkep adı; vurgulayıcı her zaman `vurgu`; silgide anlamsız (`kursun`). */
   renk: Murekkep | 'vurgu'
   /** İçerik pikseli. */
   kalinlik: number
   noktalar: SayfaNoktasi[]
+  /** Yoksa sorunun üstü (eski kayıtlar böyle). */
+  yuzey?: CizimYuzeyi
+}
+
+export function cizgiYuzeyi(cizgi: SayfaCizgisi): CizimYuzeyi {
+  return cizgi.yuzey === 'karalama' ? 'karalama' : 'soru'
 }
 
 function noktaParcaUzakligi(p: SayfaNoktasi, a: SayfaNoktasi, b: SayfaNoktasi): number {
