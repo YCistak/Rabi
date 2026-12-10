@@ -1322,8 +1322,27 @@ describe('soru kipinde tuzak sayılar ve hesaplı sayılar', () => {
     ['matematik 40 fizik de o kadar', [['Matematik', 40, 0, 0], ['Fizik', 40, 0, 0]]],
     ['fizik 20 soru 4 yanlış kimya da aynı', [['Fizik', 20, 16, 4], ['Kimya', 20, 16, 4]]],
     ['sabah 20 matematik çözdüm akşam 20 daha', [['Matematik', 40, 0, 0]]],
-    ['dün 40 bugün 60 matematik', [['Matematik', 60, 0, 0]]],
     ['yarın 50 fizik çözeceğim bugün kimya 30', [['Kimya', 30, 0, 0]]],
+    ['yarın 50 fizik çözsem yeter mi', []],
+    ['25 kimya yaptım ama 20 mi yapsaydım acaba', [['Kimya', 25, 0, 0]]],
+    ['matematiiik 40 soruuu çözdüüüm', [['Matematik', 40, 0, 0]]],
+    ['bir düzine fizik sorusu çözdüm', [['Fizik', 12, 0, 0]]],
+    ['fizik 20den 18', [['Fizik', 20, 18, 0]]],
+    ['biyoloji 30 üstünden 27', [['Biyoloji', 30, 27, 0]]],
+    ['fizik 30 soru üçte biri yanlış', [['Fizik', 30, 20, 10]]],
+    ['geometri 20 soru hepsini doğru yaptım sayılır 1 tane hariç', [['Matematik', 20, 19, 0]]],
+    ['yanlış 4 tane var 30 soruda fizikte', [['Fizik', 30, 26, 4]]],
+    ['mat 50 soru 12 yanlış çok mu sence', [['Matematik', 50, 38, 12]]],
+    ['mat 30 soru çözdüm 5ini atladım', [['Matematik', 30, 0, 0]]],
+    ['matematik 40 soru 8 tane hata yaptım', [['Matematik', 40, 32, 8]]],
+    ['bugün: matematik 30 + 10 geometri, türkçe 40', [['Türkçe', 40, 0, 0], ['Matematik', 40, 0, 0]]],
+    ['1) türkçe 30\n2) mat 25\n3) biyo 10', [['Türkçe', 30, 0, 0], ['Matematik', 25, 0, 0], ['Biyoloji', 10, 0, 0]]],
+    ['✅ mat 40\n✅ türkçe 30\n❌ fizik', [['Türkçe', 30, 0, 0], ['Matematik', 40, 0, 0]]],
+    ['kardeşim 5 yaşında ama türkçe 30 soru çözdüm', [['Türkçe', 30, 0, 0]]],
+    ['arkadaşım 80 soru çözmüş ben ancak 40 matematik çözebildim', [['Matematik', 40, 0, 0]]],
+    ['hocam 50 soru verdi ödev olarak 30unu çözdüm kimyadan', [['Kimya', 30, 0, 0]]],
+    ['puanım 380 geliyo bugün mat 40 soru 4 yanlış', [['Matematik', 40, 36, 4]]],
+    ['deneme sınavına 3 gün kaldı bugün mat 30', [['Matematik', 30, 0, 0]]],
   ] as const)('%s', (metin, beklenen) => {
     const c = soruCoz(metin)
     expect(c.sorular).toEqual(beklenen.map(([ders, toplam, dogru, yanlis]) => ({ ders, toplam, dogru, yanlis })))
@@ -1331,10 +1350,18 @@ describe('soru kipinde tuzak sayılar ve hesaplı sayılar', () => {
   })
 
   it.each([
-    // Yalnız tuzak sayı taşıyan ya da tutmayan genel toplam sessizce yutulmaz.
+    // Yalnız tuzak sayı, dünkü belirsiz sayı, ölçü/belirsiz toplam ya da sonuç sorulur.
     ['345\'i bitirdim bugün', []],
     ['fizik kitabında 80. sayfaya geldim', []],
     ['türkçe 3 sayfa paragraf çözdüm', []],
+    ['bir deste matematik sorusu çözdüm', []],
+    ['fizikten iki fasikül bitirdim', []],
+    ['bir sürü biyoloji çözdüm 5 yanlışım var', []],
+    ['yarım düzine test çözdüm', []],
+    ['dün 40 bugün 60 matematik', [['Matematik', 60, 0, 0]]],
+    ['fizikten 20 soru baktım 4ünü yapamadım', [['Fizik', 20, 0, 0]]],
+    ['türkçe 40 soru 35 36 doğru tam hatırlamıyorum', [['Türkçe', 40, 0, 0]]],
+    ['mat 40 soru 8 10 arası yanlış', [['Matematik', 40, 0, 0]]],
     ['toplam 80 soru mat 50 fizik 20', [['Matematik', 50, 0, 0], ['Fizik', 20, 0, 0]]],
     ['iki üç tane yanlışım var matematikte 20 soru çözdüm', [['Matematik', 20, 0, 0]]],
   ] as const)('%s → sorulur', (metin, beklenen) => {
