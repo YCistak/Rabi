@@ -161,7 +161,26 @@ const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: stri
 ]
 
 for (const kume of YANLIS_DUYULAN_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
-const yanlisDuyulanlar = new Set(YANLIS_DUYULAN_ADLAR.flatMap((kume) => kume.adlar.map(sadeAd)))
+
+/**
+ * Yazışmada İngilizce yazılan ders adları ("math 40 soru", "physics 10 d 3 y").
+ * Türkçede başka anlamı olmayan, YKS dersine tek anlamla giden adlar girer;
+ * tanıyıcı Türkçe dinlediği için ipucu olarak verilmez.
+ */
+const INGILIZCE_ADLAR: readonly { adlar: readonly string[]; soruDersi: string; dersKimlikleri: readonly string[] }[] = [
+  { adlar: ['math', 'maths', 'mathematics', 'geometry'], soruDersi: 'Matematik', dersKimlikleri: ['matematik'] },
+  { adlar: ['physics'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
+  { adlar: ['chemistry'], soruDersi: 'Kimya', dersKimlikleri: ['kimya'] },
+  { adlar: ['biology'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  { adlar: ['history'], soruDersi: 'Tarih', dersKimlikleri: ['tarih', 'tarih1', 'tarih2'] },
+  { adlar: ['geography'], soruDersi: 'Coğrafya', dersKimlikleri: ['cografya', 'cografya1', 'cografya2'] },
+  { adlar: ['philosophy'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
+  { adlar: ['turkish'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+  { adlar: ['english'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
+]
+
+for (const kume of INGILIZCE_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
+const yanlisDuyulanlar = new Set([...YANLIS_DUYULAN_ADLAR, ...INGILIZCE_ADLAR].flatMap((kume) => kume.adlar.map(sadeAd)))
 
 /**
  * AYT'deki numaralı testler. "tarih 1 9 doğru 1 yanlış"taki 1 ad parçasıdır,
