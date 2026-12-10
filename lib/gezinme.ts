@@ -6,8 +6,10 @@
  * iki dokunuş uzaktaydı. Beşinci sekme (Harita, ders haritası) sonradan
  * geldi: harita ana sayfada kendi bölümüyle açılıyordu, kullanıcı onu alt
  * menüye istedi. Sekme adı kısa ("Harita") ki beşli sırada yazı sıkışmasın.
+ * Son sekme Ayarlar'dı; yerini Sayfam aldı, Ayarlar onun altından açılıyor
+ * (kullanıcı istedi, 2026-12-10).
  */
-export type Sekme = 'ana' | 'oyunlar' | 'harita' | 'daha' | 'ayarlar'
+export type Sekme = 'ana' | 'oyunlar' | 'harita' | 'daha' | 'sayfam'
 
 /**
  * Alt menüde yeri olmayan, kart menüsünden açılan ekranlar.
@@ -33,8 +35,23 @@ export type Ekran =
   | 'yasal'
   /** Öneri ve hata bildir — o da yalnızca Ayarlar'dan. */
   | 'geri-bildirim'
-  /** Çevrimiçi / Giriş — yalnız Ayarlar'dan ve yalnız `NEXT_PUBLIC_BULUT_ACIK=1` iken. */
-  | 'cevrimici'
+  /** Ayarlar — Sayfam'dan. */
+  | 'ayarlar'
+  /** Hesap, Arkadaşlar, Haftalık sıralama — Sayfam'dan ve yalnız `NEXT_PUBLIC_BULUT_ACIK=1` iken. */
+  | 'hesap'
+  | 'arkadaslar'
+  | 'haftalik-siralama'
+
+/** Sekmeden değil başka bir ekrandan açılanlar; geri onları o ekrana döndürür. */
+const UST_EKRAN: Partial<Record<Ekran, Ekran>> = {
+  yasal: 'ayarlar',
+  'geri-bildirim': 'ayarlar',
+}
+
+/** Geri gidince açılacak ekran; `null` ise sekmenin kendisi. */
+export function ustEkran(ekran: Ekran | null): Ekran | null {
+  return ekran === null ? null : (UST_EKRAN[ekran] ?? null)
+}
 
 /** Kutucuk zeminleri — tasarımdaki aileler. */
 export type KartRengi = 'mavi' | 'pembe' | 'krem' | 'nane' | 'lavanta' | 'deniz'

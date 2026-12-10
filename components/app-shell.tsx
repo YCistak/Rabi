@@ -64,7 +64,8 @@ import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
-import type { Ekran, Sekme } from '@/lib/gezinme'
+import { useSoruSayaci } from '@/lib/soru-sayaci-kolu'
+import { ustEkran, type Ekran, type Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
 import { kullanildi } from '@/lib/son-kullanilan'
@@ -84,7 +85,8 @@ import { YasalEkrani } from '@/components/ekranlar/yasal'
 import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
-import { CevrimiciEkrani } from '@/components/ekranlar/cevrimici'
+import { CevrimiciSayfasi, HesapEkrani } from '@/components/ekranlar/cevrimici'
+import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
@@ -355,6 +357,7 @@ function RabiUygulamasi() {
   )
   const [soruBankasiHam, setSoruBankasiHam, soruBankasiHazir] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
   const soruBankasi = useMemo(() => kaydiCoz(soruBankasiHam), [soruBankasiHam])
+  useSoruSayaci(soruBankasiHam, soruBankasiHazir)
   const setSoruBankasi = useCallback((guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => setSoruBankasiHam((onceki) => guncelle(kaydiCoz(onceki))), [setSoruBankasiHam])
   const [soruBankasiTestleriHam, setSoruBankasiTestleriHam] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
   const soruBankasiTestleri = useMemo(() => testleriCoz(soruBankasiTestleriHam), [soruBankasiTestleriHam])
@@ -994,7 +997,7 @@ function RabiUygulamasi() {
       return true
     }
     if (ekran !== null) {
-      setEkran(null)
+      setEkran(ustEkran(ekran))
       return true
     }
     if (sekme !== 'ana') {
@@ -1071,7 +1074,7 @@ function RabiUygulamasi() {
     },
     // Geri gidince açılacak ekranın `SayfaGecisi` anahtarı (`geriGit` ile
     // aynı sıra): alt ekrandan sekmeye, sekmeden ana sayfaya.
-    () => (ekran !== null ? `sekme:${sekme}` : sekme !== 'ana' ? 'sekme:ana' : null),
+    () => (ekran !== null ? (ustEkran(ekran) ?? `sekme:${sekme}`) : sekme !== 'ana' ? 'sekme:ana' : null),
   )
 
   const denemeKaydet = useCallback(
@@ -1112,7 +1115,7 @@ function RabiUygulamasi() {
   const geriBaglami = useMemo(
     () => ({
       geri: () => {
-        if (!ustKatmaniKapat()) setEkran(null)
+        if (!ustKatmaniKapat()) setEkran(ustEkran)
       },
       sahiplen: () => {
         setGeriSahibi((n) => n + 1)
@@ -1406,12 +1409,50 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
-            {ekran === 'cevrimici' && process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
-              <CevrimiciEkrani
-                ad={ayarlar.ad}
-                // Odada biten çalışma turu normal pomodoro kaydıdır: yerel depo tek doğru kaynak.
-                onSeansBitti={(seans) => { if (!tanitim.tanitimdaMi) setPomodoroGecmis((o) => [...o, seans]) }}
+            {ekran === 'ayarlar' && (
+              <AyarlarEkrani
+                kayitliSablonlar={kayitliSablonlar}
+                ayarlar={ayarlar}
+                setAyarlar={setAyarlar}
+                bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
+                onYasalAc={() => setEkran('yasal')}
+                onGeriBildirimAc={() => setEkran('geri-bildirim')}
+                onTanitimiBaslat={() => {
+                  // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
+                  tanitim.tanitimiSifirla()
+                  setEkran(null)
+                  setSekme('ana')
+                }}
+                bekleyenGeriBildirim={geriBildirim.bekleyen}
+                yedeklenecek={{
+                  denemeler,
+                  okulYillari,
+                  gunlukKayitlar,
+                  devamsizlik,
+                  yanlisSorular,
+                  rozetler,
+                  oyunlar,
+                  oyunGecmisi,
+                  oyunBankasi,
+                  bankaDusen,
+                  notlar: gorevler,
+                  eskiNotlar,
+                  konuIlerleme,
+                  bilinmeyenKartlar,
+                  kaynakTakibi: kaynaklar,
+                  soruBankasi,
+                  soruBankasiTestleri,
+                  aylikOzetler,
+                  okumaGecmisi,
+                  pomodoroGecmis,
+                  pomodoroAyar,
+                  hedef,
+                }}
               />
+            )}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'hesap' && <HesapEkrani ad={ayarlar.ad} />}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (ekran === 'arkadaslar' || ekran === 'haftalik-siralama') && (
+              <CevrimiciSayfasi sayfa={ekran} ad={ayarlar.ad} />
             )}
           </GeriBaglami.Provider>
         ) : (
@@ -1493,46 +1534,14 @@ function RabiUygulamasi() {
               />
             )}
             {sekme === 'daha' && <KartMenusu onKartAc={aracAc} />}
-            {sekme === 'ayarlar' && (
-              <AyarlarEkrani
-                kayitliSablonlar={kayitliSablonlar}
-                ayarlar={ayarlar}
-                setAyarlar={setAyarlar}
-                bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
-                onYasalAc={() => setEkran('yasal')}
-                onGeriBildirimAc={() => setEkran('geri-bildirim')}
-                onCevrimiciAc={process.env.NEXT_PUBLIC_BULUT_ACIK === '1' ? () => setEkran('cevrimici') : undefined}
-                onTanitimiBaslat={() => {
-                  // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
-                  tanitim.tanitimiSifirla()
-                  setEkran(null)
-                  setSekme('ana')
-                }}
-                bekleyenGeriBildirim={geriBildirim.bekleyen}
-                yedeklenecek={{
-                  denemeler,
-                  okulYillari,
-                  gunlukKayitlar,
-                  devamsizlik,
-                  yanlisSorular,
-                  rozetler,
-                  oyunlar,
-                  oyunGecmisi,
-                  oyunBankasi,
-                  bankaDusen,
-                  notlar: gorevler,
-                  eskiNotlar,
-                  konuIlerleme,
-                  bilinmeyenKartlar,
-                  kaynakTakibi: kaynaklar,
-                  soruBankasi,
-                  soruBankasiTestleri,
-                  aylikOzetler,
-                  okumaGecmisi,
-                  pomodoroGecmis,
-                  pomodoroAyar,
-                  hedef,
-                }}
+            {sekme === 'sayfam' && (
+              <SayfamEkrani
+                ad={ayarlar.ad}
+                bugunIso={bugunIso}
+                onAyarlar={() => setEkran('ayarlar')}
+                onHesap={() => setEkran('hesap')}
+                onArkadaslar={() => setEkran('arkadaslar')}
+                onSiralama={() => setEkran('haftalik-siralama')}
               />
             )}
           </>
@@ -1581,7 +1590,7 @@ function RabiUygulamasi() {
   return (
     <>
       {icerik}
-      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan soruBankasi={soruBankasiHam} soruBankasiHazir={soruBankasiHazir} kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
       {pomodoroKalici &&
         (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
         createPortal(
@@ -1649,7 +1658,7 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'sekme:ana',
   'sekme:daha',
   'sekme:oyunlar',
-  'sekme:ayarlar',
+  'ayarlar',
   'soru',
   'devamsizlik',
   'notlar',

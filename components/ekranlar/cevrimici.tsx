@@ -1,13 +1,16 @@
 'use client'
 
 /**
- * Çevrimiçi / Giriş — Ayarlar'dan açılan ekran (yalnız derleme bayrağı açıkken).
+ * Hesap ekranı ve çevrimiçi sayfalar (Arkadaşlar, Haftalık sıralama, Çalışma
+ * Odası): hepsi Sayfam'dan açılır, yalnız derleme bayrağı açıkken.
  *
  * Hesap: Google, Apple (yalnız iOS), e-posta/şifre (Giriş yap / Hesap aç), şifremi unuttum, e-posta doğrulama, çıkış, hesabı sil. Giriş
  * tek başına veri göndermez. Yasal kabul ayrı ekran değil: giriş seçeneklerinin
  * altındaki tek satır (`YasalKabulSatiri`). Sıra: doğrulama (yalnız e-posta
- * hesabı) → kullanıcı adı (yoksa ilk sorulan) → hesap kartı (ad, otomatik
- * yedek durumu), Arkadaşlar + Çalışma Odası, en altta sakin çıkış / hesabı sil.
+ * hesabı) → kullanıcı adı (yoksa ilk sorulan) → içerik. Hesap ekranında içerik
+ * hesap kartı (ad, otomatik yedek durumu) ve en altta sakin çıkış / hesabı sil.
+ * Öteki sayfalar aynı kapıdan (`GirisKapisi`) geçer: girişsiz açan girişi orada
+ * yapar ve istediği sayfada kalır.
  * Görsel dil (kullanıcı istedi, 2026-12-09): uzun açıklama yok, bilgi bir kez,
  * tek birincil eylem; tehlikeli eylem geri planda.
  */
@@ -15,13 +18,12 @@
 import { useState, type ReactNode } from 'react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Cloud, LogIn, LogOut, Trash2 } from 'lucide-react'
-import { ArkadaslarBolumu, KullaniciAdiDegistir } from '@/components/ekranlar/arkadaslar'
+import { ArkadaslarIcerigi, HaftalikSiralamaIcerigi, KullaniciAdiDegistir } from '@/components/ekranlar/arkadaslar'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
-import { useArkadas } from '@/lib/bulut/arkadas-kolu'
+import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
-import type { PomodoroSeans } from '@/lib/types'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
@@ -29,29 +31,107 @@ const PAROLA_EN_AZ = 8
 
 const SAGLAYICI_ADI = { google: 'Google', apple: 'Apple', eposta: 'E-posta' } as const
 
-export function CevrimiciEkrani({ ad, onSeansBitti }: {
-  /** Ayarlar'daki ad: kullanıcı adı adımında "Ben sana … diyorum" ve öneri için. */
-  ad: string
-  onSeansBitti: (seans: PomodoroSeans) => void
-}) {
-  const kimlik = useKimlik()
-
+function Kapi({ baslik, children }: { baslik: string; children: ReactNode }) {
   return (
     <div>
-      <BaslikSatiri baslik="Çevrimiçi" />
-      {!kimlik.hazir ? (
-        <Not>Yükleniyor…</Not>
-      ) : kimlik.kullanilamiyor ? (
-        <Not tur="uyari">Çevrimiçi özellikler bu sürümde kapalı.</Not>
-      ) : kimlik.kullanici && !kimlik.cevrimiciKullanilabilir ? (
-        <DogrulamaKarti kimlik={kimlik} />
-      ) : kimlik.kullanici ? (
-        <GirisliGorunum kimlik={kimlik} ad={ad} onSeansBitti={onSeansBitti} />
-      ) : (
-        <GirisKarti kimlik={kimlik} />
-      )}
+      <BaslikSatiri baslik={baslik} />
+      {children}
     </div>
   )
+}
+
+/**
+ * Yükleniyor / kapalı / giriş / e-posta doğrulama; hepsi geçilince `children`.
+ * Kapı başlığını kendi çizer, içerik de kendininkini: alt görünümler (arkadaş
+ * kartı gibi) başlığı değiştiriyor.
+ */
+export function GirisKapisi({ baslik, children }: { baslik: string; children: (kimlik: KimlikKolu) => ReactNode }) {
+  const kimlik = useKimlik()
+  if (!kimlik.hazir) return <Kapi baslik={baslik}><Not>Yükleniyor…</Not></Kapi>
+  if (kimlik.kullanilamiyor) return <Kapi baslik={baslik}><Not tur="uyari">Çevrimiçi özellikler şu an açılamıyor.</Not></Kapi>
+  if (!kimlik.kullanici) return <Kapi baslik={baslik}><GirisKarti kimlik={kimlik} /></Kapi>
+  if (!kimlik.cevrimiciKullanilabilir) return <Kapi baslik={baslik}><DogrulamaKarti kimlik={kimlik} /></Kapi>
+  return children(kimlik)
+}
+
+/** Sayfam → hesap kartı. */
+export function HesapEkrani({ ad }: {
+  /** Ayarlar'daki ad: kullanıcı adı adımında "Ben sana … diyorum" ve öneri için. */
+  ad: string
+}) {
+  return (
+    <GirisKapisi baslik="Hesap">
+      {(kimlik) => (
+        <Kapi baslik="Hesap">
+          <GirisliGorunum kimlik={kimlik} ad={ad} />
+        </Kapi>
+      )}
+    </GirisKapisi>
+  )
+}
+
+/** Sayfam'daki iki arkadaş satırının açtığı ekran: kapılar + içerik. */
+export function CevrimiciSayfasi({ sayfa, ad }: { sayfa: 'arkadaslar' | 'haftalik-siralama'; ad: string }) {
+  return (
+    <ProfilliSayfa baslik={sayfa === 'arkadaslar' ? 'Arkadaşlar' : 'Haftalık sıralama'} ad={ad}>
+      {(ark) => (sayfa === 'arkadaslar' ? <ArkadaslarIcerigi ark={ark} /> : <HaftalikSiralamaIcerigi ark={ark} />)}
+    </ProfilliSayfa>
+  )
+}
+
+/** Giriş, doğrulama ve kullanıcı adı tamamsa `children`; değilse eksik adım. */
+export function ProfilliSayfa({ baslik, ad, children }: {
+  baslik: string
+  ad: string
+  children: (ark: ArkadasKolu, kimlik: KimlikKolu) => ReactNode
+}) {
+  // Profil okunamayınca "Tekrar dene" içeriği baştan kurar (kanca profili kurulurken okuyor).
+  const [deneme, setDeneme] = useState(0)
+  return (
+    <GirisKapisi baslik={baslik}>
+      {(kimlik) => (
+        <ProfilKapisi key={deneme} baslik={baslik} kimlik={kimlik} ad={ad} onTekrarDene={() => setDeneme((n) => n + 1)}>
+          {(ark) => children(ark, kimlik)}
+        </ProfilKapisi>
+      )}
+    </GirisKapisi>
+  )
+}
+
+/**
+ * Profil okunamadı mı (ağ yok). Kanca bunu da `null` bırakıyor; ayrılmazsa adı
+ * olan öğrenciye çevrimdışıyken yeniden kullanıcı adı sorulurdu. `adKoy`
+ * hatasını `bilgi`ye yazmadığı için ikisi karışmaz.
+ */
+const profilOkunamadi = (ark: ArkadasKolu) => ark.profil === null && ark.bilgi?.tur === 'hata'
+
+function ProfilKapisi({ baslik, kimlik, ad, onTekrarDene, children }: {
+  baslik: string
+  kimlik: KimlikKolu
+  ad: string
+  onTekrarDene: () => void
+  children: (ark: ArkadasKolu) => ReactNode
+}) {
+  const ark = useArkadas(kimlik)
+  if (profilOkunamadi(ark)) {
+    return (
+      <Kapi baslik={baslik}>
+        <div className="space-y-3">
+          <div role="status">
+            <Not tur="tehlike">{ark.bilgi?.metin}</Not>
+          </div>
+          <Buton className="w-full" onClick={onTekrarDene}>
+            Tekrar dene
+          </Buton>
+        </div>
+      </Kapi>
+    )
+  }
+  if (!ark.kullanilabilir || ark.profil === undefined) return <Kapi baslik={baslik}><Not>Yükleniyor…</Not></Kapi>
+  if (ark.profil === null) {
+    return <Kapi baslik={baslik}><KullaniciAdiAdimi kayitliAd={ad} mesgul={ark.mesgul} adKoy={ark.adKoy} /></Kapi>
+  }
+  return children(ark)
 }
 
 function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
@@ -155,10 +235,6 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
       )}
 
       <Bilgi kimlik={kimlik} />
-      {!yalnizEposta && <Not>
-        Giriş yapmak verini buluta göndermez; yalnızca hesabını açar. E-posta adresin arkadaşlarına
-        görünmez.
-      </Not>}
     </Kart>
     </>
   )
@@ -240,15 +316,15 @@ export function DogrulamaKarti({ kimlik, misafirDevam }: {
 
 /**
  * Giriş tamam. Kullanıcı adı yoksa ilk ve tek gösterilen şey ad adımı;
- * varsa hesap kartı, arkadaşlar, en altta hesap işlemleri.
+ * varsa hesap kartı, en altta hesap işlemleri.
  */
-function GirisliGorunum({ kimlik, ad, onSeansBitti }: { kimlik: KimlikKolu; ad: string; onSeansBitti: (seans: PomodoroSeans) => void }) {
+function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
   const ark = useArkadas(kimlik)
   const [adDegisiyor, setAdDegisiyor] = useState(false)
   const k = kimlik.kullanici
   if (!k) return null
 
-  if (ark.kullanilabilir && ark.profil === null) {
+  if (ark.kullanilabilir && ark.profil === null && !profilOkunamadi(ark)) {
     return <KullaniciAdiAdimi kayitliAd={ad} mesgul={ark.mesgul} adKoy={ark.adKoy} />
   }
 
@@ -273,10 +349,8 @@ function GirisliGorunum({ kimlik, ad, onSeansBitti }: { kimlik: KimlikKolu; ad: 
         <div className="border-t border-border pt-3">
           <YedekDurumu kimlik={kimlik} />
         </div>
-        {ark.bilgi && ark.profil === undefined && <Not tur="tehlike">{ark.bilgi.metin}</Not>}
+        {ark.bilgi && !ark.profil && <Not tur="tehlike">{ark.bilgi.metin}</Not>}
       </Kart>
-
-      <ArkadaslarBolumu kimlik={kimlik} ark={ark} onSeansBitti={onSeansBitti} />
 
       <div className="space-y-1 pt-2">
         <div role="status">

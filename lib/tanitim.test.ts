@@ -398,7 +398,7 @@ describe('miniTurSec', () => {
   it('turu olmayan yerde ve engelli durumda tur yok', () => {
     expect(miniTurSec(yer({}))).toBeNull()
     expect(miniTurSec(yer({ sekme: 'daha' }))).toBeNull()
-    expect(miniTurSec(yer({ sekme: 'ayarlar' }))).toBeNull()
+    expect(miniTurSec(yer({ sekme: 'sayfam' }))).toBeNull()
     expect(miniTurSec(yer({ sekme: 'daha', ekran: 'soru' }))).toBeNull()
     expect(miniTurSec(yer({ sekme: 'daha', ekran: 'pomodoro', pomodoroIsliyor: true }))).toBeNull()
     expect(miniTurSec(yer({ sekme: 'daha', ekran: 'pomodoro', pomodoroIstegi: true }))).toBeNull()

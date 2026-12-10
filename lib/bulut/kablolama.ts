@@ -14,6 +14,7 @@ import { RIZA_SURUMU } from './riza'
  * buradaki `import()` değişir.
  */
 let kimlikSozu: Promise<KimlikSaglayici | null> | null = null
+let arkadasServisi: { uid: string; servis: ArkadasOnbellegi } | null = null
 
 export function kimlikSaglayiciAl(): Promise<KimlikSaglayici | null> {
   // Koşul derleme anında sabite dönsün diye bayrak ifadesi burada satır içi
@@ -40,7 +41,10 @@ export function bulutDepoAl(uid: string): Promise<BulutDepo | null> {
 export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean): Promise<ArkadasOnbellegi | null> {
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/arkadas')
-  return new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis))
+  // Hesap başına tek önbellek: Sayfam, Arkadaşlar ve Sıralama ayrı ekranlar;
+  // her biri kendi önbelleğini kursaydı aralarında gezmek aynı belgeleri yeniden okuturdu.
+  if (arkadasServisi?.uid !== uid) arkadasServisi = { uid, servis: new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis)) }
+  return arkadasServisi.servis
 }
 
 /**

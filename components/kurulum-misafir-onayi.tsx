@@ -50,7 +50,7 @@ export function KurulumMisafirOnayi({ onKapat, onHesap, onMisafir }: {
         className="alt-pencere-girisi relative max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5">
         <Buton aria-label="Uyarıyı kapat" type="button" bicim="hayalet" className="absolute right-2 top-2 h-11 w-11 px-0" onClick={onKapat}><X size={18} aria-hidden /></Buton>
         <h2 ref={baslik} id={baslikKimligi} tabIndex={-1} className="pr-9 font-display text-lg font-extrabold leading-tight focus:outline-none">Üye olmadan devam edilsin mi?</h2>
-        <p id={aciklamaKimligi} className="mt-2 text-sm leading-normal text-muted-foreground">Çalışma kayıtların bu cihazda kalır. İstersen daha sonra Ayarlar’dan hesap oluşturabilirsin.</p>
+        <p id={aciklamaKimligi} className="mt-2 text-sm leading-normal text-muted-foreground">Çalışma kayıtların bu cihazda kalır. İstersen daha sonra Sayfam’dan hesap oluşturabilirsin.</p>
         <div className="mt-5 grid gap-2">
           <Buton type="button" onClick={onHesap} className="h-11 w-full">Hesap oluştur</Buton>
           <Buton type="button" onClick={onMisafir} bicim="ikincil" className="h-11 w-full">Üye olmadan devam et</Buton>

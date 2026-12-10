@@ -332,6 +332,44 @@ export function BaslikSatiri({
   )
 }
 
+/**
+ * Yan yana seçenekler, biri seçili (Sayfam, sıralama, oda süresi). Seçili
+ * parça `bg-secili`: koyu temada kart rengi izden ayrılmıyor.
+ */
+export function Segment<T extends string | number>({
+  etiket,
+  secenekler,
+  secili,
+  onSec,
+  className,
+}: {
+  /** Ekran okuyucu için grubun adı. */
+  etiket: string
+  secenekler: readonly { deger: T; ad: string }[]
+  secili: T
+  onSec: (deger: T) => void
+  className?: string
+}) {
+  return (
+    <div role="group" aria-label={etiket} className={cn('flex gap-1 rounded-2xl bg-muted p-1', className)}>
+      {secenekler.map((s) => (
+        <button
+          key={s.deger}
+          type="button"
+          aria-pressed={s.deger === secili}
+          onClick={() => onSec(s.deger)}
+          className={cn(
+            'h-11 min-w-0 flex-1 rounded-[13px] px-1 text-sm font-extrabold whitespace-nowrap transition',
+            s.deger === secili ? 'bg-secili text-foreground shadow-sm ring-1 ring-secili-kenar' : 'text-muted-foreground',
+          )}
+        >
+          {s.ad}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function BosDurum({
   simge,
   baslik,

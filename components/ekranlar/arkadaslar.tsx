@@ -1,35 +1,46 @@
 'use client'
 
 /**
- * Çevrimiçi → Arkadaşlar (Faz 2; Çalışma Odası Faz 3'te alt kart olarak eklendi): kodum, kodla ekle,
- * istekler, liste, arkadaş kartı ve arkadaşlar arası haftalık sıralama.
+ * Arkadaşlar ve Haftalık sıralama ekranları (Sayfam'dan açılır). Arkadaş ekle,
+ * Engellediklerim ve arkadaş kartı bunların içinde alt görünüm; geri tuşu önce
+ * alt görünümü kapatır (`useGeriKatmani`).
  *
- * Yeni mekanik yok: avatar yok (kullanıcı adı + rozet sayısı + istatistikler),
- * genel sıralama yok (yalnız arkadaşlar), sohbet ve serbest metin yok
- * (şikâyet sebebi sabit seçenek). Soru Takibi elle girildiği için kartta
- * "elle girildi" notu durur. Mantık `lib/bulut/arkadas*` altında; burası çizer.
- * İlk kullanıcı adı seçimi burada değil, `kullanici-adi-adimi.tsx`te (girişten
- * sonra ilk adım); burada yalnız adı değiştirme formu (`KullaniciAdiDegistir`) var.
+ * Yeni mekanik yok: avatar yok (kullanıcı adının baş harfi), genel sıralama
+ * yok (yalnız arkadaşlar), sohbet ve serbest metin yok (şikâyet sebebi sabit
+ * seçenek). Mantık `lib/bulut/arkadas*` altında; burası çizer. İlk kullanıcı
+ * adı seçimi `kullanici-adi-adimi.tsx`te; burada yalnız adı değiştirme formu.
  */
 
-import { useEffect, useState } from 'react'
-import { Ban, Check, Copy, Flag, RefreshCw, UserMinus, UserPlus, X } from 'lucide-react'
-import { Alan, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
-import { CalismaOdasiKarti } from '@/components/ekranlar/calisma-odasi'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Award, ChevronRight, Copy, Flame, Plus, RefreshCw } from 'lucide-react'
+import { HaftaKarti } from '@/components/hafta-karti'
+import { Rabi } from '@/components/maskot/rabi'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segment } from '@/components/ui'
 import type { ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
-import { METRIK_ADLARI, haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
-import type { HaftalikOzet } from '@/lib/bulut/arayuzler/arkadas'
-import type { KimlikKolu } from '@/lib/bulut/kimlik-kolu'
+import { haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '@/lib/bulut/sozlesme/arkadas-yollar'
+import { useGeriKatmani } from '@/lib/geri'
+import { gunSirasi, haftaGunleriniCikar } from '@/lib/hafta-karti'
 import { OYUNLAR } from '@/lib/oyunlar/tanim'
-import type { PomodoroSeans } from '@/lib/types'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
+import { bugun, cn } from '@/lib/utils'
 
-type Sekme = 'siralama' | 'arkadaslar' | 'istekler' | 'ekle'
+const HAFTALAR = [
+  { deger: 'bu', ad: 'Bu hafta' },
+  { deger: 'gecen', ad: 'Geçen hafta' },
+] as const
 
-const METRIKLER: Metrik[] = ['soru', 'pomodoro', 'oyun', 'seri', 'rozet']
+const OLCULER: readonly { deger: Metrik; ad: string }[] = [
+  { deger: 'soru', ad: 'Soru' },
+  { deger: 'pomodoro', ad: 'Süre' },
+  { deger: 'oyun', ad: 'Oyun' },
+  { deger: 'seri', ad: 'Seri' },
+  { deger: 'rozet', ad: 'Rozet' },
+]
+
+const BIRIM: Record<Exclude<Metrik, 'pomodoro'>, string> = { soru: 'soru', oyun: 'cevap', seri: 'gün', rozet: 'rozet' }
 
 const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
   rahatsiz: 'Rahatsız edici',
@@ -40,58 +51,489 @@ const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
 
 const oyunAdi = (id: string) => OYUNLAR.find((o) => o.id === id)?.ad ?? id
 
-/**
- * Çevrimiçi ekranının Arkadaşlar bölümü; giriş + rıza + kullanıcı adı varken
- * çizilir (`ark` üst ekrandan gelir: profil tek yerde okunur).
- */
-export function ArkadaslarBolumu({
-  kimlik,
-  ark,
-  onSeansBitti,
-}: {
-  kimlik: KimlikKolu
-  ark: ArkadasKolu
-  /** Çalışma Odası'nda biten çalışma turu (yerel pomodoro geçmişine eklenir). */
-  onSeansBitti: (seans: PomodoroSeans) => void
-}) {
-  const [sekme, setSekme] = useState<Sekme>('siralama')
+type Kisi = { uid: string; ad: string }
 
-  if (!ark.kullanilabilir || !ark.profil) return null
+/** Avatar yerine adın baş harfi; `ben` kendi satırını ayırır. */
+export function HarfDairesi({ ad, ben = false, className }: { ad: string; ben?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-11 shrink-0 place-items-center rounded-full text-[17px] font-extrabold',
+        ben ? 'bg-primary-soft text-primary' : 'bg-muted',
+        className,
+      )}
+    >
+      {/* Kullanıcı adı ASCII (a-z): Türkçe büyütme "i"yi "İ" yapardı. */}
+      {ad.charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
+function YenileDugmesi({ ark }: { ark: ArkadasKolu }) {
+  return (
+    <button
+      type="button"
+      aria-label="Yenile"
+      disabled={ark.yukleniyor || ark.mesgul}
+      onClick={() => void ark.yenile()}
+      className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition active:bg-muted"
+    >
+      <RefreshCw size={19} className={cn(ark.yukleniyor && 'motion-safe:animate-spin')} aria-hidden />
+    </button>
+  )
+}
+
+function Bildiri({ ark }: { ark: ArkadasKolu }) {
+  return (
+    <div role="status" className="empty:hidden">
+      {ark.bilgi && <Not tur={ark.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{ark.bilgi.metin}</Not>}
+    </div>
+  )
+}
+
+/** Alt görünüm: kendi başlığı, geri tuşu ve sayfanın tepesinden başlama. */
+function AltGorunum({ baslik, sag, onKapat, children }: { baslik: string; sag?: ReactNode; onKapat: () => void; children: ReactNode }) {
+  useGeriKatmani(true, onKapat)
+  useLayoutEffect(() => window.scrollTo(0, 0), [])
+  return (
+    <div className="space-y-5">
+      <BaslikSatiri baslik={baslik} sag={sag} />
+      {children}
+    </div>
+  )
+}
+
+/** Arkadaşlar ekranı; giriş ve profil kapısı çağıranda (`cevrimici.tsx`). */
+export function ArkadaslarIcerigi({ ark }: { ark: ArkadasKolu }) {
+  const [alt, setAlt] = useState<'ekle' | 'engelliler' | Kisi | null>(null)
+  const kapat = () => setAlt(null)
+
+  if (alt === 'ekle') return <ArkadasEkle ark={ark} onKapat={kapat} />
+  if (alt === 'engelliler') return <Engellediklerim ark={ark} onKapat={kapat} />
+  if (alt) return <ArkadasKarti ark={ark} kisi={alt} onKapat={kapat} />
 
   return (
-    <div className="space-y-3">
-      <Kart className="space-y-3">
-        <div className="text-[15px] font-bold">Arkadaşlar</div>
+    <div className="space-y-5">
+      <BaslikSatiri baslik="Arkadaşlar" sag={<YenileDugmesi ark={ark} />} />
+      <Bildiri ark={ark} />
+      {ark.istekler.map((i) => (
+        <Istek key={i.uid} ark={ark} kisi={{ uid: i.uid, ad: i.kullaniciAdi }} />
+      ))}
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Arkadaş bölümleri">
-          <Cip secili={sekme === 'siralama'} onClick={() => setSekme('siralama')}>
-            Sıralama
-          </Cip>
-          <Cip secili={sekme === 'arkadaslar'} onClick={() => setSekme('arkadaslar')}>
-            Arkadaşlar ({ark.arkadaslar.length})
-          </Cip>
-          <Cip secili={sekme === 'istekler'} onClick={() => setSekme('istekler')}>
-            İstekler{ark.istekler.length > 0 ? ` (${ark.istekler.length})` : ''}
-          </Cip>
-          <Cip secili={sekme === 'ekle'} onClick={() => setSekme('ekle')}>
-            Ekle
-          </Cip>
-        </div>
+      {ark.arkadaslar.length > 0 ? (
+        <section>
+          <div className="mb-2.5 flex items-baseline justify-between px-1">
+            <h2 className="rakam text-[17px] font-extrabold">{ark.arkadaslar.length} arkadaş</h2>
+            <span className="text-[13px] font-bold text-muted-foreground">Bu hafta</span>
+          </div>
+          <Kart className="rounded-[22px] py-0">
+            <ul>
+              {ark.arkadaslar.map((a) => {
+                const ozet = ark.ozetler.get(a.uid)
+                const ad = ozet?.kullaniciAdi ?? a.kullaniciAdi
+                return (
+                  <li key={a.uid} className="border-t border-border first:border-t-0">
+                    <button
+                      type="button"
+                      onClick={() => setAlt({ uid: a.uid, ad })}
+                      className="flex h-[68px] w-full items-center gap-3 text-left transition active:opacity-70"
+                    >
+                      <HarfDairesi ad={ad} />
+                      <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">@{ad}</span>
+                      <span className="rakam text-[13.5px] font-bold text-muted-foreground">
+                        {ozet ? `${tamYaz(haftalikToplamlar(ozet).soru)} soru` : ark.yukleniyor ? '' : 'Veri yok'}
+                      </span>
+                      <ChevronRight size={18} className="shrink-0 text-muted-foreground" aria-hidden />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </Kart>
+        </section>
+      ) : (
+        <p className="py-8 text-center text-[15px] font-bold text-muted-foreground">
+          {ark.yukleniyor ? 'Yükleniyor…' : 'Henüz arkadaşın yok.'}
+        </p>
+      )}
 
-        {ark.bilgi && <Not tur={ark.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{ark.bilgi.metin}</Not>}
+      <div className="space-y-1">
+        <Buton className="h-12 w-full rounded-2xl" onClick={() => setAlt('ekle')}>
+          <Plus size={18} aria-hidden />
+          Arkadaş ekle
+        </Buton>
+        <Buton bicim="hayalet" className="h-12 w-full" onClick={() => setAlt('engelliler')}>
+          Engellediklerim
+        </Buton>
+      </div>
+    </div>
+  )
+}
 
-        {sekme === 'siralama' && <SiralamaSekmesi ark={ark} />}
-        {sekme === 'arkadaslar' && <ListeSekmesi ark={ark} />}
-        {sekme === 'istekler' && <IsteklerSekmesi ark={ark} />}
-        {sekme === 'ekle' && <EkleSekmesi ark={ark} />}
+function Istek({ ark, kisi }: { ark: ArkadasKolu; kisi: Kisi }) {
+  const [engelOnayi, setEngelOnayi] = useState(false)
+  return (
+    <Kart className="rounded-[22px]">
+      <div className="flex items-center gap-3">
+        <HarfDairesi ad={kisi.ad} />
+        <p className="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words">
+          <strong className="font-extrabold">@{kisi.ad}</strong> seni eklemek istiyor
+        </p>
+      </div>
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <Buton bicim="ikincil" className="h-12 rounded-2xl" disabled={ark.mesgul} onClick={() => void ark.yanitla(kisi.uid, false)}>
+          Reddet
+        </Buton>
+        <Buton className="h-12 rounded-2xl" disabled={ark.mesgul} onClick={() => void ark.yanitla(kisi.uid, true)}>
+          Kabul et
+        </Buton>
+      </div>
+      <Buton bicim="hayalet" className="-mb-2 h-11 w-full text-[13px] text-danger" disabled={ark.mesgul} onClick={() => setEngelOnayi(true)}>
+        Engelle
+      </Buton>
+      <EngelOnayi acik={engelOnayi} ad={kisi.ad} onIptal={() => setEngelOnayi(false)} onOnayla={() => {
+        setEngelOnayi(false)
+        void ark.engelle(kisi.uid, kisi.ad)
+      }} />
+    </Kart>
+  )
+}
 
-        <Buton bicim="hayalet" className="w-full" disabled={ark.yukleniyor || ark.mesgul} onClick={() => void ark.yenile()}>
-          <RefreshCw size={16} aria-hidden />
-          {ark.yukleniyor ? 'Yükleniyor…' : 'Yenile'}
+function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }) {
+  const [kod, setKod] = useState('')
+  const [sonuc, setSonuc] = useState<{ tur: 'bilgi' | 'hata'; metin: string } | null>(null)
+  const [kopyalandi, setKopyalandi] = useState(false)
+  const gecerli = kodNormallestir(kod) !== null
+  const dolu = ark.arkadaslar.length >= ARKADAS_EN_COK
+
+  async function gonder() {
+    if (!gecerli || ark.mesgul || dolu) return
+    setSonuc(null)
+    const h = await ark.kodlaEkle(kod)
+    if (h) setSonuc({ tur: 'hata', metin: h })
+    else {
+      setKod('')
+      setSonuc({ tur: 'bilgi', metin: 'İstek gönderildi.' })
+    }
+  }
+
+  async function kopyala() {
+    if (!ark.profil) return
+    try {
+      await navigator.clipboard.writeText(kodGoster(ark.profil.kod))
+      setKopyalandi(true)
+      setTimeout(() => setKopyalandi(false), 2000)
+    } catch {
+      // Pano kapalıysa kod ekranda zaten görünüyor.
+    }
+  }
+
+  return (
+    <AltGorunum baslik="Arkadaş ekle" onKapat={onKapat}>
+      <div className="flex justify-center">
+        <Rabi poz="kucak-acan" boyut={140} />
+      </div>
+      <Kart className="rounded-[22px] text-center">
+        <p className="text-sm font-bold text-muted-foreground">Senin kodun</p>
+        <p className="rakam text-[32px] leading-[1.35] font-extrabold tracking-[0.08em] select-text">
+          {ark.profil ? kodGoster(ark.profil.kod) : '—'}
+        </p>
+        <Buton bicim="ikincil" className="mt-2.5 h-12 w-full rounded-2xl" onClick={() => void kopyala()}>
+          <Copy size={17} aria-hidden />
+          <span aria-live="polite">{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</span>
         </Buton>
       </Kart>
+      <form
+        className="space-y-2.5"
+        onSubmit={(o) => {
+          o.preventDefault()
+          void gonder()
+        }}
+      >
+        <label htmlFor="arkadas-kod" className="block px-1 text-[17px] font-extrabold">
+          Arkadaşının kodu
+        </label>
+        <Alan
+          id="arkadas-kod"
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={12}
+          placeholder="ABCD-2345"
+          className="h-14 rounded-2xl text-center text-xl font-extrabold tracking-[0.06em]"
+          value={kod}
+          onChange={(o) => {
+            setKod(o.target.value)
+            setSonuc(null)
+          }}
+        />
+        <Buton type="submit" className="h-12 w-full rounded-2xl" disabled={!gecerli || ark.mesgul || dolu}>
+          {ark.mesgul ? 'Bekle…' : 'İstek gönder'}
+        </Buton>
+        {dolu && <Not tur="uyari">En çok {ARKADAS_EN_COK} arkadaşın olabilir.</Not>}
+        <div role="status">{sonuc && <Not tur={sonuc.tur === 'hata' ? 'tehlike' : 'bilgi'}>{sonuc.metin}</Not>}</div>
+      </form>
+    </AltGorunum>
+  )
+}
 
-      <CalismaOdasiKarti uid={kimlik.kullanici?.uid ?? null} ark={ark} onSeansBitti={onSeansBitti} />
+function Engellediklerim({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }) {
+  // Liste yalnız açılınca okunur (Spark okuma bütçesi).
+  const { engelleriYukle } = ark
+  const [okundu, setOkundu] = useState(false)
+  useEffect(() => {
+    let iptal = false
+    void engelleriYukle().then(() => !iptal && setOkundu(true))
+    return () => {
+      iptal = true
+    }
+  }, [engelleriYukle])
+
+  return (
+    <AltGorunum baslik="Engellediklerim" onKapat={onKapat}>
+      <Bildiri ark={ark} />
+      {ark.engellenenler.length === 0 ? (
+        <p className="py-8 text-center text-[15px] font-bold text-muted-foreground">
+          {okundu ? (ark.bilgi?.tur === 'hata' ? '' : 'Engellediğin kimse yok.') : 'Yükleniyor…'}
+        </p>
+      ) : (
+        <Kart className="rounded-[22px] py-0">
+          <ul>
+            {ark.engellenenler.map((e) => (
+              <li key={e.uid} className="flex h-[68px] items-center gap-3 border-t border-border first:border-t-0">
+                <HarfDairesi ad={e.kullaniciAdi} />
+                <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">@{e.kullaniciAdi}</span>
+                <Buton bicim="ikincil" className="h-11 rounded-[14px] px-3.5 text-sm" disabled={ark.mesgul} onClick={() => void ark.engeliKaldir(e.uid)}>
+                  Engeli kaldır
+                </Buton>
+              </li>
+            ))}
+          </ul>
+        </Kart>
+      )}
+    </AltGorunum>
+  )
+}
+
+/**
+ * Arkadaş kartı: Sayfam'daki hafta kartının aynısı, seri ve rozet, oyun
+ * rekorları. Günlük sayılar özet belgesinde zaten var, ek okuma yok.
+ */
+function ArkadasKarti({ ark, kisi, onKapat }: { ark: ArkadasKolu; kisi: Kisi; onKapat: () => void }) {
+  const ozet = ark.ozetler.get(kisi.uid)
+  const buHafta = ark.hafta === 'bu'
+  return (
+    <AltGorunum baslik={`@${kisi.ad}`} onKapat={onKapat}>
+      <Bildiri ark={ark} />
+      {ozet ? (
+        <>
+          <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} className="-mt-3 px-1" />
+          <HaftaKarti
+            baslik={buHafta ? 'Bu hafta' : 'Geçen hafta'}
+            gunler={haftaGunleriniCikar(ozet.gunler)}
+            bugun={buHafta ? gunSirasi(bugun()) : null}
+          />
+          {ozet.rekorlar.length > 0 && (
+            <section>
+              <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Oyun rekorları</h2>
+              <Kart className="rounded-[22px] py-0">
+                <ul>
+                  {ozet.rekorlar.map((r) => (
+                    <li key={r.oyun} className="flex h-12 items-center justify-between gap-3 border-t border-border text-[15px] font-bold first:border-t-0">
+                      <span className="truncate">{oyunAdi(r.oyun)}</span>
+                      <span className="rakam shrink-0 font-extrabold">{tamYaz(r.dogru)} doğru</span>
+                    </li>
+                  ))}
+                </ul>
+              </Kart>
+            </section>
+          )}
+        </>
+      ) : (
+        <p className="py-8 text-center text-[15px] font-bold text-muted-foreground">
+          {ark.yukleniyor ? 'Yükleniyor…' : `${buHafta ? 'Bu' : 'Geçen'} hafta veri paylaşmadı.`}
+        </p>
+      )}
+      <ArkadasIslemleri ark={ark} kisi={kisi} onGitti={onKapat} />
+    </AltGorunum>
+  )
+}
+
+/** Seri ve rozet satırı; Sayfam'daki hesap kartıyla ortak. */
+export function SeriRozet({ seri, rozet, className }: { seri: number; rozet: number; className?: string }) {
+  return (
+    <span className={cn('rakam flex flex-wrap gap-x-3.5 gap-y-0.5 text-[13.5px] font-semibold text-muted-foreground', className)}>
+      <span className="flex items-center gap-1">
+        <Flame size={15} className="text-primary" aria-hidden />
+        {seri} günlük seri
+      </span>
+      <span className="flex items-center gap-1">
+        <Award size={15} className="text-primary" aria-hidden />
+        {rozet} rozet
+      </span>
+    </span>
+  )
+}
+
+/** Çıkar / şikâyet / engelle: sebep sabit seçenek, serbest metin yok. */
+function ArkadasIslemleri({ ark, kisi, onGitti }: { ark: ArkadasKolu; kisi: Kisi; onGitti: () => void }) {
+  const [acik, setAcik] = useState<'cikar' | 'engelle' | 'sikayet' | null>(null)
+  const kapat = () => setAcik(null)
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-3 gap-1">
+        <Buton bicim="hayalet" className="h-12 px-0 text-sm" disabled={ark.mesgul} onClick={() => setAcik('cikar')}>
+          Çıkar
+        </Buton>
+        <Buton
+          bicim="hayalet"
+          className="h-12 px-0 text-sm"
+          aria-expanded={acik === 'sikayet'}
+          disabled={ark.mesgul}
+          onClick={() => setAcik(acik === 'sikayet' ? null : 'sikayet')}
+        >
+          Şikâyet et
+        </Buton>
+        <Buton bicim="hayalet" className="h-12 px-0 text-sm text-danger" disabled={ark.mesgul} onClick={() => setAcik('engelle')}>
+          Engelle
+        </Buton>
+      </div>
+      {acik === 'sikayet' && (
+        <div className="acilir-giris flex flex-wrap justify-center gap-2" role="group" aria-label="Şikâyet nedeni">
+          {(Object.keys(SEBEP_ADLARI) as SikayetSebebi[]).map((s) => (
+            <Cip
+              key={s}
+              disabled={ark.mesgul}
+              onClick={() => {
+                kapat()
+                window.scrollTo(0, 0) // sonuç bildirisi sayfanın üstünde
+                void ark.sikayetEt(kisi.uid, s)
+              }}
+            >
+              {SEBEP_ADLARI[s]}
+            </Cip>
+          ))}
+        </div>
+      )}
+      <Onay
+        acik={acik === 'cikar'}
+        baslik={`@${kisi.ad} arkadaşlıktan çıkarılsın mı?`}
+        aciklama="Birbirinizin çalışmasını göremezsiniz. Sonra yeniden ekleyebilirsin."
+        onayMetni="Çıkar"
+        onOnayla={() => {
+          kapat()
+          onGitti()
+          void ark.cikar(kisi.uid)
+        }}
+        onIptal={kapat}
+      />
+      <EngelOnayi
+        acik={acik === 'engelle'}
+        ad={kisi.ad}
+        onOnayla={() => {
+          kapat()
+          onGitti()
+          void ark.engelle(kisi.uid, kisi.ad)
+        }}
+        onIptal={kapat}
+      />
+    </div>
+  )
+}
+
+function EngelOnayi({ acik, ad, onOnayla, onIptal }: { acik: boolean; ad: string; onOnayla: () => void; onIptal: () => void }) {
+  return (
+    <Onay
+      acik={acik}
+      baslik={`@${ad} engellensin mi?`}
+      aciklama="Sana istek gönderemez ve çalışmanı göremez. Engeli Arkadaşlar → Engellediklerim’den kaldırabilirsin."
+      onayMetni="Engelle"
+      onOnayla={onOnayla}
+      onIptal={onIptal}
+    />
+  )
+}
+
+/** Haftalık sıralama ekranı (yalnız arkadaşlar arasında). */
+export function HaftalikSiralamaIcerigi({ ark }: { ark: ArkadasKolu }) {
+  const [kisi, setKisi] = useState<Kisi | null>(null)
+  if (kisi) return <ArkadasKarti ark={ark} kisi={kisi} onKapat={() => setKisi(null)} />
+
+  const enCok = Math.max(1, ...ark.siralama.map((s) => s.deger))
+  const hafta = ark.hafta === 'bu' ? 'bu' : 'geçen'
+  return (
+    <div className="space-y-[18px]">
+      <BaslikSatiri baslik="Haftalık sıralama" sag={<YenileDugmesi ark={ark} />} />
+      <div className="space-y-2.5">
+        <Segment etiket="Hafta" secenekler={HAFTALAR} secili={ark.hafta} onSec={ark.haftayiSec} />
+        <Segment etiket="Ölçü" secenekler={OLCULER} secili={ark.metrik} onSec={ark.metrigiSec} />
+      </div>
+      <Bildiri ark={ark} />
+      {ark.siralama.length === 0 ? (
+        <p className="py-8 text-center text-[15px] font-bold text-muted-foreground">
+          {ark.yukleniyor ? 'Yükleniyor…' : `${ark.hafta === 'bu' ? 'Bu' : 'Geçen'} hafta veri yok.`}
+        </p>
+      ) : (
+        <ol className="space-y-2">
+          {ark.siralama.map((s) => {
+            const ic = (
+              <>
+                <span className={cn('rakam w-6 shrink-0 text-center text-xl font-extrabold', s.ben ? 'text-primary' : 'text-muted-foreground')}>
+                  {s.sira}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-[15.5px] font-extrabold">@{s.ozet.kullaniciAdi}</span>
+                    <span className="rakam shrink-0 text-[17px] font-extrabold">
+                      {ark.metrik === 'pomodoro' ? (
+                        dakikaYaz(s.deger)
+                      ) : (
+                        <>
+                          {tamYaz(s.deger)} <span className="text-[13px] font-bold text-muted-foreground">{BIRIM[ark.metrik]}</span>
+                        </>
+                      )}
+                    </span>
+                  </span>
+                  <span aria-hidden className={cn('mt-2 block h-1.5 overflow-hidden rounded-full', s.ben ? 'bg-card' : 'bg-muted')}>
+                    <span
+                      className={cn('block h-full rounded-full', s.ben ? 'bg-primary-parlak' : 'bg-muted-foreground/45')}
+                      style={{ width: `${(s.deger / enCok) * 100}%` }}
+                    />
+                  </span>
+                </span>
+              </>
+            )
+            const sinif = 'golge-kart flex w-full items-center gap-3 rounded-[20px] px-4 py-3.5 text-left'
+            return (
+              <li key={s.ozet.uid}>
+                {s.ben ? (
+                  <div className={cn(sinif, 'bg-primary-soft')} aria-current="true">
+                    {ic}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={cn(sinif, 'bg-card transition active:brightness-95')}
+                    onClick={() => setKisi({ uid: s.ozet.uid, ad: s.ozet.kullaniciAdi })}
+                  >
+                    {ic}
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {ark.ozetsiz.length > 0 && !ark.yukleniyor && (
+        <p className="text-center text-[13.5px] font-semibold text-muted-foreground">
+          {ark.ozetsiz.map((a) => `@${a.kullaniciAdi}`).join(', ')} {hafta} hafta veri paylaşmadı.
+        </p>
+      )}
+      {ark.arkadaslar.length === 0 && !ark.yukleniyor && (
+        <p className="text-center text-[13.5px] font-semibold text-muted-foreground">Arkadaş ekleyince burada sıralanırsınız.</p>
+      )}
     </div>
   )
 }
@@ -160,390 +602,5 @@ export function KullaniciAdiDegistir({ ark, onKapat }: { ark: ArkadasKolu; onKap
         </Buton>
       </div>
     </div>
-  )
-}
-
-function SiralamaSekmesi({ ark }: { ark: ArkadasKolu }) {
-  const [acik, setAcik] = useState<string | null>(null)
-  const yalnizBen = ark.arkadaslar.length === 0
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Hafta">
-        <Cip secili={ark.hafta === 'bu'} onClick={() => ark.haftayiSec('bu')}>
-          Bu hafta
-        </Cip>
-        <Cip secili={ark.hafta === 'gecen'} onClick={() => ark.haftayiSec('gecen')}>
-          Geçen hafta
-        </Cip>
-      </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Sıralama ölçüsü">
-        {METRIKLER.map((m) => (
-          <Cip key={m} secili={ark.metrik === m} onClick={() => ark.metrigiSec(m)}>
-            {METRIK_ADLARI[m]}
-          </Cip>
-        ))}
-      </div>
-
-      {yalnizBen ? (
-        <Not>Sıralama arkadaşlar arasındadır. “Ekle” bölümünden arkadaşının koduyla onu ekle.</Not>
-      ) : ark.siralama.length === 0 ? (
-        <Not>{ark.yukleniyor ? 'Yükleniyor…' : 'Bu hafta için henüz veri yok.'}</Not>
-      ) : (
-        <ol className="space-y-1.5">
-          {ark.siralama.map((s) => (
-            <li key={s.ozet.uid}>
-              <button
-                type="button"
-                aria-expanded={acik === s.ozet.uid}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition active:brightness-95 ${
-                  s.ben ? 'bg-primary-dolu/12' : 'bg-muted/60'
-                }`}
-                onClick={() => setAcik(acik === s.ozet.uid ? null : s.ozet.uid)}
-              >
-                <span className="rakam w-6 text-center text-[15px] font-bold text-muted-foreground">{s.sira}</span>
-                <span className="min-w-0 flex-1 truncate text-[15px] font-bold">
-                  {s.ozet.kullaniciAdi}
-                  {s.ben && <span className="ml-1.5 text-xs font-semibold text-muted-foreground">sen</span>}
-                </span>
-                <span className="rakam text-[15px] font-bold">{tamYaz(s.deger)}</span>
-              </button>
-              {acik === s.ozet.uid && <KartGovdesi ozet={s.ozet} ben={s.ben} ark={ark} />}
-            </li>
-          ))}
-        </ol>
-      )}
-      {ark.ozetsiz.length > 0 && !yalnizBen && (
-        <Not>
-          Bu hafta veri paylaşmayanlar: {ark.ozetsiz.map((a) => a.kullaniciAdi).join(', ')}.
-        </Not>
-      )}
-      <Not>Soru Takibi sayıları elle girildiği için olduğu gibi katılır. Sıralama yalnız arkadaşlar arasındadır.</Not>
-    </div>
-  )
-}
-
-/** Arkadaş kartı: kullanıcı adı + rozet sayısı + istatistikler (avatar yok). */
-function KartGovdesi({ ozet, ben, ark }: { ozet: HaftalikOzet; ben: boolean; ark: ArkadasKolu }) {
-  const t = haftalikToplamlar(ozet)
-  const [sikayet, setSikayet] = useState(false)
-  const [engelOnayi, setEngelOnayi] = useState(false)
-
-  return (
-    <div className="mt-1.5 space-y-2 rounded-xl border border-border bg-card p-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <div className="text-[15px] font-bold">@{ozet.kullaniciAdi}</div>
-        <div className="text-sm font-semibold text-muted-foreground">
-          <span className="rakam">{ozet.rozetSayisi}</span> rozet
-        </div>
-      </div>
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-        <Satir ad="Soru Takibi (elle)" deger={tamYaz(t.soruTakip)} />
-        <Satir ad="Soru Bankası" deger={tamYaz(t.soruBanka)} />
-        <Satir ad="Oyunda cevap" deger={tamYaz(t.oyunSoru)} />
-        <Satir ad="Oyun turu" deger={tamYaz(t.oyunTur)} />
-        <Satir ad="Pomodoro" deger={`${dakikaYaz(t.pomodoroDk)} · ${t.pomodoroAdet} seans`} />
-        <Satir ad="Seri" deger={`${ozet.seri} gün`} />
-      </dl>
-      {ozet.rekorlar.length > 0 && (
-        <div className="text-sm">
-          <div className="mb-0.5 font-medium text-muted-foreground">Mini oyun rekorları</div>
-          <ul className="space-y-0.5">
-            {ozet.rekorlar.map((r) => (
-              <li key={r.oyun} className="flex justify-between gap-2">
-                <span className="truncate">{oyunAdi(r.oyun)}</span>
-                <span className="rakam font-bold">{r.dogru}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {!ben && (
-        <ArkadasIslemleri
-          ark={ark}
-          uid={ozet.uid}
-          ad={ozet.kullaniciAdi}
-          sikayet={sikayet}
-          setSikayet={setSikayet}
-          engelOnayi={engelOnayi}
-          setEngelOnayi={setEngelOnayi}
-        />
-      )}
-    </div>
-  )
-}
-
-function Satir({ ad, deger }: { ad: string; deger: string }) {
-  return (
-    <div className="contents">
-      <dt className="text-muted-foreground">{ad}</dt>
-      <dd className="rakam text-right font-semibold">{deger}</dd>
-    </div>
-  )
-}
-
-/** Çıkar / engelle / şikâyet: sebep sabit seçenek, serbest metin yok. */
-function ArkadasIslemleri({
-  ark,
-  uid,
-  ad,
-  sikayet,
-  setSikayet,
-  engelOnayi,
-  setEngelOnayi,
-}: {
-  ark: ArkadasKolu
-  uid: string
-  ad: string
-  sikayet: boolean
-  setSikayet: (b: boolean) => void
-  engelOnayi: boolean
-  setEngelOnayi: (b: boolean) => void
-}) {
-  const [cikarOnayi, setCikarOnayi] = useState(false)
-  return (
-    <div className="space-y-2 border-t border-border pt-2">
-      <div className="flex flex-wrap gap-2">
-        <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => setCikarOnayi(true)}>
-          <UserMinus size={14} aria-hidden />
-          Çıkar
-        </Buton>
-        <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => setEngelOnayi(true)}>
-          <Ban size={14} aria-hidden />
-          Engelle
-        </Buton>
-        <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => setSikayet(!sikayet)}>
-          <Flag size={14} aria-hidden />
-          Şikâyet et
-        </Buton>
-      </div>
-      {sikayet && (
-        <div className="space-y-1.5">
-          <div className="text-sm text-muted-foreground">Şikâyet nedeni:</div>
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(SEBEP_ADLARI) as SikayetSebebi[]).map((s) => (
-              <Cip
-                key={s}
-                disabled={ark.mesgul}
-                onClick={() => {
-                  setSikayet(false)
-                  void ark.sikayetEt(uid, s)
-                }}
-              >
-                {SEBEP_ADLARI[s]}
-              </Cip>
-            ))}
-          </div>
-        </div>
-      )}
-      <Onay
-        acik={cikarOnayi}
-        baslik={`${ad} arkadaşlıktan çıkarılsın mı?`}
-        aciklama="Karşılıklı arkadaşlık biter; ikiniz de birbirinizin istatistiğini göremezsiniz. İstersen sonra tekrar ekleyebilirsin."
-        onayMetni="Çıkar"
-        onOnayla={() => {
-          setCikarOnayi(false)
-          void ark.cikar(uid)
-        }}
-        onIptal={() => setCikarOnayi(false)}
-      />
-      <Onay
-        acik={engelOnayi}
-        baslik={`${ad} engellensin mi?`}
-        aciklama="Arkadaşlık biter, bekleyen istekler silinir. Bu kişi sana yeniden istek gönderemez ve istatistiğini göremez. Engeli Ekle bölümünden kaldırabilirsin."
-        onayMetni="Engelle"
-        onOnayla={() => {
-          setEngelOnayi(false)
-          void ark.engelle(uid, ad)
-        }}
-        onIptal={() => setEngelOnayi(false)}
-      />
-    </div>
-  )
-}
-
-function ListeSekmesi({ ark }: { ark: ArkadasKolu }) {
-  const [acik, setAcik] = useState<string | null>(null)
-  if (ark.arkadaslar.length === 0) return <Not>Henüz arkadaşın yok. “Ekle” bölümünden kodla arkadaş ekleyebilirsin.</Not>
-  return (
-    <ul className="space-y-1.5">
-      {ark.arkadaslar.map((a) => {
-        const ozet = ark.ozetler.get(a.uid)
-        return (
-          <li key={a.uid}>
-            <button
-              type="button"
-              aria-expanded={acik === a.uid}
-              className="flex w-full items-center justify-between gap-3 rounded-xl bg-muted/60 px-3 py-2.5 text-left transition active:brightness-95"
-              onClick={() => setAcik(acik === a.uid ? null : a.uid)}
-            >
-              <span className="min-w-0 truncate text-[15px] font-bold">{ozet?.kullaniciAdi ?? a.kullaniciAdi}</span>
-              <span className="text-sm text-muted-foreground">
-                {ozet ? (
-                  <>
-                    <span className="rakam">{ozet.rozetSayisi}</span> rozet
-                  </>
-                ) : (
-                  'bu hafta veri yok'
-                )}
-              </span>
-            </button>
-            {acik === a.uid &&
-              (ozet ? (
-                <KartGovdesi ozet={ozet} ben={false} ark={ark} />
-              ) : (
-                <KartOzetsiz ark={ark} uid={a.uid} ad={a.kullaniciAdi} />
-              ))}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** Seçili haftada özeti olmayan arkadaş: yalnız işlemler. */
-function KartOzetsiz({ ark, uid, ad }: { ark: ArkadasKolu; uid: string; ad: string }) {
-  const [sikayet, setSikayet] = useState(false)
-  const [engelOnayi, setEngelOnayi] = useState(false)
-  return (
-    <div className="mt-1.5 space-y-2 rounded-xl border border-border bg-card p-3">
-      <div className="text-[15px] font-bold">@{ad}</div>
-      <div className="text-sm text-muted-foreground">Bu hafta için paylaşılmış istatistik yok.</div>
-      <ArkadasIslemleri ark={ark} uid={uid} ad={ad} sikayet={sikayet} setSikayet={setSikayet} engelOnayi={engelOnayi} setEngelOnayi={setEngelOnayi} />
-    </div>
-  )
-}
-
-function IsteklerSekmesi({ ark }: { ark: ArkadasKolu }) {
-  if (ark.istekler.length === 0) return <Not>Bekleyen arkadaşlık isteği yok.</Not>
-  return (
-    <ul className="space-y-2">
-      {ark.istekler.map((i) => (
-        <li key={i.uid} className="space-y-2 rounded-xl bg-muted/60 p-3">
-          <div className="text-[15px] font-bold">@{i.kullaniciAdi}</div>
-          <div className="text-sm text-muted-foreground">Seni arkadaş olarak eklemek istiyor.</div>
-          <div className="flex flex-wrap gap-2">
-            <Buton boy="kucuk" disabled={ark.mesgul} onClick={() => void ark.yanitla(i.uid, true)}>
-              <Check size={14} aria-hidden />
-              Kabul et
-            </Buton>
-            <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => void ark.yanitla(i.uid, false)}>
-              <X size={14} aria-hidden />
-              Reddet
-            </Buton>
-            <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => void ark.engelle(i.uid, i.kullaniciAdi)}>
-              <Ban size={14} aria-hidden />
-              Engelle
-            </Buton>
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function EkleSekmesi({ ark }: { ark: ArkadasKolu }) {
-  const [kod, setKod] = useState('')
-  const [sonuc, setSonuc] = useState<{ tur: 'bilgi' | 'hata'; metin: string } | null>(null)
-  const [kopyalandi, setKopyalandi] = useState(false)
-  const [engelAcik, setEngelAcik] = useState(false)
-  const gecerli = kodNormallestir(kod) !== null
-  const dolu = ark.arkadaslar.length >= ARKADAS_EN_COK
-
-  async function gonder() {
-    if (!gecerli || ark.mesgul) return
-    setSonuc(null)
-    const h = await ark.kodlaEkle(kod)
-    if (h) setSonuc({ tur: 'hata', metin: h })
-    else {
-      setKod('')
-      setSonuc({ tur: 'bilgi', metin: 'İstek gönderildi. Kabul edince arkadaş olursunuz.' })
-    }
-  }
-
-  async function kopyala() {
-    if (!ark.profil) return
-    try {
-      await navigator.clipboard.writeText(kodGoster(ark.profil.kod))
-      setKopyalandi(true)
-      setTimeout(() => setKopyalandi(false), 2000)
-    } catch {
-      // Pano kapalıysa kod ekranda zaten görünüyor.
-    }
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <div className="text-sm font-medium text-muted-foreground">Arkadaş kodum</div>
-        <div className="flex items-center gap-2">
-          <div className="rakam flex-1 rounded-xl bg-muted px-3 py-2.5 text-center text-[22px] font-extrabold tracking-[0.15em]">
-            {ark.profil ? kodGoster(ark.profil.kod) : '—'}
-          </div>
-          <Buton bicim="ikincil" aria-label="Kodu kopyala" onClick={() => void kopyala()}>
-            <Copy size={16} aria-hidden />
-            {kopyalandi ? 'Kopyalandı' : 'Kopyala'}
-          </Buton>
-        </div>
-        <Not>Arkadaşın bu kodu girerek sana istek gönderir. Kodu yalnız tanıdığın kişilerle paylaş.</Not>
-      </div>
-
-      <div className="space-y-2">
-        <Etiket htmlFor="arkadas-kod">Arkadaşının kodu</Etiket>
-        <Alan
-          id="arkadas-kod"
-          autoCapitalize="characters"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={12}
-          placeholder="ABCD-2345"
-          value={kod}
-          onChange={(o) => {
-            setKod(o.target.value)
-            setSonuc(null)
-          }}
-        />
-        <Buton className="w-full" disabled={!gecerli || ark.mesgul || dolu} onClick={() => void gonder()}>
-          <UserPlus size={16} aria-hidden />
-          {ark.mesgul ? 'Bekle…' : 'İstek gönder'}
-        </Buton>
-        {dolu && <Not tur="uyari">En çok {ARKADAS_EN_COK} arkadaşın olabilir.</Not>}
-        {sonuc && <Not tur={sonuc.tur === 'hata' ? 'tehlike' : 'bilgi'}>{sonuc.metin}</Not>}
-      </div>
-
-      <div className="space-y-2 border-t border-border pt-3">
-        <Buton
-          bicim="hayalet"
-          className="w-full"
-          onClick={() => {
-            setEngelAcik((a) => !a)
-          }}
-        >
-          Engellediklerim
-        </Buton>
-        {engelAcik && <EngellenenlerListesi ark={ark} />}
-      </div>
-    </div>
-  )
-}
-
-function EngellenenlerListesi({ ark }: { ark: ArkadasKolu }) {
-  // Liste yalnız açılınca okunur (Spark okuma bütçesi).
-  const { engelleriYukle } = ark
-  useEffect(() => {
-    void engelleriYukle()
-  }, [engelleriYukle])
-  if (ark.engellenenler.length === 0) return <Not>Engellediğin kimse yok.</Not>
-  return (
-    <ul className="space-y-1.5">
-      {ark.engellenenler.map((e) => (
-        <li key={e.uid} className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2">
-          <span className="min-w-0 truncate text-[15px] font-bold">@{e.kullaniciAdi}</span>
-          <Buton bicim="ikincil" boy="kucuk" disabled={ark.mesgul} onClick={() => void ark.engeliKaldir(e.uid)}>
-            Engeli kaldır
-          </Buton>
-        </li>
-      ))}
-    </ul>
   )
 }

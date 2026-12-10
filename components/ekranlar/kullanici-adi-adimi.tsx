@@ -43,7 +43,7 @@ export function KullaniciAdiAdimi({
   /** Hata varsa Türkçe metin, tamamsa `null`. */
   adKoy: (ad: string) => Promise<string | null>
   onTamam?: () => void
-  /** Kurulum öğrenciyi kapana kısmasın (ağ yoksa): ad Ayarlar → Çevrimiçi'de yeniden sorulur. */
+  /** Kurulum öğrenciyi kapana kısmasın (ağ yoksa): ad Sayfam → Hesap'ta yeniden sorulur. */
   onAtla?: () => void
   /** Kurulum sayfa değişince odağı soruya taşır. */
   baslikRef?: Ref<HTMLHeadingElement>
