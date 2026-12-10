@@ -2,7 +2,7 @@
 
 /**
  * Birlikte çalışmanın uygulama kabuğundaki parçası (yalnız bulut bayrağı açık
- * derlemede): oda durumu, üstten inen davet ve oda sürerken sağ alttaki saat.
+ * derlemede): oda durumu, üstten inen davet ile arkadaşlık isteği ve oda sürerken sağ alttaki saat.
  *
  * Oda burada yaşıyor, ekranında değil: Pomodoro gibi başka ekrana geçince
  * sürsün. Sayacın saniyelik tazelenmesi `AppShell`i yeniden çizmiyor; `children`
@@ -11,9 +11,10 @@
 
 import { App as CapacitorApp } from '@capacitor/app'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { HarfDairesi } from '@/components/ekranlar/arkadaslar'
+import { IstekKarti } from '@/components/birlikte/istek-karti'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
-import { Buton, Onay } from '@/components/ui'
+import { Onay } from '@/components/ui'
+import { UstKart, UstKartAlani } from '@/components/ust-kart'
 import type { OdaDavetiKaydi } from '@/lib/bulut/arayuzler/oda'
 import { davetAnahtari, gosterilecekDavet, katilmaSorusu } from '@/lib/bulut/oda/davet'
 import { useOdaDavetleri, useOdaKimligi } from '@/lib/bulut/oda-davet-kolu'
@@ -37,6 +38,7 @@ export function OdaSaglayici({
   ekranda,
   saatGizli,
   mesguliyet,
+  arkadaslarda,
   onOdada,
   onAc,
   onKatil,
@@ -50,6 +52,8 @@ export function OdaSaglayici({
   saatGizli: boolean
   /** Katılınca kaybolacak işler; varsa önce sorulur. */
   mesguliyet: { turCanli: boolean; formAcik: boolean; testAcik: boolean }
+  /** Arkadaşlar ekranı açık: gelen istek orada görünür, kart inmez. */
+  arkadaslarda: boolean
   onOdada: (odada: boolean) => void
   /** Süren odanın ekranını açar. */
   onAc: () => void
@@ -153,47 +157,36 @@ export function OdaSaglayici({
           onAc={onAc}
         />
       )}
-      {/*
-        Kap hep duruyor, içi sonradan doluyor: ekran okuyucu ancak var olan bir
-        canlı bölgenin değişimini okur. Odak yerinden oynamıyor. `z-[60]`:
-        Pomodoro sahnesinin (z-50) de üstünde, onay pencerelerinin altında değil;
-        soru açıkken kart bu yüzden gizleniyor.
-      */}
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] px-3 pt-[calc(0.5rem+var(--guvenli-ust))]"
-        role="status"
-        aria-live="polite"
-      >
+      <UstKartAlani>
+        {/* Soru açıkken davet gizli: onay penceresinin üstünde kalırdı. */}
         {davet && !sorulan && (
-          <div
+          <UstKart
             key={davetAnahtari(davet)}
-            className="ust-pencere-girisi golge-kart pointer-events-auto mx-auto w-full max-w-md rounded-[26px] border border-border bg-card p-4"
-          >
-            <div className="flex items-center gap-3">
-              <HarfDairesi ad={davet.gonderenAd} />
-              <p className="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words">
-                <strong className="font-extrabold">@{davet.gonderenAd}</strong> seni odasına çağırıyor
-              </p>
-            </div>
-            <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-              <Buton
-                bicim="ikincil"
-                className="h-12 rounded-2xl"
-                onClick={() => {
-                  if (!kim) return
-                  yanitla(davet)
-                  void oda.davetiReddet(kim, davet.odaKodu)
-                }}
-              >
-                Reddet
-              </Buton>
-              <Buton className="h-12 rounded-2xl" onClick={() => (soru ? setSorulan(davet) : katil(davet))}>
-                Katıl
-              </Buton>
-            </div>
-          </div>
+            ad={davet.gonderenAd}
+            metin="seni odasına çağırıyor"
+            ret={{
+              ad: 'Reddet',
+              onClick: () => {
+                if (!kim) return
+                yanitla(davet)
+                void oda.davetiReddet(kim, davet.odaKodu)
+              },
+            }}
+            kabul={{ ad: 'Katıl', onClick: () => (soru ? setSorulan(davet) : katil(davet)) }}
+          />
         )}
-      </div>
+        {kim && (
+          <IstekKarti
+            uid={kim.uid}
+            bekle={{
+              odaDaveti: davet !== null,
+              ...mesguliyet,
+              ortakTur: odada && sayacVar,
+              arkadaslarda,
+            }}
+          />
+        )}
+      </UstKartAlani>
       <div className="relative z-[60]">
         <Onay
           acik={sorulan !== null && soru !== null}

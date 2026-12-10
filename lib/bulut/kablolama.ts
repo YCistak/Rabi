@@ -1,5 +1,5 @@
 import type { BulutDepo } from './arayuzler/depo'
-import type { ArkadasServisi } from './arayuzler/arkadas'
+import type { ArkadasServisi, GelenIstek } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
 import type { OdaDavetiKaydi, OdaServisi } from './arayuzler/oda'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
@@ -67,4 +67,11 @@ export async function odaDavetleriniDinle(uid: string, fn: (davetler: OdaDavetiK
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
   const m = await import('./firebase/oda-davet')
   return m.firebaseOdaDavetleriniDinle(uid, fn)
+}
+
+/** Gelen arkadaşlık isteklerinin canlı dinleyicisi; `null`: dinlenemedi. Bayrak kapalıyken hiçbir şey yüklenmez. */
+export async function istekleriDinle(uid: string, fn: (istekler: GelenIstek[] | null) => void): Promise<() => void> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
+  const m = await import('./firebase/istek-dinle')
+  return m.firebaseIstekleriDinle(uid, fn)
 }

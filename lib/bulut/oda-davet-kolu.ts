@@ -1,14 +1,16 @@
 'use client'
 
 /**
- * Oda daveti dinleyicisi. Yalnız giriş yapmış, doğrulanmış, kullanıcı adı olan
+ * Oda daveti ve arkadaşlık isteği dinleyicileri. Yalnız giriş yapmış, doğrulanmış, kullanıcı adı olan
  * hesapta ve uygulama öndeyken açık; profili olmayan cihazda Firebase bile
  * yüklenmez (`useOzetYayini` ile aynı kapı).
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { GelenIstek } from './arayuzler/arkadas'
 import type { OdaDavetiKaydi } from './arayuzler/oda'
-import { kimlikSaglayiciAl, odaDavetleriniDinle } from './kablolama'
+import { canliIstekleriYaz } from './arkadas/istek-bildirimi'
+import { istekleriDinle, kimlikSaglayiciAl, odaDavetleriniDinle } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { rizaGecerliMi } from './riza'
 import { yerelProfilIpucu } from './yerel-profil'
@@ -48,8 +50,10 @@ export function useOdaKimligi(acik: boolean): OdaKimligi | null | undefined {
   return kim
 }
 
-export function useOdaDavetleri(uid: string | null): OdaDavetiKaydi[] {
-  const [davetler, setDavetler] = useState<OdaDavetiKaydi[]>([])
+/** Yalnız uygulama öndeyken açık abonelik; arka planda bırakılır, dönünce yeniden kurulur. */
+function useOndeDinle<T>(uid: string | null, dinle: (uid: string, fn: (deger: T) => void) => Promise<() => void>, fn: (deger: T) => void): void {
+  const fnRef = useRef(fn)
+  fnRef.current = fn
   useEffect(() => {
     if (!uid) return
     let birak: (() => void) | null = null
@@ -63,7 +67,7 @@ export function useOdaDavetleri(uid: string | null): OdaDavetiKaydi[] {
       kes()
       if (document.visibilityState === 'hidden') return
       const benim = nesil
-      void odaDavetleriniDinle(uid, (d) => benim === nesil && setDavetler(d)).then((b) => {
+      void dinle(uid, (d) => benim === nesil && fnRef.current(d)).then((b) => {
         // Yüklenirken uygulama arka plana gittiyse abonelik hemen bırakılır.
         if (benim === nesil) birak = b
         else b()
@@ -74,8 +78,25 @@ export function useOdaDavetleri(uid: string | null): OdaDavetiKaydi[] {
     return () => {
       document.removeEventListener('visibilitychange', ayarla)
       kes()
-      setDavetler([])
     }
-  }, [uid])
+  }, [uid, dinle])
+}
+
+export function useOdaDavetleri(uid: string | null): OdaDavetiKaydi[] {
+  const [davetler, setDavetler] = useState<OdaDavetiKaydi[]>([])
+  useOndeDinle(uid, odaDavetleriniDinle, setDavetler)
+  useEffect(() => () => setDavetler([]), [uid])
   return davetler
+}
+
+/** Gelen arkadaşlık istekleri; aynı liste Sayfam ve Arkadaşlar'ı da tazeler. */
+export function useGelenIstekler(uid: string | null): GelenIstek[] {
+  const [istekler, setIstekler] = useState<GelenIstek[]>([])
+  useOndeDinle(uid, istekleriDinle, (l) => {
+    if (!l || !uid) return
+    setIstekler(l)
+    canliIstekleriYaz(uid, l)
+  })
+  useEffect(() => () => setIstekler([]), [uid])
+  return istekler
 }

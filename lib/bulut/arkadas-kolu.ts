@@ -15,6 +15,7 @@ import type { KimlikKolu } from './kimlik-kolu'
 import { arkadasServisiAl } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { haftaKodu, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
+import { canliIstekleriIzle } from './arkadas/istek-bildirimi'
 import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
@@ -228,6 +229,20 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     ilkYukleme.current = `${uid}:${profil.kullaniciAdi}`
     void yukle()
   }, [kullanilabilir, profil, uid, yukle])
+
+  // Kabuktaki canlı istek listesi (`useGelenIstekler`). Biten istek karttan kabul
+  // edilmiş olabilir: arkadaş listesi de tazelenir (değişmediyse önbellekten).
+  const istekSayisi = useRef(0)
+  istekSayisi.current = istekler.length
+  useEffect(() => {
+    if (!kullanilabilir || !profil || !uid) return
+    return canliIstekleriIzle((c) => {
+      if (c.uid !== uid || !c.tam) return
+      const azaldi = c.istekler.length < istekSayisi.current
+      setIstekler(c.istekler)
+      if (azaldi) void siralamayiYukle(hafta)
+    })
+  }, [kullanilabilir, profil, uid, hafta, siralamayiYukle])
 
   const haftayiSec = useCallback(
     (h: HaftaSecimi) => {

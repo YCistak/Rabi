@@ -141,6 +141,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   davetlisiz ve sayacı işlemeyen oda geri okuyla kapanır (`odaSurmeliMi`).
 - Davet her ekranda üstten iner; odak çalmaz. Süren tur, açık deneme kaydı ya da test
   varsa Katıl önce sorar (`katilmaSorusu`). Odadayken gelen davet çıkınca gösterilir.
+- Arkadaşlık isteği de aynı kartla iner (`UstKart`), oda davetinden sonra. Acelesi yok: süren
+  tur, form, test, oyun ya da pencere varken bekler (`istekInebilirMi`), cihazda bir kez iner,
+  15 sn sonra kalkar; istek Arkadaşlar'da durur. Dinleyici Sayfam ve Arkadaşlar'ı da tazeler.
 - **Kilitli telefonda tur kaybolmaz.** İşleyen turda arka plan sınırı yok; duraklatılmışta
   10 dk sonra yalnız bağlantı kapanır, tur yokken odadan çıkılır (`arkaPlanKarari`). Öne
   dönünce `OdaServisi.tazele` bağlantıyı doğrular ve üyeliği geri yazar (`onDisconnect`
@@ -155,7 +158,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   duraklatılıp duraklatılmadığını oradan okur, odayı çıkarken o siler.
 - Sahiplik kopana geri dönmez; sahip, üyeye dokunup devreder ("Sayacı @… yönetsin"). Tek
   alan yazılır, `sayac`a dokunulmaz. `database.rules.json` yayımlanmadan devir reddedilir.
-- Kilit ekranı: tek başına turun yerli sayacı (`odaSayaciniGoster`), yanında odadakiler.
+- Kilit ekranı, ada ve Android bildirimi tek başına turunkiyle **aynı görünüm ve bileşenler**;
+  üstüne yalnız odadakiler eklenir (kullanıcı istedi, 2026-12-10): iOS'ta harfler ve kişi
+  sayısı, küçük adada maskotun yanında sayı, Android'de dersin yerinde "@mert07 ve 1 kişiyle".
   Telefonu kilitli arkadaş bağlantısı kopsa da sayılır (`turdakiler`); kişi kişi durum
   yazılmaz. **Düğmeler uygulamayı açar** (`rabi://oda/…`, `odaKomutuCoz`): askıdaki uygulama
   odaya ulaşamaz, arkada duraklatmak yalnız bu telefonu durdururdu.

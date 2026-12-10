@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, collectionGroup, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -230,6 +230,14 @@ describe('arkadaş isteği', () => {
     await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
     await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'istekler', 'B', 'gelen')))
     await assertSucceeds(getDoc(istekRef(hesap('A'), 'B', 'A'))) // gönderen kendi isteğine bakabilir
+  })
+
+  it('canlı istek dinleyicisinin sorgusu (zamana göre, sınırlı) yalnız hedefe açık', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+    const sorgu = (c: RulesTestContext) => query(collection(c.firestore(), 'istekler', 'B', 'gelen'), orderBy('olusturma', 'desc'), limit(10))
+    await assertSucceeds(getDocs(sorgu(hesap('B'))))
+    await assertFails(getDocs(sorgu(hesap('C'))))
   })
 
   it('gönderen başkası adına istek yazamaz; adı profildekiyle aynı olmalı', async () => {
