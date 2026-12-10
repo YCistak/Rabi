@@ -69,6 +69,17 @@ export interface OdaServisi {
   baglan(): void
   /** Odadan çıkar ve bağlantıyı KAPATIR (`goOffline`); ekrandan çıkınca çağrılır. */
   kapat(): Promise<void>
+  /**
+   * Bağlantıyı kapatır ama odadan çıkmaz (izin kalır); `baglan()` ile odaya
+   * kendiliğinden yeniden girilir.
+   */
+  askiyaAl(): void
+  /**
+   * Bağlantının gerçekten canlı olduğunu sunucuya sorarak doğrular, değilse
+   * yeniden kurar ve odaya yeniden girer. Başarıyla dönünce `odayiDinle` son
+   * durumu iletmiştir (kilitli telefonda soket ölü, eldeki oda eski olabilir).
+   */
+  tazele(): Promise<Sonuc<void>>
   /** Sunucu saati (epoch ms): yerel saat + `serverTimeOffset`. Geri sayım buradan hesaplanır. */
   sunucuSimdi(): number
 
@@ -81,7 +92,10 @@ export interface OdaServisi {
   gelenDavetler(): Promise<Sonuc<OdaDavetiKaydi[]>>
   davetiReddet(odaKodu: string): Promise<Sonuc<void>>
 
-  /** Presence kurar (`onDisconnect` ile bağlantı kopunca otomatik ayrılma); gelen daveti siler. */
+  /**
+   * Presence kurar (`onDisconnect` ile bağlantı kopunca üyelik düşer); gelen
+   * daveti siler. Bağlantı geri gelince üyelik kendiliğinden yeniden yazılır.
+   */
   katil(odaKodu: string, durum: OdaDurumu): Promise<Sonuc<void>>
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
   /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */

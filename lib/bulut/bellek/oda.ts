@@ -69,6 +69,22 @@ export class BellekOdaMerkezi {
     }
   }
 
+  private readonly kopuklar = new Set<string>()
+
+  kopukMu(uid: string): boolean {
+    return this.kopuklar.has(uid)
+  }
+
+  /** Telefon kilitlendi: istemci kopuk, hiçbir değişikliği görmez. `BellekOda.tazele` geri bağlar. */
+  uyut(uid: string): void {
+    this.kopuklar.add(uid)
+    this.baglantiKopar(uid)
+  }
+
+  uyandir(uid: string): void {
+    this.kopuklar.delete(uid)
+  }
+
   dinle(kod: string, fn: () => void): () => void {
     let k = this.dinleyiciler.get(kod)
     if (!k) this.dinleyiciler.set(kod, (k = new Set()))
@@ -117,6 +133,7 @@ class BellekOda implements OdaServisi {
   private bagli = false
   private ofset = 0
   private kod: string | null = null
+  private durum: OdaDurumu = 'calisiyor'
 
   constructor(
     private readonly m: BellekOdaMerkezi,
@@ -128,6 +145,25 @@ class BellekOda implements OdaServisi {
   baglan(): void {
     this.ofset = this.m.saat() - this.yerelSaat()
     this.bagli = true
+  }
+
+  askiyaAl(): void {
+    this.bagli = false
+    this.m.uyut(this.uid)
+  }
+
+  async tazele(): Promise<Sonuc<void>> {
+    const kod = this.kod
+    if (!kod) return basarisiz('bulunamadi', 'Odada değilsin.')
+    if (this.m.cevrimdisi) return basarisiz('cevrimdisi', 'Bağlantı yok.')
+    this.bagli = true
+    this.m.uyandir(this.uid)
+    const o = this.m.odalar.get(kod)
+    if (o?.izinli.has(this.uid) && !o.uyeler.has(this.uid)) {
+      o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum: this.durum, katilma: this.m.saat() })
+    }
+    this.m.bildir(kod)
+    return o?.izinli.has(this.uid) ? tamamBos() : basarisiz('yetki', 'Oda artık yok.')
   }
 
   async kapat(): Promise<void> {
@@ -233,6 +269,7 @@ class BellekOda implements OdaServisi {
     if (this.kod && this.kod !== odaKodu) await this.ayril()
     o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum, katilma: this.m.saat() })
     this.kod = odaKodu
+    this.durum = durum
     this.m.davetler.get(this.uid)?.delete(odaKodu)
     this.m.bildir(odaKodu)
     return tamamBos()
@@ -243,13 +280,14 @@ class BellekOda implements OdaServisi {
     if (k) return k
     const u = this.kod ? this.m.odalar.get(this.kod)?.uyeler.get(this.uid) : undefined
     if (!this.kod || !u) return basarisiz('bulunamadi', 'Odada değilsin.')
-    u.durum = d
+    u.durum = this.durum = d
     this.m.bildir(this.kod)
     return tamamBos()
   }
 
   odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void {
     const yay = () => {
+      if (this.m.kopukMu(this.uid)) return
       const g = this.m.gorunum(odaKodu)
       // Sahip devri: sahip bağlı değilse en eski bağlı üye devralır (RTDB adapter'ıyla aynı karar).
       if (g && this.bagli && sahipDevralmaliMi(g, this.uid)) {

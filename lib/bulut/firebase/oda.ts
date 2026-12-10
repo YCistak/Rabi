@@ -42,6 +42,8 @@ import { veritabaniAl } from './veritabani'
  */
 
 const ISLEM_ZAMAN_ASIMI_MS = 12_000
+/** Ölü soketi anlamak için; aşılırsa bağlantı baştan kurulur. */
+const YOKLAMA_ZAMAN_ASIMI_MS = 5_000
 
 /** RTDB `PERMISSION_DENIED` (alt çizgili) ile Firestore `permission-denied` birlikte ele alınır. */
 export function odaHatasiniEsle(hata: unknown): BulutHatasi {
@@ -56,9 +58,9 @@ export function odaHatasiniEsle(hata: unknown): BulutHatasi {
   return firebaseHatasiniEsle(hata)
 }
 
-function zamanAsimli<T>(is: Promise<T>): Promise<T> {
+function zamanAsimli<T>(is: Promise<T>, sure = ISLEM_ZAMAN_ASIMI_MS): Promise<T> {
   return new Promise<T>((coz, red) => {
-    const sayac = setTimeout(() => red(new BulutHatasi('cevrimdisi', 'Zaman aşımı: bağlantı yok ya da yoğunluk var.')), ISLEM_ZAMAN_ASIMI_MS)
+    const sayac = setTimeout(() => red(new BulutHatasi('cevrimdisi', 'Zaman aşımı: bağlantı yok ya da yoğunluk var.')), sure)
     is.then(
       (d) => {
         clearTimeout(sayac)
@@ -88,6 +90,12 @@ class RtdbOda implements OdaServisi {
   private ofsetAboneligi: (() => void) | null = null
   private kod: string | null = null
   private devralmaDeneniyor = false
+  private baglantiAboneligi: (() => void) | null = null
+  private bagli = false
+  private durum: OdaDurumu = 'calisiyor'
+  /** Kopan bağlantıdan sonra odaya yeniden giriş; `tazele` bunu bekler. */
+  private yenidenGiris: Promise<void> | null = null
+  private girisBekleyenler: Array<() => void> = []
 
   constructor(
     private readonly uid: string,
@@ -105,12 +113,74 @@ class RtdbOda implements OdaServisi {
       const v = s.val()
       if (typeof v === 'number') this.ofset = v
     })
+    // `onDisconnect` üyeliği siler, SDK yeniden bağlanınca geri yazmaz: burada yazılır.
+    this.baglantiAboneligi ??= onValue(ref(this.db(), '.info/connected'), (s) => {
+      const bagli = s.val() === true
+      if (bagli === this.bagli) return
+      this.bagli = bagli
+      if (!bagli) return
+      if (this.kod) this.yenidenGir()
+      for (const coz of this.girisBekleyenler.splice(0)) coz()
+    })
+  }
+
+  askiyaAl(): void {
+    goOffline(this.db())
+  }
+
+  private yenidenGir(): Promise<void> {
+    const kod = this.kod
+    if (!kod) return Promise.resolve()
+    const is = (async () => {
+      const uyeRef = this.uyeRef(kod)
+      await onDisconnect(uyeRef).remove()
+      // Bu sırada ayrılındıysa üyeliği geri yazma.
+      if (this.kod !== kod) return
+      await set(uyeRef, uyeYaz(this.ad, this.durum, serverTimestamp()))
+    })()
+    this.yenidenGiris = is
+    // Oda silinmiş ya da izin kalkmışsa bunu `odayiDinle` bildirir.
+    is.catch(() => undefined)
+    return is
+  }
+
+  async tazele(): Promise<Sonuc<void>> {
+    const kod = this.kod
+    if (!kod) return basarisiz('bulunamadi', 'Odada değilsin.')
+    return sarmala(async () => {
+      if (this.bagli) {
+        try {
+          // Önce süren yeniden giriş; ardından yazma onayı. Sunucu sırayı koruduğu
+          // için onay geldiğinde daha eski bütün değişiklikler de gelmiştir.
+          const yokla = async () => {
+            await this.yenidenGiris?.catch(() => undefined)
+            await update(this.uyeRef(kod), { durum: this.durum })
+          }
+          return await zamanAsimli(yokla(), YOKLAMA_ZAMAN_ASIMI_MS)
+        } catch (hata) {
+          // Üyelik düşmüş: yeniden gir.
+          if (yetkiYok(hata)) return this.yenidenGir()
+          goOffline(this.db())
+        }
+      }
+      const baglandi = new Promise<void>((coz) => this.girisBekleyenler.push(coz))
+      goOnline(this.db())
+      await baglandi
+      await this.yenidenGiris
+    })
+  }
+
+  private uyeRef(kod: string) {
+    return ref(this.db(), `${ODALAR_YOLU}/${kod}/uyeler/${this.uid}`)
   }
 
   async kapat(): Promise<void> {
     await this.ayril()
     this.ofsetAboneligi?.()
     this.ofsetAboneligi = null
+    this.baglantiAboneligi?.()
+    this.baglantiAboneligi = null
+    this.bagli = false
     goOffline(this.db())
   }
 
@@ -260,11 +330,13 @@ class RtdbOda implements OdaServisi {
         throw new BulutHatasi('bulunamadi', 'Oda artık yok.')
       }
       if (!o.izinli.includes(this.uid)) throw new BulutHatasi('yetki', 'Bu odaya davetli değilsin.')
-      const uyeRef = ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/uyeler/${this.uid}`)
+      const uyeRef = this.uyeRef(odaKodu)
       // Önce bağlantı kopunca silinecek kaydı kur, sonra presence'ı yaz.
       await onDisconnect(uyeRef).remove()
       await set(uyeRef, uyeYaz(this.ad, durum, serverTimestamp()))
       this.kod = odaKodu
+      this.durum = durum
+      this.yenidenGiris = null
       await deleteDoc(this.davetRef(this.uid, odaKodu)).catch(() => undefined)
     })
   }
@@ -274,7 +346,8 @@ class RtdbOda implements OdaServisi {
     if (k) return k
     const kod = this.kod
     if (!kod) return basarisiz('bulunamadi', 'Odada değilsin.')
-    return sarmala(() => update(ref(this.db(), `${ODALAR_YOLU}/${kod}/uyeler/${this.uid}`), { durum: d }))
+    this.durum = d
+    return sarmala(() => update(this.uyeRef(kod), { durum: d }))
   }
 
   odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void {
@@ -284,7 +357,7 @@ class RtdbOda implements OdaServisi {
         const g = odaGorunumuOku(odaKodu, s.val())
         fn(g)
         // Sahip devri: sahip bağlı değilse en eski bağlı üye devralır (kural: bağlı bir izinli üye).
-        if (g && !this.devralmaDeneniyor && sahipDevralmaliMi(g, this.uid)) {
+        if (g && this.bagli && !this.devralmaDeneniyor && sahipDevralmaliMi(g, this.uid)) {
           this.devralmaDeneniyor = true
           void (async () => {
             try {
@@ -326,7 +399,7 @@ class RtdbOda implements OdaServisi {
     if (!kod) return tamamBos()
     this.kod = null
     return sarmala(async () => {
-      const uyeRef = ref(this.db(), `${ODALAR_YOLU}/${kod}/uyeler/${this.uid}`)
+      const uyeRef = this.uyeRef(kod)
       await onDisconnect(uyeRef).cancel()
       await remove(uyeRef)
       const o = await this.odayiOku(kod)
