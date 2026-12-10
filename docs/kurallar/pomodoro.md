@@ -136,8 +136,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   giriş akışını görür. Ekran `components/birlikte/ekran.tsx`, durum kabukta
   (`components/birlikte/saglayici.tsx`): oda başka ekrana geçince sürer, sağ altta saat durur.
 - **İki sayaç birden işlemez.** Odadayken Pomodoro'ya giden her yol odaya çıkar, görevden
-  başlatma isteği yutulur; yoksa aynı süre iki kez yazılırdı. Seans kararı `seansKarari`.
+  başlatma isteği yutulur; yoksa aynı süre iki kez yazılırdı. Bitiş kararı `TurTakibi`.
 - Geri oku odadan çıkarmaz; "Ayrıl" çıkarır (süren çalışma turunda sorar). Tek başına,
   davetlisiz ve sayacı işlemeyen oda geri okuyla kapanır (`odaSurmeliMi`).
 - Davet her ekranda üstten iner; odak çalmaz. Süren tur, açık deneme kaydı ya da test
   varsa Katıl önce sorar (`katilmaSorusu`). Odadayken gelen davet çıkınca gösterilir.
+- **Kilitli telefonda tur kaybolmaz.** İşleyen turda arka plan sınırı yok; duraklatılmışta
+  10 dk sonra yalnız bağlantı kapanır, tur yokken odadan çıkılır (`arkaPlanKarari`). Öne
+  dönünce `OdaServisi.tazele` bağlantıyı doğrular ve üyeliği geri yazar (`onDisconnect`
+  siler, SDK geri yazmaz). Süre dolunca önce tazelenir, sonra yazılır: eldeki sayaç eski
+  olabilir. Bağlantı gelmezse ya da oda bu arada silinmişse bilinen bitişe güvenilir.
+  Uygulama öldürülürse tur gider, tek başına Pomodoro gibi.
+- Bitiş zili ve bildirimi tek başına Pomodoro'nunkiyle aynı (`pomodoroPlanla`, aynı kimlik).
+  Odadayken `PomodoroEkrani` kurulmamalı: sökülürken o bildirimi iptal eder. Öndeyken zil,
+  arkadayken bildirim (`TurBildirimi`, `zilCalsinMi`). Ön plan servisi odada yok.

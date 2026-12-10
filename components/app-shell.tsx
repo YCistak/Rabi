@@ -1614,7 +1614,8 @@ function RabiUygulamasi() {
       {icerik}
       {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
       {pomodoroKalici &&
-        (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
+        // Odadayken bir an bile kurulmasın: sökülürken ortak turun bildirimini iptal ederdi.
+        ((ekran === 'pomodoro' && !odada) || pomodoroDurumu?.canli === true) &&
         createPortal(
           // Geri yalnız ekran görünürken; arka planda süren Pomodoro'nun
           // başlığı başka ekranın yedek düğmesini de susturmasın.

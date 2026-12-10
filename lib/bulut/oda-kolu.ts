@@ -9,18 +9,25 @@
  * yalnız oda kurulurken ya da davete katılırken açılır. Kanca uygulama
  * kabuğunda yaşıyor (`components/birlikte/saglayici.tsx`): Pomodoro gibi oda da
  * başka ekrana geçince sürer. Ayrılınca `goOffline` yapılır; uygulama
- * `ARKA_PLAN_BEKLEME_MS`'den uzun arka planda kalırsa da kapatılır.
+ * `ARKA_PLAN_BEKLEME_MS`'den uzun arka planda kalırsa `arkaPlanKarari` uygulanır
+ * (işleyen turda oda sürer). Öne dönünce bağlantı tazelenir ve odaya yeniden
+ * girilir. Uygulama öldürülürse tur gider, tek başına Pomodoro gibi.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Haptics, NotificationType } from '@capacitor/haptics'
 import type { ArkadasKaydi } from './arayuzler/arkadas'
 import type { OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
 import { tamam, type Sonuc } from './hata'
 import { arkadasServisiAl, odaServisiAl } from './kablolama'
 import type { OdaKimligi } from './oda-davet-kolu'
 import { sayacHesapla, type SayacGorunumu } from './oda/mantik'
-import { seansKarari } from './oda/seans'
+import { TurBildirimi, arkaPlanKarari, zilCalsinMi } from './oda/tur-bildirimi'
+import { TurTakibi, turBitisi, type BitenTur } from './oda/tur-takibi'
 import { ARKA_PLAN_BEKLEME_MS, ODA_KAPASITESI } from './sozlesme/oda-yollar'
+import { izinVarMi, pomodoroIptal, pomodoroPlanla } from '../bildirim'
+import { useUygulamaGorunur } from '../gorunurluk'
+import { SesCalar } from '../ses'
 import { yeniId } from '../utils'
 import type { PomodoroSeans } from '../types'
 
@@ -76,10 +83,51 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   const [simdi, setSimdi] = useState(0)
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<OdaBilgisi | null>(null)
-  const izlenen = useRef(new Map<string, number>())
-  const kaydedilen = useRef(new Set<string>())
   const seansIsleyici = useRef(onSeansBitti)
   seansIsleyici.current = onSeansBitti
+
+  const gorunur = useUygulamaGorunur()
+  const gorunurRef = useRef(gorunur)
+  /** Uygulamanın en son öne geldiği an (telefon saati). */
+  const sonGorunme = useRef(0)
+  const calar = useRef<SesCalar | null>(null)
+
+  const turBitti = async (t: BitenTur) => {
+    if (t.seans) seansIsleyici.current({ id: yeniId(), ...t.seans })
+    const bitis = t.bitis - saatFarki.current
+    const izinVar = await izinVarMi()
+    if (!zilCalsinMi({ bitis, gorunur: gorunurRef.current, sonGorunme: sonGorunme.current, izinVar })) return
+    calar.current ??= new SesCalar()
+    calar.current.zilCal(!t.mola)
+    void Haptics.notification({ type: NotificationType.Success }).catch(() => {})
+  }
+  const turBittiRef = useRef(turBitti)
+  turBittiRef.current = turBitti
+
+  /** Sunucu saati - telefon saati; oda kapanırken de bilinsin diye burada tutulur. */
+  const saatFarki = useRef(0)
+  const [takip] = useState(
+    () =>
+      new TurTakibi({
+        simdi: () => Date.now() + saatFarki.current,
+        tazele: async () => servis.current?.tazele(),
+        bitti: (t) => void turBittiRef.current(t),
+      }),
+  )
+  const [bildirim] = useState(
+    () =>
+      new TurBildirimi({
+        planla: (bitis, mola, izinIstensin) => void pomodoroPlanla(bitis, mola, izinIstensin),
+        iptal: () => void pomodoroIptal(),
+        simdi: () => Date.now(),
+      }),
+  )
+  /** Sunucu saatini okur ve farkı saklar. */
+  const saatiOku = useCallback((s: OdaServisi) => {
+    const t = s.sunucuSimdi()
+    saatFarki.current = t - Date.now()
+    return t
+  }, [])
 
   const hataBildir = useCallback(<T,>(s: Sonuc<T>): s is Extract<Sonuc<T>, { tamam: false }> => {
     if (s.tamam) return false
@@ -103,6 +151,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     niyet.current++
     dinlemeyiDurdur()
     const s = servis.current
+    if (s) saatiOku(s)
+    takip.kapat()
     servis.current = null
     setOda(null)
     setUid(null)
@@ -110,7 +160,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     // Sebep hemen yazılır: ekran onu görmezse kapanan odanın yerine kendiliğinden yenisini kurar.
     setBilgi(neden ? { tur: 'bilgi', metin: neden } : null)
     if (s) await siraya(() => s.kapat())
-  }, [dinlemeyiDurdur, siraya])
+  }, [dinlemeyiDurdur, siraya, saatiOku, takip])
 
   const dinle = useCallback(
     (kod: string) => {
@@ -119,6 +169,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       dinlemeyiDurdur()
       dinlemeyiBirak.current = s.odayiDinle(kod, (g) => {
         if (g) {
+          setSimdi(saatiOku(s))
+          takip.gorunum(kod, g.sayac)
           setOda(g)
           setFaz('odada')
         } else {
@@ -129,7 +181,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       // İlk bildirim "oda yok" olduysa abonelik kapanıştan sonra atandı.
       if (!servis.current) dinlemeyiDurdur()
     },
-    [dinlemeyiDurdur, kapat],
+    [dinlemeyiDurdur, kapat, saatiOku, takip],
   )
 
   /** Bağlantıyı açar; zaten açıksa (aynı hesap) olduğu gibi kullanır. */
@@ -186,7 +238,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
         const r = k?.tamam ? await islem((s) => s.katil(k.deger, 'calisiyor')) : null
         const s = servis.current
         if (!s) return // bu sırada vazgeçildi
-        setSimdi(s.sunucuSimdi())
+        setSimdi(saatiOku(s))
         if (k?.tamam && r?.tamam) {
           dinle(k.deger)
           return
@@ -198,7 +250,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
         await s.kapat()
       })
     },
-    [siraya, ac, islem, dinle],
+    [siraya, ac, islem, dinle, saatiOku],
   )
 
   const kod = oda?.kod ?? null
@@ -207,20 +259,28 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   useEffect(() => {
     if (faz !== 'odada') return
     const t = setInterval(() => {
-      if (servis.current) setSimdi(servis.current.sunucuSimdi())
+      if (!servis.current) return
+      setSimdi(saatiOku(servis.current))
+      takip.tik()
     }, 1000)
     return () => clearInterval(t)
-  }, [faz])
+  }, [faz, saatiOku, takip])
 
   const sayac = oda ? sayacHesapla(oda.sayac, simdi) : BOS_SAYAC
-  const saatFarki = servis.current ? servis.current.sunucuSimdi() - Date.now() : 0
+  const bitisZamani = sayac.durum === 'calisiyor' && oda?.sayac ? turBitisi(oda.sayac) - saatFarki.current : null
 
-  // Tamamlanan çalışma turu → yerel pomodoro geçmişi (yerel depo tek doğru kaynak).
+  // Bitiş bildirimi işleyen turla birlikte kurulur ve kalkar; zil sesi önceden çözülür.
+  const mola = sayac.asama === 'mola'
+  // Öndeyken son saniyede bildirim kalkar: haberi zil verir, ikisi üst üste binmez.
+  const turAnahtari = kod && bitisZamani !== null && !(gorunur && sayac.kalanSn <= 1) ? `${kod}:${sayac.surum}` : null
   useEffect(() => {
-    if (!oda || !kod || simdi === 0) return
-    const s = seansKarari(oda.sayac, simdi, kod, izlenen.current, kaydedilen.current)
-    if (s) seansIsleyici.current({ id: yeniId(), baslangic: s.baslangic, dakika: s.dakika })
-  }, [oda, kod, simdi])
+    bildirim.guncelle(turAnahtari && bitisZamani !== null ? { anahtar: turAnahtari, bitis: bitisZamani, mola } : null, gorunur)
+  }, [bildirim, turAnahtari, bitisZamani, mola, gorunur])
+  useEffect(() => {
+    if (!turAnahtari) return
+    calar.current ??= new SesCalar()
+    calar.current.hazirla()
+  }, [turAnahtari])
 
   // Üyenin durumu (çalışıyor/molada) ortak sayacın aşamasından türer.
   const hedefDurum = sayac.durum === 'bekliyor' ? null : sayac.asama === 'mola' ? 'mola' : 'calisiyor'
@@ -230,26 +290,32 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     void servis.current?.durumGuncelle(hedefDurum)
   }, [faz, hedefDurum, benimDurumum])
 
-  // Uzun süre arka planda kalırsa bağlantıyı kapat (100 bağlantı sınırı).
+  // Öne dönünce: kilitliyken soket ölmüş olabilir, bağlantı doğrulanır ve odaya yeniden girilir.
   useEffect(() => {
-    if (faz === 'kapali') return
-    let sayacId: ReturnType<typeof setTimeout> | null = null
-    const degisti = () => {
-      if (document.visibilityState === 'hidden') {
-        sayacId ??= setTimeout(() => {
-          void kapat('Uzun süre arka planda kaldığın için odadan çıkıldı.')
-        }, ARKA_PLAN_BEKLEME_MS)
-      } else if (sayacId) {
-        clearTimeout(sayacId)
-        sayacId = null
-      }
+    gorunurRef.current = gorunur
+    if (!gorunur) return
+    sonGorunme.current = Date.now()
+    const s = servis.current
+    if (s && dinlemeyiBirak.current) void s.tazele()
+  }, [gorunur])
+
+  // Uzun süre arka planda kalınca (100 bağlantı sınırı).
+  const arkaPlan = faz === 'kapali' ? 'surdur' : arkaPlanKarari(sayac.durum)
+  useEffect(() => {
+    if (gorunur || arkaPlan === 'surdur') return
+    let t: ReturnType<typeof setTimeout>
+    const kur = () => {
+      const beklenen = Date.now() + ARKA_PLAN_BEKLEME_MS
+      t = setTimeout(() => {
+        // Telefon uyumuş, zamanlayıcı geç geldi: kullanıcı tam şimdi dönüyor olabilir.
+        if (Date.now() - beklenen > 5000) return kur()
+        if (arkaPlan === 'askiyaAl') servis.current?.askiyaAl()
+        else void kapat('Uzun süre arka planda kaldığın için odadan çıkıldı.')
+      }, ARKA_PLAN_BEKLEME_MS)
     }
-    document.addEventListener('visibilitychange', degisti)
-    return () => {
-      document.removeEventListener('visibilitychange', degisti)
-      if (sayacId) clearTimeout(sayacId)
-    }
-  }, [faz, kapat])
+    kur()
+    return () => clearTimeout(t)
+  }, [gorunur, arkaPlan, kapat])
 
   // Kabuk sökülürse (pratikte uygulama kapanırken): odadan ayrıl ve bağlantıyı kapat.
   useEffect(() => {
@@ -258,6 +324,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       dinlemeyiBirak.current = null
       const s = servis.current
       servis.current = null
+      calar.current?.kapat()
+      calar.current = null
       if (s) void s.kapat()
     }
   }, [])
@@ -294,7 +362,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     mesgul,
     bilgi,
     uid,
-    bitisZamani: sayac.durum === 'calisiyor' && oda?.sayac ? oda.sayac.baslangic + oda.sayac.kalanSn * 1000 - saatFarki : null,
+    bitisZamani,
     odaKur: (kim) =>
       gir(kim, async (s) => {
         // Yeni oda kurmadan önce bayat kendi odan silinir.
