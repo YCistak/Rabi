@@ -778,17 +778,19 @@
   "sablon": "ayt-ea",
   "deneme": [
    {
-    "dersId": "edebiyat",
-    "dogru": 22,
-    "yanlis": 4
-   },
-   {
     "dersId": "matematik",
     "dogru": 27,
     "yanlis": 6
    }
   ],
-  "anlasilmayanVar": false
+  "anlasilmayanVar": false,
+  "fazlaSoru": [
+   {
+    "ad": "Türk Dili ve Edebiyatı",
+    "soruSayisi": 24
+   }
+  ],
+  "not": "AYT EA edebiyat 24 soru; 22+4=26 imkânsız: fazlaSoru"
  },
  {
   "metin": "matematik: 24/9\nedebiyat: 17/5\ntarih: 8/2\ncoğrafya: 3/2",
@@ -1000,7 +1002,13 @@
    }
   ],
   "anlasilmayanVar": false,
-  "not": "edebiyat 24'ü aşıyor: fazlaSoru"
+  "not": "edebiyat 24'ü aşıyor: fazlaSoru",
+  "fazlaSoru": [
+   {
+    "ad": "Türk Dili ve Edebiyatı",
+    "soruSayisi": 24
+   }
+  ]
  },
  {
   "metin": "türkçeden 19 doğru 4 yanlış matematikten 23 doğru 9 yanlış",
@@ -1732,7 +1740,13 @@
   "sablon": "ydt",
   "deneme": [],
   "anlasilmayanVar": false,
-  "not": "80'i aşıyor: fazlaSoru"
+  "not": "80'i aşıyor: fazlaSoru",
+  "fazlaSoru": [
+   {
+    "ad": "Yabancı Dil",
+    "soruSayisi": 80
+   }
+  ]
  },
  {
   "metin": "ingilizce 60 doğru 10 yanlış matematik 20 doğru",

@@ -204,6 +204,38 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 - Soru kipinde sayı taşımayan, gelecek zamanlı deneme sözü (`yarın denemeye
   gireceğim`) Denemeler'e yönlendirme gerektirmez.
 
+## DENEME SONUCU YUVALARI (deneme kipi)
+
+| Söyleyiş | Örnek | Beklenen |
+| --- | --- | --- |
+| tek etiketli sonuç | `türkçe 20 doğru matematik 20 yanlış` | Türkçe 20/0, Matematik 0/20 |
+| etiket önce | `türkçede doğrum 30 yanlışım 6`, `doğru sayısı 31 yanlış sayısı 7` | 30/6, 31/7 |
+| sonuç önce, ders sonda | `yanlış 5 doğru 30 türkçe` | Türkçe 30/5 |
+| yanlış yok | `hiç yanlış yapmadım 37 doğru` | 37/0 |
+| ortak etiket | `tarih 3 coğrafya 4 din 4 doğru` | her biri N/0 |
+| tamamen boş | `fenin hepsini boş bıraktım`, `matematiği hiç yapmadım` | 0/0 (toplu ya da ders) |
+| yapılmayan / başlık | `kimya yapmadım`, `fene girmedim`, `fenden fizik 4 doğru…` | ad kayıt dışı, anlaşılmayan değil |
+| alt bölüm | `geometri 8 doğru 2 yanlış matematik 20 doğru 6 yanlış` | Matematik 28/8 (soru sayısını aşmıyorsa) |
+| toplam net | `toplam netim 85`, `toplam 80 net`, `ydt'den 60 net` | toplamNet |
+
+- Tek etiketin yanına etiketsiz bir sayı eklenmişse (`türkçe 30 doğru 5`) hangisi
+  olduğu belirsizdir: parça `anlasilmayan`a gider. Tek çıplak sayı (`türkçe 25`) da öyle.
+- `N net` ders ya da grup adının hemen ardındaysa o dersin netidir: kaydedilmez,
+  `anlasilmayan`a gider ve toplam net sayılmaz. Sınav adı, `toplam` ya da adsız net
+  toplam nettir. Tek dersli şablonda (YDT) ders neti denemenin netidir.
+- Sayısız söylenen ad (`kimya yapmadım`, `matematik yok yok önce…`) başka veri varken
+  sessizce kayıt dışı kalır; `hiç` + olumsuz fiil ya da `hepsini boş` 0/0'dır. Mesajda
+  hiç veri yoksa yalın ad kullanıcıya sorulur.
+- Hiçbir ada bağlanmayan sonuç (`deneme çözdüm 30 doğru 5 yanlış`, bir dersten sonra
+  gelen ikinci doğru/yanlış takımı) bir derse yazılmaz; `anlasilmayan`a gider, öndeki
+  dersi düşürmez. Parçada düzeltme sözü (`yok`, `pardon`, `değil`) varsa takımlar ayrılmaz.
+- Dersin soru sayısını aşan sonuç (`türkçe 38 doğru 5 yanlış`) kaydedilmez; Rabi
+  `fazlaSoru` ile "Türkçe en fazla 40 soru" der (anlaşılmayan değildir).
+- `tarih 2 doğru` gibi ad numarası sanılan sayıdan sonra sonuç etiketi geliyorsa sayı sonuçtur.
+- Süre (`2 saat çalıştım`) deneme sonucu değildir; sayılara karışmaz, `anlasilmayan`a gider.
+- Günlük `N soru çözdüm` kalıbı fiilden sonra gelen ders adını (`…çözdüm bugün
+  paragraftan`) ve o çalışmanın sonucunu (`…çözdüm 25 doğru`) da kapsar.
+
 ## BAĞLAM (kip verilmediğinde eski karma çözüm)
 
 Deneme çerçevesi açıldıktan sonra gelen ders sonuçları denemeye aittir. Çerçeve

@@ -9,8 +9,11 @@
  *     "sorular": [{ "ders": "Matematik", "toplam": 40, "dogru": 30, "yanlis": 5 }],
  *     "deneme":  [{ "dersId": "turkce", "dogru": 30, "yanlis": 5 }],
  *     "toplu":   [{ "grup": "sosyal", "dogru": 15, "yanlis": 2 }],
- *     "toplamNet": 87, "anlasilmayanVar": false, "yanlisYer": "deneme" }
+ *     "toplamNet": 87, "anlasilmayanVar": false, "yanlisYer": "deneme",
+ *     "fazlaSoru": [{ "ad": "Türkçe", "soruSayisi": 40 }] }
  * Verilmeyen beklenti denetlenmez; `anlasilmayanVar` verilmezse `false` sayılır.
+ * Dersin soru sayısını aşan (imkânsız) sonuç anlaşılmayan değildir: kaydedilmez ve
+ * Rabi `fazlaSoru` ile "Türkçe en fazla 40 soru" der (sesli-kabul.test.ts, Emre).
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -30,6 +33,7 @@ type Beklenen = {
   toplamNet?: number | null
   anlasilmayanVar?: boolean
   yanlisYer?: 'deneme' | 'soru' | null
+  fazlaSoru?: { ad: string; soruSayisi: number }[]
   not?: string
 }
 
@@ -57,6 +61,7 @@ for (const dosya of dosyalar) {
         }
         if (o.toplamNet !== undefined) expect(c.deneme?.toplamNet ?? null).toBe(o.toplamNet)
         if (o.yanlisYer !== undefined) expect(c.yanlisYer ?? null).toBe(o.yanlisYer)
+        if (o.fazlaSoru !== undefined) expect(c.fazlaSoru ?? []).toEqual(o.fazlaSoru)
         const anlasilmayanVar = o.anlasilmayanVar ?? false
         expect(c.anlasilmayan.length > 0, `anlaşılmayan: ${JSON.stringify(c.anlasilmayan)}`).toBe(anlasilmayanVar)
         if (!anlasilmayanVar) {
