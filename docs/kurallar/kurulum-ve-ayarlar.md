@@ -56,3 +56,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   açık kalır, bildirim izin gelene kadar kurulmaz). Kullanıcı başka ayar istemedi.
 - Şablon düzenleme ayarlarda yok. `lib/sablonlar.ts` duruyor (yeni denemede seçiliyor,
   yedeğe giriyor); `ayarlar.varsayilanSablonId` okunuyor ama ayarlardan değişmiyor.
+- **Yedek geri yükleme:** dosya `lib/yedek-sema.ts` ile alan alan tipine göre
+  doğrulanır; bozuk kayıt atılır, sayısı kullanıcıya söylenir, tipte olan hiçbir alan
+  düşürülmez (eski yedekler açılmalı). Boyut sınırı var. Yüklemeden önce mevcut veri
+  `lib/geri-yukleme-kopyasi.ts` ile kopyalanır; açılış çökerse hata sınırı
+  (`components/hata-siniri.tsx`) "son yedek yüklemesini geri al" sunar. Nesne olmayan
+  bir isteğe bağlı bölüm "yok" sayılır, boş kayıtla mevcut verinin üstüne yazılmaz.

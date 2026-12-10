@@ -222,6 +222,11 @@ class OdakServisi : Service() {
         kapaniyor = false
         onPlanaGec()
         turKurulu = true
+        // Yeni turda önce bayat sahiplik kaydını temizle: izin tur ortasında
+        // geri alındıysa ya da `birak` hata verdiyse kayıt kalıyor ve
+        // `etkinlestir` onu görüp Rahatsız Etme'yi sessizce atlıyordu.
+        // Tur sürerken (`calisiyor`) bu çağrı hiçbir şey yapmaz.
+        artakalanSusturmayiKaldir(this)
         calisiyor = true
         if (niyet?.getBooleanExtra(EK_RAHATSIZ_ETME, false) == true) sustur()
         else sesiGeriVer()

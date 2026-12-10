@@ -805,7 +805,7 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut konu kaydına dokunulmuyor.
       konuIlerleme: konuIlerlemeleriniCoz(nesne.konuIlerleme),
-      // Bozuk ay atılır; `eksikAylar` onu kayıtlardan yeniden hesaplıyor.
+      // Bozuk ay atılır; `arsivdeEksikAylar` onu kayıtlardan yeniden hesaplıyor.
       aylikOzetler: aylikOzetleriCoz(nesne.aylikOzetler),
       okumaGecmisi: Array.isArray(nesne.okumaGecmisi) ? okumaGecmisiniCoz(nesne.okumaGecmisi) : undefined,
       // Kaldırılan aracın verisi eski yedekleri bozmamak için taşınır; geri

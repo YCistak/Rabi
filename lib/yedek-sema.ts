@@ -127,7 +127,8 @@ export function sablonCoz(ham: unknown): Sablon | null {
   } as Sablon
   istege(sablon, ham, {
     tur: (d) => SABLON_TURLERI.includes(d as Sablon['tur']),
-    yanlisKatsayi: (d) => sayiMi(d) && d > 0,
+    // 0 geçerli: `hesap.ts` → `net` onu "yanlış net düşürmez" sayıyor.
+    yanlisKatsayi: (d) => sayiMi(d) && d >= 0,
     hazir: mantikMi,
   })
   if (nesneMi(ham.seviye) && sayiMi(ham.seviye.sinif)) {
@@ -211,7 +212,9 @@ function konuIlerlemesiCoz(ham: unknown): KonuIlerlemesi | null {
 }
 
 export function konuIlerlemeleriniCoz(ham: unknown): KonuIlerlemeleri | undefined {
-  if (ham === undefined) return undefined
+  // Nesne değilse (null dahil) "kayıt yok" say: boş sözlük döndürmek
+  // `yedegiUygula`da mevcut konu ilerlemesinin üstüne boş kayıt yazdırırdı.
+  if (!nesneMi(ham)) return undefined
   return sozlukSuz(ham, konuIlerlemesiCoz)
 }
 
@@ -234,7 +237,7 @@ const AY_ANAHTARI = /^\d{4}-\d{2}$/
 
 /**
  * Aylık özetler arşivden yeniden üretilebiliyor: bozuk bir ay atılırsa
- * `eksikAylar` onu kayıtlardan baştan hesaplıyor. Bu yüzden burada sıkı
+ * `arsivdeEksikAylar` onu kayıtlardan baştan hesaplıyor. Bu yüzden burada sıkı
  * olunuyor — şekli tam tutmayan ay alınmıyor.
  */
 function aylikOzetCoz(ham: unknown, anahtar: string): AylikOzet | null {

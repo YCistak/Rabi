@@ -32,6 +32,15 @@ describe('yedek alan doğrulaması', () => {
     expect(yedek.konuIlerleme).toEqual({ z: { bitti: true, tarih: '2026-10-01' } })
   })
 
+  it('konu ilerlemesi null ise kaydı yok sayar (mevcut ilerlemenin üstüne boş yazılmasın)', () => {
+    expect(coz({ konuIlerleme: null }).konuIlerleme).toBeUndefined()
+  })
+
+  it('yanlış katsayısı 0 olan şablonu korur', () => {
+    const yedek = coz({ sablonlar: [{ id: 's', ad: 'Cezasız', dersler: [], yanlisKatsayi: 0 }] })
+    expect(yedek.sablonlar[0]?.yanlisKatsayi).toBe(0)
+  })
+
   it('__proto__ anahtarını almaz', () => {
     // JSON.parse `__proto__`'yu kendi alanı olarak okur; ham metinle veriliyor.
     const ham = JSON.stringify(yedekOlustur(bos)).replace(
