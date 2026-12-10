@@ -48,6 +48,7 @@ import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
 
 export const ANAHTARLAR = {
+  okunanYeniliklerSurumu: 'rabi-okunan-yenilikler-surumu',
   denemeler: 'rabi-denemeler',
   sablonlar: 'rabi-sablonlar',
   okulYillari: 'rabi-okul-yillari',

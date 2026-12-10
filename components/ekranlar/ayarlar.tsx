@@ -13,6 +13,7 @@ import {
   Images,
   Palette,
   MessageSquare,
+  Newspaper,
   RotateCcw,
   Shield,
   Target,
@@ -124,6 +125,7 @@ export function AyarlarEkrani({
   bekleyenBildirim,
   onYasalAc,
   onGeriBildirimAc,
+  onYeniliklerAc,
   onTanitimiBaslat,
   bekleyenGeriBildirim,
   yedeklenecek,
@@ -136,6 +138,7 @@ export function AyarlarEkrani({
   /** Gizlilik ve Koşullar ekranını açar. */
   onYasalAc: () => void
   onGeriBildirimAc: () => void
+  onYeniliklerAc: () => void
   /** Tanıtım kayıtlarını sıfırlar ve ana turu başlatır. */
   onTanitimiBaslat: () => void
   bekleyenGeriBildirim: number
@@ -657,6 +660,12 @@ export function AyarlarEkrani({
             yazmıyor, cevap da verilemiyor. Ekranın kendisi
             `components/ekranlar/geri-bildirim.tsx`. */}
         <Bolum baslik="Destek" ton="destek">
+          <Satir
+            Simge={Newspaper}
+            baslik="Yenilikler"
+            onClick={onYeniliklerAc}
+            sag={<ChevronRight size={18} className="shrink-0 text-muted-foreground/50" aria-hidden />}
+          />
           <Satir
             Simge={MessageSquare}
             baslik="Öneri ve hata bildir"
