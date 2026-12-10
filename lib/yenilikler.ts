@@ -1,9 +1,27 @@
-import paket from '@/package.json'
+import paket from '../package.json'
 import type { MaskotPozu } from './maskot'
 import { surumYeniMi } from './surum-karsilastir'
 
-export const YENILIKLER_SURUMU = '1.0.7'
+/**
+ * Aşağıdaki kartların yazıldığı sürüm. Okundu kaydı bununla tutulur:
+ * yalnız hata düzeltmesi olan bir sürümde (2.0.1) içerik değişmediği için
+ * pencere yeniden açılmaz. Mağazaya yeni ana/ara sürüm (2.1.0) gidiyorsa
+ * kartlar yeniden yazılır ve bu sayı o sürüme çekilir —
+ * `lib/yenilikler.test.ts` unutulursa hatırlatır.
+ */
+export const YENILIKLER_SURUMU = '2.0.0'
 export const YENILIKLER_YAYINDA = !surumYeniMi(YENILIKLER_SURUMU, paket.version)
+
+/**
+ * Pencerenin üstündeki "Sürüm …" yazısı: elle yazılmaz, uygulamanın kendi
+ * sürümünden gelir (`npm run surum` package.json'ı build.gradle ile birlikte
+ * yükseltir, iki mağaza da oradan okur). Sondaki `.0` düşer: 2.0.0 → "2.0".
+ */
+export function surumEtiketi(surum: string): string {
+  return surum.trim().replace(/\.0$/, '')
+}
+
+export const YENILIKLER_ETIKETI = surumEtiketi(paket.version)
 
 /** Zemin simgesinin çizgi ikonu; ad bileşendeki ikon tablosunda karşılanır. */
 export type YenilikIkonu =

@@ -23,7 +23,7 @@ import { Rabi } from '@/components/maskot/rabi'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { useGeriKatmani } from '@/lib/geri'
 import { cn } from '@/lib/utils'
-import { YENILIKLER, YENILIKLER_SURUMU, type YenilikIkonu, type ZeminSimgesi } from '@/lib/yenilikler'
+import { YENILIKLER, YENILIKLER_ETIKETI, type YenilikIkonu, type ZeminSimgesi } from '@/lib/yenilikler'
 
 const IKONLAR: Record<YenilikIkonu, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   havuc: Carrot,
@@ -90,7 +90,7 @@ export function YeniliklerPenceresi({ onKapat }: { onKapat: () => void }) {
       ref={pencereRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Sürüm ${YENILIKLER_SURUMU} yenilikleri`}
+      aria-label={`Sürüm ${YENILIKLER_ETIKETI} yenilikleri`}
       className="katman-zemin tablet-orta-zemin fixed inset-0 z-[60] flex items-end justify-center bg-[var(--perde)]"
       onClick={onKapat}
       onKeyDown={(olay) => {
@@ -126,7 +126,7 @@ export function YeniliklerPenceresi({ onKapat }: { onKapat: () => void }) {
           {/* Sade etiket: başta küçük nokta, vurgu yok. */}
           <p className="inline-flex items-center gap-[7px] text-[13px] font-bold text-muted-foreground">
             <span aria-hidden className="size-[5px] rounded-full bg-muted-foreground" />
-            Sürüm {YENILIKLER_SURUMU}
+            Sürüm {YENILIKLER_ETIKETI}
           </p>
           <button
             type="button"
