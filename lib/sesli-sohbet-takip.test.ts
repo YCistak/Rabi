@@ -242,4 +242,34 @@ describe('çok mesajlı takip', () => {
     const { birikim } = sohbet(['türkçe 30 doğru 4 yanlış', '25 doğru 5 yanlış'], 'deneme', 'tyt')
     expect(birikim.deneme?.dersler).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 4 }])
   })
+
+  it('kısa kapanış kalıpları bitti niyetidir', () => {
+    for (const metin of ['tamam bu kadar', 'hayır başka yok', 'yok o kadar', 'şimdilik bu kadar']) {
+      expect(sohbetNiyeti(metin)).toBe('bitti')
+      expect(cevap(metin)).not.toMatch(/anlayamadım/i)
+    }
+  })
+
+  it('veri + sayısız ders durumunda eksik dersi sorar ve sonraki sayıyı ona bağlar', () => {
+    const { birikim, cevaplar } = sohbet(['matematik 40 fizik', '25'])
+    expect(cevaplar[0]).toMatch(/Fizik'ten kaç soru/)
+    expect(cevaplar[0]).not.toMatch(/anlayamadım/i)
+    expect(birikim.sorular).toEqual([
+      { ders: 'Matematik', toplam: 40, dogru: 0, yanlis: 0 },
+      { ders: 'Fizik', toplam: 25, dogru: 0, yanlis: 0 },
+    ])
+  })
+
+  it('bir de X → ders sorar ve sonraki sayıyı bağlar', () => {
+    const { birikim, cevaplar } = sohbet(['mat 40', 'bir de kimya', '25'])
+    expect(cevaplar[1]).toBe("Kimya'dan kaç soru çözdün?")
+    expect(birikim.sorular).toEqual([
+      { ders: 'Matematik', toplam: 40, dogru: 0, yanlis: 0 },
+      { ders: 'Kimya', toplam: 25, dogru: 0, yanlis: 0 },
+    ])
+  })
+
+  it('denemede tür onayı: "tyt’ye girdim" anlayamadım demez', () => {
+    expect(cevap("tyt'ye girdim", 'deneme', 'tyt')).toBe('TYT, tamam. Ders ders doğru ve yanlışlarını anlat.')
+  })
 })
