@@ -11,12 +11,26 @@ on:
         options: [alpha, internal, beta, production]
         default: alpha
 
+# Varsayılan olarak yalnızca okuma; yazma izni yalnızca sürüm oluşturan işte.
 permissions:
-  contents: write
+  contents: read
 
+# İki iş:
+#   derle        npm bağımlılıkları, Gradle eklentileri ve derleme betikleri
+#                burada çalışıyor; imza anahtarı ve Play hesabı bu işe hiç
+#                verilmiyor. Paketler imzasız çıkıyor.
+#   imzala-yukle yalnızca derlenmiş paketi imzalayıp Play'e yüklüyor. Hiçbir
+#                bağımlılık kurmuyor, depodaki kodu çalıştırmıyor. Gizli
+#                anahtarlar `yayin` ortamında tutulmalı; ortamın dal kuralı
+#                (master + v* etiketleri) başka dallardan imzalı paket
+#                üretilmesini engelliyor.
 jobs:
-  apk:
+  derle:
     runs-on: ubuntu-latest
+    outputs:
+      ad: ${{ steps.cikti.outputs.ad }}
+      paket: ${{ steps.cikti.outputs.paket }}
+      surum: ${{ steps.cikti.outputs.surum }}
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -72,24 +86,6 @@ jobs:
       - name: gradlew'e çalıştırma izni ver
         run: chmod +x android/gradlew
 
-      # secrets adım if'inde kullanılamadığı için kontrol script içinde
-      - name: İmza anahtarını hazırla
-        id: keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "path=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
-          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            # Etiketli sürüm Play'e gidiyor; imzasız AAB'yi Play reddediyor ve
-            # bu ancak Console'a yükleme denendiğinde fark ediliyor. Burada dur.
-            echo "::error::KEYSTORE_BASE64 tanımlı değil — imzasız AAB Play'e yüklenemez."
-            exit 1
-          else
-            echo "::warning::KEYSTORE_BASE64 yok; paketler imzasız üretilecek (yalnızca deneme)."
-          fi
-
       # google-services.json depoda değil (herkese açık depo). Olmadan derleme
       # çalışmaya devam eder ama **çökme raporlaması olmadan** — ve CI'nin
       # ürettiği paketler Play'e giden paketler. Etiketli sürümde bu sessizce
@@ -108,16 +104,13 @@ jobs:
             echo "::warning::GOOGLE_SERVICES_JSON yok; paketler çökme raporlaması olmadan derlenecek."
           fi
 
+      # İmza ayarları verilmediği için Gradle paketleri imzasız üretiyor;
+      # imza bir sonraki işte, anahtar yalnızca orada açılarak atılıyor.
       # AAB Play'e yüklenen biçim, APK doğrudan kurulum (arkadaşlara dağıtım)
       # için. Play 2021'den beri yeni uygulamalarda APK kabul etmiyor, o yüzden
       # `bundleRelease` olmadan yayına çıkılamıyor.
-      - name: AAB ve APK derle
+      - name: AAB ve APK derle (imzasız)
         working-directory: android
-        env:
-          KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew bundleRelease assembleRelease --no-daemon
 
       # Dal adında '/' olabilir (ux/...); dosya adına girmeden önce '-' yap.
@@ -125,12 +118,117 @@ jobs:
         id: cikti
         run: |
           ad="${GITHUB_REF_NAME//\//-}"
-          echo "ad=$ad" >> "$GITHUB_OUTPUT"
-          mkdir -p dist
+          paket=$(sed -nE 's/^[[:space:]]*applicationId "([^"]+)".*/\1/p' android/app/build.gradle)
+          surum=$(sed -nE 's/^[[:space:]]*versionName "([^"]+)".*/\1/p' android/app/build.gradle)
+          if [ -z "$paket" ]; then echo "::error::applicationId okunamadı"; exit 1; fi
+          {
+            echo "ad=$ad"
+            echo "paket=$paket"
+            echo "surum=$surum"
+          } >> "$GITHUB_OUTPUT"
+          mkdir -p imzasiz
           APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
-          cp "$APK" "dist/rabi-${ad}.apk"
           AAB=$(find android/app/build/outputs/bundle/release -name '*.aab' | head -1)
-          cp "$AAB" "dist/rabi-${ad}.aab"
+          if [ -z "$APK" ] || [ -z "$AAB" ]; then echo "::error::APK ya da AAB bulunamadı"; exit 1; fi
+          cp "$APK" imzasiz/rabi.apk
+          cp "$AAB" imzasiz/rabi.aab
+          mapping=android/app/build/outputs/mapping/release/mapping.txt
+          if [ -f "$mapping" ]; then cp "$mapping" imzasiz/mapping.txt
+          else echo "Mapping dosyası yok, atlanıyor."; fi
+
+      # İmzasız paket: içinde gizli bir şey yok (kaynak zaten açık). Yalnızca
+      # sonraki işe taşımak için, bir günlük.
+      - name: İmzasız paketleri aktar
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rabi-imzasiz
+          path: imzasiz/
+          retention-days: 1
+          if-no-files-found: error
+
+  imzala-yukle:
+    needs: derle
+    runs-on: ubuntu-latest
+    environment: yayin
+    # Taslak GitHub sürümü için gerekiyor. Bu işte depo kodu ve npm/Gradle
+    # bağımlılığı çalışmıyor.
+    permissions:
+      contents: write
+
+    steps:
+      # Sürüm notları ve Play açıklamaları için; persist-credentials kapalı.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: android/surum-notlari
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rabi-imzasiz
+          path: imzasiz
+
+      # jarsigner için JDK.
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Runner imajındaki Android SDK'nın build-tools'u kullanılıyor; bu işe
+      # üçüncü taraf kurulum eylemi eklenmiyor.
+      - name: İmza araçlarını bul
+        id: araclar
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          bt=$(ls -d "$sdk"/build-tools/*/ 2>/dev/null | sort -V | tail -1)
+          if [ -z "$bt" ] || [ ! -x "$bt/apksigner" ]; then
+            echo "::error::Runner'da build-tools/apksigner bulunamadı."; exit 1
+          fi
+          echo "bt=${bt%/}" >> "$GITHUB_OUTPUT"
+          command -v jarsigner >/dev/null || { echo "::error::jarsigner yok"; exit 1; }
+
+      # secrets adım if'inde kullanılamadığı için kontrol script içinde.
+      # Anahtar diske yalnızca imza adımında açılıyor ve hemen siliniyor.
+      - name: Paketleri imzala
+        id: imza
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BT: ${{ steps.araclar.outputs.bt }}
+          AD: ${{ needs.derle.outputs.ad }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              # Etiketli sürüm Play'e gidiyor; imzasız AAB'yi Play reddediyor.
+              echo "::error::KEYSTORE_BASE64 tanımlı değil — imzasız AAB Play'e yüklenemez."
+              exit 1
+            fi
+            echo "::warning::KEYSTORE_BASE64 yok; paketler imzalanmadı, Play'e yükleme atlanacak."
+            echo "imzali=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          umask 077
+          anahtar="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$anahtar"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$anahtar"
+          mkdir -p dist
+
+          # AAB: Play App Signing yükleme anahtarıyla jar imzası bekliyor.
+          cp imzasiz/rabi.aab "dist/rabi-${AD}.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore "$anahtar" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            "dist/rabi-${AD}.aab" "$KEY_ALIAS"
+          jarsigner -verify "dist/rabi-${AD}.aab" >/dev/null
+
+          # APK: Gradle hizalamış olmalı; bozulmuşsa sessizce yeniden
+          # hizalamak 16 KB sayfa hizasını bozabilir, o yüzden dur.
+          "$BT/zipalign" -c 4 imzasiz/rabi.apk || { echo "::error::APK hizalı değil"; exit 1; }
+          "$BT/apksigner" sign --ks "$anahtar" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "dist/rabi-${AD}.apk" imzasiz/rabi.apk
+          "$BT/apksigner" verify "dist/rabi-${AD}.apk"
+          echo "imzali=true" >> "$GITHUB_OUTPUT"
 
       # Play'e yükleme. Secret yoksa iş kırılmaz, adım atlanır; etiketli
       # sürümde bu açıkça uyarıyla duyurulur (sessizce atlanmasın).
@@ -138,8 +236,10 @@ jobs:
         id: play
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          KEYSTORE_YOL: ${{ steps.keystore.outputs.path }}
+          IMZALI: ${{ steps.imza.outputs.imzali }}
           GIRDI_IZ: ${{ inputs.iz }}
+          PAKET: ${{ needs.derle.outputs.paket }}
+          SURUM: ${{ needs.derle.outputs.surum }}
         run: |
           yukle=true
           if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
@@ -149,7 +249,7 @@ jobs:
             else
               echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok; Play'e yükleme atlandı."
             fi
-          elif [ -z "$KEYSTORE_YOL" ]; then
+          elif [ "$IMZALI" != "true" ]; then
             yukle=false
             echo "::warning::Paket imzasız; Play'e yükleme atlandı."
           fi
@@ -159,22 +259,17 @@ jobs:
           # Etiket atmak production'a canlı yayın demektir (kullanıcı kararı).
           durum=completed
 
-          paket=$(sed -nE 's/^[[:space:]]*applicationId "([^"]+)".*/\1/p' android/app/build.gradle)
-          ad=$(sed -nE 's/^[[:space:]]*versionName "([^"]+)".*/\1/p' android/app/build.gradle)
-          if [ -z "$paket" ]; then echo "::error::applicationId okunamadı"; exit 1; fi
-
-          mapping=android/app/build/outputs/mapping/release/mapping.txt
-          if [ -f "$mapping" ]; then echo "mapping=$mapping" >> "$GITHUB_OUTPUT"
+          if [ -f imzasiz/mapping.txt ]; then echo "mapping=imzasiz/mapping.txt" >> "$GITHUB_OUTPUT"
           else echo "mapping=" >> "$GITHUB_OUTPUT"; echo "Mapping dosyası yok, atlanıyor."; fi
 
           {
             echo "yukle=$yukle"
             echo "iz=$iz"
             echo "durum=$durum"
-            echo "paket=$paket"
-            echo "ad=$ad"
+            echo "paket=$PAKET"
+            echo "ad=$SURUM"
           } >> "$GITHUB_OUTPUT"
-          echo "Play: iz=$iz durum=$durum paket=$paket yukle=$yukle"
+          echo "Play: iz=$iz durum=$durum paket=$PAKET yukle=$yukle"
 
       # Production izni henüz yoksa (403) yükleme düşer. Yalnızca hedef iz
       # production iken hata yutulur ve aşağıdaki yedek adım alpha'ya yükler;
@@ -187,7 +282,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ steps.play.outputs.paket }}
-          releaseFiles: dist/rabi-${{ steps.cikti.outputs.ad }}.aab
+          releaseFiles: dist/rabi-${{ needs.derle.outputs.ad }}.aab
           releaseName: ${{ steps.play.outputs.ad }}
           track: ${{ steps.play.outputs.iz }}
           status: ${{ steps.play.outputs.durum }}
@@ -202,7 +297,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ steps.play.outputs.paket }}
-          releaseFiles: dist/rabi-${{ steps.cikti.outputs.ad }}.aab
+          releaseFiles: dist/rabi-${{ needs.derle.outputs.ad }}.aab
           releaseName: ${{ steps.play.outputs.ad }}
           track: alpha
           status: ${{ steps.play.outputs.durum }}
@@ -217,8 +312,11 @@ jobs:
 
       # Taslak: sürüm yalnızca yazma yetkisi olanlara görünür; APK/AAB herkese
       # açık indirme olarak yayımlanmaz. Yayımlamak gerekirse elle yapılır.
+      # İmzalı paketler etiketsiz çalıştırmalarda artık artefakt olarak
+      # yüklenmiyor: herkese açık depoda artefaktı her GitHub kullanıcısı
+      # indirebiliyordu.
       - name: Sürüm oluştur
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && steps.imza.outputs.imzali == 'true'
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           draft: true
@@ -226,12 +324,3 @@ jobs:
             dist/*.apk
             dist/*.aab
           generate_release_notes: true
-
-      - name: Artefakt olarak yükle
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: rabi-paketler
-          path: |
-            dist/*.apk
-            dist/*.aab

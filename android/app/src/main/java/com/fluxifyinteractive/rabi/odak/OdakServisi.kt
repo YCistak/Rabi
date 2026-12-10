@@ -102,10 +102,8 @@ class OdakServisi : Service() {
      * Tur başlamadan önceki Rahatsız Etme süzgeci — bitince buraya dönülüyor.
      * `0` "susturma yapılmadı" demek (`INTERRUPTION_FILTER_UNKNOWN`).
      */
-    private val odakSuzgeci = OdakSuzgeci(
-        oncelik = NotificationManager.INTERRUPTION_FILTER_PRIORITY,
-        tumu = NotificationManager.INTERRUPTION_FILTER_ALL,
-    )
+    // `lazy`: kalıcı kayıt bağlam istiyor, bağlam ise kurucudan sonra bağlanıyor.
+    private val odakSuzgeci by lazy { suzgecOlustur(this) }
 
     /**
      * Yasaklı uygulamanın sesini kesmek için alınan ses odağı.
@@ -224,6 +222,11 @@ class OdakServisi : Service() {
         kapaniyor = false
         onPlanaGec()
         turKurulu = true
+        // Yeni turda önce bayat sahiplik kaydını temizle: izin tur ortasında
+        // geri alındıysa ya da `birak` hata verdiyse kayıt kalıyor ve
+        // `etkinlestir` onu görüp Rahatsız Etme'yi sessizce atlıyordu.
+        // Tur sürerken (`calisiyor`) bu çağrı hiçbir şey yapmaz.
+        artakalanSusturmayiKaldir(this)
         calisiyor = true
         if (niyet?.getBooleanExtra(EK_RAHATSIZ_ETME, false) == true) sustur()
         else sesiGeriVer()
@@ -691,6 +694,33 @@ class OdakServisi : Service() {
     }
 
     companion object {
+        private fun suzgecOlustur(baglam: Context) = OdakSuzgeci(
+            oncelik = NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            tumu = NotificationManager.INTERRUPTION_FILTER_ALL,
+            kayit = TercihKaydi(baglam),
+        )
+
+        /**
+         * Önceki süreçten kalan susturmayı kaldırır.
+         *
+         * Süreç öldürüldüğünde `onDestroy` gelmiyor; sahiplik kaydı kalıcı olduğu
+         * için yeni süreç (Application.onCreate) burada telefonu eski hâline
+         * döndürüyor. Bu süreçte tur yoksa susturma bizim değil artık.
+         * İzin geri alındıysa kayıt silinmiyor: izin geri verildiğinde yine denenir.
+         */
+        fun artakalanSusturmayiKaldir(baglam: Context) {
+            if (calisiyor || !Izinler.rahatsizEtmeVar(baglam)) return
+            try {
+                val yonetici = baglam.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                suzgecOlustur(baglam).birak(
+                    anlik = { yonetici.currentInterruptionFilter },
+                    uygula = yonetici::setInterruptionFilter,
+                )
+            } catch (_: Exception) {
+                // Android süzgeci değiştirmeyi reddetti; açılış çökmemeli.
+            }
+        }
+
         /** Web tarafı "kilit hâlâ ayakta mı" diye sorabilsin diye. */
         @Volatile
         var calisiyor = false

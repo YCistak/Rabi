@@ -1,5 +1,10 @@
 import { AppShell } from '@/components/app-shell'
+import { HataSiniri } from '@/components/hata-siniri'
 
 export default function Sayfa() {
-  return <AppShell />
+  return (
+    <HataSiniri>
+      <AppShell />
+    </HataSiniri>
+  )
 }

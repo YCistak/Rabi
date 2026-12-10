@@ -126,5 +126,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   **ve** bir şey çalıyorsa (`baslarkenCalaniSustur`); tur içinde yasaklı uygulama öne
   gelince. Mini oynatıcı penceresi kapatılamıyor (erişilebilirlik API'si Play
   politikası yüzünden kullanılmıyor).
+- **Rahatsız Etme sahipliği kalıcı** (`OdakSuzgeci.kt`, `TercihKaydi`, `commit`):
+  süreç öldürülünce `onDestroy` gelmiyor, susturma süresiz kalıyordu. Açılışta
+  `RabiUygulamasi` → `OdakServisi.artakalanSusturmayiKaldir` kaydı bırakır; servis
+  örneğinin ilk turu da (`calisiyor` false iken) `etkinlestir`den önce aynı çağrıyla
+  bayat kaydı temizler. Kayıt önce yazılır, sonra
+  süzgeç uygulanır; sırayı ters çevirme. `GENEL` sahiplikte süzgeç hâlâ PRIORITY ise
+  ALL'a dönülür, kullanıcı başka bir süzgeç seçtiyse ona dokunulmaz.
 - `com.android.vending` ve Play Games manifest `<queries>`de adıyla; `ONERILENLER`de
   işaretli gelir ama zorunlu değil.

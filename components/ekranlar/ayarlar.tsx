@@ -75,6 +75,8 @@ import type {
   YanlisSoru,
   Yedek,
 } from '@/lib/types'
+import { geriYuklemeOncesiKopyala } from '@/lib/geri-yukleme-kopyasi'
+import { YEDEK_DOSYA_EN_BUYUK } from '@/lib/yedek-sema'
 
 /** Alan seçilmemişken satırda ve çipte görünen ad. */
 const ALANSIZ_ADI = 'Karar vermedim'
@@ -323,6 +325,16 @@ export function AyarlarEkrani({
     if (yedekIslemde.current) return
     yedekIslemde.current = true
     setDurum('Yedek yükleniyor…')
+
+    // Yükleme geri alınabilsin: hata ekranı bu kopyayı geri yazabiliyor
+    // (`lib/geri-yukleme-kopyasi.ts`). Kopya alınamazsa yükleme yapılmıyor.
+    try {
+      await geriYuklemeOncesiKopyala()
+    } catch {
+      yedekIslemde.current = false
+      setDurum('Mevcut verilerinin kopyası alınamadı, yedek yüklenmedi. Cihazda yer açıp tekrar dene.')
+      return
+    }
 
     let elenen: number
     let hazir: Yedek
@@ -759,6 +771,11 @@ export function AyarlarEkrani({
           const dosya = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
           if (!dosya || yedekIslemde.current || bekleyenYedek || sifirlamaAcik) return
+          // Çok büyük dosya belleğe okunurken WebView'ı düşürebiliyor.
+          if (dosya.size > YEDEK_DOSYA_EN_BUYUK) {
+            setDurum(`Yedek dosyası çok büyük (en çok ${Math.round(YEDEK_DOSYA_EN_BUYUK / 1024 / 1024)} MB). Verilerin değiştirilmedi.`)
+            return
+          }
           yedekIslemde.current = true
           try {
             const sonuc = yedegiDogrula(await dosya.text())
