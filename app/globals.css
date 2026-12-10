@@ -3044,6 +3044,16 @@ body {
 }
 
 /*
+  Tablet düzeninde sayfa çubuğunun yeri hep ayrılır: kısa ekranda çubuk yok,
+  uzun ekranda (Soru Bankası girişi) var olunca ortalı sütun 7 piksel sola
+  kayıyor, araçlar arasında gezinirken başlık ve kartlar yerinden oynuyordu.
+  Yer kaplamayan çubuklu cihazlarda (tablet) etkisi yok.
+*/
+:root[data-yerlesim='tablet'] {
+  scrollbar-gutter: stable;
+}
+
+/*
   Tablet yerleşimi — `app/layout.tsx` betiği `<html>`e `data-yerlesim="tablet"`
   ve `data-yon="yatay|dikey"` yazıyor (kısa kenar 480 CSS pikseli ve üstü).
   Telefonda iki öznitelik de **yok**: aşağıdaki hiçbir kural ve `tablet:` /

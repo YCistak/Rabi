@@ -422,7 +422,7 @@ export function SoruBankasiEkrani({
         onListe={(tur) => listeyiAc(tur, [konu], konu.ad)}
       />
     ) : (
-      <main className="sayfa-girisi mx-auto max-w-md px-4 py-8 text-muted-foreground">Sorular hazırlanıyor…</main>
+      <main className="sayfa-girisi py-8 text-muted-foreground">Sorular hazırlanıyor…</main>
     )
   } else if (ekran.tur === 'liste') {
     const { liste, kapsam, alt } = ekran

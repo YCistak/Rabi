@@ -91,8 +91,8 @@ export function SoruBankasiGiris({
   const yarimKonu = yarim ? bankaKonusuBul(yarim.konu) : undefined
 
   return (
-    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28 tablet:max-w-none tablet:px-0 tablet:pb-6">
-      <BaslikSatiri baslik="Soru Bankası" />
+    <main className="sayfa-girisi">
+      <BaslikSatiri arac="soru-bankasi" baslik="Soru Bankası" />
       {/* Tablette geniş sayfada iki sütun: solda ders, kaldığın yer ve kutular
           (yapışık), sağda konular. Dar dikey tablette tek sütun. Telefonda bu
           iki kutu sınıfsız blok, görünüm aynı. */}

@@ -67,7 +67,7 @@ export function KonuSayfasi({
   const soruBasi = ist.soruBasi === null ? null : sureSayiBirim(ist.soruBasi)
 
   return (
-    <main className="sayfa-girisi mx-auto max-w-md px-4 pb-28 tablet:max-w-none tablet:px-0 tablet:pb-6 tablet:@container" style={dersStili(ders)}>
+    <main className="sayfa-girisi tablet:@container" style={dersStili(ders)}>
       <UstBaslik alt={`${dersAdi(ders)}${yer ? ` · ${yer.sinif}. sınıf · ${yer.tema}` : ''}`} />
       {/* Tablette (≥ 40rem) özet kartı ile iki kutu yan yana; testler ızgara. */}
       <div className="tablet:@min-[40rem]:grid tablet:@min-[40rem]:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] tablet:@min-[40rem]:gap-x-3">
