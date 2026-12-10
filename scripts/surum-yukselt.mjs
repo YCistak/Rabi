@@ -119,6 +119,16 @@ function ana(argv) {
     )
   }
 
+  // Ana/ara sürüm değiştiyse uygulamadaki "Yenilikler" kartları da yeni sürümün işi.
+  const [eA, eB] = sonuc.eskiSurum.split('.')
+  const [yA, yB] = yeniSurum.split('.')
+  if (eA !== yA || eB !== yB) {
+    console.log(
+      '\nUYARI: Yeni ana/ara sürüm. Uygulamadaki Yenilikler kartlarını bu sürümde gelenlere göre ' +
+        'yeniden yaz ve YENILIKLER_SURUMU\'nu güncelle: lib/yenilikler.ts',
+    )
+  }
+
   console.log(`
 Sonraki adımlar (komutları sen çalıştır):
   git add -A

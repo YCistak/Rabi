@@ -48,6 +48,7 @@ import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
 
 export const ANAHTARLAR = {
+  okunanYeniliklerSurumu: 'rabi-okunan-yenilikler-surumu',
   denemeler: 'rabi-denemeler',
   sablonlar: 'rabi-sablonlar',
   okulYillari: 'rabi-okul-yillari',
@@ -102,6 +103,13 @@ export const ANAHTARLAR = {
    * geçici bir kaldığın yer kaydı.
    */
   soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
+  /**
+   * Soru Bankası'nda yıldızlanan sorular: konu → kaynak sıraları
+   * (`lib/soru-bankasi/yildiz.ts`, okurken `yildizlariCoz`). Yedeğe henüz
+   * **girmiyor** (yedek biçimi ayrı bir işte genişletilecek); "Tüm verileri sil"
+   * siler.
+   */
+  soruBankasiYildizlari: 'rabi-soru-bankasi-yildizlar',
   /**
    * Konu haritasında en son seçili ders ve sınıf.
    *

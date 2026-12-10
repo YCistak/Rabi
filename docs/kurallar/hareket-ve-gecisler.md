@@ -31,8 +31,16 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   (`alt-menu`, `alt-menu-mercek`, `globals.css` → "Camdan alt menü"; hesaplar
   `lib/cam-menu.ts`). Sürüklenir (6 px eşikten sonra işaretçi yakalanır), arkasının
   rengini örnekler (`elementsFromPoint`, koyu zeminde `data-koyu`). Titreşim yok.
-  Mercek konumu yerleşim pikselinde: `seritOlcusu` `offsetWidth` ile oran ölçer
+  Mercek konumu yerleşim pikselinde: `mercekMotoru` → `olc` `offsetWidth` ile oran ölçer
   (tablette `body` `zoom`lu). Android'e taşımadan önce telefonda dene.
+  Mercek CSS geçişiyle değil JS yayıyla sürülür (`mercekMotoru`; yay, esneme,
+  bırakış, yörünge hesapları `lib/cam-menu.ts`'te testli). Parmak bağlıyken rAF +
+  doğrudan `style.transform` (sürüklemede React render yok); oturma, iniş ve
+  dışarıdan sekme değişimi önceden hesaplanmış yörüngeyle **Web Animations API**'de
+  (yalnız `transform`, kompozitörde): sekme değişince yeni ekran çizilirken ana iş
+  parçacığı ~300 ms meşgul, rAF'teki mercek havada donuyordu. `onDegis` bu yüzden
+  animasyon başladıktan bir boyama sonra çağrılır. Merceğe ve simgelere CSS
+  `transform` geçişi ekleme.
 - Platform `<html data-platform>`e `layout.tsx` betiğinde yazılır (ilk kare cam
   olsun), `AppShell` yedek. Cam kuralları katman dışında (Tailwind'i ezsin).
 
@@ -56,4 +64,4 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   `tablet-orta-pencere`, tutamağa `tablet-orta-tutamac` (`globals.css`, katmansız —
   Tailwind'in `max-w-md`/`rounded-t` sınıflarını ezer). Pencere içerik alanının
   ortasında (sağdan `--ray` kadar), en çok 34rem; giriş hareketi aynı. Şimdilik Soru
-  ekle ve Pomodoro Süreler; başka alt sayfaya da aynı üç sınıf eklenir.
+  ekle, Pomodoro Süreler ve Soru Bankası `AltSayfa`sı; başka alt sayfaya da aynı üç sınıf eklenir.

@@ -310,6 +310,9 @@ body {
   --maskot-hale-dis: rgba(255, 255, 255, 0);
   /* Konu destesi zeminindeki nokta dokusu. */
   --nokta-desen: rgba(24, 23, 22, 0.07);
+  /* Soru Bankası soru çözme ekranının kareli kâğıdı: zemin ve kare çizgisi. */
+  --kagit-zemin: #fbfaf6;
+  --kare-cizgi: rgb(120 98 76 / 0.13);
 
   /*
     Ders aileleri — pastel zemin + üstünde okunan koyu ton.
@@ -488,6 +491,8 @@ body {
   --patika-hale: rgba(255, 255, 255, 0.5);
   /* Zemin simgelerinin mürekkebi: yedi derste de aynı, opaklık burada. */
   --patika-simge: rgba(94, 76, 50, 0.085);
+  /* Yenilik kartlarının zemin simgeleri: haritanınkiyle aynı mürekkep, beyaz kartta bir tık koyu. */
+  --yenilik-simge: rgba(94, 76, 50, 0.11);
 
 
   /* Yapılacaklar'ın görev mürekkepleri — kullanıcının seçtiği on iki ton.
@@ -591,6 +596,8 @@ body {
   --maskot-hale: rgba(255, 238, 220, 0.1);
   --maskot-hale-dis: rgba(255, 238, 220, 0);
   --nokta-desen: rgba(255, 245, 235, 0.06);
+  --kagit-zemin: #1e1915;
+  --kare-cizgi: rgb(255 236 214 / 0.07);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
 
@@ -725,6 +732,7 @@ body {
   --patika-serit: #6b5a2e;
   --patika-hale: rgba(255, 238, 220, 0.12);
   --patika-simge: rgba(240, 225, 200, 0.05);
+  --yenilik-simge: rgba(240, 225, 200, 0.075);
 
   --gorev-turuncu: #f08b5c;
   --gorev-kirmizi: #ea7a66;
@@ -740,13 +748,24 @@ body {
   --gorev-gri: #b0b5bd;
 }
 
-/* Soru Bankası'nın hazır SVG şekilleri: renkleri anlamlı (tanecik, uyarı
-   işareti), çevrilmez; koyu temada yalnız parlaklığı kısılır. */
+/* Soru Bankası'nın hazır SVG şekilleri (`<img>`, tema değişkeni içine
+   ulaşmaz). Koyu temada ters çevrilir ve renk çemberinde yarım tur döner:
+   beyaz zemin koyu, koyu mürekkep açık olur, renk tonu (mavi tanecik, kırmızı
+   uyarı) yerinde kalır. Açıklığı anlam taşıyan şekil (`sekil-cevrilir`
+   yoksa: siyah/beyaz katı, koyu bölge) açık kâğıtta kalır, yalnız kısılır.
+   Kural `lib/soru-bankasi/koyu-sekil.ts`. */
 .sekil-kagidi {
   background: var(--sekil-kagit);
 }
 :root[data-tema='koyu'] .sekil-kagidi {
   filter: brightness(0.88);
+}
+:root[data-tema='koyu'] .sekil-kagidi.sekil-cevrilir {
+  filter: none;
+  background: var(--card);
+}
+:root[data-tema='koyu'] .sekil-cevrilir img {
+  filter: invert(0.88) hue-rotate(180deg) saturate(1.2);
 }
 
 /*
@@ -2776,7 +2795,12 @@ body {
   berrak bir cam damlasına dönüşüyor ve altından geçen simgeyi büyütüyor
   (`buyutecOlcegi`, `lib/cam-menu.ts`). Damla kapsülün üstünden ve altından
   taşabilsin diye kapsülde `overflow: hidden` yok; yanlardan taşmayı konum
-  hesabı engelliyor (`mercekKonumu`).
+  hesabı engelliyor (`mercekKenari`).
+
+  Merceğin hareketi (konum, kalkma, hıza göre esneme) CSS'te değil:
+  bottom-nav.tsx'teki `mercekMotoru` yay fiziğiyle sürüyor (sürüklemede rAF,
+  oturmada önceden hesaplanmış yörüngeli Web Animations). Burada yalnız
+  görünüş ve renk/gölge/opaklık geçişleri var.
 
   Yerleşim: kapsülün üst kenarı eski menünün üst kenarının altında kalıyor;
   menüye göre konumlanan yapışkan öğeler (Pomodoro'nun Başlat'ı, yanlış
@@ -2912,20 +2936,38 @@ body {
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
     inset 0 -1px 0.5px rgba(255, 255, 255, 0.3);
   /*
-    Konum: sürüklerken/basılıyken parmağın yeri (`--mercek-x`), değilse seçili
-    sekme. Ölçek tek kaynaktan, JS'ten: boyuna `--mercek-olcek`
-    (`SURUKLEME_OLCEGI`, konum sınırı da aynı sayıyla hesaplanıyor), enine
-    `--mercek-enine` (`enineOlcek`: kapsülün dışına `MERCEK_TASMASI` kadar).
+    Konum ve ölçek JS'ten (`mercekMotoru`, satır içi `transform`): yay
+    fiziği, hıza göre jöle esnemesi, bırakışta parmağın hızı. CSS geçişi
+    hızı bilmiyordu, sürüklemede her karede yeniden çizim istiyordu. Bu
+    değer yalnızca JS'ten önceki ilk boyamada geçerli: seçili sekme.
+    `transform` geçişi yok — olsaydı her kare yazılan değerin peşinden
+    gecikmeli giderdi.
   */
-  transform: translateX(var(--mercek-x, calc(var(--sekme-sira, 0) * 100%)))
-    scale(var(--mercek-olcek, 1), var(--mercek-enine, 1));
-  /* Hafif aşmalı eğri: mercek yerine oturmadan bir tık ileri gidip dönüyor,
-     sistemin kendi sekme çubuğundaki yay hissi. Parmak inince büyüme ve
-     parmağa gidiş de bu yayla. */
+  transform: translateX(calc(var(--sekme-sira, 0) * 100%));
+  will-change: transform;
   transition:
-    transform 420ms cubic-bezier(0.34, 1.36, 0.5, 1),
     background-color 200ms ease,
     box-shadow 200ms ease;
+}
+/*
+  Basılı hâlin camı ayrı bir katmanda, opaklıkla geliyor: `backdrop-filter`
+  ve damla gölgesi doğrudan merceğe yazıldığında basınca bir anda parlayıp
+  bırakınca bir anda sönüyordu. Katman merceğin çocuğu, merceğin
+  `transform`uyla birlikte büyüyüp esniyor. Dinlenirken `visibility: hidden`
+  (sönme bittikten sonra): görünmez katmanın bulanıklığı da boşuna
+  hesaplanmasın.
+*/
+:root[data-platform='ios'] .alt-menu-mercek::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 220ms;
 }
 :root[data-platform='ios'] .alt-menu[data-koyu='true'] .alt-menu-mercek {
   background: rgba(255, 255, 255, 0.12);
@@ -2938,8 +2980,19 @@ body {
   (büyüyen camda kırılma/yansıma artar). Damlanın kendi `backdrop-filter`ı
   altındaki simgeleri parlatıp doygunlaştırıyor; asıl büyüteç simgelerin
   kendisinde (`alt-menu-icerik`).
+
+  Dinlenen hâlin dolgusu ve ince kenarı sönüyor, damla katmanı (`::after`)
+  beliriyor; ikisi de geçişli. Gölge listesi aynı uzunlukta kalıyor ki
+  tarayıcı ara değerleri hesaplayabilsin.
 */
 :root[data-platform='ios'] .alt-menu[data-basili] .alt-menu-mercek {
+  background-color: transparent;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0);
+}
+:root[data-platform='ios'] .alt-menu-mercek::after {
   background:
     radial-gradient(110% 90% at 50% -5%, rgba(255, 255, 255, 0.34), transparent 58%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(120, 90, 70, 0.05));
@@ -2954,23 +3007,24 @@ body {
     0 10px 24px rgba(58, 38, 28, 0.2),
     0 2px 5px rgba(58, 38, 28, 0.1);
 }
-/* Eşik geçilince parmağı gecikmesiz izliyor — yay eğrisi parmağın gerisinde
-   kalırdı. Bırakınca (öznitelikler kalkınca) yay eğrisiyle oturuyor. */
-:root[data-platform='ios'] .alt-menu[data-surukleniyor] .alt-menu-mercek {
-  transition: background-color 200ms ease, box-shadow 200ms ease;
+:root[data-platform='ios'] .alt-menu[data-basili] .alt-menu-mercek::after {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 220ms ease,
+    visibility 0s;
 }
 
-/* Büyüteç: simge ve yazı birlikte büyüyor; bırakınca yaylanarak dönüyor. */
-:root[data-platform='ios'] .alt-menu-icerik {
-  transition: transform 380ms cubic-bezier(0.34, 1.36, 0.5, 1);
-}
-:root[data-platform='ios'] .alt-menu[data-surukleniyor] .alt-menu-icerik {
-  transition: none;
-}
+/*
+  Büyüteç: simge ve yazı birlikte büyüyor. Ölçeği de motor yazıyor
+  (merceğin kalkmasıyla birlikte yaylanarak); CSS geçişi yok, olsaydı her
+  karede yazılan ölçeğin gerisinde kalırdı.
+*/
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-platform='ios'] .alt-menu-mercek,
-  :root[data-platform='ios'] .alt-menu-icerik,
+  :root[data-platform='ios'] .alt-menu-mercek::after,
+  :root[data-platform='ios'] .alt-menu[data-basili] .alt-menu-mercek::after,
   :root[data-platform='ios'] .alt-menu {
     transition: none;
   }
@@ -2987,6 +3041,16 @@ body {
 }
 :root[data-platform='ios'] *::-webkit-scrollbar {
   display: none;
+}
+
+/*
+  Tablet düzeninde sayfa çubuğunun yeri hep ayrılır: kısa ekranda çubuk yok,
+  uzun ekranda (Soru Bankası girişi) var olunca ortalı sütun 7 piksel sola
+  kayıyor, araçlar arasında gezinirken başlık ve kartlar yerinden oynuyordu.
+  Yer kaplamayan çubuklu cihazlarda (tablet) etkisi yok.
+*/
+:root[data-yerlesim='tablet'] {
+  scrollbar-gutter: stable;
 }
 
 /*
@@ -3041,10 +3105,9 @@ body {
   bottom: auto;
   width: auto;
   height: calc((100% - 12px) / 5);
-  /* Eksenler yer değiştiriyor: boyuna ölçek dikey, enine (kapsülden taşan)
-     ölçek yatay. Sayılar aynı kaynaktan (bottom-nav.tsx). */
-  transform: translateY(var(--mercek-y, calc(var(--sekme-sira, 0) * 100%)))
-    scale(var(--mercek-enine, 1), var(--mercek-olcek, 1));
+  /* İlk boyama; sonrasını motor dikey eksende yazıyor (boyuna ölçek dikey,
+     enine — kapsülden taşan — ölçek yatay; bottom-nav.tsx). */
+  transform: translateY(calc(var(--sekme-sira, 0) * 100%));
 }
 
 /*
@@ -3116,6 +3179,14 @@ body {
 }
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
+}
+/*
+  Tam ekran katmanın (Soru Bankası testi, sonucu, incelemesi: `tam-ekran-katman`)
+  içinden açılan pencere: ray katmanın altında kaldığı için görünmüyor, pencere
+  ekranın tam ortasına oturuyor (sağdan ray payı yok).
+*/
+:root[data-yerlesim='tablet'] .tam-ekran-katman .tablet-orta-zemin {
+  padding-right: calc(1.5rem + var(--guvenli-sag));
 }
 
 /*
@@ -3263,6 +3334,71 @@ body {
   .sohbet-imlec,
   .ses-dalga,
   .sohbet-nokta {
+    animation: none;
+  }
+}
+
+/*
+  Soru Bankası — kareli kâğıt. Soru çözme ekranının bütün zemini (soru,
+  çözüm kartı, altındaki boş kâğıt) tek defter sayfası; kare boyu yakınlıkla
+  birlikte değişsin diye `background-size`/`-position` satır içi yazılır.
+*/
+.kareli-kagit {
+  background-color: var(--kagit-zemin);
+  background-image:
+    linear-gradient(var(--kare-cizgi) 1px, transparent 1px),
+    linear-gradient(90deg, var(--kare-cizgi) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Soru Bankası şıkları: cevapta kısa tepki. */
+@keyframes sikPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+@keyframes sikSalla {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.sik-pop {
+  animation: sikPop 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sik-salla {
+  animation: sikSalla 0.36s ease;
+}
+/* Defter sayfasında açılan çözüm kartı. */
+@keyframes cozumGirisi {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.cozum-karti {
+  animation: cozumGirisi 0.22s ease-out;
+}
+/* Mola kartındaki tavşan yavaşça nefes alır. */
+@keyframes molaNefes {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.mola-nefes {
+  animation: molaNefes 3.6s ease-in-out infinite;
+}
+@keyframes menuGirisi {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.menu-girisi {
+  animation: menuGirisi 0.16s ease-out;
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sik-pop,
+  .sik-salla,
+  .cozum-karti,
+  .mola-nefes,
+  .menu-girisi {
     animation: none;
   }
 }

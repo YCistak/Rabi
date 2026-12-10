@@ -1,10 +1,13 @@
-import { useId, useMemo, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react'
 import { KartGorseli } from '@/components/konu/kart-gorseli'
 import type { AkisGorseli, KoordinatGorseli, SayiDogrusuGorseli, TabloGorseli, VennGorseli } from '@/lib/konu/tip'
 import type { BankaDersi } from '@/lib/soru-bankasi/ders'
+import { AKIS_OK, akisSahnesi } from '@/lib/soru-bankasi/akis'
 import { devreSahnesi, duzenekSahnesi, optikSahnesi } from '@/lib/soru-bankasi/fizik-sekil'
 import { simgeleriParcala } from '@/lib/soru-bankasi/metin'
-import type { BankaGorseli, SvgGorseli } from '@/lib/soru-bankasi/tip'
+import { KISA_HUCRE, tabloOlcusu } from '@/lib/soru-bankasi/tablo'
+import { svgKoyudaCevrilir } from '@/lib/soru-bankasi/koyu-sekil'
+import type { BankaGorseli, BankaSorusu, SvgGorseli } from '@/lib/soru-bankasi/tip'
 import {
   kesirParcalariSec,
   koordinatSahnesi,
@@ -28,16 +31,16 @@ import {
  * yalnızca çizer. Akış ve katman soru verisinde neredeyse yok, onlar konu
  * kartının çizimine düşüyor.
  */
-export function SoruSekli({ gorsel, ders }: { gorsel: BankaGorseli; ders?: BankaDersi }) {
+export function SoruSekli({ gorsel, ders, soru }: { gorsel: BankaGorseli; ders?: BankaDersi; soru?: BankaSorusu }) {
   // Vurgu (ikinci eğri, Venn bölgesi) dersin rengi: renk derse aittir.
   if (ders && ders !== 'matematik') {
     return (
       <div className="contents" style={{ '--sekil-vurgu': DERS_VURGUSU[ders] } as CSSProperties}>
-        <SekilSec gorsel={gorsel} ders={ders} />
+        <SekilSec gorsel={gorsel} ders={ders} soru={soru} />
       </div>
     )
   }
-  return <SekilSec gorsel={gorsel} />
+  return <SekilSec gorsel={gorsel} soru={soru} />
 }
 
 const DERS_VURGUSU: Record<BankaDersi, string> = {
@@ -50,7 +53,7 @@ const DERS_VURGUSU: Record<BankaDersi, string> = {
   edebiyat: 'var(--konu-turkce-ok)',
 }
 
-function SekilSec({ gorsel, ders }: { gorsel: BankaGorseli; ders?: BankaDersi }) {
+function SekilSec({ gorsel, ders, soru }: { gorsel: BankaGorseli; ders?: BankaDersi; soru?: BankaSorusu }) {
   switch (gorsel.tur) {
     case 'koordinat':
       return <KoordinatSekli g={gorsel} otomatikDik={ders !== 'fizik'} />
@@ -59,7 +62,7 @@ function SekilSec({ gorsel, ders }: { gorsel: BankaGorseli; ders?: BankaDersi })
     case 'duzenek':
       return <FizikSekli g={gorsel} />
     case 'svg':
-      return <SvgDosyasi g={gorsel} />
+      return <SvgDosyasi g={gorsel} cevrilir={svgKoyudaCevrilir(gorsel, soru)} />
     case 'tablo':
       return <TabloSekli g={gorsel} />
     case 'sayiDogrusu':
@@ -74,14 +77,16 @@ function SekilSec({ gorsel, ders }: { gorsel: BankaGorseli; ders?: BankaDersi })
 }
 
 /**
- * Hazır SVG dosyası. `<img>` ile: dosyadaki hiçbir şey sayfada çalışmaz. Şekil
- * renkleri anlam taşıdığı için koyu temada çevrilmez; iki temada da açık kâğıt
- * üstünde durur (koyuda biraz kısılır). Vektör olduğu için yakınlaştırmada
- * bulanmaz; dokunuşlar alttaki karalama yüzeyine geçer.
+ * Hazır SVG dosyası. `<img>` ile: dosyadaki hiçbir şey sayfada çalışmaz.
+ * Tema değişkenleri dosyanın içine ulaşmadığı için koyu temada görüntü ters
+ * çevrilir, renk tonu korunur (`.sekil-cevrilir`, `lib/soru-bankasi/koyu-sekil.ts`);
+ * açıklığı anlam taşıyan şekil (siyah/beyaz katı, koyu bölge) açık kâğıtta
+ * kalır. Vektör olduğu için yakınlaştırmada bulanmaz; dokunuşlar alttaki
+ * karalama yüzeyine geçer.
  */
-function SvgDosyasi({ g }: { g: SvgGorseli }) {
+function SvgDosyasi({ g, cevrilir }: { g: SvgGorseli; cevrilir: boolean }) {
   return (
-    <figure className="sekil-kagidi my-3 overflow-hidden rounded-2xl border border-border">
+    <figure className={`sekil-kagidi my-3 overflow-hidden rounded-2xl border border-border ${cevrilir ? 'sekil-cevrilir' : ''}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- statik dışa aktarımda görüntü iyileştirme yok */}
       <img
         src={`/${g.yol}`}
@@ -97,41 +102,51 @@ function SvgDosyasi({ g }: { g: SvgGorseli }) {
   )
 }
 
-/** Süreç adımları soru kitabında renksiz ve yapısal çizilir; konu kartının renkli kutuları kullanılmaz. */
+/**
+ * Süreç adımları soru kitabında renksiz ve yapısal çizilir; konu kartının
+ * renkli kutuları kullanılmaz. Yerleşim `lib/soru-bankasi/akis.ts`te: şekil
+ * soru sütununun genişliğinde, yazı satırlara bölünür (kesilmez).
+ */
 function AkisSekli({ g }: { g: AkisGorseli }) {
-  const dikey = g.dikey || g.adimlar.length > 3
-  const kutuGen = 132
-  const kutuYuk = 52
-  const bosluk = 38
-  const gen = dikey ? 220 : Math.max(220, g.adimlar.length * kutuGen + Math.max(0, g.adimlar.length - 1) * bosluk + 24)
-  const yuk = dikey ? g.adimlar.length * kutuYuk + Math.max(0, g.adimlar.length - 1) * bosluk + 28 : 104
-  const konum = (sira: number) =>
-    dikey ? { x: gen / 2, y: 14 + kutuYuk / 2 + sira * (kutuYuk + bosluk) } : { x: 12 + kutuGen / 2 + sira * (kutuGen + bosluk), y: yuk / 2 }
-  const sekil = (ad: string, sira: number) => (sira === 0 || sira === g.adimlar.length - 1 ? 'basla' : /\?|karar|doğru mu|yanlış mı/i.test(ad) ? 'karar' : 'islem')
-  const ok = (a: number, b: number) => {
-    const ilk = konum(a)
-    const son = konum(b)
-    if (dikey) return `M ${ilk.x} ${ilk.y + kutuYuk / 2} L ${son.x} ${son.y - kutuYuk / 2 - 7}`
-    return `M ${ilk.x + kutuGen / 2} ${ilk.y} L ${son.x - kutuGen / 2 - 7} ${son.y}`
-  }
-  const etiket = `Akış şeması: ${g.adimlar.map((a) => a.ad).join(', ')}`
+  const kimlik = kimlikAl(useId())
+  const sahne = useMemo(() => akisSahnesi(g), [g])
+  const etiket = `Akış şeması: ${g.adimlar.map((a) => [a.ad, a.alt].filter(Boolean).join(', ')).join(' → ')}`
+  const ok = `url(#${kimlik}-ok)`
   return (
-    <figure role="img" aria-label={etiket} className="my-3 overflow-x-auto rounded-2xl border border-border bg-card p-2 text-foreground">
-      <svg viewBox={`0 0 ${gen} ${yuk}`} className="mx-auto block h-auto min-w-max" style={{ width: dikey ? 220 : gen }} fontFamily="inherit">
-        <defs><marker id="akis-ok" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M 0 0 L 7 3.5 L 0 7 Z" fill="currentColor" /></marker></defs>
-        {g.adimlar.slice(0, -1).map((_, sira) => <path key={sira} d={ok(sira, sira + 1)} fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#akis-ok)" />)}
-        {g.donguSel && g.adimlar.length > 1 && <path d={dikey ? `M ${gen / 2 + 72} ${yuk - 40} H ${gen - 12} V 14 H ${gen / 2 + 72}` : `M ${gen - 20} ${yuk / 2 + 36} V ${yuk - 10} H 18 V ${yuk / 2 + 36}`} fill="none" stroke="currentColor" strokeWidth="1.35" markerEnd="url(#akis-ok)" />}
-        {g.adimlar.map((adim, sira) => {
-          const p = konum(sira)
-          const tur = sekil(adim.ad, sira)
-          return <g key={sira}>
-            {tur === 'basla' ? <rect x={p.x - kutuGen / 2} y={p.y - kutuYuk / 2} width={kutuGen} height={kutuYuk} rx={26} fill="var(--card)" stroke="currentColor" strokeWidth="1.5" /> : tur === 'karar' ? <path d={`M ${p.x} ${p.y - 31} L ${p.x + 62} ${p.y} L ${p.x} ${p.y + 31} L ${p.x - 62} ${p.y} Z`} fill="var(--card)" stroke="currentColor" strokeWidth="1.5" /> : <rect x={p.x - kutuGen / 2} y={p.y - kutuYuk / 2} width={kutuGen} height={kutuYuk} rx={4} fill="var(--card)" stroke="currentColor" strokeWidth="1.5" />}
-            <text x={p.x} y={p.y - (adim.alt ? 3 : -5)} textAnchor="middle" fontSize="14" fontWeight="700">{adim.ad.length > 20 ? `${adim.ad.slice(0, 19)}…` : adim.ad}</text>
-            {adim.alt && <text x={p.x} y={p.y + 15} textAnchor="middle" fontSize="12" fontWeight="600">{adim.alt.length > 22 ? `${adim.alt.slice(0, 21)}…` : adim.alt}</text>}
-          </g>
+    <Cerceve etiket={etiket}>
+      <Svg viewBox={[0, 0, sahne.gen, sahne.yuk]}>
+        <defs>
+          <marker id={`${kimlik}-ok`} markerUnits="userSpaceOnUse" markerWidth={AKIS_OK} markerHeight={AKIS_OK} refX={AKIS_OK - 1} refY={AKIS_OK / 2} orient="auto">
+            <path d={`M 0 0 L ${AKIS_OK} ${AKIS_OK / 2} L 0 ${AKIS_OK} Z`} fill="currentColor" />
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" strokeWidth={1.5}>
+          {sahne.oklar.map((d, i) => (
+            <path key={i} d={d} markerEnd={ok} />
+          ))}
+          {sahne.dongu && <path d={sahne.dongu} strokeWidth={1.35} strokeLinejoin="round" markerEnd={ok} />}
+        </g>
+        {sahne.kutular.map((k, i) => {
+          const cizgi = { fill: 'var(--card)', stroke: k.vurgulu ? VURGU : 'currentColor', strokeWidth: k.vurgulu ? 2.2 : 1.5 }
+          const sol = k.x - k.gen / 2
+          const ust = k.y - k.yuk / 2
+          return (
+            <g key={i}>
+              {k.sekil === 'karar' ? (
+                <path d={`M ${k.x} ${ust} L ${sol + k.gen} ${k.y} L ${k.x} ${ust + k.yuk} L ${sol} ${k.y} Z`} strokeLinejoin="round" {...cizgi} />
+              ) : (
+                <rect x={sol} y={ust} width={k.gen} height={k.yuk} rx={k.sekil === 'uc' ? Math.min(k.yuk / 2, 22) : 5} {...cizgi} />
+              )}
+              {k.satirlar.map((s, j) => (
+                <text key={j} x={s.x} y={s.y} textAnchor="middle" fontSize={s.boy} fontWeight={s.kalin ? 700 : 600} fill="currentColor">
+                  {s.metin}
+                </text>
+              ))}
+            </g>
+          )
         })}
-      </svg>
-    </figure>
+      </Svg>
+    </Cerceve>
   )
 }
 
@@ -166,6 +181,8 @@ function Svg({ viewBox, children }: { viewBox: [number, number, number, number];
       style={{ maxWidth: viewBox[2] * 1.3 }}
       aria-hidden
       fontFamily="inherit"
+      /* Rengi yazılmamış yazı ve dolgu SVG'de siyah çıkar (koyu temada kaybolur); hep yazı rengi. */
+      fill="currentColor"
     >
       {children}
     </svg>
@@ -399,15 +416,26 @@ function HucreMetni({ metin }: { metin: string }) {
 
 /**
  * Kitap tablosu: ince kenarlık, hafif zeminli kalın başlık, ortalı hücre.
- * Dar ekranda yazı küçülmez; tablo yana kayar.
+ *
+ * Telefonda yana kaydırılmaz: yazı boyu ve dolgu sütuna sığacak biçimde
+ * seçilir (`tabloOlcusu`), hücreler kelime aralarından kırılır. Tahmin
+ * yetmezse (çok sütun, uzun formül) tablo ölçülür ve `zoom` ile orantılı
+ * küçülür.
  */
 function TabloSekli({ g }: { g: TabloGorseli }) {
-  const kisa = (m: string) => m.length <= 14
+  const olcu = useMemo(() => tabloOlcusu(g), [g])
+  const kap = useRef<HTMLDivElement>(null)
+  const tablo = useRef<HTMLTableElement>(null)
+  useTabloSigdir(kap, tablo)
+  const bolunmez = (m: string) => olcu.kisaBolunmez && m.length <= KISA_HUCRE
+  const dolgu = olcu.dar ? 'px-[5px]' : 'px-2.5'
   return (
     <figure className="my-3 rounded-2xl border border-border bg-card p-2 text-foreground">
-      <div className="overflow-x-auto">
+      <div ref={kap} className="overflow-hidden">
         <table
-          className="rakam mx-auto min-w-full border-collapse text-center text-[14px] leading-snug"
+          ref={tablo}
+          className="rakam mx-auto w-full border-collapse text-center leading-snug"
+          style={{ fontSize: olcu.boy }}
           aria-label={`Tablo: ${g.basliklar.join(', ')}`}
         >
           <thead>
@@ -416,7 +444,8 @@ function TabloSekli({ g }: { g: TabloGorseli }) {
                 <th
                   key={i}
                   scope="col"
-                  className={`border border-muted-foreground/40 bg-muted px-2.5 py-2 align-middle text-[13.5px] font-extrabold ${kisa(b) ? 'whitespace-nowrap' : 'min-w-24'}`}
+                  className={`border border-muted-foreground/40 bg-muted py-2 align-middle font-extrabold ${dolgu} ${bolunmez(b) ? 'whitespace-nowrap' : ''}`}
+                  style={{ fontSize: olcu.boy - 0.5 }}
                 >
                   <HucreMetni metin={b} />
                 </th>
@@ -429,7 +458,7 @@ function TabloSekli({ g }: { g: TabloGorseli }) {
                 {satir.map((h, j) => (
                   <td
                     key={j}
-                    className={`border border-muted-foreground/40 px-2.5 py-1.5 align-middle font-semibold ${kisa(h) ? 'whitespace-nowrap' : 'min-w-24'} ${j === 0 && g.basliklar.length > 2 ? 'font-bold' : ''}`}
+                    className={`border border-muted-foreground/40 py-1.5 align-middle font-semibold ${dolgu} ${bolunmez(h) ? 'whitespace-nowrap' : ''} ${j === 0 && g.basliklar.length > 2 ? 'font-bold' : ''}`}
                   >
                     <HucreMetni metin={h} />
                   </td>
@@ -441,6 +470,39 @@ function TabloSekli({ g }: { g: TabloGorseli }) {
       </div>
     </figure>
   )
+}
+
+/**
+ * Tablo kabına sığmıyorsa `zoom` ile orantılı küçültür. Kabı da tabloyu da
+ * izler (yazı tipi geç yüklenince tablo genişler). Ölçüm bir sonraki karede
+ * (gözlemcinin içinde düzen değiştirmek "ResizeObserver loop" hatası verir);
+ * küçültme aynı karede kaldırılıp yeniden konduğu için sonuç değişmedikçe
+ * boy değişmez, gözlemci döngüye girmez.
+ */
+function useTabloSigdir(kap: React.RefObject<HTMLDivElement | null>, tablo: React.RefObject<HTMLTableElement | null>) {
+  useEffect(() => {
+    const k = kap.current
+    const t = tablo.current
+    if (!k || !t || typeof ResizeObserver === 'undefined') return
+    let kare = 0
+    const olc = () => {
+      cancelAnimationFrame(kare)
+      kare = requestAnimationFrame(() => {
+        const gen = k.clientWidth
+        if (!gen) return
+        t.style.zoom = ''
+        const dogal = t.offsetWidth
+        t.style.zoom = dogal > gen + 0.5 ? String(Math.floor((gen / dogal) * 1000) / 1000) : ''
+      })
+    }
+    const gozcu = new ResizeObserver(olc)
+    gozcu.observe(k)
+    gozcu.observe(t)
+    return () => {
+      gozcu.disconnect()
+      cancelAnimationFrame(kare)
+    }
+  }, [kap, tablo])
 }
 
 // ── Sayı doğrusu ─────────────────────────────────────────────────────────────
