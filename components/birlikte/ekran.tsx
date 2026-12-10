@@ -120,6 +120,7 @@ function OdaIci({
   const [dk, setDk] = useState<{ calisma: number; mola: number }>({ calisma: CALISMA_SECENEKLERI[0], mola: MOLA_SECENEKLERI[0] })
   const [yeniTur, setYeniTur] = useState(false)
   const [ayrilOnayi, setAyrilOnayi] = useState(false)
+  const [devredilen, setDevredilen] = useState<{ uid: string; ad: string } | null>(null)
 
   const isliyor = sayac.durum === 'calisiyor'
   const suruyor = isliyor || sayac.durum === 'duraklatildi'
@@ -207,8 +208,13 @@ function OdaIci({
         <Kart className="rounded-[22px] py-0">
           <ul>
             {gorunum.uyeler.map((u) => (
-              <Kisi key={u.uid} ad={u.kullaniciAdi} ben={u.uid === oda.uid}>
-                {u.uid === gorunum.sahip && !(sahipMi && isliyor)
+              <Kisi
+                key={u.uid}
+                ad={u.kullaniciAdi}
+                ben={u.uid === oda.uid}
+                onSec={sahipMi && u.uid !== oda.uid ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined}
+              >
+                {u.uid === gorunum.sahip
                   ? 'Oda sahibi'
                   : isliyor
                     ? u.durum === 'mola'
@@ -290,6 +296,43 @@ function OdaIci({
         onOnayla={ayril}
         onIptal={() => setAyrilOnayi(false)}
       />
+      {devredilen && sahipMi && (
+        <DevirPenceresi
+          ad={devredilen.ad}
+          onDevret={() => {
+            void oda.sahipligiDevret(devredilen.uid)
+            setDevredilen(null)
+          }}
+          onKapat={() => setDevredilen(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Üyeye dokununca: sayacı ona bırak. Sayaç kesilmez. */
+function DevirPenceresi({ ad, onDevret, onKapat }: { ad: string; onDevret: () => void; onKapat: () => void }) {
+  useGeriKatmani(true, onKapat)
+  return (
+    <div className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onKapat}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Sayacı devret"
+        className="alt-pencere-girisi w-full max-w-md rounded-t-[28px] bg-card px-4 pt-[22px] pb-[calc(1rem+var(--guvenli-alt))]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-5 flex items-center gap-3">
+          <HarfDairesi ad={ad} className="size-12 text-[19px]" />
+          <span className="min-w-0 truncate text-[19px] font-extrabold">@{ad}</span>
+        </div>
+        <Buton className="h-[54px] w-full rounded-2xl text-base" onClick={onDevret}>
+          <span className="truncate">Sayacı @{ad} yönetsin</span>
+        </Buton>
+        <Buton bicim="hayalet" className="mt-2 h-12 w-full text-muted-foreground" onClick={onKapat}>
+          Vazgeç
+        </Buton>
+      </div>
     </div>
   )
 }
@@ -302,13 +345,38 @@ function KucukDugme(p: { disabled: boolean; onClick: () => void; children: React
   return <Buton bicim="ikincil" className="h-11 shrink-0 rounded-[14px] px-3.5 text-sm" {...p} />
 }
 
-function Kisi({ ad, ben = false, children, eylem }: { ad: string; ben?: boolean; children?: ReactNode; eylem?: ReactNode }) {
-  return (
-    <li className="flex h-[60px] items-center gap-3 border-t border-border first:border-t-0">
+function Kisi({
+  ad,
+  ben = false,
+  children,
+  eylem,
+  onSec,
+}: {
+  ad: string
+  ben?: boolean
+  children?: ReactNode
+  eylem?: ReactNode
+  /** Verilirse satır düğmedir: sayacı bu kişiye bırak. */
+  onSec?: () => void
+}) {
+  const ic = (
+    <>
       <HarfDairesi ad={ad} ben={ben} className="size-[38px] text-[15px]" />
-      <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">@{ad}</span>
+      <span className="min-w-0 flex-1 truncate text-left text-[15px] font-extrabold">@{ad}</span>
       {children && <span className="shrink-0 text-[13.5px] font-bold text-muted-foreground">{children}</span>}
       {eylem}
+    </>
+  )
+  const satir = 'flex h-[60px] items-center gap-3'
+  return (
+    <li className="border-t border-border first:border-t-0">
+      {onSec ? (
+        <button type="button" className={`${satir} w-full`} onClick={onSec} aria-haspopup="dialog">
+          {ic}
+        </button>
+      ) : (
+        <div className={satir}>{ic}</div>
+      )}
     </li>
   )
 }

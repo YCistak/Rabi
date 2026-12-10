@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core'
+import type { OdaSayacGosterimi } from './bulut/oda/tur-gosterimi'
 import type { PomodoroKomutu } from './odak-kilidi'
 import { iosMu } from './platform'
 
@@ -26,6 +27,7 @@ type Eklenti = {
     mola: boolean
     kilitAcik: boolean
   }): Promise<{ basladi: boolean }>
+  odaGoster(secenekler: { anahtar: string; sahip: boolean; bitisZamani: number; kalanSaniye: number; toplamSaniye: number; asama: string; mola: boolean; kisi: number; harfler: string[] }): Promise<void>
   duraklat(): Promise<void>
   bitir(): Promise<void>
   addListener(
@@ -47,6 +49,26 @@ export async function canliSayacBaslat(secenekler: {
   if (!iosMu()) return
   try {
     await eklenti.baslat(secenekler)
+  } catch {
+    // Kart çıkmadı; sayaç uygulamada çalışıyor.
+  }
+}
+
+/** Ortak turun kartı: aynı etkinlik, altında odadakiler. Duraklatılmışsa `bitisZamani` 0. */
+export async function canliSayacOdaGoster(g: OdaSayacGosterimi): Promise<void> {
+  if (!iosMu()) return
+  try {
+    await eklenti.odaGoster({
+      anahtar: g.anahtar,
+      sahip: g.sahip,
+      bitisZamani: g.bitisZamani ?? 0,
+      kalanSaniye: g.kalanSaniye,
+      toplamSaniye: g.toplamSaniye,
+      asama: g.mola ? 'Mola' : 'Birlikte',
+      mola: g.mola,
+      kisi: g.kisi,
+      harfler: g.harfler,
+    })
   } catch {
     // Kart çıkmadı; sayaç uygulamada çalışıyor.
   }

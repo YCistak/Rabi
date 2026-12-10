@@ -53,6 +53,7 @@ import {
   pomodoroIptal,
 } from '@/lib/bildirim'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
+import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
 import { useHataBildirimi } from '@/lib/hata-kuyrugu'
@@ -1027,6 +1028,8 @@ function RabiUygulamasi() {
    * göre ortada çalışan bir tur yoktur.
    */
   useEffect(() => {
+    // Ortak tur uygulama kapanınca da sürer; sayacı ve zili ona ait (`bekleyenleriCoz` çözer).
+    if (process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && turKayitlari.surenVarMi()) return
     void pomodoroIptal()
     void odakKilidiniBitir()
   }, [])
@@ -1689,7 +1692,8 @@ function RabiUygulamasi() {
         setDenemeFormu(null)
         setEkran('birlikte')
       }}
-      onSeansBitti={(seans) => setPomodoroGecmis((o) => [...o, seans])}
+      // Ortak turun kimliği turdan türer: aynı tur ikinci kez gelirse eklenmez.
+      onSeansBitti={(seans) => setPomodoroGecmis((o) => (o.some((s) => s.id === seans.id) ? o : [...o, seans]))}
     >
       {govde}
     </OdaSaglayici>

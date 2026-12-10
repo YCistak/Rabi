@@ -9,6 +9,7 @@
  * aynı kalıyor, yalnız bağlamı okuyanlar çiziliyor.
  */
 
+import { App as CapacitorApp } from '@capacitor/app'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HarfDairesi } from '@/components/ekranlar/arkadaslar'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
@@ -17,7 +18,11 @@ import type { OdaDavetiKaydi } from '@/lib/bulut/arayuzler/oda'
 import { davetAnahtari, gosterilecekDavet, katilmaSorusu } from '@/lib/bulut/oda/davet'
 import { useOdaDavetleri, useOdaKimligi } from '@/lib/bulut/oda-davet-kolu'
 import { useOda, type OdaKolu } from '@/lib/bulut/oda-kolu'
+import { odaKomutuCoz, type OdaKomutu } from '@/lib/bulut/oda/tur-gosterimi'
 import type { PomodoroSeans } from '@/lib/types'
+
+/** Kilit ekranından gelen komut bu sürede odaya ulaşamazsa düşer. */
+const KOMUT_OMRU_MS = 30_000
 
 const OdaBaglami = createContext<OdaKolu | null>(null)
 
@@ -61,6 +66,49 @@ export function OdaSaglayici({
   const [sorulan, setSorulan] = useState<OdaDavetiKaydi | null>(null)
 
   useEffect(() => onOdada(oda.faz === 'odada'), [oda.faz, onOdada])
+
+  // Uygulama tur sürerken öldürülmüş olabilir: odaya dön ya da biten turu yaz.
+  // Öne her gelişte ve bağlantı dönünce de; saklanmış tur yoksa hiçbir şey açılmaz.
+  const cozRef = useRef(oda.bekleyenleriCoz)
+  cozRef.current = oda.bekleyenleriCoz
+  const { turCanli } = mesguliyet
+  useEffect(() => {
+    if (!acik || !kim || turCanli) return
+    const coz = () => {
+      if (document.visibilityState === 'visible') void cozRef.current(kim)
+    }
+    coz()
+    window.addEventListener('online', coz)
+    document.addEventListener('visibilitychange', coz)
+    return () => {
+      window.removeEventListener('online', coz)
+      document.removeEventListener('visibilitychange', coz)
+    }
+  }, [acik, kim, turCanli])
+
+  // Kilit ekranındaki Duraklat/Devam/Ayrıl uygulamayı açar; uygulama yeni açıldıysa
+  // önce odaya dönülür (yukarıda), komut ondan sonra uygulanır.
+  const [komut, setKomut] = useState<OdaKomutu | null>(null)
+  useEffect(() => {
+    const dinleyici = CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      const k = odaKomutuCoz(url)
+      if (k) setKomut(k)
+    })
+    return () => void dinleyici.then((d) => d.remove())
+  }, [])
+  useEffect(() => {
+    if (!komut) return
+    const t = setTimeout(() => setKomut(null), KOMUT_OMRU_MS)
+    return () => clearTimeout(t)
+  }, [komut])
+  const komutRef = useRef({ uygula: oda.komutUygula, ac: onAc })
+  komutRef.current = { uygula: oda.komutUygula, ac: onAc }
+  useEffect(() => {
+    if (!komut || oda.faz !== 'odada') return
+    setKomut(null)
+    if (komut.komut !== 'ayril') komutRef.current.ac()
+    void komutRef.current.uygula(komut)
+  }, [komut, oda.faz])
 
   // Hesaptan çıkıldı ya da hesap değişti: eski hesabın odası açık kalmasın.
   const { uid: odaUid } = oda

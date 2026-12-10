@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { goOffline } from 'firebase/database'
 import type { OdaGorunumu, OdaServisi } from '../lib/bulut/arayuzler/oda'
-import { TurTakibi, type BitenTur } from '../lib/bulut/oda/tur-takibi'
+import { TurTakibi, type SeansTaslagi } from '../lib/bulut/oda/tur-takibi'
 
 /**
  * Gerçek oda adapter'ı, gerçek kurallar, iki istemci (emülatör): bağlantı kopup
@@ -63,7 +63,10 @@ async function ikili() {
   })
   const a = await istemci('A', 'ayse')
   const b = await istemci('B', 'burak')
-  await vi.waitFor(() => expect(uidler(a)).toEqual(['A', 'B']), 5000)
+  await vi.waitFor(() => {
+    expect(uidler(a)).toEqual(['A', 'B'])
+    expect(uidler(b)).toEqual(['A', 'B'])
+  }, 5000)
   return { a, b }
 }
 
@@ -108,22 +111,96 @@ describe('kopan bağlantı', () => {
     expect((await a.s.sayacIstegiYap(KOD, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 })).tamam).toBe(true)
   })
 
-  it('uzaktayken dolan tur, oda silinmiş olsa da bir kez yazılır', async () => {
+  /** B'nin tur takibi; `ileri` saati sarar. */
+  function takipEt(b: Istemci) {
+    const bitenler: SeansTaslagi[] = []
+    const saat = { ileri: 0 }
+    const takip = new TurTakibi({
+      simdi: () => b.s.sunucuSimdi() + saat.ileri,
+      tazele: async () => (await b.s.tazele()).tamam,
+      haber: () => undefined,
+      yaz: (_kod, _surum, s) => bitenler.push(s),
+      sakla: () => undefined,
+    })
+    b.s.odayiDinle(KOD, (g) => (g ? takip.gorunum(KOD, g.sayac) : takip.odaYok()))
+    return { bitenler, saat, takip }
+  }
+
+  it('uzaktayken dolan tur, arkadaş çıkmış olsa da bir kez yazılır; odayı son çıkan siler', async () => {
     const { a, b } = await ikili()
-    const bitenler: BitenTur[] = []
-    let ileri = 0
-    const takip = new TurTakibi({ simdi: () => b.s.sunucuSimdi() + ileri, tazele: () => b.s.tazele(), bitti: (t) => bitenler.push(t) })
-    b.s.odayiDinle(KOD, (g) => (g ? takip.gorunum(KOD, g.sayac) : takip.kapat()))
+    const { bitenler, saat, takip } = takipEt(b)
     await a.s.sayacIstegiYap(KOD, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 })
     await vi.waitFor(() => expect(b.son()?.sayac?.durum).toBe('calisiyor'), 5000)
     b.kop()
     await vi.waitFor(() => expect(uidler(a)).toEqual(['A']), 5000)
-    await a.s.ayril()
-    ileri = 1500_000
+    expect((await a.s.ayril()).tamam).toBe(true)
+    saat.ileri = 1500_000
     takip.tik()
     await vi.waitFor(() => expect(bitenler).toHaveLength(1), 8000)
     takip.tik()
-    expect(bitenler.map((t) => t.seans?.dakika)).toEqual([25])
-    expect(b.son()).toBeNull()
+    expect(bitenler.map((t) => t.dakika)).toEqual([25])
+    // Sahip çıktı: dönen üye devralır, çıkınca oda kalmaz.
+    await vi.waitFor(() => expect(b.son()?.sahip).toBe('B'), 5000)
+    expect((await b.s.ayril()).tamam).toBe(true)
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      expect((await c.database().ref('odalar').get()).exists()).toBe(false)
+    })
+  })
+
+  it('sahip duraklatıp çıktıysa kopuk üyeye tur yazılmaz', async () => {
+    const { a, b } = await ikili()
+    const { bitenler, saat, takip } = takipEt(b)
+    await a.s.sayacIstegiYap(KOD, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 })
+    await vi.waitFor(() => expect(b.son()?.sayac?.durum).toBe('calisiyor'), 5000)
+    b.kop()
+    await vi.waitFor(() => expect(uidler(a)).toEqual(['A']), 5000)
+    expect((await a.s.sayacIstegiYap(KOD, { tur: 'duraklat' })).tamam).toBe(true)
+    expect((await a.s.ayril()).tamam).toBe(true)
+    saat.ileri = 1500_000
+    takip.tik()
+    await vi.waitFor(() => expect(b.son()?.sayac?.durum).toBe('duraklatildi'), 8000)
+    takip.tik()
+    expect(bitenler).toEqual([])
+  })
+
+  it('öldürülen uygulama: odaya girmeden son durumu okur ve odayı bırakır', async () => {
+    const { a, b } = await ikili()
+    await a.s.sayacIstegiYap(KOD, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 })
+    b.kop()
+    await vi.waitFor(() => expect(uidler(a)).toEqual(['A']), 5000)
+    await a.s.ayril()
+    const c = ortam.authenticatedContext('B', { email_verified: true, firebase: { sign_in_provider: 'password' } } as never)
+    vi.resetModules()
+    vi.doMock('../lib/bulut/firebase/veritabani', () => ({ veritabaniAl: () => c.database() }))
+    vi.doMock('../lib/bulut/firebase/baslat', () => ({ firestoreAl: () => c.firestore() }))
+    const { firebaseOdaOlustur } = await import('../lib/bulut/firebase/oda')
+    const yeni = firebaseOdaOlustur('B', 'burak', () => true)
+    acik.push(yeni)
+    yeni.baglan()
+    const r = await yeni.odaOku(KOD)
+    expect(r.tamam && r.deger?.sayac?.durum).toBe('calisiyor')
+    expect((await yeni.birak(KOD)).tamam).toBe(true)
+    const son = await yeni.odaOku(KOD)
+    expect(son.tamam && son.deger).toBeNull()
+  })
+})
+
+describe('sayacı devretme', () => {
+  it('sayaç kesilmeden geçer; yeni sahip yönetir, eski sahip yönetemez', async () => {
+    const { a, b } = await ikili()
+    await a.s.sayacIstegiYap(KOD, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 })
+    await vi.waitFor(() => expect(b.son()?.sayac?.durum).toBe('calisiyor'), 5000)
+    const once = b.son()?.sayac
+    expect((await b.s.sahipligiDevret(KOD, 'B')).tamam).toBe(false)
+    expect((await a.s.sahipligiDevret(KOD, 'B')).tamam).toBe(true)
+    await vi.waitFor(() => expect(b.son()?.sahip).toBe('B'), 5000)
+    expect(b.son()?.sayac).toEqual(once)
+    expect((await a.s.sayacIstegiYap(KOD, { tur: 'duraklat' })).tamam).toBe(false)
+    expect((await b.s.sayacIstegiYap(KOD, { tur: 'duraklat' })).tamam).toBe(true)
+    await vi.waitFor(async () => {
+      await ortam.withSecurityRulesDisabled(async (c) => {
+        expect((await c.database().ref('sahipOda').get()).val()).toEqual({ B: KOD })
+      })
+    }, 5000)
   })
 })
