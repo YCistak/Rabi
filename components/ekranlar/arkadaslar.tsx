@@ -95,7 +95,10 @@ function Bildiri({ ark }: { ark: ArkadasKolu }) {
 /** Alt görünüm: kendi başlığı, geri tuşu ve sayfanın tepesinden başlama. */
 function AltGorunum({ baslik, sag, onKapat, children }: { baslik: string; sag?: ReactNode; onKapat: () => void; children: ReactNode }) {
   useGeriKatmani(true, onKapat)
-  useLayoutEffect(() => window.scrollTo(0, 0), [])
+  useLayoutEffect(() => {
+    // Gövdeli: yeni Chromium'da `scrollTo` söz (Promise) döndürüyor, React onu temizleyici sanıyordu.
+    window.scrollTo(0, 0)
+  }, [])
   return (
     <div className="space-y-5">
       <BaslikSatiri baslik={baslik} sag={sag} />

@@ -58,10 +58,16 @@ function Baglaniyor({ oda, onPomodoro }: { oda: OdaKolu; onPomodoro: () => void 
   return (
     <div>
       <BaslikSatiri baslik="Pomodoro" />
-      <p role="status" className="py-16 text-center text-[15px] font-bold text-muted-foreground">
-        Bağlanıyor…
-      </p>
+      <BaglaniyorYazisi />
     </div>
+  )
+}
+
+function BaglaniyorYazisi() {
+  return (
+    <p role="status" className="py-16 text-center text-[15px] font-bold text-muted-foreground">
+      Bağlanıyor…
+    </p>
   )
 }
 
@@ -79,7 +85,9 @@ function OdaKur({ oda, kim }: { oda: OdaKolu; kim: OdaKimligi }) {
   return (
     <div className="space-y-3">
       <BaslikSatiri baslik="Pomodoro" />
-      {bilgi && (
+      {!bilgi ? (
+        <BaglaniyorYazisi />
+      ) : (
         <>
           <div role="status">
             <Not tur={bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{bilgi.metin}</Not>

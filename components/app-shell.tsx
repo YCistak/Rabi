@@ -1463,7 +1463,12 @@ function RabiUygulamasi() {
               <BirlikteEkrani
                 ad={ayarlar.ad}
                 onCik={() => setEkran(null)}
-                onPomodoro={() => setEkran('pomodoro')}
+                onPomodoro={() => {
+                  // Aynı karede: sağlayıcının bildirimi bir kare geç geliyor, o arada
+                  // "odada" sanılıp oda ekranına geri dönülüyor ve yeni oda kuruluyordu.
+                  setOdada(false)
+                  setEkran('pomodoro')
+                }}
                 onArkadasEkle={() => setEkran('arkadaslar')}
               />
             )}

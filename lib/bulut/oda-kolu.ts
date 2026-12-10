@@ -48,6 +48,8 @@ export type OdaKolu = {
   odaKur: (kim: OdaKimligi) => Promise<void>
   /** Odadan ayrılır ve bağlantıyı kapatır. */
   kapat: () => Promise<void>
+  /** Ekrandaki ileti okundu. */
+  bilgiyiSil: () => void
   davetEt: (uid: string) => Promise<void>
   davetiGeriAl: (uid: string) => Promise<void>
   davetiKabulEt: (kim: OdaKimligi, odaKodu: string) => Promise<void>
@@ -97,7 +99,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   }, [])
 
   /** Odadan ve bağlantıdan tamamen çık (Ayrıl, arka plan, hesap değişimi). */
-  const kapat = useCallback(async () => {
+  const kapat = useCallback(async (neden?: string) => {
     niyet.current++
     dinlemeyiDurdur()
     const s = servis.current
@@ -105,7 +107,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     setOda(null)
     setUid(null)
     setFaz('kapali')
-    setBilgi(null)
+    // Sebep hemen yazılır: ekran onu görmezse kapanan odanın yerine kendiliğinden yenisini kurar.
+    setBilgi(neden ? { tur: 'bilgi', metin: neden } : null)
     if (s) await siraya(() => s.kapat())
   }, [dinlemeyiDurdur, siraya])
 
@@ -120,7 +123,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
           setFaz('odada')
         } else {
           // Oda silindi ya da iznimiz kalktı.
-          void kapat().then(() => setBilgi({ tur: 'bilgi', metin: 'Oda kapandı.' }))
+          void kapat('Oda kapandı.')
         }
       })
       // İlk bildirim "oda yok" olduysa abonelik kapanıştan sonra atandı.
@@ -234,7 +237,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     const degisti = () => {
       if (document.visibilityState === 'hidden') {
         sayacId ??= setTimeout(() => {
-          void kapat().then(() => setBilgi({ tur: 'bilgi', metin: 'Uzun süre arka planda kaldığın için odadan çıkıldı.' }))
+          void kapat('Uzun süre arka planda kaldığın için odadan çıkıldı.')
         }, ARKA_PLAN_BEKLEME_MS)
       } else if (sayacId) {
         clearTimeout(sayacId)
@@ -298,7 +301,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
         await s.bayatTemizle()
         return s.odaOlustur()
       }),
-    kapat,
+    kapat: () => kapat(),
+    bilgiyiSil: () => setBilgi(null),
     davetEt: async (hedef) => {
       if (!kod) return
       await islem((s) => s.davetEt(kod, hedef))

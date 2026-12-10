@@ -9,7 +9,7 @@
  * aynı kalıyor, yalnız bağlamı okuyanlar çiziliyor.
  */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HarfDairesi } from '@/components/ekranlar/arkadaslar'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
 import { Buton, Onay } from '@/components/ui'
@@ -63,10 +63,19 @@ export function OdaSaglayici({
   useEffect(() => onOdada(oda.faz === 'odada'), [oda.faz, onOdada])
 
   // Hesaptan çıkıldı ya da hesap değişti: eski hesabın odası açık kalmasın.
-  const { uid: odaUid, kapat } = oda
+  const { uid: odaUid } = oda
+  const kapatRef = useRef(oda.kapat)
+  kapatRef.current = oda.kapat
   useEffect(() => {
-    if (odaUid && kim !== undefined && kim?.uid !== odaUid && acik) void kapat()
-  }, [odaUid, kim, kapat, acik])
+    if (odaUid && kim !== undefined && kim?.uid !== odaUid && acik) void kapatRef.current()
+  }, [odaUid, kim, acik])
+
+  // Ekrandan çıkınca eski ileti silinir ki sonraki "Birlikte çalış" doğrudan odayı
+  // kursun. Ekran kapalıyken kapanan odanın iletisi ise ilk açılışa kalır.
+  const silRef = useRef(oda.bilgiyiSil)
+  useEffect(() => {
+    if (!ekranda) silRef.current()
+  }, [ekranda])
 
   const davet = kim ? gosterilecekDavet(davetler, { simdi: Date.now(), odada, yanitlanan }) : null
   const soru = katilmaSorusu(mesguliyet)
