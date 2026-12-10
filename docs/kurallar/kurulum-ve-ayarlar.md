@@ -41,7 +41,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
   - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
-    hafta yalnız bu cihazın kaydı. Arkadaş kartı hâlâ `components/hafta-karti.tsx`.
+    hafta yalnız bu cihazın kaydı.
+  - **Arkadaş kartı** (5. tur tasarımı, 2026-12-10): üstte harf, @ad, seri/rozet ve "Birlikte
+    çalış" (odayı kurar, o arkadaşı davet eder); Çıkar / Şikâyet et / Engelle "⋯" menüsünde.
+    "Bu hafta" ikinizin günlerini yan yana çizer (`KarsilastirmaKarti`; arkadaş koyu, sen
+    turuncu). Paylaştıysa "Denemeleri": Denemelerim'in satırları salt okunur
+    (`GidisatKarti`, `paylasilandanGidisat`). Oyun rekorları arkadaşınki ve seninki yan yana.
+  - **Deneme netleri paylaşımı:** yalnız son en çok 6 TYT ve 6 AYT denemesinin toplam neti ve
+    tarihi; ders netleri, deneme adı, yayınevi gitmez. Arkadaşlar ekranındaki "Deneme
+    netlerim" anahtarı (`Ayarlar.denemePaylas`) **varsayılan açık**: haftalık özet de
+    seçeneksiz paylaşılıyor. Kapalıysa alan özete hiç yazılmaz, kartta bölüm görünmez.
+    Kural `denemeler` alanını tanımıyorsa (eski kural yayında) istemci sessizce netsiz yazar.
     Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`, 42 gün tutulur) bu yüzden
     bayraktan bağımsız.
 

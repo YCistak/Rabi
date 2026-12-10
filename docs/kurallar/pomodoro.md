@@ -135,6 +135,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   döngüsü başlamışken ve provada yok. Basınca oda doğrudan kurulur; hesabı olmayan
   giriş akışını görür. Ekran `components/birlikte/ekran.tsx`, durum kabukta
   (`components/birlikte/saglayici.tsx`): oda başka ekrana geçince sürer, sağ altta saat durur.
+- **Oda ekranı yörünge düzeninde** (5. tur tasarımı): saat ortada, altı yer çevresinde (Sen
+  altta). Başlamadan yerler saatten uzak ve dikeye yakın, saat küçük; "Birlikte başlat"la 1 sn
+  içinde yay çizerek halkaya sarılırlar (kullanıcı istedi, 2026-12-10; yalnız `transform`,
+  azaltılmış harekette animasyonsuz). Duraklatınca ve tur bitince halkada kalır, yalnız
+  "Yeni tur" kurulumu açar. Halkadaki yerin adı ilerleme çizgisine değmez (`HALKA_R`).
+  Boş "+" yer sayaç işlerken de davet penceresini açar; bekleyen davet kesik harfle.
 - **İki sayaç birden işlemez.** Odadayken Pomodoro'ya giden her yol odaya çıkar, görevden
   başlatma isteği yutulur; yoksa aynı süre iki kez yazılırdı. Bitiş kararı `TurTakibi`.
 - Geri oku odadan çıkarmaz; "Ayrıl" çıkarır (süren çalışma turunda sorar). Tek başına,
