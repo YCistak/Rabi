@@ -286,6 +286,24 @@ describe('RTDB: sahip devri', () => {
     await assertFails(hesap('X').database().ref(`odalar/${KOD}/sahip`).set('X'))
   })
 
+  it('bağlı sahip, bağlı bir üyeye elle devreder', async () => {
+    await odaTohumla(temelOda())
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('B'))
+    // Artık sahip değil: geri alamaz, başkasına veremez.
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('A'))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('C'))
+  })
+
+  it('elle devir: kopuk üyeye, odada olmayana, sahip olmayandan ya da kopuk sahipten geçmez', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('X'))
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('A', false).database().ref(`odalar/${KOD}/sahip`).set('B'))
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak') } })
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('B'))
+  })
+
   it('devirden sonra yeni sahip sayacı yazar, eski sahip yazamaz', async () => {
     await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak', 'mola', 2000) } })
     await hesap('B').database().ref(`odalar/${KOD}/sahip`).set('B')

@@ -87,6 +87,16 @@ export function sahipDevralmaliMi(o: OdaGorunumu, benUid: string): boolean {
   return sirali[0]!.uid === benUid
 }
 
+/**
+ * Odadan çıkan (üyeliğini silmiş) kişi odayı da silsin mi. Tur başlamışsa ve
+ * izni duran, yani çıkmamış ama bağlantısı kopuk biri varsa oda kalır: o kişi
+ * dönünce turun duraklatılıp duraklatılmadığını buradan öğrenir.
+ */
+export function sonCikanSilerMi(o: OdaGorunumu, benUid: string, bekleyenDavetler: ReadonlySet<string>): boolean {
+  if (o.uyeler.length > 0) return false
+  return !o.sayac || !o.izinli.some((u) => u !== benUid && !bekleyenDavetler.has(u))
+}
+
 export function odaBayatMi(olusturma: number, sunucuSimdi: number): boolean {
   return sunucuSimdi - olusturma >= ODA_OMRU_MS
 }

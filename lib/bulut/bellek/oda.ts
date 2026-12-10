@@ -8,7 +8,7 @@ import type {
   SayacIstegi,
 } from '../arayuzler/oda'
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
-import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, uyeleriSirala } from '../oda/mantik'
+import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi, uyeleriSirala } from '../oda/mantik'
 import { ODA_KAPASITESI } from '../sozlesme/oda-yollar'
 
 type Uye = { kullaniciAdi: string; durum: OdaDurumu; katilma: number }
@@ -304,6 +304,25 @@ class BellekOda implements OdaServisi {
     return iptal
   }
 
+  async odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>> {
+    if (this.m.cevrimdisi) return basarisiz('cevrimdisi', 'Bağlantı yok.')
+    return tamam(this.m.odalar.get(odaKodu)?.izinli.has(this.uid) ? this.m.gorunum(odaKodu) : null)
+  }
+
+  async sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const o = this.m.odalar.get(odaKodu)
+    if (!o || o.sahip !== this.uid || uid === this.uid || !o.uyeler.has(this.uid) || !o.uyeler.has(uid)) {
+      return basarisiz('yetki', 'Devredilemedi: arkadaşının bağlantısı kopmuş olabilir.')
+    }
+    o.sahip = uid
+    this.m.sahipOda.delete(this.uid)
+    this.m.sahipOda.set(uid, odaKodu)
+    this.m.bildir(odaKodu)
+    return tamamBos()
+  }
+
   async sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>> {
     const k = this.kapi()
     if (k) return k
@@ -323,14 +342,28 @@ class BellekOda implements OdaServisi {
     const kod = this.kod
     if (!kod) return tamamBos()
     this.kod = null
+    return this.birak(kod)
+  }
+
+  async birak(kod: string): Promise<Sonuc<void>> {
     const o = this.m.odalar.get(kod)
     if (!o) return tamamBos()
     o.uyeler.delete(this.uid)
+    const bekleyen = new Set([...o.izinli].filter((u) => this.m.davetler.get(u)?.has(kod)))
+    const sil = sonCikanSilerMi(this.m.gorunum(kod)!, this.uid, bekleyen)
     o.izinli.delete(this.uid)
     if (this.m.sahipOda.get(this.uid) === kod) this.m.sahipOda.delete(this.uid)
-    // Son çıkan siler (bağlı kimse kalmadıysa); sahip çıktıysa en eski üye devralır (dinleyici).
-    if (o.uyeler.size === 0) this.m.odayiSil(kod)
-    else this.m.bildir(kod)
+    // Son çıkan siler (kopuk üye yoksa); sahip çıktıysa en eski üye devralır (dinleyici).
+    if (sil) this.m.odayiSil(kod)
+    else {
+      if (o.uyeler.size === 0) {
+        for (const u of bekleyen) {
+          o.izinli.delete(u)
+          this.m.davetler.get(u)?.delete(kod)
+        }
+      }
+      this.m.bildir(kod)
+    }
     return tamamBos()
   }
 

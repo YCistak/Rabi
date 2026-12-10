@@ -26,7 +26,7 @@ import {
 import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
-import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi } from '../oda/mantik'
+import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
 import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
@@ -96,6 +96,10 @@ class RtdbOda implements OdaServisi {
   /** Kopan bağlantıdan sonra odaya yeniden giriş; `tazele` bunu bekler. */
   private yenidenGiris: Promise<void> | null = null
   private girisBekleyenler: Array<() => void> = []
+  /** Bu istemcinin davet ettiği ve odada hiç görülmemiş uidler. */
+  private readonly bekleyenDavetler = new Set<string>()
+  /** `sahipOda` işareti yazılmış oda. */
+  private isaretliKod: string | null = null
 
   constructor(
     private readonly uid: string,
@@ -241,6 +245,7 @@ class RtdbOda implements OdaServisi {
         try {
           await set(this.odaRef(kod), { sahip: this.uid, olusturma: serverTimestamp(), izinli: { u0: this.uid } })
           await set(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`), kod)
+          this.isaretliKod = kod
           return kod
         } catch (hata) {
           if (!(yetkiYok(hata) && deneme < 2)) throw hata
@@ -269,6 +274,7 @@ class RtdbOda implements OdaServisi {
       }
       try {
         await set(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/izinli/${slot}`), uid)
+        this.bekleyenDavetler.add(uid)
       } catch (hata) {
         await deleteDoc(this.davetRef(uid, odaKodu)).catch(() => undefined)
         throw hata
@@ -355,14 +361,20 @@ class RtdbOda implements OdaServisi {
       this.odaRef(odaKodu),
       (s) => {
         const g = odaGorunumuOku(odaKodu, s.val())
+        for (const u of g?.uyeler ?? []) this.bekleyenDavetler.delete(u.uid)
         fn(g)
+        // Sahiplik elle devredildi: yeni sahip kendi işaretini yazar.
+        if (g && this.kod === odaKodu && g.sahip === this.uid && this.isaretliKod !== odaKodu) {
+          this.isaretliKod = odaKodu
+          void set(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`), odaKodu).catch(() => undefined)
+        }
         // Sahip devri: sahip bağlı değilse en eski bağlı üye devralır (kural: bağlı bir izinli üye).
         if (g && this.bagli && !this.devralmaDeneniyor && sahipDevralmaliMi(g, this.uid)) {
           this.devralmaDeneniyor = true
           void (async () => {
             try {
+              // İşareti, sahipliği gösteren sonraki anlık görüntü yazar.
               await set(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/sahip`), this.uid)
-              await set(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`), odaKodu)
             } catch {
               // Başkası önce devraldı ya da bağlantı gitti: sonraki anlık görüntü durumu düzeltir.
             } finally {
@@ -374,6 +386,25 @@ class RtdbOda implements OdaServisi {
       // Okuma yetkisi düştü (oda silindi/izin kalktı): "oda yok" gibi davran.
       () => fn(null),
     )
+  }
+
+  async odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>> {
+    return sarmala(() => this.odayiOku(odaKodu))
+  }
+
+  async sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      try {
+        await set(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/sahip`), uid)
+      } catch (hata) {
+        if (yetkiYok(hata)) throw new BulutHatasi('yetki', 'Devredilemedi: arkadaşının bağlantısı kopmuş olabilir.', hata)
+        throw hata
+      }
+      this.isaretliKod = null
+      await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
+    })
   }
 
   async sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>> {
@@ -398,19 +429,32 @@ class RtdbOda implements OdaServisi {
     const kod = this.kod
     if (!kod) return tamamBos()
     this.kod = null
+    return this.birak(kod)
+  }
+
+  async birak(kod: string): Promise<Sonuc<void>> {
     return sarmala(async () => {
       const uyeRef = this.uyeRef(kod)
       await onDisconnect(uyeRef).cancel()
       await remove(uyeRef)
       const o = await this.odayiOku(kod)
       if (!o) return
-      if (o.uyeler.length === 0) {
+      if (sonCikanSilerMi(o, this.uid, this.bekleyenDavetler)) {
         // Son çıkan siler (kural: bağlı kimse yoksa izinli üye silebilir).
         await this.odayiKaldir(o)
         return
       }
+      const izinli = izinliOku((await get(child(this.odaRef(kod), 'izinli'))).val())
+      if (o.uyeler.length === 0 && o.sahip === this.uid) {
+        // Oda yalnız kopuk üyeler için kalıyor: cevaplanmamış davetler geri alınır.
+        for (const i of izinli) {
+          if (!this.bekleyenDavetler.has(i.uid)) continue
+          await remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/izinli/${i.slot}`)).catch(() => undefined)
+          await deleteDoc(this.davetRef(i.uid, kod)).catch(() => undefined)
+        }
+      }
       // Odada başkaları var: iznimi bırakırım; sahipsem en eski üye devralır.
-      const slot = izinliOku((await get(child(this.odaRef(kod), 'izinli'))).val()).find((i) => i.uid === this.uid)?.slot
+      const slot = izinli.find((i) => i.uid === this.uid)?.slot
       if (slot) await remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/izinli/${slot}`))
       if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
     })

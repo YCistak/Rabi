@@ -100,13 +100,21 @@ export interface OdaServisi {
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
   /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */
   odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void
+  /** Odanın son hâli, odaya girmeden; oda yoksa ya da izin kalktıysa `null`. */
+  odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>>
+  /** Yalnız sahip, odada bağlı bir üyeye. Sayaç olduğu gibi sürer. */
+  sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>>
   /** Yalnız sahip. */
   sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>>
   /**
    * Odadan tamamen çıkar (izin de gider; dönmek için yeni davet gerekir). Son
-   * çıkan odayı ve davetlerini siler; sahip ayrılırsa en eski üye devralır.
+   * çıkan odayı ve davetlerini siler; sahip ayrılırsa en eski üye devralır. Tur
+   * başlamış ve bağlantısı kopuk (izni duran) biri varsa oda silinmez: o kişi
+   * dönünce turun son hâlini okur ve odayı o siler.
    */
   ayril(): Promise<Sonuc<void>>
+  /** `ayril` gibi, ama bu oturumda girilmemiş oda için (öldürülüp açılan uygulama). */
+  birak(odaKodu: string): Promise<Sonuc<void>>
   /** Bayat/boş kendi odanı siler (ekran açılışında istemci temizliği). */
   bayatTemizle(): Promise<Sonuc<void>>
   /** Hesap silmede: odalar, davetler, presence. */
