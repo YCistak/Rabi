@@ -158,10 +158,31 @@ const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: stri
   { adlar: ['cografiya', 'coğrafiya', 'corafya'], soruDersi: 'Coğrafya', dersKimlikleri: ['cografya', 'cografya1', 'cografya2'] },
   { adlar: ['edebiat'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
   { adlar: ['inglizce', 'ingilizice'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
+  // Hızlı yazarken son ünlüsü düşen ad ("felsef 3 dogru"); Türkçede başka sözcük değildir.
+  { adlar: ['felsef'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
 ]
 
 for (const kume of YANLIS_DUYULAN_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
-const yanlisDuyulanlar = new Set(YANLIS_DUYULAN_ADLAR.flatMap((kume) => kume.adlar.map(sadeAd)))
+
+/**
+ * Yazarak anlatan öğrencinin kullandığı İngilizce ders adları ("today 50 math").
+ * Türkçe sohbette başka anlama gelmezler; ama Türkçe konuşma tanıyıcıya ipucu
+ * verilirse Türkçe sözcükleri bu yazımlara çekebilir, o yüzden ipucuna girmezler.
+ */
+const INGILIZCE_ADLAR: readonly { adlar: readonly string[]; soruDersi: string; dersKimlikleri: readonly string[] }[] = [
+  { adlar: ['turkish', 'turkish literature'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+  { adlar: ['math', 'maths', 'mathematics', 'geometry'], soruDersi: 'Matematik', dersKimlikleri: ['matematik'] },
+  { adlar: ['physics'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
+  { adlar: ['chemistry'], soruDersi: 'Kimya', dersKimlikleri: ['kimya'] },
+  { adlar: ['biology'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  { adlar: ['history'], soruDersi: 'Tarih', dersKimlikleri: ['tarih', 'tarih1', 'tarih2'] },
+  { adlar: ['geography'], soruDersi: 'Coğrafya', dersKimlikleri: ['cografya', 'cografya1', 'cografya2'] },
+  { adlar: ['philosophy'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
+  { adlar: ['english'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
+]
+
+for (const kume of INGILIZCE_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
+const ipucuDisiAdlar = new Set([...YANLIS_DUYULAN_ADLAR, ...INGILIZCE_ADLAR].flatMap((kume) => kume.adlar.map(sadeAd)))
 
 /**
  * AYT'deki numaralı testler. "tarih 1 9 doğru 1 yanlış"taki 1 ad parçasıdır,
@@ -222,8 +243,8 @@ export const SESLI_AD_TABLOSU: readonly SesliAd[] = [...biriken.entries()]
 /** Şablon değişince tablonun resmî ders kapsamı eksilmesin diye testlerde de kullanılır. */
 export const RESMI_SESLI_ADLAR = SESLI_AD_TABLOSU.filter((ad) => ad.dersKimlikleri.length > 0 || ad.grup !== null)
 
-/** Konuşma tanıyıcıya ipucu verilecek adlar; yanlış duyma biçimleri hariç. */
-export const SESLI_IPUCU_ADLARI: readonly string[] = SESLI_AD_TABLOSU.filter((ad) => !yanlisDuyulanlar.has(ad.ad)).map((ad) => ad.ad)
+/** Konuşma tanıyıcıya ipucu verilecek adlar; yanlış duyma biçimleri ve İngilizce adlar hariç. */
+export const SESLI_IPUCU_ADLARI: readonly string[] = SESLI_AD_TABLOSU.filter((ad) => !ipucuDisiAdlar.has(ad.ad)).map((ad) => ad.ad)
 
 /**
  * Yalnız Soru Takibi'nde ders yerine söylenen konu adları ("limitten 20 soru").

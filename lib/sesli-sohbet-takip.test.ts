@@ -71,6 +71,24 @@ describe('niyetler: anlayamadım denmez', () => {
     expect(cevap(metin, kip)).not.toMatch(/anlayamadım/i)
   })
 
+  it('soru yok + konu çalıştım takdir alır; varsayım plandır; tek "soru yok" niyet değildir', () => {
+    expect(sohbetNiyeti('bugün soru yok konu çalıştım')).toBe('cozmedim')
+    expect(cevap('bugün soru yok konu çalıştım')).toMatch(/konu/i)
+    expect(sohbetNiyeti('başka soru yok')).toBe('bitti')
+    expect(sohbetNiyeti('yarın 50 fizik çözsem yeter mi')).toBe('plan')
+    expect(cevap('yarın 50 fizik çözsem yeter mi')).not.toMatch(/anlayamadım/i)
+  })
+
+  it('kayıt dışı bırakılan sayı (kıyas, ortalama, puan, yüzdelik) anlayamadım almaz; asıl sonuç sorulur', () => {
+    for (const metin of ['geçen denemeye göre 7 net arttım', 'denemelerde ortalamam 75 net', 'tyt puanım 412,5 geldi', 'yüzde 1,2 dilimdeyim bu denemede']) {
+      const c = sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: 'tyt', kip: 'deneme' })
+      expect(c.anlasilmayan, metin).toEqual([])
+      expect(cevap(metin, 'deneme'), metin).toMatch(/kayda geçirmiyorum.*kaç doğru, kaç yanlış/)
+    }
+    // Sayısız, verisiz mesaj eskisi gibi örnekli "anlayamadım" alır.
+    expect(cevap('bilmem ki', 'deneme')).toMatch(/anlayamadım/)
+  })
+
   it('niyetler doğru ayrılır', () => {
     expect(sohbetNiyeti('bugün çalışamadım')).toBe('cozmedim')
     expect(sohbetNiyeti('kimyaya bakmadım')).toBe('cozmedim')

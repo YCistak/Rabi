@@ -2725,7 +2725,7 @@
     "metin": "MATEMATİK 31 DOĞRU",
     "kip": "deneme",
     "sablon": "okul",
-    "deneme": [],
+    "deneme": [{"dersId": "matematik", "dogru": 31, "yanlis": 0}],
     "toplu": [],
     "toplamNet": null,
     "anlasilmayanVar": false,

@@ -61,9 +61,17 @@ zorlandım`, `problemler kötüydü`) ve sonucu bölmez. Ünlü + k ile biten k�
 yumuşaması (`genetiği`, `olasılığı`) kendiliğinden üretilir.
 
 **Yanlış duyma / yazım bozulmaları** (`biyolojik`, `geometrik`, `matamatik`,
-`cografiya`, `edebiat`, `inglizce`) ad tablosunda ilgili derse bağlıdır ama
-tanıyıcıya ipucu olarak verilmez. Gerçek ve başka anlamlı sözcükler
-(`fiziksel`, `kimyasal` tek başına) bu listeye girmez.
+`cografiya`, `edebiat`, `inglizce`, son ünlüsü düşmüş `felsef`) ad tablosunda
+ilgili derse bağlıdır ama tanıyıcıya ipucu olarak verilmez. Gerçek ve başka
+anlamlı sözcükler (`fiziksel`, `kimyasal` tek başına) bu listeye girmez. Bozuk
+yazım doğru adın ekli biçimiyle aynı yere oturursa (`felsefe` = `felsef` + `e`)
+iki ad aynı dersi gösterdiği için belirsizlik sayılmaz: çakışma adın yazımına
+değil gösterdiği derse bakar.
+
+**İngilizce ders adları** (yazarak anlatan öğrenci: `today 50 math 10 physics`):
+`math`/`maths`/`mathematics`/`geometry`, `physics`, `chemistry`, `biology`,
+`history`, `geography`, `turkish`, `philosophy`, `english` ilgili derse bağlıdır;
+Türkçe tanıyıcıyı bu yazımlara çekmesin diye ipucu olarak verilmez.
 
 **Konu adları (yalnız Soru Takibi):** herkesin aynı derse bağladığı konu adı
 ders yerine söylenebilir: `limitten 20 soru`, `hücreden 20 soru`, `mol
@@ -238,6 +246,7 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | puan / yüzdelik | `tyt puanım 412,5 geldi`, `%0.5'e girdim`, `yüzde 1,2 dilimdeyim`, `binde 8'e girdim` | denemede tuzak sayıdır; ondalık diye sorulmaz |
 | ondalık | `türkçe 31,25` | sorulur (net mi, ne?) |
 | yalnız tuzak | `345'i bitirdim`, `80. sayfaya geldim` | veri yok; mesaj sorulur |
+| yalnız kayıt dışı sayı | `geçen denemeye göre 7 net arttım`, `ortalamam 75 net`, `tyt puanım 412,5 geldi`, `yüzde 1,2 dilimdeyim` | anlaşılmayan değil; Rabi "anlayamadım" demez, sayıyı kayda geçirmediğini söyleyip asıl sonucu sorar |
 | adet sözü | `3 sayfa paragraf`, `bir deste matematik`, `iki fasikül fizik`, `yarım düzine test` | test adedi gibi: başka soru sayısı yoksa sorulur (`bir düzine` = `12`) |
 
 Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
@@ -260,8 +269,13 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | aralık | `iki üç tane yanlışım var`, `iki üç test` | belirsiz miktar: toplam yazılır, sonuç sorulur |
 
 Sınırlar: `3 test hepsi 36 soru`da "hepsi" toplamdır (yalnız numaralı test
-listesinden sonra "her biri"dir). Soru kipinde `mat 40/32` (toplam/doğru mu, doğru/yanlış
-mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
+listesinden sonra "her biri"dir). Soru kipinde toplamsız `DERS N/M`, ikinci sayı
+birinciden küçük ama yarısından büyükse (`mat 40/32`, `fiz 20/15`) belirsizdir:
+toplam/doğru da olabilir, doğru/yanlış da (o zaman yanlış çözülenin üçte birini
+aşar). Önişleme dokunmaz; çözücü ders adıyla birlikte tek parça olarak sorar
+(`mat 40/32` anlaşılmayan), parça bölünmediği için sonraki ders (`fizik 20`)
+kaybolmaz. Küçük ikinci sayı (`matematik 32/8`, `fiz 18/4`) doğru/yanlıştır;
+eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın dışındadır.
 
 ## DENEME SONUCU YUVALARI (deneme kipi)
 
@@ -284,11 +298,11 @@ mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
 | kıyas / ortalama / hedef / başkası | `geçen denemeden 5 net fazla`, `ortalamam 75 net`, `hedefim 95 net ama 84 net geldi`, `önceki 64.5 şimdi 70.75 net`, `geçen deneme türkçe 28 doğruydu bu sefer 33 doğru 5 yanlış`, `hedefim matematikte 30 doğru ama 24 doğru 9 yanlışta kaldım`, `kankam türkçe 36 yaptı ben 31 doğru 7 yanlış`, `sınıf ortalaması 62 net benimki 71` | kıyas/ortalama/hedef/başkası sözü yalnız ardındaki ilk sonucu/neti atlar (güncel sonuç öncesi ders adı korunur), varsa güncel sonuç alınır |
 | doğrular / yanlışlar listesi | `doğrularım türkçe 30 mat 25 yanlışlarım türkçe 5 mat 8` | her dersin doğru ve yanlışı birleşir |
 | sütunlu / etiketli tablo | `türkçe mat \n doğru 32 24 \n yanlış 5 9`, `türkçe mat fen sosyal doğru 30 25 10 15 yanlış 6 8 4 3` | satır sırasıyla derslere dağıtılır |
-| karne / optik tablo satırı | `Türkçe 40 32 5 3 30,75`, `Türkçe \| 40 \| 30 \| 7 \| 3 \| 28,25`, `Toplam 120 77 20 23 72`, `Matematik (40): 25-9`, `Temel Matematik (40): 27/9/4` | `S = D + Y + B` ise (ve `S` şablon ders soru sayısına eşitse veya okul şablonundaysa) D/Y/B okunur; net tutarsızsa anlaşılmayan; `Toplam` satırı `toplamNet` olur; parantezli `(S)` soru sayısıdır |
+| karne / optik tablo satırı | `Türkçe 40 32 5 3 30,75`, `Türkçe \| 40 \| 30 \| 7 \| 3 \| 28,25`, `Toplam 120 77 20 23 72`, `Matematik (40): 25-9`, `Temel Matematik (40): 27/9/4`, `Tarih-1 10 8 1 1 7,75` | `S = D + Y + B` ise (ve `S` şablon ders soru sayısına eşitse veya okul şablonundaysa) D/Y/B okunur; net tutarsızsa anlaşılmayan; `Toplam` satırı `toplamNet` olur; parantezli `(S)` soru sayısıdır; numaralı ad (`Tarih-1`, `Coğrafya 2`) satırın sayılarıyla birlikte tanınır |
 | numaralı soru listesi | `türkçede 5. 14. 22. ve 37. sorular yanlış gerisi doğru`, `dinde 6. soruyu yanlış yaptım gerisi doğru`, `türkçede 12. 18. ve 33. soruları yanlış yaptım`, `matematikte 31 32 ve 40ıncı soruları boş bıraktım 30 doğru 7 yanlış` | sayılan sorular kadar yanlış/boş; `gerisi doğru` varsa kalanı doğru, yoksa yalnız sayılan yanlış (doğru 0) |
 | önden net yazımı | `neti 78 çıktı denemenin`, `net 81,25 toplamda`, `türkçenin neti 30,75`, `ydt neti 72,5` | `net` önde de gelebilir; ders neti `anlasilmayan`dır (ondalık doğru/yanlış diye bölünmez), tek dersli YDT'de `toplamNet`tir |
 | YDT alt bölümleri | `kelime kısmında 3 yanlış paragrafta 4 yanlış toplam 70 doğru` | tek dersli YDT şablonunda bölüm yanlışları toplanır (`70/7`) |
-| TYT ilk test | `birinci testte 34 doğru 3 yanlış yaptım`, `ilk test 32 4 ikinci test 25 8` | yalnız TYT şablonunda `ilk/birinci/1. test` (ders adı yoksa) Türkçe'dir; 2./3. test belirsizdir (`anlasilmayan`) |
+| TYT ilk test | `birinci testte 34 doğru 3 yanlış yaptım`, `ilk test 32 4 ikinci test 25 8` | yalnız TYT şablonunda `ilk/birinci/1. test` (ders adı yoksa) Türkçe'dir; 2./3. test belirsizdir (`anlasilmayan`). Sıra sözünün önündeki sayı yalnız onluksa sıranın parçasıdır (`on birinci` = 11.); `32 4 ikinci test`teki 4 önceki dersin yanlışıdır |
 | harf önde D/Y/B | `türkçe d 33 y 5 b 2` | 33/5 (boş kaydedilmez) |
 | noktalı sıra ve ekli numaralı | `1. tarih 9 doğru 1 yanlış 2. tarih 10 doğru`, `tarih 2nin hepsi doğru` | `tarih1` / `tarih2` (`cografya1` / `cografya2`) |
 | hepsi doğru sayısı | `türkçe:30 mat:25 sos:15 fen:10 hepsi doğru sayısı` | hepsi `N` doğru / `0` yanlış |
@@ -392,10 +406,12 @@ söylenen sınav/tür sözü (`tyt'ye girdim`, `denemeye girdim`) seçili şablo
 tür onayı verir.
 
 Çalışmadım ailesi olumsuz fiil kökünden tanınır (`çöz/çalış/bak/gir/yap/oku` +
-`-medim`/`-emedim`: `çözemedim`, `çalışamadım`, `kimyaya bakmadım`). Cevap bağlama
+`-medim`/`-emedim`: `çözemedim`, `çalışamadım`, `kimyaya bakmadım`); `bugün/hiç
+soru yok` da bu ailedendir (`bugün soru yok konu çalıştım` → takdir). Tek başına
+`soru yok` / `başka soru yok` ise kapanıştır (`bitti`). Cevap bağlama
 göre değişir: `konu çalıştım` takdir, `denemeye girmedim` deneme yok, tek ders
-anılmışsa o ders. Gelecek zaman (`gireceğim`, `çözeceğim`, `giricem`) sonuç değil
-plandır.
+anılmışsa o ders. Gelecek zaman (`gireceğim`, `çözeceğim`, `giricem`) ve varsayım
+(`yarın 50 fizik çözsem yeter mi`, `yapsam`) sonuç değil plandır.
 
 ## TAKİP (çok mesajlı sohbet)
 
@@ -455,6 +471,8 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Eşit ayraç (soru kipi) | `20/20`, `full 20/20` | `20 soru hepsi doğru` |
 | Baştan tekrar | `matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru` | tek başlangıç |
 | Cümle başı düzeltme | `Fizik 20 soru. Yok, 25 soru.`, `fel 15/12 değil fel 12/3` | yalnız düzeltilmiş değer |
+| Dizi düzeltmesi | `kimyadan 30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış` | `değil`in iki yanında aynı etiket dizilişinde (çıplak, doğru, yanlış…) en az iki sayı varsa bütün dizi düzelir: `30 24 doğru 6 yanlış` |
+| Yeniden söyleme | `fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru`, `40 soru diyelim` | `N diyeyim/diyelim` önceki aynı türden (aynı ders, aynı cümle) yaklaşık sayıyı yuvarlar; tek kayıt: `20 soru 15 doğru` |
 
 Sınırlar:
 - Soru kipinde `matematik 40 32` belirsizdir (toplam mı doğru mu); dokunulmaz.

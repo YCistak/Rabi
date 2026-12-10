@@ -174,6 +174,18 @@ describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
     ['fiz: 25 soru (20d 5y)', 'soru', 'fiz: 25 soru (20 doğru 5 yanlış)'],
     ['fiz: 25 soru (20 d 5 y) mat: 30', 'soru', 'fiz: 25 soru (20 doğru 5 yanlış) mat: 30'],
     ['fen 12 3 sos 15 2 boş 3 toplam 61,5 net', 'deneme', 'fen 12 doğru 3 yanlış sosyal 15 doğru 2 yanlış 3 boş toplam 61,5 net'],
+    // Dizi düzeltmesi: değil'in iki yanında aynı etiket dizilişi varsa bütün dizi düzelir.
+    ['kimyadan 30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış', 'soru', 'kimyadan 30 24 doğru 6 yanlış'],
+    // "N diyeyim" yaklaşık önceki sayıyı yeniden söyler.
+    ['yani fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru 5 yanlış', 'soru', 'yani fizik 20 soru 15 doğru 5 yanlış'],
+    ['matematik 40 soru diyelim', 'soru', 'matematik 40 soru'],
+    // Sıra sözünün önündeki tek basamaklı sayı sıra numarası değil, önceki sonuçtur.
+    ['türkçe 32 4 ikinci test 25 8', 'deneme', 'türkçe 32 doğru 4 yanlış ikinci test 25 8'],
+    ['on birinci sınıf 30 soru', 'soru', 'on birinci sınıf 30 soru'],
+    // Soru kipinde toplamsız "mat 40/32" belirsizdir (ikinci sayı yarıdan büyük); küçük ikinci sayı d/y.
+    ['mat 40/32', 'soru', 'mat 40/32'],
+    ['matematik 32/8', 'soru', 'matematik 32 doğru 8 yanlış'],
+    ['mat 40/32', 'deneme', 'mat 40 doğru 32 yanlış'],
   ] as const)('%s', (girdi, kip, beklenen) => {
     expect(sesliOnisle(girdi, kip)).toBe(beklenen)
   })

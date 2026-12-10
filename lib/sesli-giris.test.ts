@@ -1412,3 +1412,43 @@ describe('soru kipinde tuzak sayılar ve hesaplı sayılar', () => {
     expect(toplu.anlasilmayan).toEqual([])
   })
 })
+
+describe('kalan derlem kalıpları (genel kurallar)', () => {
+  const kipli = (metin: string, kip: 'soru' | 'deneme', sablonId = 'tyt') =>
+    sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: sablonId, kip })
+
+  it('karne satırında numaralı ad ("Tarih-1 10 8 1 1 7,75") kendi sayılarıyla okunur', () => {
+    const c = kipli('Tarih-1 10 8 1 1 7,75\nCoğrafya-2 11 7 3 1 6,25\nTarih 2 11 9 2 0 8,5', 'deneme', 'ayt-soz')
+    expect([...(c.deneme?.dersler ?? [])].sort((a, b) => a.dersId.localeCompare(b.dersId))).toEqual([
+      { dersId: 'cografya2', dogru: 7, yanlis: 3 },
+      { dersId: 'tarih1', dogru: 8, yanlis: 1 },
+      { dersId: 'tarih2', dogru: 9, yanlis: 2 },
+    ])
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('soru kipinde belirsiz "DERS N/M" tek parça sorulur, sonraki ders kaybolmaz', () => {
+    const c = kipli('bugünkü: mat 40/32 fiz 20/15', 'soru')
+    expect(c.sorular).toEqual([])
+    expect(c.anlasilmayan).toEqual(['mat 40/32', 'fiz 20/15'])
+    const d = kipli('mat 40/32 fizik 20', 'soru')
+    expect(d.sorular).toEqual([{ ders: 'Fizik', toplam: 20, dogru: 0, yanlis: 0 }])
+    expect(d.anlasilmayan).toEqual(['mat 40/32'])
+    expect(kipli('matematik 32/8', 'soru').sorular).toEqual([{ ders: 'Matematik', toplam: 40, dogru: 32, yanlis: 8 }])
+  })
+
+  it('TYT "ilk test 32 4" Türkçe 32/4; "ikinci test" sıra numarası 4\'ü yutmaz', () => {
+    const c = kipli('ilk test 32 4 ikinci test 25 8', 'deneme')
+    expect(c.deneme?.dersler).toEqual([{ dersId: 'turkce', dogru: 32, yanlis: 4 }])
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it('dizi düzeltmesi ve "diyeyim" yeniden söylemesi tek kayıt verir', () => {
+    expect(kipli('kimyadan 30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış', 'soru').sorular).toEqual([
+      { ders: 'Kimya', toplam: 30, dogru: 24, yanlis: 6 },
+    ])
+    expect(kipli('yani fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru 5 yanlış', 'soru').sorular).toEqual([
+      { ders: 'Fizik', toplam: 20, dogru: 15, yanlis: 5 },
+    ])
+  })
+})
