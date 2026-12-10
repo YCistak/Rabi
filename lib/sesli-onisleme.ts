@@ -12,7 +12,7 @@
  * Kalıpların kataloğu: docs/kurallar/sesli-konusma-kaliplari.md → "Önişleme".
  */
 
-import { SESLI_AD_TABLOSU, SESLI_KONU_ADLARI } from './sesli-adlar'
+import { SESLI_AD_TABLOSU, SESLI_IPUCU_ADLARI, SESLI_KONU_ADLARI } from './sesli-adlar'
 import type { SesliKip } from './sesli-giris'
 
 // --- Gölge metin: aynı uzunlukta, küçük harfli, Türkçe harfleri sadeleşmiş ---
@@ -207,6 +207,65 @@ function dersTekrari(metin: string): string {
 
 // --- 3. Ders adı biçimleri ---
 
+/**
+ * Hızlı yazışmada sesli harfleri düşmüş ders adları: "trkce", "mtmtk", "tarh",
+ * "felsfe", "cgrf". Söz, bir ders adının yalnız sesli harfleri atılmış hâli
+ * (harfleri sırasıyla adın içinde, ünsüz iskeleti adınkiyle aynı) ya da en az
+ * dört ünsüzlü iskeleti adın iskeletinin başıysa ("cgrf" → coğrafya) o adın
+ * kendisidir. Kaynak adlar en az beş harfli, tek sözcüklü, yanlış duyma ya da
+ * yabancı olmayan adlardır; iki ayrı derse (ya da gruba) açılan iskelette
+ * eşleme yapılmaz. Ünsüzleri değişmiş gerçek sözcükler ("terk", "çağır") bu
+ * yüzden ad sayılmaz.
+ */
+const iskelet = (soz: string) => soz.replace(/[aeiou]/g, '')
+
+function altDiziMi(kisa: string, uzun: string): boolean {
+  let j = 0
+  for (let i = 0; i < uzun.length && j < kisa.length; i++) if (uzun[i] === kisa[j]) j++
+  return j === kisa.length
+}
+
+const ISKELET_KAYNAKLARI = (() => {
+  const ipucu = new Set(SESLI_IPUCU_ADLARI)
+  return SESLI_AD_TABLOSU.filter((a) => ipucu.has(a.ad) && /^[a-z]{5,}$/.test(a.ad)).map((a) => ({
+    ad: a.ad,
+    iskelet: iskelet(a.ad),
+    aile: a.soruDersi ?? a.grup ?? a.ad,
+  }))
+})()
+const BILINEN_ADLAR = new Set(SESLI_AD_TABLOSU.map((a) => a.ad))
+const iskeletOnbellegi = new Map<string, string | null>()
+
+function iskeletleAdBul(soz: string): string | null {
+  const onbellekte = iskeletOnbellegi.get(soz)
+  if (onbellekte !== undefined) return onbellekte
+  let sonuc: string | null = null
+  const sozIskeleti = iskelet(soz)
+  if (!BILINEN_ADLAR.has(soz) && sozIskeleti.length >= 3) {
+    const uyanlar = (tam: boolean) =>
+      ISKELET_KAYNAKLARI.filter(
+        (k) =>
+          k.ad !== soz &&
+          (tam ? k.iskelet === sozIskeleti : sozIskeleti.length >= 4 && k.iskelet.startsWith(sozIskeleti)) &&
+          altDiziMi(soz, k.ad),
+      )
+    const tamlar = uyanlar(true)
+    const adaylar = tamlar.length > 0 ? tamlar : uyanlar(false)
+    // Aynı derse giden birden çok ad sorun değildir; en kısası yazılır.
+    if (adaylar.length > 0 && new Set(adaylar.map((k) => k.aile)).size === 1) {
+      sonuc = [...adaylar].sort((a, b) => a.ad.length - b.ad.length)[0]!.ad
+    }
+  }
+  iskeletOnbellegi.set(soz, sonuc)
+  return sonuc
+}
+
+const SESLI_HARFSIZ_SOZ = "(?<![a-z'])[a-z]{3,}(?![a-z])"
+
+function sesliHarfsizAdlar(metin: string): string {
+  return golgedeDegistir(metin, SESLI_HARFSIZ_SOZ, (es) => iskeletleAdBul(es[0]))
+}
+
 /** "türkçe32d4y", "tarih1" → ders adıyla sayı arasına boşluk. */
 function dersSayiBitisikligi(metin: string): string {
   const adlar = [...DERS_ADLARI.filter((ad) => !ad.includes(' ')), ...Object.keys(DERS_KISALTMALARI)]
@@ -280,6 +339,8 @@ function etiketYazimi(metin: string): string {
   // Kısaltmalar sayıdan bağımsız da geçebilir ("hepsi dgr").
   sonuc = golgedeDegistir(sonuc, `${SOL}(?:dgr|dgru|dogr)${SAG}`, () => 'doğru')
   sonuc = golgedeDegistir(sonuc, `${SOL}(?:ynls|ynl|yln)${SAG}`, () => 'yanlış')
+  // "sru", "srudan": sesli harfi düşmüş "soru" (iki ünsüzlü iskelet ders adı eşlemesine girmez).
+  sonuc = golgedeDegistir(sonuc, `${SOL}sru([a-z]*)${SAG}`, (_es, ozgun) => `soru${ozgun(1)}`)
   sonuc = golgedeDegistir(sonuc, `(${SOL}(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)\\s+)dg${SAG}`, (_es, ozgun) => `${ozgun(1)}doğru`)
   // "doğu", "ned", "yalnız", "doğrul" gerçek sözcük de olabilir; yalnız sayıdan hemen
   // sonra etikettir ("5 yalnız" telefonun "5 yanlış"ı duyuşudur).
@@ -346,6 +407,8 @@ function kisaEtiketleriAc(metin: string): string {
   return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z])`, (es, ozgun, golge) => {
     const son = es.index + es[0].length
     if (golge[son] === ')' && !acikParantezVarMi(golge, es.index)) return null
+    // "mat:40 d:33 y:7": iki noktalı etiket ardındaki sayınındır, öndeki 40'ın değil.
+    if (/^\s*:\s*\d/.test(golge.slice(son))) return null
     // "dğ 20 yn 5": etiket sayıdan önce geliyor; "20 yn"deki yn sonraki sayınındır.
     // ("30 doğ 6 yan 4"te doğ 30'a bağlıdır; orada sıradan sonek biçimidir.)
     const oncesi = /(?:^|([a-z0-9']+)\s+)([a-z]+)\s*:?\s*$/.exec(golge.slice(0, es.index))
@@ -392,7 +455,8 @@ function onEtiketliSayilar(metin: string): string {
     // "otuz beşi doğru", "20'si doğru": iyelik ekli sayı da etiketin sahibidir.
     const oncekiSayiMi = oncekiSozcuk && (/^\d/.test(oncekiSozcuk[1]!) || EKLI_SAYI_SOZU.test(oncekiSozcuk[1]!))
     const oncekiSon = oncekiSozcuk ? oncekiSozcuk.index + oncekiSozcuk[1]!.length : -1
-    if (oncekiSayiMi && oncekiSon !== tuketilenSon) continue
+    // İki nokta etiketi yönünü kesinleştirir: "mat:40 d:33"te d, 40'ın değil 33'ündür.
+    if (oncekiSayiMi && oncekiSon !== tuketilenSon && !iki_nokta) continue
     // "hepsi doğru", "10 tanesi doğru", "yarısı doğru": etiket zaten bir niceliğe bağlı.
     if (oncekiSozcuk && /^(?:hepsi|hepsini|tamami|tamamini|tumu|tumunu|full?|tane\w*|yarisi\w*|cogu\w*)$/.test(oncekiSozcuk[1]!)) continue
     const son = e.index + e[0].length
@@ -588,20 +652,29 @@ function yarimKalanDersSoyleyisi(metin: string): string {
   }
   return sonuc
 }
+const ONDE_DOGRU_ISARETI = /(^|[ \t])(?:✔️|✔|✅|☑️|☑)️?(\d+)(?![\d✔✅☑❌✖✗✘❎])/gm
+const ONDE_YANLIS_ISARETI = /(^|[ \t])(?:❌|✖️|✖|✗|✘|❎)️?(\d+)(?![\d✔✅☑❌✖✗✘❎])/gm
 
 /**
- * Yazışmada sonuç işareti: "32✔️ 8❌" → "32 doğru 8 yanlış".
+ * Yazışmada sonuç işareti: "32✔️ 8❌" → "32 doğru 8 yanlış"; işaret sayıdan
+ * önce ve ona bitişikse ("✅34 ❌4") de aynıdır.
  * Satır başındaki ✅/❌ ise satıra aittir, önceki satırın sayısına yapışmaz;
  * sayısız satır başındaki ❌ dersin yapılmadığını bildirir ("❌ fizik" → "hiç fizik").
  */
 function isaretliSonuclar(metin: string): string {
-  const satir = metin
+  // "türkçe ✅34 ❌4": boşluktan sonra gelip sayıya bitişen işaret o sayının önündeki etikettir.
+  const onde = metin
+    .replace(ONDE_DOGRU_ISARETI, '$1$2 doğru')
+    .replace(ONDE_YANLIS_ISARETI, '$1$2 yanlış')
+  const satir = onde
     .replace(/(^|\n)[ \t]*(?:❌|✖️|✖|✗|✘|❎)\uFE0F?[ \t]*(?=[^\n\d]*[a-zçğıöşüA-ZÇĞİÖŞÜ][^\n\d]*(?:\n|$))/g, '$1hiç ')
     .replace(/(^|\n)[ \t]*(?:✔️|✔|✅|☑️|☑)\uFE0F?[ \t]*/g, '$1')
   return satir
     .replace(/(\d+)[ \t]*(?:✔️|✔|✅|☑️|☑)\uFE0F?/g, '$1 doğru ')
     .replace(/(\d+)[ \t]*(?:❌|✖️|✖|✗|✘|❎)\uFE0F?/g, '$1 yanlış ')
 }
+
+const SORU_LISTESI_DEVAMI = '(?:[ \\t]*(?:,|ve|ile)?[ \\t]*\\d+[ \\t]*\\.)+[ \\t]*soru'
 
 /**
  * Satır başındaki liste imlerini ("1)", "1.", "1-", "a)", "b)") temizler;
@@ -620,9 +693,10 @@ function listeImleriniTemizle(metin: string, kip?: SesliKip): string {
     const haric = kip === 'soru'
       ? 'soru|deneme|test|foy|fasikul|sinif|unite|adim|konu|bolum|sayfa|hafta|gun'
       : 'soru|deneme|test|foy|fasikul|sinif|unite|adim|konu|bolum|sayfa|hafta|gun|tarih|tar|cografya|cog'
+    // "13. ve 27. sorular yanlış": numaralı soru listesinin başı da im değildir.
     sonuc = golgedeDegistir(
       sonuc,
-      `(?<=^|\\n)[ \\t]*\\d{1,2}[ \\t]*\\.(?=[ \\t]+(?!${haric})(?![a-z0-9]*\\d))`,
+      `(?<=^|\\n)[ \\t]*\\d{1,2}[ \\t]*\\.(?=[ \\t]+(?!${haric})(?![a-z0-9]*\\d))(?!${SORU_LISTESI_DEVAMI})`,
       () => '',
     )
   }
@@ -1014,6 +1088,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
     const ardiMetin = golge.slice(es.index + es[0].length)
     return !oncesiSonucBaglamiMi(es.index) && !/^\s*[/-]\s*\d|^\s*(?:dogru|yanlis|bos|[dyb](?![a-z0-9]))/.test(ardiMetin)
   })
+  // Hâl eki almış "12:45te", "10:15'ten": sonuç sayısı ek almaz, bu kesin saattir.
+  ekle(`${SOL}(\\d{1,2}):[0-5]\\d'?(?:d[ae]n?|t[ae]n?|y?[ae]|deki|teki)${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(?:sabah|aksam|gece|ogle\\w*|ikindi)\\s+(?:saat\\s+)?(\\d{1,2})(?:\\s*'?\\s*(?:de|da|te|ta|den|dan|ten|tan|e|a|ye|ya)|\\s+(?:gibi|civari|sularinda|oldu|kadar))${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:den|dan|ten|tan)\\s+(?:beri|itibaren)${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:den|dan|ten|tan)\\s+(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!) && saatMi(es[2]!))
@@ -1089,6 +1165,7 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = bitisikSayilar(m)
   m = yaziliSayiTekrari(m)
   m = karisikSayilar(m)
+  m = sesliHarfsizAdlar(m)
   m = dersSayiBitisikligi(m)
   m = dersKisaltmalariniAc(m)
   m = maddeImleriniTemizle(m)

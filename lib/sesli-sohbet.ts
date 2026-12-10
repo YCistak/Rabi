@@ -1174,7 +1174,7 @@ export type SohbetBaglami =
   | { tur: 'sayi'; sayi: number }
   | { tur: 'sonuc'; dogru: number; yanlis: number }
   | { tur: 'kayit'; ders: string; sonAlan?: SayiAlani }
-  | { tur: 'yarim'; metin: string }
+  | { tur: 'yarim'; metin: string; kismi?: SesliSoru }
   | null
 
 type TakipGirdisi = {
@@ -1335,6 +1335,22 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
       kip,
     })
     if (!veriVar(birlesik) || birlesik.anlasilmayan.length > 0 || birlesik.fazlaSoru?.length || birlesik.yanlisYer) return null
+    // İlk yarıdan kayda yalnız toplam girmişti ("matematik kırk soru beşi" → Matematik 40):
+    // birleşik çözüm o kaydın yerini alır, toplam iki kez sayılmaz.
+    const kismi = baglam.kismi
+    if (kismi && birlesik.sorular.length === 1 && birlesik.sorular[0]!.ders === kismi.ders) {
+      const yeni = birlesik.sorular[0]!
+      const eski = birikim.sorular.find((s) => s.ders === kismi.ders)
+      if (eski) {
+        const kayit: SesliSoru = {
+          ...eski,
+          toplam: eski.toplam - kismi.toplam + yeni.toplam,
+          dogru: eski.dogru - kismi.dogru + yeni.dogru,
+          yanlis: eski.yanlis - kismi.yanlis + yeni.yanlis,
+        }
+        return { cozum: birlesik, birikim: soruyuDegistir(birikim, kismi.ders, kayit) }
+      }
+    }
     return { cozum: birlesik, birikim: birikimeEkle(birikim, birlesik) }
   }
 
@@ -1436,6 +1452,17 @@ export function sonrakiBaglam(girdi: {
   const sablon = sablonId ? sablonlar.find((s) => s.id === sablonId) : undefined
   const sozcukler = takipSozcukleri(metin)
   if (veriVar(cozum)) {
+    // "matematik kırk soru beşi": toplam kaydedildi, sonuç etiketsiz sayıyla yarım kaldı;
+    // sonraki "yanlış" iki mesajı tek cümle yapar.
+    if (
+      !deneme &&
+      cozum.sorular.length === 1 &&
+      cozum.anlasilmayan.length === 1 &&
+      ASKIDA_SAYI.test(sozcukler.at(-1) ?? '') &&
+      metindekiAdlar(sozcukler.join(' ')).length > 0
+    ) {
+      return { tur: 'yarim', metin, kismi: cozum.sorular[0]! }
+    }
     if (
       cozum.anlasilmayan.length === 1 &&
       !/\b(?:sil|kaldir|iptal|cikar|vazgec)\b/.test(sohbetSade(metin))
