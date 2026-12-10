@@ -19,6 +19,7 @@ import {
   edebiyataYakinMi,
   type SesliAd,
 } from './sesli-adlar'
+import { sesliOnisle } from './sesli-onisleme'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
 import type { Sablon, SablonDers, SablonTuru, TopluGrup as TopluGrupTemeli } from './types'
@@ -1728,7 +1729,7 @@ export function sesliMetniCoz(
   metin: string,
   secenek: { sablonlar: Sablon[]; varsayilanSablonId: string; kip?: SesliKip },
 ): SesliCozum {
-  const hazir = metniHazirla(duyulaniDuzelt(metin))
+  const hazir = metniHazirla(sesliOnisle(duyulaniDuzelt(metin), secenek.kip))
   if (!hazir.norm) {
     if (secenek.kip === 'deneme') {
       return { sorular: [], deneme: denemeKipiSonucunuTamamla(null, secenek.varsayilanSablonId), anlasilmayan: [] }

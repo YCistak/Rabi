@@ -273,3 +273,37 @@ plandır.
 Bağlanmayanlar (belirsiz): iki ders söylenmiş mesajdan sonra dersi söylenmemiş
 sonuç; sonucu zaten olan derse ikinci sonuç; denemede dersi söylenmemiş sonuç
 (sıradaki dersin olabilir); denemede ders + tek sayı.
+
+## ÖNİŞLEME (yüzey biçimleri)
+
+`lib/sesli-onisleme.ts` → `sesliOnisle`, `duyulaniDuzelt`ten sonra ve çözücüden
+önce çalışır. Anlam çıkarmaz; aynı bilginin kısa/bozuk yazımını çözücünün
+bildiği kanonik Türkçeye indirir. Emin olunamayan biçime dokunmaz. Çözücünün
+anlaşılmayan parçası bu metinden kesildiği için kullanıcı kendi söylediğinin
+düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
+
+| Aile | Örnek | Kanonik |
+| --- | --- | --- |
+| D/Y/B kısaltması (yalnız rakamdan sonra) | `20D`, `20 d`, `20d5y2b`, `türkçe32d4y`, `dğ`/`doğ`, `yn`/`yan`, `bş` | `20 doğru 5 yanlış 2 boş` |
+| Etiket önde | `d: 30 y: 5`, `doğrum 30 yanlışım 6`, `doğru sayısı 31`, `yanlışım 3` | `30 doğru 6 yanlış` |
+| Harf okunuşu (en az iki farklı harf yan yana) | `30 de 6 ye`, `yirmi de beş ye` | `30 doğru 6 yanlış` |
+| Ayraç (ders adından ya da `N soru`dan sonra, iki kipte) | `türkçe 32/4`, `fizik 20-4`, `edebiyat: 18/6`, `40 soru 32/6` | `32 doğru 4 yanlış` |
+| İki çıplak sayı (yalnız deneme kipi, ders adından hemen sonra) | `türkçe 32 4`, `coğrafya 1 5 1` | `32 doğru 4 yanlış` |
+| Ders kısaltması (ardından rakam gelirse) | `tr`, `edb`, `edeb`, `sos`, `tar`, `trh`, `fel`, `ing`, `biy`, `kmy`, `fzk`; dikte `biyolojik` | tam ders adı |
+| Yutulmuş harf | `doru`, `yanış`, `yalnış`, `yanlş`; sayıdan sonra `doğu`, `ned` | `doğru`, `yanlış`, `net` |
+| Düzeltme | `30 doğru yok yok 32 doğru`, `7 yanlış pardon 6 yanlış`, `40 değil 45 soru`, `fizik 30 yok 35`, `30 değil 35 yanlış söyledim`, `matematik yok yok önce fen` | yalnız düzeltilmiş değer |
+| Tekrar ve kekeleme | `fizik fizik 20`, `otuz otuz iki`, `30 32 doğru` | tek ders / son sayı |
+| Dolgu | `ıı`, `eee`, `hıı`, `hmm` | silinir |
+
+Sınırlar:
+- Soru kipinde `matematik 40 32` belirsizdir (toplam mı doğru mu); dokunulmaz.
+- Tek `N de` bağlaçtır (`matematik de 22`, `türkçe 30 da`); harf okunuşu sayılmaz.
+- Aralık, kesir ve tarih ayraç değildir: `10-15 soru`, `3/4'ünü`, `12/05/2026`.
+- Düzeltme işareti (`yok`, `yok yok`, `pardon`, `hayır`, `değil`, `özür dilerim`,
+  `yanlış söyledim/dedim`) ancak bir sayının ya da dersin hemen ardından gelirse
+  düzeltmedir; `yanlışım yok`, `hiç yanlış yok` düzeltme değildir. Düzelen öğe,
+  işaretten sonra gelenle aynı türden son değerdir; arada ders adı ya da cümle
+  sonu varsa düzeltme yapılmaz.
+- Rakamla yeniden başlama yalnız yuvarlak sayı + aynı onluktan etiketli sayıdır
+  (`30 32 doğru`); `40 30 doğru` toplam + doğru olabilir, dokunulmaz.
+- Büyük `II` Romen rakamıdır (`Tarih II`), dolgu sayılmaz.
