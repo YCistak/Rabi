@@ -792,6 +792,9 @@ type SayiOgesi = {
     // Yalnız Soru Takibi üretir: "yarısı yanlış", "üçte biri yanlış", "%80 doğru" (oran)
     // ve "çoğu doğru" gibi sayıya dökülemeyen sonuç (belirsiz).
     | 'oran' | 'belirsiz'
+    // İki kipte: hangi sayının kastedildiği bilinmeyen dizi ("20 5 doğru": 25 mi, 20 soru 5 doğru mu?).
+    // Dersin sonucu bütünüyle sorulur; parça kayda girmez.
+    | 'belirsiz-sayi'
   deger: number
   payda?: number
   bas: number
@@ -832,6 +835,20 @@ const SAYI_SON_ETIKETLERI: readonly { tur: SayiOgesi['tur']; desen: RegExp }[] =
   { tur: 'ulestirme', desen: /^\s*'?\s*(?:ser|sar|er|ar)(?![a-z0-9])/ },
 ]
 
+const BOLUNMUS_SAYI_DESENI = new RegExp(
+  `^(?:\\s+(?:ve\\s+)?|\\s*\\.\\s+)[1-9](?![0-9])${SAYI_ARA_EK_DESENI}?(?:\\s+d[ea])?\\s+dogru\\w*`,
+)
+const SAHIPSIZ_ON_ETIKET_DESENI = /^[\s,:]*(dogru|yanlis|bos)\s+$/
+// "fizik 20 soru xyz yanlış": etiketin önündeki tanınmayan sözcük okunamamış bir sayıdır;
+// sonuç sessizce düşmesin diye ders sorulur. Önünde sayı ya da sayılı sonuç olmalı.
+const OKUNAMAYAN_SONUC_DESENI =
+  /(?<=(?<![a-z0-9])\d+\s+(?:soru\w*|tane\w*|dogru\w*|yanlis\w*|bos\w*)\s+)([a-z]{2,5})\s+(?:dogru|yanlis|bos)(?![a-z0-9])(?!\s+(?:yok|degil|yap(?:ma|ama)|cik(?:ma|ama))\w*)/g
+const OKUNAMAYAN_OLMAYAN_SOZLER = new Set([
+  'hic', 'cok', 'az', 've', 'ile', 'de', 'da', 'ise', 'ama', 'yani', 'sey', 'ki', 'bir', 'hep', 'tum', 'tam', 'full',
+  'daha', 'yok', 'var', 'en', 'hepsi', 'tamam', 'gibi', 'kadar', 'falan', 'ayni', 'sonra', 'once', 'baya', 'epey',
+  'biraz', 'fazla', 'kalan', 'geri', 'yine', 'gene', 'ayrica', 'artik', 'zaten', 'bence', 'bunu', 'sunu', 'onu',
+])
+
 /** Verilen aralıktaki sayıları, doğru/yanlış/boş etiketlerini ve "hepsi doğru" ifadelerini çıkarır. */
 function araliktakiSayilar(kesit: string, aralikBas: number, aralikSon: number): SayiOgesi[] {
   const aralik = kesit.slice(aralikBas, aralikSon)
@@ -839,12 +856,30 @@ function araliktakiSayilar(kesit: string, aralikBas: number, aralikSon: number):
   const ekle = (tur: SayiOgesi['tur'], deger: number, bas: number, son: number, toplamEtiketli = false) =>
     ogeler.push({ tur, deger, bas: aralikBas + bas, son: aralikBas + son, toplamEtiketli })
 
+  let atlaSon = -1
   for (const es of aralik.matchAll(/\d+/g)) {
     const nBas = es.index ?? 0
+    if (nBas < atlaSon) continue
     const nSon = nBas + es[0].length
     const deger = Number(es[0])
     const sag = aralik.slice(nSon)
+    // "20 5 doğru", "30 ve 2 doğru", "30. 2 doğru": dikte "yirmi beş"i bölmüş olabilir
+    // ya da 20 soru 5 doğrudur; ikisi de olası. Yanlış/boşta ("fizik 20 2 yanlış")
+    // toplam + sonuç okuması yerleşiktir; doğruda bölünmüş sayı daha olasıdır, sorulur.
+    const bolunmus = deger >= 10 && deger % 10 === 0 && deger <= 90 ? BOLUNMUS_SAYI_DESENI.exec(sag) : null
+    if (bolunmus) {
+      ekle('belirsiz-sayi', 0, nBas, nSon + bolunmus[0].length)
+      atlaSon = nSon + bolunmus[0].length
+      continue
+    }
     const etiket = SAYI_SON_ETIKETLERI.map((e) => ({ tur: e.tur, es: e.desen.exec(sag) })).find((x) => x.es)
+    // "Türkçe doğru 4 yanlış": dersin hemen ardındaki etiketin sayısı dikteden düşmüş;
+    // 4'ü yanlışa yazıp doğruyu 0 saymak uydurma olur.
+    const sahipsizOnEtiket = etiket?.es ? SAHIPSIZ_ON_ETIKET_DESENI.exec(aralik.slice(0, nBas)) : null
+    if (etiket?.es && sahipsizOnEtiket && sahipsizOnEtiket[1] !== etiket.tur) {
+      ekle('belirsiz-sayi', 0, nBas, nSon + etiket.es[0].length)
+      continue
+    }
     if (etiket?.es) {
       const esSon = nSon + etiket.es[0].length
       const tekHarfParantezSonu =
@@ -870,6 +905,11 @@ function araliktakiSayilar(kesit: string, aralikBas: number, aralikSon: number):
     const yer = es.index ?? 0
     ekle('hepsi-dogru', 0, yer, yer + es[0].length)
   }
+  for (const es of aralik.matchAll(OKUNAMAYAN_SONUC_DESENI)) {
+    if (OKUNAMAYAN_OLMAYAN_SOZLER.has(es[1]!)) continue
+    const yer = es.index ?? 0
+    ekle('belirsiz-sayi', 0, yer, yer + es[0].length)
+  }
   const yanlisYokEs = YANLIS_YOK_DESENI.exec(aralik)
   if (yanlisYokEs?.index !== undefined && !ogeler.some((o) => o.tur === 'yanlis')) {
     ekle('yanlis', 0, yanlisYokEs.index, yanlisYokEs.index + yanlisYokEs[0].length)
@@ -887,6 +927,7 @@ function etiketleriAyir(ogeler: SayiOgesi[]) {
   const say = (tur: SayiOgesi['tur']) => ogeler.filter((o) => o.tur === tur)
   const [dogrular, yanlislar, boslar, hepsi] = [say('dogru'), say('yanlis'), say('bos'), say('hepsi-dogru')]
   const kalanlar = [say('kalan-dogru'), say('kalan-yanlis'), say('kalan-bos')].flat()
+  if (say('belirsiz-sayi').length > 0) return null
   if (dogrular.length > 1 || yanlislar.length > 1 || boslar.length > 1 || hepsi.length > 1 || kalanlar.length > 1) return null
   const d = dogrular[0]?.deger ?? null
   const y = yanlislar[0]?.deger ?? null
@@ -1229,7 +1270,9 @@ function ikinciSonucuAyir(parca: string): number | null {
 }
 
 // Matematik/Türkçe/Felsefe/YDT testinin alt bölümleri: ayrı söylenen iki bölüm aynı derse toplanır.
-const ALT_BOLUM_DESENI = /^(?:geometri|geo|problem|paragraf|dil\s*bilgi|psikoloji|sosyoloji|mantik|kelime)/
+const ALT_BOLUM_DESENI = /^(?:geometri|geo|problem|paragraf|dil\s*bilgi|psikoloji|sosyoloji|mantik|kelime|gramer|grammar)/
+// Tek dersli YDT'de ders adı yerine söylenen bölüm adları; paragraf ad tablosunda Türkçe olduğu için ayrıca ele alınır.
+const YDT_BOLUM_DESENI = /(?<![a-z0-9])(?:kelime|gramer|grammar)(?:\s+kism\w*)?(?![a-z0-9])/g
 
 /**
  * Deneme ders sonucu. `bos` kaydedilmez; yalnız soru sayısı denetimine girer
@@ -1786,7 +1829,8 @@ function denemeBolumleriniCoz(
       return kisa ? { hedef: kisa.hedef, bas: bulgu.bas + kisa.bas, son: bulgu.bas + kisa.son } : bulgu
     })
     if (sablon.tur === 'ydt' && sablon.dersler.length === 1) {
-      for (const es of temizMetin.matchAll(/(?<![a-z0-9])kelime(?:\s+kism\w*)?(?![a-z0-9])/g)) {
+      // YDT bölümleri: kelime, gramer (dil bilgisi), paragraf.
+      for (const es of temizMetin.matchAll(YDT_BOLUM_DESENI)) {
         const bas = es.index ?? 0
         const son = bas + es[0].length
         if (!hamBulgular.some((b) => bas < b.son && b.bas < son)) {
@@ -2841,9 +2885,15 @@ function genelToplamiCek(
 ): { sorulacak: SayiOgesi | null } {
   const ilk = araliklar[0]!
   const genel = ilk[0]
-  if (gruplar.length < 2 || !genel || genel.tur !== 'toplam' || genel.bas >= gruplar[0]!.bas) return { sorulacak: null }
+  if (gruplar.length < 1 || !genel || genel.tur !== 'toplam' || genel.bas >= gruplar[0]!.bas) return { sorulacak: null }
   if (!/^\d+\s+(?:soru|tane)/.test(kesit.slice(genel.bas))) return { sorulacak: null }
   const paylar = araliklar.flat().filter((s) => s !== genel && s.tur === 'toplam')
+  // Tek derste aynı sayı yeniden söylenir: "40 soru çözdüm Türkçe'den 40 soru 2 yanlış"
+  // önce sayı, sonra ders adıyla aynı 40'tır; iki ayrı kayıt değil.
+  if (gruplar.length === 1) {
+    if (paylar.length === 1 && paylar[0]!.deger === genel.deger) araliklar[0] = ilk.slice(1)
+    return { sorulacak: null }
+  }
   const toplam = paylar.reduce((t, p) => t + p.deger, 0)
   const sonKuyruk = araliklar[gruplar.length]!
   const sekilTutarli = ilk.filter((s) => s.tur === 'toplam').length >= 2 || sonKuyruk.some((s) => s.tur === 'toplam')

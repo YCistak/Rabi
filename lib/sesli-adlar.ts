@@ -162,7 +162,18 @@ const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: stri
   { adlar: ['felsef'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
 ]
 
-for (const kume of YANLIS_DUYULAN_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
+/**
+ * Telefon diktesinin ders adını bozduğu biçimler: ilk ünsüz değişir ("vizik"),
+ * son hece düşer ("fizi") ya da ad iki sözcüğe bölünür ("bi oloji", "ede biyat").
+ * Gerçek sözcük olanlar ("coğrafi") buraya girmez; önişlemede yalnız sayıdan önce düzeltilir.
+ */
+const DIKTE_BOZULMALARI: typeof YANLIS_DUYULAN_ADLAR = [
+  { adlar: ['vizik', 'fizi'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
+  { adlar: ['bi oloji', 'bi yoloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  { adlar: ['ede biyat'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+]
+
+for (const kume of [...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI]) for (const ad of kume.adlar) ekle(ad, kume)
 
 /**
  * Yazarak anlatan öğrencinin kullandığı İngilizce ders adları ("today 50 math").
@@ -182,7 +193,7 @@ const INGILIZCE_ADLAR: readonly { adlar: readonly string[]; soruDersi: string; d
 ]
 
 for (const kume of INGILIZCE_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
-const ipucuDisiAdlar = new Set([...YANLIS_DUYULAN_ADLAR, ...INGILIZCE_ADLAR].flatMap((kume) => kume.adlar.map(sadeAd)))
+const ipucuDisiAdlar = new Set([...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI, ...INGILIZCE_ADLAR].flatMap((kume) => kume.adlar.map(sadeAd)))
 
 /**
  * AYT'deki numaralı testler. "tarih 1 9 doğru 1 yanlış"taki 1 ad parçasıdır,
