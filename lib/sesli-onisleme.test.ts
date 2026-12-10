@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest'
+import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
+import { sesliMetniCoz } from './sesli-giris'
+import { sesliOnisle } from './sesli-onisleme'
+
+const sablonlar = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
+
+describe('sesliOnisle — D/Y/B kısaltmaları', () => {
+  it.each([
+    ['mat 20d5y', 'mat 20 doğru 5 yanlış'],
+    ['mat 20D5Y2B', 'mat 20 doğru 5 yanlış 2 boş'],
+    ['türkçe 20 D', 'türkçe 20 doğru'],
+    ['türkçe32d4y mat25d5y', 'türkçe 32 doğru 4 yanlış mat 25 doğru 5 yanlış'],
+    ['fel 4d1y', 'felsefe 4 doğru 1 yanlış'],
+    ['kimya 25 soru 20 dğ 3 yn', 'kimya 25 soru 20 doğru 3 yanlış'],
+    ['türkçe 31 doğ 6 yan 3 boş', 'türkçe 31 doğru 6 yanlış 3 boş'],
+    ['d: 30 y: 5', '30 doğru 5 yanlış'],
+    ['tarih1 7d 3y', 'tarih 1 7 doğru 3 yanlış'],
+  ])('%s', (girdi, beklenen) => {
+    expect(sesliOnisle(girdi, 'deneme')).toBe(beklenen)
+  })
+
+  it('harf okunuşu yalnız sayıdan sonra ve ikili gelince', () => {
+    expect(sesliOnisle('fizik 15 de 3 ye', 'soru')).toBe('fizik 15 doğru 3 yanlış')
+    expect(sesliOnisle('matematik yirmi de beş ye', 'soru')).toBe('matematik yirmi doğru beş yanlış')
+    expect(sesliOnisle('türkçe 32 doğru ve matematik de 22 doğru', 'deneme')).toBe('türkçe 32 doğru ve matematik de 22 doğru')
+    expect(sesliOnisle('türkçe 30 da matematik 20 de', 'deneme')).toBe('türkçe 30 da matematik 20 de')
+  })
+
+  it('etiket sayıdan önce gelince yer değiştirir, sayının kendi etiketine dokunmaz', () => {
+    expect(sesliOnisle('türkçede doğrum 30 yanlışım 6')).toBe('türkçede 30 doğru 6 yanlış')
+    expect(sesliOnisle('türkçe doğru sayısı 31 yanlış sayısı 7')).toBe('türkçe 31 doğru 7 yanlış')
+    expect(sesliOnisle('kimya 25 soru yanlışım 3')).toBe('kimya 25 soru 3 yanlış')
+    expect(sesliOnisle('matematik 30 doğru 5 yanlış')).toBe('matematik 30 doğru 5 yanlış')
+    expect(sesliOnisle('matematikten kırk soru çözdüm otuz beşi doğru beş yanlış')).toBe('matematikten kırk soru çözdüm otuz beşi doğru beş yanlış')
+    expect(sesliOnisle('kimya hepsi doğru 20 soru')).toBe('kimya hepsi doğru 20 soru')
+    expect(sesliOnisle('doğru bir şekilde 20 soru çözdüm')).toBe('doğru bir şekilde 20 soru çözdüm')
+  })
+
+  it('sıradan sözcüklere ve sayı birimlerine dokunmaz', () => {
+    for (const metin of ['10 dk ara verdim', '2 test çözdüm', 'bugün 3 ders çalıştım', 'biyolojik saat', 'Tarih II 9 doğru']) {
+      expect(sesliOnisle(metin, 'deneme')).toBe(metin)
+    }
+  })
+})
+
+describe('sesliOnisle — ayraçlı sonuç', () => {
+  it('ders adından ya da soru sayısından sonra / ve - doğru/yanlıştır', () => {
+    expect(sesliOnisle('tr 33/5 mat 22/7 fen 9/4 sos 15/2', 'deneme')).toBe(
+      'türkçe 33 doğru 5 yanlış mat 22 doğru 7 yanlış fen 9 doğru 4 yanlış sosyal 15 doğru 2 yanlış',
+    )
+    expect(sesliOnisle('mat 40 soru 32/6', 'soru')).toBe('mat 40 soru 32 doğru 6 yanlış')
+    expect(sesliOnisle('fizik 20-4', 'soru')).toBe('fizik 20 doğru 4 yanlış')
+    expect(sesliOnisle('edebiyat: 18/6', 'deneme')).toBe('edebiyat: 18 doğru 6 yanlış')
+  })
+
+  it('aralık, kesir ve tarih ayraç sayılmaz', () => {
+    expect(sesliOnisle('fizik 10-15 soru çözdüm', 'soru')).toBe('fizik 10-15 soru çözdüm')
+    expect(sesliOnisle("matematik 3/4'ünü doğru yaptım", 'soru')).toBe("matematik 3/4'ünü doğru yaptım")
+    expect(sesliOnisle('matematik 12/05/2026 denemesi', 'deneme')).toBe('matematik 12/05/2026 denemesi')
+  })
+
+  it('iki çıplak sayı yalnız deneme kipinde doğru/yanlıştır', () => {
+    expect(sesliOnisle('turkce 37 3 mat 33 5 cog 4 1', 'deneme')).toBe('turkce 37 doğru 3 yanlış mat 33 doğru 5 yanlış cog 4 doğru 1 yanlış')
+    expect(sesliOnisle('coğrafya 1 5 1', 'deneme')).toBe('coğrafya 1 5 doğru 1 yanlış')
+    expect(sesliOnisle('matematik 40 32', 'soru')).toBe('matematik 40 32')
+    expect(sesliOnisle('matematik 40 32')).toBe('matematik 40 32')
+  })
+})
+
+describe('sesliOnisle — yazım', () => {
+  it.each([
+    ['kimyayı bitirdim 30 soru 25 doru 5 yanlış', 'kimyayı bitirdim 30 soru 25 doğru 5 yanlış'],
+    ['fizikte 20 soru çözdüm 15 doğru 5 yanış', 'fizikte 20 soru çözdüm 15 doğru 5 yanlış'],
+    ['türkçe 30 doğru 4 yalnış', 'türkçe 30 doğru 4 yanlış'],
+    ['matematik 20 doğu 3 yanlış', 'matematik 20 doğru 3 yanlış'],
+    ['türkçe 35 ned', 'türkçe 35 net'],
+    ['biyolojik 11 doğru 2 yanlış', 'biyoloji 11 doğru 2 yanlış'],
+    ['doğu anadolu', 'doğu anadolu'],
+    ['zirvenin doruğu', 'zirvenin doruğu'],
+  ])('%s', (girdi, beklenen) => {
+    expect(sesliOnisle(girdi)).toBe(beklenen)
+  })
+})
+
+describe('sesliOnisle — düzeltme, tekrar ve dolgu', () => {
+  it.each([
+    ['türkçe 30 doğru yok yok 32 doğru 4 yanlış', 'türkçe 32 doğru 4 yanlış'],
+    ['matematikten 28 doğru 7 yanlış pardon 6 yanlış', 'matematikten 28 doğru 6 yanlış'],
+    ['kimyadan 25 soru çözdüm 20 doğru 5 yanlış pardon 21 doğru 4 yanlış', 'kimyadan 25 soru çözdüm 21 doğru 4 yanlış'],
+    ['matematikte 20 doğru 12 yanlış yok 11 yanlış', 'matematikte 20 doğru 11 yanlış'],
+    ['matematikten 40 değil 45 soru çözdüm', 'matematikten 45 soru çözdüm'],
+    ['fizik 30 yok 35', 'fizik 35'],
+    ['matematik 30 değil 35 yanlış söyledim', 'matematik 35'],
+    ['matematikten 30 soru çözdüm yok yok 40 soru 30 doğru', 'matematikten 40 soru 30 doğru'],
+    ['tarihten otuz soru çözdüm yok yok 30 değil 35 soru 30 doğru 5 yanlış', 'tarihten 35 soru 30 doğru 5 yanlış'],
+    ['türkçe 30 doğru 5 yanlış yok 30 değil 32 doğru 5 yanlış', 'türkçe 32 doğru 5 yanlış'],
+    ['türkçe 31 doğru matematik yok yok önce fen 11 doğru', 'türkçe 31 doğru fen 11 doğru'],
+    ['fizik fizik 20 soru', 'fizik 20 soru'],
+    ['Matematik Matematik 30 soru çözdüm', 'Matematik 30 soru çözdüm'],
+    ['ıı fizikte eee 20 soru', 'fizikte 20 soru'],
+    ['matematik ıı otuz eee otuz iki doğru dört yanlış', 'matematik otuz iki doğru dört yanlış'],
+    ['matematik 30 32 doğru', 'matematik 32 doğru'],
+    ['paragraf, 30 tane, hepsi doğru değil 3 yanlış', 'paragraf, 30 tane, 3 yanlış'],
+  ])('%s', (girdi, beklenen) => {
+    expect(sesliOnisle(girdi)).toBe(beklenen)
+  })
+
+  it('düzeltme işareti olmayan "yok" ve eşi bulunmayan düzeltme dokunulmadan kalır', () => {
+    for (const metin of [
+      'türkçe 30 doğru yanlışım yok',
+      'hiç yanlışım yok 30 doğru',
+      'türkçe 30 doğru yanlış yok fizik 20',
+      'matematik 20 doğru, türkçede yanlış yok 30 doğru',
+      'matematik 30 doğru 5 yanlış yok',
+      'yok matematik',
+      'matematik 40 ıı 30 doğru',
+    ]) {
+      expect(sesliOnisle(metin)).toBe(metin.replace(/ ıı/, ''))
+    }
+  })
+})
+
+describe('sesliOnisle — çözücüye bağlantı', () => {
+  const coz = (metin: string, kip: 'soru' | 'deneme') => sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: 'tyt', kip })
+
+  it('soru kipinde bitişik kısaltma toplamı doğru + yanlıştır', () => {
+    expect(coz('mat 20d5y', 'soru').sorular).toEqual([{ ders: 'Matematik', toplam: 25, dogru: 20, yanlis: 5 }])
+  })
+
+  it('deneme kipinde ayraçlı ve çıplak sonuçlar derslere yazılır', () => {
+    const c = coz('tr 33/5 mat 22 7', 'deneme')
+    expect(c.deneme?.dersler).toEqual([
+      { dersId: 'turkce', dogru: 33, yanlis: 5 },
+      { dersId: 'matematik', dogru: 22, yanlis: 7 },
+    ])
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('anlaşılmayan parça önişlenmiş, okunaklı metinden gelir', () => {
+    expect(coz('30D 5Y', 'soru').anlasilmayan.join(' ')).not.toMatch(/\d[DY]/)
+  })
+})
