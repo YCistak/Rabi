@@ -29,9 +29,20 @@ on:
         required: false
         default: 'Test iPhone'
 
+# Varsayılan yalnızca okuma; bu iş depoya yazmıyor.
+permissions:
+  contents: read
+
 jobs:
   testflight:
     runs-on: macos-latest
+    # App Store Connect anahtarı bu ortamın secret'larında tutulmalı; ortamın
+    # dal kuralı (master + v* etiketleri) başka dallardan anahtara erişimi
+    # engelliyor. Android'deki gibi derleme/imza ayrımı burada yapılamıyor:
+    # bulut imzası anahtarı arşiv sırasında istiyor, imzasız arşiv ise
+    # Screen Time yetkisini düşürüyordu (aşağıda). Bu yüzden npm adımları
+    # anahtar diske yazılmadan önce bitiyor.
+    environment: yayin
     outputs:
       ad: ${{ steps.surum.outputs.ad }}
       numara: ${{ steps.surum.outputs.numara }}
@@ -82,6 +93,13 @@ jobs:
           echo "numara=$kod.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
           echo "Sürüm $ad ($kod.$GITHUB_RUN_NUMBER)"
 
+      # Python bağımlılıkları anahtar diske yazılmadan önce, sabit sürümlerle
+      # kuruluyor: PyPI'dan gelen kod anahtar dosyası ortadayken çalışmasın.
+      - name: Python araçlarını kur
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q pyjwt==2.15.1 cryptography==51.0.1
+
       # Secret adım `if`inde okunamıyor, denetim betikte. Eksikse burada dur:
       # yoksa hata yirmi dakikalık derlemenin sonunda, imzada çıkar.
       - name: API anahtarını yaz
@@ -94,6 +112,7 @@ jobs:
           for ad in ANAHTAR ANAHTAR_KIMLIGI YAYINCI EKIP; do
             if [ -z "${!ad}" ]; then echo "::error::$ad secret'ı eksik"; exit 1; fi
           done
+          umask 077
           printf '%s\n' "$ANAHTAR" > "$RUNNER_TEMP/AuthKey.p8"
 
       # Hesabı API'yle hazırla: istenirse cihazı kaydet, üç kimlikte Family
@@ -105,9 +124,7 @@ jobs:
           CIHAZ_UDID: ${{ github.event.inputs.cihaz_udid }}
           CIHAZ_ADI: ${{ github.event.inputs.cihaz_adi }}
         run: |
-          python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q pyjwt cryptography
-          "$RUNNER_TEMP/py/bin/python" scripts/app-store-hazirla.py
+          "$RUNNER_TEMP/py/bin/python" -I scripts/app-store-hazirla.py
 
       # Arşiv **otomatik imzayla** (geliştirme) alınıyor, dışa aktarma onu
       # App Store dağıtım imzasıyla yeniden imzalıyor — Xcode'un kendi akışı.
@@ -128,6 +145,8 @@ jobs:
           ANAHTAR_KIMLIGI: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           YAYINCI: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           EKIP: ${{ secrets.APPLE_TEAM_ID }}
+          SURUM_ADI: ${{ steps.surum.outputs.ad }}
+          SURUM_NUMARASI: ${{ steps.surum.outputs.numara }}
         run: |
           xcodebuild archive \
             -project ios/App/App.xcodeproj \
@@ -141,8 +160,8 @@ jobs:
             -authenticationKeyIssuerID "$YAYINCI" \
             DEVELOPMENT_TEAM="$EKIP" \
             CODE_SIGN_STYLE=Automatic \
-            MARKETING_VERSION="${{ steps.surum.outputs.ad }}" \
-            CURRENT_PROJECT_VERSION="${{ steps.surum.outputs.numara }}"
+            MARKETING_VERSION="$SURUM_ADI" \
+            CURRENT_PROJECT_VERSION="$SURUM_NUMARASI"
 
       # Dışa aktarma iki kez: önce diske (denetim için), sonra yüklemeye.
       # Yükleme `destination: upload` ile tek adımda yapılıyor ve arkasında
