@@ -386,7 +386,17 @@ function yaziliSayiOku(kelimeler: Kelime[], basIndeks: number, metin: string): {
 
   if (imlec === basIndeks) return null
   const s = kelimeler[basIndeks + 1]
-  if (imlec === basIndeks + 1 && ilk.kucuk === 'bir' && yanYana(ilk, s) && (BELIRSIZ_BIR_SONRASI.has(s.kucuk) || /^deneme/.test(sadelestir(s.ham)))) {
+  // "akşam bir 20 daha" / "bir yirmi soru": rakam veya onluk/yüz/bin önündeki "bir"
+  // belirsiz belirteçtir, 1 sayılmaz; ardışık "bir iki tane" aralık kuralı için korunur.
+  const sonrakiBelirsizSayiMi =
+    s !== undefined &&
+    (/^\d+$/.test(s.kucuk) || ONLAR[s.kucuk] !== undefined || s.kucuk === 'yüz' || s.kucuk === 'yuz' || s.kucuk === 'bin')
+  if (
+    imlec === basIndeks + 1 &&
+    ilk.kucuk === 'bir' &&
+    yanYana(ilk, s) &&
+    (sonrakiBelirsizSayiMi || BELIRSIZ_BIR_SONRASI.has(s.kucuk) || /^deneme/.test(sadelestir(s.ham)))
+  ) {
     return null
   }
   return { metin: `${toplam}${sonEk}`, sonIndeks: imlec - 1 }
@@ -2901,7 +2911,7 @@ const GUNLUK_SORU_DERS_ADI = `(?:${SESLI_SORU_ADLARI
   .join('|')})(?:[a-z0-9]+)?`
 
 const GUNLUK_SORU_MASKE_DESENI = new RegExp(
-  `\\b(?:\\d+\\s+(?:tane\\s+)?soru\\w*|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:coz|yap|bitir|hallet|bak)\\w*` +
+  `\\b(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:coz|yap|bitir|hallet|bak)\\w*` +
     // Fiilden sonra gelen ders adı ("…çözdüm bugün paragraftan") ve o çalışmanın
     // sonucu ("…çözdüm 25 doğru") da günlük anlatıma aittir; ardından sayı gelen ad
     // ise deneme dersi olabileceği için alınmaz.

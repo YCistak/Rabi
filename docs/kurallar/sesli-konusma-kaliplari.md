@@ -88,7 +88,10 @@ Sayı rakamla veya yazıyla gelir: `50`, `elli`, `yüz yirmi`, `iki yüz`.
 Sonuç sayısında `20'si`, `20'sini`, `20'sinde`, `20 tanesi`, `20 tanesini`
 gibi iyelik biçimleri tanınır. Yaklaşık belirteçler (`yaklaşık`, `civarı`,
 `kadar`, `falan`, `küsur`, `gibi`) sayının dersle eşleşmesini bozmaz; Rabi
-yaklaşık söylenen sayıyı öğrencinin verdiği tam sayı olarak yazar.
+yaklaşık söylenen sayıyı öğrencinin verdiği tam sayı olarak yazar. Rakamla ya da
+onluk/yüz/bin yazımıyla başlayan bir sayının hemen önündeki `bir` (`akşam bir 20
+daha`, `bir yirmi soru`) belirsiz belirteçtir, `1` sayısına çevrilmez (yalnız
+ardışık aralık `bir iki tane` korunur).
 
 ### SONUÇ
 
@@ -319,6 +322,10 @@ mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
   sınav anlatımıdır, `anlasilmayan` sayılmaz.
 - Günlük `N soru çözdüm` kalıbı fiilden sonra gelen ders adını (`…çözdüm bugün
   paragraftan`) ve o çalışmanın sonucunu (`…çözdüm 25 doğru`) da kapsar.
+- Günlük `N soru çözdüm` kalıbı sayı ile fiil arasına ders adı aldığında
+  (`bugün de 40 soru matematik çözdüm`), fiilden sonra ders adı geldiğinde
+  (`…çözdüm bugün paragraftan`) ve o çalışmanın sonucunu (`…çözdüm 25 doğru`)
+  da kapsar. Deneme kipinde `N soru DERS çözdüm` Soru Takibi'ne yönlendirilir.
 
 ## BAĞLAM (kip verilmediğinde eski karma çözüm)
 
@@ -358,11 +365,15 @@ TEK ailedir ve ders kimliği adaylarına hem `'turkce'` hem `'edebiyat'` girer:
 
 ## SOHBET
 
-`merhaba/selam`, hâl sorma, teşekkür, veda, çalışmadım, moral ve yardım
-niyetleri veri çözümünden bağımsız tanınır. Niyetin yanında veri varsa kısa
-karşılama özetin başına gelir; veri yoksa yalnız samimi kısa cevap verilir,
-"anlayamadım" denmez. `merhaba abi`, `bu arada`, `neyse` ve `işte` dolgu veya
-sohbet sözüdür; çözülemeyen parça sayılmaz.
+`merhaba/selam`, hâl sorma, teşekkür, veda, çalışmadım, moral, onay, bitti
+ve yardım niyetleri veri çözümünden bağımsız tanınır. Niyetin yanında veri
+varsa kısa karşılama özetin başına gelir; veri yoksa yalnız samimi kısa cevap
+verilir, "anlayamadım" denmez. `merhaba abi`, `bu arada`, `neyse` ve `işte`
+dolgu veya sohbet sözüdür; çözülemeyen parça sayılmaz. Kısa kapanış kalıpları
+(`tamam bu kadar`, `hayır başka yok`, `yok o kadar`, `şimdilik bu kadar`, `başka
+bir şey yok`) `bitti` niyetidir. Deneme kipinde veri ve ders adı olmadan
+söylenen sınav/tür sözü (`tyt'ye girdim`, `denemeye girdim`) seçili şablonla
+tür onayı verir.
 
 Çalışmadım ailesi olumsuz fiil kökünden tanınır (`çöz/çalış/bak/gir/yap/oku` +
 `-medim`/`-emedim`: `çözemedim`, `çalışamadım`, `kimyaya bakmadım`). Cevap bağlama
@@ -377,14 +388,20 @@ plandır.
 
 | Önceki | Takip | Sonuç |
 | --- | --- | --- |
-| `matematik` (yalnız ders) | `40` / `40 soru 5 yanlış` | Matematik 40 (kurallarla doğru/yanlış) |
+| `matematik` / `bugün geometri çalıştım` / `bir de kimya` (sayısız ders) | `40` / `25 soru` / `eee 30 tane çözdüm` / `toplam 26 soru` | Ders 40 / 25 / 30 / 26 (kurallarla doğru/yanlış) |
+| `matematik 40 fizik` (veri + sayısız ders) | `25` | ilk veri kaydedilir, Rabi eksik dersi sorar; `25` Fizik'e yazılır |
 | `40` (soru kipi) | `matematik` | Matematik 40 |
 | `30 doğru 5 yanlış` (deneme) | `türkçe` | Türkçe 30/5 |
 | `kimya` (deneme) | `8 doğru 2 yanlış`, `8 2` | Kimya 8/2 (soru sayısını aşarsa bağlanmaz) |
-| `matematik 40` (tek ders, sonuçsuz; soru kipi) | `5 yanlış`, `hepsi doğru` | sonuç o derse yazılır |
-| tek derslik kayıt | `yok 30 değil 35` | son kayıtta 30 tek yerde geçiyorsa düzeltilir |
+| `eee türkçe otuz` (deneme, ders + tek sayı) | `otuz doğru beş yanlış` | "Türkçe 30 doğru mu?" sorusundan sonra Türkçe 30/5 |
+| `matematik 40` (tek ders, sonuçsuz; soru kipi) | `5 yanlış`, `5 i yanlış`, `hepsi doğru` | sonuç o derse yazılır |
+| tek derslik kayıt | `yok 30 değil 35` / `yok 25 değil 27` / `yok 5 değil 4` | son kayıtta eski sayı tek yerde (toplam/doğru/yanlış) geçiyorsa düzeltilir; boş yoksa (doğru+yanlış=toplam) yanlış değişince toplam sabit kalıp doğru yeniden hesaplanır |
 | kayıtta Matematik var | `yok matematik değil fizikti` | kayıt Fizik'e taşınır (Fizik yoksa) |
 | kayıtta Fizik var | `fiziği 25 yap` / `olsun` | eklenmez, değiştirilir |
+
+Takip mesajında sayı/sonuç etrafındaki dolgu, `toplam`/`tane`, ayrılmış iyelik
+ekleri (`5 i yanlış`) ve olumlu çalışma fiilleri (`çözdüm`, `yaptım`) atlanır;
+olumsuz sözler (`yok`, `değil`), süre/test/net birimleri atlanmaz.
 
 Bağlanmayanlar (belirsiz): iki ders söylenmiş mesajdan sonra dersi söylenmemiş
 sonuç; sonucu zaten olan derse ikinci sonuç; denemede dersi söylenmemiş sonuç
@@ -406,6 +423,8 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Ayraç (ders adından ya da `N soru`dan sonra, iki kipte) | `türkçe 32/4`, `fizik 20-4`, `edebiyat: 18/6`, `40 soru 32/6`, `Temel Matematik (40): 27/9/4` | `32 doğru 4 yanlış` (`27 doğru 9 yanlış 4 boş`) |
 | Madde imleri | `1) mat 25 6`, `a) türkçe 33-4`, `1. türkçe 34 5` | imler temizlenir (numaralı `1./2. tarih/coğrafya` hariç) |
 | İki çıplak sayı (yalnız deneme kipi, ders adından hemen sonra) | `türkçe 32 4`, `coğrafya 1 5 1` | `32 doğru 4 yanlış` |
+| Ayraç (ders adından ya da `N soru`dan sonra, iki kipte) | `türkçe 32/4`, `fizik 20-4`, `edebiyat: 18/6`, `40 soru 32/6` | `32 doğru 4 yanlış` |
+| İki çıplak sayı (yalnız deneme kipi, ders adından hemen sonra) | `türkçe 32 4`, `coğrafya 1 5 1`, `sos 15 2 boş 3` | `32 doğru 4 yanlış` (`boş 3` → `3 boş`) |
 | Ders kısaltması (ardından rakam gelirse) | `tr`, `edb`, `edeb`, `sos`, `tar`, `trh`, `fel`, `ing`, `biy`, `kmy`, `fzk`; dikte `biyolojik` | tam ders adı |
 | Yutulmuş harf | `doru`, `yanış`, `yalnış`, `yanlş`; sayıdan sonra `doğu`, `ned` | `doğru`, `yanlış`, `net` |
 | Düzeltme | `30 doğru yok yok 32 doğru`, `7 yanlış pardon 6 yanlış`, `40 değil 45 soru`, `fizik 30 yok 35`, `30 değil 35 yanlış söyledim`, `matematik yok yok önce fen` | yalnız düzeltilmiş değer |
