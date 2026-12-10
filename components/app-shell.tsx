@@ -62,6 +62,9 @@ import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
+import { YeniliklerPenceresi } from '@/components/yenilikler-penceresi'
+import { YENILIKLER_SURUMU, YENILIKLER_YAYINDA } from '@/lib/yenilikler'
+import { surumYeniMi } from '@/lib/surum-karsilastir'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import type { Ekran, Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
@@ -672,6 +675,19 @@ function RabiUygulamasi() {
   // sayfaya geçiyordu ve ekran kalkınca ana sayfa ortasından başlıyordu.
   // Ekran görünürken gövde kilitleniyor, kalkarken sayfa başa alınıyor.
   const acilisGorunur = !acilisBitti
+  const [yeniliklerAcik, setYeniliklerAcik] = useState(false)
+  const [okunanYeniliklerSurumu, setOkunanYeniliklerSurumu, yeniliklerHazir] = useYerelDepo(
+    ANAHTARLAR.okunanYeniliklerSurumu, '',
+  )
+  const yeniliklerOkundu = () => {
+    setOkunanYeniliklerSurumu((onceki) =>
+      typeof onceki !== 'string' || surumYeniMi(YENILIKLER_SURUMU, onceki) ? YENILIKLER_SURUMU : onceki,
+    )
+  }
+  const yeniliklerKapat = () => {
+    setYeniliklerAcik(false)
+    yeniliklerOkundu()
+  }
   const tanitimAcikti = useRef(false)
   // Çökme penceresi açıkken tur başlamıyor; pencere cevaplanınca
   // (`turBaslayabilir` döner) etki yeniden çalışıp turu başlatıyor.
@@ -699,6 +715,19 @@ function RabiUygulamasi() {
     turu yeniden açmıyor.
   */
   const pomodoroIsliyor = pomodoroDurumu?.canli === true
+  // Ana tur veya bir çalışma ekranı açıkken sürüm notu araya girmesin.
+  const anaSayfaHazir = acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi &&
+    gecis === 'yok' && sekme === 'ana' && ekran === null && denemeFormu === null &&
+    genelTest === null && !ozetAcik && !pomodoroIsliyor
+  const yeniliklerOtomatikAcilsin = YENILIKLER_YAYINDA && yeniliklerHazir &&
+    (typeof okunanYeniliklerSurumu !== 'string' || surumYeniMi(YENILIKLER_SURUMU, okunanYeniliklerSurumu)) &&
+    anaSayfaHazir &&
+    turBaslayabilir && !tanitim.tanitimdaMi && !tanitim.kapanisSuruyor &&
+    (tanitim.baslangic === 'bitti' || tanitim.baslangic === 'kapali')
+  useEffect(() => {
+    if (yeniliklerOtomatikAcilsin && !katmanVarMi()) setYeniliklerAcik(true)
+  }, [yeniliklerOtomatikAcilsin])
+
   useEffect(() => {
     if (!ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok' || !turBaslayabilir || tanitim.tanitimdaMi || tanitim.tamamlandi !== true) return
     const tur = miniTurSec({
@@ -1111,6 +1140,8 @@ function RabiUygulamasi() {
   ) : !ayarlar.kurulumTamamlandi ? (
     <Kurulum
       onBitir={({ ayarlar: secimler, okulYillari: girilenler, hedef: secilenHedef }) => {
+        // İlk kurulum bu sürümle yapıldıysa özellikler kullanıcıya güncelleme olarak sunulmaz.
+        if (YENILIKLER_YAYINDA) yeniliklerOkundu()
         setAyarlar((o) => ({
           ...ayarlariNormalize(o),
           ...secimler,
@@ -1477,6 +1508,7 @@ function RabiUygulamasi() {
                 bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
                 onYasalAc={() => setEkran('yasal')}
                 onGeriBildirimAc={() => setEkran('geri-bildirim')}
+                onYeniliklerAc={() => setYeniliklerAcik(true)}
                 onTanitimiBaslat={() => {
                   // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
                   tanitim.tanitimiSifirla()
@@ -1602,6 +1634,7 @@ function RabiUygulamasi() {
         />
       )}
       {acilisKatmani}
+      {yeniliklerAcik && !cokme.soruAcik && <YeniliklerPenceresi onKapat={yeniliklerKapat} />}
       <CokmeSorusu kol={cokme} />
       {/* Şerit açılış bitip kurulum tamamlanınca: kurulumun ortasına inen bir
           "güncelle" şeridi, ilk açılışta kullanıcıya iki iş birden verirdi. */}
