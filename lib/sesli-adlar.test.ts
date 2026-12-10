@@ -131,7 +131,9 @@ describe('sesli ad tablosu', () => {
 
   it('hiçbiri olmayan şablonda (AYT Sayısal, YDT) denemedeYok listesine "Türkçe" yazar', () => {
     for (const sablonId of ['ayt-say', 'ydt']) {
-      for (const ad of ['edebiyat', 'türkçe', 'türk dili ve edebiyatı', 'tde', 'paragraf']) {
+      // YDT'nin kendi paragraf bölümü var: orada "paragraf" YDT'ye yazılır (3. tur kuralı).
+      const adlar = ['edebiyat', 'türkçe', 'türk dili ve edebiyatı', 'tde', ...(sablonId === 'ydt' ? [] : ['paragraf'])]
+      for (const ad of adlar) {
         const c = sesliMetniCoz(`${ad} 20 doğru 3 yanlış`, {
           sablonlar: HAZIR_SABLONLAR,
           varsayilanSablonId: sablonId,
