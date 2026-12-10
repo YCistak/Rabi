@@ -16,11 +16,13 @@ import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.widget.RemoteViews
+import com.fluxifyinteractive.rabi.MainActivity
 import com.fluxifyinteractive.rabi.PomodoroKapanis
 import com.fluxifyinteractive.rabi.R
 import java.util.Locale
@@ -65,6 +67,12 @@ class OdakServisi : Service() {
     private var ders: String? = null
     /** "Çalışma", "Kısa mola"… — bildirimin ilk satırı. */
     private var asamaAdi = VARSAYILAN_ASAMA
+    /** Birlikte çalışmanın ortak turu; tek başına Pomodoro'da `null`. */
+    private var oda: OdaTuru? = null
+        set(deger) {
+            field = deger
+            odaSuruyor = deger != null && !duraklatildi
+        }
     private var ekranAcik = true
     private var sonYazilanSaniye = -1L
     private var sonSorgu = 0L
@@ -210,6 +218,11 @@ class OdakServisi : Service() {
             }
         }
 
+        if (eylem == EYLEM_ODA) {
+            odayiGoster(niyet)
+            return START_NOT_STICKY
+        }
+
         yasakli = niyet?.getStringArrayListExtra(EK_PAKETLER)?.toSet() ?: emptySet()
         bitisZamani = niyet?.getLongExtra(EK_BITIS, 0L) ?: 0L
         baslangicZamani = System.currentTimeMillis()
@@ -218,6 +231,7 @@ class OdakServisi : Service() {
         asamaAdi = niyet?.getStringExtra(EK_ASAMA)?.takeIf { it.isNotBlank() } ?: VARSAYILAN_ASAMA
         duraklatildi = false
         duraklamaKalanMs = 0L
+        oda = null
         sonYazilanSaniye = -1L
         sonSorgu = System.currentTimeMillis()
 
@@ -239,6 +253,43 @@ class OdakServisi : Service() {
     }
 
     /**
+     * Ortak turun bildirimi. Her değişiklikte (duraklama, gelen giden) bütün
+     * hâliyle yeniden gelir; servis ayaktaysa yalnız bildirim tazelenir. Engel
+     * ve Rahatsız Etme odada yok.
+     */
+    private fun odayiGoster(niyet: Intent) {
+        val simdi = System.currentTimeMillis()
+        yasakli = emptySet()
+        ders = null
+        katman?.gizle()
+        sesiGeriVer()
+        sesOdaginiBirak()
+        bitisZamani = niyet.getLongExtra(EK_BITIS, 0L)
+        duraklatildi = bitisZamani <= 0L
+        duraklamaKalanMs = if (duraklatildi) niyet.getLongExtra(EK_KALAN, 0L) else 0L
+        // Çubuk turun tamamını ölçer; ortasında katılan da baştan başlamış görmez.
+        toplamSureMs = niyet.getLongExtra(EK_TOPLAM, 0L)
+        baslangicZamani = (if (duraklatildi) simdi + duraklamaKalanMs else bitisZamani) - toplamSureMs
+        oda = OdaTuru(
+            anahtar = niyet.getStringExtra(EK_ANAHTAR).orEmpty(),
+            kiminle = niyet.getStringExtra(EK_KIMINLE).orEmpty(),
+            mola = niyet.getBooleanExtra(EK_MOLA, false),
+            sahip = niyet.getBooleanExtra(EK_SAHIP, false),
+        )
+        sonYazilanSaniye = -1L
+        if (turKurulu && !kapaniyor) {
+            bildirimiGuncelle()
+        } else {
+            kapaniyor = false
+            onPlanaGec()
+            turKurulu = true
+            calisiyor = true
+        }
+        elciler.removeCallbacks(dongu)
+        elciler.post(dongu)
+    }
+
+    /**
      * Uygulama görev listesinden silinince kilit kalkar.
      *
      * Ön plan servisi görev silinmesinden sağ çıkıyor: kullanıcı Rabi'yi
@@ -249,8 +300,15 @@ class OdakServisi : Service() {
      * `stopWithTask` bayrağı bilerek kullanılmadı: o bayrakla sistem servisi
      * doğrudan öldürüyor ve bu geri çağrı hiç gelmiyor, bekleyen seans bildirimi
      * de iptal edilemiyordu.
+     *
+     * İşleyen ortak tur bunun dışında: arkadaşlar çalışmayı sürdürüyor, sayaç ve
+     * bitiş zili de sürer; uygulama açılınca odaya dönülür (`tur-kaydi.ts`).
      */
     override fun onTaskRemoved(kokNiyet: Intent?) {
+        if (odaSuruyor) {
+            super.onTaskRemoved(kokNiyet)
+            return
+        }
         PomodoroKapanis.temizle(this)
         durdurKendini()
         super.onTaskRemoved(kokNiyet)
@@ -258,6 +316,7 @@ class OdakServisi : Service() {
 
     override fun onDestroy() {
         calisiyor = false
+        oda = null
         kapaniyor = true
         turKurulu = false
         // Tur bitti: telefon eski hâline dönsün. Molada susmaya devam eden bir
@@ -573,6 +632,10 @@ class OdakServisi : Service() {
      * düşündürüyor.
      */
     private fun baslikMetni(): String {
+        oda?.let { o ->
+            val durum = if (duraklatildi) "Duraklatıldı" else if (o.mola) "Mola" else ""
+            return listOf(durum, o.kiminle).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "Birlikte" }
+        }
         if (duraklatildi) return "Duraklatıldı"
         val dersAdi = ders
         return if (dersAdi.isNullOrBlank()) asamaAdi else "$asamaAdi · $dersAdi"
@@ -592,12 +655,20 @@ class OdakServisi : Service() {
         val baslik = baslikMetni()
         val oran = ilerleme()
 
-        val kucuk = RemoteViews(packageName, R.layout.pomodoro_bildirim)
+        // Ortak turun düzeni ayrı, görünüm kimlikleri aynı.
+        val odaTuru = oda
+        val kucuk = RemoteViews(
+            packageName,
+            if (odaTuru != null) R.layout.oda_bildirim else R.layout.pomodoro_bildirim,
+        )
         kucuk.setTextViewText(R.id.bildirim_asama, baslik)
         kucuk.setTextViewText(R.id.bildirim_sure, sure)
         kucuk.setProgressBar(R.id.bildirim_cubuk, 1000, oran, false)
 
-        val genis = RemoteViews(packageName, R.layout.pomodoro_bildirim_genis)
+        val genis = RemoteViews(
+            packageName,
+            if (odaTuru != null) R.layout.oda_bildirim_genis else R.layout.pomodoro_bildirim_genis,
+        )
         genis.setTextViewText(R.id.bildirim_genis_asama, baslik)
         genis.setTextViewText(R.id.bildirim_genis_sure, sure)
         genis.setProgressBar(R.id.bildirim_genis_cubuk, 1000, oran, false)
@@ -642,6 +713,18 @@ class OdakServisi : Service() {
             .setContentTitle(baslik)
             .setContentText("$sure kaldı")
 
+        if (odaTuru != null) {
+            if (odaTuru.sahip) {
+                yapici.addAction(
+                    if (duraklatildi) odaEylemi(android.R.drawable.ic_media_play, "Devam et", "devam", odaTuru)
+                    else odaEylemi(android.R.drawable.ic_media_pause, "Duraklat", "duraklat", odaTuru),
+                )
+            }
+            yapici.addAction(
+                odaEylemi(android.R.drawable.ic_menu_close_clear_cancel, "Ayrıl", "ayril", odaTuru),
+            )
+            return yapici.build()
+        }
         if (duraklatildi) {
             yapici.addAction(eylem(android.R.drawable.ic_media_play, "Devam et", EYLEM_DEVAM))
         } else {
@@ -681,6 +764,25 @@ class OdakServisi : Service() {
         ).build()
     }
 
+    /**
+     * Ortak turun düğmesi uygulamayı açar, komutu web uygular (`odaKomutuCoz`).
+     * Servis burada duraklatsaydı sayaç yalnız bu telefonda dururdu: odaya
+     * ulaşan bağlantı WebView'da ve kilitliyken ayakta olacağı kesin değil.
+     */
+    private fun odaEylemi(simge: Int, yazi: String, komut: String, tur: OdaTuru): Notification.Action {
+        val niyet = Intent(this, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setData(Uri.parse("rabi://oda/$komut?tur=${tur.anahtar}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val bekleyen = PendingIntent.getActivity(
+            this,
+            0,
+            niyet,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return Notification.Action.Builder(Icon.createWithResource(this, simge), yazi, bekleyen).build()
+    }
+
     private fun durdurKendini() {
         kapaniyor = true
         elciler.removeCallbacks(dongu)
@@ -690,7 +792,15 @@ class OdakServisi : Service() {
         stopSelf()
     }
 
+    private class OdaTuru(val anahtar: String, val kiminle: String, val mola: Boolean, val sahip: Boolean)
+
     companion object {
+        /** İşleyen ortak tur var: uygulama kapansa da sayaç ve zil kalır (`PomodoroKapanis`). */
+        @Volatile
+        @JvmStatic
+        var odaSuruyor = false
+            private set
+
         /** Web tarafı "kilit hâlâ ayakta mı" diye sorabilsin diye. */
         @Volatile
         var calisiyor = false
@@ -701,6 +811,12 @@ class OdakServisi : Service() {
         private const val EK_DERS = "ders"
         private const val EK_ASAMA = "asama"
         private const val EK_RAHATSIZ_ETME = "rahatsizEtme"
+        private const val EK_KALAN = "kalan"
+        private const val EK_TOPLAM = "toplam"
+        private const val EK_ANAHTAR = "anahtar"
+        private const val EK_KIMINLE = "kiminle"
+        private const val EK_MOLA = "mola"
+        private const val EK_SAHIP = "sahip"
         /** Komut bildirimden mi geldi — öyleyse web tarafına haber gidiyor. */
         private const val EK_BILDIR = "bildir"
         private const val BILDIRIM_ID = 4211
@@ -710,6 +826,7 @@ class OdakServisi : Service() {
         private const val EYLEM_DURAKLAT = "com.fluxifyinteractive.rabi.ODAK_DURAKLAT"
         private const val EYLEM_DEVAM = "com.fluxifyinteractive.rabi.ODAK_DEVAM"
         private const val EYLEM_BITIR = "com.fluxifyinteractive.rabi.ODAK_BITIR"
+        private const val EYLEM_ODA = "com.fluxifyinteractive.rabi.ODAK_ODA"
         private val DUGME_EYLEMLERI = setOf(EYLEM_DURAKLAT, EYLEM_DEVAM, EYLEM_BITIR)
 
         /** Web tarafının dinlediği komut adları (`lib/odak-kilidi.ts`). */
@@ -758,6 +875,31 @@ class OdakServisi : Service() {
                 .putExtra(EK_ASAMA, asama)
                 .putExtra(EK_RAHATSIZ_ETME, rahatsizEtme)
             baglam.startForegroundService(niyet)
+        }
+
+        /** Ortak tur; `bitisZamani` 0 ise duraklatılmış ve `kalanMs` geçerli. */
+        fun odaGoster(
+            baglam: Context,
+            anahtar: String,
+            bitisZamani: Long,
+            kalanMs: Long,
+            toplamMs: Long,
+            mola: Boolean,
+            sahip: Boolean,
+            kiminle: String,
+        ) {
+            val niyet = Intent(baglam, OdakServisi::class.java)
+                .setAction(EYLEM_ODA)
+                .putExtra(EK_ANAHTAR, anahtar)
+                .putExtra(EK_BITIS, bitisZamani)
+                .putExtra(EK_KALAN, kalanMs)
+                .putExtra(EK_TOPLAM, toplamMs)
+                .putExtra(EK_MOLA, mola)
+                .putExtra(EK_SAHIP, sahip)
+                .putExtra(EK_KIMINLE, kiminle)
+            // Ayaktaki servise arka plandan da komut gidebiliyor; yeni ön plan
+            // servisini Android 12+ yalnız uygulama öndeyken başlattırıyor.
+            if (calisiyor) baglam.startService(niyet) else baglam.startForegroundService(niyet)
         }
 
         /**

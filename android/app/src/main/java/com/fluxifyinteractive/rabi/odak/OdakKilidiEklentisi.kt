@@ -92,6 +92,22 @@ class OdakKilidiEklentisi : Plugin() {
         cagri.resolve(JSObject().put("basladi", true))
     }
 
+    /** Birlikte çalışmanın ortak turu (`odaSayaciniGoster`). Web'den süreler saniye, bitiş epoch ms. */
+    @PluginMethod
+    fun odaGoster(cagri: PluginCall) {
+        OdakServisi.odaGoster(
+            context,
+            anahtar = cagri.getString("anahtar").orEmpty(),
+            bitisZamani = cagri.getLong("bitisZamani") ?: 0L,
+            kalanMs = ((cagri.getDouble("kalanSaniye") ?: 0.0) * 1000).toLong(),
+            toplamMs = ((cagri.getDouble("toplamSaniye") ?: 0.0) * 1000).toLong(),
+            mola = cagri.getBoolean("mola", false) == true,
+            sahip = cagri.getBoolean("sahip", false) == true,
+            kiminle = cagri.getString("kiminle").orEmpty(),
+        )
+        cagri.resolve(JSObject().put("basladi", true))
+    }
+
     /**
      * Sayaç duraklatıldı — uygulamanın kendi düğmesinden.
      *

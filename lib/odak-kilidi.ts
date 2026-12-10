@@ -238,7 +238,8 @@ export async function odaSayaciniGoster(g: OdaSayacGosterimi): Promise<void> {
   try {
     await eklenti.odaGoster({
       anahtar: g.anahtar,
-      bitisZamani: g.bitisZamani ?? 0,
+      // Sunucu saati farkı küsuratlı olabilir; eklenti tam sayı okuyor (`getLong`).
+      bitisZamani: Math.round(g.bitisZamani ?? 0),
       kalanSaniye: g.kalanSaniye,
       toplamSaniye: g.toplamSaniye,
       mola: g.mola,
