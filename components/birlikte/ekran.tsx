@@ -223,11 +223,9 @@ function OdaIci({
         {oda.bilgi && <Not tur={oda.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{oda.bilgi.metin}</Not>}
       </div>
 
-      {!yayik && (
-        <p className="-mt-1 text-center text-[22px] font-extrabold tracking-tight" aria-live="polite">
-          {isliyor ? (sayac.asama === 'mola' ? 'Mola zamanı' : `${calisanSayisi} kişi çalışıyor`) : sayac.durum === 'duraklatildi' ? 'Duraklatıldı' : altYazi === 'mola bitti' ? 'Mola bitti' : 'Tur bitti'}
-        </p>
-      )}
+      <p className={cn('-mt-1 h-8 text-center text-[22px] font-extrabold tracking-tight', yayik && 'invisible')} aria-live="polite">
+        {yayik ? '' : isliyor ? (sayac.asama === 'mola' ? 'Mola zamanı' : `${calisanSayisi} kişi çalışıyor`) : sayac.durum === 'duraklatildi' ? 'Duraklatıldı' : altYazi === 'mola bitti' ? 'Mola bitti' : 'Tur bitti'}
+      </p>
 
       <Yorunge
         yayik={yayik}
@@ -437,12 +435,19 @@ const SAAT = 240
 const YER = 52
 /** Halkada yerin merkezi: altındaki ad, saatin ilerleme çizgisine değmesin. */
 const HALKA_R = 172
-const ACIK_R = 168
-const ACIK_KAYMA = -32
-const ACIK_OLCEK = 0.76
+/**
+ * Açıkken yerler saatten uzakta ve dikeye yakın (yanlara açılsalar ekrandan
+ * taşarlardı), saat küçük. Başlayınca saat büyüyor, yerler içeri ve yana
+ * süzülüp halkaya oturuyor.
+ */
+const ACIK_R = 184
+const ACIK_KAYMA = 12
+const ACIK_OLCEK = 0.72
 const ACILAR = [180, 0, -52, 52, -128, 128] as const
 const GECIS = 'transform 1000ms cubic-bezier(.22,.8,.24,1)'
-const YUKSEKLIK = 2 * (HALKA_R + YER / 2) + 22
+const YUKSEKLIK = 2 * (ACIK_R + YER / 2) + 22
+/** Yan yerleri en yakın dikeye (üst ya da alt) doğru kaydırır. */
+const acikAci = (a: number) => (a === 0 || a === 180 ? a : a + Math.sign(a) * (Math.abs(a) > 90 ? ACIK_KAYMA : -ACIK_KAYMA))
 
 type Yer =
   | { tur: 'uye'; uid: string; ad: string; ben: boolean; sahip: boolean; onSec?: () => void }
@@ -465,7 +470,7 @@ function Yorunge({ yayik, sayac, yerler }: { yayik: boolean; sayac: ReactNode; y
       </div>
       <ul aria-label="Odadakiler">
         {yerler.map((y, i) => {
-          const aci = ACILAR[i]! + (yayik ? ACIK_KAYMA : 0)
+          const aci = yayik ? acikAci(ACILAR[i]!) : ACILAR[i]!
           return (
             <li
               key={y.tur === 'bos' ? `bos-${i}` : y.uid}

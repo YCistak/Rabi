@@ -488,12 +488,12 @@ function ArkadasIslemleri({ ark, kisi, acik: menuAcik, onKapat, onGitti }: { ark
     <>
       {menuAcik && (
         <AltPencere etiket={`@${kisi.ad} için işlemler`} onKapat={() => { kapat(); onKapat() }}>
-          <Buton bicim="hayalet" className="h-12 w-full justify-start px-3 text-[15px]" disabled={ark.mesgul} onClick={() => sec('cikar')}>
+          <Buton bicim="hayalet" className="h-12 w-full justify-start px-3 text-[15px] text-foreground" disabled={ark.mesgul} onClick={() => sec('cikar')}>
             Arkadaşlıktan çıkar
           </Buton>
           <Buton
             bicim="hayalet"
-            className="h-12 w-full justify-start px-3 text-[15px]"
+            className="h-12 w-full justify-start px-3 text-[15px] text-foreground"
             aria-expanded={acik === 'sikayet'}
             disabled={ark.mesgul}
             onClick={() => sec('sikayet')}
