@@ -162,6 +162,7 @@ describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
     ['mat 40 soru: 32✔️ 8❌', 'soru', 'mat 40 soru: 32 doğru 8 yanlış'],
     ['geo 25 soru dğ 20 yn 5', 'soru', 'geo 25 soru 20 doğru 5 yanlış'],
     ['matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru', 'soru', 'matematikten 30 soru çözdüm 25 doğru'],
+    ['fen 12 3 sos 15 2 boş 3 toplam 61,5 net', 'deneme', 'fen 12 doğru 3 yanlış sosyal 15 doğru 2 yanlış 3 boş toplam 61,5 net'],
   ] as const)('%s', (girdi, kip, beklenen) => {
     expect(sesliOnisle(girdi, kip)).toBe(beklenen)
   })
