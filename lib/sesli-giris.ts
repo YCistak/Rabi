@@ -1088,8 +1088,18 @@ function sonucIzVarMi(metin: string): boolean {
 const DUZELTME_SOZU_DESENI = /(?<![a-z0-9])(?:yok|pardon|degil|hayir|aslinda|yani|dur|bekle|sey|karistirdim|yanlis\s+soyledim)(?![a-z0-9])/
 // Dersin tamamen boş bırakıldığını kesin söyleyen sözler. "hiç" olmadan
 // "yapmadım" ya da "vaktim yetmedi" yalnız kayıt dışı bırakılır, 0/0 uydurulmaz.
+// Olumsuzu ("hepsini boş bırakmadım", "tamamı boş değil") tersini söyler; 0/0 değildir.
 const BOS_TEST_DESENI =
-  /(?<![a-z0-9])(?:hic\s+(?:yap|coz|bak|dokun|gir|isaretle)[a-z]*?(?:a|e)?m[ae][a-z]*|(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?|tamamen|komple)\s+bos\w*)(?![a-z0-9])/
+  /(?<![a-z0-9])(?:hic\s+(?:yap|coz|bak|dokun|gir|isaretle)[a-z]*?(?:a|e)?m[ae][a-z]*|(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?|tamamen|komple)\s+bos\w*(?!\s+(?:birak|kal|gec)m[ae]|\s+degil))(?![a-z0-9])/
+
+/**
+ * Yalnız boş sayısı taşıyan parça ("10 boş", "12 boşum var"). Denemede boş
+ * kaydedilmediği için dersi söylenmemiş böyle bir parça kullanıcıya sorulmaz.
+ */
+function yalnizBosMu(metin: string): boolean {
+  const ogeler = araliktakiSayilar(metin, 0, metin.length)
+  return ogeler.length > 0 && ogeler.every((o) => o.tur === 'bos') && !/(?:dogru|yanlis)/.test(metin)
+}
 
 /**
  * Bir ders parçasında ikinci bir doğru/yanlış takımı varsa ilkini derse,
@@ -1111,8 +1121,14 @@ function ikinciSonucuAyir(parca: string): number | null {
 // Matematik/Türkçe testinin alt bölümleri: ayrı söylenen iki bölüm aynı derse toplanır.
 const ALT_BOLUM_DESENI = /^(?:geometri|geo|problem|paragraf|dil\s*bilgi)/
 
+/**
+ * Deneme ders sonucu. `bos` kaydedilmez; yalnız soru sayısı denetimine girer
+ * (d + y + b dersin soru sayısını aşıyorsa sonuç imkânsızdır → `fazlaSoru`).
+ */
+type DenemeSayilari = { dogru: number; yanlis: number; bos: number }
+
 /** Deneme ders parçasından doğru/yanlış çıkarır; tek ve belirsiz sayılarda uydurmayıp `null` döner. */
-function denemeSayilariCoz(hamParca: string, soruSayisi: number): { dogru: number; yanlis: number } | null {
+function denemeSayilariCoz(hamParca: string, soruSayisi: number): DenemeSayilari | null {
   const parca = denemeParcasiniDuzenle(hamParca)
   const ogeler = araliktakiSayilar(parca, 0, parca.length)
   if (ogeler.some((o) => o.tur === 'ulestirme')) return null
@@ -1129,25 +1145,29 @@ function denemeSayilariCoz(hamParca: string, soruSayisi: number): { dogru: numbe
     if (kalan === 'yanlis') y = kalanSayi
     if (kalan === 'bos') b = kalanSayi
   }
+  const bos = b ?? 0
   if (hepsiDogru) {
     if ((d !== null && d !== soruSayisi) || yalinar.some((o) => o.deger !== soruSayisi && o.deger !== 0)) return null
-    return { dogru: soruSayisi, yanlis: 0 }
+    return { dogru: soruSayisi, yanlis: 0, bos }
   }
 
-  if (d !== null && y !== null) return b !== null && d + y + b !== soruSayisi ? null : { dogru: d, yanlis: y }
-  if (d !== null && b !== null) return soruSayisi - d - b < 0 ? null : { dogru: d, yanlis: soruSayisi - d - b }
-  if (y !== null && b !== null) return soruSayisi - y - b < 0 ? null : { dogru: soruSayisi - y - b, yanlis: y }
+  // Boş yalnız söylenen sonucu taşır: d + y + b'nin soru sayısına eşit olması
+  // beklenmez (öğrenci boşu yuvarlak ya da kısmen söyler) ve eksik doğru/yanlışı
+  // tamamlamak için kullanılmaz. "20 doğru 2 boş" 20/0'dır; 18 yanlış uydurulmaz.
+  if (d !== null && y !== null) return { dogru: d, yanlis: y, bos }
   // Denemede yalnız doğru söylendiyse yanlış, yalnız yanlış söylendiyse doğru
   // sıfırdır; yanına çıplak sayı eklenmişse hangisi olduğu belirsiz kalır.
-  if (yalinar.length === 0 && b === null && d !== null && y === null) return { dogru: d, yanlis: 0 }
-  if (yalinar.length === 0 && b === null && y !== null && d === null) return { dogru: 0, yanlis: y }
-  if (d === soruSayisi) return { dogru: d, yanlis: 0 }
-  if (y === soruSayisi) return { dogru: 0, yanlis: y }
+  if (yalinar.length === 0 && d !== null && y === null) return { dogru: d, yanlis: 0, bos }
+  if (yalinar.length === 0 && y !== null && d === null) return { dogru: 0, yanlis: y, bos }
+  if (d === soruSayisi) return { dogru: d, yanlis: 0, bos }
+  if (y === soruSayisi) return { dogru: 0, yanlis: y, bos }
+  // Testin tamamı boş ("matematik 40 boş") 0/0'dır; daha az boş tek başına sonuç değildir.
+  if (yalinar.length === 0 && d === null && y === null && b === soruSayisi) return { dogru: 0, yanlis: 0, bos }
   if (d !== null || y !== null || b !== null) return null
 
-  if (yalinar.length === 2) return { dogru: yalinar[0]!.deger, yanlis: yalinar[1]!.deger }
+  if (yalinar.length === 2) return { dogru: yalinar[0]!.deger, yanlis: yalinar[1]!.deger, bos: 0 }
   if (yalinar.length === 3 && yalinar[0]!.deger + yalinar[1]!.deger + yalinar[2]!.deger === soruSayisi) {
-    return { dogru: yalinar[0]!.deger, yanlis: yalinar[1]!.deger }
+    return { dogru: yalinar[0]!.deger, yanlis: yalinar[1]!.deger, bos: yalinar[2]!.deger }
   }
   return null
 }
@@ -1163,13 +1183,13 @@ function dersArasindaSonucMu(metin: string): boolean {
 }
 
 /** Toplu grupta yalnız doğru veya yanlış söylense de öteki değer sıfırdır; net asla sonuç sayılmaz. */
-function topluSonuclariCoz(parca: string, soruSayisi: number): { dogru: number; yanlis: number } | null {
+function topluSonuclariCoz(parca: string, soruSayisi: number): DenemeSayilari | null {
   const tam = denemeSayilariCoz(parca, soruSayisi)
   if (tam) return tam
   const ayrilan = etiketleriAyir(araliktakiSayilar(parca, 0, parca.length))
   if (!ayrilan || ayrilan.toplamlar.length > 0 || ayrilan.b !== null || ayrilan.kalan !== undefined || ayrilan.hepsiDogru) return null
-  if (ayrilan.d !== null && ayrilan.y === null && ayrilan.d <= soruSayisi) return { dogru: ayrilan.d, yanlis: 0 }
-  if (ayrilan.y !== null && ayrilan.d === null && ayrilan.y <= soruSayisi) return { dogru: 0, yanlis: ayrilan.y }
+  if (ayrilan.d !== null && ayrilan.y === null && ayrilan.d <= soruSayisi) return { dogru: ayrilan.d, yanlis: 0, bos: 0 }
+  if (ayrilan.y !== null && ayrilan.d === null && ayrilan.y <= soruSayisi) return { dogru: 0, yanlis: ayrilan.y, bos: 0 }
   return null
 }
 
@@ -1191,6 +1211,11 @@ function parcaAnlamliSonu(parca: string): number {
   const son = [...parca.matchAll(desen)].pop()
   return son?.index !== undefined ? son.index + son[0].length : parca.length
 }
+
+// Ders adı ile ardındaki net arasında kalabilecek sözler: bağlaç ve boş sayısı.
+const DERS_NETI_ARASI_DESENI = new RegExp(
+  `^[\\s,]*(?:\\d+${SAYI_ARA_EK_DESENI}?\\s*bos\\w*(?:\\s+(?:var|birak\\w*|gec\\w*|kaldi))?[\\s,]*)?(?:(?:d[ea]|ise|sadece)\\s+)?$`,
+)
 
 /** Çözülemeyen ders parçalarını yalıtarak denemeyi çözer; tamamen boş denemeleri `anlasilmayan`a atar. */
 function denemeBolumleriniCoz(
@@ -1227,10 +1252,13 @@ function denemeBolumleriniCoz(
   }
   const bulunanEtiketleri = new Map<string, Set<string>>()
 
-  const kayitEkle = (hedef: SablonDers | null, sayilar: { dogru: number; yanlis: number } | null, hamParca: string, etiket = '') => {
+  const kayitEkle = (hedef: SablonDers | null, cozulen: DenemeSayilari | null, hamParca: string, etiket = '') => {
     const sinir = sablon.tur === 'okul' ? EN_COK_SORU : Math.min(hedef?.soruSayisi ?? EN_COK_SORU, EN_COK_SORU)
-    if (!hedef || !sayilar || sayilar.dogru < 0 || sayilar.yanlis < 0 || sayilar.dogru + sayilar.yanlis > sinir) {
-      if (kipliDeneme && hedef && sayilar && sayilar.dogru + sayilar.yanlis > sinir && sablon.tur !== 'okul') {
+    // Boş kayda girmez ama söylenen d + y + b soru sayısını aşıyorsa sonuç imkânsızdır.
+    const sayilar = cozulen ? { dogru: cozulen.dogru, yanlis: cozulen.yanlis } : null
+    const soruToplami = cozulen ? cozulen.dogru + cozulen.yanlis + cozulen.bos : 0
+    if (!hedef || !sayilar || sayilar.dogru < 0 || sayilar.yanlis < 0 || soruToplami > sinir) {
+      if (kipliDeneme && hedef && sayilar && soruToplami > sinir && sablon.tur !== 'okul') {
         fazlaSoru.set(hedef.ad, hedef.soruSayisi)
         return
       }
@@ -1330,7 +1358,8 @@ function denemeBolumleriniCoz(
         sablon.dersler.length > 1 &&
         !net.toplamSozu &&
         !/(?<![a-z0-9])(?:toplam\w*|genel|tyt|ayt|ydt|deneme\w*)(?:'?[a-z]+)?\s*$/.test(hamDenemeMetni.slice(0, net.bas)) &&
-        adBitisleri.some((son) => son <= net.bas && /^[\s,]*(?:(?:d[ea]|ise|sadece)\s+)?$/.test(temizMetin.slice(son, net.bas))),
+        // Araya yalnız boş sayısı girebilir ("türkçe 5 boş 30 net"): boş sonuç değildir.
+        adBitisleri.some((son) => son <= net.bas && DERS_NETI_ARASI_DESENI.test(temizMetin.slice(son, net.bas))),
     )
     const toplamNetAdayi = [...netler].sort((a, b) => Number(b.toplamSozu) - Number(a.toplamSozu) || a.bas - b.bas).find((net) => !dersNetleri.includes(net))
     if (toplamNet === null && toplamNetAdayi && toplamNetAdayi.deger >= 0 && toplamNetAdayi.deger <= EN_COK_SORU) toplamNet = toplamNetAdayi.deger
@@ -1409,7 +1438,7 @@ function denemeBolumleriniCoz(
       if (!/\d/.test(duzenli) && !HEPSI_DOGRU_DESENI.test(duzenli)) {
         // Sayısız ad: tamamen boş bırakılan test 0/0'dır; ders neti açıklama ister;
         // "fende fizik …" başlığı, vazgeçilen ya da yapılmayan ders ise kayıt dışı kalır.
-        if (bulgu.hedef && BOS_TEST_DESENI.test(parca)) kayitEkle(bulgu.hedef, { dogru: 0, yanlis: 0 }, hamParca, etiket)
+        if (bulgu.hedef && BOS_TEST_DESENI.test(parca)) kayitEkle(bulgu.hedef, { dogru: 0, yanlis: 0, bos: 0 }, hamParca, etiket)
         else if (dersNetiVarMi(bulgu.son, parcaSon)) anlasilmayan.add(hazir.hamKesit(bolum.bas + bulgu.bas, bolum.bas + parcaSon))
         else sessizAtlananlar.add(hazir.hamKesit(bolum.bas + bulgu.bas, bolum.bas + parcaSon))
         continue
@@ -1419,7 +1448,7 @@ function denemeBolumleriniCoz(
       if (ikinci !== null && kaynak === temizMetin.slice(kaynakBas, kaynakSon)) {
         const artik = duzenli.slice(ikinci)
         const artikHam = hazir.hamKesit(bolum.bas + kaynakBas + ikinci, bolum.bas + kaynakBas + ikinci + parcaAnlamliSonu(artik))
-        if (artikHam) anlasilmayan.add(artikHam)
+        if (artikHam && !yalnizBosMu(artik)) anlasilmayan.add(artikHam)
         const ilkTakim = duzenli.slice(0, ikinci)
         const ilkHam = hazir.hamKesit(bolum.bas + bulgu.bas, bolum.bas + kaynakBas + parcaAnlamliSonu(ilkTakim))
         kayitEkle(bulgu.hedef, bulgu.hedef ? denemeSayilariCoz(ilkTakim, bulgu.hedef.soruSayisi) : null, ilkHam, etiket)
@@ -1468,11 +1497,11 @@ function denemeBolumleriniCoz(
         if (hamParca) anlasilmayan.add(hamParca)
         continue
       }
-      if (sayilar.dogru + sayilar.yanlis > soruSayisi) {
+      if (sayilar.dogru + sayilar.yanlis + sayilar.bos > soruSayisi) {
         if (hamParca) anlasilmayan.add(hamParca)
         continue
       }
-      toplu.set(bulgu.grup, { grup: bulgu.grup, ...sayilar })
+      toplu.set(bulgu.grup, { grup: bulgu.grup, dogru: sayilar.dogru, yanlis: sayilar.yanlis })
     }
 
     // Hiçbir ada bağlanmayan sonuç ("deneme çözdüm 30 doğru 5 yanlış") bir derse
@@ -1482,7 +1511,8 @@ function denemeBolumleriniCoz(
       if (sonucIzVarMi(denemeParcasiniDuzenle(onBolge))) {
         const ilkSayi = /\d|(?:dogru|yanlis|bos)/.exec(onBolge)?.index ?? 0
         const ham = hazir.hamKesit(bolum.bas + ilkSayi, bolum.bas + parcaAnlamliSonu(onBolge))
-        if (ham) anlasilmayan.add(ham)
+        // Yalnız boş ("toplam 85 net 10 boş") kaydedilmez; başka veri yoksa yine sorulur.
+        if (ham) (yalnizBosMu(onBolge) ? sessizAtlananlar : anlasilmayan).add(ham)
       }
     }
   }

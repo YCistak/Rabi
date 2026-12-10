@@ -217,6 +217,8 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 | yapılmayan / başlık | `kimya yapmadım`, `fene girmedim`, `fenden fizik 4 doğru…` | ad kayıt dışı, anlaşılmayan değil |
 | alt bölüm | `geometri 8 doğru 2 yanlış matematik 20 doğru 6 yanlış` | Matematik 28/8 (soru sayısını aşmıyorsa) |
 | toplam net | `toplam netim 85`, `toplam 80 net`, `ydt'den 60 net` | toplamNet |
+| boşlu sonuç | `matematik 20 doğru 5 yanlış 2 boş`, `20D5Y2B`, `2 boşum var 30 doğru 5 yanlış`, `boş 4`, `fen 10 doğru 4 yanlış 2 boş` | 20/5 (boş kaydedilmez) |
+| boş yok | `boşum yok`, `hiç boş bırakmadım`, `boşları saymadım` | sonucu değiştirmez |
 
 - Tek etiketin yanına etiketsiz bir sayı eklenmişse (`türkçe 30 doğru 5`) hangisi
   olduğu belirsizdir: parça `anlasilmayan`a gider. Tek çıplak sayı (`türkçe 25`) da öyle.
@@ -231,6 +233,15 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
   dersi düşürmez. Parçada düzeltme sözü (`yok`, `pardon`, `değil`) varsa takımlar ayrılmaz.
 - Dersin soru sayısını aşan sonuç (`türkçe 38 doğru 5 yanlış`) kaydedilmez; Rabi
   `fazlaSoru` ile "Türkçe en fazla 40 soru" der (anlaşılmayan değildir).
+- **Boş** yalnız denetime girer, kayda girmez: d + y + b dersin soru sayısına eşit
+  olmak zorunda değildir (`matematik 20 doğru 5 yanlış 2 boş` → 20/5), aşarsa
+  `fazlaSoru`dur (`fizik 3 doğru 1 yanlış 4 boş`). Boş eksik doğru/yanlışı
+  tamamlamaz: `20 doğru 2 boş` → 20/0, `5 yanlış 2 boş` → 0/5. Yalnız boş sonuç
+  değildir (`türkçe 2 boş` sorulur); testin tamamı boşsa (`matematik 40 boş`) 0/0.
+  Olumsuzu (`hepsini boş bırakmadım`, `tamamı boş değil`) 0/0 değildir.
+- Dersi söylenmemiş yalnız boş (`toplam 85 net 10 boş`) başka veri varken sorulmaz;
+  mesajda başka veri yoksa sorulur. Ad ile netin arasına giren boş (`türkçe 5 boş 30 net`)
+  neti toplam net yapmaz; o dersin netidir.
 - `tarih 2 doğru` gibi ad numarası sanılan sayıdan sonra sonuç etiketi geliyorsa sayı sonuçtur.
 - Süre (`2 saat çalıştım`) deneme sonucu değildir; sayılara karışmaz, `anlasilmayan`a gider.
 - Günlük `N soru çözdüm` kalıbı fiilden sonra gelen ders adını (`…çözdüm bugün

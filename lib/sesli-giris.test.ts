@@ -891,4 +891,47 @@ describe('deneme kipi: anlam kuralları', () => {
       { ad: 'Türk Dili ve Edebiyatı', soruSayisi: 24 },
     ])
   })
+
+  it('boş kaydedilmez; d + y + b soru sayısına eşit olmak zorunda değildir', () => {
+    // Eskiden d + y + b tam soru sayısı değilse ders tümüyle anlaşılmayana düşüyordu.
+    expect(dersler('matematik 20 doğru 5 yanlış 2 boş')).toEqual([{ dersId: 'matematik', dogru: 20, yanlis: 5 }])
+    expect(dersler('fizik 3 doğru 1 yanlış 2 boş')).toEqual([{ dersId: 'fizik', dogru: 3, yanlis: 1 }])
+    expect(dersler('mat 20D5Y2B')).toEqual([{ dersId: 'matematik', dogru: 20, yanlis: 5 }])
+    expect(dersler('2 boş 20 doğru 5 yanlış türkçe')).toEqual([{ dersId: 'turkce', dogru: 20, yanlis: 5 }])
+    expect(dersler('türkçede 2 boşum var 30 doğru 5 yanlış')).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 5 }])
+    expect(dersler('matematik 20 doğru 5 yanlış 5 tane boş bıraktım')).toEqual([{ dersId: 'matematik', dogru: 20, yanlis: 5 }])
+    expect(dersler('matematik 20 doğru 5 yanlış hiç boş bırakmadım')).toEqual([{ dersId: 'matematik', dogru: 20, yanlis: 5 }])
+    expect(denemeCoz('fen 10 doğru 4 yanlış 2 boş').deneme?.toplu).toEqual([{ grup: 'fen', dogru: 10, yanlis: 4 }])
+    expect(dersler('matematik 30 doğru 5 yanlış 2 boş', 'ayt-say')).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 5 }])
+  })
+
+  it('boş eksik doğru/yanlışı tamamlamaz; tamamı boş 0/0, fazlası fazlaSoru', () => {
+    // "20 doğru 2 boş": kalan 18 soru yanlış diye uydurulmaz.
+    expect(dersler('matematik 20 doğru 2 boş')).toEqual([{ dersId: 'matematik', dogru: 20, yanlis: 0 }])
+    expect(dersler('matematik 5 yanlış 2 boş')).toEqual([{ dersId: 'matematik', dogru: 0, yanlis: 5 }])
+    expect(dersler('matematik 40 boş türkçe 30 doğru 5 yanlış')).toEqual([
+      { dersId: 'turkce', dogru: 30, yanlis: 5 },
+      { dersId: 'matematik', dogru: 0, yanlis: 0 },
+    ])
+    expect(denemeCoz('türkçe 2 boş').anlasilmayan).toEqual(['türkçe 2 boş'])
+    const fazla = denemeCoz('fizik 3 doğru 1 yanlış 4 boş')
+    expect(fazla.fazlaSoru).toEqual([{ ad: 'Fizik', soruSayisi: 7 }])
+    expect(fazla.anlasilmayan).toEqual([])
+    // Toplu grup için aşım eskisi gibi anlaşılmayandır.
+    expect(denemeCoz('fen 10 doğru 4 yanlış 8 boş')).toMatchObject({ anlasilmayan: ['fen 10 doğru 4 yanlış 8 boş'], deneme: { toplu: [] } })
+  })
+
+  it('boşla ilgili kör noktalar: olumsuz "hepsini boş", boşlu ders neti, dersi söylenmemiş boş', () => {
+    expect(dersler('matematiğin hepsini boş bırakmadım türkçe 30 doğru 5 yanlış')).toEqual([
+      { dersId: 'turkce', dogru: 30, yanlis: 5 },
+    ])
+    // Ad + boş + net yine o dersin netidir: toplam net sayılmaz.
+    const bosluNet = denemeCoz('türkçe 5 boş 30 net')
+    expect(bosluNet.deneme?.toplamNet ?? null).toBeNull()
+    expect(bosluNet.anlasilmayan).toEqual(['türkçe 5 boş'])
+    // Dersi söylenmemiş yalnız boş kaydedilmez; başka veri varken sorulmaz.
+    expect(denemeCoz('toplam 85 net 10 boş')).toMatchObject({ anlasilmayan: [], deneme: { toplamNet: 85 } })
+    expect(denemeCoz('türkçe 30 doğru 5 yanlış 2 boş 1 boş').anlasilmayan).toEqual([])
+    expect(denemeCoz('10 boşum var').anlasilmayan).toEqual(['10 boşum var'])
+  })
 })
