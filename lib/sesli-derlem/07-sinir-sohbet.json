@@ -24,7 +24,7 @@
   {"metin":"edebiyat 20 doğru 3 yanlış tarih 8 doğru 2 yanlış ayrıca 100 soru çözdüm bugün paragraftan","kip":"deneme","sablon":"ayt-ea","deneme":[{"dersId":"edebiyat","dogru":20,"yanlis":3},{"dersId":"tarih1","dogru":8,"yanlis":2}],"yanlisYer":"soru"},
   {"metin":"deneme değil ya bugün 70 soru çözdüm biyolojiden","kip":"deneme","sablon":"tyt","deneme":[],"yanlisYer":"soru"},
   {"metin":"türkçe 34 3 mat 30 6 bir de 2 saat çalıştım","kip":"deneme","sablon":"tyt","deneme":[{"dersId":"turkce","dogru":34,"yanlis":3},{"dersId":"matematik","dogru":30,"yanlis":6}],"anlasilmayanVar":true,"not":"süre soru/deneme bilgisi değil; günlük soru da değil, anlaşılmayan"},
-  {"metin":"tyt denemesi türkçe 30 doğru 4 yanlış","kip":"deneme","sablon":"ayt-ea","deneme":[{"dersId":"edebiyat","dogru":30,"yanlis":4}],"not":"seçili şablon değişmez; AYT-ea'da Türkçe → edebiyat"},
+  {"metin":"tyt denemesi türkçe 30 doğru 4 yanlış","kip":"deneme","sablon":"ayt-ea","deneme":[],"fazlaSoru":[{"ad":"Türk Dili ve Edebiyatı","soruSayisi":24}],"not":"seçili şablon değişmez; AYT-ea'da Türkçe → edebiyat, ama 30+4 > 24: fazlaSoru"},
   {"metin":"merhaba","kip":"soru","sorular":[]},
   {"metin":"Selam Rabi","kip":"soru","sorular":[]},
   {"metin":"naber kanka","kip":"soru","sorular":[]},

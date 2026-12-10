@@ -2656,8 +2656,14 @@
   "deneme": [],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "43 > 40"
+  "anlasilmayanVar": false,
+  "not": "43 > 40; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Türkçe",
+    "soruSayisi": 40
+   }
+  ]
  },
  {
   "metin": "tarih 4 doğru 3 yanlış",
@@ -2666,8 +2672,14 @@
   "deneme": [],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "7 > 5"
+  "anlasilmayanVar": false,
+  "not": "7 > 5; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Tarih",
+    "soruSayisi": 5
+   }
+  ]
  },
  {
   "metin": "türkçe 30 doğru 5 yanlış fizik 6 doğru 3 yanlış",
@@ -2682,8 +2694,14 @@
   ],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "fizik 9 > 7"
+  "anlasilmayanVar": false,
+  "not": "fizik 9 > 7; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Fizik",
+    "soruSayisi": 7
+   }
+  ]
  },
  {
   "metin": "matematik 45 doğru",
@@ -2692,8 +2710,14 @@
   "deneme": [],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "45 > 40"
+  "anlasilmayanVar": false,
+  "not": "45 > 40; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Temel Matematik",
+    "soruSayisi": 40
+   }
+  ]
  },
  {
   "metin": "fen 18 doğru 5 yanlış matematik 25 doğru 5 yanlış",
@@ -2734,8 +2758,14 @@
   ],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "biyoloji 8 > 6"
+  "anlasilmayanVar": false,
+  "not": "biyoloji 8 > 6; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Biyoloji",
+    "soruSayisi": 6
+   }
+  ]
  },
  {
   "metin": "türkçe 36 doğru 4 yanlış din 5 doğru 2 yanlış",
@@ -2750,7 +2780,13 @@
   ],
   "toplu": [],
   "toplamNet": null,
-  "anlasilmayanVar": true,
-  "not": "din 7 > 5"
+  "anlasilmayanVar": false,
+  "not": "din 7 > 5; imkânsız sonuç kaydedilmez, Rabi fazlaSoru ile soru sayısını söyler",
+  "fazlaSoru": [
+   {
+    "ad": "Din Kültürü",
+    "soruSayisi": 5
+   }
+  ]
  }
 ]

@@ -699,3 +699,107 @@ describe('tanesi/iyelik ekli yanlış sayıları ve denemesiz TYT/AYT/YDT', () =
     })
   })
 })
+
+describe('deneme kipi: anlam kuralları', () => {
+  const denemeCoz = (metin: string, sablonId = 'tyt') =>
+    sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: sablonId, kip: 'deneme' })
+  const dersler = (metin: string, sablonId = 'tyt') => denemeCoz(metin, sablonId).deneme?.dersler
+
+  it('yalnız doğru söylenen derste yanlış, yalnız yanlış söylenende doğru sıfırdır', () => {
+    expect(dersler('türkçe 20 doğru matematik 20 yanlış')).toEqual([
+      { dersId: 'turkce', dogru: 20, yanlis: 0 },
+      { dersId: 'matematik', dogru: 0, yanlis: 20 },
+    ])
+    expect(dersler('kimyada 5 yanlış')).toEqual([{ dersId: 'kimya', dogru: 0, yanlis: 5 }])
+    expect(dersler('türkçe 32 doğru 4 yanlış ve matematik de 22 doğru')).toEqual([
+      { dersId: 'turkce', dogru: 32, yanlis: 4 },
+      { dersId: 'matematik', dogru: 22, yanlis: 0 },
+    ])
+    // Yanına etiketsiz sayı eklenmişse hangisi olduğu belirsizdir.
+    expect(denemeCoz('türkçe 30 doğru 5').anlasilmayan).toEqual(['türkçe 30 doğru 5'])
+  })
+
+  it('etiketin sayıdan önce geldiği ve "hiç yanlış yapmadım" söyleyişleri', () => {
+    expect(dersler('türkçede doğrum 30 yanlışım 6')).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 6 }])
+    expect(dersler('türkçe yanlış sayım 5 doğru sayım 33')).toEqual([{ dersId: 'turkce', dogru: 33, yanlis: 5 }])
+    expect(dersler('türkçede hiç yanlış yapmadım 37 doğru')).toEqual([{ dersId: 'turkce', dogru: 37, yanlis: 0 }])
+    expect(dersler('yanlış 5 doğru 30 türkçe')).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 5 }])
+    expect(dersler('türkçemde 33 doğru 5 yanlış var matematiğimde 24 doğru 6 yanlış')).toEqual([
+      { dersId: 'turkce', dogru: 33, yanlis: 5 },
+      { dersId: 'matematik', dogru: 24, yanlis: 6 },
+    ])
+    // Ad numarası sanılan sayı, ardından sonuç etiketi gelince sonuçtur.
+    expect(dersler('tarih 2 doğru 3 yanlış')).toEqual([{ dersId: 'tarih', dogru: 2, yanlis: 3 }])
+  })
+
+  it('tamamen boş test 0/0; "hiç"siz yapılmayan ders ve başlık adları kayıt dışı kalır', () => {
+    const c = denemeCoz('fenin hepsini boş bıraktım türkçe 28 doğru 9 yanlış')
+    expect(c.deneme?.toplu).toEqual([{ grup: 'fen', dogru: 0, yanlis: 0 }])
+    expect(c.anlasilmayan).toEqual([])
+    expect(dersler('matematiği hiç yapmadım türkçe 31 doğru 5 yanlış')).toEqual([
+      { dersId: 'turkce', dogru: 31, yanlis: 5 },
+      { dersId: 'matematik', dogru: 0, yanlis: 0 },
+    ])
+    const yapmadim = denemeCoz('kimya yapmadim biyo 10 dogru 2 yanlis', 'ayt-say')
+    expect(yapmadim.deneme?.dersler).toEqual([{ dersId: 'biyoloji', dogru: 10, yanlis: 2 }])
+    expect(yapmadim.anlasilmayan).toEqual([])
+    const baslik = denemeCoz('fenden fizik 4 doğru 2 yanlış kimya 5 doğru 1 yanlış')
+    expect(baslik.anlasilmayan).toEqual([])
+    expect(baslik.deneme?.toplu).toEqual([])
+    // Mesajda hiç veri yoksa yalın ad kullanıcıya sorulur.
+    expect(denemeCoz('kimya').anlasilmayan).toEqual(['kimya'])
+  })
+
+  it('ders neti toplam net değildir; toplam net her söyleyişte alınır', () => {
+    const dersNeti = denemeCoz('türkçe 35 net')
+    expect(dersNeti.deneme?.toplamNet).toBeNull()
+    expect(dersNeti.anlasilmayan).toEqual(['türkçe 35 net'])
+    const ikisi = denemeCoz('matematik 30 net türkçe 35 net toplam 80 net')
+    expect(ikisi.deneme?.toplamNet).toBe(80)
+    expect(ikisi.anlasilmayan.length).toBeGreaterThan(0)
+    expect(denemeCoz('toplam netim 78,5').deneme?.toplamNet).toBe(78.5)
+    expect(denemeCoz("ydt'den 60 net yaptım", 'ydt')).toMatchObject({ anlasilmayan: [], deneme: { toplamNet: 60 } })
+  })
+
+  it('dersi olmayan sonuç sessizce düşmez, öndeki dersi de düşürmez', () => {
+    expect(denemeCoz('bugün deneme çözdüm 30 doğru 5 yanlış').anlasilmayan).toEqual(['30 doğru 5 yanlış'])
+    const ikinci = denemeCoz('türkçe 33 doğru 5 yanlış bir de 20 doğru 6 yanlış')
+    expect(ikinci.deneme?.dersler).toEqual([{ dersId: 'turkce', dogru: 33, yanlis: 5 }])
+    expect(ikinci.anlasilmayan).toEqual(['20 doğru 6 yanlış'])
+    // Düzeltme sözü varsa hangi takımın geçerli olduğu bilinmez; ikisi de kaydedilmez.
+    expect(dersler('türkçe 30 doğru 5 yanlış pardon 32 doğru 4 yanlış')).toEqual([])
+  })
+
+  it('alt bölümler (geometri, paragraf) aynı derse toplanır; aynı adın tekrarı çelişkidir', () => {
+    expect(dersler('geometri 8 doğru 2 yanlış matematik 20 doğru 6 yanlış')).toEqual([{ dersId: 'matematik', dogru: 28, yanlis: 8 }])
+    expect(dersler('paragraf 20 doğru 2 yanlış dil bilgisi 12 doğru 4 yanlış')).toEqual([{ dersId: 'turkce', dogru: 32, yanlis: 6 }])
+    expect(denemeCoz('matematik 20 doğru matematik 22 doğru').anlasilmayan).toHaveLength(2)
+  })
+
+  it('çıplak sayılı ders zincirinin sonundaki ortak etiket hepsine aittir', () => {
+    expect(dersler('sosyalden tarih 3 coğrafya 4 felsefe 5 din 4 doğru hiç yanlışım yok')).toEqual([
+      { dersId: 'tarih', dogru: 3, yanlis: 0 },
+      { dersId: 'cografya', dogru: 4, yanlis: 0 },
+      { dersId: 'felsefe', dogru: 5, yanlis: 0 },
+      { dersId: 'din', dogru: 4, yanlis: 0 },
+    ])
+  })
+
+  it('süre ve günlük çalışma deneme sonucuna karışmaz', () => {
+    const sure = denemeCoz('türkçe 34 3 mat 30 6 bir de 2 saat çalıştım')
+    expect(sure.deneme?.dersler).toEqual([
+      { dersId: 'turkce', dogru: 34, yanlis: 3 },
+      { dersId: 'matematik', dogru: 30, yanlis: 6 },
+    ])
+    expect(sure.anlasilmayan).toEqual(['2 saat çalıştım'])
+    const gunluk = denemeCoz('edebiyat 20 doğru 3 yanlış ayrıca 100 soru çözdüm bugün paragraftan', 'ayt-ea')
+    expect(gunluk).toMatchObject({ anlasilmayan: [], yanlisYer: 'soru' })
+    expect(denemeCoz('kimyadan 30 soru çözdüm 25 doğru', 'ayt-say')).toMatchObject({ anlasilmayan: [], yanlisYer: 'soru' })
+  })
+
+  it('dersin soru sayısını aşan sonuç fazlaSoru olur (tek etiketli sonuçta da)', () => {
+    expect(denemeCoz('matematik 30 doğru 6 yanlış edebiyat 50 doğru', 'ayt-ea').fazlaSoru).toEqual([
+      { ad: 'Türk Dili ve Edebiyatı', soruSayisi: 24 },
+    ])
+  })
+})
