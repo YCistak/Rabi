@@ -128,3 +128,16 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   politikası yüzünden kullanılmıyor).
 - `com.android.vending` ve Play Games manifest `<queries>`de adıyla; `ONERILENLER`de
   işaretli gelir ama zorunlu değil.
+
+## Birlikte çalış (bulut bayrağı açıkken)
+
+- Giriş yalnız Pomodoro'dan, Başlat'ın solunda (kullanıcı istedi, 2026-12-10); tur
+  döngüsü başlamışken ve provada yok. Basınca oda doğrudan kurulur; hesabı olmayan
+  giriş akışını görür. Ekran `components/birlikte/ekran.tsx`, durum kabukta
+  (`components/birlikte/saglayici.tsx`): oda başka ekrana geçince sürer, sağ altta saat durur.
+- **İki sayaç birden işlemez.** Odadayken Pomodoro'ya giden her yol odaya çıkar, görevden
+  başlatma isteği yutulur; yoksa aynı süre iki kez yazılırdı. Seans kararı `seansKarari`.
+- Geri oku odadan çıkarmaz; "Ayrıl" çıkarır (süren çalışma turunda sorar). Tek başına,
+  davetlisiz ve sayacı işlemeyen oda geri okuyla kapanır (`odaSurmeliMi`).
+- Davet her ekranda üstten iner; odak çalmaz. Süren tur, açık deneme kaydı ya da test
+  varsa Katıl önce sorar (`katilmaSorusu`). Odadayken gelen davet çıkınca gösterilir.

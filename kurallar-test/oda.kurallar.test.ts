@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, limit, orderBy, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 
 /**
  * Faz 3 (Çalışma Odası) kural testleri: `database.rules.json` (RTDB: oda,
@@ -398,6 +398,8 @@ describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
     await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
     await assertSucceeds(getDoc(doc(hesap('B').firestore(), ...yol())))
     await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'oda_davetleri', 'B', 'liste')))
+    // Canlı davet dinleyicisinin sorgusu (`firebase/oda-davet.ts`).
+    await assertSucceeds(getDocs(query(collection(hesap('B').firestore(), 'oda_davetleri', 'B', 'liste'), orderBy('zaman', 'desc'), limit(3))))
     await assertFails(getDoc(doc(hesap('A').firestore(), ...yol())))
     await assertFails(getDoc(doc(hesap('X').firestore(), ...yol())))
     await assertFails(getDocs(collection(hesap('X').firestore(), 'oda_davetleri', 'B', 'liste')))

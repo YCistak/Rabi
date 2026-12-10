@@ -137,7 +137,9 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   kayıtlara bakamaz, yalnız tavan koyar (hile tamamen engellenmez). Arka plan özet
   yayını (`arkadas-arka-plan.ts`) yalnız profili olan cihazda çalışır. Yeni yerel
   anahtarlar: `rabi-soru-sayaci` (ANAHTARLAR, gitmez), `rabi-cevrimici-profil` (ipucu).
-  Oda (Faz 4) hâlâ bekliyor. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
+  **Oda daveti dinleyicisi** (`oda-davet-kolu.ts`): tek canlı Firestore aboneliği; yalnız
+  profili olan, doğrulanmış hesapta, uygulama öndeyken ve odada değilken açık, en çok 3
+  belge. Realtime Database bağlantısı açmaz. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
   (kullanıcı adı, arkadaş listesi, haftalık istatistik, şikâyet/engel kayıtları), Data
   Safety, App Privacy ve `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte
   güncellenir (bu dal onlara dokunmadı).

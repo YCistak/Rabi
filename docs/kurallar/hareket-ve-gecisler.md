@@ -3,7 +3,7 @@
 Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md](../../AGENTS.md).
 
 - **Altı ortak sınıf** (`globals.css`): `sayfa-girisi`, `katman-zemin`,
-  `pencere-girisi`, `alt-pencere-girisi`, `tam-katman-girisi`, `acilir-giris`. Yeni
+  `pencere-girisi`, `alt-pencere-girisi`, `ust-pencere-girisi` (oda daveti), `tam-katman-girisi`, `acilir-giris`. Yeni
   pencere/katman bunlardan birini kullanır. Yalnız giriş, çıkış animasyonu yok;
   160–260 ms. Tek istisna Soru Bankası'nın `soru-buyume`'si (kitap sayfasındaki
   soru tam ekrana büyür, clip-path; [soru-bankasi.md](soru-bankasi.md)).
