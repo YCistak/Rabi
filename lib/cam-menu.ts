@@ -203,6 +203,128 @@ export function birakisHedefi(x: number, hiz: number, genislik: number, adet: nu
   return Math.min(altindaki + 1, Math.max(altindaki - 1, ongorulen))
 }
 
+/*
+  Önceden hesaplanan yörünge. Parmağın bağlı olmadığı hareketler (bırakış
+  sonrası oturma, kısa dokunuşun inişi, dışarıdan sekme değişimi) rAF'te
+  değil Web Animations API'de oynuyor: sekme değişince yeni ekran çizilirken
+  ana iş parçacığı ~300 ms meşgul kalıyor, rAF karesi gelmiyor ve mercek
+  havada donuyordu. Yay burada baştan sona simüle edilip kare listesine
+  çevriliyor; bileşen onu `transform` animasyonu olarak kompozitöre veriyor.
+*/
+export type MercekKaresi = {
+  /** Saniye, 0'dan. */
+  t: number
+  x: number
+  xHiz: number
+  kalk: number
+  kalkHiz: number
+}
+/** Yörüngenin örnekleme aralığı: 60 Hz; WAAPI aradakini doğrusal dolduruyor. */
+export const YORUNGE_KARESI = 1 / 60
+/** Dinlenmeyen (bozuk ayarlı) bir yay yörüngeyi sonsuza uzatmasın. */
+export const YORUNGE_EN_UZUN = 1.5
+
+/**
+ * Konum ve kalkma yaylarını birlikte, dinlenene kadar simüle ediyor. Son kare
+ * her zaman tam hedefte ve durgun: animasyon bitince yazılan satır içi değer
+ * son kareyle aynı olsun, zıplama olmasın.
+ */
+export function yayYorungesi(
+  baslangic: { x: YayDurumu; kalk: YayDurumu },
+  hedef: { x: number; kalk: number },
+  xYayi: YayAyari = SEKME_YAYI,
+  kalkYayi: YayAyari = KALKMA_YAYI,
+  kare = YORUNGE_KARESI,
+  enUzun = YORUNGE_EN_UZUN,
+): MercekKaresi[] {
+  let x = baslangic.x
+  let kalk = baslangic.kalk
+  const kareler: MercekKaresi[] = [{ t: 0, x: x.konum, xHiz: x.hiz, kalk: kalk.konum, kalkHiz: kalk.hiz }]
+  const bitis = { x: hedef.x, xHiz: 0, kalk: hedef.kalk, kalkHiz: 0 }
+  const dinlendi = () =>
+    yayDinlendi(x.konum, x.hiz, hedef.x) && yayDinlendi(kalk.konum, kalk.hiz, hedef.kalk, 0.001, 0.01)
+  if (dinlendi()) return [{ t: 0, ...bitis }]
+  // Zaman toplanarak değil kare sayısından: kayan nokta birikip sınırı aşmasın.
+  const enCokKare = Math.max(1, Math.round(enUzun / kare))
+  let t = 0
+  for (let i = 1; i <= enCokKare; i++) {
+    x = yayAdimi(x.konum, x.hiz, hedef.x, xYayi.sertlik, xYayi.sonumleme, kare)
+    kalk = yayAdimi(kalk.konum, kalk.hiz, hedef.kalk, kalkYayi.sertlik, kalkYayi.sonumleme, kare)
+    t = i * kare
+    if (dinlendi()) break
+    kareler.push({ t, x: x.konum, xHiz: x.hiz, kalk: kalk.konum, kalkHiz: kalk.hiz })
+  }
+  kareler.push({ t, ...bitis })
+  return kareler
+}
+
+/**
+ * Yörüngede `t` anındaki durum (komşu kareler arası doğrusal). Süren
+ * animasyon parmak yeniden inince kesiliyor; mercek tam o anki yerinden,
+ * hızıyla devam etsin diye.
+ */
+export function yorungedeDurum(kareler: readonly MercekKaresi[], t: number): MercekKaresi | null {
+  if (kareler.length === 0) return null
+  const ilk = kareler[0]
+  const son = kareler[kareler.length - 1]
+  if (!(t > ilk.t)) return { ...ilk, t: ilk.t }
+  if (t >= son.t) return { ...son, t }
+  let i = 1
+  while (kareler[i].t < t) i++
+  const a = kareler[i - 1]
+  const b = kareler[i]
+  const k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 1
+  const ara = (p: number, q: number) => p + (q - p) * k
+  return {
+    t,
+    x: ara(a.x, b.x),
+    xHiz: ara(a.xHiz, b.xHiz),
+    kalk: ara(a.kalk, b.kalk),
+    kalkHiz: ara(a.kalkHiz, b.kalkHiz),
+  }
+}
+
+const yuvarla = (v: number, basamak: number) => {
+  const k = 10 ** basamak
+  return Math.round(v * k) / k
+}
+
+/**
+ * Bir durumun çizimi: merceğin `transform`u ve simgelerin büyüteç ölçekleri.
+ * rAF (sürükleme) ve WAAPI kareleri aynı hesaptan geçiyor ki animasyondan
+ * parmağa ya da parmaktan animasyona geçişte şekil sıçramasın.
+ *
+ * Boyuna ölçek = kalkma (1 → `SURUKLEME_OLCEGI`) × hızdan uzama; enine =
+ * kalkma (1 → `enine`, kapsülden taşan damla) × hızdan incelme. Konum
+ * `mercekKenari` ile o anki ölçeğe göre kapsülün içinde. Büyüteç kalkmayla
+ * çarpılıyor: dinlenen mercek hiçbir simgeyi büyütmüyor.
+ */
+export function mercekCizimi(
+  durum: { x: number; xHiz: number; kalk: number },
+  olcu: { genislik: number; adet: number; enine: number; dikey: boolean },
+  esneme = true,
+): { transform: string; buyutecler: number[] } {
+  const { genislik, adet, enine, dikey } = olcu
+  const sutun = adet > 0 ? genislik / adet : 0
+  const e = esneme ? hizdanEsneme(durum.xHiz) : { boy: 1, en: 1 }
+  const boy = (1 + (SURUKLEME_OLCEGI - 1) * durum.kalk) * e.boy
+  const en = (1 + (enine - 1) * durum.kalk) * e.en
+  const kenar = yuvarla(mercekKenari(durum.x, genislik, adet, boy), 2)
+  const b = yuvarla(boy, 4)
+  const n = yuvarla(en, 4)
+  const transform = dikey
+    ? `translate3d(0px, ${kenar}px, 0px) scale(${n}, ${b})`
+    : `translate3d(${kenar}px, 0px, 0px) scale(${b}, ${n})`
+  const merkez = kenar + sutun / 2
+  const etki = Math.max(0, durum.kalk)
+  const buyutecler: number[] = []
+  for (let i = 0; i < adet; i++) {
+    const o = 1 + (buyutecOlcegi(merkez - (i + 0.5) * sutun, sutun) - 1) * etki
+    buyutecler.push(o < 1.0005 ? 1 : yuvarla(o, 4))
+  }
+  return { transform, buyutecler }
+}
+
 /**
  * Büyüteç: sürüklerken bir sekmenin simgesi ne kadar büyüsün.
  *

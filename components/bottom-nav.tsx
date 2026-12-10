@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { geriKaydirmayiKilitle } from '@/lib/geri-kaydirma'
 import type { Sekme } from '@/lib/gezinme'
@@ -11,10 +11,8 @@ import {
   SURUKLEME_OLCEGI,
   SURUKLEME_YAYI,
   birakisHedefi,
-  buyutecOlcegi,
   enineOlcek,
-  hizdanEsneme,
-  mercekKenari,
+  mercekCizimi,
   mercekKonumu,
   parlaklik,
   parmakHizi,
@@ -22,6 +20,9 @@ import {
   rengiCoz,
   yayAdimi,
   yayDinlendi,
+  yayYorungesi,
+  yorungedeDurum,
+  type MercekKaresi,
   type ParmakOrnegi,
   type Ton,
   type YayAyari,
@@ -156,14 +157,23 @@ type Olcu = {
 }
 
 /**
- * Merceğin hareket motoru (iOS). Mercek eskiden CSS geçişiyle kayıyordu ve
- * sürüklerken her `pointermove` React durumunu değiştirip menüyü yeniden
- * çizdiriyordu: parmağı kademeli izliyor, hıza göre esneyemiyor, bırakınca
- * parmağın hızını bilmiyordu. Şimdi iki yay var — konum (`x`, merceğin sol
+ * Merceğin hareket motoru (iOS). İki yay var — konum (`x`, merceğin sol
  * kenarı) ve kalkma (`kalk`, 0 dinlenen hap, 1 kapsülden taşan damla) — ve
- * bir rAF döngüsü her karede ikisini ilerletip sonucu doğrudan
- * `style.transform`a yazıyor. React yalnız seyrek şeyleri (basılı mı,
- * vurgulu sekme) çiziyor. İki yay da dinlenince döngü kapanıyor.
+ * iki oynatıcı:
+ *
+ * - **Parmak bağlıyken (basılı/sürükleme) rAF:** hedef her `pointermove`da
+ *   değişiyor; döngü yayı ilerletip `style.transform`a doğrudan yazıyor.
+ *   Sürüklemede React yeniden çizimi yok.
+ * - **Parmak bağlı değilken (bırakış sonrası oturma, kısa dokunuşun inişi,
+ *   dışarıdan sekme değişimi) Web Animations API:** yörünge önceden
+ *   hesaplanıp (`yayYorungesi`) yalnız `transform` animasyonu olarak
+ *   kompozitöre veriliyor. Sekme değişince yeni ekran çizilirken ana iş
+ *   parçacığı ~300 ms meşgul kalıyor, rAF karesi gelmiyor ve mercek havada
+ *   donuyordu; kompozitördeki animasyon bundan etkilenmiyor.
+ *
+ * Parmak yeniden inerse süren animasyonun o anki karesi yörüngeden okunuyor
+ * (`yorungedeDurum`), satır içi stile yazılıp animasyon iptal ediliyor: mercek
+ * zıplamadan, hızıyla rAF'e devrediliyor.
  */
 function mercekMotoru(
   el: {
@@ -188,7 +198,9 @@ function mercekMotoru(
   let azHareket = false
   // Sorgu bir kez kuruluyor; `matches` her hareketin başında okunuyor.
   let azHareketSorgusu: MediaQueryList | null = null
-  // Son yazılanlar: değer değişmedikçe stile dokunulmuyor.
+  /** Kompozitörde süren oturma animasyonu (WAAPI) ve yörüngesi. */
+  let oynayan: { kareler: MercekKaresi[]; mercek: Animation; icerikler: Animation[] } | null = null
+  // Son yazılan satır içi değerler: değişmedikçe stile dokunulmuyor.
   let yazilan = ''
   const yazilanIcerik: string[] = []
 
@@ -238,50 +250,60 @@ function mercekMotoru(
   const seritKonumu = (ekran: number): number | null =>
     olcu ? (ekran - olcu.sol) / olcu.oran : null
 
-  const yuvarla = (v: number, basamak: number) => {
-    const k = 10 ** basamak
-    return Math.round(v * k) / k
-  }
+  const cizimOlcusu = () =>
+    olcu ? { genislik: olcu.genislik, adet, enine: olcu.enine, dikey: olcu.dikey } : null
 
+  /** O anki yay durumunu satır içi stile yazıyor (rAF ve devir anı). */
   const ciz = () => {
     const mercek = el.mercek.current
-    if (!olcu || !mercek) return
-    const s = sutun()
-    const esneme = azHareket ? { boy: 1, en: 1 } : hizdanEsneme(x.hiz)
-    // Boyuna: kalkma (1 → SURUKLEME_OLCEGI) × hızdan uzama; enine: kalkma
-    // (1 → enineOlcek, kapsülden taşan damla) × hızdan incelme.
-    const boy = (1 + (SURUKLEME_OLCEGI - 1) * kalk.konum) * esneme.boy
-    const en = (1 + (olcu.enine - 1) * kalk.konum) * esneme.en
-    // Esneme ve aşma çizilen konumu kapsülün dışına itmesin.
-    const kenar = yuvarla(mercekKenari(x.konum, olcu.genislik, adet, boy), 2)
-    const b = yuvarla(boy, 4)
-    const e = yuvarla(en, 4)
-    const donusum = olcu.dikey
-      ? `translate3d(0,${kenar}px,0) scale(${e},${b})`
-      : `translate3d(${kenar}px,0,0) scale(${b},${e})`
-    if (donusum !== yazilan) {
-      mercek.style.transform = donusum
-      yazilan = donusum
+    const o = cizimOlcusu()
+    if (!o || !mercek) return
+    const c = mercekCizimi({ x: x.konum, xHiz: x.hiz, kalk: kalk.konum }, o, !azHareket)
+    if (c.transform !== yazilan) {
+      mercek.style.transform = c.transform
+      yazilan = c.transform
     }
-    /*
-      Büyüteç: merceğin altından geçen simge büyüyor (App Store'un çubuğu
-      gibi), merceğin ortası ile sekmenin ortası arasındaki uzaklıktan. Etki
-      kalkmayla çarpılıyor: mercek inerken simgeler de onunla birlikte
-      yaylanarak normale dönüyor; dinlenen mercek hiçbir şeyi büyütmüyor.
-    */
-    const merkez = kenar + s / 2
-    const etki = Math.max(0, kalk.konum)
     const icerikler = el.icerikler.current
     for (let i = 0; i < adet; i++) {
       const icerik = icerikler[i]
       if (!icerik) continue
-      const olcek = 1 + (buyutecOlcegi(merkez - (i + 0.5) * s, s) - 1) * etki
-      const yazi = olcek < 1.0005 ? '' : `scale(${yuvarla(olcek, 4)})`
+      const yazi = c.buyutecler[i] === 1 ? '' : `scale(${c.buyutecler[i]})`
       if (yazi !== yazilanIcerik[i]) {
         icerik.style.transform = yazi
         yazilanIcerik[i] = yazi
       }
     }
+  }
+
+  const azHareketMi = () => {
+    azHareketSorgusu ??= window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
+    return azHareketSorgusu?.matches ?? false
+  }
+
+  /**
+   * Süren WAAPI animasyonunu kesiyor: o anki kare yörüngeden okunup yay
+   * durumuna ve satır içi stile yazılıyor, sonra animasyon iptal ediliyor
+   * (önce yazılıyor ki iptal anında eski satır içi değer bir kare görünmesin).
+   */
+  const animasyonuKes = () => {
+    if (!oynayan) return
+    const { kareler, mercek, icerikler } = oynayan
+    oynayan = null
+    const gecen = Number(mercek.currentTime ?? 0) / 1000
+    const d = yorungedeDurum(kareler, gecen)
+    if (d) {
+      x = { konum: d.x, hiz: d.xHiz }
+      kalk = { konum: d.kalk, hiz: d.kalkHiz }
+    }
+    ciz()
+    mercek.cancel()
+    for (const a of icerikler) a.cancel()
+  }
+
+  const rafDurdur = () => {
+    cancelAnimationFrame(kare)
+    kare = 0
+    sonZaman = null
   }
 
   const kareAt = (zaman: number) => {
@@ -311,14 +333,74 @@ function mercekMotoru(
     kare = requestAnimationFrame(kareAt)
   }
 
-  const baslat = () => {
+  /** Parmak bağlı: rAF döngüsü (çalışıyorsa sürüyor). */
+  const rafBaslat = () => {
     if (!olcu && !olc()) return
-    // Her hareketin başında: ayar uygulama açıkken de değişebiliyor.
-    azHareketSorgusu ??= window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null
-    azHareket = azHareketSorgusu?.matches ?? false
+    animasyonuKes()
+    azHareket = azHareketMi()
     if (kare) return
     sonZaman = null
     kare = requestAnimationFrame(kareAt)
+  }
+
+  /**
+   * Parmak bağlı değil: o anki durumdan hedefe yörüngeyi hesaplayıp WAAPI ile
+   * kompozitörde oynatıyor. Yalnız `transform` animasyonlanıyor (kompozitörde
+   * koşabilen tek özellik bu ve opaklık); büyüteç simgeleri de aynı
+   * yörüngeden, kalkma 0'a inerken normale dönüyor.
+   */
+  const oynat = () => {
+    if (!olcu && !olc()) return
+    animasyonuKes()
+    rafDurdur()
+    azHareket = azHareketMi()
+    const mercek = el.mercek.current
+    const o = cizimOlcusu()
+    if (!mercek || !o) return
+    const kareler = azHareket
+      ? [{ t: 0, x: hedefX, xHiz: 0, kalk: hedefKalk, kalkHiz: 0 }]
+      : yayYorungesi({ x, kalk }, { x: hedefX, kalk: hedefKalk }, yay, KALKMA_YAYI)
+    const son = kareler[kareler.length - 1]
+    const bitir = () => {
+      x = { konum: son.x, hiz: 0 }
+      kalk = { konum: son.kalk, hiz: 0 }
+      ciz()
+    }
+    const sure = son.t * 1000
+    if (kareler.length < 2 || sure <= 0 || typeof mercek.animate !== 'function') {
+      bitir()
+      return
+    }
+    const cizimler = kareler.map((k) => mercekCizimi(k, o, true))
+    const ayar: KeyframeAnimationOptions = { duration: sure, easing: 'linear', fill: 'forwards' }
+    const mercekAnim = mercek.animate(
+      cizimler.map((c, i) => ({ transform: c.transform, offset: kareler[i].t / son.t })),
+      ayar,
+    )
+    const icerikAnim: Animation[] = []
+    const icerikler = el.icerikler.current
+    for (let i = 0; i < adet; i++) {
+      const icerik = icerikler[i]
+      // Yörüngede hiç büyümeyen simgeye animasyon kurulmuyor.
+      if (!icerik || cizimler.every((c) => c.buyutecler[i] === 1)) continue
+      icerikAnim.push(
+        icerik.animate(
+          cizimler.map((c, j) => ({ transform: `scale(${c.buyutecler[i]})`, offset: kareler[j].t / son.t })),
+          ayar,
+        ),
+      )
+    }
+    const bu = { kareler, mercek: mercekAnim, icerikler: icerikAnim }
+    oynayan = bu
+    mercekAnim.onfinish = () => {
+      if (oynayan !== bu) return
+      oynayan = null
+      // Önce son kare satır içi stile, sonra iptal: `fill` biriken
+      // animasyon bırakmıyor, görüntü de kıpırdamıyor.
+      bitir()
+      mercekAnim.cancel()
+      for (const a of icerikAnim) a.cancel()
+    }
   }
 
   return {
@@ -330,9 +412,9 @@ function mercekMotoru(
     yerlestir(sira: number) {
       hedefSira = sira
       if (!olcu) return
-      cancelAnimationFrame(kare)
-      kare = 0
-      sonZaman = null
+      // Kesip yerine koy: süren animasyon eski ölçüyle hesaplanmıştı.
+      animasyonuKes()
+      rafDurdur()
       hedefX = sira * sutun()
       x = { konum: hedefX, hiz: 0 }
       hedefKalk = 0
@@ -346,33 +428,35 @@ function mercekMotoru(
       hedefKalk = 0
       if (!olcu && !olc()) return
       hedefX = sira * sutun()
-      baslat()
+      oynat()
     },
-    /** Parmak indi: mercek parmağın altına yaylanarak gidip kalkıyor. */
+    /** Parmak indi: mercek parmağın altına yaylanarak gidip kalkıyor (rAF). */
     parmakIndi(konum: number) {
       if (!olcu) return
       hedefSira = -1
       yay = SEKME_YAYI
       hedefX = mercekKonumu(konum, olcu.genislik, adet, SURUKLEME_OLCEGI)
       hedefKalk = 1
-      baslat()
+      rafBaslat()
     },
-    /** Sürükleme: çok sıkı yayla parmağı izliyor. */
+    /** Sürükleme: çok sıkı yayla parmağı izliyor (rAF). */
     parmakKaydi(konum: number) {
       if (!olcu) return
       yay = SURUKLEME_YAYI
       hedefX = mercekKonumu(konum, olcu.genislik, adet, SURUKLEME_OLCEGI)
-      baslat()
+      rafBaslat()
     },
     /**
-     * Bırakış: mercek sekmeye oturup iniyor. `hiz` verilirse (sürükleme)
-     * parmağın son hızı yaya aktarılıyor — mercek fırlayıp oturuyor.
+     * Bırakış: mercek sekmeye oturup iniyor (WAAPI). `hiz` verilirse
+     * (sürükleme) parmağın son hızı yaya aktarılıyor — mercek fırlayıp oturuyor.
      */
     birak(sira: number, hiz: number | null) {
       hedefSira = sira
       yay = SEKME_YAYI
       hedefKalk = 0
       if (!olcu) return
+      // rAF'in son durumu (hız dahil) yörüngenin başlangıcı.
+      rafDurdur()
       hedefX = sira * sutun()
       /*
         Uçtaki sekmeye dışarı doğru fırlatışta parmağın hızı aktarılmıyor:
@@ -381,12 +465,15 @@ function mercekMotoru(
       */
       const disari = (sira === 0 && (hiz ?? 0) < 0) || (sira === adet - 1 && (hiz ?? 0) > 0)
       if (hiz !== null && Number.isFinite(hiz) && !disari) x = { konum: x.konum, hiz }
-      baslat()
+      oynat()
     },
     durdur() {
-      cancelAnimationFrame(kare)
-      kare = 0
-      sonZaman = null
+      rafDurdur()
+      if (oynayan) {
+        oynayan.mercek.cancel()
+        for (const a of oynayan.icerikler) a.cancel()
+        oynayan = null
+      }
     },
   }
 }
@@ -442,6 +529,37 @@ export function BottomNav({
   } | null>(null)
   const dokunusuYut = useRef(false)
   const dogrulama = useRef(0)
+  /*
+    Seçimin React'e geçişi (`onDegis`) bir kare erteleniyor. Yeni ekranın
+    çizimi ana iş parçacığını ~300 ms tutuyor; aynı görevde yapılsaydı
+    oturma animasyonu kompozitöre ancak çizim bitince ulaşırdı. Önce
+    animasyon başlıyor, bir boyama geçiyor, sonra seçim bildiriliyor. Vurgu
+    beklemiyor: `bekleyenSira` hemen çiziliyor (yalnız bu menü, ucuz).
+  */
+  const [bekleyenSira, setBekleyenSira] = useState<number | null>(null)
+  const bekleyen = useRef<{ kare: number; zaman: number } | null>(null)
+  const onDegisRef = useRef(onDegis)
+  useLayoutEffect(() => {
+    onDegisRef.current = onDegis
+  })
+  const secimiBildir = (id: Sekme) => {
+    if (bekleyen.current) {
+      cancelAnimationFrame(bekleyen.current.kare)
+      window.clearTimeout(bekleyen.current.zaman)
+    }
+    setBekleyenSira(SEKMELER.findIndex((s) => s.id === id))
+    const b = { kare: 0, zaman: 0 }
+    bekleyen.current = b
+    // rAF bir sonraki boyamadan hemen önce; içindeki zamanlayıcı boyamadan
+    // sonra çalışıyor — animasyon o boyamayla kompozitöre geçmiş oluyor.
+    b.kare = requestAnimationFrame(() => {
+      b.zaman = window.setTimeout(() => {
+        if (bekleyen.current === b) bekleyen.current = null
+        setBekleyenSira(null)
+        onDegisRef.current(id)
+      }, 0)
+    })
+  }
 
   /*
     Parmak menüdeyken kenardan geri kaydırma kilitli. Sol kenardan başlayan
@@ -460,6 +578,10 @@ export function BottomNav({
       kilitBirak()
       motor.durdur()
       window.clearTimeout(dogrulama.current)
+      if (bekleyen.current) {
+        cancelAnimationFrame(bekleyen.current.kare)
+        window.clearTimeout(bekleyen.current.zaman)
+      }
     },
     [motor],
   )
@@ -495,8 +617,12 @@ export function BottomNav({
     varmasını beklemiyor. Bırakışta motor hedefi zaten bu sekmeye kurduysa
     yeniden başlatılmıyor (hız korunuyor).
   */
-  useEffect(() => {
+  // Çizimle aynı anda (`useLayoutEffect`): `dogrula` zamanlayıcısı
+  // gecikmeli etkiden önce çalışıp eski sekmeyi okumasın.
+  useLayoutEffect(() => {
     siraRef.current = sira
+  }, [sira])
+  useEffect(() => {
     if (!camMi() || parmak.current || motor.hedefSira() === sira) return
     motor.sekmeyeGit(sira)
   }, [sira, motor])
@@ -509,6 +635,8 @@ export function BottomNav({
   const dogrula = () => {
     window.clearTimeout(dogrulama.current)
     dogrulama.current = window.setTimeout(() => {
+      // Bildirim hâlâ bekliyorsa (ekran çiziliyor) karar sonraya.
+      if (bekleyen.current) return dogrula()
       if (!parmak.current && motor.hedefSira() !== siraRef.current) motor.sekmeyeGit(siraRef.current)
     }, DOGRULAMA_GECIKMESI)
   }
@@ -593,8 +721,9 @@ export function BottomNav({
       olcu && konum !== null ? birakisHedefi(konum, hiz, olcu.genislik, SEKMELER.length) : p.sira
     motor.birak(secilen, hiz)
     dogrula()
+    // Animasyon başladı; seçim bir boyama sonra (`secimiBildir`).
     const id = SEKMELER[secilen].id
-    if (id !== sekme) onDegis(id)
+    if (id !== sekme) secimiBildir(id)
   }
 
   const parmakIptal = () => {
@@ -646,7 +775,7 @@ export function BottomNav({
     }
   }, [])
 
-  const gorunenSira = parmakSira ?? sira
+  const gorunenSira = parmakSira ?? bekleyenSira ?? sira
 
   return (
     /*
@@ -717,7 +846,10 @@ export function BottomNav({
                 data-tanitim={id === 'oyunlar' ? 'oyunlar-ac' : id === 'daha' ? 'araclar-ac' : id === 'harita' ? 'harita-ac' : undefined}
                 onClick={() => {
                   if (dokunusuYut.current) return
-                  onDegis(id)
+                  // iOS'ta merceğin inişi `pointerup`ta başladı; seçim ondan
+                  // bir boyama sonra. Donuk menüde (Android) hemen.
+                  if (camMi()) secimiBildir(id)
+                  else onDegis(id)
                 }}
                 aria-current={aktif ? 'page' : undefined}
                 className={cn(

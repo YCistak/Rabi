@@ -33,10 +33,14 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   rengini örnekler (`elementsFromPoint`, koyu zeminde `data-koyu`). Titreşim yok.
   Mercek konumu yerleşim pikselinde: `mercekMotoru` → `olc` `offsetWidth` ile oran ölçer
   (tablette `body` `zoom`lu). Android'e taşımadan önce telefonda dene.
-  Mercek CSS geçişiyle değil JS yayıyla sürülür (`mercekMotoru`, rAF + doğrudan
-  `style.transform`; yay/esneme/bırakış hesapları `lib/cam-menu.ts`'te testli);
-  sürüklemede her karede React render yok, merceğe ve simgelere `transform`
-  geçişi ekleme.
+  Mercek CSS geçişiyle değil JS yayıyla sürülür (`mercekMotoru`; yay, esneme,
+  bırakış, yörünge hesapları `lib/cam-menu.ts`'te testli). Parmak bağlıyken rAF +
+  doğrudan `style.transform` (sürüklemede React render yok); oturma, iniş ve
+  dışarıdan sekme değişimi önceden hesaplanmış yörüngeyle **Web Animations API**'de
+  (yalnız `transform`, kompozitörde): sekme değişince yeni ekran çizilirken ana iş
+  parçacığı ~300 ms meşgul, rAF'teki mercek havada donuyordu. `onDegis` bu yüzden
+  animasyon başladıktan bir boyama sonra çağrılır. Merceğe ve simgelere CSS
+  `transform` geçişi ekleme.
 - Platform `<html data-platform>`e `layout.tsx` betiğinde yazılır (ilk kare cam
   olsun), `AppShell` yedek. Cam kuralları katman dışında (Tailwind'i ezsin).
 

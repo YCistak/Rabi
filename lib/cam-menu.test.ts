@@ -13,6 +13,7 @@ import {
   buyutecOlcegi,
   enineOlcek,
   hizdanEsneme,
+  mercekCizimi,
   mercekKenari,
   mercekKonumu,
   parlaklik,
@@ -21,6 +22,8 @@ import {
   rengiCoz,
   yayAdimi,
   yayDinlendi,
+  yayYorungesi,
+  yorungedeDurum,
   type YayAyari,
 } from './cam-menu'
 
@@ -183,6 +186,75 @@ describe('birakisHedefi', () => {
     expect(birakisHedefi(250, 50_000, 500, 5)).toBe(3)
     expect(birakisHedefi(480, 5000, 500, 5)).toBe(4)
     expect(birakisHedefi(10, -5000, 500, 5)).toBe(0)
+  })
+})
+
+describe('yayYorungesi', () => {
+  const bas = { x: { konum: 0, hiz: 0 }, kalk: { konum: 1, hiz: 0 } }
+  it('başlangıçtan başlayıp tam hedefte, durgun bitiyor', () => {
+    const k = yayYorungesi(bas, { x: 140, kalk: 0 })
+    expect(k[0]).toMatchObject({ t: 0, x: 0, kalk: 1 })
+    expect(k[k.length - 1]).toMatchObject({ x: 140, xHiz: 0, kalk: 0, kalkHiz: 0 })
+    // Zaman artan; sekme yayı bir saniyenin altında oturuyor.
+    for (let i = 1; i < k.length; i++) expect(k[i].t).toBeGreaterThan(k[i - 1].t)
+    expect(k[k.length - 1].t).toBeLessThan(1)
+  })
+  it('aşma yörüngede var (bir tık ileri gidip dönüyor)', () => {
+    const k = yayYorungesi({ x: { konum: 0, hiz: 0 }, kalk: { konum: 0, hiz: 0 } }, { x: 140, kalk: 0 })
+    expect(Math.max(...k.map((a) => a.x))).toBeGreaterThan(140)
+  })
+  it('devralınan hız yörüngenin başında', () => {
+    const k = yayYorungesi({ x: { konum: 100, hiz: 1500 }, kalk: { konum: 1, hiz: 0 } }, { x: 140, kalk: 0 })
+    expect(k[0].xHiz).toBe(1500)
+    expect(k[1].x).toBeGreaterThan(100)
+  })
+  it('zaten dinlenen durum tek kare', () => {
+    const k = yayYorungesi({ x: { konum: 70, hiz: 0 }, kalk: { konum: 0, hiz: 0 } }, { x: 70, kalk: 0 })
+    expect(k).toHaveLength(1)
+  })
+  it('dinlenmeyen yay en uzun süreyle sınırlı', () => {
+    const k = yayYorungesi(bas, { x: 140, kalk: 0 }, { sertlik: 380, sonumleme: 0 }, undefined, 1 / 60, 0.5)
+    expect(k[k.length - 1].t).toBeLessThanOrEqual(0.5 + 1e-9)
+    expect(k[k.length - 1]).toMatchObject({ x: 140, kalk: 0 })
+  })
+})
+
+describe('yorungedeDurum', () => {
+  const k = yayYorungesi({ x: { konum: 0, hiz: 0 }, kalk: { konum: 1, hiz: 0 } }, { x: 140, kalk: 0 })
+  it('kare anında karenin kendisi, arada doğrusal', () => {
+    expect(yorungedeDurum(k, k[3].t)?.x).toBeCloseTo(k[3].x)
+    const orta = yorungedeDurum(k, (k[3].t + k[4].t) / 2)!
+    expect(orta.x).toBeCloseTo((k[3].x + k[4].x) / 2)
+    expect(orta.kalk).toBeCloseTo((k[3].kalk + k[4].kalk) / 2)
+  })
+  it('başlamadan önce ilk, bittikten sonra son kare', () => {
+    expect(yorungedeDurum(k, -1)?.x).toBe(0)
+    expect(yorungedeDurum(k, NaN)?.x).toBe(0)
+    expect(yorungedeDurum(k, 99)).toMatchObject({ x: 140, kalk: 0 })
+    expect(yorungedeDurum([], 0.1)).toBeNull()
+  })
+})
+
+describe('mercekCizimi', () => {
+  const olcu = { genislik: 500, adet: 5, enine: 1.6, dikey: false }
+  it('dinlenen mercek: yalnız konum, ölçek 1, büyüteç yok', () => {
+    const c = mercekCizimi({ x: 200, xHiz: 0, kalk: 0 }, olcu)
+    expect(c.transform).toBe('translate3d(200px, 0px, 0px) scale(1, 1)')
+    expect(c.buyutecler).toEqual([1, 1, 1, 1, 1])
+  })
+  it('kalkmış mercek altındaki simgeyi büyütüyor', () => {
+    const c = mercekCizimi({ x: 200, xHiz: 0, kalk: 1 }, olcu)
+    expect(c.transform).toContain(`scale(${SURUKLEME_OLCEGI}, 1.6)`)
+    expect(c.buyutecler[2]).toBeCloseTo(1 + BUYUTEC_EN_COK)
+    expect(c.buyutecler[0]).toBe(1)
+  })
+  it('hızlı mercek boyuna uzuyor, esneme kapalıyken uzamıyor', () => {
+    expect(mercekCizimi({ x: 200, xHiz: 3000, kalk: 0 }, olcu).transform).not.toContain('scale(1, 1)')
+    expect(mercekCizimi({ x: 200, xHiz: 3000, kalk: 0 }, olcu, false).transform).toContain('scale(1, 1)')
+  })
+  it('rayda eksenler yer değiştiriyor', () => {
+    const c = mercekCizimi({ x: 100, xHiz: 0, kalk: 1 }, { ...olcu, dikey: true })
+    expect(c.transform).toBe(`translate3d(0px, 100px, 0px) scale(1.6, ${SURUKLEME_OLCEGI})`)
   })
 })
 

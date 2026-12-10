@@ -2779,8 +2779,9 @@ body {
   hesabı engelliyor (`mercekKenari`).
 
   Merceğin hareketi (konum, kalkma, hıza göre esneme) CSS'te değil:
-  bottom-nav.tsx'teki `mercekMotoru` yay fiziğiyle her karede `transform`
-  yazıyor. Burada yalnız görünüş ve renk/gölge/opaklık geçişleri var.
+  bottom-nav.tsx'teki `mercekMotoru` yay fiziğiyle sürüyor (sürüklemede rAF,
+  oturmada önceden hesaplanmış yörüngeli Web Animations). Burada yalnız
+  görünüş ve renk/gölge/opaklık geçişleri var.
 
   Yerleşim: kapsülün üst kenarı eski menünün üst kenarının altında kalıyor;
   menüye göre konumlanan yapışkan öğeler (Pomodoro'nun Başlat'ı, yanlış
