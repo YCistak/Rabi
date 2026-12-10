@@ -133,6 +133,21 @@ function dolguyuTemizle(metin: string): string {
 
 // --- 2. Kekeleme ve tekrar ---
 
+const BIRLER_SOZLERI = ['bir', 'iki', 'uc', 'dort', 'bes', 'alti', 'yedi', 'sekiz', 'dokuz']
+
+/** "ondokuz", "yirmibeş", "yüzelli": bitişik yazılmış sayı sözleri ayrılır ki rakama çevrilsin. */
+function bitisikSayilar(metin: string): string {
+  return golgedeDegistir(
+    metin,
+    `${SOL}(${ONLAR_SOZLERI.join('|')})(${[...BIRLER_SOZLERI, ...ONLAR_SOZLERI.slice(0, -1)].join('|')})(?=[a-z']*${SAG})`,
+    (es, ozgun) => {
+      // Yalnız "yüz" onluk alır ("yüzelli"); "onyirmi" sayı değildir.
+      if (es[1] !== 'yuz' && ONLAR_SOZLERI.includes(es[2]!)) return null
+      return `${ozgun(1)} ${ozgun(2)}`
+    },
+  )
+}
+
 /** "otuz otuz iki" → "otuz iki": aynı onluk sözcüğün hemen tekrarı yeniden başlamadır. */
 function yaziliSayiTekrari(metin: string): string {
   return golgedeDegistir(metin, `${SOL}(${ONLAR_SOZLERI.join('|')})\\s+(?=\\1${SAG})`, () => '')
@@ -168,10 +183,13 @@ function dersKisaltmalariniAc(metin: string): string {
 function etiketYazimi(metin: string): string {
   let sonuc = golgedeDegistir(metin, `${SOL}doru(?![kg])([a-z]*)${SAG}`, (_es, ozgun) => `doğru${ozgun(1)}`)
   sonuc = golgedeDegistir(sonuc, `${SOL}(?:yanis|yalnis|yanls)([a-z]*)${SAG}`, (_es, ozgun) => `yanlış${ozgun(1)}`)
-  // "doğu" ve "ned" gerçek sözcük de olabilir; yalnız sayıdan hemen sonra etikettir.
-  sonuc = golgedeDegistir(sonuc, `(${SAYI})(\\s*'?\\s*)(dogu|ned)${SAG}`, (es, ozgun) =>
-    `${ozgun(1)}${ozgun(2) || ' '}${es[3] === 'ned' ? 'net' : 'doğru'}`,
+  // "doğu", "ned", "yalnız", "doğrul" gerçek sözcük de olabilir; yalnız sayıdan hemen
+  // sonra etikettir ("5 yalnız" telefonun "5 yanlış"ı duyuşudur).
+  sonuc = golgedeDegistir(sonuc, `(${SAYI})(\\s*'?\\s*)(dogu|ned|yalniz|dogrul)${SAG}`, (es, ozgun) =>
+    `${ozgun(1)}${ozgun(2) || ' '}${es[3] === 'ned' ? 'net' : es[3] === 'yalniz' ? 'yanlış' : 'doğru'}`,
   )
+  // Telefonun noktası sayı ile etiketin arasına girer: "Türkçe 29. Doğru. 6 yanlış."
+  sonuc = golgedeDegistir(sonuc, `${SOL}(\\d+)\\s*\\.\\s+(?=(?:dogru|yanlis|bos)${SAG})`, (_es, ozgun) => `${ozgun(1)} `)
   return sonuc
 }
 
@@ -191,6 +209,11 @@ function kisaEtiketleriAc(metin: string): string {
   const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
   return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z])`, (es, ozgun, golge) => {
     const son = es.index + es[0].length
+    // "dğ 20 yn 5": etiket sayıdan önce geliyor; "20 yn"deki yn sonraki sayınındır.
+    // ("30 doğ 6 yan 4"te doğ 30'a bağlıdır; orada sıradan sonek biçimidir.)
+    const oncesi = /(?:^|([a-z0-9']+)\s+)([a-z]+)\s*:?\s*$/.exec(golge.slice(0, es.index))
+    const onEtiketMi = oncesi && ON_ETIKET_KISALARI.has(oncesi[2]!) && !/^\d/.test(oncesi[1] ?? '')
+    if (onEtiketMi && /^\s*:?\s*\d/.test(golge.slice(son))) return null
     // "3D yayınları", "3D matematik": yayın adıdır, 3 doğru değil.
     if (tuzakCakisirMi(tuzaklar(), es.index, son)) return null
     const ardindanBitisik = /[a-z0-9]/.test(golge[son] ?? '')
@@ -198,7 +221,12 @@ function kisaEtiketleriAc(metin: string): string {
   })
 }
 
-const UZUN_ETIKET: Record<string, string> = { dogru: 'doğru', yanlis: 'yanlış', bos: 'boş', d: 'doğru', y: 'yanlış', b: 'boş' }
+const UZUN_ETIKET: Record<string, string> = {
+  dogru: 'doğru', yanlis: 'yanlış', bos: 'boş', d: 'doğru', y: 'yanlış', b: 'boş',
+  dgr: 'doğru', dog: 'doğru', dg: 'doğru', ynl: 'yanlış', yn: 'yanlış', bs: 'boş',
+}
+/** Sayıdan önce gelebilen etiket yazımları ("dğ 20", "yn 5"). */
+const ON_ETIKET_KISALARI = new Set(Object.keys(UZUN_ETIKET))
 
 /**
  * Etiketin sayıdan önce geldiği yazım: "d: 30 y: 5", "doğrum 30 yanlışım 6",
@@ -208,7 +236,7 @@ const UZUN_ETIKET: Record<string, string> = { dogru: 'doğru', yanlis: 'yanlış
 function onEtiketliSayilar(metin: string): string {
   const golge = golgeCikar(metin)
   const desen = new RegExp(
-    `${SOL}(dogru|yanlis|bos|d|y|b)(?:um|im|m|lerim|larim)?(?:\\s+say(?:im|isi|ilari|imiz))?(\\s*:\\s*|\\s+)(\\d+${SAG}|${YAZILI_SAYI})`,
+    `${SOL}(dogru|yanlis|bos|dgr|dog|dg|ynl|yn|bs|d|y|b)(?:um|im|m|lerim|larim)?(?:\\s+say(?:im|isi|ilari|imiz))?(\\s*:\\s*|\\s+)(\\d+${SAG}|${YAZILI_SAYI})`,
     'gd',
   )
   const degisimler: Degisim[] = []
@@ -278,6 +306,52 @@ function esitAyrac(metin: string): string {
     if (es[2] !== es[3]) return null
     return es[1] ? `${ozgun(1)}${ozgun(2)} soru` : `${ozgun(2)} soru hepsi doğru`
   })
+}
+
+/**
+ * "40'ta 35", "biyoloji 13te 13", "sosyal 20 de 20": N soruda M doğru. Soru kipinde
+ * toplam da yazılır; denemede dersin soru sayısı şablondan bilindiği için yalnız
+ * doğru kalır. M'nin ardında yanlış/boş etiketi varsa ("32 de 5 yanlış") ya da
+ * M > N ise dokunulmaz; ayrık "N de M" yalnız N = M iken okunur ("de" bağlaç da olabilir).
+ */
+function bolumluSonuc(metin: string, kip?: SesliKip): string {
+  return golgedeDegistir(metin, `${SOL}(\\d+)(\\s*'?\\s*|\\s+)(?:de|da|te|ta)\\s+(\\d+)${SAG}(?!\\s*'|\\s*[/.-]\\s*\\d)`, (es, ozgun, golge) => {
+    const toplam = Number(es[1])
+    const dogru = Number(es[3])
+    if (dogru > toplam || toplam < 2) return null
+    if (/^\s+$/.test(es[2]!) && toplam !== dogru) return null
+    const ardi = golge.slice(es.index + es[0].length)
+    if (/^\s+(?:yanlis|bos|net|soru|tane|[yb](?![a-z0-9]))/.test(ardi)) return null
+    const etiketli = /^\s+dogru/.test(ardi)
+    const sonuc = `${ozgun(3)}${etiketli ? '' : ' doğru'}`
+    return kip === 'soru' ? `${ozgun(1)} soru ${sonuc}` : sonuc
+  })
+}
+
+/**
+ * Dikte baştan tekrarı: "matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25
+ * doğru". Sayı içeren en az üç sözlük bir dizi hemen aynen yineleniyorsa ilki
+ * yarım kalan başlangıçtır (iki ayrı 30 soru değil).
+ */
+function tekrarlananBaslangic(metin: string): string {
+  let sonuc = metin
+  for (let tur = 0; tur < 3; tur++) {
+    const golge = golgeCikar(sonuc)
+    const sozler = [...golge.matchAll(/[a-z0-9']+/g)].map((es) => ({ s: es[0], bas: es.index, son: es.index + es[0].length }))
+    let silme: Degisim | null = null
+    for (let uzunluk = Math.floor(sozler.length / 2); uzunluk >= 3 && !silme; uzunluk--) {
+      for (let i = 0; i + 2 * uzunluk <= sozler.length; i++) {
+        const a = sozler.slice(i, i + uzunluk)
+        const b = sozler.slice(i + uzunluk, i + 2 * uzunluk)
+        if (!a.every((w, k) => w.s === b[k]!.s) || !a.some((w) => /\d/.test(w.s))) continue
+        silme = { bas: a[0]!.bas, son: b[0]!.bas, yeni: '' }
+        break
+      }
+    }
+    if (!silme) break
+    sonuc = degisimleriUygula(sonuc, [silme])
+  }
+  return sonuc
 }
 
 /** Yazışmada sonuç işareti: "32✔️ 8❌" → "32 doğru 8 yanlış". */
@@ -399,7 +473,10 @@ function duzeltmeleriUygula(metin: string): string {
       while (p >= 0 && birimler[p]!.tur === 'fiil' && !isaret.degilMi) p--
       const onceki = birimler[p]
       if (!onceki || (onceki.tur !== 'sayi' && onceki.tur !== 'ders')) continue
-      if (/[.!?\n]/.test(sonuc.slice(onceki.son, isaret.bas))) continue
+      // Araya cümle sonu girdiyse düzeltme değildir; ama yeni cümle doğrudan işaretle
+      // başlıyorsa ("Fizik 20 soru. Yok, 25 soru.") önceki cümleyi düzeltir.
+      const ara = sonuc.slice(onceki.son, isaret.bas)
+      if (/[.!?\n]/.test(ara) && !/^[\s.!?,]*$/.test(ara)) continue
       let n = k + 1
       while (n < birimler.length && birimler[n]!.tur === 'dolgu') n++
       const sonraki = birimler[n]
@@ -411,6 +488,15 @@ function duzeltmeleriUygula(metin: string): string {
       if (sonraki.tur === 'ders' && onceki.tur === 'ders') {
         silme = { bas: onceki.bas, son: sonraki.bas }
         break
+      }
+      // "fel 15/12 değil fel 12/3": değil'den sonra aynı ders yeniden söylenmişse
+      // önceki dersin bütün söylenişi düzeltilir.
+      if (sonraki.tur === 'ders' && onceki.tur === 'sayi' && isaret.degilMi) {
+        const oncekiDers = birimler.slice(0, p).reverse().find((b) => b.tur === 'ders')
+        if (oncekiDers && golge.slice(oncekiDers.bas, oncekiDers.son) === golge.slice(sonraki.bas, sonraki.son)) {
+          silme = { bas: oncekiDers.bas, son: sonraki.bas }
+          break
+        }
       }
       if (sonraki.tur !== 'sayi') continue
       if (onceki.tur === 'sayi' && (onceki.etiket === null || sonraki.etiket === null || onceki.etiket === sonraki.etiket || isaret.degilMi)) {
@@ -486,7 +572,7 @@ const YAYIN_ZAYIF_ARDI = `(?:tyt|ayt|ydt|${SORU_ADLARI_DESENI})\\w*`
 const YAYIN_EKI = "(?:'?(?:nin|un|in|ten|den|tan|dan|i|u|e|a|te|de|ta|da|le|la|ler\\w*|lar\\w*)|\\s+(?:ten|den|tan|dan)(?![a-z0-9]))?"
 const AYLAR = 'ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik'
 /** Sıra numarası alan sözler; "N. soru" sonuç taşıyabildiği için çözücüde ayrıca ele alınır. */
-const SIRA_ADLARI = '(?:sayfa|test|fasikul|foy|kitap|kitab|gun|deneme|sinif|unite|konu|bolum|hafta|sinav|kitapcik|cilt|kisim|set|ders|tur|kamp)\\w*'
+const SIRA_ADLARI = '(?:sayfa|test|fasikul|foy|kitap|kitab|gun|deneme|sinif|unite|konu|bolum|hafta|sinav|kitapcik|cilt|kisim|set|ders|tur|kamp|yazili|donem|odev|quiz|etut)\\w*'
 const SIRA_SOZLERI = 'birinci|ikinci|ucuncu|dorduncu|besinci|altinci|yedinci|sekizinci|dokuzuncu|onuncu|yirminci|otuzuncu'
 const KUCUK_SAYI_SOZLERI = SAYI_SOZLERI.slice(1, 13).join('|')
 
@@ -550,13 +636,17 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:de|da|te|ta)\\s+(?:basla|otur|kalk|uyu|yat|uyan)\\w*`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}\\d{1,2}\\s+(?:${AYLAR})\\w*${SAG}`, 'tarih')
+  ekle(`${SOL}\\d{1,2}\\s*([./])\\s*\\d{1,2}\\s*\\1\\s*(?:19|20)\\d{2}${SAG}`, 'tarih')
+  // Yıl ("2026 YKS", "2026 baskısı"): soru adedi olamayacak kadar büyük, sorulmaz da.
+  ekle(`${SOL}(?:19|20)\\d{2}(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|dogru|yanlis|bos|net)${SAG})`, 'tarih')
 
   // Sıra numarası: "12. föy", "2. deneme", "11. sınıf", "on birinci sınıf", "10 numaralı test".
   ekle(`${SOL}\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|unci|uncu|ncu))\\s*(?=${SIRA_ADLARI})`, 'sira')
   ekle(`${SOL}(?:(?:\\d+|${KUCUK_SAYI_SOZLERI})\\s+)?(?:${SIRA_SOZLERI})\\s+(?=${SIRA_ADLARI})`, 'sira')
   ekle(`${SOL}\\d+\\s+numara\\w*`, 'sira')
   // Sayfa numarası: "sayfa 45 46 47", "sayfa 23teki" (ardından soru/sonuç sözü gelen sayı alınmaz).
-  ekle(`${SOL}sayfa\\w*(?:\\s+\\d+(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)|\\s+[dyb]${SAG}))+`, 'sira')
+  ekle(`${SOL}\\d+\\s*[-–]\\s*\\d+\\s+aras\\w*`, 'sira')
+  ekle(`${SOL}sayfa\\w*(?:\\s+\\d+(?:\\s*[-–]\\s*\\d+)?(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)|\\s+[dyb]${SAG}))+`, 'sira')
 
   // Sıralama ve hedef.
   ekle(`${SOL}(?:siralama\\w*\\s+(?:(?:da|de|ise|olarak|tahmin\\w*)\\s+)?)?\\d+(?:[.,]\\d+)?\\s*(?:bin|1000|k)${SAG}`, 'siralama')
@@ -586,6 +676,7 @@ function tuzakCakisirMi(tuzaklar: TuzakAraligi[], bas: number, son: number): boo
 export function sesliOnisle(metin: string, kip?: SesliKip): string {
   if (!metin) return metin
   let m = dolguyuTemizle(metin)
+  m = bitisikSayilar(m)
   m = yaziliSayiTekrari(m)
   m = dersSayiBitisikligi(m)
   m = dersKisaltmalariniAc(m)
@@ -594,9 +685,11 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = kisaEtiketleriAc(m)
   m = onEtiketliSayilar(m)
   m = harfOkunuslari(m)
+  m = bolumluSonuc(m, kip)
   if (kip === 'soru') m = esitAyrac(m)
   m = ayracliSonuclar(m)
   m = dersTekrari(m)
+  m = tekrarlananBaslangic(m)
   m = duzeltmeleriUygula(m)
   m = rakamYenidenBaslama(m)
   if (kip === 'deneme') m = ciplakIkiSayi(m)
