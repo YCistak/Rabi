@@ -26,6 +26,9 @@ import {
   birikimeEkle,
   denemeTuruSecildi,
   rabiCevabi,
+  sonrakiBaglam,
+  takipMesajiniBagla,
+  type SohbetBaglami,
   type SohbetBirikimi,
 } from '@/lib/sesli-sohbet'
 import { useGeriKatmani } from '@/lib/geri'
@@ -236,6 +239,8 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const kullaniciSirasiRef = useRef(0)
   /** Birikimin anlık kopyası: cevap hesabı aynı tıklamada güncel birikimi okumalı. */
   const birikimRef = useRef<SohbetBirikimi>(BOS_BIRIKIM)
+  /** Önceki mesajdan kalan bağlam: "matematik" → "40" gibi kısa takip mesajı buna bağlanır. */
+  const baglamRef = useRef<SohbetBaglami>(null)
   const zamanlayicilarRef = useRef<number[]>([])
   const listeRef = useRef<HTMLDivElement | null>(null)
   const sonaYakinRef = useRef(true)
@@ -546,10 +551,26 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       if (!metin) return
       if (kip === 'deneme' && seciliSablonIdRef.current === null) return
       const sira = kullaniciSirasiRef.current++
-      const cozum = sesliMetniCoz(metin, {
+      const hamCozum = sesliMetniCoz(metin, {
         sablonlar: cozucuRef.current.sablonlar,
         varsayilanSablonId: seciliSablonIdRef.current ?? cozucuRef.current.varsayilanSablonId,
         kip,
+      })
+      const takip = takipMesajiniBagla({
+        metin,
+        cozum: hamCozum,
+        birikim: birikimRef.current,
+        baglam: baglamRef.current,
+        kip,
+        sablonlar: cozucuRef.current.sablonlar,
+      })
+      const cozum = takip?.cozum ?? hamCozum
+      baglamRef.current = sonrakiBaglam({
+        onceki: baglamRef.current,
+        metin,
+        cozum,
+        kip,
+        sablonlar: cozucuRef.current.sablonlar,
       })
 
       // Kalan, bu mesajdan önceki birikim düşülerek verilir; bu mesajın payını `rabiCevabi` bilir.
@@ -559,12 +580,13 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       const cevap = rabiCevabi(cozum, {
         sablonlar: cozucuRef.current.sablonlar,
         mesajSirasi: sira,
-        hedefeKalan: kip === 'soru' ? kalan : null,
+        // Takip mesajı önceki kaydı değiştirir; payı zaten sayıldığı için hedef yeniden kutlanmaz.
+        hedefeKalan: kip === 'soru' && !takip ? kalan : null,
         metin,
         kip,
       })
 
-      const yeniBirikim = birikimeEkle(birikimRef.current, cozum)
+      const yeniBirikim = takip?.birikim ?? birikimeEkle(birikimRef.current, cozum)
       birikimRef.current = yeniBirikim
       sonaYakinRef.current = true
       setDurum((onceki) => ({

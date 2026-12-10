@@ -169,3 +169,29 @@ niyetleri veri çözümünden bağımsız tanınır. Niyetin yanında veri varsa
 karşılama özetin başına gelir; veri yoksa yalnız samimi kısa cevap verilir,
 "anlayamadım" denmez. `merhaba abi`, `bu arada`, `neyse` ve `işte` dolgu veya
 sohbet sözüdür; çözülemeyen parça sayılmaz.
+
+Çalışmadım ailesi olumsuz fiil kökünden tanınır (`çöz/çalış/bak/gir/yap/oku` +
+`-medim`/`-emedim`: `çözemedim`, `çalışamadım`, `kimyaya bakmadım`). Cevap bağlama
+göre değişir: `konu çalıştım` takdir, `denemeye girmedim` deneme yok, tek ders
+anılmışsa o ders. Gelecek zaman (`gireceğim`, `çözeceğim`, `giricem`) sonuç değil
+plandır.
+
+## TAKİP (çok mesajlı sohbet)
+
+Çözücü her mesajı tek başına okur; önceki mesaja bağlama `lib/sesli-sohbet.ts`
+(`takipMesajiniBagla` + `sonrakiBaglam`) içindedir ve yalnız tek anlamlı durumlarda yapılır:
+
+| Önceki | Takip | Sonuç |
+| --- | --- | --- |
+| `matematik` (yalnız ders) | `40` / `40 soru 5 yanlış` | Matematik 40 (kurallarla doğru/yanlış) |
+| `40` (soru kipi) | `matematik` | Matematik 40 |
+| `30 doğru 5 yanlış` (deneme) | `türkçe` | Türkçe 30/5 |
+| `kimya` (deneme) | `8 doğru 2 yanlış`, `8 2` | Kimya 8/2 (soru sayısını aşarsa bağlanmaz) |
+| `matematik 40` (tek ders, sonuçsuz; soru kipi) | `5 yanlış`, `hepsi doğru` | sonuç o derse yazılır |
+| tek derslik kayıt | `yok 30 değil 35` | son kayıtta 30 tek yerde geçiyorsa düzeltilir |
+| kayıtta Matematik var | `yok matematik değil fizikti` | kayıt Fizik'e taşınır (Fizik yoksa) |
+| kayıtta Fizik var | `fiziği 25 yap` / `olsun` | eklenmez, değiştirilir |
+
+Bağlanmayanlar (belirsiz): iki ders söylenmiş mesajdan sonra dersi söylenmemiş
+sonuç; sonucu zaten olan derse ikinci sonuç; denemede dersi söylenmemiş sonuç
+(sıradaki dersin olabilir); denemede ders + tek sayı.
