@@ -1,0 +1,2498 @@
+[
+ {
+  "metin": "Türkçe 20D matematik 20Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 20,
+    "yanlis": 0
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 0,
+    "yanlis": 20
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "Emre'nin arkadaşının asıl cümlesi; tek sonuç söylenen dersin diğeri 0"
+ },
+ {
+  "metin": "TÜRKÇE 30D 5Y MATEMATİK 22D 8Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 32d 4y mat 25d 6y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 32 4 matematik 28 7",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 28,
+    "yanlis": 7
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "denemede DERS N M = N doğru M yanlış"
+ },
+ {
+  "metin": "türkçe 32/4 mat 28/7 fen 10/3 sosyal 15/2",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 28,
+    "yanlis": 7
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 10,
+    "yanlis": 3
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 15,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce: 35-3\nmat: 30-5",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 35,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 20 D 5 Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 20d5y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20D5Y2B",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "denemede boş kaydedilmez"
+ },
+ {
+  "metin": "türkçe 34d 4y 2b mat 27d 9y 4b",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 34,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 27,
+    "yanlis": 9
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 20 dğ 5 yn",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 31 doğ 6 yan 3 boş",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 31,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 30 dogru 6 yanlis 4 bos matematik 24 dogru 10 yanlis",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 24,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "cografya 4 dogru 1 yanlis tarih 3 dogru 2 yanlis",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "cografya",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "tarih",
+    "dogru": 3,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fel 4d 1y din 5d",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "felsefe",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "din",
+    "dogru": 5,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fiz 5d 2y kim 4d 3y biyo 5d 1y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "fizik",
+    "dogru": 5,
+    "yanlis": 2
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 4,
+    "yanlis": 3
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 5,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tar 4d1y cog 3d2y fel 5d din 4d1y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "tarih",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "cografya",
+    "dogru": 3,
+    "yanlis": 2
+   },
+   {
+    "dersId": "felsefe",
+    "dogru": 5,
+    "yanlis": 0
+   },
+   {
+    "dersId": "din",
+    "dogru": 4,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "TYT türkçe 36D 3Y 1B matematik 31D 6Y fizik 4D 2Y kimya 5D 1Y biyoloji 4D 2Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 36,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 31,
+    "yanlis": 6
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 4,
+    "yanlis": 2
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 5,
+    "yanlis": 1
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 4,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 33 5\nmat 26 8\nsosyal 14 4\nfen 12 5",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 33,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 26,
+    "yanlis": 8
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "sosyal",
+    "dogru": 14,
+    "yanlis": 4
+   },
+   {
+    "grup": "fen",
+    "dogru": 12,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 27.5 net matematik 30 doğru 5 yanlış",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "ders neti D/Y'ye çevrilemez"
+ },
+ {
+  "metin": "toplam 87,5 net",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "toplamNet": 87.5,
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tyt 92.25 net yaptım",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "toplamNet": 92.25,
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 35d 5y toplam netim 78,5",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ],
+  "toplamNet": 78.5,
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 27,5 net",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "anlasilmayanVar": true
+ },
+ {
+  "metin": "türkçe 30 d 6 y, matematik 25 d 5 y, fen 11 d 4 y, sosyal 16 d 2 y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 11,
+    "yanlis": 4
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 16,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 30d 6y + mat 25d 5y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "Türkçe: 34D 4Y / Matematik: 29D 7Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 34,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 29,
+    "yanlis": 7
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 38d 2y mat 35d 4y cografya 5d tarih 5d felsefe 4d 1y din 5d",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 38,
+    "yanlis": 2
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 35,
+    "yanlis": 4
+   },
+   {
+    "dersId": "cografya",
+    "dogru": 5,
+    "yanlis": 0
+   },
+   {
+    "dersId": "tarih",
+    "dogru": 5,
+    "yanlis": 0
+   },
+   {
+    "dersId": "felsefe",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "din",
+    "dogru": 5,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 20D5Y matematik 20D10Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 20,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 30 de 5 ye matematik 20 de 10 ye",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "D/Y harf harf dikte edilmiş"
+ },
+ {
+  "metin": "türkçede 32 d 4 y aldım",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 5y 22d",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "edebiyat 30d 5y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "TYT'de edebiyat = turkce"
+ },
+ {
+  "metin": "TURKCE 30D 5Y MAT 22D 8Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 30 5 mat 22 8 fen 10 4 sos 14 3",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 8
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 10,
+    "yanlis": 4
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 14,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20d 5y geo 7d 3y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 27,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "TYT temel matematik geometriyi içerir; aynı ders birleşir"
+ },
+ {
+  "metin": "fenden 10 d 5 y sosyalden 17 d 2 y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 10,
+    "yanlis": 5
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 17,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 29 dogru 9 yanlis\nmatematik 18 dogru 7 yanlis\nfen 8 dogru 4 yanlis\nsosyal 13 dogru 5 yanlis",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 29,
+    "yanlis": 9
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 18,
+    "yanlis": 7
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 8,
+    "yanlis": 4
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 13,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 29 9 matematik 18 7",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 29,
+    "yanlis": 9
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 18,
+    "yanlis": 7
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "TÜRKÇE 30 DOĞRU 5 YANLIŞ",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tyt denemesi türkçe 31-6 mat 24-9 fen 9-5 sosyal 12-6",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 31,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 24,
+    "yanlis": 9
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 9,
+    "yanlis": 5
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 12,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 35/3/2 mat 28/8/4",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 35,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 28,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "D/Y/B sırası; boş kaydedilmez"
+ },
+ {
+  "metin": "kanka türkçe 33d 5y mat 21d 9y yaptım",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 33,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 21,
+    "yanlis": 9
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "ya türkçe 28D 8Y matematik kötü 12D 15Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 28,
+    "yanlis": 8
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 12,
+    "yanlis": 15
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 36 doğru matematik 30 doğru",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 36,
+    "yanlis": 0
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 8 yanlış",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 0,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe32d4y mat25d5y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "boşluksuz yazım"
+ },
+ {
+  "metin": "turkce 30d 5y matematik 17d 13y fizik 3d 4y kimya 4d 3y biyoloji 2d 4y tarih 3d 2y cografya 4d 1y felsefe 3d 2y din 3d 2y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 17,
+    "yanlis": 13
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 3,
+    "yanlis": 4
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 4,
+    "yanlis": 3
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 2,
+    "yanlis": 4
+   },
+   {
+    "dersId": "tarih",
+    "dogru": 3,
+    "yanlis": 2
+   },
+   {
+    "dersId": "cografya",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "felsefe",
+    "dogru": 3,
+    "yanlis": 2
+   },
+   {
+    "dersId": "din",
+    "dogru": 3,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "d: 30 y: 5",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "anlasilmayanVar": true,
+  "not": "ders adı yok"
+ },
+ {
+  "metin": "30D 5Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [],
+  "anlasilmayanVar": true,
+  "not": "ders adı yok"
+ },
+ {
+  "metin": "türkçe 30d 5y, 25d 10y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "ikinci sonucun dersi yok"
+ },
+ {
+  "metin": "türkçe 30d 5y mat d20 y5",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "harf önde yazım"
+ },
+ {
+  "metin": "biyo 5d 1y fiz 6d kim 5d 2y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "biyoloji",
+    "dogru": 5,
+    "yanlis": 1
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 6,
+    "yanlis": 0
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 5,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe: 34 doğru, 5 yanlış; matematik: 26 doğru, 10 yanlış",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 34,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 26,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "Turkce - 32D 4Y\nMatematik - 24D 6Y\nFen - 9D 3Y\nSosyal - 16D 1Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 24,
+    "yanlis": 6
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 9,
+    "yanlis": 3
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 16,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 32 4 mat 24 6 toplam 83,5 net",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 24,
+    "yanlis": 6
+   }
+  ],
+  "toplamNet": 83.5,
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 30 doğru 5 yanlış 28.75 net",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "net, D/Y'den çıkan aynı değer; ek bilgi"
+ },
+ {
+  "metin": "türkçe yirmi beş d beş y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 32d 4y\n\nmat 25d 5y\n\nfen 8d 2y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 8,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "Türkçe 33D 6Y, Mat 19D 11Y, Fen 7D 6Y, Sos 14D 4Y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 33,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 19,
+    "yanlis": 11
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 7,
+    "yanlis": 6
+   },
+   {
+    "grup": "sosyal",
+    "dogru": 14,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 37 3 mat 33 5 cog 4 1 tar 5 0 fel 3 2 din 4 1",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 37,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 33,
+    "yanlis": 5
+   },
+   {
+    "dersId": "cografya",
+    "dogru": 4,
+    "yanlis": 1
+   },
+   {
+    "dersId": "tarih",
+    "dogru": 5,
+    "yanlis": 0
+   },
+   {
+    "dersId": "felsefe",
+    "dogru": 3,
+    "yanlis": 2
+   },
+   {
+    "dersId": "din",
+    "dogru": 4,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tyt'de türkçe 30d 7y mat 20d 8y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 7
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "te ye te türkçe 26 doğ 10 yan matematik 14 doğ 9 yan",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 26,
+    "yanlis": 10
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 14,
+    "yanlis": 9
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 30 doğru 6 yanlış\nmatematik 22 8\nfen 9d 4y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 6
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 8
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 9,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "tek mesajda üç farklı yazım"
+ },
+ {
+  "metin": "türkçe 30 5 matematik 22",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "tek sayılı mat: doğru mu net mi belirsiz"
+ },
+ {
+  "metin": "bugünkü deneme türkçe 35D 4Y mat 30D 7Y fiz 5d kim 6d 1y biyo 4d 2y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 35,
+    "yanlis": 4
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 7
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 5,
+    "yanlis": 0
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 6,
+    "yanlis": 1
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 4,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "eee türkçe 31 d 7 y şey matematik 25 d 10 y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 31,
+    "yanlis": 7
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 30d 5y yok 32d 3y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 32,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "düzeltme: son söylenen geçerli"
+ },
+ {
+  "metin": "dogru yanlis: turkce 30 5, mat 25 8",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 30 doğru 5 yanlış, matematik 27.5 net, fen 9d 3y",
+  "kip": "deneme",
+  "sablon": "tyt",
+  "deneme": [
+   {
+    "dersId": "turkce",
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 9,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": true
+ },
+ {
+  "metin": "mat 25d 8y fiz 8d 3y kim 7d 2y biyo 9d 2y",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 8
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 8,
+    "yanlis": 3
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 7,
+    "yanlis": 2
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 9,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "ayt mat 22/6 fizik 7/4 kimya 6/3 biyoloji 8/3",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 6
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 7,
+    "yanlis": 4
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 6,
+    "yanlis": 3
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 8,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "MAT 30D 5Y FİZ 10D 2Y",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 10,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 18 dogru 10 yanlis fizik 6 dogru 5 yanlis kimya 9 dogru 2 yanlis",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 18,
+    "yanlis": 10
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 6,
+    "yanlis": 5
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 9,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20-8 fiz 9-3 kim 8-4 biy 10-1",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 20,
+    "yanlis": 8
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 9,
+    "yanlis": 3
+   },
+   {
+    "dersId": "kimya",
+    "dogru": 8,
+    "yanlis": 4
+   },
+   {
+    "dersId": "biyoloji",
+    "dogru": 10,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 24d 9y fen 25d 8y",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 24,
+    "yanlis": 9
+   }
+  ],
+  "toplu": [
+   {
+    "grup": "fen",
+    "dogru": 25,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20d 6y geo 8d 2y",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 28,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "AYT matematik geometriyi içerir; birleşir"
+ },
+ {
+  "metin": "ay te mat 27 doğ 7 yan fizik 9 doğ 3 yan",
+  "kip": "deneme",
+  "sablon": "ayt-say",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 27,
+    "yanlis": 7
+   },
+   {
+    "dersId": "fizik",
+    "dogru": 9,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "edb 18d 4y mat 22d 9y tar 7d 2y cog 5d 1y",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 22,
+    "yanlis": 9
+   },
+   {
+    "dersId": "edebiyat",
+    "dogru": 18,
+    "yanlis": 4
+   },
+   {
+    "dersId": "tarih1",
+    "dogru": 7,
+    "yanlis": 2
+   },
+   {
+    "dersId": "cografya1",
+    "dogru": 5,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "edebiyat 20 3 matematik 25 10",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "edebiyat",
+    "dogru": 20,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 25,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "edeb 17d 5y tarih 8d coğ 4d 2y",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "edebiyat",
+    "dogru": 17,
+    "yanlis": 5
+   },
+   {
+    "dersId": "tarih1",
+    "dogru": 8,
+    "yanlis": 0
+   },
+   {
+    "dersId": "cografya1",
+    "dogru": 4,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "TDE 19D 3Y MAT 18D 12Y",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "edebiyat",
+    "dogru": 19,
+    "yanlis": 3
+   },
+   {
+    "dersId": "matematik",
+    "dogru": 18,
+    "yanlis": 12
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 20d 3y",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "edebiyat",
+    "dogru": 20,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "AYT'de Türkçe ailesi = edebiyat"
+ },
+ {
+  "metin": "mat 30/6 edb 21/2 tarih 9/1 cografya 5/1",
+  "kip": "deneme",
+  "sablon": "ayt-ea",
+  "deneme": [
+   {
+    "dersId": "matematik",
+    "dogru": 30,
+    "yanlis": 6
+   },
+   {
+    "dersId": "edebiyat",
+    "dogru": 21,
+    "yanlis": 2
+   },
+   {
+    "dersId": "tarih1",
+    "dogru": 9,
+    "yanlis": 1
+   },
+   {
+    "dersId": "cografya1",
+    "dogru": 5,
+    "yanlis": 1
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 30 soru 25D 5Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 20d 5y 2b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 27,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fiz 15d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 18,
+    "dogru": 15,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "kim 20 soru 16 d 4 y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 16,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "biyo 25 soru hepsi dogru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 40 soru 35 dogru 5 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "geo 12d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "edb 20 soru 17d",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 20,
+    "dogru": 17,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tar 15 soru 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "cog 20d 2y 3b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fel 15 soru 12d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Felsefe",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "din 20 soru 18 dogru 2 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Din Kültürü",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "ing 30 soru 24d 6y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Yabancı Dil",
+    "toplam": 30,
+    "dogru": 24,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 40 kim 20 fiz 15",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 15,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat: 30, fiz: 20, kim: 15",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 15,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 50 soru\nfizik 20 soru\nkimya 15 soru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 15,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 30 fen 20",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "soru kipinde fen ders değil"
+ },
+ {
+  "metin": "sos 20 soru",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true
+ },
+ {
+  "metin": "fen 30 soru 25d",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true
+ },
+ {
+  "metin": "turkce 30 soru cozdum 25 dogru 5 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "cografya 20 soru cozdum hepsi dogru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "biyoloji 30 soru 20d 5y 5b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 30,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 40 soru 32/6",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fizik 20 soru 15-5",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "kimya 25 soru 20 dğ 3 yn",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 40 soru 30 doğ 6 yan 4 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "MATEMATİK 50 SORU 40D 8Y 2B",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 40,
+    "yanlis": 8
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "paragraf 20 soru 18d 2y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "problem 15 soru 10d 5y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 15,
+    "dogru": 10,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20d5y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fiz 10d 2y kim 12d 3y biyo 8d",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 12,
+    "dogru": 10,
+    "yanlis": 2
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   },
+   {
+    "ders": "Biyoloji",
+    "toplam": 8,
+    "dogru": 8,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 30 soru 20D 5Y geo 10 soru 8D 2Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 28,
+    "yanlis": 7
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "aynı ders birleşir"
+ },
+ {
+  "metin": "mat 30 + geo 15 + fiz 20",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 45,
+    "dogru": 0,
+    "yanlis": 0
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "biyo 20 soru 4 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 20,
+    "dogru": 16,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tarih 30 soru 22 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 30,
+    "dogru": 22,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "din 15 soru full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Din Kültürü",
+    "toplam": 15,
+    "dogru": 15,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "20D 5Y",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "ders adı yok"
+ },
+ {
+  "metin": "mat 30 soru, 25 dogru 5 yanlis. fizik 20 soru, 15 dogru 3 yanlis 2 bos",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "turkce 50 soru 40d 7y 3b matematik 40 soru 30d 10y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 50,
+    "dogru": 40,
+    "yanlis": 7
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 2 test",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "test adedi soru sayısı değil"
+ },
+ {
+  "metin": "mat 30 soru 25d 5y tyt denemesinde turkce 30d 5y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "yanlisYer": "deneme"
+ },
+ {
+  "metin": "MAT 40D 5Y KİM 15D 2Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 45,
+    "dogru": 40,
+    "yanlis": 5
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 17,
+    "dogru": 15,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "kimyadan 30 soru cozdum 24 dogru 4 yanlis 2 bos",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 24,
+    "yanlis": 4
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 20d 5y 5b fiz 10d 3y 2b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 20,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 15,
+    "dogru": 10,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "felsefe 10 d 2 y din 8 d",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Felsefe",
+    "toplam": 12,
+    "dogru": 10,
+    "yanlis": 2
+   },
+   {
+    "ders": "Din Kültürü",
+    "toplam": 8,
+    "dogru": 8,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "türkçe 40 soru 32 doğru 8 yanlış\nmat 30 soru 20 doğru 10 yanlış\ncoğ 15 soru 13 doğru 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 8
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 20,
+    "yanlis": 10
+   },
+   {
+    "ders": "Coğrafya",
+    "toplam": 15,
+    "dogru": 13,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "Mat - 40 soru - 30D 10Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "fiz: 25 soru (20d 5y)",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "abi bugun mat 50 soru cozdum 42d 6y 2b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 42,
+    "yanlis": 6
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 30d 10y geo 8d 2y fiz 12d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 38,
+    "yanlis": 12
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "matematik 40 soru 30 de 10 ye",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 10
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "D/Y harf harf dikte"
+ },
+ {
+  "metin": "mat 35 dogru 5 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "tarih 20 soru 2 yanlış 1 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 20,
+    "dogru": 17,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "toplam + yanlış + boş → doğru = kalan"
+ },
+ {
+  "metin": "kim 20 soru 15/5 biyo 10 soru 8/2",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 5
+   },
+   {
+    "ders": "Biyoloji",
+    "toplam": 10,
+    "dogru": 8,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "mat 30 soru yirmi beş d beş y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false
+ },
+ {
+  "metin": "kimya 25 soru 20 doğru 5 yanlış 27.5 net",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ],
+  "anlasilmayanVar": false,
+  "not": "soru kipinde net yok sayılır"
+ }
+]
