@@ -156,7 +156,32 @@ const SONUC_KALIPLARI: KalipTesti[] = [
   },
 ]
 
+/**
+ * Soru kipi zinciri: toplamsız sonuçlar (toplam = d+y+b) her ders ve çekimde,
+ * zincirin sonundaki tek sonuçlu ders de dahil, sırayla kendi dersine bağlanır.
+ */
+const ZINCIR_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+  const sonraki = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  return [0, 3].flatMap((cekim) => [
+    {
+      metin: `${bicimler[cekim]} 30 doğru 5 yanlış ${sonraki.bicimler[cekim]} 10 doğru`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 35, dogru: 30, yanlis: 5 }, { ders: sonraki.ders, toplam: 10, dogru: 10, yanlis: 0 }] },
+    },
+    {
+      metin: `${bicimler[cekim]} 30 soru 3 yanlış ${sonraki.bicimler[cekim]} 20 soru hepsi doğru`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 30, dogru: 27, yanlis: 3 }, { ders: sonraki.ders, toplam: 20, dogru: 20, yanlis: 0 }] },
+    },
+  ])
+})
+
+const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
+
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
+  it.each(ZINCIR_KALIPLARI)('soru zinciri: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
   it('en az 1200 cümle üretir; tüm ders ve çekim yuvaları kapsanır', () => {
     expect([...URETILEN_KALIPLAR, ...GENISLETILMIS_KALIPLAR]).toHaveLength(1200)
     expect(new Set(URETILEN_KALIPLAR.map((kalip) => kalip.beklenen.sorular[0]!.ders))).toEqual(new Set(DERS_YUVALARI.map(({ ders }) => ders)))

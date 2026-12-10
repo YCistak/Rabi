@@ -699,3 +699,92 @@ describe('tanesi/iyelik ekli yanlış sayıları ve denemesiz TYT/AYT/YDT', () =
     })
   })
 })
+
+describe('soru kipi — anlam kuralları', () => {
+  const sor = (metin: string) => sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+  const kayit = (ders: string, toplam: number, dogru = 0, yanlis = 0) => ({ ders, toplam, dogru, yanlis })
+
+  it('toplam söylenmeyen tek sonuçlu ders zincirin sonunda da düşmez (toplam = d+y+b)', () => {
+    expect(sor('matematikte 30 doğru 5 yanlış fizikte 10 doğru')).toMatchObject({
+      sorular: [kayit('Matematik', 35, 30, 5), kayit('Fizik', 10, 10, 0)],
+      anlasilmayan: [],
+    })
+    expect(sor('felsefe 10 doğru 2 yanlış din 8 doğru').sorular).toEqual([kayit('Felsefe', 12, 10, 2), kayit('Din Kültürü', 8, 8, 0)])
+    expect(sor('matematikte 3 yanlışım var').sorular).toEqual([kayit('Matematik', 3, 0, 3)])
+  })
+
+  it('"3 ders çalıştım" adedi sonraki derslerin sayılarını kaydırmaz', () => {
+    expect(sor('bugün 3 ders çalıştım matematik 30 soru 3 yanlış fizik 25 soru 5 yanlış kimya 20 soru hepsi doğru')).toMatchObject({
+      sorular: [kayit('Matematik', 30, 27, 3), kayit('Fizik', 25, 20, 5), kayit('Kimya', 20, 20, 0)],
+      anlasilmayan: [],
+    })
+  })
+
+  it('önce söylenen genel toplam derslere dağıtılınca ders kaydı sayılmaz', () => {
+    expect(sor('toplamda 100 soru çözdüm 60ı matematik 40ı fizik').sorular).toEqual([kayit('Matematik', 60), kayit('Fizik', 40)])
+    expect(sor('100 soru çözdüm 70 tanesi matematik 30 tanesi kimya').sorular).toEqual([kayit('Matematik', 70), kayit('Kimya', 30)])
+  })
+
+  it('ikinci kez anılan ders, yalnız toplamı bilinen kayda bağlanır; sonucu olan kayda eklenir', () => {
+    expect(sor('matematik 40 fizik 20 fiziğin 3ü yanlış').sorular).toEqual([kayit('Matematik', 40), kayit('Fizik', 20, 17, 3)])
+    expect(sor('türkçe 40 soru çözdüm türkçeden 6 yanlışım var').sorular).toEqual([kayit('Türkçe', 40, 34, 6)])
+    expect(sor('matematikte 20 doğru 5 yanlış sonra yine matematik 10 doğru').sorular).toEqual([kayit('Matematik', 35, 30, 5)])
+    expect(sor('matematik 30 doğru 10 yanlış geometri 8 doğru 2 yanlış').sorular).toEqual([kayit('Matematik', 50, 38, 12)])
+  })
+
+  it('etiketi sayıdan önce gelen sonuçları ve "bir tane bile yanlışım yok"u okur', () => {
+    expect(sor('kimya 25 soru yanlışım 3').sorular).toEqual([kayit('Kimya', 25, 22, 3)])
+    expect(sor('biyolojiden 15 soru çözdüm doğrum 12').sorular).toEqual([kayit('Biyoloji', 15, 12, 0)])
+    expect(sor('fizik 20 soru yanlış sayım 5').sorular).toEqual([kayit('Fizik', 20, 15, 5)])
+    expect(sor('matematik 40 soru yanlışım 3 doğrum 30').sorular).toEqual([kayit('Matematik', 40, 30, 3)])
+    expect(sor('matematikte 30 doğrum 5 yanlışım var').sorular).toEqual([kayit('Matematik', 35, 30, 5)])
+    expect(sor('biyolojiden 15 soru çözdüm bir tane bile yanlışım yok').sorular).toEqual([kayit('Biyoloji', 15, 15, 0)])
+    expect(sor('bugün sadece paragraf, 30 tane, hepsi doğru değil 3 yanlış').sorular).toEqual([kayit('Türkçe', 30, 27, 3)])
+  })
+
+  it('yarı ve yüzde tam sayı çıkarsa hesaplanır; çıkmazsa toplam kalır ve sorulur', () => {
+    expect(sor('kimyadan 30 soru çözdüm yarısı yanlış').sorular).toEqual([kayit('Kimya', 30, 15, 15)])
+    expect(sor('matematikten 50 soru çözdüm %80 doğru').sorular).toEqual([kayit('Matematik', 50, 40, 0)])
+    expect(sor('türkçe 40 soru yüzde 90 doğru').sorular).toEqual([kayit('Türkçe', 40, 36, 0)])
+    const yarim = sor('biyolojiden 25 soru çözdüm yarısı yanlış')
+    expect(yarim.sorular).toEqual([kayit('Biyoloji', 25)])
+    expect(yarim.anlasilmayan.length).toBeGreaterThan(0)
+    // %25 yanlış, 25 yanlış değildir.
+    const yuzde = sor('fizikten 30 soru çözdüm %25i yanlış')
+    expect(yuzde.sorular).toEqual([kayit('Fizik', 30)])
+    expect(yuzde.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it('belirsiz miktar uydurulmaz: toplam kaydedilir, sonuç sorulur', () => {
+    for (const metin of [
+      'matematikten 40 soru çözdüm çoğu doğru',
+      'kimya 30 soru baya yanlış yaptım',
+      'fizik 20 soru birkaç tane yanlışım var',
+      'biyolojiden 25 soru çözdüm neredeyse hepsi doğru',
+    ]) {
+      const sonuc = sor(metin)
+      expect(sonuc.sorular.map((s) => [s.dogru, s.yanlis]), metin).toEqual([[0, 0]])
+      expect(sonuc.anlasilmayan.length, metin).toBeGreaterThan(0)
+    }
+  })
+
+  it('dersi ya da sayısı eksik parça sessizce kaybolmaz; olumsuz ders anlaşılmayan sayılmaz', () => {
+    for (const metin of ['20D 5Y', '30 doğru 5 yanlış', 'matematik 40 fizik', '2 test çözdüm', 'bugün 3 saat çalıştım', 'matematik']) {
+      expect(sor(metin).anlasilmayan.length, metin).toBeGreaterThan(0)
+    }
+    expect(sor('kimya yapmadım biyoloji 10 doğru')).toMatchObject({ sorular: [kayit('Biyoloji', 10, 10, 0)], anlasilmayan: [] })
+    expect(sor('fizik 30 kimya 0 biyoloji 20')).toMatchObject({ sorular: [kayit('Fizik', 30), kayit('Biyoloji', 20)], anlasilmayan: [] })
+    expect(sor('matematik çözmedim sadece fizik 30')).toMatchObject({ sorular: [kayit('Fizik', 30)], anlasilmayan: [] })
+    expect(sor('kimyaya bakmadım').anlasilmayan).toEqual([])
+    expect(sor('yarın kimyaya bakacağım').anlasilmayan).toEqual([])
+  })
+
+  it('dikte tekrarı tek ders; testle söylenen adet d+y toplamına çevrilmez; gelecekteki deneme yönlendirilmez', () => {
+    expect(sor('fizik fizik 20 soru çözdüm 18 doğru 2 yanlış').sorular).toEqual([kayit('Fizik', 20, 18, 2)])
+    const test = sor('matematikten 3 test çözdüm 5 yanlışım var')
+    expect(test.sorular).toEqual([])
+    expect(test.anlasilmayan.length).toBeGreaterThan(0)
+    expect(sor('teşekkürler yarın denemeye gireceğim').yanlisYer).toBeUndefined()
+    expect(sor('TYT denemesinde matematik 30 doğru').yanlisYer).toBe('deneme')
+  })
+})

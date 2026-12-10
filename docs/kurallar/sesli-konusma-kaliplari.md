@@ -73,6 +73,21 @@ tek anlamlıysa kalan sayıyı ifade eder; aksi durumda parça anlaşılmayana
 gider. `boşum yok` boş sayısının sıfır olduğunu söyler ama tek başına doğru
 veya yanlış uydurmaz.
 
+Soru Takibi'nde ayrıca:
+
+- Etiket sayıdan önce gelebilir: `yanlışım 3`, `doğrum 12`, `yanlış sayım 5`.
+  Yalnız iyelikli ya da `sayım/sayısı`lı etiket önden okunur; çıplak `doğru 5`
+  önceki sayının etiketidir. `doğrum 5 yanlışım var`daki 5 yanlıştır,
+  `yanlışım 3 doğrum 20`de ikisi de önden etiketlidir.
+- `bir tane bile yanlışım yok`, `hiç yanlış yapmadım` yanlış sıfırdır; öndeki
+  `bir tane` soru adedi değildir. `hepsi doğru değil` sonuç değildir.
+- Oran: `yarısı yanlış`, `%80 doğru`, `yüzde 90'ı doğru` toplamdan hesaplanır.
+  Sonuç tam sayı değilse (25'in yarısı, 30'un %25'i) toplam kaydedilir, sonuç
+  `anlasilmayan`a gider; `%25'i yanlış` asla 25 yanlış okunmaz.
+- Belirsiz miktar (`çoğu`, `baya`, `epey`, `birkaç tane`, `biraz`, `çok`,
+  `neredeyse hepsi`, `yarısından fazlası`): sayı uydurulmaz; toplam kaydedilir,
+  parça `anlasilmayan`a gider. `neredeyse hepsi doğru` hepsi doğru değildir.
+
 ### ÇÖZDÜM ve bağlaçlar
 
 Çalışma eylemleri `çözdüm`, `yaptım`, `baktım`, `bitirdim`, `çözdük`,
@@ -103,6 +118,15 @@ her zaman açık olan bugünün kaydına gider.
 | ders içinde sonuç | `tarihte 15 doğru 3 yanlış` | Tarih 18, 15 doğru, 3 yanlış |
 | karışık sonuç sırası | `biyoloji 5 yanlış 30 doğru 2 boş` | Biyoloji 37, 30 doğru, 5 yanlış |
 | çok ders | `mat 20, sonra fizik 15, kimya 10 çözdüm` | Matematik 20; Fizik 15; Kimya 10 |
+| tek sonuçlu zincir | `matematikte 30 doğru 5 yanlış fizikte 10 doğru` | Matematik 35/30/5; Fizik 10/10/0 |
+| toplamsız tek yanlış | `matematikte 3 yanlışım var` | Matematik 3, 0 doğru, 3 yanlış |
+| ders adedi + zincir | `3 ders çalıştım matematik 30 soru 3 yanlış fizik 25 soru 5 yanlış` | Matematik 30/27/3; Fizik 25/20/5 |
+| genel toplam + dağıtım | `toplamda 100 soru çözdüm 60'ı matematik 40'ı fizik` | Matematik 60; Fizik 40 |
+| ders yeniden anılır | `matematik 40 fizik 20 fiziğin 3'ü yanlış` | Matematik 40; Fizik 20, 17 doğru, 3 yanlış |
+| aynı ders iki sonuç | `matematik 30 doğru 10 yanlış geometri 8 doğru 2 yanlış` | Matematik 50/38/12 |
+| önden etiket | `kimya 25 soru yanlışım 3` | Kimya 25, 22 doğru, 3 yanlış |
+| oran | `kimyadan 30 soru çözdüm yarısı yanlış` | Kimya 30, 15 doğru, 15 yanlış |
+| olumsuz ders | `kimya yapmadım biyoloji 10 doğru`, `fizik 30 kimya 0` | Kimya kaydı yok, anlaşılmayan da yok |
 | deneme çerçevesi | `AYT sayısal denemesinde matematik 25 doğru 5 yanlış` | AYT sayısal; Matematik 25 doğru, 5 yanlış |
 | toplam deneme neti | `TYT denemesinden 87 netim var` | TYT, toplam 87 net; derslere dağıtılmaz |
 
@@ -125,6 +149,26 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 - Ders adı olmayan sonuç hiçbir derse eklenmez. Aynı cümledeki çözülemeyen
   ders, güvenle çözülen diğer dersleri veya deneme sonucunu düşürmez.
 - Aynı ders için çelişen iki sonuç, kullanıcı doğrulayana dek kayda yazılmaz.
+- Soru Takibi'nde toplam söylenmediyse toplam = doğru + yanlış + boştur; yalnız
+  doğru söylenen dersin yanlışı, yalnız yanlış söylenenin doğrusu 0'dır. Yalnız
+  boş sayısı kayıt oluşturmaz. Adet testle söylendiyse (`3 test çözdüm 5
+  yanlışım var`) toplam d+y sayılmaz, sorulur.
+- Aynı ders ikinci kez anıldığında: önceki kaydın yalnız toplamı varsa yeni
+  sonuç ona bağlanır (`türkçe 40 soru … türkçeden 6 yanlışım var` → 40/34/6);
+  önceki kaydın sonucu varsa yeni sonuç ayrı kayıttır ve toplanır (`sonra yine
+  matematik 10 doğru`). Art arda aynı ders (`fizik fizik 20 soru`) dikte
+  tekrarıdır, tek derstir.
+- Baştaki genel toplam (`toplamda 100 soru`), derslere dağıtılan sayıların
+  toplamına eşitse ayrı kayıt değildir; eşit değilse parça sorulur.
+- `N ders çalıştım` ders adedidir, soru sayısı değildir; sonraki derse kaymaz.
+- Sessiz kayıp yoktur: dersi olmayan sayı/sonuç (`30 doğru 5 yanlış`, `40`),
+  sayısı olmayan ders (`matematik 40 fizik`, tek başına `matematik`), test ya da
+  süre adedi `anlasilmayan`a gider. Olumsuz ya da gelecek zamanlı ders sözü
+  (`kimya yapmadım`, `fizik çözmedim`, `kimya 0`, `yarın kimyaya bakacağım`) ve
+  ardından deneme adı gelen ders (`matematik denemesinde`) kayıt da anlaşılmayan
+  da oluşturmaz. `0 soru çözdüm` ise yanlış duyma olabileceğinden sorulur.
+- Soru kipinde sayı taşımayan, gelecek zamanlı deneme sözü (`yarın denemeye
+  gireceğim`) Denemeler'e yönlendirme gerektirmez.
 
 ## BAĞLAM (kip verilmediğinde eski karma çözüm)
 
