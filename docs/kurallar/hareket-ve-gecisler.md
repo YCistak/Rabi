@@ -31,8 +31,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   (`alt-menu`, `alt-menu-mercek`, `globals.css` → "Camdan alt menü"; hesaplar
   `lib/cam-menu.ts`). Sürüklenir (6 px eşikten sonra işaretçi yakalanır), arkasının
   rengini örnekler (`elementsFromPoint`, koyu zeminde `data-koyu`). Titreşim yok.
-  Mercek konumu yerleşim pikselinde: `seritOlcusu` `offsetWidth` ile oran ölçer
+  Mercek konumu yerleşim pikselinde: `mercekMotoru` → `olc` `offsetWidth` ile oran ölçer
   (tablette `body` `zoom`lu). Android'e taşımadan önce telefonda dene.
+  Mercek CSS geçişiyle değil JS yayıyla sürülür (`mercekMotoru`, rAF + doğrudan
+  `style.transform`; yay/esneme/bırakış hesapları `lib/cam-menu.ts`'te testli);
+  sürüklemede her karede React render yok, merceğe ve simgelere `transform`
+  geçişi ekleme.
 - Platform `<html data-platform>`e `layout.tsx` betiğinde yazılır (ilk kare cam
   olsun), `AppShell` yedek. Cam kuralları katman dışında (Tailwind'i ezsin).
 

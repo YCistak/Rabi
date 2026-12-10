@@ -1,6 +1,7 @@
 /**
- * Camdan alt menünün (iOS) iki hesabı: parmağın hangi sekmenin üstünde
- * olduğu ve menünün arkasındaki rengin cama ne ton vereceği.
+ * Camdan alt menünün (iOS) hesapları: parmağın hangi sekmenin üstünde
+ * olduğu, merceğin yay fiziği (konum, hıza göre esneme, bırakış hedefi) ve
+ * menünün arkasındaki rengin cama ne ton vereceği.
  *
  * Bileşen (`components/bottom-nav.tsx`) yalnızca ölçüp çiziyor; sayılar
  * burada, saf ve testli.
@@ -22,8 +23,8 @@ export function parmaktanSira(x: number, genislik: number, adet: number): number
 /**
  * Sürüklerken merceğin büyüme oranı. App Store'un çubuğundaki gibi mercek
  * parmağın altında "kalkıyor": kapsülden büyük bir cam damlasına dönüyor ve
- * altındaki simgeyi büyütüyor. CSS bu sayıyı `--mercek-olcek` olarak okuyor;
- * konum hesabı da aynı sayıyı kullanmak zorunda (aşağıya bak).
+ * altındaki simgeyi büyütüyor. Bileşen bu sayıya yayla (`KALKMA_YAYI`)
+ * varıyor; konum sınırı da aynı sayıyı kullanmak zorunda (aşağıya bak).
  */
 export const SURUKLEME_OLCEGI = 1.4
 
@@ -59,9 +60,147 @@ export function enineOlcek(kapsul: number, mercek: number, tasma = MERCEK_TASMAS
  * birkaç piksel taşıyordu — iPad'de geniş kapsülde göze batıyordu.
  */
 export function mercekKonumu(x: number, genislik: number, adet: number, olcek = 1): number {
+  return mercekKenari(x - genislik / adet / 2, genislik, adet, olcek)
+}
+
+/**
+ * Merceğin sol kenarını kapsülün içine sığdırıyor; `olcek` o anki boyuna
+ * ölçek (kalkma × hıza göre esneme). Yay merceği sınırın ötesine taşıyabilir
+ * (aşma) ya da esneme onu uzatabilir: çizilen konum her karede bununla
+ * sınırlanıyor, yoksa uzayan mercek kapsülün yuvarlak ucundan taşardı.
+ * Yayın kendi durumu sınırlanmıyor — fizik kesintisiz kalsın.
+ */
+export function mercekKenari(sol: number, genislik: number, adet: number, olcek = 1): number {
   const mercek = genislik / adet
   const pay = (mercek * (olcek - 1)) / 2
-  return Math.min(genislik - mercek - pay, Math.max(pay, x - mercek / 2))
+  return Math.min(genislik - mercek - pay, Math.max(pay, sol))
+}
+
+/*
+  Yay fiziği. Mercek CSS geçişiyle kaydığında hızını bilmiyordu: hıza göre
+  uzayamıyor, bırakılınca parmağın hızını devralamıyor, sürüklemede her
+  `pointermove`da yeniden çizim gerekiyordu. Artık bileşenin rAF döngüsü her
+  karede bu yayı ilerletiyor ve sonucu doğrudan `style.transform`a yazıyor.
+
+  Kütlesi 1 olan sönümlü yay: ivme = −sertlik·(konum − hedef) − sönümleme·hız.
+  Sönüm oranı ζ = sönümleme / (2·√sertlik); 1'in altı hafif aşma demek.
+*/
+export type YayDurumu = { konum: number; hiz: number }
+export type YayAyari = { sertlik: number; sonumleme: number }
+
+/** Sekmeden sekmeye geçiş: ζ ≈ 0,67, bir tık aşıp oturuyor. */
+export const SEKME_YAYI: YayAyari = { sertlik: 380, sonumleme: 26 }
+/**
+ * Sürüklemede parmağı izleme: ζ ≈ 0,94, çok sıkı. Gecikmesiz gibi ama
+ * kademesiz — parmak olayları kare hızında gelmiyor, yay aradaki boşluğu
+ * dolduruyor.
+ */
+export const SURUKLEME_YAYI: YayAyari = { sertlik: 1400, sonumleme: 70 }
+/** Basınca kalkma/bırakınca inme (0 → 1 ölçek oranı): ζ ≈ 0,66, yaylı. */
+export const KALKMA_YAYI: YayAyari = { sertlik: 520, sonumleme: 30 }
+
+/**
+ * Alt adım. Açık (yarı örtük) Euler sertlik 1400'de ~1/40 s adımda patlar;
+ * kare ne kadar uzun gelirse gelsin hesap bu adımlarla yürüyor.
+ */
+export const YAY_ALT_ADIMI = 1 / 240
+/**
+ * Bir karede işlenen en uzun süre. Uygulama arka plandan dönünce rAF
+ * saniyelerce sonraki bir zaman damgası veriyor; o süre tek seferde
+ * işlenseydi mercek ışınlanır (ya da alt adımlar binlerce olurdu).
+ */
+export const YAY_EN_BUYUK_DT = 1 / 20
+
+/** Yayı `dt` saniye ilerletiyor (sabit alt adımlarla). */
+export function yayAdimi(
+  konum: number,
+  hiz: number,
+  hedef: number,
+  sertlik: number,
+  sonumleme: number,
+  dt: number,
+): YayDurumu {
+  if (!(dt > 0) || !Number.isFinite(konum) || !Number.isFinite(hiz)) {
+    return { konum: Number.isFinite(konum) ? konum : hedef, hiz: Number.isFinite(hiz) ? hiz : 0 }
+  }
+  const sure = Math.min(dt, YAY_EN_BUYUK_DT)
+  const adim = Math.ceil(sure / YAY_ALT_ADIMI)
+  const h = sure / adim
+  for (let i = 0; i < adim; i++) {
+    const ivme = -sertlik * (konum - hedef) - sonumleme * hiz
+    // Önce hız, sonra yeni hızla konum (yarı örtük Euler): enerji
+    // birikmiyor, sert yayda da kararlı.
+    hiz += ivme * h
+    konum += hiz * h
+  }
+  return { konum, hiz }
+}
+
+/**
+ * Yay dinlendi mi: hedefe yakın ve neredeyse durmuş. Konum için varsayılan
+ * eşikler yerleşim pikseli (0,1 px görünmez); kalkma oranı gibi birimsiz
+ * yaylarda küçük eşik verilir.
+ */
+export function yayDinlendi(
+  konum: number,
+  hiz: number,
+  hedef: number,
+  konumEsigi = 0.1,
+  hizEsigi = 4,
+): boolean {
+  return Math.abs(konum - hedef) < konumEsigi && Math.abs(hiz) < hizEsigi
+}
+
+/**
+ * Hıza göre esneme (Liquid Glass'ın jöle damlası). Hızlı giden mercek
+ * gidiş yönünde uzuyor, enine hafifçe inceliyor; hız düştükçe yayla
+ * birlikte normal boyuna dönüyor. Doygun bir eğri (1 − e^−v/ölçü): uzak
+ * sekmeye giderken daha belirgin, ama hiçbir hızda sınırı geçmiyor.
+ */
+export const ESNEME_BOY_EN_COK = 0.22
+export const ESNEME_EN_EN_COK = 0.1
+/** Esnemenin ~%63'üne ulaşılan hız (yerleşim pikseli/sn). */
+export const ESNEME_HIZ_OLCUSU = 1600
+export function hizdanEsneme(hiz: number, olcu = ESNEME_HIZ_OLCUSU): { boy: number; en: number } {
+  if (!Number.isFinite(hiz) || olcu <= 0) return { boy: 1, en: 1 }
+  const t = 1 - Math.exp(-Math.abs(hiz) / olcu)
+  return { boy: 1 + ESNEME_BOY_EN_COK * t, en: 1 - ESNEME_EN_EN_COK * t }
+}
+
+/**
+ * Parmağın hızı (yerleşim pikseli/sn), son örneklerden. En yeni örnekle
+ * `pencere` ms içindeki en eski örnek arasındaki eğim; parmak kalkmadan önce
+ * durduysa pencerede tek örnek kalıyor ve hız 0 — duran parmak fırlatmasın.
+ */
+export const HIZ_PENCERESI = 80
+export type ParmakOrnegi = { t: number; x: number }
+export function parmakHizi(ornekler: readonly ParmakOrnegi[], pencere = HIZ_PENCERESI): number {
+  const son = ornekler[ornekler.length - 1]
+  if (!son) return 0
+  let ilk = son
+  for (let i = ornekler.length - 2; i >= 0; i--) {
+    if (son.t - ornekler[i].t > pencere) break
+    ilk = ornekler[i]
+  }
+  const sure = son.t - ilk.t
+  if (sure <= 0) return 0
+  return ((son.x - ilk.x) / sure) * 1000
+}
+
+/**
+ * Bırakınca merceğin oturacağı sekme. Yavaş bırakışta parmağın altındaki
+ * sekme (eski davranış: bırakılan sekme açılıyor). Hızlı fırlatışta parmağın
+ * kısa bir süre sonraki tahmini yeri sayılıyor, ama parmağın altındakinden
+ * en çok bir sekme öteye: fırlatma komşuya geçirir, menüyü baştan sona
+ * atlatmaz. `x` parmağın şeritteki konumu, `hiz` parmağın hızı.
+ */
+export const FIRLATMA_ESIGI = 350
+export const ONGORU_SURESI = 0.08
+export function birakisHedefi(x: number, hiz: number, genislik: number, adet: number): number {
+  const altindaki = parmaktanSira(x, genislik, adet)
+  if (!Number.isFinite(hiz) || Math.abs(hiz) < FIRLATMA_ESIGI) return altindaki
+  const ongorulen = parmaktanSira(x + hiz * ONGORU_SURESI, genislik, adet)
+  return Math.min(altindaki + 1, Math.max(altindaki - 1, ongorulen))
 }
 
 /**
