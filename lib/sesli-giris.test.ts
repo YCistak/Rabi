@@ -1289,3 +1289,65 @@ describe('deneme kipi: 2. tur', () => {
     })
   })
 })
+
+describe('soru kipinde tuzak sayılar ve hesaplı sayılar', () => {
+  const soruCoz = (metin: string) => sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+  it.each([
+    // Yayın adı, sıra numarası, saat, tarih, sıralama, hedef: soru adedi değildir.
+    ['345 matematikten 40 soru çözdüm', [['Matematik', 40, 0, 0]]],
+    ['3D matematik 40 soru 6 yanlış', [['Matematik', 40, 34, 6]]],
+    ['7 iklim coğrafya 20 soru çözdüm', [['Coğrafya', 20, 0, 0]]],
+    ['limit yayınlarından kimya 20 soru çözdüm', [['Kimya', 20, 0, 0]]],
+    ['orijinal mat 12. föy 30 soru 5 yanlış', [['Matematik', 30, 25, 5]]],
+    ['saat 9dan 11e kadar matematik 50 soru çözdüm', [['Matematik', 50, 0, 0]]],
+    ['bugün 10 aralık matematik 40 soru', [['Matematik', 40, 0, 0]]],
+    ['sıralamam 50 bin ama mat 45 soru 38 doğru 7 yanlış', [['Matematik', 45, 38, 7]]],
+    ['hedefim 100 soruydu matematik 60 yapabildim', [['Matematik', 60, 0, 0]]],
+    // Çarpım ve toplama.
+    ['bilgi sarmal kimya 2 test 24\'er soruluk', [['Kimya', 48, 0, 0]]],
+    ['kimyadan 3 test çözdüm her test 12 soru', [['Kimya', 36, 0, 0]]],
+    ['biyoloji test 5 ve test 6 her biri 13 soru', [['Biyoloji', 26, 0, 0]]],
+    ['matematik 2 test biri 12 biri 16 soru', [['Matematik', 28, 0, 0]]],
+    ['fizik 2x15 soru', [['Fizik', 30, 0, 0]]],
+    ['mat 20+20 paragraf 25', [['Türkçe', 25, 0, 0], ['Matematik', 40, 0, 0]]],
+    ['fizik ve kimyadan onar soru 2şer yanlış', [['Fizik', 10, 8, 2], ['Kimya', 10, 8, 2]]],
+    // Sıralı soru numarasının sonucu sayılan soru kadardır.
+    ['matematik 40 soru 17. ve 23. sorular yanlış', [['Matematik', 40, 38, 2]]],
+    ['biyoloji 24 soru 5. soru hariç hepsi doğru', [['Biyoloji', 24, 23, 0]]],
+    // Genel toplam ve dağıtım.
+    ['toplam 80 soru mat 50 gerisi fizik', [['Matematik', 50, 0, 0], ['Fizik', 30, 0, 0]]],
+    ['60 soru yarısı kimya yarısı biyoloji', [['Kimya', 30, 0, 0], ['Biyoloji', 30, 0, 0]]],
+    ['100 soru 3 ders mat 50 fiz 30 kim 20', [['Matematik', 50, 0, 0], ['Fizik', 30, 0, 0], ['Kimya', 20, 0, 0]]],
+    // Önceki dersi kopyalama, ek çalışma, zaman.
+    ['matematik 40 fizik de o kadar', [['Matematik', 40, 0, 0], ['Fizik', 40, 0, 0]]],
+    ['fizik 20 soru 4 yanlış kimya da aynı', [['Fizik', 20, 16, 4], ['Kimya', 20, 16, 4]]],
+    ['sabah 20 matematik çözdüm akşam 20 daha', [['Matematik', 40, 0, 0]]],
+    ['dün 40 bugün 60 matematik', [['Matematik', 60, 0, 0]]],
+    ['yarın 50 fizik çözeceğim bugün kimya 30', [['Kimya', 30, 0, 0]]],
+  ] as const)('%s', (metin, beklenen) => {
+    const c = soruCoz(metin)
+    expect(c.sorular).toEqual(beklenen.map(([ders, toplam, dogru, yanlis]) => ({ ders, toplam, dogru, yanlis })))
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it.each([
+    // Yalnız tuzak sayı taşıyan ya da tutmayan genel toplam sessizce yutulmaz.
+    ['345\'i bitirdim bugün', []],
+    ['fizik kitabında 80. sayfaya geldim', []],
+    ['türkçe 3 sayfa paragraf çözdüm', []],
+    ['toplam 80 soru mat 50 fizik 20', [['Matematik', 50, 0, 0], ['Fizik', 20, 0, 0]]],
+    ['iki üç tane yanlışım var matematikte 20 soru çözdüm', [['Matematik', 20, 0, 0]]],
+  ] as const)('%s → sorulur', (metin, beklenen) => {
+    const c = soruCoz(metin)
+    expect(c.sorular).toEqual(beklenen.map(([ders, toplam, dogru, yanlis]) => ({ ders, toplam, dogru, yanlis })))
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it('deneme kipinde de yayın adı ve ondalık sayı sonuç sayılmaz', () => {
+    const deneme = (metin: string) => sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(deneme('3D türkiye geneli tyt: türkçe 36 3, mat 31 5').anlasilmayan).toEqual([])
+    const ondalik = deneme('netlerim türkçe 31,25 mat 22,5')
+    expect(ondalik.deneme?.dersler).toEqual([])
+    expect(ondalik.anlasilmayan.length).toBeGreaterThan(0)
+  })
+})

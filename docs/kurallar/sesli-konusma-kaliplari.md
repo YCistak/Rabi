@@ -204,6 +204,46 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 - Soru kipinde sayı taşımayan, gelecek zamanlı deneme sözü (`yarın denemeye
   gireceğim`) Denemeler'e yönlendirme gerektirmez.
 
+## TUZAK SAYILAR (iki kipte) ve HESAPLI SAYILAR (soru kipi)
+
+Sayı gibi görünen ama soru adedi ya da sonuç olmayan ifadeler maskelenir; ders
+adı yerinde kalır. Liste ve desenler `lib/sesli-onisleme.ts` → `tuzakSayiAraliklari`
+(önişleme bu aralıklara kısaltma açmaz, çözücü aynı aralıkları boşlukla siler).
+Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur.
+
+| Aile | Örnek | Beklenen |
+| --- | --- | --- |
+| yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `3D matematik`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz |
+| sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası` | kayda girmez |
+| saat / tarih / yıl | `saat 9dan 11e kadar`, `akşam 8'de`, `8den beri`, `3te başladım 6ya kadar`, `10:15`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez |
+| sıralama / hedef / geçmiş | `sıralamam 50 bin`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru` | kayda girmez, sorulmaz |
+| ondalık | `türkçe 31,25` | sorulur (net mi, ne?) |
+| yalnız tuzak | `345'i bitirdim`, `80. sayfaya geldim` | veri yok; mesaj sorulur |
+| adet sözü | `3 sayfa paragraf` | test adedi gibi: başka soru sayısı yoksa sorulur |
+
+Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
+
+| Söyleyiş | Örnek | Beklenen |
+| --- | --- | --- |
+| test × soru | `2 test 24'er soruluk`, `3 test 12şer soru 5 yanlış`, `24'er soruluk 2 test` | 48 / 36 (31/5) |
+| her test / her biri | `kimyadan 3 test her test 12 soru`, `test 5 ve test 6 her biri 13 soru`, `test 4 test 5 test 6 hepsi 12 soru` | 36 / 26 / 36 |
+| biri … biri | `2 test biri 12 biri 16 soru` | 28 |
+| çarpı / artı | `2x15 soru`, `mat 20+20`, `mat 20+5 doğru` (iki kipte) | 30 / 40 / 25 doğru |
+| üleştirilen sonuç | `fizik ve kimyadan onar soru 2şer yanlış` | her biri 10/8/2 |
+| sıralı soru | `17. ve 23. sorular yanlış`, `10. soruyu boş bıraktım`, `5. soru hariç hepsi doğru`, `8. soruyu çözemedim` | 2 yanlış / boş / toplam−1 doğru, yanlış 0 / sonuç yok |
+| genel toplam | `100 soru 3 ders mat 50 fiz 30 kim 20` (paylar toplamı tutar) | genel toplam kayıt değil |
+| dağıtım | `toplam 80 soru mat 50 gerisi fizik`, `70 soru 40'ı türkçe kalanı tarih`, `60 soru yarısı kimya yarısı biyoloji` | kalan/yarı hesaplanır |
+| tutmayan toplam | `toplam 80 soru mat 50 fizik 20` | 50 ve 20 yazılır, genel toplam sorulur |
+| o kadar / aynı | `matematik 40 fizik de o kadar`, `fizik 20 soru 4 yanlış kimya da aynı` | toplam / toplam+sonuç kopyalanır |
+| N daha | `sabah 20 matematik çözdüm akşam 20 daha` | aynı derse eklenir (40) |
+| dün / gelecek | `dün 40 bugün 60 matematik`, `dün 50 fizik çözmüştüm bugün de 30`, `yarın 50 fizik çözeceğim bugün kimya 30` | yalnız bugünkü sayı; gelecek cümlesi kayıt dışı |
+| bugünden önceki sayı | `son 3 günde 300 soru çözdüm bugün de mat 50` | Matematik 50; 300 sorulur |
+| aralık | `iki üç tane yanlışım var`, `iki üç test` | belirsiz miktar: toplam yazılır, sonuç sorulur |
+
+Sınırlar: `3 test hepsi 36 soru`da "hepsi" toplamdır (yalnız numaralı test
+listesinden sonra "her biri"dir). Soru kipinde `mat 40/32` (toplam/doğru mu, doğru/yanlış
+mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
+
 ## DENEME SONUCU YUVALARI (deneme kipi)
 
 | Söyleyiş | Örnek | Beklenen |
@@ -362,6 +402,15 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Düzeltme | `30 doğru yok yok 32 doğru`, `7 yanlış pardon 6 yanlış`, `40 değil 45 soru`, `fizik 30 yok 35`, `30 değil 35 yanlış söyledim`, `matematik yok yok önce fen` | yalnız düzeltilmiş değer |
 | Tekrar ve kekeleme | `fizik fizik 20`, `otuz otuz iki`, `30 32 doğru` | tek ders / son sayı |
 | Dolgu | `ıı`, `eee`, `hıı`, `hmm` | silinir |
+| Sayıdan sonra yanlış duyma | `5 yalnız`, `12 doğrul` | `5 yanlış`, `12 doğru` |
+| Bitişik sayı sözü | `ondokuz`, `yirmibeş`, `yüzelli` | `on dokuz`… |
+| Nokta bölünmesi | `Türkçe 29. Doğru. 6 yanlış.` | `29 doğru` |
+| Önden kısa etiket | `dğ 20 yn 5` | `20 doğru 5 yanlış` |
+| İşaret | `32✔️ 8❌` | `32 doğru 8 yanlış` |
+| N'de M | `40'ta 35`, `13te 13`, `sosyal 20 de 20` | soru: `40 soru 35 doğru`; deneme: `35 doğru` |
+| Eşit ayraç (soru kipi) | `20/20`, `full 20/20` | `20 soru hepsi doğru` |
+| Baştan tekrar | `matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru` | tek başlangıç |
+| Cümle başı düzeltme | `Fizik 20 soru. Yok, 25 soru.`, `fel 15/12 değil fel 12/3` | yalnız düzeltilmiş değer |
 
 Sınırlar:
 - Soru kipinde `matematik 40 32` belirsizdir (toplam mı doğru mu); dokunulmaz.
@@ -375,3 +424,6 @@ Sınırlar:
 - Rakamla yeniden başlama yalnız yuvarlak sayı + aynı onluktan etiketli sayıdır
   (`30 32 doğru`); `40 30 doğru` toplam + doğru olabilir, dokunulmaz.
 - Büyük `II` Romen rakamıdır (`Tarih II`), dolgu sayılmaz.
+- `N de M` yalnız bitişik/kesmeli (`40'ta 35`) ya da N = M iken (`20 de 20`) okunur; M'nin
+  ardından yanlış/boş geliyorsa (`32 de 5 yanlış`) ya da M > N ise dokunulmaz.
+- Baştan tekrar en az üç sözlük ve sayı içeren aynı dizinin hemen yinelenmesidir.

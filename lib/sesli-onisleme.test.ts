@@ -141,3 +141,28 @@ describe('sesliOnisle — çözücüye bağlantı', () => {
     expect(coz('30D 5Y', 'soru').anlasilmayan.join(' ')).not.toMatch(/\d[DY]/)
   })
 })
+
+describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
+  it.each([
+    // Yayın adındaki "3D" sonuç kısaltması değildir; ders adından sonraki "3d 5y" ise sonuçtur.
+    ['3D matematik 40 soru 6 yanlış', 'soru', '3D matematik 40 soru 6 yanlış'],
+    ['ydt 3D deneme 72 doğru 6 yanlış', 'deneme', 'ydt 3D deneme 72 doğru 6 yanlış'],
+    ['türkçe 3d 5y', 'deneme', 'türkçe 3 doğru 5 yanlış'],
+    // Sıra numarası çıplak ikinci sayı değildir.
+    ['1. deneme mat 15 2. deneme mat 22', 'deneme', '1. deneme mat 15 2. deneme mat 22'],
+    ['matematikte 5 yalnız 25 doğru', 'soru', 'matematikte 5 yanlış 25 doğru'],
+    ['biyoloji 12 doğrul', 'deneme', 'biyoloji 12 doğru'],
+    ['Türkçe 29. Doğru. 6 yanlış.', 'deneme', 'Türkçe 29 doğru. 6 yanlış.'],
+    ['matematik yirmi soru ondokuz doğru', 'soru', 'matematik yirmi soru on dokuz doğru'],
+    ['Fizik 20 soru. Yok, 25 soru. 20 doğru.', 'soru', 'Fizik 25 soru. 20 doğru.'],
+    ['fel 15/12 değil fel 12/3', 'soru', 'felsefe 12 doğru 3 yanlış'],
+    ['Matematik 40\'ta 35', 'soru', 'Matematik 40 soru 35 doğru'],
+    ['türkçe 40ta 37 3 yanlış', 'deneme', 'türkçe 37 doğru 3 yanlış'],
+    ['biyo full 20/20', 'soru', 'biyo full 20 soru'],
+    ['mat 40 soru: 32✔️ 8❌', 'soru', 'mat 40 soru: 32 doğru 8 yanlış'],
+    ['geo 25 soru dğ 20 yn 5', 'soru', 'geo 25 soru 20 doğru 5 yanlış'],
+    ['matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru', 'soru', 'matematikten 30 soru çözdüm 25 doğru'],
+  ] as const)('%s', (girdi, kip, beklenen) => {
+    expect(sesliOnisle(girdi, kip)).toBe(beklenen)
+  })
+})
