@@ -252,8 +252,8 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | tutmayan toplam | `toplam 80 soru mat 50 fizik 20` | 50 ve 20 yazılır, genel toplam sorulur |
 | o kadar / aynı | `matematik 40 fizik de o kadar`, `fizik 20 soru 4 yanlış kimya da aynı` | toplam / toplam+sonuç kopyalanır |
 | N daha | `sabah 20 matematik çözdüm akşam 20 daha` | aynı derse eklenir (40) |
-| dün / gelecek | `dün 50 fizik çözmüştüm bugün de 30`, `yarın 50 fizik çözeceğim bugün kimya 30`, `yarın 50 fizik çözsem yeter mi` | yalnız bugünkü sayı; gelecek/varsayım cümlesi kayıt dışı |
-| bugünden önceki sayı | `son 3 günde 300 soru çözdüm bugün de mat 50`, `dün 30 bugün 40 matematik` | bugünkü ders yazılır; dünkü/önceki belirsiz sayı sorulur |
+| dün / gelecek | `dün 50 fizik çözmüştüm bugün de 30`, `dün 40 bugün 60 matematik`, `dünkü 30'a ek bugün 20 daha matematik`, `yarın 50 fizik çözeceğim bugün kimya 30`, `yarın 50 fizik çözsem yeter mi` | yalnız bugünkü sayı; gelecek/varsayım cümlesi kayıt dışı |
+| bugünden önceki sayı | `son 3 günde 300 soru çözdüm bugün de mat 50` | bugünkü ders yazılır; önceki belirsiz sayı sorulur |
 | aralık | `iki üç tane yanlışım var`, `iki üç test` | belirsiz miktar: toplam yazılır, sonuç sorulur |
 
 Sınırlar: `3 test hepsi 36 soru`da "hepsi" toplamdır (yalnız numaralı test
@@ -434,7 +434,7 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Bitişik sayı sözü | `ondokuz`, `yirmibeş`, `yüzelli` | `on dokuz`… |
 | Nokta bölünmesi | `Türkçe 29. Doğru. 6 yanlış.` | `29 doğru` |
 | Önden kısa etiket | `dğ 20 yn 5` | `20 doğru 5 yanlış` |
-| İşaret ve liste imleri | `32✔️ 8❌`; satır başı `✅ mat 40`, `❌ fizik`, `1)`, `1.`, `1-`, `a)`, `b)` | `32 doğru 8 yanlış`; satır başı ✅/im silinir (önceki satıra yapışmaz), sayısız `❌ ders` yapılmadı sayılır |
+| İşaret ve liste imleri | `32✔️ 8❌`; satır başı `✅ mat 40`, `❌ fizik`, `1)`, `1.`, `1-`, `a)`, `b)`; parantez içi `(20d 5y)` | `32 doğru 8 yanlış`; satır başı ✅/im silinir (önceki satıra yapışmaz, açık `(` içindeki `5y)` korunur), sayısız `❌ ders` yapılmadı sayılır |
 | N'de / N'den / üstünden M | `40'ta 35`, `13te 13`, `sosyal 20 de 20`, `20den 18`, `30 üstünden 27` | soru: `N soru M doğru`; deneme: `M doğru` |
 | Eşit ayraç (soru kipi) | `20/20`, `full 20/20` | `20 soru hepsi doğru` |
 | Baştan tekrar | `matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru` | tek başlangıç |

@@ -28,6 +28,10 @@ function golgeCikar(metin: string): string {
   let golge = ''
   for (let i = 0; i < metin.length; i++) {
     const c = metin[i]!
+    if (c === '\n') {
+      golge += '\n'
+      continue
+    }
     if (/\s/.test(c)) {
       golge += ' '
       continue
@@ -211,6 +215,13 @@ const KISA_ETIKET: Record<string, string> = {
   bos: 'boş', bs: 'boş', b: 'boş',
 }
 
+/** Satır başında kapanmamış `(` varsa imin liste maddesi değil parantez sonu olduğunu bildirir. */
+function acikParantezVarMi(metin: string, indeks: number): boolean {
+  const satirBasi = metin.lastIndexOf('\n', indeks) + 1
+  const once = metin.slice(satirBasi, indeks)
+  return (once.match(/\(/g)?.length ?? 0) > (once.match(/\)/g)?.length ?? 0)
+}
+
 /** "20D", "20 d", "20d5y2b", "25 dğ 5 yn" → "20 doğru 5 yanlış 2 boş". */
 function kisaEtiketleriAc(metin: string): string {
   const kisalar = Object.keys(KISA_ETIKET).sort((a, b) => b.length - a.length)
@@ -219,8 +230,9 @@ function kisaEtiketleriAc(metin: string): string {
   // Tuzak taraması pahalıdır; yalnız eşleşme olunca yapılır.
   let tuzakOnbellek: TuzakAraligi[] | null = null
   const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
-  return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z\\)])`, (es, ozgun, golge) => {
+  return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z])`, (es, ozgun, golge) => {
     const son = es.index + es[0].length
+    if (golge[son] === ')' && !acikParantezVarMi(golge, es.index)) return null
     // "dğ 20 yn 5": etiket sayıdan önce geliyor; "20 yn"deki yn sonraki sayınındır.
     // ("30 doğ 6 yan 4"te doğ 30'a bağlıdır; orada sıradan sonek biçimidir.)
     const oncesi = /(?:^|([a-z0-9']+)\s+)([a-z]+)\s*:?\s*$/.exec(golge.slice(0, es.index))
@@ -401,15 +413,13 @@ function isaretliSonuclar(metin: string): string {
  * numarasıdır — bunlara dokunulmaz.
  */
 function listeImleriniTemizle(metin: string, kip?: SesliKip): string {
-  let sonuc = golgedeDegistir(metin, '(?:(?<=^|\\n)|(?<=\\s))\\d{1,2}[ \\t]*\\)(?=[ \\t]+)', (es) => {
-    const satirBasi = metin.lastIndexOf('\n', es.index) + 1
-    const once = metin.slice(satirBasi, es.index)
-    const acikParantez = (once.match(/\(/g)?.length ?? 0) > (once.match(/\)/g)?.length ?? 0)
-    return acikParantez ? null : ''
-  })
-  sonuc = sonuc
-    .replace(/(?<=^|\n)[ \t]*\d{1,2}[ \t]*[-–](?=[ \t]+)/g, '')
-    .replace(/(?:(?<=^|\n)|(?<=\s))[a-zçğıöşüA-ZÇĞİÖŞÜ][ \t]*\)(?=[ \t]+)/g, '')
+  let sonuc = golgedeDegistir(metin, '(?:(?<=^|\\n)|(?<=\\s))\\d{1,2}[ \\t]*\\)(?=[ \\t]+)', (es) =>
+    acikParantezVarMi(metin, es.index) ? null : '',
+  )
+  sonuc = sonuc.replace(/(?<=^|\n)[ \t]*\d{1,2}[ \t]*[-–](?=[ \t]+)/g, '')
+  sonuc = golgedeDegistir(sonuc, '(?:(?<=^|\\n)|(?<=\\s))[a-z][ \\t]*\\)(?=[ \\t]+)', (es) =>
+    acikParantezVarMi(sonuc, es.index) ? null : '',
+  )
   if (kip !== 'deneme') {
     const haric = kip === 'soru'
       ? 'soru|deneme|test|foy|fasikul|sinif|unite|adim|konu|bolum|sayfa|hafta|gun'

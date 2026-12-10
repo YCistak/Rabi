@@ -806,19 +806,19 @@ const SAYI_SON_ETIKETLERI: readonly { tur: SayiOgesi['tur']; desen: RegExp }[] =
   {
     tur: 'dogru',
     desen: new RegExp(
-      `^${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9\\)])`,
+      `^${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9])`,
     ),
   },
   {
     tur: 'yanlis',
     desen: new RegExp(
-      `^(?:${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*(?:yanlis\\w*|hata(?:m|larim)?(?:\\s+(?:yap|cik|ol|var)\\w*)?(?![a-z0-9]))|(?:${SAYI_ARA_EK_DESENI}|\\s+soru\\w*)?${YAKLASIK_SON_DESENI}?\\s+hata(?:m|larim)?(?:\\s+(?:yap|cik|ol|var)\\w*)?(?![a-z0-9]))|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9\\)])`,
+      `^(?:${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*(?:yanlis\\w*|hata(?:m|larim)?(?:\\s+(?:yap|cik|ol|var)\\w*)?(?![a-z0-9]))|(?:${SAYI_ARA_EK_DESENI}|\\s+soru\\w*)?${YAKLASIK_SON_DESENI}?\\s+hata(?:m|larim)?(?:\\s+(?:yap|cik|ol|var)\\w*)?(?![a-z0-9]))|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9])`,
     ),
   },
   {
     tur: 'bos',
     desen: new RegExp(
-      `^(?:${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|(?:${SAYI_ARA_EK_DESENI}|\\s+soru\\w*)?${YAKLASIK_SON_DESENI}?\\s+atla(?:d[iu](?:m|k)?|mis\\w*)(?![a-z0-9]))|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9\\)])`,
+      `^(?:${SAYI_ARA_EK_DESENI}?${YAKLASIK_SON_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|(?:${SAYI_ARA_EK_DESENI}|\\s+soru\\w*)?${YAKLASIK_SON_DESENI}?\\s+atla(?:d[iu](?:m|k)?|mis\\w*)(?![a-z0-9]))|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9])`,
     ),
   },
   // Sonuçtan sonra denenir: "2'şer yanlış" her derse 2 yanlıştır, üleştirilen toplam değil.
@@ -839,8 +839,19 @@ function araliktakiSayilar(kesit: string, aralikBas: number, aralikSon: number):
     const sag = aralik.slice(nSon)
     const etiket = SAYI_SON_ETIKETLERI.map((e) => ({ tur: e.tur, es: e.desen.exec(sag) })).find((x) => x.es)
     if (etiket?.es) {
-      ekle(etiket.tur, deger, nBas, nSon + etiket.es[0].length)
-      continue
+      const esSon = nSon + etiket.es[0].length
+      const tekHarfParantezSonu =
+        aralik[esSon] === ')' && !/(?:dogru|yanlis|bos|hata|atla|ser|sar|er|ar)/.test(etiket.es[0])
+      let gecerliEtiket = true
+      if (tekHarfParantezSonu) {
+        const satirBasi = kesit.lastIndexOf('\n', aralikBas + nBas) + 1
+        const once = kesit.slice(satirBasi, aralikBas + nBas)
+        gecerliEtiket = (once.match(/\(/g)?.length ?? 0) > (once.match(/\)/g)?.length ?? 0)
+      }
+      if (gecerliEtiket) {
+        ekle(etiket.tur, deger, nBas, esSon)
+        continue
+      }
     }
     const sol = aralik.slice(0, nBas)
     const soruEki = /^\s+(?:tane(?:\s+d[ea])?|soru\w*)/.exec(sag)
@@ -899,14 +910,15 @@ function dersGruplariniKur(bulgular: DersBulgu<string>[], kesit: string): DersGr
     const onceki = gruplar[gruplar.length - 1]
     const ara = onceki ? kesit.slice(onceki.son, b.bas) : ''
     const baglacli = /^[\s,]*(?:ve|ile|veya|arti)\s+$/.test(ara)
-    const ayniDers = onceki !== undefined && onceki.dersler.every((d) => d === b.hedef)
-    let k = i
-    while (k + 1 < bulgular.length && /^[\s,]*(?:(?:ve|ile|veya|arti)\s+)?$/.test(kesit.slice(bulgular[k]!.son, bulgular[k + 1]!.bas))) {
-      k++
-    }
-    const zincirSon = bulgular[k + 1]?.bas ?? kesit.length
-    const ardindaUlestirme = /\d+\s*'?\s*(?:ser|sar|er|ar)(?![a-z0-9])/.test(kesit.slice(bulgular[k]!.son, zincirSon))
-    if (onceki && (/^[\s,]*$/.test(ara) ? ayniDers || ardindaUlestirme : baglacli)) {
+    // "matematik 30 + 10 geometri, türkçe 40" gibi önceki ders solundaki sayıyı
+    // zaten aldıysa ve virgül yeni tümceyi ayırıyorsa birleştirilmez; "kimya biyoloji 20"
+    // gibi sayısız ikili ise belirsiz grup olarak birleşir.
+    const oncekiKendiSayisiniAldi =
+      onceki !== undefined &&
+      ara.includes(',') &&
+      i >= 2 &&
+      araliktakiSayilar(kesit, bulgular[i - 2]!.son, onceki.bas).filter((s) => s.tur === 'toplam').length >= 2
+    if (onceki && ((/^[\s,]*$/.test(ara) && !oncekiKendiSayisiniAldi) || baglacli)) {
       onceki.dersler.push(b.hedef)
       onceki.son = b.son
     } else gruplar.push({ dersler: [b.hedef], bas: b.bas, son: b.son })
@@ -2582,8 +2594,6 @@ function soruKipiZamanMaskele(norm: string): string {
     const bugun = /(?<![a-z0-9])bugun\w*/.exec(m.slice(bas))
     if (!bugun) continue
     const son = bas + bugun.index
-    // Dün ile bugün arasında ders adı yoksa dünkü sayı sorulmak üzere bırakılır.
-    if (dersleriTara(m.slice(bas, son), SORU_HEDEFLERI, GRUP_ANAHTARLARI).length === 0) continue
     m = m.slice(0, bas) + m.slice(bas, son).replace(/\d+(?:'?[a-z]+)?(?:\s+(?:soru\w*|tane))?/g, (s) => ' '.repeat(s.length)) + m.slice(son)
   }
   return m
