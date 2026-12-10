@@ -96,6 +96,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
 - Yalnız `tablet:` / `yatay:` sınıfları ve `tablet:@container` kırılımları; telefonda DOM'a eklenen kutular sınıfsız,
   görünüm piksel piksel aynı. `soru-bankasi` `GENIS_SAYFALAR`da (60rem).
+- Sayfa kendi kenar boşluğu ve başlık boyu koymaz: `main` sınıfsız, başlık `BaslikSatiri arac="soru-bankasi"`
+  (26 px + emoji). Kendi `px-4`'ü kabuğun boşluğuna eklenip ekran diğer araçlardan küçük görünüyordu.
 - **Giriş:** kap ≥ 46rem iken iki sütun (solda yapışık ders kartı + Kaldığın yer + üç kutu, sağda konular); sol
   sütun "Konular" ve ilk tema başlığı kadar aşağıdan başlar (ders kartı ilk konu kartıyla aynı hizada, 74.75px —
   başlıklar değişirse birlikte değişir), üç kutu alt alta satır. Dar dikey tablette tek sütun. **Konu:** ≥ 40rem özet kartı ile iki kutu yan yana; testler ≥ 36rem 2, ≥ 54rem 3 sütun ızgara
@@ -153,6 +155,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Mola**: soru bulanıklaşır, bağdaş kurmuş Rabi, "Süre durdu", süre "4.46" biçiminde, Devam et.
   Süre soru soru tutulur (`sure.ts`); uygulama arka plana geçince durur.
 - Sayfa görünümü bütün testi kitap gibi alt alta gösterir; şıkka basmak cevaplar, "Çöz" soruyu açar.
+- **Test her zaman tek soruyla açılır** (yeni test de "Kaldığın yerden devam et" de; kullanıcı istedi, 2026-12):
+  sayfa görünümüyle açılınca sorular alt alta dizili geliyordu. Kayıttaki `gorunum` yazılır ama açılışta okunmaz.
 - Yarım test: seçimler, elemeler, yıldızlar, paslar, süreler, son soru ve görünüm `onOturumYaz` ile;
   çizimler IndexedDB'ye (500 ms gecikmeli, çıkışta ve arka plana geçişte hemen). Çizimler okunmadan
   çizim araçları kilitli, sayfa El'de kalır (eksik kayıtla üzerine yazılmasın).

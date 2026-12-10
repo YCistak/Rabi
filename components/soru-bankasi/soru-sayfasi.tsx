@@ -222,7 +222,10 @@ export function TestOturumu({
     const ilkBos = ogeler.findIndex((_, i) => onceki[i] === undefined)
     return ilkBos === -1 ? 0 : ilkBos
   })
-  const [gorunum, setGorunum] = useState<Gorunum>(() => (baslangic?.gorunum === 'sayfa' ? 'sayfa' : 'soru'))
+  // Test (yeni ya da "Kaldığın yerden devam et") her zaman tek soruyla açılır; kullanıcı istedi
+  // (2026-12): sayfa görünümüyle açılınca sorular alt alta dizili geliyordu. Kayıttaki `gorunum`
+  // eski kayıtlar bozulmasın diye yazılmaya devam eder ama açılışta okunmaz.
+  const [gorunum, setGorunum] = useState<Gorunum>('soru')
   const [gecisYonu, setGecisYonu] = useState<'ileri' | 'geri' | null>(null)
   const [secimler, setSecimler] = useState<Record<number, number>>(() => baslangic?.secimler ?? {})
   const [elenenler, setElenenler] = useState<Record<number, number[]>>(() => baslangic?.elenenler ?? {})
