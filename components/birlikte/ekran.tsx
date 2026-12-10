@@ -10,11 +10,12 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Pause, Play } from 'lucide-react'
-import { HarfDairesi } from '@/components/ekranlar/arkadaslar'
+import { Pause, Play, Plus, Timer } from 'lucide-react'
+import { AltPencere, HarfDairesi } from '@/components/ekranlar/arkadaslar'
 import { ProfilliSayfa } from '@/components/ekranlar/cevrimici'
 import { Sayac, saatYaz } from '@/components/ekranlar/pomodoro'
-import { BaslikSatiri, Buton, Kart, Not, Onay, Segment } from '@/components/ui'
+import { BaslikSatiri, Buton, Not, Onay, Segment } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { odaSurmeliMi } from '@/lib/bulut/oda/davet'
 import type { OdaKimligi } from '@/lib/bulut/oda-davet-kolu'
 import type { OdaKolu } from '@/lib/bulut/oda-kolu'
@@ -30,13 +31,17 @@ type Girdi = {
   /** Tek başına Pomodoro'ya dön. */
   onPomodoro: () => void
   onArkadasEkle: () => void
+  /** Arkadaş kartından gelindiyse odaya davet edilecek kişi. */
+  davetEdilecek?: string | null
+  onDavetEdildi?: () => void
 }
 
-export function BirlikteEkrani({ ad, onCik, onPomodoro, onArkadasEkle }: Girdi) {
+export function BirlikteEkrani({ ad, ...girdi }: Girdi) {
   const oda = useOdaBaglami()
+  const { onPomodoro } = girdi
 
   if (oda.faz === 'odada' && oda.oda) {
-    return <OdaIci oda={oda} gorunum={oda.oda} onCik={onCik} onPomodoro={onPomodoro} onArkadasEkle={onArkadasEkle} />
+    return <OdaIci oda={oda} gorunum={oda.oda} {...girdi} />
   }
   if (oda.faz !== 'kapali') return <Baglaniyor oda={oda} onPomodoro={onPomodoro} />
   return (
@@ -114,6 +119,8 @@ function OdaIci({
   onCik,
   onPomodoro,
   onArkadasEkle,
+  davetEdilecek,
+  onDavetEdildi,
 }: Omit<Girdi, 'ad'> & { oda: OdaKolu; gorunum: NonNullable<OdaKolu['oda']> }) {
   const { sayac, sahipMi } = oda
   const [asama, setAsama] = useState<'calisma' | 'mola'>('calisma')
@@ -125,6 +132,46 @@ function OdaIci({
   const isliyor = sayac.durum === 'calisiyor'
   const suruyor = isliyor || sayac.durum === 'duraklatildi'
   const kurulum = sahipMi && (!suruyor || (yeniTur && !isliyor))
+  /*
+    Yuvarlaklar başlamadan önce saatin çevresine dağınık, başlayınca saatin
+    halkasına sarılıyor (kullanıcı istedi). Duraklatınca ve tur bitince halkada
+    kalıyorlar: oda hâlâ aynı turun içinde. Yalnız yeni tur kurulurken açılıyor.
+    Sahip olmayan için "kurulum" yok; o da başlamamış odayı açık görüyor.
+  */
+  const yayik = kurulum || (!sahipMi && sayac.durum === 'bekliyor')
+  const [davetPenceresi, setDavetPenceresi] = useState(false)
+  const calisanSayisi = gorunum.uyeler.filter((u) => u.durum !== 'mola').length
+
+  // Arkadaş kartındaki "Birlikte çalış": oda kurulunca o arkadaşı davet et.
+  useEffect(() => {
+    if (!davetEdilecek) return
+    if (!sahipMi) return onDavetEdildi?.()
+    if (oda.davetEdilebilir.some((a) => a.uid === davetEdilecek)) {
+      void oda.davetEt(davetEdilecek)
+      onDavetEdildi?.()
+    } else if (gorunum.uyeler.some((u) => u.uid === davetEdilecek) || oda.bekleyenler.some((b) => b.uid === davetEdilecek)) {
+      onDavetEdildi?.()
+    }
+    // Arkadaş listesi henüz gelmediyse bir sonraki çizimde yeniden denenir.
+  }, [davetEdilecek, sahipMi, oda, gorunum.uyeler, onDavetEdildi])
+
+  const ben = gorunum.uyeler.find((u) => u.uid === oda.uid)
+  const digerleri = gorunum.uyeler.filter((u) => u.uid !== oda.uid)
+  const yerler: Yer[] = [
+    ...(ben ? [{ tur: 'uye' as const, uid: ben.uid, ad: ben.kullaniciAdi, ben: true, sahip: ben.uid === gorunum.sahip }] : []),
+    ...digerleri.map((u) => ({
+      tur: 'uye' as const,
+      uid: u.uid,
+      ad: u.kullaniciAdi,
+      ben: false,
+      sahip: u.uid === gorunum.sahip,
+      onSec: sahipMi ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined,
+    })),
+    ...oda.bekleyenler.map((b) => ({ tur: 'bekleyen' as const, uid: b.uid, ad: b.kullaniciAdi, onSec: sahipMi ? () => setDavetPenceresi(true) : undefined })),
+  ].slice(0, ODA_KAPASITESI)
+  while (yerler.length < ODA_KAPASITESI) {
+    yerler.push({ tur: 'bos', onSec: sahipMi ? () => setDavetPenceresi(true) : undefined })
+  }
 
   // Biten aşamanın ardından sıradaki seçili gelsin: çalışmadan sonra mola.
   useEffect(() => {
@@ -176,89 +223,48 @@ function OdaIci({
         {oda.bilgi && <Not tur={oda.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{oda.bilgi.metin}</Not>}
       </div>
 
-      {kurulum ? (
-        <Kart className="flex flex-col items-center rounded-[22px]">
-          <Sayac kalan={dk[asama] * 60} oran={0} mola={asama === 'mola'} boyut={168} kalinlik={10} altYazi={asama === 'mola' ? 'Mola' : 'Çalışma'} />
-          <div className="mt-4 w-full space-y-2">
-            <Segment etiket="Tur" secenekler={ASAMALAR} secili={asama} onSec={setAsama} />
-            <Segment etiket="Süre" secenekler={SURELER[asama]} secili={dk[asama]} onSec={(d) => setDk((o) => ({ ...o, [asama]: d }))} />
-          </div>
-        </Kart>
-      ) : (
-        <div className="flex justify-center pt-2" role="timer" aria-label="Ortak sayaç">
-          <Sayac
-            kalan={sayac.kalanSn}
-            oran={sayac.toplamSn > 0 ? 1 - sayac.kalanSn / sayac.toplamSn : 0}
-            mola={sayac.asama === 'mola'}
-            boyut={284}
-            kalinlik={10}
-            altYazi={altYazi}
-            buyuk
-          />
-        </div>
+      {!yayik && (
+        <p className="-mt-1 text-center text-[22px] font-extrabold tracking-tight" aria-live="polite">
+          {isliyor ? (sayac.asama === 'mola' ? 'Mola zamanı' : `${calisanSayisi} kişi çalışıyor`) : sayac.durum === 'duraklatildi' ? 'Duraklatıldı' : altYazi === 'mola bitti' ? 'Mola bitti' : 'Tur bitti'}
+        </p>
       )}
 
-      <section>
-        <div className="mb-2.5 flex items-baseline justify-between px-1">
-          <h2 className="text-[17px] font-extrabold">Odadakiler</h2>
-          <span className="rakam text-[13px] font-bold text-muted-foreground">
-            {gorunum.uyeler.length} / {ODA_KAPASITESI}
-          </span>
+      <Yorunge
+        yayik={yayik}
+        sayac={
+          yayik ? (
+            <Sayac
+              kalan={kurulum ? dk[asama] * 60 : sayac.kalanSn}
+              oran={0}
+              mola={kurulum ? asama === 'mola' : sayac.asama === 'mola'}
+              boyut={SAAT}
+              kalinlik={10}
+              altYazi={kurulum ? (asama === 'mola' ? 'Mola' : 'Çalışma') : 'başlamadı'}
+              buyuk
+            />
+          ) : (
+            <div role="timer" aria-label="Ortak sayaç">
+              <Sayac
+                kalan={sayac.kalanSn}
+                oran={sayac.toplamSn > 0 ? 1 - sayac.kalanSn / sayac.toplamSn : 0}
+                mola={sayac.asama === 'mola'}
+                boyut={SAAT}
+                kalinlik={10}
+                altYazi={altYazi}
+                buyuk
+              />
+            </div>
+          )
+        }
+        yerler={yerler}
+      />
+
+      {kurulum && (
+        <div className="space-y-2">
+          <Segment etiket="Tur" secenekler={ASAMALAR} secili={asama} onSec={setAsama} />
+          <Segment etiket="Süre" secenekler={SURELER[asama]} secili={dk[asama]} onSec={(d) => setDk((o) => ({ ...o, [asama]: d }))} />
         </div>
-        <Kart className="rounded-[22px] py-0">
-          <ul>
-            {gorunum.uyeler.map((u) => (
-              <Kisi
-                key={u.uid}
-                ad={u.kullaniciAdi}
-                ben={u.uid === oda.uid}
-                onSec={sahipMi && u.uid !== oda.uid ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined}
-              >
-                {u.uid === gorunum.sahip
-                  ? 'Oda sahibi'
-                  : isliyor
-                    ? u.durum === 'mola'
-                      ? 'Molada'
-                      : 'Çalışıyor'
-                    : ''}
-              </Kisi>
-            ))}
-            {/* Sayaç işlerken liste sade: davet işleri kurulumda ve duraklatınca. */}
-            {sahipMi && !isliyor && (
-              <>
-                {oda.bekleyenler.map((b) => (
-                  <Kisi
-                    key={b.uid}
-                    ad={b.kullaniciAdi}
-                    eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetiGeriAl(b.uid)}>Geri al</KucukDugme>}
-                  >
-                    Davet edildi
-                  </Kisi>
-                ))}
-                {oda.davetEdilebilir.map((a) => (
-                  <Kisi
-                    key={a.uid}
-                    ad={a.kullaniciAdi}
-                    eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetEt(a.uid)}>Davet et</KucukDugme>}
-                  />
-                ))}
-              </>
-            )}
-          </ul>
-        </Kart>
-        {sahipMi && oda.arkadasYok && !isliyor && (
-          <Buton
-            bicim="hayalet"
-            className="mt-1 h-12 w-full text-primary"
-            onClick={() => {
-              if (!odaSurmeliMi(gorunum, sayac)) void oda.kapat()
-              onArkadasEkle()
-            }}
-          >
-            Arkadaş ekle
-          </Buton>
-        )}
-      </section>
+      )}
 
       {sahipMi ? (
         <div className="sticky bottom-[calc(4.5rem+var(--guvenli-alt))] -mx-4 flex gap-2.5 bg-background/95 px-4 pt-2 pb-3 tablet:bottom-[calc(0.5rem+var(--guvenli-alt))]">
@@ -288,6 +294,45 @@ function OdaIci({
         sahipAdi && <p className="text-center text-sm font-bold text-muted-foreground">Sayacı @{sahipAdi} yönetiyor</p>
       )}
 
+      {davetPenceresi && sahipMi && (
+        <AltPencere etiket="Davet et" onKapat={() => setDavetPenceresi(false)}>
+          <h2 className="mb-1 px-1 text-[19px] font-extrabold">Davet et</h2>
+          <ul>
+            {oda.bekleyenler.map((b) => (
+              <Kisi
+                key={b.uid}
+                ad={b.kullaniciAdi}
+                eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetiGeriAl(b.uid)}>Geri al</KucukDugme>}
+              >
+                Bekleniyor
+              </Kisi>
+            ))}
+            {oda.davetEdilebilir.map((a) => (
+              <Kisi
+                key={a.uid}
+                ad={a.kullaniciAdi}
+                eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetEt(a.uid)}>Davet et</KucukDugme>}
+              />
+            ))}
+          </ul>
+          {oda.davetEdilebilir.length === 0 && oda.bekleyenler.length === 0 && !oda.arkadasYok && (
+            <p className="px-1 py-4 text-[15px] font-bold text-muted-foreground">Davet edilecek arkadaş kalmadı.</p>
+          )}
+          {oda.arkadasYok && (
+            <Buton
+              bicim="hayalet"
+              className="mt-1 h-12 w-full text-primary"
+              onClick={() => {
+                setDavetPenceresi(false)
+                if (!odaSurmeliMi(gorunum, sayac)) void oda.kapat()
+                onArkadasEkle()
+              }}
+            >
+              Arkadaş ekle
+            </Buton>
+          )}
+        </AltPencere>
+      )}
       <Onay
         acik={ayrilOnayi}
         baslik="Odadan ayrılınsın mı?"
@@ -378,5 +423,114 @@ function Kisi({
         <div className={satir}>{ic}</div>
       )}
     </li>
+  )
+}
+
+/*
+  Yörünge: saat ortada, altı yer çevresinde (Sen altta, sonra üst, sol üst,
+  sağ üst, sol alt, sağ alt). Her yer `rotate(θ) translateY(-r) rotate(-θ)`
+  ile konumlanıyor; açık ve halka hâlleri aynı fonksiyon listesini taşıdığı
+  için tarayıcı açıyı ve yarıçapı ayrı ayrı ara değerliyor: yuvarlaklar düz
+  çizgide değil, yay çizerek saatin çevresine sarılıyor. Yalnız transform.
+*/
+const SAAT = 240
+const YER = 52
+/** Halkada yerin merkezi: altındaki ad, saatin ilerleme çizgisine değmesin. */
+const HALKA_R = 172
+const ACIK_R = 168
+const ACIK_KAYMA = -32
+const ACIK_OLCEK = 0.76
+const ACILAR = [180, 0, -52, 52, -128, 128] as const
+const GECIS = 'transform 1000ms cubic-bezier(.22,.8,.24,1)'
+const YUKSEKLIK = 2 * (HALKA_R + YER / 2) + 22
+
+type Yer =
+  | { tur: 'uye'; uid: string; ad: string; ben: boolean; sahip: boolean; onSec?: () => void }
+  | { tur: 'bekleyen'; uid: string; ad: string; onSec?: () => void }
+  | { tur: 'bos'; onSec?: () => void }
+
+function Yorunge({ yayik, sayac, yerler }: { yayik: boolean; sayac: ReactNode; yerler: readonly Yer[] }) {
+  return (
+    <div className="relative mx-auto w-full" style={{ height: YUKSEKLIK }}>
+      <div
+        className="absolute top-1/2 left-1/2 motion-reduce:transition-none!"
+        style={{
+          marginLeft: -SAAT / 2,
+          marginTop: -SAAT / 2 - 11,
+          transform: `scale(${yayik ? ACIK_OLCEK : 1})`,
+          transition: GECIS,
+        }}
+      >
+        {sayac}
+      </div>
+      <ul aria-label="Odadakiler">
+        {yerler.map((y, i) => {
+          const aci = ACILAR[i]! + (yayik ? ACIK_KAYMA : 0)
+          return (
+            <li
+              key={y.tur === 'bos' ? `bos-${i}` : y.uid}
+              className="absolute top-1/2 left-1/2 motion-reduce:transition-none!"
+              style={{
+                marginLeft: -YER / 2,
+                marginTop: -YER / 2 - 11,
+                transform: `rotate(${aci}deg) translateY(${-(yayik ? ACIK_R : HALKA_R)}px) rotate(${-aci}deg)`,
+                transition: GECIS,
+              }}
+            >
+              <YerDairesi yer={y} />
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function YerDairesi({ yer }: { yer: Yer }) {
+  const etiket =
+    yer.tur === 'bos' ? 'Davet et' : yer.tur === 'bekleyen' ? 'Bekleniyor' : yer.ben ? 'Sen' : `@${yer.ad}`
+  const daire =
+    yer.tur === 'bos' ? (
+      <span className="grid size-[52px] place-items-center rounded-full border-2 border-dashed border-border bg-background text-primary">
+        {yer.onSec && <Plus size={22} strokeWidth={2.6} aria-hidden />}
+      </span>
+    ) : yer.tur === 'bekleyen' ? (
+      <span className="grid size-[52px] place-items-center rounded-full border-2 border-dashed border-border bg-background text-[20px] font-extrabold text-muted-foreground">
+        {yer.ad.charAt(0).toUpperCase()}
+      </span>
+    ) : (
+      <span className="relative block">
+        <HarfDairesi ad={yer.ad} ben={yer.ben} className="size-[52px] border-[2.5px] border-primary bg-background text-[20px]" />
+        {yer.sahip && (
+          <span className="absolute -top-1 -right-1 grid size-[22px] place-items-center rounded-full bg-ters text-ters-yazi" title="Sayacı yönetiyor">
+            <Timer size={13} strokeWidth={2.6} aria-hidden />
+          </span>
+        )}
+      </span>
+    )
+  const sozu =
+    yer.tur === 'bos'
+      ? yer.onSec
+        ? 'Davet et'
+        : 'Boş yer'
+      : yer.tur === 'bekleyen'
+        ? `@${yer.ad}, davet bekleniyor`
+        : `${yer.ben ? 'Sen' : `@${yer.ad}`}${yer.sahip ? ', sayacı yönetiyor' : ''}`
+  const ic = (
+    <>
+      {daire}
+      <span className={cn('mt-1 block w-[76px] -mx-3 truncate text-center text-xs font-extrabold', yer.tur === 'bos' && !yer.onSec ? 'invisible' : 'text-muted-foreground', yer.tur === 'uye' && 'text-foreground')}>
+        {etiket}
+      </span>
+    </>
+  )
+  return yer.onSec ? (
+    <button type="button" aria-label={sozu} aria-haspopup="dialog" onClick={yer.onSec} className="flex flex-col items-center transition active:opacity-70">
+      {ic}
+    </button>
+  ) : (
+    <div role="group" aria-label={sozu} className={cn('flex flex-col items-center', yer.tur === 'bos' && 'opacity-50')}>
+      {ic}
+    </div>
   )
 }
