@@ -42,6 +42,22 @@ import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type Yapila
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
 import { kaynaklariCoz } from './kaynak-takibi/kaynak'
 import type { AylikOzetArsivi } from './ozet'
+import {
+  aylikOzetleriCoz,
+  ayarlariSuz,
+  bilinmeyenKartlariCoz,
+  denemeCoz,
+  devamsizlikCoz,
+  gunlukKayitCoz,
+  hedefCoz,
+  konuIlerlemeleriniCoz,
+  pomodoroSeansCoz,
+  rozetCoz,
+  sablonCoz,
+  suz,
+  yanlisSoruCoz,
+  yedekResimTuru,
+} from './yedek-sema'
 import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
 import { kaydiCoz } from './soru-bankasi/mantik'
 import { testleriCoz } from './soru-bankasi/testler'
@@ -704,7 +720,7 @@ function okulYillariniCoz(nesne: Record<string, unknown>): OkulYili[] {
 
   return ham
     .filter((y) => Number.isFinite(y?.sinif) && Number.isFinite(y?.ortalama))
-    .map((y) => ({ ...y, id: y.id || yeniId() }))
+    .map((y) => ({ id: typeof y.id === 'string' && y.id ? y.id : yeniId(), sinif: y.sinif, ortalama: y.ortalama }))
 }
 
 // İlk v1 dışa aktarımından beri bu alanlar her yedekte vardı. Sonradan eklenen
@@ -762,6 +778,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
   }
 
   const yedekGorevler = gorevleriNormalize(nesne.notlar)
+  // Alanlar tek tek doğrulanıyor (`lib/yedek-sema.ts`): yedek başkasından
+  // gelmiş olabilir ve tek bir bozuk değer ana ekranı her açılışta düşürüyordu.
+  const sablonlar = suz(nesne.sablonlar, sablonCoz)
   const yedekBosGorevListesi = Array.isArray(nesne.notlar) && nesne.notlar.length === 0
 
   return {
@@ -769,13 +788,13 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       uygulama: 'rabi',
       surum: 1,
       tarih: nesne.tarih,
-      denemeler: denemeleriNormalize(dizi<Deneme>(nesne.denemeler), dizi<Sablon>(nesne.sablonlar)),
-      sablonlar: dizi<Sablon>(nesne.sablonlar),
+      denemeler: denemeleriNormalize(suz(nesne.denemeler, denemeCoz), sablonlar),
+      sablonlar,
       okulYillari: okulYillariniCoz(nesne),
-      gunlukKayitlar: dizi<GunlukKayit>(nesne.gunlukKayitlar),
-      devamsizlik: dizi<Devamsizlik>(nesne.devamsizlik),
-      yanlisSorular: dizi<YanlisSoru>(nesne.yanlisSorular),
-      rozetler: dizi<KazanilanRozet>(nesne.rozetler),
+      gunlukKayitlar: suz(nesne.gunlukKayitlar, gunlukKayitCoz),
+      devamsizlik: suz(nesne.devamsizlik, devamsizlikCoz),
+      yanlisSorular: suz(nesne.yanlisSorular, yanlisSoruCoz),
+      rozetler: suz(nesne.rozetler, rozetCoz),
       oyunlar: oyunKayitlariniCoz(nesne.oyunlar),
       oyunGecmisi: oyunGecmisiniCoz(nesne.oyunGecmisi),
       oyunBankasi: bankayiCoz(nesne.oyunBankasi),
@@ -785,8 +804,9 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       eskiNotlar: [...eskiNotlariAyir(nesne.notlar), ...eskiNotlariAyir(nesne.eskiNotlar)],
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut konu kaydına dokunulmuyor.
-      konuIlerleme: nesne.konuIlerleme as KonuIlerlemeleri | undefined,
-      aylikOzetler: nesne.aylikOzetler as AylikOzetArsivi | undefined,
+      konuIlerleme: konuIlerlemeleriniCoz(nesne.konuIlerleme),
+      // Bozuk ay atılır; `eksikAylar` onu kayıtlardan yeniden hesaplıyor.
+      aylikOzetler: aylikOzetleriCoz(nesne.aylikOzetler),
       okumaGecmisi: Array.isArray(nesne.okumaGecmisi) ? okumaGecmisiniCoz(nesne.okumaGecmisi) : undefined,
       // Kaldırılan aracın verisi eski yedekleri bozmamak için taşınır; geri
       // yüklemede artık localStorage'a yazılmaz.
@@ -799,16 +819,14 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       // cihazdaki test sonuçlarına dokunulmuyor.
       soruBankasiTestleri:
         nesne.soruBankasiTestleri === undefined ? undefined : testleriCoz(nesne.soruBankasiTestleri),
-      bilinmeyenKartlar: Array.isArray(nesne.bilinmeyenKartlar)
-        ? (nesne.bilinmeyenKartlar as BilinmeyenKart[])
-        : undefined,
-      pomodoroGecmis: dizi<PomodoroSeans>(nesne.pomodoroGecmis),
+      bilinmeyenKartlar: bilinmeyenKartlariCoz(nesne.bilinmeyenKartlar),
+      pomodoroGecmis: suz(nesne.pomodoroGecmis, pomodoroSeansCoz),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut pomodoro ayarına dokunulmuyor.
       pomodoroAyar: yedekPomodoroAyariniCoz(nesne.pomodoroAyar),
-      hedef: (nesne.hedef as Hedef | null) ?? null,
+      hedef: hedefCoz(nesne.hedef),
       // Yedek yükleyen kullanıcı uygulamayı zaten kurmuş demektir; kurulum tekrar sorulmaz
-      ayarlar: { ...ayarlariNormalize(nesne.ayarlar as Ayarlar), kurulumTamamlandi: true },
+      ayarlar: { ...ayarlariNormalize(ayarlariSuz(nesne.ayarlar, VARSAYILAN_AYARLAR)), kurulumTamamlandi: true },
       resimler: resimHaritasi(nesne.resimler),
     },
   }
@@ -984,12 +1002,16 @@ function sayi(deger: unknown): number {
   return typeof deger === 'number' && Number.isFinite(deger) && deger > 0 ? Math.floor(deger) : 0
 }
 
-/** Yedekteki fotoğraf haritasını süzer — yalnızca `data:` ile başlayan değerler. */
+/**
+ * Yedekteki fotoğraf haritasını süzer — yalnızca içeriği bilinen bir raster
+ * biçim olan (JPEG, PNG, WebP, GIF, HEIC/AVIF) değerler (`yedekResimTuru`).
+ */
 function resimHaritasi(ham: unknown): Record<string, string> | undefined {
   if (typeof ham !== 'object' || ham === null) return undefined
   const temiz: Record<string, string> = {}
   for (const [anahtar, deger] of Object.entries(ham as Record<string, unknown>)) {
-    if (typeof deger === 'string' && deger.startsWith('data:')) temiz[anahtar] = deger
+    if (anahtar === '__proto__' || anahtar === 'constructor' || anahtar === 'prototype') continue
+    if (yedekResimTuru(deger)) temiz[anahtar] = deger as string
   }
   return Object.keys(temiz).length > 0 ? temiz : undefined
 }

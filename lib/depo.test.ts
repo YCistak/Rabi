@@ -218,10 +218,17 @@ describe('yedegiDogrula', () => {
     expect(yedek.ayarlar.kurulumTamamlandi).toBe(true)
   })
 
-  it('data: olmayan resim değerlerini atar', () => {
+  it('data: olmayan ve içeriği resim olmayan değerleri atar', () => {
+    const jpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ'
     const yedek = coz({
       ...yedekOlustur(bos),
-      resimler: { a: 'data:image/jpeg;base64,AAA', b: 'https://kotu.example/x.jpg' },
+      resimler: {
+        a: jpeg,
+        b: 'https://kotu.example/x.jpg',
+        c: 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+        d: 'data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9ImFsZXJ0KDEpIj48L3N2Zz4=',
+        e: 'data:image/jpeg;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+      },
     })
     expect(Object.keys(yedek.resimler ?? {})).toEqual(['a'])
   })
