@@ -377,6 +377,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   hatirlatmaDakikasi: 0,
   bildirimAcik: false,
   gorevHatirlatma: true,
+  denemePaylas: true,
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -460,6 +461,8 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Alan gelmeden önceki kurulumlarda yok: varsayılan açık, yalnızca açıkça
     // kapatılmışsa kapalı.
     gorevHatirlatma: birlesik.gorevHatirlatma !== false,
+    // Alan Sayfam'la geldi: eski kurulumda yok, yalnız açıkça kapatılmışsa kapalı.
+    denemePaylas: birlesik.denemePaylas !== false,
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,

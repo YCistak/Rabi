@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GunOzeti } from '../arayuzler/arkadas'
-import { gunlerDeseni, gunlerOku, gunlerYaz, sayiDeseni } from './arkadas-dto'
+import { denemelerDeseni, denemelerOku, denemelerYaz, gunlerDeseni, gunlerOku, gunlerYaz, sayiDeseni } from './arkadas-dto'
 import { GUN_ALANLARI, GUN_TAVANLARI } from './arkadas-yollar'
 
 describe('sayı deseni (0..en, baştaki sıfırsız)', () => {
@@ -51,5 +51,31 @@ describe('gunler dizgisi', () => {
   it('bozuk dizgiyi güvenle okur', () => {
     expect(gunlerOku(null)).toHaveLength(7)
     expect(gunlerOku('x;y,z')[1]).toEqual(bos())
+  })
+})
+
+describe('paylaşılan deneme netleri dizgisi', () => {
+  const desen = new RegExp(denemelerDeseni())
+  const liste = [
+    { tur: 'tyt' as const, noktalar: [{ iso: '2026-11-15', net: 52.5 }, { iso: '2026-12-06', net: 56.5 }] },
+    { tur: 'ayt' as const, noktalar: [{ iso: '2026-12-06', net: -2.75 }] },
+  ]
+
+  it('yazılır, desene uyar ve geri okunur', () => {
+    const d = denemelerYaz(liste)
+    expect(d).toBe('T,20261115:52.5,20261206:56.5;A,20261206:-2.75')
+    expect(desen.test(d)).toBe(true)
+    expect(denemelerOku(d)).toEqual(liste)
+  })
+
+  it('net iki ondalığa yuvarlanır', () => {
+    expect(denemelerYaz([{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.3333 }] }])).toBe('T,20261206:56.33')
+  })
+
+  it('deneme adı, ders neti, tavan üstü ve fazla nokta desene uymaz; okununca boş', () => {
+    for (const bozuk of ['T,20261206:56.5,Limit', 'T,20261206:161', 'T,20261306:50', `T${',20261201:50'.repeat(7)}`, 'T,20261206:50;A,20261206:30;T,20261206:50', 'X', 42]) {
+      if (typeof bozuk === 'string') expect(desen.test(bozuk), bozuk).toBe(false)
+      expect(denemelerOku(bozuk)).toEqual([])
+    }
   })
 })

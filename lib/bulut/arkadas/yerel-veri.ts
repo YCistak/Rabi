@@ -1,5 +1,5 @@
 import { ANAHTARLAR, ayarlariNormalize, depo } from '../../depo'
-import type { GunlukKayit, KazanilanRozet, OyunKayitlari, OyunTurKaydi, PomodoroSeans } from '../../types'
+import type { Deneme, GunlukKayit, KazanilanRozet, OyunKayitlari, OyunTurKaydi, PomodoroSeans, Sablon } from '../../types'
 import type { YerelOzetVerisi } from './ozet-hesap'
 import { sayaciCoz } from './soru-sayaci'
 
@@ -11,6 +11,7 @@ const dizi = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : [])
 
 export function yerelOzetVerisiniOku(): YerelOzetVerisi {
   const oyunlarHam = depo.oku<unknown>(ANAHTARLAR.oyunlar, {})
+  const ayarlar = ayarlariNormalize(depo.oku(ANAHTARLAR.ayarlar, null))
   return {
     gunlukKayitlar: dizi<GunlukKayit>(depo.oku(ANAHTARLAR.gunlukKayitlar, [])),
     soruSayaci: sayaciCoz(depo.oku<unknown>(ANAHTARLAR.soruSayaci, {})),
@@ -18,6 +19,9 @@ export function yerelOzetVerisiniOku(): YerelOzetVerisi {
     pomodoroGecmis: dizi<PomodoroSeans>(depo.oku(ANAHTARLAR.pomodoroGecmis, [])),
     oyunlar: oyunlarHam && typeof oyunlarHam === 'object' && !Array.isArray(oyunlarHam) ? (oyunlarHam as OyunKayitlari) : {},
     rozetSayisi: dizi<KazanilanRozet>(depo.oku(ANAHTARLAR.rozetler, [])).length,
-    gunlukHedef: ayarlariNormalize(depo.oku(ANAHTARLAR.ayarlar, null)).gunlukHedef,
+    gunlukHedef: ayarlar.gunlukHedef,
+    denemeler: dizi<Deneme>(depo.oku(ANAHTARLAR.denemeler, [])),
+    sablonlar: dizi<Sablon>(depo.oku(ANAHTARLAR.sablonlar, [])),
+    denemePaylas: ayarlar.denemePaylas,
   }
 }

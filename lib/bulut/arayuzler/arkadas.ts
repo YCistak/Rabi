@@ -45,6 +45,12 @@ export interface OyunRekoru {
   dogru: number
 }
 
+/** Arkadaşla paylaşılan tek tür (TYT/AYT): yalnız toplam net ve tarih, eskiden yeniye. */
+export interface PaylasilanDeneme {
+  tur: 'tyt' | 'ayt'
+  noktalar: { iso: string; net: number }[]
+}
+
 /** Pazartesiden Pazara 7 gün. */
 export interface HaftalikOzet {
   uid: string
@@ -59,6 +65,11 @@ export interface HaftalikOzet {
   seri: number
   /** En iyi en çok 3 oyun rekoru (tek turda doğru sayısı), büyükten küçüğe. */
   rekorlar: OyunRekoru[]
+  /**
+   * Deneme netleri; sahibi "Deneme netlerim" anahtarını kapattıysa ya da hiç
+   * TYT/AYT denemesi yoksa alan yok (kartta bölüm görünmez).
+   */
+  denemeler?: PaylasilanDeneme[]
   /** Epoch ms (sunucu saati). */
   guncelleme: number
 }

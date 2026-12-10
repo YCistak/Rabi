@@ -10,7 +10,7 @@ const girdi = haftalikOzetHesapla(
     pomodoroGecmis: [],
     oyunlar: { islem: { enIyiDogru: 20, enIyiSeri: 5, oynananTur: 1, toplamDogru: 20, toplamYanlis: 1, hatasizTur: 0, sonTarih: '2026-12-08' } },
     rozetSayisi: 4,
-    gunlukHedef: 0,
+    gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false,
   },
   '2026-12-09',
   'u1',
@@ -33,6 +33,15 @@ describe('arkadaş özet belgesi (DTO)', () => {
     expect(o).toMatchObject({ uid: 'u1', kullaniciAdi: 'ayse', haftaKodu: girdi.haftaKodu, baslangic: girdi.baslangic, rozetSayisi: 4, guncelleme: 123 })
     expect(o?.gunler).toEqual(girdi.gunler)
     expect(o?.rekorlar).toEqual([{ oyun: 'islem', dogru: 20 }])
+  })
+
+  it('deneme netleri yalnız varsa yazılır ve geri okunur', () => {
+    const denemeler = [{ tur: 'tyt' as const, noktalar: [{ iso: '2026-12-06', net: 56.5 }] }]
+    const d = ozetBelgesi({ ...girdi, denemeler }, 'ayse')
+    expect(d.denemeler).toBe('T,20261206:56.5')
+    expect(belgedenOzet('u1', girdi.haftaKodu, d, 0, 0)?.denemeler).toEqual(denemeler)
+    expect(belgedenOzet('u1', girdi.haftaKodu, ozetBelgesi(girdi, 'ayse'), 0, 0)).not.toHaveProperty('denemeler')
+    expect(belgedenOzet('u1', girdi.haftaKodu, { ...d, denemeler: 'T,bozuk' }, 0, 0)).not.toHaveProperty('denemeler')
   })
 
   it('bozuk belgede eksik alanları sıfırlar, adsız belgeyi atar', () => {

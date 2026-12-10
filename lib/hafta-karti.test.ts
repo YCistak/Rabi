@@ -9,7 +9,7 @@ const bos: YerelOzetVerisi = {
   pomodoroGecmis: [],
   oyunlar: {},
   rozetSayisi: 0,
-  gunlukHedef: 100,
+  gunlukHedef: 100, denemeler: [], sablonlar: [], denemePaylas: false,
 }
 
 describe('hafta kartı', () => {

@@ -474,6 +474,23 @@ describe('haftalık özet', () => {
     await assertSucceeds(deleteDoc(ozetRef(hesap('A'), 'A')))
   })
 
+  it('deneme netleri isteğe bağlı: yalnız tarih ve toplam net, biçim ve uzunluk denetli', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261115:52.5,20261206:56.5;A,20261206:28.25' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'A,20261206:-2.75' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // anahtar kapandı: alan düşer
+    // Deneme adı, ders neti, tavan üstü net, bozuk tarih, 7. nokta, dizgi olmayan değer.
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:56.5,Limit' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:161' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261306:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T' + ',20261201:50'.repeat(7) })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:50;A,20261206:30;T,20261206:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: [{ tur: 'tyt', net: 50 }] })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'Y,20261206:50' })))
+  })
+
   it('doğrulanmamış hesap özet yazamaz', async () => {
     await ikiProfil()
     await assertFails(setDoc(ozetRef(hesap('A', false), 'A'), ozet()))

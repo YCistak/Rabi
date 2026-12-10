@@ -7,7 +7,7 @@ import { HAZIR_SABLONLAR } from './sablonlar'
 import type { Deneme } from './types'
 
 const BUGUN = '2026-12-10' // Perşembe
-const bos = (): YerelOzetVerisi => ({ gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 0, gunlukHedef: 0 })
+const bos = (): YerelOzetVerisi => ({ gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 0, gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false })
 const bosHafta: HaftaGunu[] = Array.from({ length: 7 }, () => ({ soru: 0, sure: 0 }))
 const deneme = (id: string, tarih: string, dogru: number, ek: Partial<Deneme> = {}): Deneme => ({
   id,

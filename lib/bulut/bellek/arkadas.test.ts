@@ -10,7 +10,7 @@ const saat = () => t
 
 function ozetGirdisi(uid: string, soru = 10): OzetGirdisi {
   return haftalikOzetHesapla(
-    { gunlukKayitlar: [], soruSayaci: { '2026-12-07': soru }, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 2, gunlukHedef: 0 },
+    { gunlukKayitlar: [], soruSayaci: { '2026-12-07': soru }, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 2, gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false },
     '2026-12-09',
     uid,
   )
