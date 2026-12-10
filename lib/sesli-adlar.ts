@@ -160,8 +160,19 @@ const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: stri
   { adlar: ['inglizce', 'ingilizice'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
 ]
 
-for (const kume of YANLIS_DUYULAN_ADLAR) for (const ad of kume.adlar) ekle(ad, kume)
-const yanlisDuyulanlar = new Set(YANLIS_DUYULAN_ADLAR.flatMap((kume) => kume.adlar.map(sadeAd)))
+/**
+ * Telefon diktesinin ders adını bozduğu biçimler: ilk ünsüz değişir ("vizik"),
+ * son hece düşer ("fizi") ya da ad iki sözcüğe bölünür ("bi oloji", "ede biyat").
+ * Gerçek sözcük olanlar ("coğrafi") buraya girmez; önişlemede yalnız sayıdan önce düzeltilir.
+ */
+const DIKTE_BOZULMALARI: typeof YANLIS_DUYULAN_ADLAR = [
+  { adlar: ['vizik', 'fizi'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
+  { adlar: ['bi oloji', 'bi yoloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  { adlar: ['ede biyat'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+]
+
+for (const kume of [...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI]) for (const ad of kume.adlar) ekle(ad, kume)
+const yanlisDuyulanlar = new Set([...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI].flatMap((kume) => kume.adlar.map(sadeAd)))
 
 /**
  * AYT'deki numaralı testler. "tarih 1 9 doğru 1 yanlış"taki 1 ad parçasıdır,

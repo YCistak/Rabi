@@ -343,6 +343,42 @@ mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
   (`…çözdüm bugün paragraftan`) ve o çalışmanın sonucunu (`…çözdüm 25 doğru`)
   da kapsar. Deneme kipinde `N soru DERS çözdüm` Soru Takibi'ne yönlendirilir.
 
+## DİKTE BOZULMALARI (iki kipte)
+
+Telefon konuşma tanımasının gerçek hataları. Önişleme (`lib/sesli-onisleme.ts`)
+yalnız tek anlamlı biçimi düzeltir; iki okuması olan dizi çözücüde
+`belirsiz-sayi` olur ve o dersin sonucu bütünüyle sorulur (yanlış veri yazmak
+anlaşılmayandan kötüdür). Testler: `lib/sesli-dikte-bozulmalari.test.ts`.
+
+| Aile | Örnek | Beklenen |
+| --- | --- | --- |
+| yazı + rakam karışık sayı | `otuz 2 doğru`, `yirmi 5 soru`, `on 2 soru` | 32 / 25 / 12 (onluk sözcük + tek basamaklı rakam tek sayı) |
+| bölünmüş sayı (iki rakam) | `matematik 20 5 doğru 3 yanlış`, `türkçe 30 ve 2 doğru`, `türkçe 30. 2 doğru` | kaydedilmez, sorulur: 25 mi, 20 soru 5 doğru mu? |
+| düşmüş sayı | `Türkçe doğru 4 yanlış` | kaydedilmez, sorulur (4/0 ya da 0/4 uydurulmaz) |
+| okunamayan sonuç sayısı | `matematik 20 soru xyz yanlış` | kaydedilmez, sorulur |
+| bozuk sayı (etiketten önce) | `dürt yanlış`, `meş yanlış`, `onu doğru onu yanlış`, `onu da doğru`, `bi yanlış bi boş` | 4 / 5 / 10'u / 1 |
+| bozuk etiket (sayıdan sonra) | `16 doğum 4 yanlış`, `15 dolu 5 yanlış`, `75 neet`, `Üç. Yanlış.` | doğru / net / `3 yanlış` |
+| bozuk ders adı | `vizik`, `fizi`, `bi oloji`, `ede biyat` (ad tablosu → `DIKTE_BOZULMALARI`); `coğrafi 15` | Fizik / Biyoloji / Türkçe-Edebiyat / Coğrafya |
+| YDT bölümü | `gramer 15 doğru 2 yanlış kelime 18 doğru…` | tek dersli YDT'de bölümler toplanır |
+| yarım kalan söyleyiş | `fizik 20 fizik 20 soru 4 yanlış`, `Türkçe Türkçe 32 Türkçe 32 doğru Türkçe 32 doğru 4 yanlış`, `Matematik 20. Tamam. Matematik 24 doğru 8 yanlış` | yalnız son, tam söyleyiş |
+| noktalı yeniden başlama | `30 soru çözdüm 20. 24 doğru` | 24 doğru |
+| önce sayı sonra ders | `kırk soru çözdüm Türkçe'den kırk soru 2 yanlış` | Türkçe 40/38/2 (tek kayıt) |
+
+Sınırlar:
+- Bölünmüş sayı yalnız yuvarlak onluk (10–90) + tek basamak + `doğru`dur. `fizik 20 2 yanlış`
+  yerleşik toplam + yanlış okumasıdır, dokunulmaz.
+- `onu` zamir, `bi` belirteç olabilir: yalnız ardından sonuç etiketi geliyorsa ve metinde
+  daha önce bir sayı geçmişse sayıdır (`onu doğru yaptım` tek başına sonuç değildir;
+  `bi doğru dürüst`, `bi 20 daha` dokunulmaz).
+- `doğum`, `dolu`, `coğrafi` gerçek sözcüktür: `doğum`/`dolu` yalnız sayıdan sonra ve
+  ardından başka bir sayılı sonuç gelirken, `coğrafi` yalnız ardından sayı gelirken düzeltilir.
+- Yarım kalan söyleyiş: önceki parça aynı dersle başlayan sonraki parçanın öneki olmalıdır
+  (sonunda yalnız `tamam`, `yani` gibi dolgu kalabilir; son sayı yuvarlaksa aynı onluktan
+  sayıya tamamlanabilir). Araya `sonra`, `bir de` girerse ya da sonraki parça `daha` ile
+  sürerse ayrı çalışmadır.
+- `Türkçe doğru 4 yanlış`ta etiket önde okunmaz: 4'ün ardında kendi etiketi cümleyi kapatıyor.
+  `doğru 30 yanlış 5` ve `doğru 30 yanlış yok` önden etiketlidir.
+
 ## BAĞLAM (kip verilmediğinde eski karma çözüm)
 
 Deneme çerçevesi açıldıktan sonra gelen ders sonuçları denemeye aittir. Çerçeve
