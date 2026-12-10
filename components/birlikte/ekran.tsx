@@ -300,6 +300,7 @@ function OdaIci({
               <Kisi
                 key={b.uid}
                 ad={b.kullaniciAdi}
+                uid={b.uid}
                 eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetiGeriAl(b.uid)}>Geri al</KucukDugme>}
               >
                 Bekleniyor
@@ -309,6 +310,7 @@ function OdaIci({
               <Kisi
                 key={a.uid}
                 ad={a.kullaniciAdi}
+                uid={a.uid}
                 eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetEt(a.uid)}>Davet et</KucukDugme>}
               />
             ))}
@@ -342,6 +344,7 @@ function OdaIci({
       {devredilen && sahipMi && (
         <DevirPenceresi
           ad={devredilen.ad}
+          uid={devredilen.uid}
           onDevret={() => {
             void oda.sahipligiDevret(devredilen.uid)
             setDevredilen(null)
@@ -354,7 +357,7 @@ function OdaIci({
 }
 
 /** Üyeye dokununca: sayacı ona bırak. Sayaç kesilmez. */
-function DevirPenceresi({ ad, onDevret, onKapat }: { ad: string; onDevret: () => void; onKapat: () => void }) {
+function DevirPenceresi({ ad, uid, onDevret, onKapat }: { ad: string; uid: string; onDevret: () => void; onKapat: () => void }) {
   useGeriKatmani(true, onKapat)
   return (
     <div className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onKapat}>
@@ -366,7 +369,7 @@ function DevirPenceresi({ ad, onDevret, onKapat }: { ad: string; onDevret: () =>
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center gap-3">
-          <HarfDairesi ad={ad} className="size-12 text-[19px]" />
+          <HarfDairesi ad={ad} uid={uid} className="size-12 text-[19px]" />
           <span className="min-w-0 truncate text-[19px] font-extrabold">@{ad}</span>
         </div>
         <Buton className="h-[54px] w-full rounded-2xl text-base" onClick={onDevret}>
@@ -390,12 +393,14 @@ function KucukDugme(p: { disabled: boolean; onClick: () => void; children: React
 
 function Kisi({
   ad,
+  uid,
   ben = false,
   children,
   eylem,
   onSec,
 }: {
   ad: string
+  uid?: string
   ben?: boolean
   children?: ReactNode
   eylem?: ReactNode
@@ -404,7 +409,7 @@ function Kisi({
 }) {
   const ic = (
     <>
-      <HarfDairesi ad={ad} ben={ben} className="size-[38px] text-[15px]" />
+      <HarfDairesi ad={ad} uid={uid} ben={ben} className="size-[38px] text-[15px]" />
       <span className="min-w-0 flex-1 truncate text-left text-[15px] font-extrabold">@{ad}</span>
       {children && <span className="shrink-0 text-[13.5px] font-bold text-muted-foreground">{children}</span>}
       {eylem}
@@ -505,7 +510,7 @@ function YerDairesi({ yer }: { yer: Yer }) {
       </span>
     ) : (
       <span className="relative block">
-        <HarfDairesi ad={yer.ad} ben={yer.ben} className="size-[52px] border-[2.5px] border-primary bg-background text-[20px]" />
+        <HarfDairesi ad={yer.ad} uid={yer.uid} ben={yer.ben} className="size-[52px] border-[2.5px] border-primary bg-background text-[20px]" />
         {yer.sahip && (
           <span className="absolute -top-1 -right-1 grid size-[22px] place-items-center rounded-full bg-ters text-ters-yazi" title="Sayacı yönetiyor">
             <Timer size={13} strokeWidth={2.6} aria-hidden />

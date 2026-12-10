@@ -70,6 +70,11 @@ export interface HaftalikOzet {
    * TYT/AYT denemesi yoksa alan yok (kartta bölüm görünmez).
    */
   denemeler?: PaylasilanDeneme[]
+  /**
+   * Profil resmi kimliği (`rabi-07`; `lib/profil-resmi.ts`). Seçilmediyse alan
+   * yok, harf dairesi görünür.
+   */
+  resim?: string
   /** Epoch ms (sunucu saati). */
   guncelleme: number
 }

@@ -46,6 +46,7 @@ import { denemelerOku, denemelerYaz, gunlerOku, gunlerYaz } from '../sozlesme/ar
 import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
@@ -89,6 +90,7 @@ export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string
     // Anahtar kapalıysa ya da deneme yoksa alan hiç yazılmaz; belge bütün
     // olarak değiştiği için eski netler de düşer.
     ...(o.denemeler && o.denemeler.length > 0 ? { denemeler: denemelerYaz(o.denemeler) } : {}),
+    ...(profilResmiBicimiGecerli(o.resim) ? { resim: o.resim } : {}),
   }
 }
 
@@ -112,8 +114,50 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
     seri: typeof d.seri === 'number' ? d.seri : 0,
     rekorlar,
     ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}),
     guncelleme: guncellemeMs,
   }
+}
+
+/** Bu oturumda yayındaki kuralın reddettiği isteğe bağlı özet alanları. */
+export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
+
+/**
+ * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
+ * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Reddedilen alan
+ * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
+ * yazılmaya devam eder, seçim yalnız bu cihazda kalır. Önce en yeni alan
+ * (resim) düşer. Alan kalmadıysa hata olduğu gibi döner.
+ */
+export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
+  let gonderilen = o
+  if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
+  if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
+  for (;;) {
+    try {
+      await yaz(gonderilen)
+      return
+    } catch (hata) {
+      if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+      if (gonderilen.resim !== undefined) {
+        reddedilen.resim = true
+        gonderilen = resimsiz(gonderilen)
+      } else if (gonderilen.denemeler !== undefined) {
+        reddedilen.denemeler = true
+        gonderilen = netsiz(gonderilen)
+      } else {
+        throw hata
+      }
+    }
+  }
+}
+
+function resimsiz({ resim: _r, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
+}
+
+function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
 }
 
 function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
@@ -139,7 +183,7 @@ class FirestoreArkadas implements ArkadasServisi {
    * özet yazımı reddedilir. Bir kez reddedilince bu oturumda alan gönderilmez:
    * haftalık özet eskisi gibi yazılmaya devam eder.
    */
-  private denemeAlaniReddedildi = false
+  private readonly reddedilen: ReddedilenAlanlar = { denemeler: false, resim: false }
 
   constructor(
     private readonly uid: string,
@@ -397,19 +441,7 @@ class FirestoreArkadas implements ArkadasServisi {
           baslangic: Timestamp.fromMillis(o.baslangic),
           guncelleme: serverTimestamp(),
         })
-      const { denemeler, ...denemesiz } = birlesik
-      if (!denemeler || this.denemeAlaniReddedildi) {
-        await yaz(denemesiz)
-        return
-      }
-      try {
-        await yaz(birlesik)
-      } catch (hata) {
-        if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
-        // Eski kural yayında: netsiz yeniden dene, özet yine yazılsın.
-        this.denemeAlaniReddedildi = true
-        await yaz(denemesiz)
-      }
+      await alanDurerekYaz(birlesik, yaz, this.reddedilen)
     })
   }
 

@@ -23,5 +23,6 @@ export function yerelOzetVerisiniOku(): YerelOzetVerisi {
     denemeler: dizi<Deneme>(depo.oku(ANAHTARLAR.denemeler, [])),
     sablonlar: dizi<Sablon>(depo.oku(ANAHTARLAR.sablonlar, [])),
     denemePaylas: ayarlar.denemePaylas,
+    profilResmi: ayarlar.profilResmi,
   }
 }

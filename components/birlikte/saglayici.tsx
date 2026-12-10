@@ -163,6 +163,7 @@ export function OdaSaglayici({
           <UstKart
             key={davetAnahtari(davet)}
             ad={davet.gonderenAd}
+            uid={davet.gonderen}
             metin="seni odasına çağırıyor"
             ret={{
               ad: 'Reddet',

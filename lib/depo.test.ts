@@ -43,6 +43,7 @@ const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
     bildirimAcik: false,
     gorevHatirlatma: true,
     denemePaylas: true,
+    profilResmi: null,
     oyunSesi: true,
     oyunMuzigi: true,
   oyunMuzikTuru: 'mod' as const,

@@ -22,6 +22,7 @@ import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
+import { resimleriIsle } from '../profil-resmi-onbellek'
 
 export type HaftaSecimi = 'bu' | 'gecen'
 export type ArkadasBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -169,7 +170,11 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       if (hata(l)) return
       setArkadaslar(l.deger)
       const o = await s.siralamaOku(haftaKodunuAl(h), [uid, ...l.deger.map((a) => a.uid)], zorla)
-      if (!hata(o)) setOzetListesi(o.deger)
+      if (hata(o)) return
+      setOzetListesi(o.deger)
+      // Arkadaşların resimleri: bildirim kartı, oda halkası gibi özeti
+      // okumayan yerler de bilsin. Geçen haftanın özeti eski resmi taşıyabilir.
+      if (h === 'bu') resimleriIsle(o.deger.filter((x) => x.uid !== uid).map((x) => [x.uid, x.resim] as const))
     },
     [uid, hata, haftaKodunuAl],
   )

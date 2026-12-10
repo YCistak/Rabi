@@ -5,6 +5,7 @@ import { hedefSerisi } from '../../gunun-hali'
 import type { GunOzeti, HaftalikOzet, OyunRekoru, OzetGirdisi, PaylasilanDeneme } from '../arayuzler/arkadas'
 import { DENEME_NET_EN_COK, DENEME_NOKTA_EN_COK, GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, REKOR_EN_SAYI, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
 import type { SoruSayaci } from './soru-sayaci'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * Arkadaş özetinin hesabı — saf, yerel veriden. Sunucu yok: Rules yalnız
@@ -30,6 +31,8 @@ export type YerelOzetVerisi = {
   sablonlar: Sablon[]
   /** Ayarlar → "Deneme netlerim" (varsayılan açık, `Ayarlar.denemePaylas`). */
   denemePaylas: boolean
+  /** Ayarlar → profil resmi; seçilmediyse `null`. */
+  profilResmi?: string | null
 }
 
 const bosGun = (): GunOzeti => ({ st: 0, sb: 0, oy: 0, pdk: 0, pad: 0, tur: 0, osn: 0 })
@@ -107,6 +110,7 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
     seri: kirp(seri, SERI_EN_COK),
     rekorlar,
     ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(veri.profilResmi) ? { resim: veri.profilResmi } : {}),
   }
 }
 
@@ -153,6 +157,7 @@ export function ozetImzasi(o: OzetGirdisi): string {
     o.seri,
     o.rekorlar.map((r) => [r.oyun, r.dogru]),
     o.denemeler ?? null,
+    o.resim ?? null,
   ])
 }
 
@@ -181,6 +186,8 @@ export function ozetleriBirlestir(eski: OzetGirdisi | null, yeni: OzetGirdisi): 
     // Netler birleştirilmez: son yazan cihazın listesi geçer; anahtar
     // kapatılınca alan düşer (yazım belgeyi bütün olarak değiştirir).
     denemeler: yeni.denemeler,
+    // Resim de son yazanınki: kaldırılınca alan düşer.
+    resim: yeni.resim,
   }
 }
 
@@ -262,6 +269,7 @@ export function ozetGecerliMi(o: OzetGirdisi): boolean {
   for (const g of o.gunler) for (const a of GUN_ALANLARI) if (!sayi(g[a], GUN_TAVANLARI[a])) return false
   const izinli = new Set<string>(OYUN_KIMLIKLERI_KURAL)
   if (!(o.rekorlar.length <= REKOR_EN_SAYI && o.rekorlar.every((r) => izinli.has(r.oyun) && sayi(r.dogru, REKOR_EN_COK)))) return false
+  if (o.resim !== undefined && !profilResmiBicimiGecerli(o.resim)) return false
   if (o.denemeler === undefined) return true
   return (
     o.denemeler.length <= 2 &&

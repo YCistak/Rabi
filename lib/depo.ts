@@ -6,6 +6,7 @@ import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { TANITIM_TERCIH_ANAHTARI } from './tanitim-tercih'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
+import { profilResmiBicimiGecerli } from './profil-resmi'
 import type {
   Ayarlar,
   Deneme,
@@ -378,6 +379,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   bildirimAcik: false,
   gorevHatirlatma: true,
   denemePaylas: true,
+  profilResmi: null,
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -463,6 +465,9 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     gorevHatirlatma: birlesik.gorevHatirlatma !== false,
     // Alan Sayfam'la geldi: eski kurulumda yok, yalnız açıkça kapatılmışsa kapalı.
     denemePaylas: birlesik.denemePaylas !== false,
+    // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
+    // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
+    profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,

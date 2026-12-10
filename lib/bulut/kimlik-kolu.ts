@@ -18,6 +18,7 @@ import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
 import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
+import { resimOnbelleginiTemizle } from '../profil-resmi-onbellek'
 import { yerelProfilIpucu } from './yerel-profil'
 import { tamamBos } from './hata'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
@@ -241,6 +242,7 @@ export function useKimlik(): KimlikKolu {
     },
     cikisYap: async () => {
       await calistir((s) => s.cikisYap())
+      resimOnbelleginiTemizle()
       // Çıkıştan sonra arka plan senkronu durur; kuyruk durumu yeniden giriş için kalır.
       if (!saglayici.current?.mevcut()) senkronuDurdur()
     },
@@ -271,6 +273,7 @@ export function useKimlik(): KimlikKolu {
           senkronDurumunuSil()
           yerelProfilIpucu.sil(k.uid)
           yayinDurumunuSifirla(k.uid)
+          resimOnbelleginiTemizle()
           return true
         }
         if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)

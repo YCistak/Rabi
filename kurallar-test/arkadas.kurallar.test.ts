@@ -491,6 +491,21 @@ describe('haftalık özet', () => {
     await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'Y,20261206:50' })))
   })
 
+  it('profil resmi isteğe bağlı: yalnız Rabi resmi kimliği, URL ya da veri değil', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-07' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    // Bu sürümün bilmediği ama biçimi doğru kimlik (yeni resim kural yayını istemesin).
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-42', denemeler: 'T,20261206:56.5' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // resim kaldırıldı: alan düşer
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'https://ornek.com/a.png' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'data:image/png;base64,AAAA' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-7' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-007' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 7 })))
+  })
+
   it('doğrulanmamış hesap özet yazamaz', async () => {
     await ikiProfil()
     await assertFails(setDoc(ozetRef(hesap('A', false), 'A'), ozet()))

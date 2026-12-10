@@ -24,8 +24,10 @@ export function UstKartAlani({ children }: { children: ReactNode }) {
 }
 
 /** Bir arkadaştan gelen ve yanıt bekleyen şey: oda daveti, arkadaşlık isteği. */
-export function UstKart({ ad, metin, ret, kabul, mesgul, hata }: {
+export function UstKart({ ad, uid, metin, ret, kabul, mesgul, hata }: {
   ad: string
+  /** Gönderen: arkadaşsa resmi bilinir, değilse harf. */
+  uid?: string
   /** Adın devamı: "seni odasına çağırıyor". */
   metin: string
   ret: Dugme
@@ -36,7 +38,7 @@ export function UstKart({ ad, metin, ret, kabul, mesgul, hata }: {
   return (
     <div className="ust-pencere-girisi golge-kart pointer-events-auto mx-auto w-full max-w-md rounded-[26px] border border-border bg-card p-4">
       <div className="flex items-center gap-3">
-        <HarfDairesi ad={ad} />
+        <HarfDairesi ad={ad} uid={uid} />
         <p className="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words">
           <strong className="font-extrabold">@{ad}</strong> {metin}
         </p>

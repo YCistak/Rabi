@@ -67,6 +67,7 @@ export function IstekKarti({ uid, bekle }: { uid: string; bekle: Omit<Parameters
     <UstKart
       key={istekAnahtari(acik)}
       ad={acik.kullaniciAdi}
+      uid={acik.uid}
       metin="seni eklemek istiyor"
       mesgul={mesgul}
       hata={hata}

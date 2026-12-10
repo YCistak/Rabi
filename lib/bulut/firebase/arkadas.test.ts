@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { haftalikOzetHesapla } from '../arkadas/ozet-hesap'
-import { arkadasHatasiniEsle, belgedenOzet, ozetBelgesi } from './arkadas'
+import { alanDurerekYaz, arkadasHatasiniEsle, belgedenOzet, ozetBelgesi, type ReddedilenAlanlar } from './arkadas'
+import type { OzetGirdisi } from '../arayuzler/arkadas'
 
 const girdi = haftalikOzetHesapla(
   {
@@ -44,6 +45,17 @@ describe('arkadaş özet belgesi (DTO)', () => {
     expect(belgedenOzet('u1', girdi.haftaKodu, { ...d, denemeler: 'T,bozuk' }, 0, 0)).not.toHaveProperty('denemeler')
   })
 
+  it('profil resmi yalnız biçimi doğruysa yazılır ve geri okunur', () => {
+    const d = ozetBelgesi({ ...girdi, resim: 'rabi-07' }, 'ayse')
+    expect(d.resim).toBe('rabi-07')
+    expect(belgedenOzet('u1', girdi.haftaKodu, d, 0, 0)?.resim).toBe('rabi-07')
+    expect(ozetBelgesi(girdi, 'ayse')).not.toHaveProperty('resim')
+    expect(ozetBelgesi({ ...girdi, resim: 'https://x/y.png' }, 'ayse')).not.toHaveProperty('resim')
+    expect(belgedenOzet('u1', girdi.haftaKodu, { ...d, resim: 'data:image/png' }, 0, 0)).not.toHaveProperty('resim')
+    // Bu sürümün bilmediği ama biçimi doğru resim taşınır; gösterim harfe düşer.
+    expect(belgedenOzet('u1', girdi.haftaKodu, { ...d, resim: 'rabi-42' }, 0, 0)?.resim).toBe('rabi-42')
+  })
+
   it('bozuk belgede eksik alanları sıfırlar, adsız belgeyi atar', () => {
     expect(belgedenOzet('u1', '2026-12-07', { gunler: 'x' }, 0, 0)).toBeNull()
     const o = belgedenOzet('u1', '2026-12-07', { kullanici_adi: 'a', gunler: 'x,3' }, 0, 0)
@@ -57,5 +69,39 @@ describe('arkadaş hata eşleme', () => {
     expect(arkadasHatasiniEsle({ code: 'permission-denied' }).kod).toBe('yetki')
     expect(arkadasHatasiniEsle({ code: 'unavailable' }).kod).toBe('cevrimdisi')
     expect(arkadasHatasiniEsle({ code: 'resource-exhausted' }).kod).toBe('kota')
+  })
+})
+
+describe('eski kural yayındayken özet yazımı', () => {
+  const yetkiYok = Object.assign(new Error('izin yok'), { code: 'permission-denied' })
+  /** 2026-12-10'da yayımlanan kural (fedfdcd): `denemeler` var, `resim` yok. */
+  const eskiKural = (x: OzetGirdisi) => {
+    yazilan.push(x)
+    return x.resim !== undefined ? Promise.reject(yetkiYok) : Promise.resolve()
+  }
+  let yazilan: OzetGirdisi[] = []
+  const tam: OzetGirdisi = { ...girdi, denemeler: [{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.5 }] }], resim: 'rabi-07' }
+
+  it('resim reddedilince resimsiz yeniden yazılır, netler gider; sonraki yazımlar resmi hiç denemez', async () => {
+    yazilan = []
+    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
+    await alanDurerekYaz(tam, eskiKural, r)
+    expect(yazilan).toHaveLength(2)
+    expect(yazilan[1]).not.toHaveProperty('resim')
+    expect(yazilan[1].denemeler).toEqual(tam.denemeler)
+    expect(r).toEqual({ denemeler: false, resim: true })
+    yazilan = []
+    await alanDurerekYaz(tam, eskiKural, r)
+    expect(yazilan).toHaveLength(1)
+    expect(yazilan[0]).not.toHaveProperty('resim')
+  })
+
+  it('yeni kuralda resim gider; yetki dışı hata ve alansız ret olduğu gibi döner', async () => {
+    const yeni: OzetGirdisi[] = []
+    await alanDurerekYaz(tam, async (x) => void yeni.push(x), { denemeler: false, resim: false })
+    expect(yeni).toEqual([tam])
+    const ag = Object.assign(new Error('ağ'), { code: 'unavailable' })
+    await expect(alanDurerekYaz(tam, () => Promise.reject(ag), { denemeler: false, resim: false })).rejects.toBe(ag)
+    await expect(alanDurerekYaz(girdi, () => Promise.reject(yetkiYok), { denemeler: false, resim: false })).rejects.toBe(yetkiYok)
   })
 })

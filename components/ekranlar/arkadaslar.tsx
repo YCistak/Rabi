@@ -29,6 +29,8 @@ import { gunSirasi, haftaGunleriniCikar } from '@/lib/hafta-karti'
 import { adliRekorlar } from '@/lib/bulut/arkadas/rekor-adi'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
 import { bugun, cn } from '@/lib/utils'
+import { BEN, useProfilResmi } from '@/lib/profil-resmi-onbellek'
+import { profilResmiYolu } from '@/lib/profil-resmi'
 
 const HAFTALAR = [
   { deger: 'bu', ad: 'Bu hafta' },
@@ -55,19 +57,31 @@ const SEBEP_ADLARI: Record<SikayetSebebi, string> = {
 
 type Kisi = { uid: string; ad: string }
 
-/** Avatar yerine adın baş harfi; `ben` kendi satırını ayırır. */
-export function HarfDairesi({ ad, ben = false, className }: { ad: string; ben?: boolean; className?: string }) {
+/**
+ * Profil resmi (Rabi pozu) ya da yoksa adın baş harfi; `ben` kendi satırını
+ * ayırır ve kendi resmimi gösterir. Arkadaşın resmi `uid` ile, haftalık
+ * özetinden öğrenilmiş önbellekten (`lib/profil-resmi-onbellek.ts`) gelir;
+ * bilinmiyorsa harf.
+ */
+export function HarfDairesi({ ad, uid, ben = false, className }: { ad: string; uid?: string | null; ben?: boolean; className?: string }) {
+  const resim = useProfilResmi(ben ? BEN : uid)
   return (
     <span
       aria-hidden
       className={cn(
-        'grid size-11 shrink-0 place-items-center rounded-full text-[17px] font-extrabold',
-        ben ? 'bg-primary-soft text-primary' : 'bg-muted',
+        'grid size-11 shrink-0 place-items-center overflow-hidden rounded-full text-[17px] font-extrabold',
+        ben || resim ? 'bg-primary-soft text-primary' : 'bg-muted',
         className,
       )}
     >
-      {/* Kullanıcı adı ASCII (a-z): Türkçe büyütme "i"yi "İ" yapardı. */}
-      {ad.charAt(0).toUpperCase()}
+      {resim ? (
+        // Statik dışa aktarım: next/image iyileştirmesi yok, düz img yeterli.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={profilResmiYolu(resim)} alt="" draggable={false} className="size-full object-cover" />
+      ) : (
+        // Kullanıcı adı ASCII (a-z): Türkçe büyütme "i"yi "İ" yapardı.
+        ad.charAt(0).toUpperCase()
+      )}
     </span>
   )
 }
@@ -152,7 +166,7 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
                       onClick={() => setAlt({ uid: a.uid, ad })}
                       className="flex h-[68px] w-full items-center gap-3 text-left transition active:opacity-70"
                     >
-                      <HarfDairesi ad={ad} />
+                      <HarfDairesi ad={ad} uid={a.uid} />
                       <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">@{ad}</span>
                       <span className="rakam text-[13.5px] font-bold text-muted-foreground">
                         {ozet ? `${tamYaz(haftalikToplamlar(ozet).soru)} soru` : ark.yukleniyor ? '' : 'Veri yok'}
@@ -212,7 +226,7 @@ function Istek({ ark, kisi }: { ark: ArkadasKolu; kisi: Kisi }) {
   return (
     <Kart className="rounded-[22px]">
       <div className="flex items-center gap-3">
-        <HarfDairesi ad={kisi.ad} />
+        <HarfDairesi ad={kisi.ad} uid={kisi.uid} />
         <p className="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words">
           <strong className="font-extrabold">@{kisi.ad}</strong> seni eklemek istiyor
         </p>
@@ -339,7 +353,7 @@ function Engellediklerim({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => vo
           <ul>
             {ark.engellenenler.map((e) => (
               <li key={e.uid} className="flex h-[68px] items-center gap-3 border-t border-border first:border-t-0">
-                <HarfDairesi ad={e.kullaniciAdi} />
+                <HarfDairesi ad={e.kullaniciAdi} uid={e.uid} />
                 <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">@{e.kullaniciAdi}</span>
                 <Buton bicim="ikincil" className="h-11 rounded-[14px] px-3.5 text-sm" disabled={ark.mesgul} onClick={() => void ark.engeliKaldir(e.uid)}>
                   Engeli kaldır
@@ -386,7 +400,7 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
     >
       <Bildiri ark={ark} />
       <div className="-mt-2 flex flex-col items-center rounded-[26px] bg-primary-soft px-4 pt-5 pb-4 text-center">
-        <HarfDairesi ad={kisi.ad} className="size-[72px] border-4 border-background bg-(--karsilastirma-onun) text-[30px] text-white" />
+        <HarfDairesi ad={kisi.ad} uid={kisi.uid} className="size-[72px] border-4 border-background bg-(--karsilastirma-onun) text-[30px] text-white" />
         <h2 className="mt-2.5 max-w-full truncate text-[26px] leading-tight font-extrabold tracking-tight">@{kisi.ad}</h2>
         {ozet && <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} className="mt-1.5 justify-center text-foreground" />}
         {onBirlikteCalis && (
@@ -607,6 +621,7 @@ export function HaftalikSiralamaIcerigi({ ark, onBirlikteCalis }: { ark: Arkadas
                 <span className={cn('rakam w-6 shrink-0 text-center text-xl font-extrabold', s.ben ? 'text-primary' : 'text-muted-foreground')}>
                   {s.sira}
                 </span>
+                <HarfDairesi ad={s.ozet.kullaniciAdi} uid={s.ozet.uid} ben={s.ben} className={cn('size-9 text-[15px]', s.ben && 'bg-card')} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate text-[15.5px] font-extrabold">@{s.ozet.kullaniciAdi}</span>

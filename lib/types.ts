@@ -423,6 +423,11 @@ export type Ayarlar = {
    * açık; Arkadaşlar ekranından kapatılır.
    */
   denemePaylas: boolean
+  /**
+   * Profil resmi: Rabi pozlarından birinin kimliği (`lib/profil-resmi.ts`),
+   * seçilmediyse `null` (harf dairesi). Arkadaşlara haftalık özetle gider.
+   */
+  profilResmi: string | null
   /** Mini oyunlarda doğru/yanlış/bitiş ses efektleri. */
   oyunSesi: boolean
   /** Eski "Mini oyun müziği" anahtarı. Müzik kaldırıldı; alan yedek uyumluluğu için duruyor, okunmuyor. */

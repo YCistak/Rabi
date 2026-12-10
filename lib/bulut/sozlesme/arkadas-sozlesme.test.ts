@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { OYUNLAR } from '../../oyunlar/tanim'
 import { AD_DESENI } from '../arkadas/kullanici-adi'
 import { denemelerDeseni, gunlerDeseni } from './arkadas-dto'
+import { PROFIL_RESIMLERI, PROFIL_RESMI_DESENI } from '../../profil-resmi'
 import {
   AD_DEGISIM_BEKLEME_GUN,
   DENEMELER_EN_UZUN,
@@ -82,7 +83,12 @@ describe('arkadaş kuralları sabitlerle uyumlu', () => {
   it('deneme netleri düzenli ifadesi ve uzunluk sınırı sabitlerden üretilenle aynı', () => {
     expect(kurallar).toContain(`v.denemeler.matches('${denemelerDeseni()}')`)
     expect(kurallar).toContain(`v.denemeler.size() <= ${DENEMELER_EN_UZUN}`)
-    expect(kurallar).toContain("'rekorlar', 'denemeler', 'guncelleme'")
+    expect(kurallar).toContain("'rekorlar', 'denemeler', 'resim', 'guncelleme'")
+  })
+
+  it('profil resmi düzenli ifadesi lib/profil-resmi.ts ile aynı ve bütün resimler ona uyuyor', () => {
+    expect(kurallar).toContain(`v.resim.matches('${PROFIL_RESMI_DESENI}')`)
+    for (const r of PROFIL_RESIMLERI) expect(new RegExp(PROFIL_RESMI_DESENI).test(r.kimlik), r.kimlik).toBe(true)
   })
 
   it('rozet, seri ve rekor tavanları kuralda aynı sayılar', () => {

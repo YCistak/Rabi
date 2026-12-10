@@ -90,6 +90,7 @@ import { CevrimiciSayfasi, HesapEkrani } from '@/components/ekranlar/cevrimici'
 import { BirlikteEkrani } from '@/components/birlikte/ekran'
 import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
+import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
@@ -333,6 +334,8 @@ function RabiUygulamasi() {
     const tasinan = eskiNoktalamayiTasi(oyunBankasi)
     if (tasinan !== oyunBankasi) setOyunBankasi(tasinan)
   }, [oyunBankasi, oyunBankasiHazir, setOyunBankasi])
+  // Kendi profil resmim harf dairelerinde (`ben`) görünsün: Ayarlar'dan önbelleğe.
+  useEffect(() => resmimiAyarla(ayarlar.profilResmi), [ayarlar.profilResmi])
   /**
    * Bankadan düşen toplam soru. Düşen kayıt silindiği için sonradan
    * sayılamıyor; rozet buna baktığından ayrı bir sayaç olarak birikiyor.
@@ -1574,6 +1577,8 @@ function RabiUygulamasi() {
             {sekme === 'sayfam' && (
               <SayfamEkrani
                 ad={ayarlar.ad}
+                profilResmi={ayarlar.profilResmi}
+                onProfilResmi={(r) => setAyarlar((o) => ({ ...o, profilResmi: r }))}
                 bugunIso={bugunIso}
                 denemeler={denemeler}
                 sablonlar={sablonlar}
