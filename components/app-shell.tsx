@@ -1563,6 +1563,10 @@ function RabiUygulamasi() {
               <SayfamEkrani
                 ad={ayarlar.ad}
                 bugunIso={bugunIso}
+                denemeler={denemeler}
+                sablonlar={sablonlar}
+                onDenemeler={() => setEkran('deneme')}
+                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}
                 onArkadaslar={() => setEkran('arkadaslar')}

@@ -1,11 +1,11 @@
 'use client'
 
 /**
- * Sayfam: alt menünün son sekmesi. Hesap, haftanın çalışması, arkadaşlar ve
- * en altta Ayarlar (kullanıcı istedi, 2026-12-10; Ayarlar eskiden sekmeydi).
+ * Sayfam: alt menünün son sekmesi. Hesap, çalışma takvimi, denemeler,
+ * arkadaşlar ve en altta Ayarlar (kullanıcı istedi, 2026-12-10; Ayarlar eskiden sekmeydi).
  *
  * Bulut bayrağı kapalıyken hesap ve arkadaş satırları yok; ad, seri, rozet,
- * hafta kartı ve Ayarlar kalır. Bayrak açıkken de Firebase yalnız bu cihazda
+ * takvim, denemeler ve Ayarlar kalır. Bayrak açıkken de Firebase yalnız bu cihazda
  * daha önce giriş yapılmışsa yüklenir: hiç giriş yapmamış öğrenci Sayfam'a
  * bakınca ağa çıkılmaz.
  */
@@ -13,23 +13,29 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ChartNoAxesColumn, ChevronRight, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
 import { SeriRozet } from '@/components/ekranlar/arkadaslar'
-import { HaftaKarti } from '@/components/hafta-karti'
+import { CalismaTakvimi, Denemelerim } from '@/components/calisma-takvimi'
 import { Rabi } from '@/components/maskot/rabi'
 import { Kart } from '@/components/ui'
 import { useArkadas } from '@/lib/bulut/arkadas-kolu'
 import type { OzetGirdisi } from '@/lib/bulut/arayuzler/arkadas'
-import { ozetleriBirlestir } from '@/lib/bulut/arkadas/ozet-hesap'
+import { haftalikOzetHesapla, ozetleriBirlestir } from '@/lib/bulut/arkadas/ozet-hesap'
 import { yerelOzetVerisiniOku } from '@/lib/bulut/arkadas/yerel-veri'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
 import { yerelProfilIpucu } from '@/lib/bulut/yerel-profil'
 import { girisIziVar } from '@/lib/bulut/yerel-riza'
-import { farkMetni, gunSirasi, haftaGunleriniCikar, haftaToplami, yerelHafta } from '@/lib/hafta-karti'
+import { denemeGidisatlari, denemeGunleri, takvimGunleri } from '@/lib/calisma-takvimi'
+import { haftaGunleriniCikar } from '@/lib/hafta-karti'
+import type { Deneme, Sablon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type Girdi = {
   /** Ayarlar'daki ad; hesap yokken kartta bu yazar. */
   ad: string
   bugunIso: string
+  denemeler: Deneme[]
+  sablonlar: Sablon[]
+  onDenemeler: () => void
+  onDenemeEkle: () => void
   onAyarlar: () => void
   onHesap: () => void
   onArkadaslar: () => void
@@ -117,6 +123,10 @@ function HesapliSayfam(p: Girdi) {
 
 function Govde({
   bugunIso,
+  denemeler,
+  sablonlar,
+  onDenemeler,
+  onDenemeEkle,
   onAyarlar,
   hesap,
   arkadaslar,
@@ -127,12 +137,17 @@ function Govde({
   /** Kendi yayınlanmış özetim: başka telefondaki sayılar da sayılsın, sıralamayla tutsun. */
   buluttaki?: OzetGirdisi
 }) {
-  const yerel = useMemo(() => yerelHafta(yerelOzetVerisiniOku(), bugunIso), [bugunIso])
+  const yerel = useMemo(() => {
+    const veri = yerelOzetVerisiniOku()
+    return { veri, ozet: haftalikOzetHesapla(veri, bugunIso, '') }
+  }, [bugunIso])
   const ozet = ozetleriBirlestir(buluttaki ?? null, yerel.ozet)
-  const gunler = haftaGunleriniCikar(ozet.gunler)
+  const gunler = takvimGunleri(yerel.veri, bugunIso, haftaGunleriniCikar(ozet.gunler))
+  const denemeGunu = useMemo(() => denemeGunleri(denemeler, sablonlar), [denemeler, sablonlar])
+  const gidisatlar = useMemo(() => denemeGidisatlari(denemeler, sablonlar), [denemeler, sablonlar])
 
   return (
-    <div className="space-y-[22px]">
+    <div className="space-y-5">
       <header className="px-1 pt-1">
         <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
         <h1 className="mt-1 font-display text-[27px] font-extrabold tracking-tight">Sayfam</h1>
@@ -140,12 +155,8 @@ function Govde({
       {hesap(
         <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} />,
       )}
-      <HaftaKarti
-        key={bugunIso}
-        gunler={gunler}
-        bugun={gunSirasi(bugunIso)}
-        fark={(o) => farkMetni(haftaToplami(gunler, o), haftaToplami(yerel.gecen, o), o)}
-      />
+      <CalismaTakvimi key={bugunIso} gunler={gunler} bugunIso={bugunIso} denemeler={denemeGunu} />
+      <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={onDenemeEkle} />
       {arkadaslar}
       <Kart className="rounded-[22px] py-0">
         <Satir Simge={SlidersHorizontal} ad="Ayarlar" onClick={onAyarlar} />

@@ -17,7 +17,7 @@ reddedildi.
   üzerinden çağırır; yerli `ios/App/App/CanliSayacEklentisi.swift`, çizim
   `ios/App/KilitSayaci` (iOS 16.2+), önizleme `tasarim/ios-kilit-sayaci.html`.
   `PomodoroEtkinligi.swift` iki hedefte derlenir. Ortak tur aynı etkinlikte `ContentState.oda`
-  (isteğe bağlı kalmalı: eski etkinlik çözülsün); düğmeleri niyet değil `Link`. Sayı `Text(timerInterval:)` ile akar;
+  (isteğe bağlı kalmalı: eski etkinlik çözülsün); düğmeleri niyet değil `Link`. Görünüm tek başına turunkiyle aynı, yalnız `Odadakiler` eklenir. Sayı `Text(timerInterval:)` ile akar;
   bayatlama tarihi bitiş. Düğmeler iOS 17 (`LiveActivityIntent`): sayacı dondurur,
   kalkanı ve zili yönetir, sonra `pomodoroKomutu`. Zil metni `lib/bildirim.ts` ve
   `CanliSayacEklentisi.swift`te iki kez yazılı. Eklenti Screen Time'a dokunmaz.

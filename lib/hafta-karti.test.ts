@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { farkMetni, gunSirasi, haftaGunleriniCikar, haftaToplami, yerelHafta } from './hafta-karti'
-import { haftalikToplamlar, type YerelOzetVerisi } from './bulut/arkadas/ozet-hesap'
+import { gunSirasi, haftaGunleriniCikar, haftaToplami } from './hafta-karti'
+import { haftalikOzetHesapla, haftalikToplamlar, type YerelOzetVerisi } from './bulut/arkadas/ozet-hesap'
 
 const bos: YerelOzetVerisi = {
   gunlukKayitlar: [],
@@ -19,8 +19,8 @@ describe('hafta kartı', () => {
     expect(gunSirasi('2026-12-13')).toBe(6)
   })
 
-  it('bu hafta ile geçen hafta ayrılır, toplam sıralamadaki toplamla aynıdır', () => {
-    const h = yerelHafta(
+  it('yalnız bu hafta sayılır, toplam sıralamadaki toplamla aynıdır', () => {
+    const ozet = haftalikOzetHesapla(
       {
         ...bos,
         // 6 Aralık Pazar geçen haftanın, 7 Aralık Pazartesi bu haftanın günü.
@@ -31,24 +31,13 @@ describe('hafta kartı', () => {
         ],
       },
       '2026-12-10',
+      '',
     )
-    const gunler = haftaGunleriniCikar(h.ozet.gunler)
+    const gunler = haftaGunleriniCikar(ozet.gunler)
     expect(gunler.map((g) => g.soru)).toEqual([25, 0, 0, 8, 0, 0, 0])
     expect(gunler[2].sure).toBe(50)
-    expect(haftaToplami(h.gecen, 'soru')).toBe(40)
-    expect(haftaToplami(h.gecen, 'sure')).toBe(30)
-    const t = haftalikToplamlar({ ...h.ozet, kullaniciAdi: '', guncelleme: 0 })
+    const t = haftalikToplamlar({ ...ozet, kullaniciAdi: '', guncelleme: 0 })
     expect(haftaToplami(gunler, 'soru')).toBe(t.soru)
     expect(haftaToplami(gunler, 'sure')).toBe(t.pomodoroDk)
-  })
-
-  it('fark satırı: geride, önde, eşit, geçen hafta boş, hiç kayıt yok', () => {
-    expect(farkMetni(214, 251, 'soru')).toBe('Geçen haftaya 37 soru kaldı')
-    expect(farkMetni(0, 1200, 'soru')).toBe('Geçen haftaya 1.200 soru kaldı')
-    expect(farkMetni(300, 251, 'soru')).toBe('Geçen haftadan 49 soru fazla')
-    expect(farkMetni(500, 420, 'sure')).toBe('Geçen haftadan 1 sa 20 dk fazla')
-    expect(farkMetni(50, 50, 'soru')).toBe('Geçen haftayla aynı')
-    expect(farkMetni(50, 0, 'soru')).toBe('Geçen hafta kayıt yok')
-    expect(farkMetni(0, 0, 'sure')).toBe('Bu hafta henüz kayıt yok')
   })
 })

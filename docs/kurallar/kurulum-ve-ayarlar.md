@@ -33,12 +33,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Sayfam** (kullanıcı istedi, 2026-12-10) alt menünün son sekmesi; **Ayarlar** onun
   altından açılan alt ekran, sekme değil. Yasal ve Öneri ekranlarından geri Ayarlar'a döner
   (`ustEkran`, `lib/gezinme.ts`; geri tuşu, düğme ve kaydırma aynı işlevi kullanır). Sıra:
-  hesap kartı (seri, rozet), "Bu hafta" çubukları, Arkadaşlar / Haftalık sıralama, Ayarlar.
-  Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak kapalıyken hesap girişi
-  ve arkadaş satırları yok, gerisi çalışır. Hafta kartı (`components/hafta-karti.tsx`)
-  arkadaş kartıyla ortak; sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı
-  toplam yazılmaz. Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`) bu yüzden
-  bayraktan bağımsız.
+  hesap kartı (seri, rozet), "Son 5 hafta" takvimi, "Denemelerim", Arkadaşlar / Haftalık
+  sıralama, Ayarlar. Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak
+  kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
+  - Takvim (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin kendi beş
+    haftasına göre. Deneme günü ters renk ve netiyle; aynı gün ikiyse son girilen.
+  - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
+    kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
+  - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
+    hafta yalnız bu cihazın kaydı. Arkadaş kartı hâlâ `components/hafta-karti.tsx`.
+    Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`, 42 gün tutulur) bu yüzden
+    bayraktan bağımsız.
 
 - **Çevrimiçi hesap bayrağı açıksa** tanışma ekranında hesap seçimi görünür. Sağlayıcı
   uygunluğu Sayfam → Hesap'taki mevcut kimlik akışını takip eder. Oturum açan öğrenci

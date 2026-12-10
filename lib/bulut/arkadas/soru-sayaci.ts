@@ -13,8 +13,8 @@ import type { SoruBankasiKaydi } from '../../soru-bankasi/tip'
 /** `YYYY-AA-GG` → o gün ilk kez cevaplanan soru. */
 export type SoruSayaci = Record<string, number>
 
-/** Sayaçta tutulan gün sayısı: özet en çok geçen haftayı ister, bir miktar pay. */
-export const SAYAC_GUN_SAYISI = 21
+/** Sayaçta tutulan gün sayısı: Sayfam'ın takvimi beş hafta ister, bir hafta pay. */
+export const SAYAC_GUN_SAYISI = 42
 
 /** `-`, `d`, `y` dışındaki karakter (kayıt bozuksa) cevaplanmış sayılmaz. */
 function cevapli(h: string | undefined): boolean {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SAYAC_GUN_SAYISI, sayaciArtir, sayaciCoz, soruBankasiFarki } from './soru-sayaci'
+import { gunKaydir } from '../../utils'
 
 describe('Soru Bankası günlük sayacı', () => {
   it('yeni cevaplanan soruları sayar', () => {
@@ -23,9 +24,9 @@ describe('Soru Bankası günlük sayacı', () => {
     expect(s).toEqual({ '2026-12-01': 5 })
     expect(sayaciArtir(s, '2026-12-02', 0)).toBe(s)
     let uzun = {}
-    for (let g = 1; g <= 28; g++) uzun = sayaciArtir(uzun, `2026-11-${String(g).padStart(2, '0')}`, 1)
+    for (let g = 0; g < SAYAC_GUN_SAYISI + 7; g++) uzun = sayaciArtir(uzun, gunKaydir('2026-10-01', g), 1)
     expect(Object.keys(uzun)).toHaveLength(SAYAC_GUN_SAYISI)
-    expect(Object.keys(uzun)[0]).toBe('2026-11-08')
+    expect(Object.keys(uzun)[0]).toBe('2026-10-08')
   })
 
   it('bozuk depoyu süzer', () => {

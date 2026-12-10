@@ -289,6 +289,13 @@ body {
   */
   --ters: #1b1a19;
   --ters-yazi: #f8f8f7;
+  /* Sayfam'daki çalışma takvimi: az, orta, çok soru ve üstündeki yazı. */
+  --takvim-1: #eba27a;
+  --takvim-2: #dc7743;
+  --takvim-3: #a8401a;
+  --takvim-yazi: #1b1a19;
+  --takvim-3-yazi: #ffffff;
+  --deneme-cizgi: #f0b697;
   /*
     Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
     çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
@@ -582,6 +589,13 @@ body {
   /* Ters balon koyu zeminde açık: tersine çevrilmiş yüzey yine ters kalır. */
   --ters: #f2ebe4;
   --ters-yazi: #1a1612;
+  /* Koyu zeminde yoğun gün parlar, az çalışılan gün zemine yaklaşır. */
+  --takvim-1: #6b3d27;
+  --takvim-2: #a8502a;
+  --takvim-3: #f0935f;
+  --takvim-yazi: #ffffff;
+  --takvim-3-yazi: #1a1612;
+  --deneme-cizgi: #7d4a31;
   --murekkep-kursun: #ece4da;
   --murekkep-kirmizi: #ff7a66;
   --murekkep-mavi: #7fb0ff;

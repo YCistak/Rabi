@@ -12,22 +12,18 @@ const OLCULER = [
 ] as const
 
 /**
- * Haftanın toplamı ve yedi günün çubukları; Sayfam'da ve arkadaş kartında aynı
- * bileşen. Sayı kutularından oluşan ızgaranın yerine geldi (kullanıcı
+ * Haftanın toplamı ve yedi günün çubukları; arkadaş kartında. Sayı kutularından oluşan ızgaranın yerine geldi (kullanıcı
  * istemedi, 2026-12-10): kutular haftanın nasıl geçtiğini göstermiyordu.
  */
 export function HaftaKarti({
   baslik = 'Bu hafta',
   gunler,
   bugun,
-  fark,
 }: {
   baslik?: string
   gunler: readonly HaftaGunu[]
   /** Bugünün sırası (Pazartesi 0); geçmiş bir hafta çiziliyorsa `null`. */
   bugun: number | null
-  /** Toplamın altındaki karşılaştırma; arkadaş kartında yok (fazladan okuma isterdi). */
-  fark?: (olcu: HaftaOlcusu) => string
 }) {
   const [olcu, setOlcu] = useState<HaftaOlcusu>('soru')
   const [secili, setSecili] = useState<number | null>(bugun)
@@ -41,7 +37,6 @@ export function HaftaKarti({
         <div className="flex items-start justify-between gap-2.5">
           <div className="min-w-0">
             <Toplam deger={toplam} olcu={olcu} />
-            {fark && <p className="mt-0.5 text-[13.5px] font-bold text-muted-foreground">{fark(olcu)}</p>}
           </div>
           <Segment etiket="Ölçü" secenekler={OLCULER} secili={olcu} onSec={setOlcu} className="w-[124px] shrink-0" />
         </div>

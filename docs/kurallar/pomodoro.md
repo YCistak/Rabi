@@ -157,7 +157,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Kopuk üyesi olan odayı son çıkan silmez** (`sonCikanSilerMi`): dönen üye turun
   duraklatılıp duraklatılmadığını oradan okur, odayı çıkarken o siler.
 - Sahiplik kopana geri dönmez; sahip, üyeye dokunup devreder ("Sayacı @… yönetsin"). Tek
-  alan yazılır, `sayac`a dokunulmaz. `database.rules.json` yayımlanmadan devir reddedilir.
+  alan yazılır, `sayac`a dokunulmaz. Kural yayında (2026-12-10).
 - Kilit ekranı, ada ve Android bildirimi tek başına turunkiyle **aynı görünüm ve bileşenler**;
   üstüne yalnız odadakiler eklenir (kullanıcı istedi, 2026-12-10): iOS'ta harfler ve kişi
   sayısı, küçük adada maskotun yanında sayı, Android'de dersin yerinde "@mert07 ve 1 kişiyle".
