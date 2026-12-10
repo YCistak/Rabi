@@ -119,7 +119,7 @@ const DERS_YALIN = `${DERS_ADI}${SAG}`
 
 const ETIKET_SOZLERI = ['dogru', 'yanlis', 'bos', 'net', 'soru', 'tane', 'test', 'dakika', 'saat', 'sayfa']
 /** Sayıdan sonra gelince o sayıyı başka bir şeye bağlayan sözcükler. */
-const SONRAKI_ETIKET = `(?:\\s+(?:${ETIKET_SOZLERI.join('|')})|\\s+[dyb](?![a-z0-9)]))`
+const SONRAKI_ETIKET = `(?:\\s+(?:${ETIKET_SOZLERI.join('|')})|\\s+[dyb]${SAG})`
 
 // --- 1. Dolgu sesleri ---
 
@@ -248,7 +248,7 @@ function kisaEtiketleriAc(metin: string): string {
   // Tuzak taraması pahalıdır; yalnız eşleşme olunca yapılır.
   let tuzakOnbellek: TuzakAraligi[] | null = null
   const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
-  return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z)])`, (es, ozgun, golge) => {
+  return golgedeDegistir(metin, `${bas}(\\d+)\\s*'?\\s*(${kisalar.join('|')})(?![a-z])`, (es, ozgun, golge) => {
     const son = es.index + es[0].length
     // "dğ 20 yn 5": etiket sayıdan önce geliyor; "20 yn"deki yn sonraki sayınındır.
     // ("30 doğ 6 yan 4"te doğ 30'a bağlıdır; orada sıradan sonek biçimidir.)
@@ -667,11 +667,15 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
     !oncesiSonucBaglamiMi(es.index) && (/[a-z]$/.test(es[0]) || ardi(es, `(?:${YAYIN_GUCLU_ARDI}|${YAYIN_ZAYIF_ARDI})`)),
   )
   ekle(`${SOL}3\\s*d${YAYIN_EKI}${SAG}`, 'yayin', (es) => {
+    if (/[0-9][/-]\s*$/.test(golge.slice(0, es.index))) return false
+    if (/^3\s*din$/i.test(es[0])) return false
     const ardiMetin = golge.slice(es.index + es[0].length)
+    const ciplak3D = /^3d(?:'|$)/i.test(es[0])
     return (
       ardi(es, YAYIN_GUCLU_ARDI) ||
-      /^\s*:\s*\d/.test(ardiMetin) ||
-      /^\s*:?\s*\d+\s*(?:d(?:ogru)?|dogr|dg)(?![a-z0-9])/.test(ardiMetin) ||
+      (ciplak3D &&
+        (/^\s*:\s*\d/.test(ardiMetin) ||
+          /^\s*:?\s*\d+\s*(?:d(?:ogru)?|dogr|dg)(?![a-z0-9])/.test(ardiMetin))) ||
       (!oncesiSonucBaglamiMi(es.index) && ardi(es, YAYIN_ZAYIF_ARDI) && !ardi(es, `${YAYIN_ZAYIF_ARDI}\\s*:?\\s*\\d+\\s*(?:[dyb]${SAG}|dogru|yanlis)`))
     )
   })

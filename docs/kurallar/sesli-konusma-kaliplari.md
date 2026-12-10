@@ -266,7 +266,7 @@ mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
 | boş + gerisi doğru | `türkçede 2 boş bıraktım gerisi doğru`, `fen 4 boş 2 yanlış gerisi doğru` | kalanı doğru (`soruSayisi − b − y`) |
 | N'de N / N'ta N | `matematik 40ta 40`, `türkçe 40ta 37 3 yanlış`, `tarih 12de 11`, `sosyal 20 de 20` | M sorudan K doğru (+ varsa Y yanlış) |
 | ders sonucu + ders neti | `türkçe 36 doğru 4 yanlış 35 net`, `edebiyat 21 doğru 3 yanlış 20,25 net` | `d − y/katsayı` ile tutarlıysa net sessizce yutulur, tutarsızsa anlaşılmayan |
-| kıyas / ortalama / hedef / başkası | `geçen denemeden 5 net fazla`, `ortalamam 75 net`, `hedefim 95 net ama 84 net geldi`, `önceki 64.5 şimdi 70.75 net`, `geçen deneme türkçe 28 doğruydu bu sefer 33 doğru 5 yanlış`, `hedefim matematikte 30 doğru ama 24 doğru 9 yanlışta kaldım`, `kankam türkçe 36 yaptı ben 31 doğru 7 yanlış`, `sınıf ortalaması 62 net benimki 71` | kıyas/ortalama/hedef/başkası sonucu atlanır (ders adı korunur), varsa güncel sonuç alınır |
+| kıyas / ortalama / hedef / başkası | `geçen denemeden 5 net fazla`, `ortalamam 75 net`, `hedefim 95 net ama 84 net geldi`, `önceki 64.5 şimdi 70.75 net`, `geçen deneme türkçe 28 doğruydu bu sefer 33 doğru 5 yanlış`, `hedefim matematikte 30 doğru ama 24 doğru 9 yanlışta kaldım`, `kankam türkçe 36 yaptı ben 31 doğru 7 yanlış`, `sınıf ortalaması 62 net benimki 71` | kıyas/ortalama/hedef/başkası sözü yalnız ardındaki ilk sonucu/neti atlar (güncel sonuç öncesi ders adı korunur), varsa güncel sonuç alınır |
 | doğrular / yanlışlar listesi | `doğrularım türkçe 30 mat 25 yanlışlarım türkçe 5 mat 8` | her dersin doğru ve yanlışı birleşir |
 | sütunlu / etiketli tablo | `türkçe mat \n doğru 32 24 \n yanlış 5 9`, `türkçe mat fen sosyal doğru 30 25 10 15 yanlış 6 8 4 3` | satır sırasıyla derslere dağıtılır |
 | karne / optik tablo satırı | `Türkçe 40 32 5 3 30,75`, `Türkçe \| 40 \| 30 \| 7 \| 3 \| 28,25`, `Toplam 120 77 20 23 72`, `Matematik (40): 25-9`, `Temel Matematik (40): 27/9/4` | `S = D + Y + B` ise (ve `S` şablon ders soru sayısına eşitse veya okul şablonundaysa) D/Y/B okunur; net tutarsızsa anlaşılmayan; `Toplam` satırı `toplamNet` olur; parantezli `(S)` soru sayısıdır |
@@ -305,8 +305,9 @@ mı) belirsizdir, dokunulmaz; yalnız eşit `20/20` "20'de 20" sayılır.
 - Hiçbir ada bağlanmayan sonuç (`deneme çözdüm 30 doğru 5 yanlış`, bir dersten sonra
   gelen ikinci doğru/yanlış takımı) bir derse yazılmaz; `anlasilmayan`a gider, öndeki
   dersi düşürmez. Parçada düzeltme sözü (`yok`, `pardon`, `değil`) varsa takımlar ayrılmaz.
-- Dersin soru sayısını aşan sonuç (`türkçe 38 doğru 5 yanlış`, okul şablonunda `MATEMATİK 31 DOĞRU`) kaydedilmez; Rabi
-  `fazlaSoru` ile "Türkçe en fazla 40 soru" der (anlaşılmayan değildir).
+- Dersin soru sayısını aşan sonuç (`türkçe 38 doğru 5 yanlış`) kaydedilmez; Rabi
+  `fazlaSoru` ile "Türkçe en fazla 40 soru" der (anlaşılmayan değildir; seviye tespit
+  şablonunda soru sayısı denemeden denemeye değiştiği için aşım uyarısı verilmez).
 - **Boş** yalnız denetime girer, kayda girmez: d + y + b dersin soru sayısına eşit
   olmak zorunda değildir (`matematik 20 doğru 5 yanlış 2 boş` → 20/5), aşarsa
   `fazlaSoru`dur (`fizik 3 doğru 1 yanlış 4 boş`). Boş eksik doğru/yanlışı

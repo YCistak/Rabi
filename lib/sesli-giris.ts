@@ -792,9 +792,9 @@ const SONUC_BAGLACI_DESENI = '(?:\\s+ise)?'
 const KALAN_SONUC_DESENI =
   /(?<![a-z0-9])(?:(?:geri\s+)?kalan(?:i|lari)?|gerisi(?:ni)?)\s+(?:ise\s+|d[ea]\s+)?(dogru|yanlis|bos)\w*(?![a-z0-9])/g
 const SAYI_SON_ETIKETLERI: readonly { tur: SayiOgesi['tur']; desen: RegExp }[] = [
-  { tur: 'dogru', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9)])`) },
-  { tur: 'yanlis', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*yanlis\\w*|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9)])`) },
-  { tur: 'bos', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9)])`) },
+  { tur: 'dogru', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*dogru\\w*|^${IYELIK_EK_DESENI}?\\s*d(?![a-z0-9])`) },
+  { tur: 'yanlis', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*yanlis\\w*|^${IYELIK_EK_DESENI}?\\s*y(?![a-z0-9])`) },
+  { tur: 'bos', desen: new RegExp(`^${SAYI_ARA_EK_DESENI}?${SONUC_BAGLACI_DESENI}(?:\\s+d[ea])?\\s*bos\\w*|^${IYELIK_EK_DESENI}?\\s*b(?![a-z0-9])`) },
   // Sonuçtan sonra denenir: "2'şer yanlış" her derse 2 yanlıştır, üleştirilen toplam değil.
   { tur: 'ulestirme', desen: /^\s*'?\s*(?:ser|sar|er|ar)(?![a-z0-9])/ },
 ]
@@ -1310,7 +1310,7 @@ const NET_ONCESI_FIIL_DESENI = /^\s*(?:(?:cikti|geldi|yaptim|yaptik|oldu|var|ald
 const KIYAS_ONEK_DESENI =
   /(?<![a-z0-9])(?:gecen(?:\s+(?:hafta|ay|gun|sefer|deneme\w*|tyt\w*|ayt\w*|ydt\w*|sozel\w*|sayisal\w*|esit\s+agirlik\w*|okul\w*))?|onceki(?:\s+(?:deneme\w*|hafta|ay|sefer|tyt\w*|ayt\w*|ydt\w*))?|evvelki|eski|ortalama\w*|hedef\w*)(?![a-z0-9])/
 const KIYAS_SIFIRLAMA_DESENI =
-  /(?<![a-z0-9])(?:bu\s+(?:deneme\w*|sefer|tyt\w*|ayt\w*|ydt\w*|sinav\w*)|bunda|simdi|bugun|ama|fakat|lakin|ancak)(?![a-z0-9])|[,;.\n]/
+  /(?<![a-z0-9])(?:bu\s+(?:deneme\w*|sefer|tyt\w*|ayt\w*|ydt\w*|sinav\w*)|bunda|simdi|bugun|ama|fakat|lakin|ancak|benimki\w*|bense|bende|benim|ben)(?![a-z0-9])|[,;.\n]/
 const KIYAS_SIFIRLAMA_COKLU_DESENI = new RegExp(KIYAS_SIFIRLAMA_DESENI.source, 'g')
 const KIYAS_ARD_DESENI =
   /^\s*(?:fazla|eksik|az|artt\w*|artir\w*|yuksel\w*|dus\w*|azald\w*|fark\w*|fazlasi|eksigi)(?![a-z0-9])/
@@ -1636,12 +1636,12 @@ function denemeBolumleriniCoz(
   const bulunanEtiketleri = new Map<string, Set<string>>()
 
   const kayitEkle = (hedef: SablonDers | null, cozulen: DenemeSayilari | null, hamParca: string, etiket = '') => {
-    const sinir = Math.min(hedef?.soruSayisi ?? EN_COK_SORU, EN_COK_SORU)
+    const sinir = sablon.tur === 'okul' ? EN_COK_SORU : Math.min(hedef?.soruSayisi ?? EN_COK_SORU, EN_COK_SORU)
     // Boş kayda girmez ama söylenen d + y + b soru sayısını aşıyorsa sonuç imkânsızdır.
     const sayilar = cozulen ? { dogru: cozulen.dogru, yanlis: cozulen.yanlis } : null
     const soruToplami = cozulen ? cozulen.dogru + cozulen.yanlis + cozulen.bos : 0
     if (!hedef || !sayilar || sayilar.dogru < 0 || sayilar.yanlis < 0 || soruToplami > sinir) {
-      if (kipliDeneme && hedef && sayilar && soruToplami > sinir) {
+      if (kipliDeneme && sablon.tur !== 'okul' && hedef && sayilar && soruToplami > sinir) {
         fazlaSoru.set(hedef.ad, hedef.soruSayisi)
         return
       }
@@ -1690,7 +1690,7 @@ function denemeBolumleriniCoz(
     temizMetin = bosluklaMaskele(temizMetin, ON_NET_DESENI, (es) => {
       const deger = es[2] !== undefined ? Number(`${es[1]}.${es[2]}`) : es[3] ? Number(es[1]) + 0.5 : Number(es[1])
       const son = (es.index ?? 0) + es[0].length
-      const toplamSozu = /^\s*(?:(?:cikti|geldi|oldu|var)\s+)*(?:toplam\w*|genel|deneme\w*|tyt|ayt|ydt)(?![a-z0-9])/.test(
+      const toplamSozu = /^\s*(?:(?:cikti|geldi|oldu|var)\s+)*(?:toplam\w*|genel|deneme\w*|tyt|ayt|ydt)(?![a-z0-9])(?!\s+\d)/.test(
         hamDenemeMetni.slice(son),
       )
       netler.push({ bas: es.index ?? 0, son, deger, toplamSozu, kiyasMi: false })
@@ -1827,8 +1827,7 @@ function denemeBolumleriniCoz(
         if (
           /(?<![a-z0-9])(?:toplam\w*|genel|tyt|ayt|ydt|deneme\w*)(?:'?[a-z]+)?(?:\s+(?:d[ea]n?|t[ea]n?|ise|olarak|icin))*\s*$/.test(
             hamDenemeMetni.slice(0, net.bas),
-          ) ||
-          /^\s*(?:(?:cikti|geldi|oldu|var)\s+)*(?:toplam\w*|genel|deneme\w*|tyt|ayt|ydt)(?![a-z0-9])/.test(hamDenemeMetni.slice(net.son))
+          )
         ) {
           continue
         }
@@ -2547,19 +2546,27 @@ function denemeKiyasAraliklari(norm: string): { bas: number; son: number }[] {
       spanSon = araBas + sifirEs.index
     } else {
       spanSon = cumleSonu
-      const dersler = dersleriTara(norm.slice(bas, spanSon), SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
-      if (dersler.length > 0 && /\d/.test(norm.slice(bas, bas + dersler[0]!.bas))) {
-        spanSon = bas + dersler[0]!.bas
-      }
+      const dersler = dersleriTara(norm.slice(bas, spanSon), TUM_AD_HEDEFLERI, [], false)
+      const sonrakiDers = dersler.find((d) => /\d/.test(norm.slice(bas, bas + d.bas)))
+      if (sonrakiDers) spanSon = bas + sonrakiDers.bas
     }
     if (spanSon <= bas) continue
 
-    const icDersler = dersleriTara(norm.slice(bas, spanSon), SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
+    const kesim = norm.slice(bas, spanSon)
+    if (!/\d/.test(kesim)) continue
+    if (/(?<![a-z0-9])soru\w*\s+(?:daha\s+)?(?:az|eksik|fazla)(?![a-z0-9])/.test(kesim)) continue
+    const kisiKiyasi = /^(?:kankam|arkadasim|kardesim|o|onun)/.test(es[0])
+    const netVarIc = /(?<![a-z0-9])net\w*(?![a-z0-9])/.test(kesim)
+    const sonucVarIc = /(?<![a-z0-9])(?:dogru|yanlis|bos)\w*(?![a-z0-9])/.test(kesim) || /\d\s*[dyb](?![a-z0-9])/.test(kesim)
+    // Ders sonucu yoksa (yalnız net), 2. turun net kıyas kuralı güncel neti koruyarak çözer.
+    if (netVarIc && !sonucVarIc && !kisiKiyasi) continue
+
+    const icDersler = dersleriTara(kesim, TUM_AD_HEDEFLERI, [], false)
     if (icDersler.length === 0) {
       araliklar.push({ bas, son: spanSon })
     } else {
       const kuyruk = norm.slice(spanSon)
-      const kuyrukDersler = dersleriTara(kuyruk, SORU_TUM_ANAHTARLAR, GRUP_ANAHTARLARI, false)
+      const kuyrukDersler = dersleriTara(kuyruk, TUM_AD_HEDEFLERI, [], false)
       const ilkKuyruk = kuyruk.slice(0, kuyrukDersler[0]?.bas ?? kuyruk.length)
       const netVar = new RegExp(NET_DESENI.source).test(ilkKuyruk) || new RegExp(ON_NET_DESENI.source).test(ilkKuyruk)
       const sonucVar =
