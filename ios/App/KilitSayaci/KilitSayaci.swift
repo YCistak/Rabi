@@ -57,43 +57,33 @@ struct PomodoroSayaci: Widget {
                     .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 10) {
+                    VStack(spacing: 0) {
                         Cubuk(durum: durum, bayat: bayat)
+                            .padding(.horizontal, 4)
+                            .padding(.top, 4)
                         if let oda = durum.oda {
                             Odadakiler(oda: oda, calisiyor: calisiyorMu(durum, bayat))
+                                .padding(.horizontal, 4)
+                                .padding(.top, 8)
                         }
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 4)
                 }
             } compactLeading: {
-                if let oda = durum.oda {
-                    HStack(spacing: 4) {
-                        Image(systemName: "person.2.fill")
-                            .font(.system(size: 12, weight: .semibold))
+                HStack(spacing: 4) {
+                    Maskot(boyut: 22)
+                    if let oda = durum.oda {
                         Text("\(oda.kisi)")
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(soluk)
+                            .accessibilityLabel("\(oda.kisi) kişi")
                     }
-                    .foregroundColor(.white)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(oda.kisi) kişi")
-                } else {
-                    Maskot(boyut: 22)
                 }
             } compactTrailing: {
-                HStack(spacing: 4) {
-                    if durum.oda != nil && durum.bitis == nil {
-                        Image(systemName: "pause.fill")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundColor(soluk)
-                            .accessibilityLabel("Duraklatıldı")
-                    }
-                    SayacYazisi(durum: durum, bayat: bayat)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        // Akan sayı bütün genişliği istiyor; sabitlenmezse ada
-                        // ekranın yarısına uzar. Saatli sürede (prova) bir hane daha.
-                        .frame(width: durum.toplam >= 3600 ? 62 : 46, alignment: .trailing)
-                }
+                SayacYazisi(durum: durum, bayat: bayat)
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    // Akan sayı bütün genişliği istiyor; sabitlenmezse ada
+                    // ekranın yarısına uzar. Saatli sürede (prova) bir hane daha.
+                    .frame(width: durum.toplam >= 3600 ? 62 : 46, alignment: .trailing)
             } minimal: {
                 Maskot(boyut: 22)
             }
@@ -233,7 +223,7 @@ private struct Dugmeler: View {
     let boyut: CGFloat
 
     var body: some View {
-        if let oda = durum.oda {
+        if #available(iOS 17.0, *), let oda = durum.oda {
             OdaDugmeleri(durum: durum, oda: oda, bayat: bayat, boyut: boyut)
         } else if #available(iOS 17.0, *) {
             HStack(spacing: 10) {
@@ -262,9 +252,10 @@ private struct Dugmeler: View {
     }
 }
 
-/// Ortak turun düğmeleri uygulamayı açar, komutu web uygular (`odaKomutuCoz`).
-/// Niyet (`PomodoroKomutuNiyeti`) değil bağlantı: askıdaki uygulama odaya
-/// ulaşamaz ve sayaç yalnız bu telefonda durmuş görünürdü.
+/// Ortak turun düğmeleri: tek başına Pomodoro'nunkilerle aynı görünür ama
+/// uygulamayı açar, komutu web uygular (`odaKomutuCoz`). Niyet
+/// (`PomodoroKomutuNiyeti`) değil bağlantı: askıdaki uygulama odaya ulaşamaz ve
+/// sayaç yalnız bu telefonda durmuş görünürdü.
 private struct OdaDugmeleri: View {
     let durum: PomodoroEtkinligi.ContentState
     let oda: PomodoroEtkinligi.Oda
@@ -278,7 +269,7 @@ private struct OdaDugmeleri: View {
                 dugme(isliyor ? "duraklat" : "devam", simge: isliyor ? "pause.fill" : "play.fill",
                       renk: amber, etiket: isliyor ? "Duraklat" : "Devam et")
             }
-            dugme("ayril", simge: "rectangle.portrait.and.arrow.right", renk: .white, etiket: "Ayrıl")
+            dugme("ayril", simge: "xmark", renk: .white, etiket: "Odadan ayrıl")
         }
     }
 
@@ -293,39 +284,39 @@ private struct OdaDugmeleri: View {
     }
 }
 
-/// Harf daireleri (en çok dört, fazlası "+2") ve "3 kişi çalışıyor".
+/// Ortak turda karta eklenen tek satır: harf daireleri (en çok dört, fazlası
+/// "+2") ve "3 kişi çalışıyor". Kartın geri kalanı tek başına Pomodoro'nunkiyle
+/// aynı kalır (kullanıcı istedi, 2026-12-10); renkler de düğmelerinki.
 private struct Odadakiler: View {
     let oda: PomodoroEtkinligi.Oda
     let calisiyor: Bool
 
+    private var yazi: String { "\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")" }
+
     var body: some View {
-        HStack(spacing: 6) {
-            HStack(spacing: -5) {
-                ForEach(Array(oda.harfler.enumerated()), id: \.offset) { sira, harf in
-                    Text(harf)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .frame(width: 26, height: 26)
-                        // İlk harf benim: amberin koyusu, ötekiler gri.
-                        .background(Circle().fill(sira == 0
-                            ? Color(red: 0x5E / 255, green: 0x32 / 255, blue: 0x20 / 255)
-                            : Color(red: 0x4A / 255, green: 0x48 / 255, blue: 0x46 / 255)))
-                        .overlay(Circle().stroke(zemin, lineWidth: 2))
-                }
+        HStack(spacing: 5) {
+            ForEach(Array(oda.harfler.enumerated()), id: \.offset) { sira, harf in
+                // İlk harf benim.
+                let renk = sira == 0 ? amber : Color.white
+                Text(harf)
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundColor(renk)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(renk.opacity(0.22)))
             }
             if oda.kisi > oda.harfler.count {
                 Text("+\(oda.kisi - oda.harfler.count)")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(soluk)
             }
             Spacer(minLength: 8)
-            Text("\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")")
+            Text(yazi)
                 .font(.footnote.weight(.semibold))
-                .foregroundColor(.white)
+                .foregroundColor(soluk)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")")
+        .accessibilityLabel(yazi)
     }
 }
 

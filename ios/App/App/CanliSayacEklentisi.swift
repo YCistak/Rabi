@@ -90,7 +90,7 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
             bitis: bitisMs > 0 ? Date(timeIntervalSince1970: bitisMs / 1000) : nil,
             donukKalan: call.getDouble("kalanSaniye") ?? 0,
             toplam: call.getDouble("toplamSaniye") ?? 0,
-            asama: call.getString("asama") ?? "Birlikte",
+            asama: call.getString("asama") ?? "Çalışma",
             ders: nil,
             mola: call.getBool("mola") ?? false,
             oda: PomodoroEtkinligi.Oda(

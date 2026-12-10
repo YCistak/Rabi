@@ -632,9 +632,10 @@ class OdakServisi : Service() {
      * düşündürüyor.
      */
     private fun baslikMetni(): String {
+        // Ortak turda dersin yerinde odadakiler: "Çalışma · @mert07 ve 1 kişiyle".
         oda?.let { o ->
-            val durum = if (duraklatildi) "Duraklatıldı" else if (o.mola) "Mola" else ""
-            return listOf(durum, o.kiminle).filter { it.isNotEmpty() }.joinToString(" · ").ifEmpty { "Birlikte" }
+            val durum = if (duraklatildi) "Duraklatıldı" else if (o.mola) "Mola" else VARSAYILAN_ASAMA
+            return if (o.kiminle.isEmpty()) durum else "$durum · ${o.kiminle}"
         }
         if (duraklatildi) return "Duraklatıldı"
         val dersAdi = ders
@@ -655,20 +656,12 @@ class OdakServisi : Service() {
         val baslik = baslikMetni()
         val oran = ilerleme()
 
-        // Ortak turun düzeni ayrı, görünüm kimlikleri aynı.
-        val odaTuru = oda
-        val kucuk = RemoteViews(
-            packageName,
-            if (odaTuru != null) R.layout.oda_bildirim else R.layout.pomodoro_bildirim,
-        )
+        val kucuk = RemoteViews(packageName, R.layout.pomodoro_bildirim)
         kucuk.setTextViewText(R.id.bildirim_asama, baslik)
         kucuk.setTextViewText(R.id.bildirim_sure, sure)
         kucuk.setProgressBar(R.id.bildirim_cubuk, 1000, oran, false)
 
-        val genis = RemoteViews(
-            packageName,
-            if (odaTuru != null) R.layout.oda_bildirim_genis else R.layout.pomodoro_bildirim_genis,
-        )
+        val genis = RemoteViews(packageName, R.layout.pomodoro_bildirim_genis)
         genis.setTextViewText(R.id.bildirim_genis_asama, baslik)
         genis.setTextViewText(R.id.bildirim_genis_sure, sure)
         genis.setProgressBar(R.id.bildirim_genis_cubuk, 1000, oran, false)
@@ -713,6 +706,7 @@ class OdakServisi : Service() {
             .setContentTitle(baslik)
             .setContentText("$sure kaldı")
 
+        val odaTuru = oda
         if (odaTuru != null) {
             if (odaTuru.sahip) {
                 yapici.addAction(

@@ -64,7 +64,7 @@ export async function canliSayacOdaGoster(g: OdaSayacGosterimi): Promise<void> {
       bitisZamani: g.bitisZamani ?? 0,
       kalanSaniye: g.kalanSaniye,
       toplamSaniye: g.toplamSaniye,
-      asama: g.mola ? 'Mola' : 'Birlikte',
+      asama: g.mola ? 'Mola' : 'Çalışma',
       mola: g.mola,
       kisi: g.kisi,
       harfler: g.harfler,
