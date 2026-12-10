@@ -931,9 +931,9 @@
         "yanlis": 0
       }
     ],
-    "anlasilmayanVar": true,
+    "anlasilmayanVar": false,
     "yanlisYer": null,
-    "not": "dünkü 30 hangi ders/aynı ders mi belirsiz; kayıt günü değişmez"
+    "not": "katalog: 'dün 40 bugün 60 matematik' yalnız bugünkü sayı; dünkü sayı kayda girmez, sorulmaz (13#104 ile aynı)"
   },
   {
     "metin": "rabi bugün sabah 9da kalktım kahvaltı yaptım sonra 10dan 12ye kadar matematik çalıştım 45 soru çözdüm 7 yanlış öğlen annemle markete gittik sonra fizik 20 soru 16 doğru 4 yanlış akşam 8 gibi de paragraf 30 tane hepsi doğru yatmadan önce 15 tane de tarih baktım",

@@ -15,22 +15,10 @@
   {
     "metin": "bugünkü: mat 40/32 fiz 20/15",
     "kip": "soru",
-    "sorular": [
-      {
-        "ders": "Matematik",
-        "toplam": 40,
-        "dogru": 32,
-        "yanlis": 0
-      },
-      {
-        "ders": "Fizik",
-        "toplam": 20,
-        "dogru": 15,
-        "yanlis": 0
-      }
-    ],
+    "sorular": [],
+    "anlasilmayanVar": true,
     "yanlisYer": null,
-    "not": "büyük/küçük ayraç = toplam/doğru (72 soruda 32 yanlış değil); toplam + yalnız doğru → yanlış 0"
+    "not": "katalog: soru kipinde toplamsız 'mat 40/32' belirsiz (40 doğru 32 yanlış mı, 40 sorudan 32 doğru mu); ikinci sayı birincinin yarısından büyük → sorulur"
   },
   {
     "metin": "mat 20+20 paragraf 25",

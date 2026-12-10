@@ -1056,9 +1056,9 @@
     "metin": "Modadil 3. ydt denemesinde 70 doğru 8 yanlış yaptım",
     "kip": "deneme",
     "sablon": "ydt",
-    "deneme": [],
-    "anlasilmayanVar": true,
-    "not": "Ders adı yok, sadece deneme adı var"
+    "deneme": [{"dersId": "ydt", "dogru": 70, "yanlis": 8}],
+    "anlasilmayanVar": false,
+    "not": "YDT tek dersli; 'ydt denemesinde 62 doğru 9 yanlış' (04#96) gibi sınav adı dersin adıdır. Modadil yayın, 3. sıra numarası"
   },
   {
     "metin": "ydt 73 doğru 5 yanlış",

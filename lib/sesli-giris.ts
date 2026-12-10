@@ -655,9 +655,11 @@ const GRUP_HEDEFLERI: DersHedefi<TopluGrup>[] = (['sosyal', 'fen'] as const).map
   anahtarlar: anahtarlariGenislet(SESLI_AD_TABLOSU.filter((ad) => ad.grup === grup).map((ad) => ad.ad)),
 }))
 const GRUP_ANAHTARLARI: AnahtarTanimi[] = GRUP_HEDEFLERI.flatMap((hedef) => hedef.anahtarlar)
+// Kimlik adın gösterdiği derstir, yazımı değil: aynı yere oturan iki yazım
+// ("felsefe" ve ekli bozuk "felsef-e") aynı dersi gösteriyorsa belirsizlik yoktur.
 const TUM_AD_HEDEFLERI: DersHedefi<SesliAd>[] = SESLI_AD_TABLOSU.map((ad) => ({
   hedef: ad,
-  kimlik: ad.ad,
+  kimlik: `${ad.soruDersi}|${ad.dersKimlikleri.join(',')}|${ad.grup}`,
   anahtarlar: anahtarlariGenislet([ad.ad]),
 }))
 /** Deneme şablonundaki ilgili derslerden grup sonuçlarının soru üst sınırını bulur. */
@@ -2785,6 +2787,12 @@ function tuzaklariAyikla(hazir: HazirMetin, kip?: SesliKip): { hazir: HazirMetin
     }
     return String(es[0].split('+').reduce((t, s) => t + Number(s.trim()), 0))
   })
+  if (kip === 'soru') {
+    for (const es of norm.matchAll(BELIRSIZ_AYRAC_DESENI)) {
+      anlasilmayan.push(hazir.hamKesit(es.index, es.index + es[0].length))
+      norm = araligaYaz(norm, es.index, es.index + es[0].length)
+    }
+  }
   return { hazir: { ...hazir, norm }, anlasilmayan: anlasilmayan.filter(Boolean), maskeVar: tuzaklar.length > 0 }
 }
 
@@ -3086,6 +3094,16 @@ const GUNLUK_SORU_DERS_ADI = `(?:${SESLI_SORU_ADLARI
   .sort((a, b) => b.length - a.length)
   .join('|')})(?:[a-z0-9]+)?`
 
+/**
+ * Soru kipinde önişlemenin doğru/yanlışa açmadığı "DERS N/M" ("mat 40/32": toplam/doğru
+ * mu, doğru/yanlış mı belirsiz). Ders adıyla birlikte tek parça olarak sorulur; parça
+ * ayrılmazsa sayılar komşu derse kayar ("32 fiz") ve sonraki ders de kaybolur.
+ */
+const BELIRSIZ_AYRAC_DESENI = new RegExp(
+  `(?<![a-z0-9])${GUNLUK_SORU_DERS_ADI}(?:\\s*:)?\\s*\\d+\\s*[/-]\\s*\\d+(?![a-z0-9.,']|\\s*[/-]\\s*\\d)`,
+  'g',
+)
+
 const GUNLUK_SORU_MASKE_DESENI = new RegExp(
   `\\b(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:coz|yap|bitir|hallet|bak)\\w*` +
     // Fiilden sonra gelen ders adı ("…çözdüm bugün paragraftan") ve o çalışmanın
@@ -3310,7 +3328,11 @@ function karneSatirlariniCoz(metin: string, sablon: Sablon): string {
 
       const netDeger = Number(netStr.replace(',', '.'))
       const tutarli = Math.abs(netDeger - netHesapla(d, y, sablon.yanlisKatsayi)) < 0.001
-      const ders = dersleriTara(sade, hedefler, [], false).find((bulgu) => bulgu.bas === 0 && bulgu.son === sade.length)?.hedef
+      // Numaralı ad ("Tarih-1") yalnız ardında sayı varken ad sayılır; satırda sayılar
+      // etiketin ardındadır, o yüzden etiket kendi sayılarıyla birlikte taranır.
+      const ders = dersleriTara(`${sade} ${s} ${d} ${y} ${b}`, hedefler, [], false).find(
+        (bulgu) => bulgu.bas === 0 && bulgu.son === sade.length,
+      )?.hedef
       if (ders && (sablon.tur === 'okul' || ders.soruSayisi === s)) {
         return tutarli ? `${etiket} ${d} doğru ${y} yanlış ${b} boş` : `${etiket} ${d} doğru ${y} yanlış ${b} boş ${netStr} net`
       }

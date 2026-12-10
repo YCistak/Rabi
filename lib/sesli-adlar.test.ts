@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SESLI_AD_TABLOSU, SESLI_SORU_ADLARI, edebiyataYakinMi } from './sesli-adlar'
+import { SESLI_AD_TABLOSU, SESLI_IPUCU_ADLARI, SESLI_SORU_ADLARI, edebiyataYakinMi } from './sesli-adlar'
 import { sesliMetniCoz } from './sesli-giris'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
@@ -209,6 +209,34 @@ describe('kısaltma, ekli biçim, konu ve numaralı ders adları', () => {
     const c = deneme('türkçe 30 doğru 5 yanlış limitte çok zorlandım', 'tyt')
     expect(c.anlasilmayan).toEqual([])
     expect(c.denemedeYok ?? []).toEqual([])
+  })
+
+  it('İngilizce ders adlarını tanır ama tanıyıcıya ipucu vermez', () => {
+    expect(soru('today 50 math 10 physics').sorular).toEqual([
+      { ders: 'Matematik', toplam: 50, dogru: 0, yanlis: 0 },
+      { ders: 'Fizik', toplam: 10, dogru: 0, yanlis: 0 },
+    ])
+    for (const [metin, ders] of [
+      ['chemistry 20 soru', 'Kimya'], ['biology 20 soru', 'Biyoloji'], ['history 20 soru', 'Tarih'],
+      ['geography 20 soru', 'Coğrafya'], ['turkish 20 soru', 'Türkçe'], ['english 20 soru', 'Yabancı Dil'],
+    ] as const) {
+      expect(soru(metin).sorular, metin).toEqual([{ ders, toplam: 20, dogru: 0, yanlis: 0 }])
+    }
+    expect(deneme('math 30 doğru 6 yanlış', 'tyt').deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 6 }])
+    for (const ad of ['math', 'physics', 'chemistry', 'biology', 'history', 'geography', 'turkish']) {
+      expect(SESLI_IPUCU_ADLARI).not.toContain(ad)
+    }
+  })
+
+  it('son ünlüsü düşmüş "felsef" Felsefe; doğru yazımla çakışıp belirsizleşmez', () => {
+    expect(deneme('tarıh 4 dogru 1 yanlis felsef 3 dogru 2 yanlis', 'tyt').deneme?.dersler).toEqual([
+      { dersId: 'tarih', dogru: 4, yanlis: 1 },
+      { dersId: 'felsefe', dogru: 3, yanlis: 2 },
+    ])
+    // AYT EA'da felsefe yok: doğru yazım da "felsef-e" diye okunabildiği için belirsiz sayılmamalı.
+    const c = deneme('felsefe 4 doğru 1 yanlış', 'ayt-ea')
+    expect(c.anlasilmayan).toEqual([])
+    expect(c.denemedeYok).toEqual(['Felsefe'])
   })
 
   it('numaralı AYT derslerini ayırır; ardından sonuç gelen numara sonuç sayısıdır', () => {

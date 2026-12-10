@@ -48,6 +48,15 @@ const DENEME_KAPANIS_SORULARI = [
   "Bitince Denemeye geç'e basabilirsin.",
 ] as const
 
+/**
+ * Sayı söylenmiş ama çözücü onu bilerek kayıt dışı bırakmış (kıyas, ortalama, puan,
+ * yüzdelik, geçmiş): mesaj anlaşıldı, yalnız kayda girecek bir şey yok. "Anlayamadım"
+ * yerine sayının neden yazılmadığı söylenip asıl sonuç sorulur.
+ */
+const KAYIT_DISI_SAYI_CEVABI = 'Bu sayıyı kayda geçirmiyorum; bugün çözdüğün soruları yazıyorum. Hangi dersten kaç soru çözdün?'
+const DENEME_KAYIT_DISI_SAYI_CEVABI =
+  'Bu sayıyı kayda geçirmiyorum; denemeyi ders ders doğru ve yanlışla yazıyorum. Hangi derste kaç doğru, kaç yanlış yaptın?'
+
 const ANLASILMAYAN_ORNEK_CEVAP =
   'Bunu anlayamadım. Mesela “80 matematik” ya da “TYT Türkçe 33 doğru 4 yanlış” diyebilirsin.'
 
@@ -195,6 +204,11 @@ const OLUMSUZ_CALISMA =
   /\b(?:coz|calis|bak|gir|yap|oku|ugras|otur)(?:[ea]m[ea]d[iu]m|m[ea]d[iu]m|m[ea]d[iu]k|[ea]m[ea]d[iu]k)\b/
 const GELECEK_ZAMAN =
   /\b(?:coz|calis|bak|gir|yap|oku|bitir|ugras|otur)(?:[ea]c[ea]g[iu]m|[ea]c[ea]m|[iu]c[ea]m|[ea]c[ea]z|[iu]c[ea]z|[ea]c[ea]g[iu]z)\b/
+// Varsayım ("yarın 50 fizik çözsem yeter mi") da henüz yapılmamış işi anlatır: plandır.
+const VARSAYIM = /\b(?:coz|calis|bak|gir|yap|oku|bitir|ugras|otur)s[ea](?:m|k)\b/
+// "Bugün soru yok, konu çalıştım": soru çözülmediğini söyler; tek başına "soru yok"
+// ise "Başka?" sorusuna kapanış olabileceğinden zaman/hiç sözü aranır.
+const SORU_YOK = /\b(?:bugun|hic)(?: de)? (?:soru|test) yok\b/
 
 /** Gündelik sohbeti, veriyi çözmeye çalışmadan kısa niyetlere ayırır. */
 export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
@@ -206,7 +220,7 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
     return 'onay'
   }
   const sade = sohbetSade(metin)
-  if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || OLUMSUZ_CALISMA.test(sade)) return 'cozmedim'
+  if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || SORU_YOK.test(sade) || OLUMSUZ_CALISMA.test(sade)) return 'cozmedim'
   if (
     /(?:yoruldum|sikildim|canim sikkin|yapamiyorum|motivasyonum yok|stresliyim|moral\w* (?:cok |hic )?bozu|moralim sifir|kotu gecti|berbat|rezalet|felaket|uzgunum|uzuldum|bunaldim|daraldim|mahvoldum|tukendim|beceremiyorum|kafam karisik)/.test(sade)
   ) return 'moral'
@@ -227,7 +241,7 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
     return 'bitti'
   }
   if (/^(?:evet|tamam|tamamdir|ok|okey|olur|peki|anladim|aynen|he|hi hi|tabi|tabii)$/.test(sade)) return 'onay'
-  if (GELECEK_ZAMAN.test(sade)) return 'plan'
+  if (GELECEK_ZAMAN.test(sade) || VARSAYIM.test(sade)) return 'plan'
   return null
 }
 
@@ -467,6 +481,9 @@ export function rabiCevabi(
         return [/(?:sosyal)/i.test(anlasilmayan) ? 'Sosyal derslerden hangisi olduğunu söyler misin?' : 'Fen derslerinden hangisi olduğunu söyler misin?']
       }
       return [anlasilmayanMetni(anlasilmayan)]
+    }
+    if (secenek.metin && takipSozcukleri(secenek.metin).some((sozcuk) => /\d/.test(sozcuk))) {
+      return [secenek.kip === 'deneme' ? DENEME_KAYIT_DISI_SAYI_CEVABI : KAYIT_DISI_SAYI_CEVABI]
     }
     return [ANLASILMAYAN_ORNEK_CEVAP]
   }
