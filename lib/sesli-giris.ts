@@ -9,7 +9,16 @@
 import { type OkunanDers, sozSiniriMi } from './deneme-okuma'
 import { CALISMA_DERSLERI } from './dersler'
 import { sadelestir } from './metin'
-import { SESLI_AD_TABLOSU, SESLI_SORU_ADLARI, type SesliAd } from './sesli-adlar'
+import {
+  KISA_SESLI_ADLAR,
+  NUMARALI_SESLI_ADLAR,
+  SESLI_AD_TABLOSU,
+  SESLI_IPUCU_ADLARI,
+  SESLI_KONU_ADLARI,
+  SESLI_SORU_ADLARI,
+  edebiyataYakinMi,
+  type SesliAd,
+} from './sesli-adlar'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
 import type { Sablon, SablonDers, SablonTuru, TopluGrup as TopluGrupTemeli } from './types'
@@ -59,7 +68,7 @@ export const TANIMA_IPUCLARI: string[] = [
   'Geometri',
   'Paragraf',
   'Edebiyat',
-  ...SESLI_AD_TABLOSU.map((ad) => ad.ad),
+  ...SESLI_IPUCU_ADLARI,
 ]
 
 // --- Telefonun yanlış duyduğu özel sözcükleri düzeltme ---
@@ -460,40 +469,105 @@ const CEKIM_EKLERI = new Set([
   'e', 'a', 'ye', 'ya', 'ne', 'na', 'i', 'u', 'yi', 'yu', 'si', 'su', 'ni', 'nu',
   'in', 'un', 'nin', 'nun', 'le', 'la', 'yle', 'yla', 'ile', 'm', 'im', 'um',
 ])
-const YUMUSAMA_EKLERI = new Set(['e', 'a', 'i', 'u', 'in', 'un', 'im', 'um'])
-const KISA_KOKLER = new Set(['din', 'dil', 'fen'])
+/**
+ * Uzun köklerde (kısaltma olmayan, en az dört harf) ek yığınları da gelir:
+ * iyelik + hâl ("türkçemde", "matematiğimde", "tarihinden") ve "-ki"
+ * ("matematikteki"). Kısa kök ve kısaltmalara verilmez: "kimler", "dinler"
+ * gibi gerçek sözcükler ders olmasın.
+ */
+const UZUN_KOK_EKLERI = new Set([
+  'mde', 'mda', 'mden', 'mdan', 'me', 'ma', 'mi', 'min', 'mle', 'mla',
+  'imde', 'imda', 'imden', 'imdan', 'ime', 'ima', 'imi', 'imin', 'umda', 'umdan', 'uma', 'umu',
+  'inde', 'inda', 'inden', 'indan', 'ine', 'ina', 'ini', 'inin', 'unda', 'undan', 'una', 'unu',
+  'sinde', 'sinda', 'sinden', 'sindan', 'sine', 'sina', 'sini', 'sinin',
+  'deki', 'daki', 'teki', 'taki', 'ndeki', 'ndaki',
+])
+/**
+ * Çoğul ("problemlerden 25 soru", "paragraflar 40") yalnız günlük soru
+ * anlatımında ders adıdır. Deneme anlatımında çoğul ad hemen her zaman yorumdur
+ * ("paragraflarda zorlandım", "problemler kötüydü"); ders sayılırsa sonucu
+ * bölüp anlaşılmayana düşer. Bu yüzden deneme anahtarları çoğul almaz.
+ */
+const COGUL_EKLERI = new Set([
+  'ler', 'lar', 'leri', 'lari', 'lerde', 'larda', 'lerden', 'lardan', 'lere', 'lara', 'lerin', 'larin',
+  'lerim', 'larim', 'lerimde', 'larimda', 'lerimden', 'larimdan', 'lerle', 'larla', 'lerdeki', 'lardaki',
+])
+/** Yumuşamış kök ("matematiğ", "fiziğ") yalnız ünlüyle başlayan ek alır. */
+const YUMUSAMA_EKLERI = new Set([
+  'e', 'a', 'i', 'u', 'in', 'un', 'im', 'um',
+  'imde', 'imda', 'imden', 'imdan', 'ime', 'ima', 'imi', 'imin',
+  'inde', 'inda', 'inden', 'indan', 'ine', 'ina', 'ini', 'inin',
+])
+const KISA_KOKLER = new Set(['din', 'dil', 'fen', 'mol'])
 const KISA_INCE_EKLER = new Set(['den', 'de', 'e', 'i', 'in'])
 const KISALTMALAR = new Set([
-  'turk', 'mat', 'mat1', 'mat2', 'edb', 'tdb', 'tde', 'trh', 'tar', 'cog', 'fel', 'fels',
+  'turk', 'mat', 'mat1', 'mat2', 'edb', 'edeb', 'tdb', 'tde', 'trh', 'tar', 'cog', 'fel', 'fels',
   'dkab', 'fzk', 'fiz', 'kmy', 'kim', 'byl', 'biy', 'ing', 'yds', 'ydt', 'geo', 'sos', 'psi', 'psik',
 ])
 // "Geodan" ve "coğdan" gibi ek alan yerleşik kısaltmalar, sözcük sınırı
 // korunduğu için başka kelimelerin içinde ders diye okunmaz.
 const EK_ALABILEN_KISALTMALAR = new Set(KISALTMALAR)
-const YUMUSAYAN_KOKLER: Record<string, readonly string[]> = { matematik: ['matematig', 'temel matematig'], fizik: ['fizig'], mantik: ['mantig'] }
+/**
+ * Kısaltma + ek gerçek bir Türkçe sözcük oluşturuyorsa ("kime", "kimden",
+ * "tarla") ders sayılmaz; kesme işaretiyle yazılan biçim ("kim'den") tanınır.
+ */
+const KISALTMA_GIBI_SOZCUKLER = new Set([
+  'kime', 'kimi', 'kimin', 'kimde', 'kimden', 'kimle', 'kimsi', 'tara', 'tarla', 'tari', 'tarda', 'fele', 'felin', 'sosu', 'mati',
+])
 
-type AnahtarTanimi = { metin: string; yumusamis: boolean; ekAlabilir: boolean }
+type AnahtarTanimi = { metin: string; yumusamis: boolean; ekAlabilir: boolean; cogulAlabilir: boolean }
 type DersHedefi<T> = { hedef: T; kimlik: string; anahtarlar: readonly AnahtarTanimi[] }
 type DersBulgu<T> = { hedef: T | null; bas: number; son: number }
 
+/** "fizik" → "fizig": ünlü + k ile biten kökün ünlüyle başlayan ekte aldığı yumuşamış biçim. */
+function yumusamisKok(metin: string): string | null {
+  return metin.length >= 5 && /[aeiou]k$/.test(metin) ? `${metin.slice(0, -1)}g` : null
+}
+
 /** Kök adlara ek alma izni ve ünsüz yumuşaması biçimlerini ekleyerek arama anahtarları üretir. */
-function anahtarlariGenislet(metinler: Iterable<string>): AnahtarTanimi[] {
+function anahtarlariGenislet(metinler: Iterable<string>, cogulAlabilir = false): AnahtarTanimi[] {
   const kur = (metin: string, yumusamis: boolean): AnahtarTanimi => ({
     metin,
     yumusamis,
+    cogulAlabilir,
     ekAlabilir: yumusamis || (EK_ALABILEN_KISALTMALAR.has(metin) || (!KISALTMALAR.has(metin) && (metin.length >= 4 || KISA_KOKLER.has(metin)))),
   })
   const sonuc: AnahtarTanimi[] = []
   for (const metin of metinler) {
-    if (metin.length < 3) continue
+    if (metin.length < 3 && !KISA_SESLI_ADLAR.has(metin)) continue
     sonuc.push(kur(metin, false))
-    for (const y of YUMUSAYAN_KOKLER[metin] ?? []) sonuc.push(kur(y, true))
+    const yumusamis = yumusamisKok(metin)
+    if (yumusamis) sonuc.push(kur(yumusamis, true))
   }
   return sonuc
 }
 
+/**
+ * Ad eşleşse bile çevresi ad olmasına izin veriyor mu: numaralı adın ("tarih
+ * 1") ardından sonuç etiketi gelirse numara sonuç sayısıdır ("tarih 1 yanlış",
+ * "tarih 1 de 3 ye"); iki harfli ad ("tr") yalnız sayı ya da ders/test/soru
+ * sözcüğü önünde ders adıdır.
+ */
+function adBaglamiUygunMu(satir: string, son: number, anahtar: AnahtarTanimi): boolean {
+  const ardi = satir.slice(son)
+  if (KISA_SESLI_ADLAR.has(anahtar.metin)) {
+    return /^\s*(?:[:,-]\s*)?(?:\d|(?:ders|test|soru)[a-z]*)/.test(ardi)
+  }
+  if (NUMARALI_SESLI_ADLAR.has(anahtar.metin)) {
+    if (!/\d/.test(ardi)) return false
+    if (/^\s*(?:dogru|dogr|dog|dg|yanlis|yanis|yan|yn|bos|net|tane|soru|d|y|b)(?![a-z])/.test(ardi)) return false
+    if (/^\s*d[ea]\s+\d+\s*y[ea]?(?![a-z])/.test(ardi)) return false
+  }
+  return true
+}
+
 /** Eşleşen ders kelimesinin çekim eki dahil bitiş dizinini döner; geçersizse -1. */
 function dersEslesmeSonu(satir: string, bas: number, anahtar: AnahtarTanimi): number {
+  const son = dersKokuEslesmeSonu(satir, bas, anahtar)
+  return son !== -1 && adBaglamiUygunMu(satir, son, anahtar) ? son : -1
+}
+
+function dersKokuEslesmeSonu(satir: string, bas: number, anahtar: AnahtarTanimi): number {
   const kokSon = bas + anahtar.metin.length
   if (!anahtar.yumusamis && sozSiniriMi(satir, bas, anahtar.metin.length)) {
     if (satir[kokSon] === "'") {
@@ -510,7 +584,9 @@ function dersEslesmeSonu(satir: string, bas: number, anahtar: AnahtarTanimi): nu
 
   const ek = satir.slice(kokSon, kelimeSon)
   if (anahtar.yumusamis) return YUMUSAMA_EKLERI.has(ek) ? kelimeSon : -1
-  return (KISA_KOKLER.has(anahtar.metin) ? KISA_INCE_EKLER : CEKIM_EKLERI).has(ek) ? kelimeSon : -1
+  if (KISALTMALAR.has(anahtar.metin)) return CEKIM_EKLERI.has(ek) && !KISALTMA_GIBI_SOZCUKLER.has(anahtar.metin + ek) ? kelimeSon : -1
+  if (KISA_KOKLER.has(anahtar.metin)) return KISA_INCE_EKLER.has(ek) ? kelimeSon : -1
+  return CEKIM_EKLERI.has(ek) || UZUN_KOK_EKLERI.has(ek) || (anahtar.cogulAlabilir && COGUL_EKLERI.has(ek)) ? kelimeSon : -1
 }
 
 /** "yabancı dil denemesi" ya da "ydt denemesi"ndeki sınav adı ders kaydı sanılmasın. */
@@ -521,9 +597,16 @@ function denemeAdiOnuMu(metin: string, son: number): boolean {
 const SORU_HEDEFLERI: DersHedefi<string>[] = CALISMA_DERSLERI.map((ders) => ({
   hedef: ders,
   kimlik: ders,
-  anahtarlar: anahtarlariGenislet(SESLI_SORU_ADLARI.filter((ad) => ad.soruDersi === ders).map((ad) => ad.ad)),
+  anahtarlar: anahtarlariGenislet(SESLI_SORU_ADLARI.filter((ad) => ad.soruDersi === ders).map((ad) => ad.ad), true),
 }))
-const SORU_TUM_ANAHTARLAR: AnahtarTanimi[] = SORU_HEDEFLERI.flatMap((h) => h.anahtarlar)
+// Deneme içindeki sınır adlarına konu adları katılmaz: denemede "limitte
+// zorlandım" sözü ders sonucu sanılıp anlaşılmayana düşmesin.
+const KONU_ADI_KUMESI = new Set(SESLI_KONU_ADLARI.map((ad) => ad.ad))
+const SORU_TUM_ANAHTARLAR: AnahtarTanimi[] = SORU_HEDEFLERI.flatMap((h) =>
+  h.anahtarlar
+    .filter((anahtar) => !KONU_ADI_KUMESI.has(anahtar.metin) && !KONU_ADI_KUMESI.has(`${anahtar.metin.slice(0, -1)}k`))
+    .map((anahtar) => ({ ...anahtar, cogulAlabilir: false })),
+)
 const GRUP_HEDEFLERI: DersHedefi<TopluGrup>[] = (['sosyal', 'fen'] as const).map((grup) => ({
   hedef: grup,
   kimlik: grup,
@@ -942,7 +1025,7 @@ function sablonDersHedefleri(sablonDersleri: SablonDers[]): DersHedefi<SablonDer
       // Emre'nin kuralı: ikisi birden olan şablon varsa söylenen ada en yakın olan:
       // 'edebiyat'/'tde' → edebiyat, 'türkçe'/'paragraf' → turkce
       if (ikisiBirden && (ders.id === 'turkce' || ders.id === 'edebiyat')) {
-        const edebiyataYakin = ad.ad.includes('edebiyat') || ad.ad === 'tde'
+        const edebiyataYakin = edebiyataYakinMi(ad.ad)
         return ders.id === 'edebiyat' ? edebiyataYakin : !edebiyataYakin
       }
       return true
