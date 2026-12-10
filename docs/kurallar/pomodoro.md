@@ -145,8 +145,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   10 dk sonra yalnız bağlantı kapanır, tur yokken odadan çıkılır (`arkaPlanKarari`). Öne
   dönünce `OdaServisi.tazele` bağlantıyı doğrular ve üyeliği geri yazar (`onDisconnect`
   siler, SDK geri yazmaz). Süre dolunca önce tazelenir, sonra yazılır: eldeki sayaç eski
-  olabilir. Bağlantı gelmezse ya da oda bu arada silinmişse bilinen bitişe güvenilir.
-  Uygulama öldürülürse tur gider, tek başına Pomodoro gibi.
+  olabilir. Bağlantı yoksa zil çalar ama tur yazılmaz; bağlanınca (en geç bir gün sonra
+  bilinen bitişe göre) yazılır.
+- **Uygulama öldürülse de ortak tur sürer** (kullanıcı istedi, 2026-12-10; tek başına
+  Pomodoro'da tur gider). Tur `rabi-oda-turu` kaydında; açılınca `bekleyenleriCoz` odaya
+  döner ya da biteni yazar. Seans kimliği turdan türer (`odaSeansKimligi`), geçmişe eklerken
+  bakılır: aynı tur iki kez yazılmaz. Süren kayıt varken açılış temizliği yerli sayaca dokunmaz.
+- **Kopuk üyesi olan odayı son çıkan silmez** (`sonCikanSilerMi`): dönen üye turun
+  duraklatılıp duraklatılmadığını oradan okur, odayı çıkarken o siler.
+- Sahiplik kopana geri dönmez; sahip, üyeye dokunup devreder ("Sayacı @… yönetsin"). Tek
+  alan yazılır, `sayac`a dokunulmaz. `database.rules.json` yayımlanmadan devir reddedilir.
+- Kilit ekranı: tek başına turun yerli sayacı (`odaSayaciniGoster`), yanında odadakiler.
+  Telefonu kilitli arkadaş bağlantısı kopsa da sayılır (`turdakiler`); kişi kişi durum
+  yazılmaz. **Düğmeler uygulamayı açar** (`rabi://oda/…`, `odaKomutuCoz`): askıdaki uygulama
+  odaya ulaşamaz, arkada duraklatmak yalnız bu telefonu durdururdu.
+- Android'de ön plan servisi sürerken WebView'ın soketi Doze'da açık kalıyor (emülatörde
+  ölçüldü, 2026-12-10; servissiz kopuyor): duraklatma zili iptal eder. Görev silinirse ve
+  iOS'ta askıdayken etmez, zil eski saatte çalar.
 - Bitiş zili ve bildirimi tek başına Pomodoro'nunkiyle aynı (`pomodoroPlanla`, aynı kimlik).
   Odadayken `PomodoroEkrani` kurulmamalı: sökülürken o bildirimi iptal eder. Öndeyken zil,
-  arkadayken bildirim (`TurBildirimi`, `zilCalsinMi`). Ön plan servisi odada yok.
+  arkadayken bildirim (`TurBildirimi`, `zilCalsinMi`).
