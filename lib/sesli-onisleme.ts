@@ -1354,7 +1354,8 @@ function rakamYenidenBaslama(metin: string): string {
  * açmaz ("3D" → "3 doğru" olmaz); çözücü de aynı aralıkları boşlukla maskeler.
  * Hem gölgede (yazıyla sayı) hem çözücünün sadeleşmiş metninde (rakam) çalışır.
  */
-export type TuzakTuru = 'yayin' | 'saat' | 'tarih' | 'sira' | 'siralama' | 'hedef' | 'gecmis' | 'ondalik' | 'puan' | 'yuzdelik'
+// `yorum`: öğrencinin durumu anlattığı sayı ("son 10 soruya yetişemedim"); adet değildir.
+export type TuzakTuru = 'yayin' | 'saat' | 'tarih' | 'sira' | 'siralama' | 'hedef' | 'gecmis' | 'ondalik' | 'puan' | 'yuzdelik' | 'yorum'
 export type TuzakAraligi = { bas: number; son: number; tur: TuzakTuru; anlasilmayanMi: boolean }
 
 /** Herkesçe bilinen yayın adları; ardından ders/sınav/yayın sözü gelince ad sayılır ("karekök fizik"). */
@@ -1544,6 +1545,15 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+(?:[a-z]+\\s+){0,2}\\d+(?:\\s*'?(?:y?[dt][iu]|idi)(?:\\s+(?:soru\\w*|tane|net\\w*))?|\\s+(?:soru|tane|net)(?:y?[dt][iu]|idi))${SAG}`, 'gecmis')
   // "dün 8 yanlıştı", "dün 7 yanlış yapmıştım", "dün fizikte 3 boştu": dünkü sonuç geçmiş kipte.
   ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+(?:[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?\\s+(?:(?:soru\\w*|tane)\\s+)?(?:dogru|yanlis|bos)(?:y?[dt][iu](?:m|k)?|\\w*\\s+[a-z]+m[iu]st[iu]\\w*)${SAG}`, 'gecmis')
+  // "dün 50 soru çözmüştüm": dersi söylenmemiş dünkü adet, -mıştı kipinde anlatılan geçmiştir
+  // (bugünkü sonuca arka plan). Ders adı arada ya da hemen ardında ise ("dün 50 fizik
+  // çözmüştüm", "dün 50 soru çözmüştüm matematikten") kayıttır: dün kayıt gününü değiştirmez.
+  ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+\\d+(?:'?[a-z]+)?\\s+(?:(?:soru|tane|test)\\w*\\s+)?[a-z]+m[iu]st[iu]\\w*${SAG}`, 'gecmis', (es) =>
+    !ardi(es, `(?:${SORU_ADLARI_DESENI})`),
+  )
+  // "son 10 soruya yetişemedim", "son 6 soruya bakamadım": testin son N sorusu çözülen adet
+  // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz).
+  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+soru\\w*(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
   // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
   ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 

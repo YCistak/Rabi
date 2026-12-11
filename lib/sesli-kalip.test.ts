@@ -536,6 +536,43 @@ const DENEME_TUR9_VERISIZ = [
   { metin: 'yarın ayt sayısal denemesine gireceğim', sablon: 'ayt-say' },
 ] as const
 
+/**
+ * 10. tur yuvaları (katalog → Kesinlik kuralları, TUZAK SAYILAR, DENEME SONUCU YUVALARI):
+ * iyelikli ders adedi ("5 dersimi ekler misin"), sonuç ardında söylenen toplam sahibi
+ * ("toplamda 3 yanlışım çıktı biyolojiden"), testin son N sorusu ("son 10 soruya
+ * yetişemedim"), dersi söylenmemiş "dün N soru çözmüştüm" ve bileşik sınav süresi.
+ */
+const SORU_TUR10_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }) => {
+  const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+  return [
+    { metin: `rica etsem bugünkü 5 dersimi sırasıyla ekler misin: ${bicimler[4]} 30 soru 3 yanlış`, beklenen: tek(30, 27, 3) },
+    { metin: `3 dersimden biri şu ${bicimler[4]} 26 soru çözdüm 2 yanlış`, beklenen: tek(26, 24, 2) },
+    { metin: `sabah 18 soru ${bicimler[0]} çözdüm akşam bir 12 daha ${bicimler[0]} çözdüm toplamda 3 yanlışım çıktı ${bicimler[4]}`, beklenen: tek(30, 27, 3) },
+    { metin: `son 10 soruya yetişemedim vaktim bitti ama ${bicimler[4]} 24 soru çözdüm 3 yanlış`, beklenen: tek(24, 21, 3) },
+    { metin: `${bicimler[4]} 24 soru çözdüm 3 yanlış son beş soruya bakamadım`, beklenen: tek(24, 21, 3) },
+    { metin: `dün 50 soru çözmüştüm bugün ${bicimler[4]} 30 soru çözdüm 2 yanlış`, beklenen: tek(30, 28, 2) },
+    // Ders adı hemen ardında: dün kayıt gününü değiştirmez, kayıttır (07 #106).
+    { metin: `dün 40 soru çözmüştüm ${bicimler[4]}`, beklenen: tek(40, 0, 0) },
+  ]
+})
+/** Kayıt dışı sayı taşıyan, verisiz soru kipi cümleleri: ne kayıt ne "anlayamadım". */
+const SORU_TUR10_VERISIZ = [
+  'dün 50 soru çözmüştüm hedefim 80 soruydu',
+  'dün 30 soru çözmüştüm',
+  'son 10 soruya yetişemedim',
+  'son beş soruya bakamadım',
+]
+/** Deneme kipinde 10. tur: bileşik sınav süresi ve testin son N sorusu sorulmaz. */
+const DENEME_TUR10_KALIPLARI = (['türkçe', 'matematik'] as const).flatMap((ad) => {
+  const dersId = ad === 'türkçe' ? 'turkce' : 'matematik'
+  return [
+    `bugün denemenin 2 saat 45 dakika başında oturdum ${ad} 30 doğru 5 yanlış`,
+    `deneme 2 saat 30 dakika sürdü ${ad} 30 doğru 5 yanlış`,
+    `${ad} 30 doğru 5 yanlış son 8 soruya yetişemedim bile`,
+    `${ad}de son 6 soruya hiç bakamadım 30 doğru 5 yanlış`,
+  ].map((metin) => ({ metin, dersler: [{ dersId, dogru: 30, yanlis: 5 }] }))
+})
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
@@ -654,6 +691,23 @@ describe('sesli konuşma kalıpları — üretilen katalog', () => {
   it.each(DENEME_TUR9_VERISIZ)('deneme 9. tur, veri taşımayan sohbet: $metin', ({ metin, sablon }) => {
     const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
     expect(cozum.deneme?.dersler).toEqual([])
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(SORU_TUR10_KALIPLARI)('soru 10. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR10_VERISIZ)('soru 10. tur, kayıt dışı sayı sorulmaz: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([])
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_TUR10_KALIPLARI)('deneme 10. tur: $metin', ({ metin, dersler }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.deneme?.dersler).toEqual(dersler)
     expect(cozum.anlasilmayan).toEqual([])
   })
 

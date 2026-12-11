@@ -20,7 +20,7 @@ import {
   edebiyataYakinMi,
   type SesliAd,
 } from './sesli-adlar'
-import { sesliOnisle, tuzakSayiAraliklari } from './sesli-onisleme'
+import { sesliOnisle, tuzakSayiAraliklari, type TuzakTuru } from './sesli-onisleme'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
 import type { Sablon, SablonDers, SablonTuru, TopluGrup as TopluGrupTemeli } from './types'
@@ -78,7 +78,7 @@ export const TANIMA_IPUCLARI: string[] = [
 const TURKCE_HARF_RAKAM = /[a-zA-ZçğıöşüÇĞİÖŞÜâÂ0-9\u0307]/
 // Yalnız hitap konumunda (cümle başı, virgül/ünlem) silinir. "Ruby", "Robbie" İngilizceye
 // kaçış, "Robi", "Rabiya" ünlü kayması; hiçbiri Türkçe sohbette başka anlama gelmez.
-const RABI_ADLARI = new Set(['rabi', 'rabbi', 'arabi', 'rabia', 'ravi', 'rabiye', 'ruby', 'robbie', 'robi', 'rabiya'])
+export const RABI_ADLARI: ReadonlySet<string> = new Set(['rabi', 'rabbi', 'arabi', 'rabia', 'ravi', 'rabiye', 'ruby', 'robbie', 'robi', 'rabiya'])
 const SINAV_BITISIK_EKLERI = new Set([
   'de', 'da', 'te', 'ta', 'den', 'dan', 'ten', 'tan',
   'ye', 'ya', 'yi', 'yı', 'nin', 'nın', 'nde', 'nda', 'nden', 'ndan', 'yle', 'yla',
@@ -2068,7 +2068,10 @@ function denemeBolumleriniCoz(
       const son = bas + es[0].length
       const sinavSuresiMi =
         /(?:saat|dakika|dk|saniye|sn)(?:'?(?:d[ae]|t[ae]))$/.test(es[0]) ||
-        /^\s*(?:d[ae]\s+(?:bitir|coz|tamamla|yap)|t[ae]\s+(?:bitir|coz|tamamla|yap)|surdu|kala|kaldi\w*|kalmis\w*)(?![a-z0-9])/.test(hamDenemeMetni.slice(son)) ||
+        // "2 saat 45 dakika başında oturdum": bileşik süre tek süredir; "başında" sınavın başıdır.
+        /^\s*(?:d[ae]\s+(?:bitir|coz|tamamla|yap)|t[ae]\s+(?:bitir|coz|tamamla|yap)|surdu|kala|kaldi\w*|kalmis\w*|basinda)(?![a-z0-9])/.test(
+          hamDenemeMetni.slice(son).replace(/^\s*(?:ve\s+)?\d+(?:[.,]\d+)?\s+(?:saat|dakika|dk|saniye|sn)\w*/, ''),
+        ) ||
         // "165 dakikalık sınavda", "180 dakikalık ayt": sınavın kendi süresidir.
         (/(?:saat|dakika|dk)l[iu]k$/.test(es[0]) && SINAV_SURESI_ARDI_DESENI.test(hamDenemeMetni.slice(son)))
       if (sinavSuresiMi) return
@@ -2629,13 +2632,13 @@ function araSayilariBol(solOncedenSayiAldi: boolean, araSayilar: SayiOgesi[], ke
 // Soru Takibi'ne özgü sonuç ifadeleri. Deneme çözümü bunları görmez; bu
 // yüzden ortak `araliktakiSayilar` yerine burada ayıklanır.
 const SONUC_KOKU_DESENI = '(dogru|yanlis|bos)\\w*'
-// "3 ders çalıştım" ders adedidir; soru sayısı sanılırsa sonraki derse kayar.
+// "3 ders çalıştım", "5 dersimi ekler misin" ders adedidir; soru sayısı sanılırsa sonraki derse kayar.
 // Denemede 1 ve 2 numaralı ad ("coğrafya-1 dersi", "tarih 2 dersinden") ders adedi değildir.
-const DENEME_DERS_ADEDI_DESENI = /(?<![a-z0-9])(?:[3-9]|\d{2,})\s+(?:tane\s+)?ders(?:e|i|ten|te|de|den|ler\w*)?(?![a-z0-9])/g
+const DENEME_DERS_ADEDI_DESENI = /(?<![a-z0-9])(?:[3-9]|\d{2,})\s+(?:tane\s+)?ders(?:e|i|ten|te|de|den|ler\w*|im\w*|in)?(?![a-z0-9])/g
 const NEREDEYSE_FULL_DESENI = /(?<![a-z0-9])(?:neredeyse|nerdeyse|hemen\s+hemen|az\s+kal(?:sin|di)\w*)\s+ful+(?:e|le|ledim|lemi\w*)?(?![a-z0-9])/g
 const SINAV_SORU_ADEDI_DESENI =
   /(?<![a-z0-9])\d+\s+(?:tane\s+)?soru(?:da|dan|luk)(?![a-z0-9])(?!\s*,?\s*(?:\d|(?:dogru|yanlis|bos|net|[dyb])(?![a-z0-9])))/g
-const DERS_ADEDI_DESENI = /(?<![a-z0-9])\d+\s+(?:tane\s+)?ders(?:e|i|ten|te|de|den|ler\w*)?(?![a-z0-9])/g
+const DERS_ADEDI_DESENI = /(?<![a-z0-9])\d+\s+(?:tane\s+)?ders(?:e|i|ten|te|de|den|ler\w*|im\w*|in)?(?![a-z0-9])/g
 const CALISMA_ADEDI_DESENI = /(?<![a-z0-9])\d+\s+(?:tane\s+)?calisma\w*(?![a-z0-9])/g
 // "bir tane bile yanlışım yok": öndeki "bir" soru adedi değildir.
 const YANLIS_YOK_BILE_DESENI =
@@ -3281,6 +3284,8 @@ function denemeKiyasSonuclariniMaskele(norm: string): string {
   return m
 }
 
+const KAYIT_DISI_TUZAKLAR: ReadonlySet<TuzakTuru> = new Set(['gecmis', 'hedef', 'siralama', 'puan', 'yuzdelik', 'yorum'])
+
 function tuzaklariAyikla(hazir: HazirMetin, kip?: SesliKip): { hazir: HazirMetin; anlasilmayan: string[]; maskeVar: boolean } {
   let norm = hazir.norm
   const anlasilmayan: string[] = []
@@ -3313,7 +3318,11 @@ function tuzaklariAyikla(hazir: HazirMetin, kip?: SesliKip): { hazir: HazirMetin
       norm = araligaYaz(norm, es.index, es.index + es[0].length)
     }
   }
-  return { hazir: { ...hazir, norm }, anlasilmayan: anlasilmayan.filter(Boolean), maskeVar: tuzaklar.length > 0 }
+  // Yalnız yayın, sıra, saat gibi adlandırıcı tuzaklar kalan mesajı sorulur kılar ("345'i
+  // bitirdim"). Kıyas, hedef, geçmiş, puan ve durum sözü kayıt dışı sayıdır: mesaj anlaşıldı,
+  // Rabi "anlayamadım" yerine sayıyı kayda geçirmediğini söyler ("hedefim 80 soruydu ama olmadı").
+  const maskeVar = tuzaklar.some((t) => !KAYIT_DISI_TUZAKLAR.has(t.tur))
+  return { hazir: { ...hazir, norm }, anlasilmayan: anlasilmayan.filter(Boolean), maskeVar }
 }
 
 const DAGITIM_SOZU_DESENI = /(?<![a-z0-9])(?:(?:geri\s+)?kalan(?:i|lari)?|gerisi|yarisi)(?=\s+[a-z])/g
@@ -3472,12 +3481,42 @@ function kalanTekrariniSil(kesit: string): string {
 }
 
 /**
+ * "sabah 18 soru biyoloji … akşam 12 daha biyoloji … toplamda 3 yanlışım çıktı biyolojiden":
+ * toplam sonucunun hemen ardından (yalnız "çıktı/var/oldu" gibi yüklemle) gelen sayısız ad,
+ * sonucun sahibidir; "bütün biyolojiden toplam 3 yanlış"ın sondan söylenişidir. Sonuç o
+ * dersin yalnız toplamlı bütün kayıtlarına aittir; kayıtlardan biri kendi sonucunu
+ * taşıyorsa paylaştırılamaz, dokunulmaz (sonuç olduğu yerde kalır).
+ */
+function sonradanAdlananToplamSonucu(kesit: string, gruplar: DersGrubu[], atanan: SayiOgesi[][]): void {
+  for (let k = 0; k + 1 < gruplar.length; k++) {
+    const sonraki = gruplar[k + 1]!
+    const ders = new Set(sonraki.dersler).size === 1 ? sonraki.dersler[0] : null
+    if (!ders || atanan[k + 1]!.length > 0) continue
+    const ortak = atanan[k]!.filter(
+      (s) => (s.tur === 'dogru' || s.tur === 'yanlis' || s.tur === 'bos') && /(?<![a-z0-9])toplam(?:da)?\s+$/.test(kesit.slice(0, s.bas)),
+    )
+    if (ortak.length === 0) continue
+    if (!/^\s*(?:(?:cikti|cikmis|var|vardi|oldu|geldi)\s*)?$/.test(kesit.slice(ortak[ortak.length - 1]!.son, sonraki.bas))) continue
+    const ayniDersler = gruplar.slice(0, k + 1).flatMap((g, i) => (g.dersler.every((d) => d === ders) ? [i] : []))
+    const kayitlar = (i: number) => atanan[i]!.filter((s) => !ortak.includes(s))
+    if (ayniDersler.length === 0 || !ayniDersler.every((i) => kayitlar(i).length > 0 && kayitlar(i).every((s) => s.tur === 'toplam'))) continue
+    const toplam = ayniDersler.reduce((t, i) => t + kayitlar(i).reduce((a, s) => a + s.deger, 0), 0)
+    const ilk = kayitlar(ayniDersler[0]!)[0]!
+    atanan[k] = kayitlar(k)
+    for (const i of ayniDersler) atanan[i] = []
+    atanan[ayniDersler[0]!] = [{ ...ilk, deger: toplam }, ...ortak]
+    return
+  }
+}
+
+/**
  * "paragraf 40 dil bilgisi 20 toplam 6 yanlış": "toplam" ile söylenen sonuç bütün
  * derslerin toplamına aittir. Hepsi aynı dersse (bölümleri) tek kayıtta toplanır;
  * farklı derslerse paylaştırılamaz: sonuç sorulmak üzere döner, hiçbir derse yazılmaz.
  */
 function toplamSonucunuBirlestir(kesit: string, gruplar: DersGrubu[], atanan: SayiOgesi[][]): SayiOgesi[] {
   if (gruplar.length < 2) return []
+  sonradanAdlananToplamSonucu(kesit, gruplar, atanan)
   const son = atanan[atanan.length - 1]!
   const ortak = son.filter(
     (s) => (s.tur === 'dogru' || s.tur === 'yanlis' || s.tur === 'bos') && /(?<![a-z0-9])toplam(?:da)?\s+$/.test(kesit.slice(0, s.bas)),
