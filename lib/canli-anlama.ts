@@ -12,6 +12,7 @@
 import { net, netYaz } from './hesap'
 import type { MaskotPozu } from './maskot'
 import type { SesliCozum, SesliKip } from './sesli-giris'
+import { soyleyisSec } from './sesli-acilis-havuzu'
 import { TOPLU_GRUP_ADI } from './toplu-grup'
 import type { Sablon } from './types'
 
@@ -162,20 +163,31 @@ function ondalikBasamak(sayi: number): number {
   return Number.isInteger(Math.round(sayi * 100) / 10) ? 1 : 2
 }
 
+/*
+  Davet ve ipucu metinleri tek cümle değil, `sesli-acilis-havuzu.ts`teki
+  havuzdan pencerenin tohumuyla seçilir (Rabi tek düze konuşmasın, kullanıcı
+  istedi 2026-12-11). Tohum sohbet boyunca sabit: kart render'da titremez.
+*/
+
 /** Hiçbir şey anlaşılmamışken kartta Rabi'nin kısa daveti. */
-export function bosDavet(kip: SesliKip | undefined): string {
-  return kip === 'deneme'
-    ? 'Ders ders doğru ve yanlışlarını söyle, ben buraya not alıyorum.'
-    : 'Hangi dersten kaç soru çözdün? Ben buraya not alıyorum.'
+export function bosDavet(kip: SesliKip | undefined, tohum = 0): string {
+  return soyleyisSec(kip === 'deneme' ? 'denemeDavet' : 'soruDavet', tohum)
+}
+
+/** Yazarken kutudan henüz ders ve sayı çıkmadıysa. */
+export function yaziBosNotu(tohum = 0): string {
+  return soyleyisSec('yaziBos', tohum)
 }
 
 /** Çözülemeyen parça varken: ham metni değil, sakin bir not. */
-export const EKSIK_IPUCU = 'Bir kısmını tam çıkaramadım.'
+export function eksikIpucu(tohum = 0): string {
+  return soyleyisSec('eksik', tohum)
+}
 
 /** Anlatılan şey öteki ekranın işiyse kartta küçük yön notu. */
-export function yanlisYerIpucu(yanlisYer: 'deneme' | 'soru' | null): string | null {
-  if (yanlisYer === 'deneme') return 'Deneme sonuçlarını Denemeler’de anlatabilirsin.'
-  if (yanlisYer === 'soru') return 'Günlük soruları Soru Takibi’nde anlatabilirsin.'
+export function yanlisYerIpucu(yanlisYer: 'deneme' | 'soru' | null, tohum = 0): string | null {
+  if (yanlisYer === 'deneme') return soyleyisSec('yanlisYerDeneme', tohum)
+  if (yanlisYer === 'soru') return soyleyisSec('yanlisYerSoru', tohum)
   return null
 }
 

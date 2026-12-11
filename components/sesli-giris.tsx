@@ -16,18 +16,15 @@ import { sesliMetniCoz, type SesliDeneme, type SesliKip } from '@/lib/sesli-giri
 import { TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import {
   CANLI_COZUM_ARALIGI_MS,
-  EKSIK_IPUCU,
   canliAnlamaCikar,
+  eksikIpucu,
   taslakBirlestir,
   yanlisYerIpucu,
 } from '@/lib/canli-anlama'
 import { titret } from '@/lib/titresim'
+import { soyleyisSec, yeniTohum } from '@/lib/sesli-acilis-havuzu'
 import {
-  ACILIS_SORUSU,
   BOS_BIRIKIM,
-  DENEME_ACILIS_SORUSU,
-  SEVIYE_ALAN_SORUSU,
-  SEVIYE_SINIF_SORUSU,
   birikimeEkle,
   denemeTuruSecildi,
   rabiCevabi,
@@ -214,12 +211,19 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     onDenemeAc,
   } = props
 
+  /*
+    Açılış/davet söyleyişleri için tohum: pencere açılırken bir kez seçilir,
+    sohbet boyunca sabit kalır (Rabi her sohbette başka söylesin ama render'da
+    metin titremesin). Seçim `lib/sesli-acilis-havuzu.ts`te saf ve testli.
+  */
+  const [tohum] = useState(yeniTohum)
+
   const [durum, setDurum] = useState<Durum>(() => ({
     mesajlar: [
       {
         id: 0,
         kim: 'rabi',
-        metin: kip === 'deneme' ? DENEME_ACILIS_SORUSU : ACILIS_SORUSU,
+        metin: soyleyisSec(kip === 'deneme' ? 'denemeAcilis' : 'soruAcilis', tohum),
       },
     ],
     birikim: BOS_BIRIKIM,
@@ -476,6 +480,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   }
 
   const seviyeSeciminiBaslat = () => {
+    // Tür boşalıyor: mikrofon türsüz açık kalmasın. Dinleniyorsa Duraklat gibi
+    // biter (söylenen kutuya düşer); hazırlanıyorsa `dinlemeyiBaslat` türü yeniden denetler.
+    if (durum.dinleme === 'dinliyor') dinlemeyiDuraklat()
     oncekiTurKimligiRef.current = seciliSablonIdRef.current
     seciliSablonIdRef.current = null
     setSeciliSablonId(null)
@@ -500,7 +507,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         ...onceki,
         mesajlar: [
           ...onceki.mesajlar,
-          { id: mesajKimligiRef.current++, kim: 'rabi', metin: SEVIYE_SINIF_SORUSU },
+          { id: mesajKimligiRef.current++, kim: 'rabi', metin: soyleyisSec('seviyeSinif', tohum) },
         ],
         bekleyenCevap: Math.max(0, onceki.bekleyenCevap - 1),
       }))
@@ -533,7 +540,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
           ...onceki,
           mesajlar: [
             ...onceki.mesajlar,
-            { id: mesajKimligiRef.current++, kim: 'rabi', metin: SEVIYE_ALAN_SORUSU },
+            { id: mesajKimligiRef.current++, kim: 'rabi', metin: soyleyisSec('seviyeAlan', tohum) },
           ],
           bekleyenCevap: Math.max(0, onceki.bekleyenCevap - 1),
         }))
@@ -657,6 +664,12 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         window.requestAnimationFrame(() => yaziKutusuRef.current?.focus())
         return
       }
+    }
+
+    // İzin/durum beklenirken başlıktan Seviye Tespit'e geçilmiş olabilir: türsüz dinleme açılmaz.
+    if (kip === 'deneme' && seciliSablonIdRef.current === null) {
+      bosaDon()
+      return
     }
 
     setSesDurumu('var')
@@ -839,7 +852,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     `IPUCU_BEKLEMESI_MS` durulunca görünür; yazarken ve duraklatınca hemen.
   */
   const ipucuAdayi =
-    yanlisYerIpucu(canliAnlama.yanlisYer) ?? (canliAnlama.eksikVar ? EKSIK_IPUCU : null)
+    yanlisYerIpucu(canliAnlama.yanlisYer, tohum) ?? (canliAnlama.eksikVar ? eksikIpucu(tohum) : null)
   const [gosterilenIpucu, setGosterilenIpucu] = useState<string | null>(null)
   useEffect(() => {
     if (ipucuAdayi === null || durum.dinleme !== 'dinliyor') {
@@ -1412,6 +1425,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
               kip={kip}
               dinliyor={dinleniyor}
               ipucu={gosterilenIpucu}
+              tohum={tohum}
             />
           )}
           {dinleniyor ? (

@@ -3,6 +3,7 @@ import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
 import {
   duyulaniDuzelt,
   enIyiAdayiSec,
+  gecerliAdaySec,
   sayilariRakamaCevir,
   type SesliCozum,
   sesliMetniCoz,
@@ -567,6 +568,16 @@ describe('çekim ekli dersler, sık konuşma kalıpları ve aday seçimi', () =>
       deneme: null,
       anlasilmayan: [],
     })
+  })
+
+  it('gecerliAdaySec boş adayları atar, hepsi boşsa null döner (ara metin silinmesin)', () => {
+    expect(gecerliAdaySec([])).toBeNull()
+    expect(gecerliAdaySec([''])).toBeNull()
+    expect(gecerliAdaySec(['  ', ''])).toBeNull()
+    expect(gecerliAdaySec(['', 'Türkçe 40 soru'])).toBe('Türkçe 40 soru')
+    expect(gecerliAdaySec(['bugün soru çözdüm', '', 'bugün kimyadan 40 soru çözdüm'])).toBe(
+      'bugün kimyadan 40 soru çözdüm',
+    )
   })
 
   it('enIyiAdayiSec en çok tanıdık sözcük içereni seçer, eşitlikte ilk adayı korur', () => {

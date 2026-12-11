@@ -6,6 +6,7 @@ import {
   CANLI_POZLAR,
   POZ_SURESI_MS,
   bosDavet,
+  yaziBosNotu,
   canliPoz,
   degerEtiketi,
   type CanliAnlama,
@@ -42,11 +43,21 @@ export function dersTonlari(ders: string | null) {
   }
 }
 
-function hareketAzaltilmisMi(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+/** Hareket azaltma tercihi; dinleme sürerken ayardan değişirse poz dönüşü hemen durur ya da başlar. */
+function useHareketAzaltilmis(): boolean {
+  const [azaltilmis, setAzaltilmis] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
   )
+  useEffect(() => {
+    const sorgu = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!sorgu) return
+    const degisti = () => setAzaltilmis(sorgu.matches)
+    sorgu.addEventListener?.('change', degisti)
+    return () => sorgu.removeEventListener?.('change', degisti)
+  }, [])
+  return azaltilmis
 }
 
 /**
@@ -71,9 +82,10 @@ export function canliPozlariYukle() {
  */
 function RabiPozlari() {
   const [adim, setAdim] = useState(sonPozAdimi)
+  const hareketAzaltilmis = useHareketAzaltilmis()
 
   useEffect(() => {
-    if (hareketAzaltilmisMi()) return
+    if (hareketAzaltilmis) return
     const aralik = window.setInterval(() => {
       setAdim((a) => {
         sonPozAdimi = a + 1
@@ -81,7 +93,7 @@ function RabiPozlari() {
       })
     }, POZ_SURESI_MS)
     return () => window.clearInterval(aralik)
-  }, [])
+  }, [hareketAzaltilmis])
 
   const gorunen = canliPoz(adim)
 
@@ -135,6 +147,8 @@ type Props = {
   dinliyor: boolean
   /** Kararlı hâle gelmiş ipucu (dinlerken konuşma sürdükçe yanıp sönmesin diye üstte geciktirilir). */
   ipucu: string | null
+  /** Pencere açılışında bir kez seçilen tohum: davet metni sohbetten sohbete değişir, render'da değişmez. */
+  tohum: number
 }
 
 /**
@@ -144,7 +158,7 @@ type Props = {
  * için yalnız yeni olan yeniden doğar, duranlar yerinde kalır.
  * Yalnız önizleme: birikime gönderilmeden hiçbir şey yazılmaz.
  */
-export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu }: Props) {
+export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu, tohum }: Props) {
   const dersler = anlama.satirlar.filter((s) => !s.ozet)
   const ozetler = anlama.satirlar.filter((s) => s.ozet)
   const bos = anlama.satirlar.length === 0
@@ -163,7 +177,7 @@ export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu }: Props) {
 
         {bos ? (
           <p className="mt-0.5 text-[13.5px] font-bold leading-snug text-foreground/80">
-            {dinliyor ? bosDavet(kip) : 'Henüz bir ders ve sayı çıkaramadım.'}
+            {dinliyor ? bosDavet(kip, tohum) : yaziBosNotu(tohum)}
           </p>
         ) : (
           <div className="mt-1 flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-y-auto">
