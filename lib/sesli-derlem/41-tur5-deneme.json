@@ -1420,15 +1420,17 @@
   "metin": "YDT NETİ: 71.5 (D:74 Y:10)",
   "kip": "deneme",
   "sablon": "ydt",
-  "deneme": [
+  "deneme": [],
+  "toplu": [],
+  "toplamNet": 71.5,
+  "fazlaSoru": [
    {
-    "dersId": "ydt",
-    "dogru": 74,
-    "yanlis": 10
+    "ad": "Yabancı Dil",
+    "soruSayisi": 80
    }
   ],
-  "toplu": [],
-  "anlasilmayanVar": false
+  "anlasilmayanVar": false,
+  "not": "74 + 10 = 84 > 80 soru: imkânsız sonuç yazılmaz, fazlaSoru uyarısı doğru; net 71.5 toplam nettir"
  },
  {
   "metin": "ingilizce 2. deneme kelime 18/2 gramer 10/0 okuma 30/6",

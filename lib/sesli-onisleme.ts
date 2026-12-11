@@ -309,6 +309,16 @@ function maddeImleriniTemizle(metin: string): string {
   return sonuc
 }
 
+/**
+ * Karnedeki Roma rakamlı numaralı test ("Tarih-II", "Coğrafya-I") rakama çevrilir.
+ * Ad tablosuna konmaz: "tarih-i" ile "tarih-" + belirtme eki "i" aynı yazılır.
+ */
+const ROMA_NUMARALI_AD_DESENI = `${SOL}(tarih|tar|cografya|cog)\\s*-\\s*(ii|i)${SAG}`
+function romaNumaraliAdlar(metin: string): string {
+  if (!/-\s*[iI]/.test(metin)) return metin
+  return golgedeDegistir(metin, ROMA_NUMARALI_AD_DESENI, (es, ozgun) => `${ozgun(1)}-${es[2] === 'ii' ? 2 : 1}`)
+}
+
 /** Denemede ders adından hemen sonra gelen "(40)" / "(40 soru)" toplam bilgisini siler. */
 function parantezSoruSayisiSil(metin: string): string {
   return golgedeDegistir(
@@ -328,6 +338,92 @@ function benimkiNetiAc(metin: string): string {
       return `${ozgun(1)}${ozgun(2)}${ozgun(3)} net`
     },
   )
+}
+
+const DERS_EKLI_DESENI = new RegExp(DERS_EKLI)
+/** Ardından gelince çıplak sayıyı güncel net yapabilen yüklemler ya da cümle sonu. */
+const NET_YUKLEMI_ONU = `(?=\\s*(?:$|[.,;!?\\n]|(?:yap|cik|gel|ol|al|kal|getir|tut)\\w*${SAG}))`
+/**
+ * Kıyas neti ("hedefim 90 netti", "arkadaşım 90 net yapmış", "sınıf birincisi 98 net
+ * yaptı", "geçen ayt 41 netti") ardından ders adı geçmeden gelen çıplak sayı aynı
+ * birimdedir: öğrencinin kendi netidir ("ben 77", "bu sefer 47,5", "82,75 yaptım").
+ */
+const KIYAS_NET_DEVAMI_DESENI = new RegExp(
+  `${SOL}(?:hedef\\w*|gecen|onceki|evvelki|ortalama\\w*|arkadas\\w*|kankam\\w*|kardes\\w*|birincisi\\w*|ikincisi\\w*)` +
+    `(?:\\s+[a-z]+){0,2}?\\s+\\d+(?:[.,]\\d+)?\\s*'?\\s*net\\w*((?:\\s+[a-z]+){0,3}?)\\s+(\\d+(?:[.,]\\d+)?)${SAG}(?![.,/]\\d)${NET_YUKLEMI_ONU}`,
+  'gd',
+)
+/** Net sözü olmadan söylenen ondalık sayı ("72,25", "toplam 61,25"). */
+const CIPLAK_ONDALIK_DESENI = /(?<![a-z0-9.,/:])(\d{1,3}[.,]\d{1,2})(?![a-z0-9]|[.,/:]\d)/g
+/** Ondalığı net olmaktan çıkaran ard sözler: birim, sonuç etiketi, ek. */
+const ONDALIK_ARDI_BASKA_DESENI = new RegExp(`^\\s*(?:'|%|(?:net|saat|dakika|dk|puan|bucuk|soru|tane|bin|dogru|yanlis|bos)|[dyb]${SAG})`)
+/** Ondalığın hemen önündeyse onu puan, yüzdelik, sıralama ya da saat yapan sözler. */
+const ONDALIK_ONU_BIRIM_DESENI = /(?<![a-z0-9])(?:net\w*|puan\w*|yuzde|binde|siralama\w*|saat)\s*[:=]?\s*$|%\s*$/
+/** Ondalığın birkaç söz önünde olsa da onu kıyas sayısı yapan sözler ("önceki denemede 64.5"). */
+const ONDALIK_ONU_KIYAS_DESENI =
+  /(?<![a-z0-9])(?:hedef\w*|gecen|onceki|evvelki|ortalama\w*|rekor\w*|dun\w*|puan\w*)(?:\s+[a-z]+){0,2}\s*[:=]?\s*$/
+/** Ondalığın hemen önündeyse onu denemenin toplam neti yapan sözler. */
+const ONDALIK_TOPLAM_ONU_DESENI =
+  /(?<![a-z0-9])(?:toplam\w*|genel|tyt\w*|ayt\w*|ydt\w*|yds\w*|deneme\w*|sinav\w*|sefer|ben|bense|benimki\w*|simdi|sonuc\w*)\s*:?\s*$/
+/** "netlerim türkçe 32 …", "karnede sadece netler var …": ardından gelen sayılar nettir. */
+const NETLER_BASLIGI_DESENI = /(?<![a-z0-9])net(?:ler|leri|lerim|lerimiz)(?![a-z0-9])/g
+/** Netler bölgesinin sonu: cümle sonu ("30.75"teki nokta değil) ya da sonuç etiketi. */
+const NETLER_SINIRI_DESENI = /[!?\n]|\.(?!\d)|(?<![a-z0-9])(?:dogru|yanlis|bos)\w*/
+const NETLER_SAYISI_DESENI = /(?<![a-z0-9.,])(\d+(?:[.,]\d+)?)(?![a-z0-9]|[.,/]\d)/g
+const NETLER_SAYI_ONU_DESENI = new RegExp(`(?:${DERS_ADI}${DERS_EKI}|${SOL}(?:toplam\\w*|genel))${SAG}\\s*:?\\s*$`)
+
+/**
+ * Deneme kipinde net sözü düşmüş netleri "N net" yapar (sesli-konusma-kaliplari.md →
+ * DENEME SONUCU YUVALARI, "net sözsüz net"):
+ * - kıyas netinin ardındaki çıplak sayı öğrencinin netidir (`KIYAS_NET_DEVAMI_DESENI`);
+ * - "netlerim/netler" başlığından sonra ders ya da toplam ardındaki sayılar nettir;
+ * - doğru/yanlış ondalık olamaz: ondalık sayı ders adına bağlı değilse (mesajda ders adı
+ *   yok ya da hemen önünde toplam/sınav adı var) denemenin toplam netidir. Ders adının
+ *   ardındaki ondalık dokunulmaz; ders neti olduğu için sorulur.
+ */
+function netSozsuzNetleriAc(metin: string): string {
+  if (!/\d/.test(metin)) return metin
+  const golge = golgeCikar(metin)
+  const ekler = new Map<number, string>()
+  for (const es of golge.matchAll(KIYAS_NET_DEVAMI_DESENI)) {
+    if (DERS_EKLI_DESENI.test(es[1] ?? '')) continue
+    const son = (es as RegExpExecArray).indices?.[2]?.[1]
+    if (son !== undefined) ekler.set(son, ' net')
+  }
+  for (const baslik of golge.matchAll(NETLER_BASLIGI_DESENI)) {
+    const bas = (baslik.index ?? 0) + baslik[0].length
+    const sinir = NETLER_SINIRI_DESENI.exec(golge.slice(bas))
+    const bolge = golge.slice(bas, sinir?.index !== undefined ? bas + sinir.index : golge.length)
+    for (const es of bolge.matchAll(NETLER_SAYISI_DESENI)) {
+      const sayiBas = bas + (es.index ?? 0)
+      const sayiSon = sayiBas + es[0].length
+      if (!NETLER_SAYI_ONU_DESENI.test(golge.slice(Math.max(0, sayiBas - 40), sayiBas))) continue
+      if (ONDALIK_ARDI_BASKA_DESENI.test(golge.slice(sayiSon))) continue
+      ekler.set(sayiSon, ' net')
+    }
+  }
+  if (/\d[.,]\d/.test(golge)) {
+    const dersVar = DERS_EKLI_DESENI.test(golge)
+    for (const es of golge.matchAll(CIPLAK_ONDALIK_DESENI)) {
+      const bas = es.index ?? 0
+      const son = bas + es[0].length
+      if (ekler.has(son)) continue
+      if (Number(es[1]!.replace(',', '.')) > 200) continue
+      if (ONDALIK_ARDI_BASKA_DESENI.test(golge.slice(son))) continue
+      const once = golge.slice(Math.max(0, bas - 40), bas)
+      if (ONDALIK_ONU_KIYAS_DESENI.test(once) || ONDALIK_ONU_BIRIM_DESENI.test(once)) continue
+      if (dersVar && !ONDALIK_TOPLAM_ONU_DESENI.test(once)) continue
+      ekler.set(son, ' net')
+    }
+  }
+  if (ekler.size === 0) return metin
+  let sonuc = ''
+  let imlec = 0
+  for (const konum of [...ekler.keys()].sort((a, b) => a - b)) {
+    sonuc += metin.slice(imlec, konum) + ekler.get(konum)!
+    imlec = konum
+  }
+  return sonuc + metin.slice(imlec)
 }
 
 // --- 4. Sonuç etiketlerinin yazımı ---
@@ -555,7 +651,8 @@ function bolumluSonuc(metin: string, kip?: SesliKip): string {
       if ((ek === 'de' || ek === 'da' || ek === 'te' || ek === 'ta') && /^\s+$/.test(es[2]!) && toplam !== dogru) return null
       if (tuzakCakisirMi(tuzaklar(), es.index, es.index + es[0].length)) return null
       const ardi = golge.slice(es.index + es[0].length)
-      if (/^\s+(?:yanlis|bos|net|soru|tane|[yb](?![a-z0-9]))/.test(ardi)) return null
+      // "yanlışlarım" çoğul liste başlığıdır, M'nin etiketi değil ("fizik 14te 10 yanlışlarım biyo 1 …").
+      if (/^\s+(?:yanlis(?!lar)|bos(?!lar)|net|soru|tane|[yb](?![a-z0-9]))/.test(ardi)) return null
       const etiketli = /^\s+dogru/.test(ardi)
       const sonuc = `${ozgun(4)}${etiketli ? '' : ' doğru'}`
       return kip === 'soru' ? `${ozgun(1)} soru ${sonuc}` : sonuc
@@ -1095,6 +1192,9 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:den|dan|ten|tan)\\s+(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!) && saatMi(es[2]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:de|da|te|ta)\\s+(?:basla|otur|kalk|uyu|yat|uyan)\\w*`, 'saat', (es) => saatMi(es[1]!))
+  // Noktalı saat ancak hâl eki ve başlama/bitme yüklemiyle saattir ("12.55te bitti");
+  // ondalık net ek almaz ve ardından böyle bir yüklem gelmez.
+  ekle(`${SOL}(\\d{1,2})\\.[0-5]\\d'?(?:d[ae]|t[ae])\\s+(?:basla|bit|kalk|cik|gir|otur|teslim|ver|tamamla)\\w*`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}\\d{1,2}\\s+(?:${AYLAR})\\w*${SAG}`, 'tarih')
   ekle(`${SOL}\\d{1,2}\\s*([./])\\s*\\d{1,2}\\s*\\1\\s*(?:19|20)\\d{2}${SAG}`, 'tarih')
   // Yıl ("2026 YKS", "2026 baskısı"): soru adedi olamayacak kadar büyük, sorulmaz da.
@@ -1106,6 +1206,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // test"teki 4 önceki dersin yanlış sayısıdır, sıra numarasına katılmaz.
   ekle(`${SOL}(?:(?:\\d*0|${KUCUK_SAYI_SOZLERI})\\s+)?(?:${SIRA_SOZLERI})\\s+(?=${SIRA_ADLARI})`, 'sira')
   ekle(`${SOL}\\d+\\s+numara\\w*`, 'sira')
+  // Sınav adından sonra "deneme"den önce gelen sayı denemenin numarasıdır ("limit ydt 3 deneme 58 12").
+  ekle(`(?<=${SOL}(?:tyt|ayt|ydt|yds)\\s+)\\d+(?=\\s+deneme\\w*${SAG})`, 'sira')
   // Sayfa numarası: "sayfa 45 46 47", "sayfa 23teki" (ardından soru/sonuç sözü gelen sayı alınmaz).
   ekle(`${SOL}\\d+\\s*[-–]\\s*\\d+\\s+aras\\w*(?!\\s+(?:dogru|yanlis|bos)\\w*${SAG})`, 'sira')
   ekle(`${SOL}sayfa\\w*(?:\\s+\\d+(?:\\s*[-–]\\s*\\d+)?(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)|\\s+[dyb]${SAG}))+`, 'sira')
@@ -1168,10 +1270,12 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = sesliHarfsizAdlar(m)
   m = dersSayiBitisikligi(m)
   m = dersKisaltmalariniAc(m)
+  m = romaNumaraliAdlar(m)
   m = maddeImleriniTemizle(m)
   if (kip === 'deneme') {
     m = parantezSoruSayisiSil(m)
     m = benimkiNetiAc(m)
+    m = netSozsuzNetleriAc(m)
   }
   m = isaretliSonuclar(m)
   m = listeImleriniTemizle(m, kip)

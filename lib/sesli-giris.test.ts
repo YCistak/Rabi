@@ -1452,3 +1452,171 @@ describe('kalan derlem kalıpları (genel kurallar)', () => {
     ])
   })
 })
+
+describe('deneme kipi: 5. tur kuralları', () => {
+  const deneme = (metin: string, sablonId = 'tyt') =>
+    sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: sablonId, kip: 'deneme' })
+  const sirali = <T extends { dersId: string }>(d: T[] | undefined) => [...(d ?? [])].sort((a, b) => a.dersId.localeCompare(b.dersId))
+
+  it.each([
+    ['fizik 10 doğru kimya 8 doğru yanlışlar sırasıyla 2 3', 'ayt-say', [['fizik', 10, 2], ['kimya', 8, 3]]],
+    ['doğrular 30 22 yanlışlar 6 9 türkçe matematik sırayla', 'tyt', [['matematik', 22, 9], ['turkce', 30, 6]]],
+    ['doğrularım türkçe 31 mat 20 yanlışlarım da 4 7', 'tyt', [['matematik', 20, 7], ['turkce', 31, 4]]],
+    ['kimya 13te 11 fizik 14te 9 yanlışlarım kimya 2 fizik 4', 'ayt-say', [['fizik', 9, 4], ['kimya', 11, 2]]],
+  ] as const)('sırayla liste derslere söylenme sırasıyla dağıtılır: %s', (metin, sablonId, beklenen) => {
+    const c = deneme(metin, sablonId)
+    expect(sirali(c.deneme?.dersler)).toEqual(beklenen.map(([dersId, dogru, yanlis]) => ({ dersId, dogru, yanlis })))
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it.each([
+    'türkçe 30 doğru matematik 20 doğru fen 10 doğru yanlışlar sırayla 4 6',
+    'türkçe 30 5 yanlış matematik 20 doğru yanlışlar sırayla 4 6',
+  ])('sırayla liste tutmazsa hiçbiri yazılmaz, sorulur: %s', (metin) => {
+    const c = deneme(metin)
+    expect(c.deneme?.dersler).toEqual([])
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    'sabahki denemede 70 net akşamki denemede 76 net',
+    'ilk denemede türkçe 30 doğru ikinci denemede türkçe 34 doğru',
+    'iki deneme çözdüm birincisinde 68 net ikincisinde 72 net',
+  ])('iki deneme tek mesajda: hiçbiri yazılmaz, sorulur: %s', (metin) => {
+    const c = deneme(metin)
+    expect(c.deneme).toMatchObject({ dersler: [], toplamNet: null })
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it('tek ayırıcı söz iki deneme sayılmaz', () => {
+    expect(deneme('sabahki denemede türkçe 30 doğru 5 yanlış').deneme?.dersler).toEqual([{ dersId: 'turkce', dogru: 30, yanlis: 5 }])
+  })
+
+  it.each([
+    ['kankam 92 net yapmış ben 80', 80],
+    ['okul birincisi 101 net yaptı ben 77,25', 77.25],
+    ['hedefim 85 netti 79,5 yaptım', 79.5],
+    ['geçen tyt 64 netti bu sefer 70', 70],
+  ] as const)('kıyas netinin ardındaki çıplak sayı öğrencinin netidir: %s', (metin, net) => {
+    const c = deneme(metin)
+    expect(c.deneme?.toplamNet).toBe(net)
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('"okul birincisi oldum" kişi kıyası değildir', () => {
+    expect(deneme('okul birincisi oldum matematik 30 doğru 2 yanlış').deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 2 }])
+  })
+
+  it.each([
+    ['Apotemi 5 76,75', 'tyt', 76.75],
+    ['84,5 çıktı tyt', 'tyt', 84.5],
+    ['eşit ağırlık toplam 55,25', 'ayt-ea', 55.25],
+    ['ydt denemesi 66.25', 'ydt', 66.25],
+  ] as const)('net sözsüz ondalık, ders adına bağlı değilse toplam nettir: %s', (metin, sablonId, net) => {
+    const c = deneme(metin, sablonId)
+    expect(c.deneme?.toplamNet).toBe(net)
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it.each(['türkçe 31,25', 'türkçe 30 doğru 5 yanlış 28,75'])('ders adına bağlı ondalık sorulur: %s', (metin) => {
+    const c = deneme(metin)
+    expect(c.deneme?.toplamNet).toBeNull()
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each(['ortalamam 72,25', 'puanım 412,5 geldi', 'önceki denemede 64.5 yapmıştım'])('kıyas/puan ondalığı toplam net olmaz: %s', (metin) => {
+    expect(deneme(metin).deneme?.toplamNet).toBeNull()
+  })
+
+  it('"netlerim" başlığında ders sayıları ders netidir (sorulur), toplam toplam nettir', () => {
+    const c = deneme('netlerim türkçe 30 mat 21 toplam 70')
+    expect(c.deneme).toMatchObject({ dersler: [], toplamNet: 70 })
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['türkçe 35 4 1 mat 25 9 6 toplam 60 13 7 net 56,75', 56.75],
+    ['türkçe 35 doğru 4 yanlış mat 25 doğru 9 yanlış toplamda 60 doğru', null],
+  ] as const)('toplam satırı ders toplamlarıyla tutarlıysa kayıt değildir: %s', (metin, net) => {
+    const c = deneme(metin)
+    expect(sirali(c.deneme?.dersler)).toEqual([
+      { dersId: 'matematik', dogru: 25, yanlis: 9 },
+      { dersId: 'turkce', dogru: 35, yanlis: 4 },
+    ])
+    expect(c.deneme?.toplamNet).toBe(net)
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('tutmayan toplam satırı sorulur; ders kendi toplamı ise satır derse aittir', () => {
+    expect(deneme('türkçe 35 doğru 4 yanlış mat 25 doğru 9 yanlış toplam 70 doğru').anlasilmayan).toEqual(['toplam 70 doğru'])
+    expect(deneme('matematik toplam 30 doğru 5 yanlış').deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 5 }])
+  })
+
+  it('"ve" ile bağlı iki dersin ortak toplamı bölünmez, aşım uyarısı da verilmez', () => {
+    const c = deneme('coğrafya 1 ve coğrafya 2 toplam 15 doğru 3 yanlış', 'ayt-soz')
+    expect(c.deneme?.dersler).toEqual([])
+    expect(c.fazlaSoru).toBeUndefined()
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['matematik 30 doğru 5 yanlış bunun 8 doğrusu geometri', 'tyt', [{ dersId: 'matematik', dogru: 30, yanlis: 5 }], []],
+    ['fen 15 doğru 3 yanlış bunun 5 doğrusu kimyadan', 'tyt', [], [{ grup: 'fen', dogru: 15, yanlis: 3 }]],
+    ['matematik 30 doğru 6 yanlış (geometri 9 doğru 1 yanlış)', 'tyt', [{ dersId: 'matematik', dogru: 30, yanlis: 6 }], []],
+  ] as const)('alt kırılım sonucun içindedir, eklenmez: %s', (metin, sablonId, dersler, toplu) => {
+    const c = deneme(metin, sablonId)
+    expect(c.deneme?.dersler).toEqual(dersler)
+    expect(c.deneme?.toplu ?? []).toEqual(toplu)
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it.each([
+    'toplam netim 70 bunun 25i matematikten',
+    'türkçe 30 doğru 4 yanlış bunun 35 doğrusu paragraf',
+    'matematik 22 doğru 6 yanlış bunun 5 doğrusu fizikten',
+  ])('net ya da tutmayan kırılım ayrı ders olarak yazılmaz, sorulur: %s', (metin) => {
+    const c = deneme(metin)
+    expect(c.anlasilmayan.length).toBeGreaterThan(0)
+    expect(c.deneme?.dersler.some((d) => d.dersId !== 'turkce' && d.dersId !== 'matematik')).toBe(false)
+  })
+
+  it.each([
+    ['vocabulary 15 2 reading 20 4', 35, 6],
+    ['cümle tamamlama 7 doğru 1 yanlış diğer bölümler 48 doğru 9 yanlış', 55, 10],
+    ['kelime bilgisinde 1 yanlış dil bilgisinde 2 yanlış okumada 4 yanlış gerisi doğru', 73, 7],
+  ] as const)('YDT bölümleri toplanır: %s', (metin, dogru, yanlis) => {
+    const c = deneme(metin, 'ydt')
+    expect(c.deneme?.dersler).toEqual([{ dersId: 'ydt', dogru, yanlis }])
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('sınav adından sonra "deneme"den önceki sayı deneme numarasıdır', () => {
+    expect(deneme('palme ydt 4 deneme 61 9', 'ydt').deneme?.dersler).toEqual([{ dersId: 'ydt', dogru: 61, yanlis: 9 }])
+  })
+
+  it.each([
+    ['Tarih-I 8D 1Y Coğrafya-I 4D 2Y', [['cografya1', 4, 2], ['tarih1', 8, 1]]],
+    ['sosyal bilimler 2 testinde coğrafya 8 doğru 2 yanlış', [['cografya2', 8, 2]]],
+    ['sosyal bilimler 1de tarihte 7 doğru coğrafya 4 doğru 1 yanlış', [['cografya1', 4, 1], ['tarih1', 7, 0]]],
+  ] as const)('AYT numaralı test: %s', (metin, beklenen) => {
+    const c = deneme(metin, 'ayt-soz')
+    expect(sirali(c.deneme?.dersler)).toEqual(beklenen.map(([dersId, dogru, yanlis]) => ({ dersId, dogru, yanlis })))
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it.each([
+    '150 dakikalık denemede türkçe 30 doğru 6 yanlış',
+    'türkçeye 50 dakika kaldı 30 doğru 6 yanlış',
+    'saat 10.15te başladım 12.40ta bitirdim türkçe 30 doğru 6 yanlış',
+  ])('sınav süresi ve saat sorulmaz: %s', (metin) => {
+    const c = deneme(metin)
+    expect(c.deneme?.dersler).toContainEqual({ dersId: 'turkce', dogru: 30, yanlis: 6 })
+    expect(c.anlasilmayan).toEqual([])
+  })
+
+  it('geçmiş kipli kıyas sayısı kıyası bitirir, ardındaki sonuç sessiz düşmez', () => {
+    const c = deneme('hedefim kimyada 12 doğruydu 9 doğru 3 yanlışta kaldım', 'ayt-say')
+    expect(c.deneme?.dersler).toEqual([{ dersId: 'kimya', dogru: 9, yanlis: 3 }])
+    expect(c.anlasilmayan).toEqual([])
+  })
+})
