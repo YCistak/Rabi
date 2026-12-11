@@ -2,16 +2,17 @@
 
 import { useMemo } from 'react'
 import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
-import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef } from '@/lib/types'
+import type { Ayarlar, Deneme, Devamsizlik, GunlukKayit, Hedef, Sablon } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti, kayitHaritasi } from '@/lib/hesap'
 import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
 import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
-import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
-import { kisayollar } from '@/lib/son-kullanilan'
-import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
-import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
+import type { Ekran } from '@/lib/gezinme'
+import type { Gorev } from '@/lib/yapilacaklar'
+import type { Kaynak } from '@/lib/kaynak-takibi/kaynak'
+import { Halka, Kart, Not } from '@/components/ui'
+import { CalismaPanosu } from '@/components/ekranlar/calisma-panosu'
 import { GeriSayim } from '@/components/geri-sayim'
 import { Rabi } from '@/components/maskot/rabi'
 import { type PomodoroHali } from '@/lib/ana-maskot'
@@ -25,39 +26,6 @@ import { geriSayim } from '@/lib/sinav-tarihi'
  */
 const GUN_ADLARI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 
-/** Kutucuk yüzleri — `KARTLAR`'daki aile adları tema değişkenlerine bağlanıyor. */
-const KUTUCUK_RENGI: Record<KartRengi, string> = {
-  mavi: 'bg-primary-soft text-primary',
-  pembe: 'bg-yzm-kart text-yzm-koyu',
-  krem: 'bg-isl-kart text-isl-koyu',
-  nane: 'bg-success-soft text-success',
-  lavanta: 'bg-edb-kart text-edb-koyu',
-  deniz: 'bg-trh-kart text-trh-koyu',
-}
-
-/**
- * Ders kutucuklarının zemini.
- *
- * Kutucuklar bir süre **oyunları** gösteriyordu ve adları ekranın en dar
- * yerinde okunmuyordu: "Anlatım Bozukluğu" ile "Canlıları Sınıflandır" 64
- * piksellik bir kutunun altında üç satıra iniyordu. Dahası dokunuş zaten
- * oyunu açmıyor, Oyunlar sekmesini açıyordu — yani kutucuk gidilecek yerin
- * adını değil, orada bulunabilecek bir şeyin adını yazıyordu. Artık kutucuk
- * dersin kendisi: adı kısa, dokunuşun karşılığı da tam olarak o dersin
- * ızgarası.
- *
- * Renk konu haritasındaki dersin rengi (`--konu-<ders>`) — "renk derse
- * aittir" kuralının doğrudan karşılığı. Sınıflar Tailwind'in taramasına takılsın diye tam yazılı.
- */
-const DERS_RENGI: Record<DersId, string> = {
-  turkce: 'bg-konu-turkce',
-  matematik: 'bg-konu-matematik',
-  cografya: 'bg-konu-cografya',
-  tarih: 'bg-konu-tarih',
-  biyoloji: 'bg-konu-biyoloji',
-  kimya: 'bg-konu-kimya',
-}
-
 export function AnaSayfa({
   ayarlar,
   gunlukKayitlar,
@@ -70,11 +38,15 @@ export function AnaSayfa({
   ozetYetersiz,
   sonrakiOzet,
   onOzetAc,
-  sonAraclar,
-  sonOyunlar,
+  gorevler,
+  denemeler,
+  sablonlar,
+  kaynaklar,
+  onGorevIsaretle,
   onKartAc,
-  onDahaGit,
-  onOyunlaraGit,
+  onAnalizAc,
+  onDenemeEkle,
+  tanitimdaMi,
   pomodoro,
   konuBitti,
   gorevlerBitti,
@@ -114,37 +86,17 @@ export function AnaSayfa({
   /** Bir sonraki özetin açılacağı gün, 'YYYY-AA-GG' — pasif kartın satırı. */
   sonrakiOzet: string
   onOzetAc: () => void
-  /** En son açılan araçlar ve oynanan oyunlar — kısayol kutucuklarının sırası. */
-  sonAraclar: string[]
-  sonOyunlar: string[]
+  gorevler: Gorev[]
+  denemeler: Deneme[]
+  sablonlar: Sablon[]
+  kaynaklar: Kaynak[]
+  onGorevIsaretle: (id: string, tarih: string) => boolean
   onKartAc: (ekran: Ekran) => void
-  /** "Araçlar" bölümünün "Tümü" bağlantısı — kart menüsü sekmesini açar. */
-  onDahaGit: () => void
-  /**
-   * Oyunlar sekmesini açar; ders verilirse doğrudan o dersin ızgarasıyla.
-   *
-   * Kutucuk dersin adını yazıyor ve dokunuşun karşılığı da o ders olmalı —
-   * sekmenin başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
-   */
-  onOyunlaraGit: (ders?: DersId) => void
+  onAnalizAc: (sablonId: string) => void
+  onDenemeEkle: () => void
+  tanitimdaMi: boolean
 }) {
   const tarih = bugun()
-
-  const gosterilenAraclar = useMemo(
-    () => kisayollar(KARTLAR, sonAraclar),
-    [sonAraclar],
-  )
-
-  const dersler = useMemo(() => doluDersler(), [])
-  /*
-    Ders kutucuklarının geçmişi ayrı tutulmuyor, oynanan oyunlardan türetiliyor:
-    ikinci bir "son açılan ders" listesi aynı bilgiyi ikinci kez saklamak olurdu
-    ve oyunu açmakla dersi açmak aynı hareket.
-  */
-  const gosterilenDersler = useMemo(
-    () => kisayollar(dersler, oyunlarinDersleri(sonOyunlar)),
-    [dersler, sonOyunlar],
-  )
 
   const bugunku = useMemo(
     () => gunOzeti(gunlukKayitlar.find((k) => k.tarih === tarih)),
@@ -371,7 +323,7 @@ export function AnaSayfa({
       </div>
 
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
-          (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
+          (`contents`), plan ve deneme yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
       <div className="space-y-3.5 tablet:contents tablet:space-y-0">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
@@ -388,146 +340,24 @@ export function AnaSayfa({
         </Not>
       )}
 
-      {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
-          (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
-          duruyordu; iki kapı aynı yere açılıyordu. */}
-      {/* Araçlar ve Oyunlar aynı biçimde: başlık + "Tümü", altında tek bir
-          kutunun içinde dört yüz. Araçlar bir ara başlıksız ve kutusuz
-          duruyordu; iki bölüm yan yana iki ayrı tasarım gibi okunuyordu. */}
-      <Bolum baslik="Araçlar 🧰" onTumu={onDahaGit}>
-        {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
-          <Kutucuk
-            key={id}
-            ad={ad}
-            ikon={ikon}
-            renk={KUTUCUK_RENGI[renk]}
-            sira={sira}
-            onSec={() => onKartAc(id)}
-          />
-        ))}
-      </Bolum>
-
-      {/* Kutucuklar oyunları değil dersleri gösteriyor: adları kısa, dokunuşun
-          karşılığı da tam olarak o dersin ızgarası (bkz. `DERS_RENGI`). */}
-      <Bolum baslik="Oyunlar 🎮" onTumu={() => onOyunlaraGit()}>
-        {gosterilenDersler.map((ders, sira) => (
-          <Kutucuk
-            key={ders.id}
-            ad={ders.ad}
-            ikon={ders.ikon}
-            renk={DERS_RENGI[ders.id]}
-            sira={sira}
-            onSec={() => onOyunlaraGit(ders.id)}
-          />
-        ))}
-      </Bolum>
+      <CalismaPanosu
+        tarih={tarih}
+        gorevler={gorevler}
+        denemeler={denemeler}
+        sablonlar={sablonlar}
+        kaynaklar={kaynaklar}
+        bekleyenYanlis={tanitimdaMi ? 0 : bekleyenYanlis}
+        onGorevIsaretle={onGorevIsaretle}
+        onKartAc={onKartAc}
+        onAnalizAc={onAnalizAc}
+        onDenemeEkle={onDenemeEkle}
+        etkilesimKapali={tanitimdaMi}
+      />
 
       {/* Özet beklemiyorken kart en altta ve pasif: ne zaman geleceğini söylüyor. */}
       {AYLIK_OZET_ACIK && !ozetHazir && <OzetBekliyor tarih={sonrakiOzet} yetersiz={ozetYetersiz} />}
       </div>
     </div>
-  )
-}
-
-/** Kısayol bölümü: üstte başlık + "Tümü", altında dört yüzü tutan tek kutu. */
-function Bolum({
-  baslik,
-  onTumu,
-  children,
-}: {
-  baslik: string
-  onTumu: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <section className="tablet:flex tablet:flex-col">
-      {/* Başlığın altında bir ara açıklama satırı vardı ("Çalışmanı takip
-          et"); kaldırıldı. Ana sayfada üst üste üç bölüm var ve her birinin
-          altındaki ikinci satır, kutucukların kendisini aşağı itiyordu —
-          asıl okunacak şey kutucuklar. */}
-      <div className="mb-2 flex items-start justify-between gap-3 px-1">
-        <div>
-          <h2 className="font-display text-base font-extrabold tracking-tight">{baslik}</h2>
-        </div>
-        <TumuBaglantisi onSec={onTumu} />
-      </div>
-      {/* Kutucukları kullanıcının seçtiği bir "Düzenle" penceresi vardı; kalıcı
-          olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Dört yüz yalnızca
-          son kullanılanlardan geliyor: sıralamayı kullanan belirliyor, ayrıca
-          kurulacak bir tercih yok. */}
-      {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
-          ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
-          büyüyordu. */}
-      <Kart className="px-2.5 py-3.5 tablet:flex-1 tablet:px-3 tablet:py-4">
-        <div className="grid grid-cols-4 gap-2 tablet:gap-3">{children}</div>
-      </Kart>
-    </section>
-  )
-}
-
-function TumuBaglantisi({ onSec }: { onSec: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSec}
-      className="shrink-0 rounded-lg px-1.5 py-0.5 text-[13px] font-extrabold text-primary transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      Tümü →
-    </button>
-  )
-}
-
-/**
- * Pastel yuvarlak kare içinde emoji, altında ad. Araçlar ve Oyunlar aynı
- * kutucuğu kullanır.
- *
- * Daireydi ve dört daire yan yana dizildiğinde satır bir simge şeridi gibi
- * duruyordu; köşeleri yumuşatılmış kare, kartın ve seçim kartlarının diliyle
- * aynı ve aynı yerde daha çok renk taşıyor — dokunulacak bir yüzey olduğu
- * daha çabuk okunuyor.
- */
-function Kutucuk({
-  ad,
-  ikon,
-  renk,
-  sira,
-  onSec,
-}: {
-  ad: string
-  ikon: string
-  /** Dairenin pastel zemin sınıfı. */
-  renk: string
-  /** Izgaradaki sırası — kutucuklar bu sırayla beliriyor. */
-  sira: number
-  onSec: () => void
-}) {
-  const giris = kartGirisi(sira)
-
-  return (
-    <button
-      type="button"
-      onClick={onSec}
-      style={giris.style}
-      className={cn(
-        'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 transition active:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-        'tablet:gap-2',
-        giris.className,
-      )}
-    >
-      {/* `aspect-square` + `w-full`: kutu sütunun genişliğini alıyor, dar
-          telefonda küçülüyor. Üst sınır olmasaydı geniş ekranda dört kocaman
-          kare olurdu. */}
-      <span
-        className={cn('grid aspect-square w-full max-w-[64px] place-items-center rounded-[18px]', renk)}
-      >
-        <span className="emoji text-[26px] leading-none" aria-hidden>
-          {ikon}
-        </span>
-      </span>
-      <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground tablet:text-[12.5px]">
-        {ad}
-      </span>
-    </button>
   )
 }
 
