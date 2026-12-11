@@ -1108,7 +1108,7 @@ export function veriSilmeIsleminiHazirla(
     içinde tanımlı; burada
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
-  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu']
+  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis']
   const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)

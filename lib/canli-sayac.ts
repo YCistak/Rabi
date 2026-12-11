@@ -27,13 +27,14 @@ type Eklenti = {
     mola: boolean
     kilitAcik: boolean
   }): Promise<{ basladi: boolean }>
-  odaGoster(secenekler: { anahtar: string; sahip: boolean; bitisZamani: number; kalanSaniye: number; toplamSaniye: number; asama: string; mola: boolean; kisi: number; harfler: string[]; resimler: string[] }): Promise<void>
+  odaGoster(secenekler: { anahtar: string; sahip: boolean; bitisZamani: number; kalanSaniye: number; toplamSaniye: number; asama: string; mola: boolean; kisi: number; harfler: string[]; resimler: string[]; anlik: boolean }): Promise<void>
   duraklat(): Promise<void>
   bitir(): Promise<void>
   addListener(
     olay: 'pomodoroKomutu',
     dinleyici: (veri: PomodoroKomutu) => void,
   ): Promise<{ remove: () => Promise<void> }>
+  addListener(olay: 'etkinlikJetonu', dinleyici: (veri: { jeton: string }) => void): Promise<{ remove: () => Promise<void> }>
 }
 
 const eklenti = registerPlugin<Eklenti>('CanliSayac')
@@ -69,6 +70,7 @@ export async function canliSayacOdaGoster(g: OdaSayacGosterimi): Promise<void> {
       kisi: g.kisi,
       harfler: g.harfler,
       resimler: g.resimler,
+      anlik: g.anlik === true,
     })
   } catch {
     // Kart çıkmadı; sayaç uygulamada çalışıyor.
@@ -101,6 +103,22 @@ export async function canliSayacKomutuGelince(
   if (!iosMu()) return () => {}
   try {
     const kayit = await eklenti.addListener('pomodoroKomutu', dinleyici)
+    return () => {
+      void kayit.remove().catch(() => {})
+    }
+  } catch {
+    return () => {}
+  }
+}
+
+/**
+ * Ortak turun canlı etkinliğinin push jetonu (yalnız `anlik` ile başlatılmışsa;
+ * iOS verir, değişince yeniden). Anlık bildirim Worker'ı kartı bununla günceller.
+ */
+export async function canliSayacJetonuGelince(dinleyici: (jeton: string) => void): Promise<() => void> {
+  if (!iosMu()) return () => {}
+  try {
+    const kayit = await eklenti.addListener('etkinlikJetonu', (v) => dinleyici(v.jeton))
     return () => {
       void kayit.remove().catch(() => {})
     }

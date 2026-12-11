@@ -1,3 +1,4 @@
+import { odaBildirimAdresi } from './oda/anlik'
 import type { BulutDepo } from './arayuzler/depo'
 import type { ArkadasServisi, GelenIstek } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
@@ -57,6 +58,18 @@ export async function odaServisiAl(uid: string, kullaniciAdi: string, dogrulanmi
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/oda')
   return m.firebaseOdaOlustur(uid, kullaniciAdi, dogrulanmis)
+}
+
+/** Ortak tur anlık bildirimi; bayrak ya da Worker adresi yoksa `null` (Firebase Messaging yüklenmez). */
+export async function anlikServisiAl(): Promise<{
+  adres: string
+  fcmJetonuAl: () => Promise<string | null>
+  odaDegistiBildir: (kod: string) => Promise<boolean>
+} | null> {
+  const adres = odaBildirimAdresi()
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1' || !adres) return null
+  const m = await import('./firebase/anlik')
+  return { adres, fcmJetonuAl: m.fcmJetonuAl, odaDegistiBildir: (kod) => m.odaDegistiBildir(adres, kod) }
 }
 
 /**

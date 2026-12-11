@@ -10,6 +10,7 @@ import type {
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi, uyeleriSirala } from '../oda/mantik'
 import { ODA_KAPASITESI } from '../sozlesme/oda-yollar'
+import type { OdaJetonu } from '../oda/anlik'
 
 type Uye = { kullaniciAdi: string; durum: OdaDurumu; katilma: number }
 type Oda = {
@@ -35,6 +36,8 @@ type Oda = {
 export class BellekOdaMerkezi {
   readonly odalar = new Map<string, Oda>()
   readonly sahipOda = new Map<string, string>()
+  /** `kod/uid` → bildirim jetonu (gerçekte yalnız Worker okur). */
+  readonly jetonlar = new Map<string, OdaJetonu>()
   /** alıcı → oda kodu → davet. */
   readonly davetler = new Map<string, Map<string, OdaDavetiKaydi>>()
   private readonly dinleyiciler = new Map<string, Set<() => void>>()
@@ -125,6 +128,7 @@ export class BellekOdaMerkezi {
     if (!o) return
     for (const uid of o.izinli) this.davetler.get(uid)?.delete(kod)
     if (this.sahipOda.get(o.sahip) === kod) this.sahipOda.delete(o.sahip)
+    for (const a of [...this.jetonlar.keys()]) if (a.startsWith(`${kod}/`)) this.jetonlar.delete(a)
     this.odalar.delete(kod)
     this.bildir(kod)
   }
@@ -303,6 +307,15 @@ class BellekOda implements OdaServisi {
     this.m.bildir(this.kod)
   }
 
+  async jetonYaz(odaKodu: string, jeton: OdaJetonu): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const o = this.m.odalar.get(odaKodu)
+    if (!o?.izinli.has(this.uid)) return basarisiz('yetki', 'Odada değilsin.')
+    this.m.jetonlar.set(`${odaKodu}/${this.uid}`, jeton)
+    return tamamBos()
+  }
+
   async durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>> {
     const k = this.kapi()
     if (k) return k
@@ -378,6 +391,7 @@ class BellekOda implements OdaServisi {
     if (!o) return tamamBos()
     o.uyeler.delete(this.uid)
     o.kopuklar.delete(this.uid)
+    this.m.jetonlar.delete(`${kod}/${this.uid}`)
     const bekleyen = new Set([...o.izinli].filter((u) => this.m.davetler.get(u)?.has(kod)))
     const g = this.m.gorunum(kod)!
     const sil = sonCikanSilerMi(g, this.uid, bekleyen, this.m.saat())
@@ -413,6 +427,7 @@ class BellekOda implements OdaServisi {
       o.izinli.delete(u)
       o.kopuklar.delete(u)
       o.resimler.delete(u)
+      this.m.jetonlar.delete(`${odaKodu}/${u}`)
     }
     if (cikan.length) this.m.bildir(odaKodu)
     return tamam(cikan)

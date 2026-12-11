@@ -1,4 +1,5 @@
 import type { Sonuc } from '../hata'
+import type { OdaJetonu } from '../oda/anlik'
 
 /**
  * Çalışma Odası sözleşmesi (plan v3 §4.4, Faz 3). Firebase tipi sızmaz; zaman
@@ -113,6 +114,12 @@ export interface OdaServisi {
    * odaya yazılır; yazılamazsa (eski kural) sessizce geçilir, harf görünür.
    */
   resmimiBildir(resim: string | null): void
+  /**
+   * Bu cihazın bildirim jetonlarını odaya yazar (`odaJetonlari`, yalnız
+   * Worker okur). Çıkınca, çıkarılınca ve oda kapanınca silinir. Anlık
+   * bildirim kapalıysa çağrılmaz.
+   */
+  jetonYaz(odaKodu: string, jeton: OdaJetonu): Promise<Sonuc<void>>
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
   /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */
   odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void

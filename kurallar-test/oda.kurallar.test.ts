@@ -533,3 +533,55 @@ describe('RTDB: bağlantısı kopan üye', () => {
     await assertSucceeds(hesap('X').database().ref(`odalar/${KOD}`).remove())
   })
 })
+
+describe('RTDB: bildirim jetonları (yalnız Worker okur)', () => {
+  const yol = (uid: string) => `odaJetonlari/${KOD}/${uid}`
+  const jeton = (o: Ham = {}): Ham => ({ platform: 'ios', fcm: 'f'.repeat(40), etkinlik: 'ab'.repeat(20), ad: 'burak', zaman: ZS, ...o })
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('izinli üye yalnız kendi jetonunu yazar; kimse okuyamaz', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set(jeton({ platform: 'android', etkinlik: null, ad: 'can' })))
+    await assertFails(hesap('B').database().ref(yol('A')).set(jeton()))
+    await assertFails(hesap('D').database().ref(yol('D')).set(jeton({ ad: 'deniz' })))
+    await assertFails(hesap('B', false).database().ref(yol('B')).set(jeton()))
+    for (const u of ['A', 'B', 'D']) {
+      await assertFails(hesap(u).database().ref(yol('B')).get())
+      await assertFails(hesap(u).database().ref(`odaJetonlari/${KOD}`).get())
+    }
+  })
+
+  it('bozuk alanlar reddedilir', async () => {
+    const b = hesap('B').database()
+    await assertFails(b.ref(yol('B')).set(jeton({ platform: 'web' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ fcm: 'kisa' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ etkinlik: 'ZZZZ-not-hex-ZZZZ' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ ad: 'Büyük Ad' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ zaman: 5 })))
+    await assertFails(b.ref(yol('B')).set(jeton({ serbest: 'x' })))
+    await assertFails(b.ref(yol('B')).set({ platform: 'ios', fcm: 'f'.repeat(40) }))
+  })
+
+  it('kendisi ya da odadaki biri siler; oda silinirken hepsi birlikte gider; dışarıdan biri silemez', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set(jeton({ ad: 'can' })))
+    await assertFails(hesap('X').database().ref(yol('B')).remove())
+    await assertFails(hesap('X').database().ref(`odaJetonlari/${KOD}`).remove())
+    await assertSucceeds(hesap('A').database().ref(yol('C')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    // Son çıkan odayı ve jetonları tek yazımda siler.
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A', 'B') })
+    await assertSucceeds(hesap('B').database().ref().update({ [`odalar/${KOD}`]: null, [`odaJetonlari/${KOD}`]: null }))
+  })
+
+  it('oda yoksa kalan jetonları kodu bilen siler (kapanış temizliği)', async () => {
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`odalar/${KOD}`).remove()
+      await c.database().ref(yol('B')).set({ platform: 'ios', fcm: 'f'.repeat(40), ad: 'burak', zaman: 1 })
+    })
+    await assertSucceeds(hesap('X').database().ref(`odaJetonlari/${KOD}`).remove())
+  })
+})

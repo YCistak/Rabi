@@ -26,9 +26,10 @@ import {
 import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
+import type { OdaJetonu } from '../oda/anlik'
 import { kapanisGorevleri } from '../oda/kapanis-gorevi'
 import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
-import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_KAPANIS, ODA_KOPUK, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
+import { ODALAR_YOLU, ODA_JETONLARI_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_KAPANIS, ODA_KOPUK, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 import { veritabaniAl } from './veritabani'
@@ -208,6 +209,22 @@ class RtdbOda implements OdaServisi {
     void remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_KAPANIS}`)).catch(() => undefined)
   }
 
+  private jetonRef(kod: string, uid = this.uid) {
+    return ref(this.db(), `${ODA_JETONLARI_YOLU}/${kod}/${uid}`)
+  }
+
+  async jetonYaz(odaKodu: string, jeton: OdaJetonu): Promise<Sonuc<void>> {
+    return sarmala(() =>
+      set(this.jetonRef(odaKodu), {
+        platform: jeton.platform,
+        fcm: jeton.fcm,
+        ...(jeton.etkinlik ? { etkinlik: jeton.etkinlik } : {}),
+        ad: this.ad,
+        zaman: serverTimestamp(),
+      }),
+    )
+  }
+
   resmimiBildir(resim: string | null): void {
     if (resim === this.resim) return
     this.resim = resim
@@ -263,7 +280,14 @@ class RtdbOda implements OdaServisi {
 
   private async odayiKaldir(o: OdaGorunumu): Promise<void> {
     await this.davetleriSil(o.kod, o.izinli)
-    await remove(this.odaRef(o.kod))
+    try {
+      // Jetonlar odayla tek yazımda gider (kural: oda silinirken izinli üye).
+      await update(ref(this.db()), { [`${ODALAR_YOLU}/${o.kod}`]: null, [`${ODA_JETONLARI_YOLU}/${o.kod}`]: null })
+    } catch (hata) {
+      // Eski kural `odaJetonlari`nı tanımıyor: oda yine silinsin.
+      if (!yetkiYok(hata)) throw hata
+      await remove(this.odaRef(o.kod))
+    }
     if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
   }
 
@@ -483,6 +507,7 @@ class RtdbOda implements OdaServisi {
       await onDisconnect(this.kopukRef(kod)).cancel().catch(() => undefined)
       await remove(uyeRef)
       await remove(this.kopukRef(kod)).catch(() => undefined)
+      await remove(this.jetonRef(kod)).catch(() => undefined)
       const o = await this.odayiOku(kod)
       if (!o) return
       const simdi = this.sunucuSimdi()
@@ -541,6 +566,7 @@ class RtdbOda implements OdaServisi {
         await Promise.all([
           remove(this.kopukRef(odaKodu, u)).catch(() => undefined),
           remove(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/${ODA_RESIM}/${u}`)).catch(() => undefined),
+          remove(this.jetonRef(odaKodu, u)).catch(() => undefined),
         ])
       }
       return cikan
@@ -554,7 +580,10 @@ class RtdbOda implements OdaServisi {
       } catch (hata) {
         // Biri döndü ya da oda zaten yok: görev bitti.
         if (!yetkiYok(hata)) throw hata
+        return
       }
+      // Oda gitti: kalan jetonlar da (kural odası olmayanı kodu bilene sildirir).
+      await remove(ref(this.db(), `${ODA_JETONLARI_YOLU}/${odaKodu}`)).catch(() => undefined)
     })
   }
 

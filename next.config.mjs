@@ -8,6 +8,9 @@ const nextConfig = {
   // (Firebase parçası, Çevrimiçi ekranı) derlemeden ayıklanmazdı.
   env: {
     NEXT_PUBLIC_BULUT_ACIK: process.env.NEXT_PUBLIC_BULUT_ACIK === '1' ? '1' : '0',
+    // Ortak tur anlık bildirim Worker'ı (`sunucu/oda-bildirim`). Boşsa özellik
+    // kapalı: jeton üretilmez, yazılmaz, Worker'a gidilmez.
+    NEXT_PUBLIC_ODA_BILDIRIM_ADRESI: process.env.NEXT_PUBLIC_ODA_BILDIRIM_ADRESI ?? '',
   },
 }
 

@@ -93,6 +93,33 @@
           ".validate": false
         }
       }
+    },
+    "odaJetonlari": {
+      "$kod": {
+        ".write": "auth != null && !newData.exists() && ((root.child('odalar').child($kod).child('izinli').child('u0').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === auth.uid) || !newData.parent().parent().child('odalar').child($kod).exists())",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com') && (root.child('odalar').child($kod).child('izinli').child('u0').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === auth.uid)) || auth != null && !newData.exists() && (root.child('odalar').child($kod).child('izinli').child('u0').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['platform', 'fcm', 'ad', 'zaman'])",
+          "platform": {
+            ".validate": "newData.val() === 'ios' || newData.val() === 'android'"
+          },
+          "fcm": {
+            ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 4096"
+          },
+          "etkinlik": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{16,512}$/)"
+          },
+          "ad": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_.]{3,20}$/)"
+          },
+          "zaman": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

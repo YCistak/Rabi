@@ -21,7 +21,8 @@ import { Haptics, NotificationType } from '@capacitor/haptics'
 import type { ArkadasKaydi } from './arayuzler/arkadas'
 import type { OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
 import { tamam, type Sonuc } from './hata'
-import { arkadasServisiAl, odaServisiAl } from './kablolama'
+import { anlikServisiAl, arkadasServisiAl, odaServisiAl } from './kablolama'
+import { etkinlikJetonuGecerli, odaBildirimAdresi } from './oda/anlik'
 import type { OdaKimligi } from './oda-davet-kolu'
 import { kapanisGorevleri, vaktiGelenler } from './oda/kapanis-gorevi'
 import { cikarilacaklar, kopukUyeler, sayacHesapla, type SayacGorunumu } from './oda/mantik'
@@ -33,6 +34,8 @@ import { ARKA_PLAN_BEKLEME_MS, ODA_KAPASITESI } from './sozlesme/oda-yollar'
 import { izinVarMi, pomodoroIptal, pomodoroPlanla } from '../bildirim'
 import { useUygulamaGorunur } from '../gorunurluk'
 import { odaSayaciniGoster, odakKilidiniBitir } from '../odak-kilidi'
+import { canliSayacJetonuGelince } from '../canli-sayac'
+import { androidMu, iosMu } from '../platform'
 import { SesCalar } from '../ses'
 import type { PomodoroSeans } from '../types'
 import { profilResmiGecerli } from '../profil-resmi'
@@ -85,6 +88,15 @@ export type OdaKolu = {
 }
 
 const BOS_SAYAC = sayacHesapla(null, 0)
+
+/** Derlemede gömülü; boşsa anlık bildirim kapalı (`oda/anlik.ts`). */
+const anlikAdres = odaBildirimAdresi()
+
+/** Sayaç değişti: kilitli/uyuyan telefonlar için Worker'a haber (açıksa). Beklenmez. */
+function haberVer(kod: string, r: Sonuc<unknown> | null): void {
+  if (!anlikAdres || !r?.tamam) return
+  void anlikServisiAl().then((a) => a?.odaDegistiBildir(kod))
+}
 
 /**
  * Yazılan turun kaydı, seans geçmişe ulaştıktan sonra silinir: arada öldürülen
@@ -466,11 +478,40 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
             harfler: ad.map((a) => a.charAt(0).toUpperCase()),
             resimler: resimler.split(' '),
             kiminle: kiminleYaz(ad.slice(1)),
+            anlik: anlikAdres !== null,
           }
         : null,
       gorunur,
     )
   }, [gosterim, suren, kod, sayac.surum, sayac.toplamSn, bitisZamani, donukKalan, mola, sahipMi, adlar, resimler, gorunur])
+  // Anlık bildirim (Worker adresi varsa): bu cihazın jetonları odaya yazılır.
+  const [etkinlikJetonu, setEtkinlikJetonu] = useState<string | null>(null)
+  useEffect(() => {
+    if (!anlikAdres) return
+    let kaldir: (() => void) | null = null
+    let bitti = false
+    void canliSayacJetonuGelince((j) => setEtkinlikJetonu(j)).then((f) => (bitti ? f() : (kaldir = f)))
+    return () => {
+      bitti = true
+      kaldir?.()
+    }
+  }, [])
+  useEffect(() => {
+    const platform = iosMu() ? 'ios' : androidMu() ? 'android' : null
+    if (!anlikAdres || faz !== 'odada' || !kod || !platform) return
+    let iptal = false
+    void (async () => {
+      const a = await anlikServisiAl()
+      const fcm = await a?.fcmJetonuAl()
+      if (!fcm || iptal) return
+      const etkinlik = platform === 'ios' && etkinlikJetonuGecerli(etkinlikJetonu) ? etkinlikJetonu : undefined
+      await servis.current?.jetonYaz(kod, { platform, fcm, ...(etkinlik ? { etkinlik } : {}) })
+    })()
+    return () => {
+      iptal = true
+    }
+  }, [faz, kod, etkinlikJetonu])
+
   useEffect(() => {
     if (!turAnahtari) return
     calar.current ??= new SesCalar()
@@ -591,15 +632,15 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       }),
     sayacBaslat: async (asama, dakika) => {
       if (!kod) return
-      await islem((s) => s.sayacIstegiYap(kod, { tur: 'baslat', asama, toplamSn: dakika * 60 }))
+      haberVer(kod, await islem((s) => s.sayacIstegiYap(kod, { tur: 'baslat', asama, toplamSn: dakika * 60 })))
     },
     sayacDuraklat: async () => {
       if (!kod) return
-      await islem((s) => s.sayacIstegiYap(kod, { tur: 'duraklat' }))
+      haberVer(kod, await islem((s) => s.sayacIstegiYap(kod, { tur: 'duraklat' })))
     },
     sayacDevam: async () => {
       if (!kod) return
-      await islem((s) => s.sayacIstegiYap(kod, { tur: 'devam' }))
+      haberVer(kod, await islem((s) => s.sayacIstegiYap(kod, { tur: 'devam' })))
     },
     sahipligiDevret: async (hedef) => {
       if (!kod) return
@@ -613,7 +654,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       const istek = k.komut
       // Telefon kilitliyken bağlantı ölmüş olabilir: önce doğrula.
       const r = await islem((s) => s.tazele())
-      if (r?.tamam) await islem((s) => s.sayacIstegiYap(kod, { tur: istek }))
+      if (r?.tamam) haberVer(kod, await islem((s) => s.sayacIstegiYap(kod, { tur: istek })))
     },
     bekleyenleriCoz,
   }

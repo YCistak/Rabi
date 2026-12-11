@@ -21,6 +21,11 @@ export const ODA_KOPUK = 'kopuk'
  * o andan sonra oda hâlâ boşsa kodu bilen biri (o kişinin cihazı) siler.
  */
 export const ODA_KAPANIS = 'kapanis'
+/**
+ * `odaJetonlari/{kod}/{uid}` = platform, fcm, etkinlik?, ad, zaman: anlık
+ * bildirim jetonları. İstemciler okuyamaz; yalnız Worker (hizmet hesabı).
+ */
+export const ODA_JETONLARI_YOLU = 'odaJetonlari'
 /** `sahipOda/{uid}` = o kullanıcının sahibi olduğu odanın kodu (tek oda). */
 export const SAHIP_ODA_YOLU = 'sahipOda'
 

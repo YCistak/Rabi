@@ -26,6 +26,11 @@ export type OdaSayacGosterimi = {
   resimler: string[]
   /** "@mert07 ve 1 kişiyle"; odada yalnızsam boş. */
   kiminle: string
+  /**
+   * Anlık bildirim açık (Worker adresi var): iOS etkinliği push jetonlu
+   * başlatır ki kart uygulama uyurken de güncellensin. Yoksa bugünkü gibi.
+   */
+  anlik?: boolean
 }
 
 const SAPMA_MS = 2000
