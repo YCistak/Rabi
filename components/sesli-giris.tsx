@@ -170,6 +170,15 @@ function RabiAvatari({ gizli = false, buyuk = false }: { gizli?: boolean; buyuk?
   )
 }
 
+function CevrimiciYazisi() {
+  return (
+    <p className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-success">
+      <span aria-hidden className="size-2 rounded-full bg-success-dolu" />
+      Çevrimiçi
+    </p>
+  )
+}
+
 /**
  * Soru Takibi'nin "Rabi'ye anlat" alt sayfası: Rabi ile kısa bir sohbet.
  *
@@ -891,7 +900,14 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         <div className="sohbet-yuzey relative z-10 shrink-0 border-b border-border/70 px-4 pt-2.5 tablet:px-6 tablet:pt-5">
           <div className="tablet-orta-tutamac mx-auto mb-2.5 h-1 w-[42px] rounded-full bg-border" />
           <div className="flex items-center gap-3 pb-3">
-            <RabiAvatari buyuk />
+            <span className="relative shrink-0">
+              <RabiAvatari buyuk />
+              {/* Sohbet havası için "çevrimiçi" noktası; Rabi cihazda çalışır, ağ durumunu göstermez. */}
+              <span
+                aria-hidden
+                className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success-dolu"
+              />
+            </span>
             <div className="flex min-w-0 flex-1 flex-col items-start">
               <p className="font-display text-[17px] font-extrabold leading-tight tracking-tight">
                 Rabi
@@ -916,12 +932,10 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                     />
                   </button>
                 ) : (
-                  <p className="text-[12.5px] font-bold text-muted-foreground">Deneme anlatımı</p>
+                  <CevrimiciYazisi />
                 )
               ) : (
-                <p className="text-[12.5px] font-bold text-muted-foreground">
-                  {gunEtiketi ?? 'Soru anlatımı'}
-                </p>
+                <CevrimiciYazisi />
               )}
             </div>
             <button
