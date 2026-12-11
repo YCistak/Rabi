@@ -1,0 +1,214 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { dersRengi } from '@/lib/banka'
+import {
+  CANLI_POZLAR,
+  POZ_SURESI_MS,
+  bosDavet,
+  canliPoz,
+  degerEtiketi,
+  type CanliAnlama,
+  type CanliDeger,
+} from '@/lib/canli-anlama'
+import { sadelestir } from '@/lib/dersler'
+import type { KonuDersId } from '@/lib/konu/tip'
+import { pozGorseli } from '@/lib/maskot'
+import type { SesliKip } from '@/lib/sesli-giris'
+import { cn } from '@/lib/utils'
+
+function soruDersAilesi(ders: string): KonuDersId | null {
+  const bankaAilesi = dersRengi(ders)
+  if (bankaAilesi) return bankaAilesi
+  const sade = sadelestir(ders)
+  if (sade === 'yabanci dil' || sade === 'ingilizce') return 'ingilizce'
+  return null
+}
+
+/** Ders rozeti tonları (`--konu-<ders>`); haritada rengi olmayan dersler nötr kalır. */
+export function dersTonlari(ders: string | null) {
+  const aile = ders ? soruDersAilesi(ders) : null
+  if (!aile) {
+    return {
+      zemin: 'var(--muted)',
+      kenar: 'var(--border)',
+      koyu: 'var(--foreground)',
+    }
+  }
+  return {
+    zemin: `var(--konu-${aile})`,
+    kenar: `var(--konu-${aile}-kenar)`,
+    koyu: `var(--konu-${aile}-koyu)`,
+  }
+}
+
+function hareketAzaltilmisMi(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  )
+}
+
+/**
+ * Pencere açıkken dönen pozun sırası: kart her dinlemede yeniden açılıyor,
+ * Rabi her seferinde aynı pozdan başlamasın.
+ */
+let sonPozAdimi = 0
+
+/** Pozları önden yükler: ilk geçişte boş kare ya da titreme olmasın. */
+export function canliPozlariYukle() {
+  if (typeof window === 'undefined') return
+  for (const poz of CANLI_POZLAR) {
+    const resim = new Image()
+    resim.src = pozGorseli(poz)
+  }
+}
+
+/**
+ * Dinlerken Rabi'nin pozu birkaç saniyede bir değişir. Bütün pozlar aynı kutuda
+ * üst üste durur, yalnız opaklık değişir: Rabi yerinden oynamaz, zıplamaz.
+ * Hareket azaltılmışsa poz sabit kalır.
+ */
+function RabiPozlari() {
+  const [adim, setAdim] = useState(sonPozAdimi)
+
+  useEffect(() => {
+    if (hareketAzaltilmisMi()) return
+    const aralik = window.setInterval(() => {
+      setAdim((a) => {
+        sonPozAdimi = a + 1
+        return a + 1
+      })
+    }, POZ_SURESI_MS)
+    return () => window.clearInterval(aralik)
+  }, [])
+
+  const gorunen = canliPoz(adim)
+
+  return (
+    <span aria-hidden className="relative block size-[76px] shrink-0 self-end">
+      {CANLI_POZLAR.map((poz) => (
+        <img
+          key={poz}
+          src={pozGorseli(poz)}
+          alt=""
+          width={256}
+          height={256}
+          draggable={false}
+          className={cn(
+            'canli-poz absolute inset-0 size-full object-contain object-bottom',
+            poz === gorunen ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
+function degerRengi(deger: CanliDeger): string {
+  if (deger.alan === 'dogru') return deger.sayi > 0 ? 'text-success' : 'text-muted-foreground'
+  if (deger.alan === 'yanlis') return deger.sayi > 0 ? 'text-danger' : 'text-muted-foreground'
+  return 'text-foreground'
+}
+
+/**
+ * Sayı değişince eskisi yerine yenisi alttan kayarak gelir: anahtar sayıyı
+ * taşıdığı için yalnız değişen sayı yeniden doğar ve giriş hareketini oynatır.
+ */
+function Sayi({ deger }: { deger: CanliDeger }) {
+  return (
+    <span className="inline-flex overflow-hidden">
+      <span
+        key={`${deger.alan}-${deger.sayi}`}
+        className={cn('canli-sayi-cevir inline-block', degerRengi(deger))}
+      >
+        {degerEtiketi(deger)}
+      </span>
+    </span>
+  )
+}
+
+type Props = {
+  anlama: CanliAnlama
+  kip: SesliKip
+  /** Dinlerken Rabi'nin dönen pozları görünür; yazarken kart yalnız anlaşılanları gösterir. */
+  dinliyor: boolean
+  /** Kararlı hâle gelmiş ipucu (dinlerken konuşma sürdükçe yanıp sönmesin diye üstte geciktirilir). */
+  ipucu: string | null
+}
+
+/**
+ * Canlı anlama kartı: Rabi'nin o an anladıkları. Ham dikte metni gösterilmez;
+ * yeni ders çipi kayarak ve solarak girer, değişen sayı yumuşakça çevrilir.
+ * İkisi de giriş hareketi: çip ders anahtarıyla, sayı değeriyle anahtarlandığı
+ * için yalnız yeni olan yeniden doğar, duranlar yerinde kalır.
+ * Yalnız önizleme: birikime gönderilmeden hiçbir şey yazılmaz.
+ */
+export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu }: Props) {
+  const dersler = anlama.satirlar.filter((s) => !s.ozet)
+  const ozetler = anlama.satirlar.filter((s) => s.ozet)
+  const bos = anlama.satirlar.length === 0
+
+  return (
+    <div
+      className="acilir-giris mb-2 flex items-stretch gap-2.5 rounded-[20px] border border-border bg-card py-2 pr-3 pl-2"
+      aria-live="polite"
+      aria-label="Rabi'nin anladığı"
+    >
+      {dinliyor ? <RabiPozlari /> : null}
+      <div className={cn('flex min-w-0 flex-1 flex-col justify-center', !dinliyor && 'pl-1')}>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+          Rabi&apos;nin anladığı
+        </p>
+
+        {bos ? (
+          <p className="mt-0.5 text-[13.5px] font-bold leading-snug text-foreground/80">
+            {dinliyor ? bosDavet(kip) : 'Henüz bir ders ve sayı çıkaramadım.'}
+          </p>
+        ) : (
+          <div className="mt-1 flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-y-auto">
+            {dersler.map((satir) => {
+              const ton = dersTonlari(satir.ders)
+              return (
+                <span
+                  key={satir.anahtar}
+                  className={cn(
+                    'canli-cip-giris rakam inline-flex items-center gap-1.5 rounded-[10px] border border-border bg-muted/40 py-0.5 pr-2 pl-0.5 text-[12.5px] font-extrabold',
+                  )}
+                >
+                  <span
+                    className="rounded-[8px] border px-1.5 py-0.5 font-display tracking-tight"
+                    style={{ backgroundColor: ton.zemin, borderColor: ton.kenar, color: ton.koyu }}
+                  >
+                    {satir.ad}
+                  </span>
+                  {satir.degerler.map((deger) => (
+                    <Sayi key={deger.alan} deger={deger} />
+                  ))}
+                </span>
+              )
+            })}
+          </div>
+        )}
+
+        {ozetler.map((satir) => (
+          <p
+            key={satir.anahtar}
+            className="canli-cip-giris rakam mt-1 flex items-baseline gap-1.5 text-[12.5px] font-bold text-muted-foreground"
+          >
+            <span>{satir.ad}</span>
+            {satir.degerler.map((deger) => (
+              <Sayi key={deger.alan} deger={deger} />
+            ))}
+          </p>
+        ))}
+
+        {ipucu && (
+          <p className="canli-cip-giris mt-1 text-[12px] font-semibold leading-snug text-muted-foreground">
+            {ipucu}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
