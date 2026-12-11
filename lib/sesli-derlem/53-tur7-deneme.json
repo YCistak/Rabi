@@ -3078,12 +3078,18 @@
     "metin": "kankam türkçe 37 yaptı ben 33 doğru 5 yanlış, geçen denemede 74 netti şimdi 81,75 net geldi",
     "kip": "deneme",
     "sablon": "tyt",
-    "deneme": [],
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      }
+    ],
     "toplu": [],
     "toplamNet": 81.75,
-    "anlasilmayanVar": true,
+    "anlasilmayanVar": false,
     "yanlisYer": null,
-    "not": "tuzak sayı: arkadaş ve geçen deneme kıyasları atlanır, güncel sonuçlar alınır — denetim: \"türkçe 37\" arkadaşın sonucu; \"ben 33 doğru 5 yanlış\" ders adı taşımıyor, kıyas cümlesinden ders uydurulmaz → sorulur"
+    "not": "tuzak sayı: arkadaş ve geçen deneme kıyasları atlanır, güncel sonuçlar alınır — kişi kıyasında güncel sonuç öncesi ders adı korunur (katalog; 3. tur ve 8. tur #109 ile aynı kural); 81,75 Türkçe soru sayısını aştığı için ders neti değil toplam nettir [9. tur İş 2: beklenti \"ders uydurulmaz → sorulur\" idi]"
   },
   {
     "metin": "bilgi sarmal 12. sınıf 3. ayt denemesi edebiyat 21 doğru 2 yanlış matematik 28 doğru 5 yanlış",

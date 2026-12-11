@@ -251,15 +251,20 @@ const TESEKKUR_SOZU = /(?:sag ?ol|saol|tesekkur|eyvallah|\beyv\w*|\beyw\b|\btsk\
 const VEDA_SOZU =
   /(?:gorusuruz|iyi geceler|bay bay|hosca kal|\bkactim\b|\bkaciyorum\b|\bkacayim\b|\bgidiyorum\b|\bgitmem lazim\b|\byatiyorum\b|\bbye\b)/
 const SELAM_SOZU = /(?:merhaba|selam|naber|\bhey\b|gunaydin|iyi aksamlar|\babi\b|\bkanka\b|\bhocam\b|\bslm\b|\bmrb\b|\bmrhb\b)/
-const BITTI_SOZU =
-  /^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\s+){0,2}(?:bu kadar(?:di)?|o kadar(?:di)?|bitti|baska(?:\s+(?:bir\s+sey|ders|soru))?\s+yok|(?:yok|hayir)\s+baska(?:\s+(?:bir\s+sey|ders|soru))?|hepsi\s+bu(?:\s+kadar)?|yok(?:\s+yok)?|hayir)$/
+const BITTI_KAPANISI =
+  '(?:bu kadar(?:di)?|o kadar(?:di)?|bitti|baska(?:\\s+(?:bir\\s+sey|ders|soru))?\\s+yok|(?:yok|hayir)\\s+baska(?:\\s+(?:bir\\s+sey|ders|soru))?|hepsi\\s+bu(?:\\s+kadar)?|yok(?:\\s+yok)?|hayir)'
+// İki kapanış art arda da gelir: "şimdilik bu kadar başka soru yok", "hepsi bu kadar başka ders yok".
+const BITTI_SOZU = new RegExp(
+  `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?$`,
+)
 /** Denemede kalan dersleri boş bırakmak ("diğerlerini boş bıraktım") kapanıştır; boş ders kaydı yazılmaz. */
 const KALANI_BOS_SOZU = /\b(?:digerleri\w*|otekiler\w*|kalanlar\w*|kalan dersler\w*|gerisi\w*|geri kalan\w*)\s+(?:(?:hep|hepsi\w*|de|da|tamamen)\s+)?bos\b/
-const ONAY_SOZU =
-  /^(?:evet|evt|evet evet|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|aynen|he|hee|hi hi|tabi|tabii)$/
+const ONAY_KOKU = '(?:evet|evt|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|aynen|he|hee|hi hi|tabi|tabii)'
+// Onay sözleri üçe kadar art arda gelebilir: "peki tamam", "tamamdır anladım", "evet evet".
+const ONAY_SOZU = new RegExp(`^${ONAY_KOKU}(?:\\s+${ONAY_KOKU}){0,2}$`)
 /** Sorulan dersi atlamak ("geç", "onu geç", "pas"): bağlamı da kapatır. */
 const GEC_SOZU =
-  /^(?:(?:onu|bunu|sunu|o|bu|tamam|neyse)\s+)*(?:gec|gecelim|gec gitsin|pas|pas gec|pasla|atla|atlayalim|bos ver|bosver|sonrakine gec)$/
+  /^(?:(?:onu|bunu|sunu|o|bu|tamam|neyse)\s+)*(?:gec|gecelim|gec gitsin|pas|pas gec|pas gecelim|pasla|atla|atlayalim|bos ver|bosver|sonrakine gec)(?:\s+(?:onu|bunu|sunu))?$/
 /** Bekleme ve dolgu ("hmm", "bi dakika", "dur bakayım", "tamam buldum karneyi"). */
 const BEKLE_DOLGU = /^(?:(?:h?m+|i+|e+|e+m+|hi+|a+h?|ha+|sey|ya+)\s*)+$/
 const BEKLE_SOZU =

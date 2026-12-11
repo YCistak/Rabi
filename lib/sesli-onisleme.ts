@@ -304,6 +304,23 @@ function dersKisaltmalariniAc(metin: string): string {
 }
 
 /**
+ * Dikte "kimya"yı iki gerçek sözcüğe ("kimi ya"), "fizik"i sıfata ("fiziki"),
+ * "edebiyat"ı sıfata ("edebi") böler. Gerçek sözcük oldukları için ad tablosuna
+ * girmezler; yalnız ardından (dikte noktasıyla da) sayı gelirse ("kimi ya 25 soru",
+ * "Kimi ya. Yirmi dört", "edebi 28/4") ya da ders düzeltmesinde "değil" + ders adı gelirse
+ * ("fiziki değil kimi ya") ders adıdır. Bozuk sayılar ("kimi ya meş doğru")
+ * çevrildikten sonra çalışır.
+ */
+function gercekSozcukDersAdlari(metin: string): string {
+  // Ders düzeltmesinde ("fiziki değil kimi ya 22 soru") ardından "değil" + ders adı da gelir.
+  // Yalın "bir" tanımlıktır ("edebi bir dili var"); sayı sayılmaz.
+  const ardindaSayi = `(?=[.,]?\\s+(?:(?!bir${SAG})${SAYI}|degil\\s+(?:${DERS_ADI}|fiziki|edebi|kimi\\s+ya)${SAG}))`
+  let sonuc = golgedeDegistir(metin, `${SOL}kimi\\s+ya${ardindaSayi}`, () => 'kimya')
+  sonuc = golgedeDegistir(sonuc, `${SOL}fiziki${ardindaSayi}`, () => 'fizik')
+  return golgedeDegistir(sonuc, `${SOL}edebi${ardindaSayi}`, () => 'edebiyat')
+}
+
+/**
  * Satır veya liste başındaki madde imlerini ("1)", "a)", "1. türkçe") siler.
  * Açık parantezin içindeki "y)" imi değildir: "(20 d 5 y)" yanlış kısaltmasıdır.
  * AYT numaralı tarih/coğrafya adları ("1. tarih", "2. coğrafya") korunur ki
@@ -496,7 +513,8 @@ const DOGRU_BOZULMASI_DESENI = `(${SAYI})(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+
 const BOZUK_SAYI_SOZLERI: Record<string, string> = { durt: 'dört', mes: 'beş' }
 const SONUC_ETIKETI_ONU = `(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos)[a-z]*${SAG})`
 // Bozuk sayıdan sonra etiket de bozuk duyulabilir: "dürt yalnız" (dört yanlış).
-const BOZUK_SAYI_DESENI = `${SOL}(${Object.keys(BOZUK_SAYI_SOZLERI).join('|')})(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos|yalniz)[a-z]*${SAG})`
+// Dikte noktası arada da olabilir ("Dürt. Yanlış."): nokta sayıyla birlikte silinir.
+const BOZUK_SAYI_DESENI = `${SOL}(${Object.keys(BOZUK_SAYI_SOZLERI).join('|')})(?:\\s*\\.)?(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos|yalniz)[a-z]*${SAG})`
 const ONU_DESENI = `${SOL}onu${SONUC_ETIKETI_ONU}`
 // "bi doğru dürüst", "bir doğru şekilde": sonuç değil, niteleme.
 const BI_DESENI = `${SOL}bi${SONUC_ETIKETI_ONU}(?!\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos)[a-z]*\\s+(?:duzgun|durust|dur|sekil|bicim|duzen|cevap|yol)\\w*)`
@@ -621,7 +639,13 @@ function icKonusmaSorulari(metin: string): string {
   m = golgedeDegistir(m, IC_ETIKET_KAC, etiketli)
   m = golgedeDegistir(m, IC_KAC_SORU, (_es, ozgun) => `${ozgun(1)} soru`)
   m = golgedeDegistir(m, IC_VAR_MI, (es) => `${UZUN_ETIKET[es[1]!]!} yok`)
-  m = golgedeDegistir(m, IC_HEPSI_DOGRU_MU, (es) => (es[1] ? 'hepsi doğru' : ''))
+  // "din 5 doğru hepsi doğru muydu yok 4 doğru 1 yanlış": önce bir doğru sayısı söylenmişse
+  // "yok" cevabı o sayıyı düzeltir; işaret kalır ki düzeltme "5 doğru"yu geri alsın.
+  m = golgedeDegistir(m, IC_HEPSI_DOGRU_MU, (es, _ozgun, golge) => {
+    if (es[1]) return 'hepsi doğru'
+    const cevapVar = /(?:yok|hayir)\w*$/.test(es[0])
+    return cevapVar && /(?<![a-z0-9])\d+\s+dogru\w*\s*$/.test(golge.slice(0, es.index)) ? 'yok' : ''
+  })
   m = golgedeDegistir(m, IC_SECENEK_DERS, () => '')
   return m
 }
@@ -700,21 +724,26 @@ function ayracliSonuclar(metin: string, kip?: SesliKip): string {
   // Tuzak taraması pahalıdır; yalnız eşleşme olunca yapılır.
   let tuzakOnbellek: TuzakAraligi[] | null = null
   const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
-  return golgedeDegistir(
-    metin,
-    `(${DERS_EKLI}(?:\\s*:)?\\s*|${SOL}\\d+\\s+(?:soru[a-z]*|tane)\\s+)(\\d+)\\s*([/-])\\s*(\\d+)(?:\\s*\\3\\s*(\\d+))?${AYRAC_SONRASI_DEGIL}`,
-    (es, ozgun) => {
-      if (tuzakCakisirMi(tuzaklar(), es.index, es.index + es[0].length)) return null
-      if (kip === 'soru' && es[5] === undefined && !/\d/.test(es[1]!)) {
-        const birinci = Number(es[2])
-        const ikinci = Number(es[4])
-        if (ikinci < birinci && ikinci * 2 > birinci) return null
-      }
-      const on = `${ozgun(1)}${/\s$/.test(ozgun(1)) ? '' : ' '}`
-      const temel = `${ozgun(2)} doğru ${ozgun(4)} yanlış`
-      return es[5] !== undefined ? `${on}${temel} ${ozgun(5)} boş` : `${on}${temel}`
-    },
-  )
+  const ac = (oncu: string) => (sonuc: string) =>
+    golgedeDegistir(
+      sonuc,
+      `(${oncu})(\\d+)\\s*([/-])\\s*(\\d+)(?:\\s*\\3\\s*(\\d+))?${AYRAC_SONRASI_DEGIL}`,
+      (es, ozgun) => {
+        if (tuzakCakisirMi(tuzaklar(), es.index, es.index + es[0].length)) return null
+        if (kip === 'soru' && es[5] === undefined && !/\d/.test(es[1]!)) {
+          const birinci = Number(es[2])
+          const ikinci = Number(es[4])
+          if (ikinci < birinci && ikinci * 2 > birinci) return null
+        }
+        const on = `${ozgun(1)}${/\s$/.test(ozgun(1)) ? '' : ' '}`
+        const temel = `${ozgun(2)} doğru ${ozgun(4)} yanlış`
+        return es[5] !== undefined ? `${on}${temel} ${ozgun(5)} boş` : `${on}${temel}`
+      },
+    )
+  const ilk = ac(`${DERS_EKLI}(?:\\s*:)?\\s*|${SOL}\\d+\\s+(?:soru[a-z]*|tane)\\s+`)(metin)
+  // "ydt 62/10 değil 65/8": düzeltme işaretinden sonra yeniden söylenen ayraç, açılmış
+  // ayraçlı sonucun yerine geçer; aynı biçimde açılır ki düzeltme iki diziyi eşleyebilsin.
+  return ac(`${SOL}\\d+\\s+dogru\\s+\\d+\\s+yanlis(?:\\s+\\d+\\s+bos)?\\s*,?\\s+(?:degil|yok(?:\\s+yok)?|pardon|hayir)[ \\t,]+`)(ilk)
 }
 
 /**
@@ -1226,8 +1255,15 @@ function duzeltmeleriUygula(metin: string): string {
           break
         }
         // "35 doğru 3 yanlış değil 34 doğru 4 yanlış 2 boş": yeni dizi eskinin aynı etiketli
-        // devamıdır (boş eklenmiş); düzelen yine bütün eski dizidir.
-        const eskiTam = ardisikSayilar(birimler, p, -1).reverse()
+        // devamıdır (boş eklenmiş); düzelen yine bütün eski dizidir. Eski dizi yalnız sonuç
+        // etiketli sayılardır: "mat 40 soru 34 doğru 6 yanlış değil 32 doğru 5 yanlış 3 boş"te
+        // önceki "40 soru" toplamdır, düzeltilmez.
+        const eskiSonuclar: SayiBirimi[] = []
+        for (const b of ardisikSayilar(birimler, p, -1)) {
+          if (!sonucEtiketi(b.etiket)) break
+          eskiSonuclar.push(b)
+        }
+        const eskiTam = eskiSonuclar.reverse()
         if (
           eskiTam.length >= 2 &&
           yeniDizi.length > eskiTam.length &&
@@ -1370,6 +1406,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // Önceki söz ders adı ya da sayıysa ("türkçe 3d 5y", "coğrafya 3 4 5") sayı sonuçtur.
   const oncesiSonucBaglamiMi = (bas: number) => {
     const once = /([a-z0-9']+)[\s,:]*$/.exec(golge.slice(0, bas))?.[1] ?? ''
+    // Ekli sayı ("akşam 9da") saat/yerdir, "10 aralık 2026 tarihinde" tarihtir; ikisi de sonuç bağlamı değildir.
+    if (/^\d+'?[a-z]+$/.test(once) || /^tarih(?:inde|li|li[a-z]+)$/.test(once)) return false
     return /^\d/.test(once) || SORU_ADI_SOZU.test(once) || SAYI_SOZLERI.includes(once)
   }
   const ardi = (es: RegExpExecArray, desen: string) => derle(`^\\s+${desen}`).test(golge.slice(es.index + es[0].length))
@@ -1554,6 +1592,7 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = listeImleriniTemizle(m, kip)
   m = etiketYazimi(m)
   m = bozukSayilar(m)
+  m = gercekSozcukDersAdlari(m)
   m = ondeBitisikHarfler(m)
   m = kisaEtiketleriAc(m)
   m = icKonusmaSorulari(m)
