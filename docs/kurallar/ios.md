@@ -21,6 +21,13 @@ reddedildi.
   bayatlama tarihi bitiş. Düğmeler iOS 17 (`LiveActivityIntent`): sayacı dondurur,
   kalkanı ve zili yönetir, sonra `pomodoroKomutu`. Zil metni `lib/bildirim.ts` ve
   `CanliSayacEklentisi.swift`te iki kez yazılı. Eklenti Screen Time'a dokunmaz.
+- **Ortak tur anlık bildirimi** (bayrak `NEXT_PUBLIC_ODA_BILDIRIM_ADRESI`): oda kartı
+  `anlik` ile push jetonlu başlar (`CanliSayac.baslat`, jetonsuz kart değiştirilir;
+  yetki yoksa jetonsuz düşer), jeton `etkinlikJetonu` olayıyla web'e gider.
+  `ios/App/BildirimEklentisi` (Notification Service Extension) Worker'ın
+  "@ad sayacı duraklattı" bildiriminde yerel zili ("1") iptal eder, işleyen turda
+  yenisini kurar; zil metni burada üçüncü kez yazılı. Push yetkisi `App.entitlements`
+  (`aps-environment`), APNs kaydı `AppDelegate` → Firebase Messaging eklentisi.
 - **Odak kilidi Screen Time ile** ("Family Controls (Distribution)" yetkisi; uygulama,
   `OdakIzleyici`, `KalkanGorunumu` için ayrı onaylı). Yeni eklenti kimliği için ayrı
   başvuru **ve** portalda Identifiers › Additional Capabilities › Family Controls

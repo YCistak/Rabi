@@ -46,6 +46,15 @@ EKLENTILER = [
     ortak: %w[PomodoroEtkinligi.swift],
     dagitim: '16.2',
   },
+  # Ortak turun anlık haberi (Notification Service Extension): Worker'dan
+  # gelen "sayaç duraklatıldı" bildiriminde eski yerel zili iptal eder.
+  # Yetki gerekmez; push yetkisi (aps-environment) uygulamada.
+  {
+    ad: 'BildirimEklentisi',
+    kimlik: 'com.fluxifyinteractive.rabi.BildirimEklentisi',
+    kaynaklar: %w[NotificationService.swift],
+    varliklar: [],
+  },
 ].freeze
 
 # Uygulama hedefinin kendi Swift dosyaları (Capacitor'ın şablonunda olmayanlar).

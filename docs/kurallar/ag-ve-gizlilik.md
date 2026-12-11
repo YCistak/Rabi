@@ -144,6 +144,16 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   Safety, App Privacy ve `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte
   (profil resmi kimliği ve paylaşılan deneme netleri de arkadaşlara giden veriye eklenir)
   güncellenir (bu dal onlara dokunmadı).
+  **Ortak tur anlık bildirimi** (ikinci bayrak `NEXT_PUBLIC_ODA_BILDIRIM_ADRESI`, boşsa
+  kapalı; `lib/bulut/oda/anlik.ts`): üye odaya girince FCM jetonu (iPhone'da ayrıca canlı
+  etkinlik jetonu) `odaJetonlari/{kod}/{uid}`e yazılır; istemciler okuyamaz, oda bitince
+  silinir. Sahip duraklat/sürdür/yeni turda Cloudflare Worker'a (`sunucu/oda-bildirim`)
+  oda kodu + kimlik jetonu gider; Worker odayı kendisi okur, Google (FCM) ve Apple (APNs)
+  üzerinden "@ad sayacı duraklattı" iletir. FCM jetonu kendiliğinden üretilmez
+  (`firebase_messaging_auto_init_enabled`, `FirebaseMessagingAutoInitEnabled` kapalı);
+  izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
+  metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
+  Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
 
 ## Yasal metinler
 

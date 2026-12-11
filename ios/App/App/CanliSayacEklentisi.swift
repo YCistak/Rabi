@@ -38,10 +38,25 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
     /// turun bitiş zili yine çalar.
     static let bildirimKimligi = "1"
 
+    /// Ortak turun canlı etkinliğinin push jetonu geldi (`CanliSayac.jetonIzle`).
+    static let jetonOlayi = Notification.Name("rabiEtkinlikJetonu")
+
     override public func load() {
         NotificationCenter.default.addObserver(
             self, selector: #selector(komutGeldi(_:)), name: Self.komutOlayi, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(jetonGeldi(_:)), name: Self.jetonOlayi, object: nil
+        )
+        // Uygulama yeniden açıldı: önceki oturumun push jetonlu etkinliği sürüyorsa jetonu yeniden bildirilir.
+        if #available(iOS 16.2, *) {
+            CanliSayac.jetonlariIzle()
+        }
+    }
+
+    @objc private func jetonGeldi(_ bildirim: Notification) {
+        guard let jeton = bildirim.userInfo?["jeton"] as? String else { return }
+        notifyListeners("etkinlikJetonu", data: ["jeton": jeton], retainUntilConsumed: true)
     }
 
     @objc private func komutGeldi(_ bildirim: Notification) {
@@ -101,8 +116,11 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
                 resimler: Array((call.getArray("resimler", String.self) ?? []).prefix(4))
             )
         )
+        // Anlık bildirim açıksa (Worker adresi var) etkinlik push jetonlu
+        // başlar: oda sahibi duraklatınca kart uygulama uyurken de güncellenir.
+        let anlik = call.getBool("anlik") ?? false
         Task {
-            _ = await CanliSayac.baslat(durum, kilitAcik: false)
+            _ = await CanliSayac.baslat(durum, kilitAcik: false, anlik: anlik)
             call.resolve()
         }
     }
@@ -203,7 +221,12 @@ enum CanliSayac {
 
     static var molaMi: Bool { Activity<PomodoroEtkinligi>.activities.first?.content.state.mola ?? false }
 
-    static func baslat(_ durum: PomodoroEtkinligi.ContentState, kilitAcik: Bool) async -> Bool {
+    /// Push jetonlu başlatılmış etkinliğin kimliği: jetonsuz etkinlik
+    /// sonradan jeton alamıyor, anlık bildirim için yenisi kurulmalı.
+    private static let anlikAnahtari = "rabi.canli.anlikEtkinlik"
+    private static var izlenenler = Set<String>()
+
+    static func baslat(_ durum: PomodoroEtkinligi.ContentState, kilitAcik: Bool, anlik: Bool = false) async -> Bool {
         UserDefaults.standard.set(kilitAcik, forKey: kilitAnahtari)
         // Bayatlama bitişte: sayaç sıfıra varınca web uyuyorsa etkinliği
         // kapatacak kimse yok; kart o zaman "Süre doldu" diyor.
@@ -211,19 +234,54 @@ enum CanliSayac {
 
         var etkinlikler = Activity<PomodoroEtkinligi>.activities
         if let mevcut = etkinlikler.first {
-            etkinlikler.removeFirst()
-            for fazla in etkinlikler { await fazla.end(nil, dismissalPolicy: .immediate) }
-            await mevcut.update(icerik)
-            return true
+            let jetonlu = UserDefaults.standard.string(forKey: anlikAnahtari) == mevcut.id
+            if !anlik || jetonlu {
+                etkinlikler.removeFirst()
+                for fazla in etkinlikler { await fazla.end(nil, dismissalPolicy: .immediate) }
+                await mevcut.update(icerik)
+                return true
+            }
+            // Anlık bildirim isteniyor ama kart jetonsuz: yenisiyle değiştirilir.
+            for eski in etkinlikler { await eski.end(nil, dismissalPolicy: .immediate) }
         }
         // Kullanıcı Ayarlar'dan Rabi'nin canlı etkinliklerini kapattıysa
         // istek hata veriyor; tur yine çalışıyor, yalnızca kilit ekranında yok.
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return false }
+        if anlik {
+            // Push yetkisi (aps-environment) olmayan imzada hata verir: jetonsuz dene.
+            if let etkinlik = try? Activity<PomodoroEtkinligi>.request(attributes: PomodoroEtkinligi(), content: icerik, pushType: .token) {
+                UserDefaults.standard.set(etkinlik.id, forKey: anlikAnahtari)
+                jetonIzle(etkinlik)
+                return true
+            }
+        }
         do {
             _ = try Activity<PomodoroEtkinligi>.request(attributes: PomodoroEtkinligi(), content: icerik, pushType: nil)
             return true
         } catch {
             return false
+        }
+    }
+
+    /// Açılışta: süren push jetonlu etkinlik varsa jetonunu yeniden izle.
+    static func jetonlariIzle() {
+        let kimlik = UserDefaults.standard.string(forKey: anlikAnahtari)
+        for etkinlik in Activity<PomodoroEtkinligi>.activities where etkinlik.id == kimlik {
+            jetonIzle(etkinlik)
+        }
+    }
+
+    /// Jeton değişebilir; her yenisi web'e (`etkinlikJetonu`) oradan odaya gider.
+    private static func jetonIzle(_ etkinlik: Activity<PomodoroEtkinligi>) {
+        guard !izlenenler.contains(etkinlik.id) else { return }
+        izlenenler.insert(etkinlik.id)
+        Task {
+            for await veri in etkinlik.pushTokenUpdates {
+                let jeton = veri.map { String(format: "%02x", $0) }.joined()
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: CanliSayacEklentisi.jetonOlayi, object: nil, userInfo: ["jeton": jeton])
+                }
+            }
         }
     }
 
