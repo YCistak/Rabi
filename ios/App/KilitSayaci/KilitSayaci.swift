@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import SwiftUI
+import UIKit
 import WidgetKit
 
 /// Pomodoro sayacının kilit ekranı ve Dynamic Island çizimi (Live Activity).
@@ -293,16 +294,37 @@ private struct Odadakiler: View {
 
     private var yazi: String { "\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")" }
 
+    /// Kimlik biçimi denetlenir: karttaki veri uygulamadan gelse de katalogda
+    /// olmayan bir adla `UIImage(named:)` boş döner, harf çizilir.
+    private func profilResmi(_ sira: Int) -> UIImage? {
+        guard let resimler = oda.resimler, sira < resimler.count else { return nil }
+        let kimlik = resimler[sira]
+        guard kimlik.range(of: "^rabi-[0-9]{2}$", options: .regularExpression) != nil else { return nil }
+        return UIImage(named: kimlik)
+    }
+
     var body: some View {
         HStack(spacing: 5) {
             ForEach(Array(oda.harfler.enumerated()), id: \.offset) { sira, harf in
                 // İlk harf benim.
                 let renk = sira == 0 ? amber : Color.white
-                Text(harf)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(renk)
-                    .frame(width: 24, height: 24)
-                    .background(Circle().fill(renk.opacity(0.22)))
+                // Daire, renk ve boyut harfliyle aynı; yalnız içi resim olur
+                // (kullanıcı istedi, 2026-12-11). Resim `ProfilResimleri`
+                // kataloğunda (`scripts/profil-resmi-uret.mjs`); yoksa harf.
+                if let resim = profilResmi(sira) {
+                    Image(uiImage: resim)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(renk.opacity(0.22)))
+                        .clipShape(Circle())
+                } else {
+                    Text(harf)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(renk)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(renk.opacity(0.22)))
+                }
             }
             if oda.kisi > oda.harfler.count {
                 Text("+\(oda.kisi - oda.harfler.count)")

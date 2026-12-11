@@ -15,6 +15,7 @@ odalar/{kod}
   izinli/u0..u5  slot -> uid        # en çok 6 kişi (sahip dahil), davet bekleyenler dahil
   uyeler/{uid}   ad, durum('calisiyor'|'mola'), katilma   # presence; onDisconnect siler
   sayac          durum, asama, toplam_sn, kalan_sn, baslangic, tur_baslangic, surum
+  resim/{uid}    profil resmi kimliği (^rabi-[0-9]{2}$); yalnız kendisi yazar, en iyi çaba
 sahipOda/{uid}   = kod                                       # tek oda; hesap silme/temizlik için
 ```
 

@@ -27,7 +27,7 @@ type Eklenti = {
     mola: boolean
     kilitAcik: boolean
   }): Promise<{ basladi: boolean }>
-  odaGoster(secenekler: { anahtar: string; sahip: boolean; bitisZamani: number; kalanSaniye: number; toplamSaniye: number; asama: string; mola: boolean; kisi: number; harfler: string[] }): Promise<void>
+  odaGoster(secenekler: { anahtar: string; sahip: boolean; bitisZamani: number; kalanSaniye: number; toplamSaniye: number; asama: string; mola: boolean; kisi: number; harfler: string[]; resimler: string[] }): Promise<void>
   duraklat(): Promise<void>
   bitir(): Promise<void>
   addListener(
@@ -68,6 +68,7 @@ export async function canliSayacOdaGoster(g: OdaSayacGosterimi): Promise<void> {
       mola: g.mola,
       kisi: g.kisi,
       harfler: g.harfler,
+      resimler: g.resimler,
     })
   } catch {
     // Kart çıkmadı; sayaç uygulamada çalışıyor.

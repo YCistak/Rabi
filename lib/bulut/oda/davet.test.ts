@@ -37,7 +37,7 @@ describe('katilmaSorusu', () => {
 })
 
 describe('odaSurmeliMi', () => {
-  const oda = (izinli: string[]): OdaGorunumu => ({ kod: 'A', sahip: 'u1', olusturma: 0, izinli, uyeler: [{ uid: 'u1', kullaniciAdi: 'a', durum: 'calisiyor', katilma: 0 }], sayac: null })
+  const oda = (izinli: string[]): OdaGorunumu => ({ kod: 'A', sahip: 'u1', olusturma: 0, izinli, uyeler: [{ uid: 'u1', kullaniciAdi: 'a', durum: 'calisiyor', katilma: 0 }], sayac: null, resimler: {} })
   it('boş oda kapanır; davetli varsa ya da sayaç işliyorsa sürer', () => {
     expect(odaSurmeliMi(oda(['u1']), { durum: 'bekliyor' })).toBe(false)
     expect(odaSurmeliMi(oda(['u1']), { durum: 'bitti' })).toBe(false)

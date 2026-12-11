@@ -15,6 +15,17 @@ describe('profil resimleri', () => {
     }
   })
 
+  it('her kimliğin iOS kilit ekranı PNG\'si eklentinin kataloğunda var (canlı etkinlik web dosyasına erişemez)', () => {
+    const katalog = join(process.cwd(), 'ios', 'App', 'KilitSayaci', 'ProfilResimleri.xcassets')
+    for (const r of PROFIL_RESIMLERI) {
+      const kume = join(katalog, `${r.kimlik}.imageset`)
+      const icerik = JSON.parse(readFileSync(join(kume, 'Contents.json'), 'utf8')) as { images: Array<{ filename?: string }> }
+      const dosyalar = icerik.images.flatMap((i) => (i.filename ? [i.filename] : []))
+      expect(dosyalar, r.kimlik).toEqual([`${r.kimlik}@2x.png`, `${r.kimlik}@3x.png`])
+      for (const d of dosyalar) expect(statSync(join(kume, d)).size, d).toBeLessThan(8_000)
+    }
+  })
+
   it('kimlikler benzersiz, biçime uyuyor ve üretim betiğindeki listeyle aynı', () => {
     const kimlikler = PROFIL_RESIMLERI.map((r) => r.kimlik)
     expect(new Set(kimlikler).size).toBe(kimlikler.length)

@@ -18,6 +18,7 @@ type Oda = {
   izinli: Set<string>
   uyeler: Map<string, Uye>
   sayac: OdaSayaci | null
+  resimler: Map<string, string>
 }
 
 /**
@@ -107,6 +108,7 @@ export class BellekOdaMerkezi {
       izinli: [...o.izinli],
       uyeler: uyeleriSirala(uyeler),
       sayac: o.sayac ? { ...o.sayac } : null,
+      resimler: Object.fromEntries(o.resimler),
     }
   }
 
@@ -134,6 +136,7 @@ class BellekOda implements OdaServisi {
   private ofset = 0
   private kod: string | null = null
   private durum: OdaDurumu = 'calisiyor'
+  private resim: string | null = null
 
   constructor(
     private readonly m: BellekOdaMerkezi,
@@ -203,6 +206,7 @@ class BellekOda implements OdaServisi {
       izinli: new Set([this.uid]),
       uyeler: new Map(),
       sayac: null,
+      resimler: new Map(),
     })
     this.m.sahipOda.set(this.uid, kod)
     return tamam(kod)
@@ -268,11 +272,22 @@ class BellekOda implements OdaServisi {
     if (!o.izinli.has(this.uid)) return basarisiz('yetki', 'Bu odaya davetli değilsin.')
     if (this.kod && this.kod !== odaKodu) await this.ayril()
     o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum, katilma: this.m.saat() })
+    if (this.resim) o.resimler.set(this.uid, this.resim)
+    else o.resimler.delete(this.uid)
     this.kod = odaKodu
     this.durum = durum
     this.m.davetler.get(this.uid)?.delete(odaKodu)
     this.m.bildir(odaKodu)
     return tamamBos()
+  }
+
+  resmimiBildir(resim: string | null): void {
+    this.resim = resim
+    const o = this.kod ? this.m.odalar.get(this.kod) : undefined
+    if (!o || !this.kod) return
+    if (resim) o.resimler.set(this.uid, resim)
+    else o.resimler.delete(this.uid)
+    this.m.bildir(this.kod)
   }
 
   async durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>> {

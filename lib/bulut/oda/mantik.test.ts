@@ -74,6 +74,7 @@ describe('sahip devri', () => {
     izinli: [],
     uyeler: uyeler.map(([uid, katilma]) => ({ uid, kullaniciAdi: uid, durum: 'calisiyor' as const, katilma })),
     sayac: null,
+    resimler: {},
   })
 
   it('sahip bağlıysa kimse devralmaz', () => {

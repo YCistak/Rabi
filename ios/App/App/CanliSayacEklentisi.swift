@@ -97,7 +97,8 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
                 tur: call.getString("anahtar") ?? "",
                 sahip: call.getBool("sahip") ?? false,
                 kisi: call.getInt("kisi") ?? 1,
-                harfler: Array((call.getArray("harfler", String.self) ?? []).prefix(4))
+                harfler: Array((call.getArray("harfler", String.self) ?? []).prefix(4)),
+                resimler: Array((call.getArray("resimler", String.self) ?? []).prefix(4))
             )
         )
         Task {

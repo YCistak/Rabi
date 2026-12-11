@@ -42,6 +42,10 @@ struct PomodoroEtkinligi: ActivityAttributes {
         var kisi: Int
         /// En çok dört baş harf, ilki ben.
         var harfler: [String]
+        /// `harfler`le aynı sırada profil resmi kimlikleri (`rabi-07`); boşsa
+        /// ya da eklentinin varlıklarında yoksa harf çizilir. İsteğe bağlı: eski
+        /// sürümün başlattığı etkinlik de çözülsün.
+        var resimler: [String]?
     }
 }
 

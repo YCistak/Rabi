@@ -16,7 +16,7 @@ const sayac = (o: Partial<OdaSayaci> = {}): OdaSayaci => ({
   ...o,
 })
 const kayit = (o: Partial<TurKaydi> = {}): TurKaydi => ({ uid: 'B', kod: 'K', sayac: sayac(), ilkKalan: 1500, ayrildi: false, saatFarki: 0, ...o })
-const oda = (s: OdaSayaci | null): OdaGorunumu => ({ kod: 'K', sahip: 'A', olusturma: T0, izinli: ['A', 'B'], uyeler: [], sayac: s })
+const oda = (s: OdaSayaci | null): OdaGorunumu => ({ kod: 'K', sahip: 'A', olusturma: T0, izinli: ['A', 'B'], uyeler: [], sayac: s, resimler: {} })
 const duraklatilmis = sayac({ durum: 'duraklatildi', kalanSn: 900, baslangic: T0 + 10 * DK })
 
 describe('öldürülüp açılan uygulamada saklanmış tur', () => {

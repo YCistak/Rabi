@@ -440,3 +440,30 @@ describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
     await assertFails(getDocs(collectionGroup(a, 'liste')))
   })
 })
+
+describe('RTDB: odadaki profil resmi', () => {
+  const yol = (uid: string) => `odalar/${KOD}/resim/${uid}`
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('izinli üye yalnız kendi resmini, yalnız biçime uyan kimlikle yazar', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-07'))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set('rabi-42'))
+    await assertFails(hesap('B').database().ref(yol('A')).set('rabi-07'))
+    await assertFails(hesap('D').database().ref(yol('D')).set('rabi-07'))
+    await assertFails(hesap('B').database().ref(yol('B')).set('https://x/a.png'))
+    await assertFails(hesap('B').database().ref(yol('B')).set('rabi-7'))
+    await assertFails(hesap('B', false).database().ref(yol('B')).set('rabi-07'))
+  })
+
+  it('kendisi ya da odadaki biri siler; dışarıdan biri silemez; izinliler okur', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-07'))
+    await assertSucceeds(hesap('C').database().ref(`odalar/${KOD}`).get())
+    await assertFails(hesap('D').database().ref(yol('B')).remove())
+    await assertFails(hesap('C').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('A').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-03'))
+    await assertSucceeds(hesap('B').database().ref(yol('B')).remove())
+  })
+})

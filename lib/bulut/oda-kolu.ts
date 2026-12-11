@@ -34,6 +34,8 @@ import { useUygulamaGorunur } from '../gorunurluk'
 import { odaSayaciniGoster, odakKilidiniBitir } from '../odak-kilidi'
 import { SesCalar } from '../ses'
 import type { PomodoroSeans } from '../types'
+import { profilResmiGecerli } from '../profil-resmi'
+import { BEN, resimBul, resimleriIsle, useProfilResmi } from '../profil-resmi-onbellek'
 
 export type OdaFazi = 'kapali' | 'baglaniyor' | 'odada'
 export type OdaBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -251,6 +253,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
         if (g) {
           setSimdi(saatiOku(s))
           for (const u of g.uyeler) gorulen.current.set(u.uid, u.kullaniciAdi)
+          // Arkadaşım olmayan üyenin resmi de halkada görünsün (önbellek tek kaynak).
+          resimleriIsle(Object.entries(g.resimler).filter(([u]) => u !== odaUid.current))
           takip.gorunum(kod, g.sayac)
           setOda(g)
           setFaz('odada')
@@ -277,6 +281,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     servis.current = s
     odaUid.current = kim.uid
     setUid(kim.uid)
+    s.resmimiBildir(resimBul(BEN))
     s.baglan()
     return true
   }, [])
@@ -364,6 +369,12 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     [siraya, gir, kayitlariCoz, takip],
   )
 
+  // Resmimi değiştirirsem odadakiler de görsün.
+  const resmim = useProfilResmi(BEN)
+  useEffect(() => {
+    servis.current?.resmimiBildir(resmim)
+  }, [resmim, faz])
+
   const kod = oda?.kod ?? null
   const sahipMi = Boolean(oda && uid && oda.sahip === uid)
 
@@ -393,6 +404,15 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   const suren = kod && uid && oda && (sayac.durum === 'calisiyor' || sayac.durum === 'duraklatildi')
   const kisiler = suren ? turdakiler(oda, uid, gorulen.current) : []
   const adlar = kisiler.map((k) => k.ad).join(' ')
+  // Resim: önce benim seçimim, sonra üyenin odaya yazdığı, sonra arkadaş özetinden
+  // gelen; bu sürümün tanımadığı kimlik boş kalır, yerli taraf harfi çizer.
+  const resimler = kisiler
+    .map((k) => {
+      if (k.uid === uid) return resimBul(BEN) ?? ''
+      const r = oda?.resimler[k.uid]
+      return (profilResmiGecerli(r) ? r : resimBul(k.uid)) ?? ''
+    })
+    .join(' ')
   const donukKalan = sayac.durum === 'duraklatildi' ? sayac.kalanSn : 0
   useEffect(() => {
     const ad = adlar ? adlar.split(' ') : []
@@ -407,12 +427,13 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
             sahip: sahipMi,
             kisi: ad.length,
             harfler: ad.map((a) => a.charAt(0).toUpperCase()),
+            resimler: resimler.split(' '),
             kiminle: kiminleYaz(ad.slice(1)),
           }
         : null,
       gorunur,
     )
-  }, [gosterim, suren, kod, sayac.surum, sayac.toplamSn, bitisZamani, donukKalan, mola, sahipMi, adlar, gorunur])
+  }, [gosterim, suren, kod, sayac.surum, sayac.toplamSn, bitisZamani, donukKalan, mola, sahipMi, adlar, resimler, gorunur])
   useEffect(() => {
     if (!turAnahtari) return
     calar.current ??= new SesCalar()

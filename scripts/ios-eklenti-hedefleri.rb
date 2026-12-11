@@ -41,6 +41,8 @@ EKLENTILER = [
     kimlik: 'com.fluxifyinteractive.rabi.KilitSayaci',
     kaynaklar: %w[KilitSayaci.swift],
     varliklar: %w[tavsan_yuz.png],
+    # Ortak turdaki kişilerin profil resimleri (`scripts/profil-resmi-uret.mjs`).
+    sonradan_varliklar: %w[ProfilResimleri.xcassets],
     ortak: %w[PomodoroEtkinligi.swift],
     dagitim: '16.2',
   },
@@ -120,6 +122,21 @@ EKLENTILER.each do |e|
   uygulama.add_dependency(hedef)
   dosya = gomme.add_file_reference(hedef.product_reference, true)
   dosya.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
+end
+
+# --- Var olan hedefe sonradan eklenen varlıklar ----------------------------
+#
+# Yukarıdaki döngü var olan hedefe dokunmuyor; hedef kurulduktan sonra eklenen
+# varlıklar (ör. profil resmi kataloğu) burada, yoksa ekleniyor.
+
+EKLENTILER.each do |e|
+  hedef = proje.targets.find { |t| t.name == e[:ad] } or next
+  grup = proje.main_group.children.find { |g| g.respond_to?(:path) && g.path == e[:ad] } or next
+  (e[:sonradan_varliklar] || []).each do |v|
+    next if hedef.resources_build_phase.files_references.any? { |f| f.path == v }
+    dosya = grup.children.find { |f| f.respond_to?(:path) && f.path == v } || grup.new_reference(v)
+    hedef.resources_build_phase.add_file_reference(dosya)
+  end
 end
 
 proje.save

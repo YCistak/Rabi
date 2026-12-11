@@ -1,6 +1,7 @@
 import type { OdaDurumu, OdaGorunumu, OdaSayaci, OdaUyesi, SayacAsamasi, SayacDurumu } from '../arayuzler/oda'
 import { ODA_KAPASITESI, SAYAC_ASAMALARI, SAYAC_DURUMLARI, UYE_DURUMLARI } from '../sozlesme/oda-yollar'
 import { uyeleriSirala } from './mantik'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * RTDB ham verisi ↔ arayüz tipleri (SDK'sız, sınanabilir). Ham veri güvenilmez
@@ -83,5 +84,14 @@ export function odaGorunumuOku(kod: string, ham: unknown): OdaGorunumu | null {
     izinli: izinliOku(o.izinli).map((i) => i.uid),
     uyeler: uyeleriSirala(uyeler),
     sayac: sayacOku(o.sayac),
+    resimler: resimleriOku(o.resim),
   }
+}
+
+/** `resim/{uid}` → uid → kimlik; biçimi bozuk olan atlanır. */
+export function resimleriOku(ham: unknown): Record<string, string> {
+  const o = nesne(ham)
+  const sonuc: Record<string, string> = {}
+  for (const [uid, r] of Object.entries(o ?? {})) if (profilResmiBicimiGecerli(r)) sonuc[uid] = r
+  return sonuc
 }

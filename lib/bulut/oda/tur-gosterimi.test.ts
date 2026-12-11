@@ -11,6 +11,7 @@ const g = (o: Partial<OdaSayacGosterimi> = {}): OdaSayacGosterimi => ({
   sahip: true,
   kisi: 2,
   harfler: ['A', 'M'],
+  resimler: ['rabi-03', ''],
   kiminle: '@mert07 ile',
   ...o,
 })
@@ -29,7 +30,8 @@ describe('kilit ekranındaki ortak sayaç', () => {
     t.guncelle(g({ bitisZamani: 100_900 }), true)
     t.guncelle(g({ kisi: 3, harfler: ['A', 'M', 'E'] }), true)
     t.guncelle(g({ kisi: 3, harfler: ['A', 'M', 'E'], sahip: false }), true)
-    expect(olaylar).toEqual(['goster:2', 'goster:3', 'goster:3'])
+    t.guncelle(g({ kisi: 3, harfler: ['A', 'M', 'E'], sahip: false, resimler: ['rabi-03', 'rabi-07', ''] }), true)
+    expect(olaylar).toEqual(['goster:2', 'goster:3', 'goster:3', 'goster:3'])
   })
 
   it('arkada dolunca kart kalır, öne dönünce kalkar; ayrılınca hemen kalkar', () => {
@@ -56,6 +58,7 @@ describe('kilit ekranındaki ortak sayaç', () => {
       izinli: ['M', 'A', 'E', 'D'],
       uyeler: [uye('M', 'mert07'), uye('A', 'asaf')],
       sayac: null,
+      resimler: {},
     }
     const gorulen = new Map([['E', 'elif'], ['C', 'can']])
     expect(turdakiler(oda, 'A', gorulen).map((k) => k.ad)).toEqual(['asaf', 'mert07', 'elif'])

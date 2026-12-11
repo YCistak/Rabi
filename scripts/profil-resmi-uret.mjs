@@ -23,9 +23,16 @@
  *
  * Çıktı 192×192 (96 piksellik en büyük dairenin iki katı), saydam zeminli
  * WebP. Dairenin zemin rengini uygulama veriyor.
+ *
+ * ## iOS kilit ekranı ve Dynamic Island
+ *
+ * Canlı etkinliği çizen `KilitSayaci` eklentisi web dosyalarına erişemiyor;
+ * aynı kırpım oradaki 24 noktalık daire için küçük PNG olarak eklentinin
+ * varlık kataloğuna da yazılıyor (`ios/App/KilitSayaci/ProfilResimleri.xcassets`,
+ * 48 ve 72 piksel). Kaynak tek: kırpım değişirse ikisi birlikte yeniden üretilir.
  */
 
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -56,6 +63,12 @@ const kaynakKlasoru = join(kok, 'assets/maskot')
 const cikisKlasoru = join(kok, 'public/profil')
 
 const CIKTI = 192
+const katalogKlasoru = join(kok, 'ios/App/KilitSayaci/ProfilResimleri.xcassets')
+/** Canlı etkinlikteki daire 24 nokta: @2x ve @3x. */
+const IOS_OLCEKLER = [
+  { olcek: '2x', piksel: 48 },
+  { olcek: '3x', piksel: 72 },
+]
 const KUTU_ALFA = 8
 
 function kutuBul(rgba, en, boy) {
@@ -96,16 +109,35 @@ async function uret({ kimlik, kaynak, x, y, boyut }) {
     .extend({ ...pay, background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .toBuffer()
 
-  const cikis = join(cikisKlasoru, `${kimlik}.webp`)
-  await sharp(genis)
+  const kare = await sharp(genis)
     .extract({ left: sol + pay.left, top: ust + pay.top, width: kenar, height: kenar })
+    .toBuffer()
+
+  const cikis = join(cikisKlasoru, `${kimlik}.webp`)
+  await sharp(kare)
     .resize(CIKTI, CIKTI, { kernel: 'lanczos3' })
     .webp({ quality: 82, alphaQuality: 90, effort: 6 })
     .toFile(cikis)
+
+  // iOS eklentisinin kataloğu: aynı kare, küçük PNG.
+  const kume = join(katalogKlasoru, `${kimlik}.imageset`)
+  await mkdir(kume, { recursive: true })
+  const images = [{ idiom: 'universal', scale: '1x' }]
+  for (const { olcek, piksel } of IOS_OLCEKLER) {
+    const ad = `${kimlik}@${olcek}.png`
+    await sharp(kare)
+      .resize(piksel, piksel, { kernel: 'lanczos3' })
+      .png({ palette: true, quality: 90, compressionLevel: 9, effort: 10 })
+      .toFile(join(kume, ad))
+    images.push({ filename: ad, idiom: 'universal', scale: olcek })
+  }
+  await writeFile(join(kume, 'Contents.json'), JSON.stringify({ images, info: { author: 'xcode', version: 1 } }, null, 2) + '\n')
   return cikis
 }
 
 await mkdir(cikisKlasoru, { recursive: true })
+await mkdir(katalogKlasoru, { recursive: true })
+await writeFile(join(katalogKlasoru, 'Contents.json'), JSON.stringify({ info: { author: 'xcode', version: 1 } }, null, 2) + '\n')
 for (const resim of PROFIL_RESIMLERI) {
   console.log(await uret(resim))
 }

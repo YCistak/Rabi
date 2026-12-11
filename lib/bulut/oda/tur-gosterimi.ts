@@ -19,6 +19,11 @@ export type OdaSayacGosterimi = {
   kisi: number
   /** Odadakilerin baş harfleri; yerli taraf en çok dördünü çizer. */
   harfler: string[]
+  /**
+   * `harfler` ile aynı sırada profil resmi kimlikleri (`rabi-07`); resmi
+   * olmayan ya da bu sürümün tanımadığı kişide boş metin, yerli taraf harfi çizer.
+   */
+  resimler: string[]
   /** "@mert07 ve 1 kişiyle"; odada yalnızsam boş. */
   kiminle: string
 }
@@ -84,5 +89,5 @@ function ayni(a: OdaSayacGosterimi, b: OdaSayacGosterimi): boolean {
     a.bitisZamani === null || b.bitisZamani === null
       ? a.bitisZamani === b.bitisZamani && a.kalanSaniye === b.kalanSaniye
       : Math.abs(a.bitisZamani - b.bitisZamani) <= SAPMA_MS
-  return zaman && a.anahtar === b.anahtar && a.mola === b.mola && a.sahip === b.sahip && a.kisi === b.kisi && a.kiminle === b.kiminle && a.harfler.join() === b.harfler.join()
+  return zaman && a.anahtar === b.anahtar && a.mola === b.mola && a.sahip === b.sahip && a.kisi === b.kisi && a.kiminle === b.kiminle && a.harfler.join() === b.harfler.join() && a.resimler.join() === b.resimler.join()
 }

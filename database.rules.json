@@ -73,6 +73,12 @@
             ".validate": false
           }
         },
+        "resim": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com') && (root.child('odalar').child($kod).child('izinli').child('u0').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u1').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u2').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u3').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u4').val() === auth.uid || root.child('odalar').child($kod).child('izinli').child('u5').val() === auth.uid)) || auth != null && !newData.exists() && (root.child('odalar').child($kod).child('sahip').val() === auth.uid || root.child('odalar').child($kod).child('uyeler').child(auth.uid).exists())",
+            ".validate": "newData.isString() && newData.val().matches(/^rabi-[0-9]{2}$/)"
+          }
+        },
         "$diger": {
           ".validate": false
         }

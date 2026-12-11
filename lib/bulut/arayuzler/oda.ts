@@ -49,6 +49,12 @@ export interface OdaGorunumu {
   /** Şu an bağlı olanlar; katılma sırasına göre. */
   uyeler: OdaUyesi[]
   sayac: OdaSayaci | null
+  /**
+   * uid → profil resmi kimliği (`rabi-07`), üyenin kendi yazdığı. Odadakiler
+   * birbirinin arkadaşı olmayabilir; resim arkadaş özetinden gelmeyince buradan
+   * okunur. Bilinmeyen kimlik çizerken harfe düşer.
+   */
+  resimler: Record<string, string>
 }
 
 export interface OdaDavetiKaydi {
@@ -97,6 +103,11 @@ export interface OdaServisi {
    * daveti siler. Bağlantı geri gelince üyelik kendiliğinden yeniden yazılır.
    */
   katil(odaKodu: string, durum: OdaDurumu): Promise<Sonuc<void>>
+  /**
+   * Kendi profil resmim (`null`: seçilmemiş). Odaya girerken ve yeniden girerken
+   * odaya yazılır; yazılamazsa (eski kural) sessizce geçilir, harf görünür.
+   */
+  resmimiBildir(resim: string | null): void
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
   /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */
   odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void

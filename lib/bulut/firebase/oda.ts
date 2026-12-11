@@ -27,7 +27,7 @@ import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } 
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
 import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
-import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
+import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 import { veritabaniAl } from './veritabani'
@@ -93,6 +93,7 @@ class RtdbOda implements OdaServisi {
   private baglantiAboneligi: (() => void) | null = null
   private bagli = false
   private durum: OdaDurumu = 'calisiyor'
+  private resim: string | null = null
   /** Kopan bağlantıdan sonra odaya yeniden giriş; `tazele` bunu bekler. */
   private yenidenGiris: Promise<void> | null = null
   private girisBekleyenler: Array<() => void> = []
@@ -141,6 +142,7 @@ class RtdbOda implements OdaServisi {
       // Bu sırada ayrılındıysa üyeliği geri yazma.
       if (this.kod !== kod) return
       await set(uyeRef, uyeYaz(this.ad, this.durum, serverTimestamp()))
+      this.resmiYaz(kod)
     })()
     this.yenidenGiris = is
     // Oda silinmiş ya da izin kalkmışsa bunu `odayiDinle` bildirir.
@@ -172,6 +174,22 @@ class RtdbOda implements OdaServisi {
       await baglandi
       await this.yenidenGiris
     })
+  }
+
+  /**
+   * Profil resmi en iyi çabayla yazılır: kural henüz yayımlanmamışsa (eski
+   * kural `resim`i tanımıyor) yazım reddedilir, odaya giriş etkilenmez.
+   */
+  private resmiYaz(kod: string, silinsin = false): void {
+    const r = ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_RESIM}/${this.uid}`)
+    if (this.resim) void set(r, this.resim).catch(() => undefined)
+    else if (silinsin) void remove(r).catch(() => undefined)
+  }
+
+  resmimiBildir(resim: string | null): void {
+    if (resim === this.resim) return
+    this.resim = resim
+    if (this.kod) this.resmiYaz(this.kod, true)
   }
 
   private uyeRef(kod: string) {
@@ -343,6 +361,7 @@ class RtdbOda implements OdaServisi {
       this.kod = odaKodu
       this.durum = durum
       this.yenidenGiris = null
+      this.resmiYaz(odaKodu)
       await deleteDoc(this.davetRef(this.uid, odaKodu)).catch(() => undefined)
     })
   }
