@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
 import { sesliMetniCoz, type SesliKip } from './sesli-giris'
 import { aileSoyleyisleri, CEVAP_HAVUZU, cevapSec, doldur, type CevapAilesi } from './sesli-cevap-havuzu'
-import { rabiCevabi } from './sesli-sohbet'
+import { adaEkle, rabiCevabi } from './sesli-sohbet'
 
 const AILELER = Object.keys(CEVAP_HAVUZU) as CevapAilesi[]
 const yerTutuculari = (kalip: string) => [...new Set([...kalip.matchAll(/\{(\w+)\}/g)].map((e) => e[1]!))].sort()
@@ -33,6 +33,7 @@ const ORNEK_DEGERLER = {
   dersDen: "Matematik'ten",
   dersDe: "Kimya'da",
   sayi: 25,
+  ornekYanlis: 3,
 }
 
 describe('cevap havuzu — biçim', () => {
@@ -64,10 +65,10 @@ describe('cevap havuzu — biçim', () => {
   it('bilgi taşıyan aileler bilgiyi her söyleyişte korur', () => {
     const hepsi = (aile: CevapAilesi, desen: RegExp) =>
       expect(aileSoyleyisleri(aile, ORNEK_DEGERLER).filter((c) => !desen.test(c)), aile).toEqual([])
-    for (const aile of ['anlasilmayanOrnek', 'anlasilmayanKisa', 'anlasilmayanUzun'] as const) hepsi(aile, /anlayamadım/)
+    for (const aile of ['anlasilmayanOrnek', 'denemeAnlasilmayanOrnek', 'anlasilmayanKisa', 'anlasilmayanUzun'] as const) hepsi(aile, /anlayamadım/)
     hepsi('anlasilmayanKisa', /otuz beş sosyoloji/)
     hepsi('anlasilmayanUzun', /kimyadan çözdüğüm soruların…/)
-    for (const aile of ['yardim', 'denemeYardim', 'anlasilmayanOrnek'] as const) hepsi(aile, /“[^”]*\d[^”]*”/)
+    for (const aile of ['yardim', 'denemeYardim', 'anlasilmayanOrnek', 'denemeAnlasilmayanOrnek'] as const) hepsi(aile, /“[^”]*\d[^”]*”/)
     hepsi('denemeYardim', /doğru|yanlış/)
     hepsi('yanlisYerDeneme', /Denemeler'deki ‘Rabi'ye anlat’/)
     hepsi('denemePlaniSoruKipinde', /Denemeler'deki ‘Rabi'ye anlat’/)
@@ -81,7 +82,7 @@ describe('cevap havuzu — biçim', () => {
     // "Evet" cevabı doğru sayılır (takip): soru hep "doğru mu" sorusudur.
     hepsi('dersTekSayiDogruMu', /^[^“]*(?:doğru mu\?|doğru sayısını mı|doğru sayısı mı|doğrusu mu\?|doğruysa)/)
     hepsi('dersTekSayiDogruMu', /^[^“]*Matematik/)
-    hepsi('dersTekSayiDogruMu', /“Matematik 25 doğru 5 yanlış”/)
+    hepsi('dersTekSayiDogruMu', /“Matematik 25 doğru 3 yanlış”/)
     hepsi('dersSoruSayisi', /Matematik'ten .*soru/)
     hepsi('dersDogruYanlis', /Kimya'da .*doğru.*yanlış/)
     hepsi('derssizSayi', /\b25 soru/)
@@ -99,7 +100,7 @@ describe('cevap havuzu — biçim', () => {
   it('özetlerde veri başta kalır', () => {
     const veriBasta = (aile: CevapAilesi, bas: string) =>
       expect(aileSoyleyisleri(aile, ORNEK_DEGERLER).filter((c) => !c.startsWith(bas)), aile).toEqual([])
-    veriBasta('soruTekDers', 'Matematik 40 soru, ')
+    veriBasta('soruTekDers', 'Matematik 40 soru. ')
     veriBasta('soruTekDersSonuclu', 'Matematik 40 soru, 32 doğru 8 yanlış. ')
     veriBasta('soruCokDers', 'Matematik 40, Kimya 30 soru. ')
     veriBasta('soruCokDersFazla', 'Matematik 40, Kimya 30 soru ve 2 ders daha. ')
@@ -174,5 +175,90 @@ describe('cevap havuzu — kullanıcı metni', () => {
     for (const aile of ['anlasilmayanKisa', 'anlasilmayanUzun'] as const) {
       expect(CEVAP_HAVUZU[aile].filter((kalip) => kalip.startsWith('{')), aile).toEqual([])
     }
+  })
+})
+
+describe('cevap havuzu — doğallık', () => {
+  const sablonlar = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
+  const ornekler = (aile: CevapAilesi) =>
+    aileSoyleyisleri(aile, ORNEK_DEGERLER).flatMap((c) => [...c.matchAll(/“([^”]+)”/g)].map((e) => e[1]!))
+
+  it('anlaşılmayan örnekleri kendi kipinde gerçekten çözülür (öteki ekrana yönlendirilmez)', () => {
+    for (const ornek of ornekler('anlasilmayanOrnek')) {
+      const c = sesliMetniCoz(ornek, { sablonlar, varsayilanSablonId: 'tyt', kip: 'soru' })
+      expect(c.yanlisYer, ornek).toBeUndefined()
+      expect(c.sorular.length, ornek).toBeGreaterThan(0)
+    }
+    for (const ornek of ornekler('denemeAnlasilmayanOrnek')) {
+      const c = sesliMetniCoz(ornek, { sablonlar, varsayilanSablonId: 'tyt', kip: 'deneme' })
+      expect(c.yanlisYer, ornek).toBeUndefined()
+      expect((c.deneme?.dersler.length ?? 0) + (c.deneme?.toplu?.length ?? 0), ornek).toBeGreaterThan(0)
+    }
+  })
+
+  it('denemede ders + tek sayı örneği dersin soru sayısını aşmaz (7 soruluk Fizik)', () => {
+    const cevap = (metin: string) =>
+      rabiCevabi(sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: 'tyt', kip: 'deneme' }), {
+        sablonlar,
+        mesajSirasi: 0,
+        hedefeKalan: null,
+        metin,
+        kip: 'deneme',
+      }).join(' ')
+    const fizik = cevap('fizik 6')
+    expect(fizik).toMatch(/Fizik 6 doğru 1 yanlış/)
+    expect(cevap('türkçe 38')).toMatch(/Türkçe 38 doğru 2 yanlış/)
+  })
+
+  it('çoğul olabilen {liste} tekil zamirle anılmaz', () => {
+    for (const aile of ['denemedeYok', 'denemedeDersYapilmadi', 'soruDersYapilmadi'] as const) {
+      expect(CEVAP_HAVUZU[aile].filter((c) => /\bonu\b/.test(c)), aile).toEqual([])
+    }
+  })
+
+  it('"evet" cevabı tuzağa düşürmez: teselli ve moral cümleleri evet/hayır sorusu sormaz', () => {
+    for (const aile of ['cozmedim', 'moral', 'denemeMoral', 'hal'] as const) {
+      expect(CEVAP_HAVUZU[aile].filter((c) => /\b(?:mı|mi|mu|mü|misin|mısın)\?|nasılsın/.test(c)), aile).toEqual([])
+    }
+  })
+
+  it('eksik bilgi soran aileler her söyleyişte gerçekten soru sorar', () => {
+    const soranlar = [
+      'dersSoruSayisi', 'dersDogruYanlis', 'dersTekSayiDogruMu', 'duzeltmeHangiDersDeneme', 'duzeltmeHangiDersSoru',
+      'derssizSayi', 'denemeDerssizSonuc', 'soruDerssizSonuc', 'sureYerineSoru', 'testYerineSoru', 'grupHangiDers',
+      'grupNetYerineDogruYanlis', 'kayitDisiSayi', 'denemeKayitDisiSayi',
+    ] as const
+    for (const aile of soranlar) expect(CEVAP_HAVUZU[aile].filter((c) => !c.includes('?')), aile).toEqual([])
+  })
+
+  it('kayıt akışını yanlış anlatmaz', () => {
+    for (const aile of AILELER) {
+      expect(
+        aileSoyleyisleri(aile, ORNEK_DEGERLER).filter((c) => /hemen denemeye|gerisini (?:ben )?hallederim|kayıt dışı|kaydetmiyorum/i.test(c)),
+        aile,
+      ).toEqual([])
+    }
+  })
+})
+
+describe('adaEkle — rakamla biten adlar', () => {
+  it.each([
+    ['Coğrafya-1', 'de', "Coğrafya-1'de"],
+    ['Coğrafya-2', 'den', "Coğrafya-2'den"],
+    ['Tarih-1', 'de', "Tarih-1'de"],
+    ['Tarih-2', 'den', "Tarih-2'den"],
+    ['Fizik 3', 'de', "Fizik 3'te"],
+    ['Deneme 4', 'den', "Deneme 4'ten"],
+    ['Test 6', 'de', "Test 6'da"],
+    ['Test 9', 'den', "Test 9'dan"],
+    ['Test 10', 'de', "Test 10'da"],
+    ['Test 40', 'den', "Test 40'tan"],
+    ['Test 100', 'de', "Test 100'de"],
+    ['Kimya', 'de', "Kimya'da"],
+    ['Fizik', 'den', "Fizik'ten"],
+    ['Din Kültürü', 'de', "Din Kültürü'nde"],
+    ['Sosyal', 'den', "Sosyal'den"],
+  ] as const)('%s + -%s → %s', (ad, ek, beklenen) => {
+    expect(adaEkle(ad, ek)).toBe(beklenen)
   })
 })

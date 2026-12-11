@@ -157,7 +157,7 @@ describe('eksik bilgi: yönlendirici soru', () => {
   })
 
   it('denemede ders + tek sayı → doğru mu diye sorar', () => {
-    havuzdan(cevap('türkçe 25', 'deneme'), 'dersTekSayiDogruMu', { ders: 'Türkçe', sayi: 25 })
+    havuzdan(cevap('türkçe 25', 'deneme'), 'dersTekSayiDogruMu', { ders: 'Türkçe', sayi: 25, ornekYanlis: 3 })
   })
 
   it('süre ve test adedi → soru sayısını sorar', () => {

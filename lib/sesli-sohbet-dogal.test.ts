@@ -20,7 +20,7 @@ const ORNEKLER: DogalOrnek[] = [
   ...Array.from({ length: 24 }, (_, sira) => ({
     metin: `Merhaba abi bugün ${30 + sira} tane matematik sorusu çözdüm`,
     sorular: [{ ders: 'Matematik', toplam: 30 + sira, dogru: 0, yanlis: 0 }],
-    cevapta: new RegExp(`^Merhaba.* Matematik ${30 + sira} soru, `),
+    cevapta: new RegExp(`^Merhaba.* Matematik ${30 + sira} soru\\. `),
   })),
   ...['Merhaba', 'Selam kanka', 'Nasılsın hocam', 'Sağ ol abi', 'Görüşürüz', 'Bugün hiç soru çözmedim', 'Bugün çalışmadım', 'Bir şey yapmadım', 'Boş geçti', 'Çok yoruldum', 'Sıkıldım', 'Canım sıkkın', 'Yapamıyorum', 'Motivasyonum yok', 'Stresliyim', 'Ne yapabilirsin', 'Nasıl kullanılır', 'Ne diyeyim', 'Yardım eder misin', 'İyi geceler'].map((metin) => ({ metin, sorular: [] })),
   ...Array.from({ length: 20 }, () => ({

@@ -467,7 +467,8 @@ export function rabiCevabi(
     if (secenek.metin && takipSozcukleri(secenek.metin).some((sozcuk) => /\d/.test(sozcuk))) {
       return [cevapUret(secenek.kip === 'deneme' ? 'denemeKayitDisiSayi' : 'kayitDisiSayi', sira, tohum)]
     }
-    return [cevapUret('anlasilmayanOrnek', sira, tohum)]
+    // Örnek kipte geçerli olmalı: soru kipinde deneme örneği, denemede günlük soru örneği reddedilirdi.
+    return [cevapUret(secenek.kip === 'deneme' ? 'denemeAnlasilmayanOrnek' : 'anlasilmayanOrnek', sira, tohum)]
   }
 
   const karsilama = niyet && !YALNIZ_VERISIZ_NIYETLER.has(niyet) ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip) : ''
@@ -766,16 +767,32 @@ function sablonDersi(ad: SesliAd, sablon: Sablon | undefined): Sablon['dersler']
   return adaylar.length === 1 ? adaylar[0]! : null
 }
 
-/** Türkçe ayrılma (-den) ya da bulunma (-de) ekini kesme işaretiyle ekler: Kimya'dan, Fizik'te, Din Kültürü'nde. */
-function adaEkle(ad: string, ek: 'den' | 'de'): string {
-  const kucuk = ad.toLocaleLowerCase('tr-TR')
+/** Rakamların okunuşu: ek, rakamın yazılışına değil okunuşuna uyar (Coğrafya-1'de, Tarih-3'te). */
+const RAKAM_OKUNUSU = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz']
+const ONLUK_OKUNUSU = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan']
+
+/** Sayının okunuşunun son sözcüğü: ek yalnız ona bakar ("12" → "iki", "40" → "kırk", "100" → "yüz"). */
+function sayiSonSozcugu(rakamlar: string): string {
+  const birler = Number(rakamlar.at(-1))
+  if (birler !== 0) return RAKAM_OKUNUSU[birler]!
+  const onlar = Number(rakamlar.at(-2) ?? '0')
+  if (onlar !== 0) return ONLUK_OKUNUSU[onlar]!
+  if (rakamlar.length === 1 || /^0+$/.test(rakamlar)) return 'sıfır'
+  return Number(rakamlar.at(-3) ?? '0') !== 0 ? 'yüz' : 'bin'
+}
+
+/** Türkçe ayrılma (-den) ya da bulunma (-de) ekini kesme işaretiyle ekler: Kimya'dan, Fizik'te, Din Kültürü'nde, Coğrafya-1'de. */
+export function adaEkle(ad: string, ek: 'den' | 'de'): string {
+  const rakamlar = /\d+$/.exec(ad)?.[0]
+  // Rakamla biten adda ek rakamın okunuşuna göre gelir; önceki sözcüğe bakılırsa "Coğrafya-1'da" çıkıyordu.
+  const kucuk = rakamlar ? sayiSonSozcugu(rakamlar) : ad.toLocaleLowerCase('tr-TR')
   const sonUnlu = kucuk.match(/[aeıioöuü]/g)?.at(-1) ?? 'e'
   const sonHarf = kucuk.at(-1) ?? ''
   // "Sosyal" ince l'li alıntıdır, ek ince ünlü alır: Sosyal'de, Sosyal'den.
   const unlu = 'aıou'.includes(sonUnlu) && !/sosyal$/.test(kucuk) ? 'a' : 'e'
   const unluyleBiter = 'aeıioöuü'.includes(sonHarf)
-  // Tamlama (Din Kültürü) iyelik "n"si alır; tek sözcük ünlüyle bitse de almaz (Kimya'da).
-  const n = unluyleBiter && /\s/.test(ad) ? 'n' : ''
+  // Tamlama (Din Kültürü) iyelik "n"si alır; tek sözcük ünlüyle bitse de almaz (Kimya'da). Sayı iyelik almaz.
+  const n = !rakamlar && unluyleBiter && /\s/.test(ad) ? 'n' : ''
   const d = !n && 'çfhkpsşt'.includes(sonHarf) ? 't' : 'd'
   return `${ad}'${n}${d}${unlu}${ek === 'den' ? 'n' : ''}`
 }
@@ -981,6 +998,23 @@ function denemeTurOnayi(
 }
 
 /**
+ * Örnek cümledeki yanlış sayısı: doğru + yanlış dersin soru sayısını aşmasın.
+ * Sabit "5 yanlış" 7 soruluk Fizik'te "Fizik 6 doğru 5 yanlış" gibi olmayan bir
+ * sonuç öneriyordu. Soru sayısı bilinmiyorsa küçük bir sayı yeter.
+ */
+function ornekYanlisSayisi(dogru: number, soruSayisi: number | undefined): number {
+  if (soruSayisi === undefined) return 2
+  return Math.max(0, Math.min(3, soruSayisi - dogru))
+}
+
+/** Hangi dersin düzeltileceği bilinmiyor; denemede örnek 40 soruluk matematiğe göre kurulur. */
+function duzeltmeHangiDers(deneme: boolean, sira: number, metin: string, sayi: number): string {
+  return deneme
+    ? cevapUret('duzeltmeHangiDersDeneme', sira, metin, { sayi, ornekYanlis: ornekYanlisSayisi(sayi, 40) })
+    : cevapUret('duzeltmeHangiDersSoru', sira, metin, { sayi })
+}
+
+/**
  * Veri çıkmayan kısa mesajda eksik olanı soran yönlendirici cevap. "Anlayamadım"
  * yerine öğrenciye ne söylemesi gerektiğini gösterir; bulunamazsa `null`.
  */
@@ -1022,13 +1056,18 @@ function eksikBilgiSorusu(
     const dersParcasi = sonSayi ? yalnizDers(sozcukler.slice(0, -1)) : null
     if (sonSayi && dersParcasi) {
       const ad = gorunenAd(dersParcasi, kip, sablon)
-      return cevapUret('dersTekSayiDogruMu', sira, metin, { ders: ad, sayi: sonSayi })
+      const soruSayisi = sablonDersi(dersParcasi, sablon)?.soruSayisi
+      return cevapUret('dersTekSayiDogruMu', sira, metin, {
+        ders: ad,
+        sayi: sonSayi,
+        ornekYanlis: ornekYanlisSayisi(Number(sonSayi), soruSayisi),
+      })
     }
   }
 
   const sayiDuzeltme = DUZELTME_SAYI.exec(sade)
   if (sayiDuzeltme) {
-    return cevapUret(deneme ? 'duzeltmeHangiDersDeneme' : 'duzeltmeHangiDersSoru', sira, metin, { sayi: sayiDuzeltme[2]! })
+    return duzeltmeHangiDers(deneme, sira, metin, Number(sayiDuzeltme[2]!))
   }
   const dersDuzeltme = dersDuzeltmesi(sozcukler)
   if (dersDuzeltme) {
@@ -1049,7 +1088,7 @@ function eksikBilgiSorusu(
   // Bağlanamayan tek sayılık düzeltme ("45 olacak"): neyin düzeltileceği bilinmiyor, sorulur.
   const duzeltme = sayiDuzeltmesi(metin)
   if (duzeltme) {
-    return cevapUret(deneme ? 'duzeltmeHangiDersDeneme' : 'duzeltmeHangiDersSoru', sira, metin, { sayi: duzeltme.sayi })
+    return duzeltmeHangiDers(deneme, sira, metin, duzeltme.sayi)
   }
   return null
 }
