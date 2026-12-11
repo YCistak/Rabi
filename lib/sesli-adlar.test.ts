@@ -25,6 +25,8 @@ const AD_BICIMLERI = [
 const SORU_DURUMU = { sablonlar: HAZIR_SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' as const }
 
 describe('sesli ad tablosu', () => {
+  // Üretici test: her ad × ek biçimi için çözücüyü çağırır (binlerce çağrı); tam takım paralel
+  // çalışırken varsayılan 5 sn yetmez, deneme kipindeki kardeşi gibi geniş süre alır.
   it('her günlük ders adı ve ek biçimini Soru Takibi’nde kanonik derse yazar', () => {
     for (const ad of SESLI_SORU_ADLARI) {
       for (const bicim of AD_BICIMLERI) {
@@ -34,7 +36,7 @@ describe('sesli ad tablosu', () => {
         ])
       }
     }
-  })
+  }, 60_000)
 
   it('her şablonda geçerli ders/grup adını ve bütün ek biçimlerini deneme sonucuna yazar', () => {
     for (const sablon of HAZIR_SABLONLAR) {
