@@ -34,6 +34,27 @@ describe('sesli açılış havuzu', () => {
     }
   })
 
+  it('kart yalnız önizleme: göndermeden not alındığı izlenimi vermez', () => {
+    for (const aile of AILELER) {
+      for (const metin of ACILIS_HAVUZU[aile]) {
+        expect(metin.toLocaleLowerCase('tr-TR'), metin).not.toMatch(/not al(?:ıyorum|ayım)|yazıyorum|topluyorum|toplarım|not düşerim|listeliyorum|buraya alırım/)
+      }
+    }
+  })
+
+  it('doğallık: yanlış ek, yazılımcı dili ve kipe uymayan yönlendirme yok', () => {
+    const hepsi = AILELER.flatMap((aile) => ACILIS_HAVUZU[aile].map((metin) => ({ aile, metin })))
+    for (const { aile, metin } of hepsi) {
+      // Bir yerde anlatılır: "Denemeler’den anlatabilirsin" değil "Denemeler’de".
+      expect(metin, metin).not.toMatch(/(?:Denemeler|Soru Takibi)’n?den anlat/)
+      expect(metin, metin).not.toMatch(/eşleştir|netleştir|\bait\b|sınıf düzeyi|açayım/)
+      // Deneme sonucu net değil doğru/yanlışla anlatılır.
+      if (aile === 'denemeAcilis' || aile === 'denemeDavet' || aile === 'yanlisYerDeneme') expect(metin, metin).not.toMatch(/\bnet/i)
+    }
+    // yaziBos iki kipte de çıkar: denemede "ders ve sayı" yetmez, öyle vaat edilmez.
+    for (const metin of ACILIS_HAVUZU.yaziBos) expect(metin, metin).not.toMatch(/ders (?:adını )?ve sayıyı yazınca/i)
+  })
+
   it('eski tek cümleler havuzun ilk söyleyişi olarak durur', () => {
     expect(ACILIS_HAVUZU.soruAcilis[0]).toBe('Bugün ne çözdün?')
     expect(ACILIS_HAVUZU.denemeAcilis[0]).toBe('Hangi denemeye girdin?')
