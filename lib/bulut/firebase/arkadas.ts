@@ -42,10 +42,11 @@ import {
   SIKAYET_SEBEPLERI,
   type SikayetSebebi,
 } from '../sozlesme/arkadas-yollar'
-import { gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
+import { denemelerOku, denemelerYaz, gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
 import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
@@ -86,6 +87,10 @@ export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string
     seri: o.seri,
     rekorlar: o.rekorlar.map((r) => ({ o: r.oyun, d: r.dogru })),
     gunler: gunlerYaz(o.gunler),
+    // Anahtar kapalıysa ya da deneme yoksa alan hiç yazılmaz; belge bütün
+    // olarak değiştiği için eski netler de düşer.
+    ...(o.denemeler && o.denemeler.length > 0 ? { denemeler: denemelerYaz(o.denemeler) } : {}),
+    ...(profilResmiBicimiGecerli(o.resim) ? { resim: o.resim } : {}),
   }
 }
 
@@ -98,6 +103,7 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
       if (typeof r?.o === 'string' && typeof r?.d === 'number') rekorlar.push({ oyun: r.o, dogru: r.d })
     }
   }
+  const denemeler = denemelerOku(d.denemeler)
   return {
     uid,
     kullaniciAdi: d.kullanici_adi,
@@ -107,8 +113,51 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
     rozetSayisi: typeof d.rozet_sayisi === 'number' ? d.rozet_sayisi : 0,
     seri: typeof d.seri === 'number' ? d.seri : 0,
     rekorlar,
+    ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}),
     guncelleme: guncellemeMs,
   }
+}
+
+/** Bu oturumda yayındaki kuralın reddettiği isteğe bağlı özet alanları. */
+export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
+
+/**
+ * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
+ * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Reddedilen alan
+ * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
+ * yazılmaya devam eder, seçim yalnız bu cihazda kalır. Önce en yeni alan
+ * (resim) düşer. Alan kalmadıysa hata olduğu gibi döner.
+ */
+export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
+  let gonderilen = o
+  if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
+  if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
+  for (;;) {
+    try {
+      await yaz(gonderilen)
+      return
+    } catch (hata) {
+      if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+      if (gonderilen.resim !== undefined) {
+        reddedilen.resim = true
+        gonderilen = resimsiz(gonderilen)
+      } else if (gonderilen.denemeler !== undefined) {
+        reddedilen.denemeler = true
+        gonderilen = netsiz(gonderilen)
+      } else {
+        throw hata
+      }
+    }
+  }
+}
+
+function resimsiz({ resim: _r, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
+}
+
+function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
 }
 
 function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
@@ -129,6 +178,12 @@ function profilDto(uid: string, d: DocumentData): Profil | null {
 
 class FirestoreArkadas implements ArkadasServisi {
   private profilOnbellegi: Profil | null = null
+  /**
+   * Yayındaki kurallar `denemeler` alanını henüz tanımıyorsa (eski kural) bütün
+   * özet yazımı reddedilir. Bir kez reddedilince bu oturumda alan gönderilmez:
+   * haftalık özet eskisi gibi yazılmaya devam eder.
+   */
+  private readonly reddedilen: ReddedilenAlanlar = { denemeler: false, resim: false }
 
   constructor(
     private readonly uid: string,
@@ -380,11 +435,13 @@ class FirestoreArkadas implements ArkadasServisi {
         if (e) eski = { uid: e.uid, haftaKodu: e.haftaKodu, baslangic: e.baslangic, gunler: e.gunler, rozetSayisi: e.rozetSayisi, seri: e.seri, rekorlar: e.rekorlar }
       }
       const birlesik = ozetleriBirlestir(eski, o)
-      await setDoc(ref, {
-        ...ozetBelgesi(birlesik, ad),
-        baslangic: Timestamp.fromMillis(o.baslangic),
-        guncelleme: serverTimestamp(),
-      })
+      const yaz = (x: OzetGirdisi) =>
+        setDoc(ref, {
+          ...ozetBelgesi(x, ad),
+          baslangic: Timestamp.fromMillis(o.baslangic),
+          guncelleme: serverTimestamp(),
+        })
+      await alanDurerekYaz(birlesik, yaz, this.reddedilen)
     })
   }
 

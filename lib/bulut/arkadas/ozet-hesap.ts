@@ -1,10 +1,11 @@
-import type { GunlukKayit, OyunKayitlari, OyunTurKaydi, PomodoroSeans } from '../../types'
+import type { Deneme, GunlukKayit, OyunKayitlari, OyunTurKaydi, PomodoroSeans, Sablon } from '../../types'
 import { gunKaydir, tariheCevir, tariheYaz } from '../../utils'
-import { gunOzeti } from '../../hesap'
+import { denemeOzeti, gunOzeti, tarihSirala } from '../../hesap'
 import { hedefSerisi } from '../../gunun-hali'
-import type { GunOzeti, HaftalikOzet, OyunRekoru, OzetGirdisi } from '../arayuzler/arkadas'
-import { GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, REKOR_EN_SAYI, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
+import type { GunOzeti, HaftalikOzet, OyunRekoru, OzetGirdisi, PaylasilanDeneme } from '../arayuzler/arkadas'
+import { DENEME_NET_EN_COK, DENEME_NOKTA_EN_COK, GUN_ALANLARI, GUN_TAVANLARI, OYUN_KIMLIKLERI_KURAL, REKOR_EN_COK, REKOR_EN_SAYI, ROZET_EN_COK, SERI_EN_COK } from '../sozlesme/arkadas-yollar'
 import type { SoruSayaci } from './soru-sayaci'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * Arkadaş özetinin hesabı — saf, yerel veriden. Sunucu yok: Rules yalnız
@@ -25,6 +26,13 @@ export type YerelOzetVerisi = {
   /** Kazanılmış rozet sayısı (`rabi-rozetler` uzunluğu). */
   rozetSayisi: number
   gunlukHedef: number
+  /** Deneme netleri yalnız `denemePaylas` açıksa özete girer. */
+  denemeler: Deneme[]
+  sablonlar: Sablon[]
+  /** Ayarlar → "Deneme netlerim" (varsayılan açık, `Ayarlar.denemePaylas`). */
+  denemePaylas: boolean
+  /** Ayarlar → profil resmi; seçilmediyse `null`. */
+  profilResmi?: string | null
 }
 
 const bosGun = (): GunOzeti => ({ st: 0, sb: 0, oy: 0, pdk: 0, pad: 0, tur: 0, osn: 0 })
@@ -91,6 +99,7 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
     if (typeof r === 'number' && r > 0) adaylar.push({ oyun: id, dogru: kirp(r, REKOR_EN_COK) })
   }
   const rekorlar = enIyiRekorlar(adaylar)
+  const denemeler = veri.denemePaylas ? paylasilanDenemeler(veri.denemeler, veri.sablonlar) : []
 
   return {
     uid,
@@ -100,7 +109,33 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
     rozetSayisi: kirp(veri.rozetSayisi, ROZET_EN_COK),
     seri: kirp(seri, SERI_EN_COK),
     rekorlar,
+    ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(veri.profilResmi) ? { resim: veri.profilResmi } : {}),
   }
+}
+
+/**
+ * Arkadaşla paylaşılan netler: tür başına (TYT, AYT) son girilen denemenin
+ * şablonundaki son en çok 6 deneme. Şablonlar karışmaz (AYT Sayısal ile EA
+ * netleri aynı çizgiye girmez); ders netleri ve deneme adı gitmez.
+ */
+export function paylasilanDenemeler(denemeler: readonly Deneme[], sablonlar: readonly Sablon[]): PaylasilanDeneme[] {
+  const sonuc: PaylasilanDeneme[] = []
+  for (const tur of ['tyt', 'ayt'] as const) {
+    const turunkiler = tarihSirala(denemeler.filter((d) => sablonlar.find((s) => s.id === d.sablonId)?.tur === tur))
+    const son = turunkiler[turunkiler.length - 1]
+    if (!son) continue
+    const sablon = sablonlar.find((s) => s.id === son.sablonId)!
+    const noktalar = turunkiler
+      .filter((d) => d.sablonId === sablon.id && /^20\d{2}-\d{2}-\d{2}$/.test(d.tarih))
+      .slice(-DENEME_NOKTA_EN_COK)
+      .map((d) => {
+        const net = denemeOzeti(d, sablon).toplamNet
+        return { iso: d.tarih, net: Number.isFinite(net) ? Math.max(-DENEME_NET_EN_COK, Math.min(DENEME_NET_EN_COK, Math.round(net * 100) / 100)) : 0 }
+      })
+    if (noktalar.length > 0) sonuc.push({ tur, noktalar })
+  }
+  return sonuc
 }
 
 /** Büyükten küçüğe en çok `REKOR_EN_SAYI` rekor; eşitlikte oyun kimliğine göre kararlı. */
@@ -115,7 +150,15 @@ export function enIyiRekorlar(liste: OyunRekoru[]): OyunRekoru[] {
 
 /** İçerik karması: değişmediyse yazma (Spark yazma bütçesi). */
 export function ozetImzasi(o: OzetGirdisi): string {
-  return JSON.stringify([o.haftaKodu, o.gunler.map((g) => GUN_ALANLARI.map((a) => g[a])), o.rozetSayisi, o.seri, o.rekorlar.map((r) => [r.oyun, r.dogru])])
+  return JSON.stringify([
+    o.haftaKodu,
+    o.gunler.map((g) => GUN_ALANLARI.map((a) => g[a])),
+    o.rozetSayisi,
+    o.seri,
+    o.rekorlar.map((r) => [r.oyun, r.dogru]),
+    o.denemeler ?? null,
+    o.resim ?? null,
+  ])
 }
 
 /**
@@ -140,6 +183,11 @@ export function ozetleriBirlestir(eski: OzetGirdisi | null, yeni: OzetGirdisi): 
     rozetSayisi: Math.max(eski.rozetSayisi, yeni.rozetSayisi),
     seri: yeni.seri,
     rekorlar,
+    // Netler birleştirilmez: son yazan cihazın listesi geçer; anahtar
+    // kapatılınca alan düşer (yazım belgeyi bütün olarak değiştirir).
+    denemeler: yeni.denemeler,
+    // Resim de son yazanınki: kaldırılınca alan düşer.
+    resim: yeni.resim,
   }
 }
 
@@ -220,5 +268,17 @@ export function ozetGecerliMi(o: OzetGirdisi): boolean {
   if (!sayi(o.rozetSayisi, ROZET_EN_COK) || !sayi(o.seri, SERI_EN_COK)) return false
   for (const g of o.gunler) for (const a of GUN_ALANLARI) if (!sayi(g[a], GUN_TAVANLARI[a])) return false
   const izinli = new Set<string>(OYUN_KIMLIKLERI_KURAL)
-  return o.rekorlar.length <= REKOR_EN_SAYI && o.rekorlar.every((r) => izinli.has(r.oyun) && sayi(r.dogru, REKOR_EN_COK))
+  if (!(o.rekorlar.length <= REKOR_EN_SAYI && o.rekorlar.every((r) => izinli.has(r.oyun) && sayi(r.dogru, REKOR_EN_COK)))) return false
+  if (o.resim !== undefined && !profilResmiBicimiGecerli(o.resim)) return false
+  if (o.denemeler === undefined) return true
+  return (
+    o.denemeler.length <= 2 &&
+    o.denemeler.every(
+      (d) =>
+        (d.tur === 'tyt' || d.tur === 'ayt') &&
+        d.noktalar.length >= 1 &&
+        d.noktalar.length <= DENEME_NOKTA_EN_COK &&
+        d.noktalar.every((n) => /^20\d{2}-\d{2}-\d{2}$/.test(n.iso) && Number.isFinite(n.net) && Math.abs(n.net) <= DENEME_NET_EN_COK),
+    )
+  )
 }

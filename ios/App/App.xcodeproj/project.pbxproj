@@ -18,22 +18,26 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		59519FD9C85A181079B70397 /* BildirimEklentisi.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 54DBDD54BB0922734E63F9C8 /* BildirimEklentisi.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		678032D073EE534E84A04E15 /* PomodoroEtkinligi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4FE96816B56D27848F81D9 /* PomodoroEtkinligi.swift */; };
 		6DBFA194ECA510B07601ABC4 /* CanliSayacEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6184550EF3A57C094DEBC3CB /* CanliSayacEklentisi.swift */; };
 		6E695CA8ABA1E81CDD2F9108 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3FD94E3D948EC4C869736624 /* Foundation.framework */; };
 		70537B37F2F1D15149F72C06 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3FD94E3D948EC4C869736624 /* Foundation.framework */; };
 		7A1B00012F00000000000001 /* AnaDenetleyici.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1B00012F00000000000002 /* AnaDenetleyici.swift */; };
 		7A1B00012F00000000000003 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7A1B00012F00000000000004 /* PrivacyInfo.xcprivacy */; };
+		7A1B00012F00000000000006 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7A1B00012F00000000000005 /* GoogleService-Info.plist */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		9B835DC403FB3878D22D628C /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 339E0E7C2AD7582410F3C633 /* NotificationService.swift */; };
 		9D568B813034E8667134A8DB /* tavsan_yuz.png in Resources */ = {isa = PBXBuildFile; fileRef = 5C655029A247E82702EF4EB7 /* tavsan_yuz.png */; };
 		A14EDFBF948F4F6B4C671302 /* KilitSayaci.swift in Sources */ = {isa = PBXBuildFile; fileRef = 124F3C0D8314F2E73447964E /* KilitSayaci.swift */; };
 		A67A757C589FC0D8B598A044 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3FD94E3D948EC4C869736624 /* Foundation.framework */; };
 		A9455D3707E38CD54B0F9458 /* EkranSuresiEklentisi.swift in Sources */ = {isa = PBXBuildFile; fileRef = C516C5A8C3EF008C94074DCC /* EkranSuresiEklentisi.swift */; };
+		AA337FE7F055A2B597E524C3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3FD94E3D948EC4C869736624 /* Foundation.framework */; };
 		CB5FF71EAA0C3AE4E9F4632D /* KilitSayaci.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3AC2D8E75F959FB92DFB0C16 /* KilitSayaci.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DDC84D0B18FFFA4744959D88 /* KalkanGorunumu.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 97953AADAE06C8B84A6280AE /* KalkanGorunumu.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F06FF156F513F0ED40E602CD /* PomodoroEtkinligi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4FE96816B56D27848F81D9 /* PomodoroEtkinligi.swift */; };
 		FA1E4D4011C0EA79F4FB0F38 /* tavsan_yuz.png in Resources */ = {isa = PBXBuildFile; fileRef = 6F5945D08BDBCBE47A95F710 /* tavsan_yuz.png */; };
-		7A1B00012F00000000000006 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7A1B00012F00000000000005 /* GoogleService-Info.plist */; };
+		FB8CFAEED61C84D26E70835E /* ProfilResimleri.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 32614BAA8F538E84959FAF02 /* ProfilResimleri.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +47,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BCFE0101433269DC90D7AA3D;
 			remoteInfo = KalkanGorunumu;
+		};
+		BFE777C7111FF010799776B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A71141E051AC2319D6AA50E0;
+			remoteInfo = BildirimEklentisi;
 		};
 		C647DBDFC8976607E0DC49AA /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -70,6 +81,7 @@
 				215149E5DD5E179754C6E77C /* OdakIzleyici.appex in Embed Foundation Extensions */,
 				DDC84D0B18FFFA4744959D88 /* KalkanGorunumu.appex in Embed Foundation Extensions */,
 				CB5FF71EAA0C3AE4E9F4632D /* KilitSayaci.appex in Embed Foundation Extensions */,
+				59519FD9C85A181079B70397 /* BildirimEklentisi.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -83,8 +95,11 @@
 		124F3C0D8314F2E73447964E /* KilitSayaci.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KilitSayaci.swift; sourceTree = "<group>"; };
 		14631B8427E08103D134DE34 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		32614BAA8F538E84959FAF02 /* ProfilResimleri.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = ProfilResimleri.xcassets; sourceTree = "<group>"; };
+		339E0E7C2AD7582410F3C633 /* NotificationService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		3AC2D8E75F959FB92DFB0C16 /* KilitSayaci.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KilitSayaci.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D46D1BCFCDE8E6565A97A94 /* OdakIzleyici.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OdakIzleyici.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		3DF3312CC3B839DC53E08D7C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		3FD94E3D948EC4C869736624 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		4023312BAEE3ECBD95DC9BB7 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -95,12 +110,15 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		54DBDD54BB0922734E63F9C8 /* BildirimEklentisi.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BildirimEklentisi.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C655029A247E82702EF4EB7 /* tavsan_yuz.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = tavsan_yuz.png; sourceTree = "<group>"; };
 		6184550EF3A57C094DEBC3CB /* CanliSayacEklentisi.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CanliSayacEklentisi.swift; sourceTree = "<group>"; };
 		62CCF3252B9B7F81E6899C7B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		6F5945D08BDBCBE47A95F710 /* tavsan_yuz.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = tavsan_yuz.png; sourceTree = "<group>"; };
+		74D7069590E0ABCA4E69B777 /* BildirimEklentisi.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = BildirimEklentisi.entitlements; sourceTree = "<group>"; };
 		7A1B00012F00000000000002 /* AnaDenetleyici.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnaDenetleyici.swift; sourceTree = "<group>"; };
 		7A1B00012F00000000000004 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7A1B00012F00000000000005 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		97953AADAE06C8B84A6280AE /* KalkanGorunumu.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KalkanGorunumu.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -109,7 +127,6 @@
 		C516C5A8C3EF008C94074DCC /* EkranSuresiEklentisi.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EkranSuresiEklentisi.swift; sourceTree = "<group>"; };
 		DF30B17E4C879D3BC75659D3 /* KilitSayaci.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = KilitSayaci.entitlements; sourceTree = "<group>"; };
 		F7A9115C3A5CB00393F7ADB1 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
-		7A1B00012F00000000000005 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -145,6 +162,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DA069D8A7449E07D64DF42C0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA337FE7F055A2B597E524C3 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -157,6 +182,17 @@
 			);
 			name = OdakIzleyici;
 			path = OdakIzleyici;
+			sourceTree = "<group>";
+		};
+		1E40A9ED4E16B549C22A05EE /* BildirimEklentisi */ = {
+			isa = PBXGroup;
+			children = (
+				339E0E7C2AD7582410F3C633 /* NotificationService.swift */,
+				3DF3312CC3B839DC53E08D7C /* Info.plist */,
+				74D7069590E0ABCA4E69B777 /* BildirimEklentisi.entitlements */,
+			);
+			name = BildirimEklentisi;
+			path = BildirimEklentisi;
 			sourceTree = "<group>";
 		};
 		4D4D94580FD18A0E2C3E0FBC /* Frameworks */ = {
@@ -177,6 +213,7 @@
 				00A498976202AA68EFB6C97F /* OdakIzleyici */,
 				8AB6E45D8EA0C94F2CECF116 /* KalkanGorunumu */,
 				94FD5CCA726F9C456F907171 /* KilitSayaci */,
+				1E40A9ED4E16B549C22A05EE /* BildirimEklentisi */,
 			);
 			sourceTree = "<group>";
 		};
@@ -187,6 +224,7 @@
 				3D46D1BCFCDE8E6565A97A94 /* OdakIzleyici.appex */,
 				97953AADAE06C8B84A6280AE /* KalkanGorunumu.appex */,
 				3AC2D8E75F959FB92DFB0C16 /* KilitSayaci.appex */,
+				54DBDD54BB0922734E63F9C8 /* BildirimEklentisi.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -241,6 +279,7 @@
 				5C655029A247E82702EF4EB7 /* tavsan_yuz.png */,
 				62CCF3252B9B7F81E6899C7B /* Info.plist */,
 				DF30B17E4C879D3BC75659D3 /* KilitSayaci.entitlements */,
+				32614BAA8F538E84959FAF02 /* ProfilResimleri.xcassets */,
 			);
 			name = KilitSayaci;
 			path = KilitSayaci;
@@ -264,6 +303,7 @@
 				198A564C3436BF4A1BC19381 /* PBXTargetDependency */,
 				82E0BBF68F9A584D5C68BF9B /* PBXTargetDependency */,
 				A902153D9091F33F46213F1B /* PBXTargetDependency */,
+				FB252A241BC5A3697ADA214D /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -305,6 +345,23 @@
 			name = OdakIzleyici;
 			productName = OdakIzleyici;
 			productReference = 3D46D1BCFCDE8E6565A97A94 /* OdakIzleyici.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A71141E051AC2319D6AA50E0 /* BildirimEklentisi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1B7A6ECA7FD9BEB4AB1F7C4 /* Build configuration list for PBXNativeTarget "BildirimEklentisi" */;
+			buildPhases = (
+				F08E8FA204C87487C98FA0A9 /* Sources */,
+				DA069D8A7449E07D64DF42C0 /* Frameworks */,
+				EA6A38C6FBD3DAD3DB7BEBF6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BildirimEklentisi;
+			productName = BildirimEklentisi;
+			productReference = 54DBDD54BB0922734E63F9C8 /* BildirimEklentisi.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		BCFE0101433269DC90D7AA3D /* KalkanGorunumu */ = {
@@ -360,6 +417,7 @@
 				A598666DD3096829A163425B /* OdakIzleyici */,
 				BCFE0101433269DC90D7AA3D /* KalkanGorunumu */,
 				781C5322E42CC368C68CD186 /* KilitSayaci */,
+				A71141E051AC2319D6AA50E0 /* BildirimEklentisi */,
 			);
 		};
 /* End PBXProject section */
@@ -392,6 +450,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9D568B813034E8667134A8DB /* tavsan_yuz.png in Resources */,
+				FB8CFAEED61C84D26E70835E /* ProfilResimleri.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,6 +459,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				FA1E4D4011C0EA79F4FB0F38 /* tavsan_yuz.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA6A38C6FBD3DAD3DB7BEBF6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -444,6 +510,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F08E8FA204C87487C98FA0A9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B835DC403FB3878D22D628C /* NotificationService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -464,6 +538,12 @@
 			name = KilitSayaci;
 			target = 781C5322E42CC368C68CD186 /* KilitSayaci */;
 			targetProxy = C647DBDFC8976607E0DC49AA /* PBXContainerItemProxy */;
+		};
+		FB252A241BC5A3697ADA214D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BildirimEklentisi;
+			target = A71141E051AC2319D6AA50E0 /* BildirimEklentisi */;
+			targetProxy = BFE777C7111FF010799776B7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -719,6 +799,32 @@
 			};
 			name = Release;
 		};
+		6432241ADD40C1E7DE407B37 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BildirimEklentisi/BildirimEklentisi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BildirimEklentisi/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fluxifyinteractive.rabi.BildirimEklentisi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		7884C1CA3F92ED56179CE44E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -744,6 +850,31 @@
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
+		};
+		91E697346A08CD6DF6885B7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BildirimEklentisi/BildirimEklentisi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BildirimEklentisi/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.9.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fluxifyinteractive.rabi.BildirimEklentisi;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
 		};
 		B1F5B95E4A9CE4A0D81F0F62 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -821,6 +952,15 @@
 			buildConfigurations = (
 				0D65907D4DC97A09D0882332 /* Release */,
 				0590EF88B9CA6B5CFBE4A5A7 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1B7A6ECA7FD9BEB4AB1F7C4 /* Build configuration list for PBXNativeTarget "BildirimEklentisi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6432241ADD40C1E7DE407B37 /* Release */,
+				91E697346A08CD6DF6885B7F /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

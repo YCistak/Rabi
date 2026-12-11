@@ -28,6 +28,11 @@ const config: CapacitorConfig = {
       skipNativeAuth: true,
       providers: ['google.com', 'apple.com'],
     },
+    // Ortak tur anlık bildirimi: uygulama öndeyken FCM bildirimi gösterilmez
+    // (oda ekranı durumu zaten canlı görüyor; zili web kurar).
+    FirebaseMessaging: {
+      presentationOptions: [],
+    },
   },
   experimental: {
     ios: {
@@ -35,6 +40,7 @@ const config: CapacitorConfig = {
         // SwiftPM paket kimliği çakışmasını önler (eklenti README'si).
         packageOptions: {
           '@capacitor-firebase/authentication': { symlink: true },
+          '@capacitor-firebase/messaging': { symlink: true },
         },
         // Facebook SDK'sı gereksiz; yalnız Google trait'i açık.
         swiftToolsVersion: '6.1',

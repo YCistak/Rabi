@@ -1,12 +1,14 @@
 import { registerPlugin } from '@capacitor/core'
+import type { OdaSayacGosterimi } from './bulut/oda/tur-gosterimi'
 import {
   canliSayacBaslat,
   canliSayacBitir,
   canliSayacDuraklat,
   canliSayacKomutuGelince,
+  canliSayacOdaGoster,
 } from './canli-sayac'
 import { ekranSuresiKaldir, ekranSuresiKilitle, ekranSuresiVar } from './ekran-suresi'
-import { androidMu } from './platform'
+import { androidMu, iosMu } from './platform'
 
 /** Kilitlenebilecek bir uygulama — liste yerli taraftan geliyor. */
 export type KilitlenebilirUygulama = {
@@ -62,6 +64,15 @@ type OdakKilidiEklentisi = {
     asama?: string
     rahatsizEtme: boolean
   }): Promise<{ basladi: boolean }>
+  odaGoster(secenekler: {
+    anahtar: string
+    bitisZamani: number
+    kalanSaniye: number
+    toplamSaniye: number
+    mola: boolean
+    sahip: boolean
+    kiminle: string
+  }): Promise<{ basladi: boolean }>
   duraklat(): Promise<void>
   bitir(): Promise<void>
   addListener(
@@ -110,6 +121,7 @@ const sahte: OdakKilidiEklentisi = {
   izinEkraniniAc: async () => ({ acildi: false }),
   uygulamalar: async () => ({ uygulamalar: [] }),
   baslat: async () => ({ basladi: false }),
+  odaGoster: async () => ({ basladi: false }),
   duraklat: async () => {},
   bitir: async () => {},
   addListener: async () => ({ remove: async () => {} }),
@@ -211,6 +223,31 @@ export async function odakKilidiniBaslat(
     return sonuc.basladi
   } catch {
     return false
+  }
+}
+
+/**
+ * Birlikte çalışmanın ortak sayacı, tek başına Pomodoro'nunkiyle aynı yerli
+ * sayaçta (ön plan servisi / canlı etkinlik). Her değişiklikte bütün hâliyle
+ * çağrılır; kaldıran `odakKilidiniBitir`. Düğmeleri uygulamayı açar
+ * (`odaKomutuCoz`): sayaç ortak, duraklatma ancak odaya ulaşınca gerçek.
+ */
+export async function odaSayaciniGoster(g: OdaSayacGosterimi): Promise<void> {
+  if (iosMu()) return canliSayacOdaGoster(g)
+  if (!odakKilidiDesteklenir()) return
+  try {
+    await eklenti.odaGoster({
+      anahtar: g.anahtar,
+      // Sunucu saati farkı küsuratlı olabilir; eklenti tam sayı okuyor (`getLong`).
+      bitisZamani: Math.round(g.bitisZamani ?? 0),
+      kalanSaniye: g.kalanSaniye,
+      toplamSaniye: g.toplamSaniye,
+      mola: g.mola,
+      sahip: g.sahip,
+      kiminle: g.kiminle,
+    })
+  } catch {
+    // Android arka planda yeni servis başlattırmaz; bitiş bildirimi yine kurulu.
   }
 }
 

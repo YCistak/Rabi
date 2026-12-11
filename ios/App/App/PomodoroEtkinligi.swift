@@ -28,6 +28,24 @@ struct PomodoroEtkinligi: ActivityAttributes {
         var asama: String
         var ders: String?
         var mola: Bool
+        /// Birlikte çalışmanın ortak turu; tek başına Pomodoro'da `nil`. İsteğe
+        /// bağlı: güncellemeden önce başlamış etkinliğin verisi de çözülsün.
+        var oda: Oda?
+    }
+
+    struct Oda: Codable, Hashable {
+        /// `kod:surum`; düğme adresinde gider, eski kart başka turu etkilemesin.
+        var tur: String
+        /// Duraklat/Devam yalnız oda sahibinde, Ayrıl herkeste.
+        var sahip: Bool
+        /// Ben dahil kişi sayısı.
+        var kisi: Int
+        /// En çok dört baş harf, ilki ben.
+        var harfler: [String]
+        /// `harfler`le aynı sırada profil resmi kimlikleri (`rabi-07`); boşsa
+        /// ya da eklentinin varlıklarında yoksa harf çizilir. İsteğe bağlı: eski
+        /// sürümün başlattığı etkinlik de çözülsün.
+        var resimler: [String]?
     }
 }
 

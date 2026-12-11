@@ -30,23 +30,61 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   aynı), `poz="el-sallayan"`, yanında ayrıca 👋 yok. Alttaki üç noktanın
   **sonuncusu** dolu. Yeni süs eklemeden sor: adı öne mi çıkarıyor, yarışıyor mu?
 
+- **Sayfam** (kullanıcı istedi, 2026-12-10) alt menünün son sekmesi; **Ayarlar** onun
+  altından açılan alt ekran, sekme değil. Yasal ve Öneri ekranlarından geri Ayarlar'a döner
+  (`ustEkran`, `lib/gezinme.ts`; geri tuşu, düğme ve kaydırma aynı işlevi kullanır). Sıra:
+  hesap kartı (seri, rozet), "Son 5 hafta" takvimi, "Denemelerim", Arkadaşlar / Haftalık
+  sıralama, Ayarlar. Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak
+  kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
+  - Takvim (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin kendi beş
+    haftasına göre. Deneme günü ters renk ve netiyle; aynı gün ikiyse son girilen.
+  - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
+    kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
+  - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
+    hafta yalnız bu cihazın kaydı.
+  - **Arkadaş kartı** (5. tur tasarımı, 2026-12-10): üstte profil resmi ya da harf, @ad, seri/rozet ve "Birlikte
+    çalış" (odayı kurar, o arkadaşı davet eder); Çıkar / Şikâyet et / Engelle "⋯" menüsünde.
+    "Bu hafta" ikinizin günlerini yan yana çizer (`KarsilastirmaKarti`; arkadaş koyu, sen
+    turuncu). Paylaştıysa "Denemeleri": Denemelerim'in satırları salt okunur
+    (`GidisatKarti`, `paylasilandanGidisat`). Oyun rekorları arkadaşınki ve seninki yan yana.
+  - **Deneme netleri paylaşımı:** yalnız son en çok 6 TYT ve 6 AYT denemesinin toplam neti ve
+    tarihi; ders netleri, deneme adı, yayınevi gitmez. Arkadaşlar ekranındaki "Deneme
+    netlerim" anahtarı (`Ayarlar.denemePaylas`) **varsayılan açık**: haftalık özet de
+    seçeneksiz paylaşılıyor. Kapalıysa alan özete hiç yazılmaz, kartta bölüm görünmez.
+    Kural `denemeler` alanını tanımıyorsa (eski kural yayında) istemci sessizce netsiz yazar.
+    Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`, 42 gün tutulur) bu yüzden
+    bayraktan bağımsız.
+  - **Profil resmi** (kullanıcı istedi, 2026-12-10): fotoğraf yükleme **yok**; Rabi'nin 12 baş
+    kırpımından biri (`lib/profil-resmi.ts`, `public/profil/rabi-NN.webp`, 192 px, üretici
+    `scripts/profil-resmi-uret.mjs`). Hesap kartındaki daireye dokununca ızgara açılır,
+    dokunulan seçilir (Kaydet yok); ilk kutu varsayılana (Rabi'nin kafası / harf) döner.
+    Kurulumda sorulmaz. `Ayarlar.profilResmi`, bayrak kapalıyken de yerelde çalışır.
+    Arkadaşlara yalnız **kimlik** gider (haftalık özette isteğe bağlı `resim`; kural biçimi
+    `^rabi-[0-9]{2}$` denetler, liste değil). Kimlik bir kez yayımlandı mı değişmez; yeni
+    resim sona yeni numarayla eklenir. Bilinmeyen kimlik ya da özeti olmayan kişi harfle
+    görünür. Görülen arkadaş resimleri `rabi-profil-resimleri`nde (yedeğe girmez, çıkışta
+    silinir). Canlı etkinlik, dinamik ada ve Android bildirimi harf dairesinde kalır (yerel
+    görsel paketleme ayrı iş).
+  - Arkadaş kartında adı bilinmeyen oyun kimliği rekor satırı olarak gösterilmez (eskiden
+    ham kimlik yazıyordu, "tarih").
+
 - **Çevrimiçi hesap bayrağı açıksa** tanışma ekranında hesap seçimi görünür. Sağlayıcı
-  uygunluğu Ayarlar'daki mevcut kimlik akışını takip eder. Oturum açan öğrenci
+  uygunluğu Sayfam → Hesap'taki mevcut kimlik akışını takip eder. Oturum açan öğrenci
   doğrudan kullanıcı adı adımına geçer (yaş/rıza ekranı yok). Üyelik istemeyen öğrenci, kayıtların cihazda
   kalacağını söyleyen pencerede üye olmadan devam etmeyi seçince sınıf seçimine geçer. Bayrak kapalıyken mevcut tanışma ve hesapsız akış değişmez.
 
-- **Giriş sonrası sıra** (kurulum ve Ayarlar → Çevrimiçi aynı): doğrulama (yalnız e-posta
+- **Giriş sonrası sıra** (kurulum ve Sayfam → Hesap aynı): doğrulama (yalnız e-posta
   hesabı) → **kullanıcı adı** (yoksa ilk sorulan; `kullanici-adi-adimi.tsx`) → bitti.
   **Yaş seçimi, veli bilgilendirme ve KVKK rıza ekranı yok (kullanıcı kararı, 2026-12-09).**
   Yerine giriş seçeneklerinin hemen altında tek satır soluk metin: "Devam ederek
   Kullanıcı Sözleşmesi'ni ve Gizlilik Politikası'nı kabul etmiş olursun." (`YasalKabulSatiri`,
   `cevrimici.tsx`; bağlantılar `yasalBelgeBul`). Onay kutusu ve ayrı ekran eklenmez; satır
-  kurulumda ve Ayarlar'da aynı bileşen, ekranda bir kez (kurulumdaki ayrı yasal bağlantı
+  kurulumda ve Hesap'ta aynı bileşen, ekranda bir kez (kurulumdaki ayrı yasal bağlantı
   satırı kalktı). Başarılı her girişte kabul (sürüm + tarih) `useKimlik` içinde yerel depoya
   yazılır; yaş grubu hiçbir yerde toplanmaz/yazılmaz. Sözleşmede: 13 yaşından küçükler
   çevrimiçi özellikleri kullanamaz, 13–17 velisinin bilgisi ve onayıyla kullanır. Rabi balonunda "Ben sana <ad> diyorum. Arkadaşların seni hangi adla görsün?"
   ("bulsun" değil: ad ile arama yok, yalnız kod). Alan kayıtlı addan `adOnerisi` ile dolu
-  gelir. Kurulumda "Sonra seçerim" var (ağsız kapan olmasın); Ayarlar'da yeniden sorulur.
+  gelir. Kurulumda "Sonra seçerim" var (ağsız kapan olmasın); Hesap'ta yeniden sorulur.
   Görsel dil (kullanıcı istedi, 2026-12-09): uzun Not paragrafı yok, bilgi bir kez, tek
   birincil eylem, çıkış/hesabı sil en altta sakin. Spam satırı yalnız doğrulama kartında.
 - **Kurulum sonu "uygulaman hazır" ekranı** (`kurulum-hazir.tsx`, kutucuklar

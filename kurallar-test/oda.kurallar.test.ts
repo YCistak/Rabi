@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { Timestamp, deleteDoc, doc, getDoc, getDocs, collection, collectionGroup, limit, orderBy, query, where, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 
 /**
  * Faz 3 (Çalışma Odası) kural testleri: `database.rules.json` (RTDB: oda,
@@ -286,6 +286,24 @@ describe('RTDB: sahip devri', () => {
     await assertFails(hesap('X').database().ref(`odalar/${KOD}/sahip`).set('X'))
   })
 
+  it('bağlı sahip, bağlı bir üyeye elle devreder', async () => {
+    await odaTohumla(temelOda())
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('B'))
+    // Artık sahip değil: geri alamaz, başkasına veremez.
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('A'))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('C'))
+  })
+
+  it('elle devir: kopuk üyeye, odada olmayana, sahip olmayandan ya da kopuk sahipten geçmez', async () => {
+    await odaTohumla(temelOda())
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('X'))
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/sahip`).set('C'))
+    await assertFails(hesap('A', false).database().ref(`odalar/${KOD}/sahip`).set('B'))
+    await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak') } })
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/sahip`).set('B'))
+  })
+
   it('devirden sonra yeni sahip sayacı yazar, eski sahip yazamaz', async () => {
     await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak', 'mola', 2000) } })
     await hesap('B').database().ref(`odalar/${KOD}/sahip`).set('B')
@@ -398,6 +416,8 @@ describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
     await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
     await assertSucceeds(getDoc(doc(hesap('B').firestore(), ...yol())))
     await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'oda_davetleri', 'B', 'liste')))
+    // Canlı davet dinleyicisinin sorgusu (`firebase/oda-davet.ts`).
+    await assertSucceeds(getDocs(query(collection(hesap('B').firestore(), 'oda_davetleri', 'B', 'liste'), orderBy('zaman', 'desc'), limit(3))))
     await assertFails(getDoc(doc(hesap('A').firestore(), ...yol())))
     await assertFails(getDoc(doc(hesap('X').firestore(), ...yol())))
     await assertFails(getDocs(collection(hesap('X').firestore(), 'oda_davetleri', 'B', 'liste')))
@@ -418,5 +438,150 @@ describe('Firestore: oda daveti (arkadaşlık doğrulaması burada)', () => {
     await setDoc(doc(hesap('A').firestore(), ...yol()), davet())
     await assertFails(getDocs(query(collectionGroup(hesap('B').firestore(), 'liste'), where('gonderen', '==', 'A'))))
     await assertFails(getDocs(collectionGroup(a, 'liste')))
+  })
+})
+
+describe('RTDB: odadaki profil resmi', () => {
+  const yol = (uid: string) => `odalar/${KOD}/resim/${uid}`
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('izinli üye yalnız kendi resmini, yalnız biçime uyan kimlikle yazar', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-07'))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set('rabi-42'))
+    await assertFails(hesap('B').database().ref(yol('A')).set('rabi-07'))
+    await assertFails(hesap('D').database().ref(yol('D')).set('rabi-07'))
+    await assertFails(hesap('B').database().ref(yol('B')).set('https://x/a.png'))
+    await assertFails(hesap('B').database().ref(yol('B')).set('rabi-7'))
+    await assertFails(hesap('B', false).database().ref(yol('B')).set('rabi-07'))
+  })
+
+  it('kendisi ya da odadaki biri siler; dışarıdan biri silemez; izinliler okur', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-07'))
+    await assertSucceeds(hesap('C').database().ref(`odalar/${KOD}`).get())
+    await assertFails(hesap('D').database().ref(yol('B')).remove())
+    await assertFails(hesap('C').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('A').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set('rabi-03'))
+    await assertSucceeds(hesap('B').database().ref(yol('B')).remove())
+  })
+})
+
+describe('RTDB: bağlantısı kopan üye', () => {
+  const DK = 60_000
+  /** A ve B bağlı, C kopuk (izni duruyor). */
+  const kopukOda = (kopma: number, sayac?: Ham): Ham => ({
+    ...temelOda(),
+    kopuk: { C: kopma },
+    ...(sayac ? { sayac } : {}),
+  })
+  const sayacHam = (o: Ham): Ham => ({ durum: 'calisiyor', asama: 'calisma', toplam_sn: 1500, kalan_sn: 1500, baslangic: Date.now(), tur_baslangic: Date.now(), surum: 1, ...o })
+  const slotC = `odalar/${KOD}/izinli/u2`
+
+  it('üye kendi kopma anını onDisconnect ile kurar; başkası adına ya da ileri tarihli yazamaz', async () => {
+    await odaTohumla(temelOda())
+    const c = hesap('C').database()
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).onDisconnect().set(ZS))
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).set(ZS))
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).remove())
+    await assertFails(c.ref(`odalar/${KOD}/kopuk/A`).set(ZS))
+    await assertFails(c.ref(`odalar/${KOD}/kopuk/C`).set(Date.now() + 10 * DK))
+    await assertFails(hesap('D').database().ref(`odalar/${KOD}/kopuk/D`).set(ZS))
+  })
+
+  it('10 dakika dolmadan çıkarılamaz; dolunca bağlı üye izni ve kaydı siler', async () => {
+    await odaTohumla(kopukOda(Date.now() - 5 * DK))
+    await assertFails(hesap('B').database().ref(slotC).remove())
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/kopuk/C`).remove())
+    await odaTohumla(kopukOda(Date.now() - 11 * DK))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/kopuk/C`).remove())
+  })
+
+  it('bağlı olmayan ya da odada olmayan çıkaramaz; kaydı olmayan (bağlı) üye çıkarılamaz', async () => {
+    await odaTohumla({ ...kopukOda(Date.now() - 11 * DK), izinli: iz('A', 'B', 'C', 'D') })
+    await assertFails(hesap('D').database().ref(slotC).remove())
+    await assertFails(hesap('X').database().ref(slotC).remove())
+    // C bağlı: eski kopuk kaydı kalsa bile çıkarılamaz.
+    const oda = temelOda()
+    await odaTohumla({ ...oda, uyeler: { ...(oda.uyeler as Ham), C: uye('can') }, kopuk: { C: Date.now() - 11 * DK } })
+    await assertFails(hesap('B').database().ref(slotC).remove())
+  })
+
+  it('tur işliyorsa bekleme turun bitişinden sayılır', async () => {
+    // 20 dk önce koptu ama tur 5 dk sonra bitiyor.
+    await odaTohumla(kopukOda(Date.now() - 20 * DK, sayacHam({ kalan_sn: 300 })))
+    await assertFails(hesap('B').database().ref(slotC).remove())
+    // Tur 11 dk önce bitti.
+    await odaTohumla(kopukOda(Date.now() - 20 * DK, sayacHam({ kalan_sn: 60, baslangic: Date.now() - 12 * DK })))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+    // Duraklatılmış turda kopma anından sayılır.
+    await odaTohumla(kopukOda(Date.now() - 11 * DK, sayacHam({ durum: 'duraklatildi', kalan_sn: 900 })))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+  })
+
+  it('kapanış anı: izinli yazar; an geçmiş boş odayı kodu bilen siler, biri bağlıyken ya da an gelmeden silinemez', async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A', 'C'), kopuk: { C: Date.now() - DK }, sayac: sayacHam({}) })
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + 9 * DK))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + DK))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + 5 * SAAT))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).remove())
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('C'), kapanis: Date.now() - 1000, uyeler: { C: uye('can') } })
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).remove())
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('C'), kapanis: Date.now() - 1000 })
+    await assertSucceeds(hesap('X').database().ref(`odalar/${KOD}`).remove())
+  })
+})
+
+describe('RTDB: bildirim jetonları (yalnız Worker okur)', () => {
+  const yol = (uid: string) => `odaJetonlari/${KOD}/${uid}`
+  const jeton = (o: Ham = {}): Ham => ({ platform: 'ios', fcm: 'f'.repeat(40), etkinlik: 'ab'.repeat(20), ad: 'burak', zaman: ZS, ...o })
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('izinli üye yalnız kendi jetonunu yazar; kimse okuyamaz', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set(jeton({ platform: 'android', etkinlik: null, ad: 'can' })))
+    await assertFails(hesap('B').database().ref(yol('A')).set(jeton()))
+    await assertFails(hesap('D').database().ref(yol('D')).set(jeton({ ad: 'deniz' })))
+    await assertFails(hesap('B', false).database().ref(yol('B')).set(jeton()))
+    for (const u of ['A', 'B', 'D']) {
+      await assertFails(hesap(u).database().ref(yol('B')).get())
+      await assertFails(hesap(u).database().ref(`odaJetonlari/${KOD}`).get())
+    }
+  })
+
+  it('bozuk alanlar reddedilir', async () => {
+    const b = hesap('B').database()
+    await assertFails(b.ref(yol('B')).set(jeton({ platform: 'web' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ fcm: 'kisa' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ etkinlik: 'ZZZZ-not-hex-ZZZZ' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ ad: 'Büyük Ad' })))
+    await assertFails(b.ref(yol('B')).set(jeton({ zaman: 5 })))
+    await assertFails(b.ref(yol('B')).set(jeton({ serbest: 'x' })))
+    await assertFails(b.ref(yol('B')).set({ platform: 'ios', fcm: 'f'.repeat(40) }))
+  })
+
+  it('kendisi ya da odadaki biri siler; oda silinirken hepsi birlikte gider; dışarıdan biri silemez', async () => {
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    await assertSucceeds(hesap('C').database().ref(yol('C')).set(jeton({ ad: 'can' })))
+    await assertFails(hesap('X').database().ref(yol('B')).remove())
+    await assertFails(hesap('X').database().ref(`odaJetonlari/${KOD}`).remove())
+    await assertSucceeds(hesap('A').database().ref(yol('C')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).remove())
+    await assertSucceeds(hesap('B').database().ref(yol('B')).set(jeton()))
+    // Son çıkan odayı ve jetonları tek yazımda siler.
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A', 'B') })
+    await assertSucceeds(hesap('B').database().ref().update({ [`odalar/${KOD}`]: null, [`odaJetonlari/${KOD}`]: null }))
+  })
+
+  it('oda yoksa kalan jetonları kodu bilen siler (kapanış temizliği)', async () => {
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`odalar/${KOD}`).remove()
+      await c.database().ref(yol('B')).set({ platform: 'ios', fcm: 'f'.repeat(40), ad: 'burak', zaman: 1 })
+    })
+    await assertSucceeds(hesap('X').database().ref(`odaJetonlari/${KOD}`).remove())
   })
 })

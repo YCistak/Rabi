@@ -1,6 +1,7 @@
 import { basarisiz, tamam, type Sonuc } from '../hata'
 import type { OdaGorunumu, OdaSayaci, OdaUyesi, SayacAsamasi, SayacIstegi } from '../arayuzler/oda'
 import {
+  KOPUK_BEKLEME_MS,
   ODA_KODU_ALFABESI,
   ODA_KODU_UZUNLUGU,
   ODA_OMRU_MS,
@@ -85,6 +86,66 @@ export function sahipDevralmaliMi(o: OdaGorunumu, benUid: string): boolean {
   if (o.uyeler.some((u) => u.uid === o.sahip)) return false
   const sirali = uyeleriSirala(o.uyeler)
   return sirali[0]!.uid === benUid
+}
+
+/**
+ * Kopuk üyenin odadan çıkarılabileceği an (sunucu saati); kopuk değilse
+ * `null`. Tur işliyorsa bekleme turun bitişinden başlar (telefonu kilitli
+ * çalışan da kopuk görünür). Kural (`database.rules.json` › `izinli`) aynısını hesaplar.
+ */
+export function kopukSonAni(o: OdaGorunumu, uid: string): number | null {
+  const kopma = o.kopuklar[uid]
+  if (kopma === undefined || !o.izinli.includes(uid) || o.uyeler.some((u) => u.uid === uid)) return null
+  const s = o.sayac
+  const bitis = s && s.durum === 'calisiyor' ? s.baslangic + s.kalanSn * 1000 : 0
+  return Math.max(kopma, bitis) + KOPUK_BEKLEME_MS
+}
+
+/** Odada gerçekten kopuk olanlar (izni duran, bağlı olmayan, kaydı olan). */
+export function kopukUyeler(o: OdaGorunumu): string[] {
+  return o.izinli.filter((u) => kopukSonAni(o, u) !== null)
+}
+
+/** Bağlıysam, süresi dolmuş kopukları çıkarmam gerekir. */
+export function cikarilacaklar(o: OdaGorunumu, benUid: string, sunucuSimdi: number): string[] {
+  if (!o.uyeler.some((u) => u.uid === benUid)) return []
+  return o.izinli.filter((u) => {
+    const son = kopukSonAni(o, u)
+    return son !== null && son < sunucuSimdi
+  })
+}
+
+/**
+ * Odadan çıkan (üyeliğini silmiş) kişi odayı da silsin mi. Tur başlamışsa ve
+ * izni duran, yani çıkmamış ama bağlantısı kopuk biri varsa oda kalır: o kişi
+ * dönünce turun duraklatılıp duraklatılmadığını buradan öğrenir. Bekleme süresi
+ * dolmuş kopuk sayılmaz: o zaten çıkarılacaktı.
+ */
+export function sonCikanSilerMi(
+  o: OdaGorunumu,
+  benUid: string,
+  bekleyenDavetler: ReadonlySet<string>,
+  sunucuSimdi = 0,
+): boolean {
+  if (o.uyeler.length > 0) return false
+  return !o.sayac || !o.izinli.some((u) => {
+    if (u === benUid || bekleyenDavetler.has(u)) return false
+    const son = kopukSonAni(o, u)
+    return son === null || son >= sunucuSimdi
+  })
+}
+
+/**
+ * Oda kopuklar için bırakılırken yazılacak `kapanis` anı: en geç çıkarılabilecek
+ * kopuğun anı. Kaydı olmayan (eski sürüm) biri varsa bekleme şimdiden başlar.
+ */
+export function kapanisAni(o: OdaGorunumu, benUid: string, bekleyenDavetler: ReadonlySet<string>, sunucuSimdi: number): number {
+  let an = 0
+  for (const u of o.izinli) {
+    if (u === benUid || bekleyenDavetler.has(u)) continue
+    an = Math.max(an, kopukSonAni(o, u) ?? sunucuSimdi + KOPUK_BEKLEME_MS)
+  }
+  return Math.max(an, sunucuSimdi + 1000)
 }
 
 export function odaBayatMi(olusturma: number, sunucuSimdi: number): boolean {

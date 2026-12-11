@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, collectionGroup, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -230,6 +230,14 @@ describe('arkadaş isteği', () => {
     await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
     await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'istekler', 'B', 'gelen')))
     await assertSucceeds(getDoc(istekRef(hesap('A'), 'B', 'A'))) // gönderen kendi isteğine bakabilir
+  })
+
+  it('canlı istek dinleyicisinin sorgusu (zamana göre, sınırlı) yalnız hedefe açık', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+    const sorgu = (c: RulesTestContext) => query(collection(c.firestore(), 'istekler', 'B', 'gelen'), orderBy('olusturma', 'desc'), limit(10))
+    await assertSucceeds(getDocs(sorgu(hesap('B'))))
+    await assertFails(getDocs(sorgu(hesap('C'))))
   })
 
   it('gönderen başkası adına istek yazamaz; adı profildekiyle aynı olmalı', async () => {
@@ -464,6 +472,38 @@ describe('haftalık özet', () => {
     await assertSucceeds(getDocs(collection(hesap('A').firestore(), 'ozetler', 'A', 'haftalar')))
     await assertFails(deleteDoc(ozetRef(hesap('B'), 'A')))
     await assertSucceeds(deleteDoc(ozetRef(hesap('A'), 'A')))
+  })
+
+  it('deneme netleri isteğe bağlı: yalnız tarih ve toplam net, biçim ve uzunluk denetli', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261115:52.5,20261206:56.5;A,20261206:28.25' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'A,20261206:-2.75' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // anahtar kapandı: alan düşer
+    // Deneme adı, ders neti, tavan üstü net, bozuk tarih, 7. nokta, dizgi olmayan değer.
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:56.5,Limit' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:161' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261306:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T' + ',20261201:50'.repeat(7) })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:50;A,20261206:30;T,20261206:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: [{ tur: 'tyt', net: 50 }] })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'Y,20261206:50' })))
+  })
+
+  it('profil resmi isteğe bağlı: yalnız Rabi resmi kimliği, URL ya da veri değil', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-07' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    // Bu sürümün bilmediği ama biçimi doğru kimlik (yeni resim kural yayını istemesin).
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-42', denemeler: 'T,20261206:56.5' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // resim kaldırıldı: alan düşer
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'https://ornek.com/a.png' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'data:image/png;base64,AAAA' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-7' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-007' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 7 })))
   })
 
   it('doğrulanmamış hesap özet yazamaz', async () => {

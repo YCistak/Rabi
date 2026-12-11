@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import SwiftUI
+import UIKit
 import WidgetKit
 
 /// Pomodoro sayacının kilit ekranı ve Dynamic Island çizimi (Live Activity).
@@ -57,12 +58,27 @@ struct PomodoroSayaci: Widget {
                     .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Cubuk(durum: durum, bayat: bayat)
-                        .padding(.horizontal, 4)
-                        .padding(.top, 4)
+                    VStack(spacing: 0) {
+                        Cubuk(durum: durum, bayat: bayat)
+                            .padding(.horizontal, 4)
+                            .padding(.top, 4)
+                        if let oda = durum.oda {
+                            Odadakiler(oda: oda, calisiyor: calisiyorMu(durum, bayat))
+                                .padding(.horizontal, 4)
+                                .padding(.top, 8)
+                        }
+                    }
                 }
             } compactLeading: {
-                Maskot(boyut: 22)
+                HStack(spacing: 4) {
+                    Maskot(boyut: 22)
+                    if let oda = durum.oda {
+                        Text("\(oda.kisi)")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundColor(soluk)
+                            .accessibilityLabel("\(oda.kisi) kişi")
+                    }
+                }
             } compactTrailing: {
                 SayacYazisi(durum: durum, bayat: bayat)
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
@@ -101,6 +117,9 @@ private struct KilitEkrani: View {
                 }
             }
             Cubuk(durum: durum, bayat: bayat)
+            if let oda = durum.oda {
+                Odadakiler(oda: oda, calisiyor: calisiyorMu(durum, bayat))
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
@@ -120,6 +139,12 @@ private func baslik(_ durum: PomodoroEtkinligi.ContentState, _ bayat: Bool) -> S
 private func bittiMi(_ durum: PomodoroEtkinligi.ContentState) -> Bool {
     guard let bitis = durum.bitis else { return false }
     return bitis <= Date()
+}
+
+/// Sayaç işliyor ve mola değil. Kişi kişi durum değil, turun durumu: telefon
+/// kilitliyken kimin ne yaptığı bilinmiyor.
+private func calisiyorMu(_ durum: PomodoroEtkinligi.ContentState, _ bayat: Bool) -> Bool {
+    durum.bitis != nil && !durum.mola && !bayat && !bittiMi(durum)
 }
 
 /// Aşamanın başı: bitişten toplam süre kadar geri. Duraklama varsa gerçek
@@ -199,7 +224,9 @@ private struct Dugmeler: View {
     let boyut: CGFloat
 
     var body: some View {
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, *), let oda = durum.oda {
+            OdaDugmeleri(durum: durum, oda: oda, bayat: bayat, boyut: boyut)
+        } else if #available(iOS 17.0, *) {
             HStack(spacing: 10) {
                 // Süre dolduysa duraklatacak bir şey yok; yalnızca bitir.
                 if !(bayat || bittiMi(durum)) {
@@ -223,6 +250,95 @@ private struct Dugmeler: View {
         } else {
             Maskot(boyut: boyut)
         }
+    }
+}
+
+/// Ortak turun düğmeleri: tek başına Pomodoro'nunkilerle aynı görünür ama
+/// uygulamayı açar, komutu web uygular (`odaKomutuCoz`). Niyet
+/// (`PomodoroKomutuNiyeti`) değil bağlantı: askıdaki uygulama odaya ulaşamaz ve
+/// sayaç yalnız bu telefonda durmuş görünürdü.
+private struct OdaDugmeleri: View {
+    let durum: PomodoroEtkinligi.ContentState
+    let oda: PomodoroEtkinligi.Oda
+    let bayat: Bool
+    let boyut: CGFloat
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if oda.sahip && !(bayat || bittiMi(durum)) {
+                let isliyor = durum.bitis != nil
+                dugme(isliyor ? "duraklat" : "devam", simge: isliyor ? "pause.fill" : "play.fill",
+                      renk: amber, etiket: isliyor ? "Duraklat" : "Devam et")
+            }
+            dugme("ayril", simge: "xmark", renk: .white, etiket: "Odadan ayrıl")
+        }
+    }
+
+    @ViewBuilder
+    private func dugme(_ komut: String, simge: String, renk: Color, etiket: String) -> some View {
+        if let adres = URL(string: "rabi://oda/\(komut)?tur=\(oda.tur)") {
+            Link(destination: adres) {
+                Yuvarlak(simge: simge, renk: renk, boyut: boyut)
+            }
+            .accessibilityLabel(etiket)
+        }
+    }
+}
+
+/// Ortak turda karta eklenen tek satır: harf daireleri (en çok dört, fazlası
+/// "+2") ve "3 kişi çalışıyor". Kartın geri kalanı tek başına Pomodoro'nunkiyle
+/// aynı kalır (kullanıcı istedi, 2026-12-10); renkler de düğmelerinki.
+private struct Odadakiler: View {
+    let oda: PomodoroEtkinligi.Oda
+    let calisiyor: Bool
+
+    private var yazi: String { "\(oda.kisi) kişi \(calisiyor ? "çalışıyor" : "odada")" }
+
+    /// Kimlik biçimi denetlenir: karttaki veri uygulamadan gelse de katalogda
+    /// olmayan bir adla `UIImage(named:)` boş döner, harf çizilir.
+    private func profilResmi(_ sira: Int) -> UIImage? {
+        guard let resimler = oda.resimler, sira < resimler.count else { return nil }
+        let kimlik = resimler[sira]
+        guard kimlik.range(of: "^rabi-[0-9]{2}$", options: .regularExpression) != nil else { return nil }
+        return UIImage(named: kimlik)
+    }
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(Array(oda.harfler.enumerated()), id: \.offset) { sira, harf in
+                // İlk harf benim.
+                let renk = sira == 0 ? amber : Color.white
+                // Daire, renk ve boyut harfliyle aynı; yalnız içi resim olur
+                // (kullanıcı istedi, 2026-12-11). Resim `ProfilResimleri`
+                // kataloğunda (`scripts/profil-resmi-uret.mjs`); yoksa harf.
+                if let resim = profilResmi(sira) {
+                    Image(uiImage: resim)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(renk.opacity(0.22)))
+                        .clipShape(Circle())
+                } else {
+                    Text(harf)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(renk)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(renk.opacity(0.22)))
+                }
+            }
+            if oda.kisi > oda.harfler.count {
+                Text("+\(oda.kisi - oda.harfler.count)")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(soluk)
+            }
+            Spacer(minLength: 8)
+            Text(yazi)
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(soluk)
+                .lineLimit(1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(yazi)
     }
 }
 

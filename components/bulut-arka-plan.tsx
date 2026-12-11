@@ -1,8 +1,7 @@
 'use client'
 
 import { useBulutArkaPlan } from '@/lib/bulut/yedek-kolu'
-import { useOzetYayini, useSoruSayaci } from '@/lib/bulut/arkadas-arka-plan'
-import type { SoruBankasiKaydi } from '@/lib/soru-bankasi/tip'
+import { useOzetYayini } from '@/lib/bulut/arkadas-arka-plan'
 
 /**
  * Bulut yedeğinin ve arkadaş özetinin arka plan başlatıcısı: hiçbir şey
@@ -11,13 +10,9 @@ import type { SoruBankasiKaydi } from '@/lib/soru-bankasi/tip'
  * değilse ve profil yoksa hiçbir şey yüklemez (Firebase dahil).
  *
  * `kurulumTamam`: yedek senkronu kurulum bitmeden başlamaz (otomatik birleştirme sayfayı yeniler).
- *
- * `soruBankasi`: Soru Bankası günlük sayacı için (kayıt tarih tutmadığından
- * değişim buradan izlenir; `hazir` ilk yüklemeyi "geçmiş" sayıp atlar).
  */
-export function BulutArkaPlan({ soruBankasi, soruBankasiHazir, kurulumTamam }: { soruBankasi: SoruBankasiKaydi; soruBankasiHazir: boolean; kurulumTamam: boolean }) {
+export function BulutArkaPlan({ kurulumTamam }: { kurulumTamam: boolean }) {
   useBulutArkaPlan(kurulumTamam)
-  useSoruSayaci(soruBankasi, soruBankasiHazir)
   useOzetYayini()
   return null
 }

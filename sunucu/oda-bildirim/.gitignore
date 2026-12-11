@@ -1,0 +1,5 @@
+wrangler.toml
+.wrangler/
+.dev.vars
+*.json
+!package.json

@@ -94,8 +94,12 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   sikayetEt(uid: string, sebep: SikayetSebebi): Promise<Sonuc<void>> {
     return this.ic.sikayetEt(uid, sebep)
   }
-  ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>> {
-    return this.ic.ozetYaz(o)
+  async ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>> {
+    const s = await this.ic.ozetYaz(o)
+    // Kendi satırım eskimesin: Sayfam'daki toplamla sıralamadaki aynı olmalı.
+    // Yayın zaten en çok 5 dakikada bir (`yayinci.ts`), ek okuma küçük.
+    if (s.tamam) this.sira.clear()
+    return s
   }
   async siralamaOku(haftaKodu: string, uidler: string[], zorla = false): Promise<Sonuc<HaftalikOzet[]>> {
     const anahtar = `${haftaKodu}|${[...uidler].sort().join(',')}`
