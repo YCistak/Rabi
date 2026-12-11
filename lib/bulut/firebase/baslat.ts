@@ -1,29 +1,14 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
 import { indexedDBLocalPersistence, initializeAuth, type Auth } from 'firebase/auth'
 import { initializeFirestore, type Firestore } from 'firebase/firestore'
-import { API_ANAHTARI, PROJE_KIMLIGI } from '../../veri/firestore-adresi'
-
-/**
- * Firebase uygulamasını ve Auth'u kuran TEK yer.
- *
- * Yapılandırma sır değildir (Firebase web anahtarı tasarım gereği istemciye
- * gömülür; güvenlik anahtarda değil Rules'ta). Yine de değerler koda
- * dağıtılmaz: proje kimliği ve API anahtarı mevcut kaynaktan
- * (`firestore-adresi.ts`) alınır, ortam değişkeni varsa onu geçersiz kılar.
- * Sır olanlar (Apple `.p8`, `.jks`, plist/json dosyaları) buraya ve depoya
- * hiçbir zaman girmez.
- *
- * `appId` konsoldaki web uygulamasından gelir; elimizde olmadığı için
- * ortam değişkeninden okunur (`.env.example`). Boşsa Auth e-posta/şifre ile
- * çalışır ama konsol kaydı eksiktir: uyarı `yapilandirmaHazirMi` ile görünür.
- */
+/** Çevrimiçi projenin istemci yapılandırması; geri bildirimden bağımsız. */
 export function yapilandirma(): FirebaseOptions {
-  const proje = process.env.NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI || PROJE_KIMLIGI
+  const proje = process.env.NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI?.trim() || ''
   return {
-    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_ANAHTARI || API_ANAHTARI,
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_ANAHTARI?.trim() || '',
     projectId: proje,
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_YETKILI_ALAN || `${proje}.firebaseapp.com`,
-    appId: process.env.NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI || '',
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_YETKILI_ALAN?.trim() || (proje ? `${proje}.firebaseapp.com` : ''),
+    appId: process.env.NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI?.trim() || '',
   }
 }
 
@@ -33,6 +18,7 @@ export function yapilandirmaHazirMi(): boolean {
 }
 
 export function uygulamaAl(): FirebaseApp {
+  if (!yapilandirmaHazirMi()) throw new Error('Firebase çevrimiçi yapılandırması eksik.')
   return getApps().length > 0 ? getApp() : initializeApp(yapilandirma())
 }
 

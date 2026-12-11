@@ -63,7 +63,21 @@ jobs:
         run: npm test
 
       - name: Web'i statik olarak derle
-        run: npm run build
+        env:
+          NEXT_PUBLIC_BULUT_ACIK: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_BULUT_ACIK || '' }}
+          NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_API_ANAHTARI || '' }}
+          NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_UYGULAMA_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_YETKILI_ALAN: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_YETKILI_ALAN || '' }}
+          NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_VERITABANI_ADRESI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_API_ANAHTARI || '' }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ] && { [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI" ] || [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI" ]; }; then
+            echo '::error::Yayın için geri bildirim Firebase değişkenlerini ayarlayın.'
+            exit 1
+          fi
+          npm run build
 
       - name: Capacitor senkronu
         run: npx cap sync android
@@ -96,7 +110,7 @@ jobs:
       # olursa üretimde hiç rapor gelmez, o yüzden orada hata veriliyor.
       - name: Firebase yapılandırmasını yaz
         env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          GOOGLE_SERVICES_JSON: ${{ github.ref_type == 'tag' && secrets.GOOGLE_SERVICES_JSON || '' }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json

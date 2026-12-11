@@ -45,22 +45,10 @@ jobs:
       - name: Web'i statik olarak derle
         run: npm run build
 
-      # Firebase iOS yapılandırması depoda yok (.gitignore'da); secret'tan
-      # yazılıyor. Ham XML beklenir, base64 değil. Etiketli (yayın) derlemede
-      # eksikse hata verilir, aksi halde çökme raporlaması sessizce kaybolurdu.
-      - name: Firebase iOS yapılandırmasını yaz
-        env:
-          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+      # Xcode proje dosyası bu kaynağı bekliyor; simülatör CI yalnız derler.
+      - name: Boş Firebase derleme girdisi yaz
         run: |
-          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
-            printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist
-            echo "GoogleService-Info.plist yazıldı."
-          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            echo "::error::GOOGLE_SERVICE_INFO_PLIST tanımlı değil — yayına giden derlemede çökme raporlaması olmaz."
-            exit 1
-          else
-            echo "::warning::GOOGLE_SERVICE_INFO_PLIST yok; derleme Firebase yapılandırması olmadan sürecek."
-          fi
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > ios/App/App/GoogleService-Info.plist
 
       # Package.swift'i Mac'in yollarıyla yeniden yazıyor ve `public/`u
       # dolduruyor (ikisi de depoda yok ya da Windows'tan geliyor).
