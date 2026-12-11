@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { sesliMetniCoz, type SesliCozum, type SesliKip } from './sesli-giris'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
-import { BOS_BIRIKIM, birikimeEkle, denemeTuruSecildi, rabiCevabi } from './sesli-sohbet'
-import { aileSoyleyisleri } from './sesli-cevap-havuzu'
+import { BOS_BIRIKIM, birikimeEkle, denemeTuruOnayi, denemeTuruSecildi, rabiCevabi } from './sesli-sohbet'
+import { aileSoyleyisleri, CEVAP_HAVUZU } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const SABLONLAR: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
@@ -97,6 +97,30 @@ describe('iki kip — deneme (Denemeler)', () => {
     expect(rabiCevabi(coz('50 matematik sorusu çözdüm', 'deneme'), { sablonlar: SABLONLAR, mesajSirasi: 0, metin: '50 matematik sorusu çözdüm', kip: 'deneme' }).join(' ')).toMatch(/Soru Takibi/)
     expect(aileSoyleyisleri('denemeTuruSecildi', { sablon: 'TYT' })).toContain(denemeTuruSecildi('TYT'))
     expect(denemeTuruSecildi('TYT')).toBe(denemeTuruSecildi('TYT'))
+  })
+
+  it('tür seçicideki onay ve tür değişimi havuzdan gelir, bilgi her söyleyişte kalır', () => {
+    for (const aile of ['denemeTuruSecildi', 'denemeTuruDegisti', 'denemeTuruDegistiSifirlandi'] as const) {
+      expect(CEVAP_HAVUZU[aile].length, aile).toBeGreaterThanOrEqual(12)
+      for (const cumle of aileSoyleyisleri(aile, { sablon: 'AYT EA' })) expect(cumle, cumle).toContain('AYT EA')
+    }
+    // Sonuçlar silindiyse öğrenci bunu her söyleyişte duyar; silinmediyse "sildim" denmez.
+    for (const cumle of aileSoyleyisleri('denemeTuruDegistiSifirlandi', { sablon: 'TYT' })) expect(cumle, cumle).toMatch(/sıfırla|sildim/)
+    for (const cumle of aileSoyleyisleri('denemeTuruDegisti', { sablon: 'TYT' })) expect(cumle, cumle).not.toMatch(/sıfırla|sildim|sil/)
+
+    const ilk = { degisti: false, oncekiSonucSilindi: false }
+    const degisti = { degisti: true, oncekiSonucSilindi: false }
+    const silindi = { degisti: true, oncekiSonucSilindi: true }
+    expect(aileSoyleyisleri('denemeTuruSecildi', { sablon: 'TYT' })).toContain(denemeTuruOnayi('TYT', ilk, 3))
+    expect(aileSoyleyisleri('denemeTuruDegisti', { sablon: 'TYT' })).toContain(denemeTuruOnayi('TYT', degisti, 3))
+    expect(aileSoyleyisleri('denemeTuruDegistiSifirlandi', { sablon: 'TYT' })).toContain(denemeTuruOnayi('TYT', silindi, 3))
+    // Deterministik: aynı girdi aynı cümle; art arda iki değişiklik aynı cümleyi almaz.
+    for (let sira = 0; sira < 8; sira++) {
+      expect(denemeTuruOnayi('TYT', silindi, sira)).toBe(denemeTuruOnayi('TYT', silindi, sira))
+      expect(denemeTuruOnayi('TYT', degisti, sira + 1)).not.toBe(denemeTuruOnayi('TYT', degisti, sira))
+    }
+    // Tek düze değil: sohbet boyunca farklı söyleyişler çıkar.
+    expect(new Set(Array.from({ length: 12 }, (_, sira) => denemeTuruOnayi('TYT', degisti, sira))).size).toBeGreaterThanOrEqual(6)
   })
 
   it('Emre’nin kuralı: deneme kipinde TYT’de edebiyat turkce’ye, AYT EA’da türkçe edebiyat’a yazılır', () => {

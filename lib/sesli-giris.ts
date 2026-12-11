@@ -3748,6 +3748,16 @@ export function enIyiAdayiSec(adaylar: string[]): string {
   return enIyi
 }
 
+/**
+ * Yerli eklentinin ara sonucundan adayı seçer; boş ya da yalnız boşluk olan
+ * adayları atar. Hiç dolu aday yoksa `null`: Android/iOS kapanışta `[""]`
+ * yayabiliyor, o zaman o ana dek söylenen ara metin silinmemeli.
+ */
+export function gecerliAdaySec(adaylar: readonly string[]): string | null {
+  const dolu = adaylar.filter((aday) => typeof aday === 'string' && aday.trim() !== '')
+  return dolu.length === 0 ? null : enIyiAdayiSec(dolu)
+}
+
 const GUNLUK_SORU_DERS_ADI = `(?:${SESLI_SORU_ADLARI
   .map((ad) => ad.ad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+'))
   .sort((a, b) => b.length - a.length)

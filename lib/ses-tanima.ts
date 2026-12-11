@@ -1,7 +1,7 @@
 import { SpeechRecognition } from '@capgo/capacitor-speech-recognition'
 import type { PluginListenerHandle } from '@capacitor/core'
 import { cihazdaMi } from './kamera'
-import { enIyiAdayiSec, TANIMA_IPUCLARI } from './sesli-giris'
+import { enIyiAdayiSec, gecerliAdaySec, TANIMA_IPUCLARI } from './sesli-giris'
 
 /**
  * Ses tanıma köprüsü (cihaz ve tarayıcı).
@@ -24,10 +24,13 @@ export type SesDurumu = 'yok' | 'izin-yok' | 'hazir'
 const EN_UZUN_SURE_MS = 60_000
 
 /**
- * Android'de `stop()` promise'i bazı cihazlarda dönmeyebilir.
- * Arayüzün asılı kalmaması için en çok 1,5 saniye beklenir.
+ * Android'de `stop()` promise'i bazı cihazlarda dönmeyebilir; arayüz asılı
+ * kalmasın diye zaman aşımıyla kapatılır. Eklenti `stop()` sonrası son metni
+ * iki platformda da 2 sn bekliyor (`STOP_FALLBACK_TIMEOUT_MS`,
+ * `legacyStopFallbackTimeout`): bizimki ondan kısa olursa cümlenin sonu
+ * kaybolur ve yerli oturum hâlâ dururken yeni başlatma "already running" alır.
  */
-const DURDURMA_ZAMAN_ASIMI_MS = 1_500
+const DURDURMA_ZAMAN_ASIMI_MS = 2_500
 
 /** Yerli konuşma tanıyıcı başlatma seçenekleri (iOS `contextualStrings`i, Android `maxResults`ı kullanır). */
 const BASLATMA_SECENEKLERI = {
@@ -282,23 +285,42 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
           return
         }
 
+        if (durdurulduMu) return
+
         // Dinleyicileri temizle
         await SpeechRecognition.removeAllListeners().catch(() => {})
+        if (durdurulduMu) return
+
+        /*
+          Kurulum `await`leri sürerken oturum kapanmış olabilir (Duraklat'ın zaman
+          aşımı): o zaman yeni kaydedilen yerli dinleyici hemen sökülür, yoksa
+          bir sonraki oturuma kadar asılı kalır.
+        */
+        const dinleyiciKaydet = (dinleyici: PluginListenerHandle): boolean => {
+          if (durdurulduMu) {
+            void dinleyici.remove().catch(() => {})
+            return false
+          }
+          dinleyiciler.push(dinleyici)
+          return true
+        }
 
         const baslangicZamani = Date.now()
 
         // Ara sonuçlar dinleyicisi
         const partialDinleyici = await SpeechRecognition.addListener('partialResults', (olay) => {
           if (durdurulduMu) return
-          if (olay.matches && olay.matches.length > 0) {
-            gecerliAraMetin = enIyiAdayiSec(olay.matches)
-            const toplam = metinBirlestir(birikmisMetin, gecerliAraMetin)
-            secenek.onKismi(toplam)
-          }
+          // Kapanışta gelen boş aday (`[""]`) söylenmiş ara metni silmesin.
+          const aday = gecerliAdaySec(olay.matches ?? [])
+          if (aday === null) return
+          gecerliAraMetin = aday
+          secenek.onKismi(metinBirlestir(birikmisMetin, gecerliAraMetin))
         })
-        dinleyiciler.push(partialDinleyici)
+        if (!dinleyiciKaydet(partialDinleyici)) return
 
         let sonHataKodu: string | null = null
+        /** Aynı duruşa gelen ikinci `stopped` olayı ikinci bir `start()` açmasın. */
+        let yenidenBaslatiliyor = false
 
         // Oturum durumu dinleyicisi
         const durumDinleyici = await SpeechRecognition.addListener('listeningState', async (olay) => {
@@ -320,22 +342,32 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
 
             // Android sessizlikte kendiliğinden durduysa ve henüz 60 sn dolmadıysa:
             // Metni biriktirip oturumu yeniden başlatıyoruz
+            if (yenidenBaslatiliyor) return
+            yenidenBaslatiliyor = true
             birikmisMetin = metinBirlestir(birikmisMetin, gecerliAraMetin)
             gecerliAraMetin = ''
 
             try {
               // Servisin donanımı serbest bırakması için kısa bir bekleme
               await new Promise((r) => setTimeout(r, 120))
-              if (durdurulduMu || kullaniciDurdurdu) return
+              if (durdurulduMu) return
+              // Bekleme sırasında Duraklat'a basıldı: tanıyıcı zaten boşta, `stop()`
+              // yeni bir `stopped` yaymaz; zaman aşımını beklemeden kapat.
+              if (kullaniciDurdurdu) {
+                await oturumuKapat()
+                return
+              }
 
               await SpeechRecognition.start(BASLATMA_SECENEKLERI)
             } catch {
               // Yeniden başlatılamazsa mevcut metinle oturumu bitir
               await oturumuKapat()
+            } finally {
+              yenidenBaslatiliyor = false
             }
           }
         })
-        dinleyiciler.push(durumDinleyici)
+        if (!dinleyiciKaydet(durumDinleyici)) return
 
         // Hata dinleyicisi
         const hataDinleyici = await SpeechRecognition.addListener('error', async (olay) => {
@@ -363,7 +395,7 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
             await oturumuKapat(mesaj)
           }
         })
-        dinleyiciler.push(hataDinleyici)
+        if (!dinleyiciKaydet(hataDinleyici)) return
 
         // 60 saniye tavan zamanlayıcısı
         tavanZamanlayici = setTimeout(() => {
@@ -380,7 +412,11 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
 
         await SpeechRecognition.start(BASLATMA_SECENEKLERI)
       } catch {
-        await oturumuKapat('Mikrofon başlatılamadı. İzinleri kontrol edip tekrar dene.')
+        // Başlarken Duraklat'a basıldıysa iOS bekleyen `start()`ı reddeder;
+        // kullanıcı kendisi durdurdu, hata balonu düşmesin.
+        await oturumuKapat(
+          kullaniciDurdurdu ? undefined : 'Mikrofon başlatılamadı. İzinleri kontrol edip tekrar dene.',
+        )
       }
     })()
   })
@@ -389,7 +425,7 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
     if (kullaniciDurdurdu || durdurulduMu) return
     kullaniciDurdurdu = true
 
-    // Android'de stop() promise'i dönmeyebilir; 1,5 sn zaman aşımıyla garantiye alıyoruz
+    // Android'de stop() promise'i dönmeyebilir; zaman aşımıyla garantiye alıyoruz
     durdurmaZamanlayici = setTimeout(() => {
       void oturumuKapat()
     }, DURDURMA_ZAMAN_ASIMI_MS)

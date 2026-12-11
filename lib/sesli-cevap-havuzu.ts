@@ -742,6 +742,36 @@ export const CEVAP_HAVUZU = {
     '{sablon} hazır. Doğru ve yanlışlarını ders ders söyleyebilirsin.',
     'Oldu, {sablon}. Hangi derste kaç doğru, kaç yanlış yaptın?',
   ],
+  /** Tür seçiciden başka tür seçildi, henüz sonuç yoktu: yeni tür onaylanır. */
+  denemeTuruDegisti: [
+    'Deneme türünü {sablon} olarak değiştirdin. Ders ders doğru ve yanlışlarını anlat.',
+    'Tamam, artık {sablon}. Ders ders doğru ve yanlışlarını söyle.',
+    'Türü {sablon} yaptım. Hangi derste kaç doğru, kaç yanlış?',
+    '{sablon} olarak değişti. Derslerin sonuçlarını anlatabilirsin.',
+    'Peki, {sablon} ile devam ediyoruz. Ders ders anlat bakalım.',
+    'Anlaştık, tür artık {sablon}. Doğru ve yanlışlarını bekliyorum.',
+    'Değiştirdim, şimdi {sablon}. İstediğin dersten başla.',
+    'Oldu, {sablon} seçildi. Ders ders sonuçlarını söyle.',
+    'Tür {sablon} oldu. Hangi dersten başlıyoruz?',
+    '{sablon} ile devam. Derslerin doğru ve yanlışlarını say.',
+    'Tamamdır, {sablon}. Ders sonuçlarını anlat bakalım.',
+    'Şimdi {sablon} seçili. Ders ders doğru ve yanlışlarını anlatabilirsin.',
+  ],
+  /** Tür değişti ve önceki türün sonuçları silindi: silindiği her söyleyişte söylenir. */
+  denemeTuruDegistiSifirlandi: [
+    'Deneme türünü {sablon} olarak değiştirdin, önceki deneme sonuçlarını sıfırladım. Ders ders doğru ve yanlışlarını anlat.',
+    'Tür artık {sablon}; önceki sonuçları sıfırladım. Ders ders baştan anlat.',
+    '{sablon} olarak değiştirdim ve önceki sonuçları sildim. Derslerini yeniden söyle.',
+    'Tamam, {sablon}. Önceki türün sonuçlarını sıfırladım, ders ders anlat.',
+    'Türü {sablon} yaptım, eski sonuçları sildim. Hangi derste kaç doğru, kaç yanlış?',
+    'Peki, {sablon}. Önceki sonuçlar sıfırlandı; derslerini baştan say.',
+    '{sablon} seçildi, önceki deneme sonuçlarını sildim. Ders ders anlat bakalım.',
+    'Değiştirdim: artık {sablon}. Eski sonuçları sıfırladım, yeniden anlat.',
+    'Oldu, {sablon}. Önceki türdeki sonuçları sildim; doğru ve yanlışlarını baştan söyle.',
+    'Tür {sablon} oldu, önceki sonuçlar sıfırlandı. İstediğin dersten başla.',
+    'Anlaştık, {sablon}. Eski sonuçları sildim, ders ders yeniden anlat.',
+    'Şimdi {sablon} seçili; önceki sonuçları sıfırladım. Derslerini tekrar söyle.',
+  ],
   /** Seçili türden farklı bir tür söylendi: tür değişmez, seçili olan söylenir. */
   denemeTuruFarkli: [
     'Şu an {sablon} seçili. Ders ders doğru ve yanlışlarını anlat ya da yukarıdan türü değiştir.',

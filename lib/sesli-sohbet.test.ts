@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
 import { sesliMetniCoz, type SesliCozum } from './sesli-giris'
 import {
-  ACILIS_SORUSU,
   birikimeEkle,
   BOS_BIRIKIM,
   rabiCevabi,
@@ -28,10 +27,6 @@ describe('Sabitler', () => {
       sorular: [],
       deneme: null,
     })
-  })
-
-  it('ACILIS_SORUSU beklenen karşılama metnini içermelidir', () => {
-    expect(ACILIS_SORUSU).toBe('Bugün ne çözdün?')
   })
 })
 

@@ -28,24 +28,28 @@ export const BOS_BIRIKIM: SohbetBirikimi = {
   deneme: null,
 }
 
-/** Rabi'nin pencere açılınca ilk sorusu. */
-export const ACILIS_SORUSU = 'Bugün ne çözdün?'
-
-/** Denemeler sohbeti, tür seçilmeden sonuç anlatımına başlamaz. */
-export const DENEME_ACILIS_SORUSU = 'Hangi denemeye girdin?'
-
-/** Seviye tespit seçildiğinde sınıfı sorar. */
-export const SEVIYE_SINIF_SORUSU = 'Kaçıncı sınıf seviye tespiti?'
-
-/** 11 veya 12. sınıf seviye tespitinde alan seçilmemişse alanı sorar. */
-export const SEVIYE_ALAN_SORUSU = 'Hangi alan?'
-
 /**
  * Seçilen deneme türünü onaylar. Cümle havuzdan gelir (`lib/sesli-cevap-havuzu.ts`);
  * bileşen sıra vermezse seçim tür adına göre sabittir.
  */
 export function denemeTuruSecildi(sablonAdi: string, sira = 0): string {
   return cevapUret('denemeTuruSecildi', sira, sablonAdi, { sablon: sablonAdi })
+}
+
+/**
+ * Tür seçicide yapılan seçimi onaylar. İlk seçim `denemeTuruSecildi`; başka türe
+ * geçişte yeni tür söylenir, önceki sonuçlar silindiyse bu da her söyleyişte
+ * söylenir (öğrenci sildiğimizi bilmeli). `sira` mesaj sırasıdır: art arda iki
+ * değişiklik aynı cümleyi almaz.
+ */
+export function denemeTuruOnayi(
+  sablonAdi: string,
+  durum: { degisti: boolean; oncekiSonucSilindi: boolean },
+  sira = 0,
+): string {
+  if (!durum.degisti) return denemeTuruSecildi(sablonAdi, sira)
+  const aile: CevapAilesi = durum.oncekiSonucSilindi ? 'denemeTuruDegistiSifirlandi' : 'denemeTuruDegisti'
+  return cevapUret(aile, sira, sablonAdi, { sablon: sablonAdi })
 }
 
 export type SohbetNiyeti =
