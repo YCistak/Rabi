@@ -310,7 +310,17 @@ const SON_EKLI_SAYILAR: Record<string, readonly [number, string]> = {
   kırkını: [40, "'ını"], kirkini: [40, "'ını"], ellisini: [50, "'sini"],
   altmışını: [60, "'ını"], altmisini: [60, "'ını"], yetmişini: [70, "'ini"], yetmisini: [70, "'ini"],
   seksenini: [80, "'ini"], doksanını: [90, "'ını"], doksanini: [90, "'ını"], yüzünü: [100, "'ünü"], yuzunu: [100, "'ünü"],
+  // Saat söyleyişi: "dokuzdan on bire kadar", "ikiden beşe". "ona/ondan" zamirdir, eklenmez;
+  // bulunma hâli ("dörtte biri") kesir paydasıdır, eklenmez. "bire/birden" yalnız onluktan sonra.
+  bire: [1, "'e"], birden: [1, "'den"], ikiye: [2, "'ye"], ikiden: [2, "'den"],
+  üçe: [3, "'e"], uce: [3, "'e"], üçten: [3, "'ten"], ucten: [3, "'ten"],
+  dörde: [4, "'e"], dorde: [4, "'e"], dörtten: [4, "'ten"], dortten: [4, "'ten"],
+  beşe: [5, "'e"], bese: [5, "'e"], beşten: [5, "'ten"], besten: [5, "'ten"],
+  altıya: [6, "'ya"], altiya: [6, "'ya"], altıdan: [6, "'dan"], altidan: [6, "'dan"],
+  yediye: [7, "'ye"], yediden: [7, "'den"], sekize: [8, "'e"], sekizden: [8, "'den"],
+  dokuza: [9, "'a"], dokuzdan: [9, "'dan"],
 }
+const YALNIZ_ONLUKTAN_SONRA = new Set(['bire', 'birden'])
 const BELIRSIZ_BIR_SONRASI = new Set([
   'de', 'da', 'daha', 'çok', 'cok', 'az', 'kaç', 'kac', 'şey', 'sey', 'sürü', 'suru', 'kısım', 'kisim',
   'türlü', 'turlu', 'ara', 'arada', 'kere', 'kez', 'defa', 'tyt', 'ayt', 'ydt', 'seviye', 'okul', 'sınav', 'sinav',
@@ -353,6 +363,7 @@ function yaziliSayiOku(kelimeler: Kelime[], basIndeks: number, metin: string): {
       ekli[0] < alt ||
       ekli[0] > ust ||
       kesirPayiMi ||
+      (YALNIZ_ONLUKTAN_SONRA.has(k) && imlec === basIndeks) ||
       ((k === 'biri' || k === 'birini' || k === 'ikisi') && imlec === basIndeks && !ardindanSonucEtiketiVarMi(imlec))
     ) {
       return
@@ -520,6 +531,8 @@ const UZUN_KOK_EKLERI = new Set([
   'sinde', 'sinda', 'sinden', 'sindan', 'sine', 'sina', 'sini', 'sinin',
   'deki', 'daki', 'teki', 'taki', 'ndeki', 'ndaki',
   'mdeki', 'mdaki', 'imdeki', 'imdaki', 'umdaki', 'indeki', 'indaki', 'sindeki', 'sindaki',
+  // Ek eylem: "hepsi matematikti", "kimyaydı".
+  'ti', 'di', 'tu', 'du', 'ydi', 'ydu',
 ])
 /**
  * Çoğul ("problemlerden 25 soru", "paragraflar 40") yalnız günlük soru
@@ -721,7 +734,9 @@ const BELIRSIZ_TOPLAM_DESENI =
   /(?<![a-z0-9])(?:(?:bir|bi)\s+(?:suru|ton|yigin)|onlarca|yuzlerce|binlerce|(?:birkac|bir\s+kac|cok|baya\w*|epey\w*)\s+(?:soru\w*|tane\w*))(?!(?:\s+d[ea])?\s+(?:dogru|yanlis|bos))(?![a-z0-9])/g
 const SINIF_DESENI = /(?<![a-z0-9])(?:9|10|11|12)\s+sinif\w*(?![a-z0-9])/g
 const REDDEDILEN_TOPLAM_DESENI = /(?<![a-z0-9])toplam\s+\d+\s+degil(?![a-z0-9])/g
-const YANLIS_YOK_DESENI = /(?<![a-z0-9])(?:hic\s+yanlis\w*\s+yok|yanlis\w*\s+yok|yanlissiz)(?![a-z0-9])/
+// "yanlışım da yok", "yanlış ve boş yok", "boş ve yanlış yok": yanlış sıfır.
+const YANLIS_YOK_DESENI =
+  /(?<![a-z0-9])(?:(?:hic\s+)?yanlis\w*(?:\s+(?:ve|ile)\s+bos\w*)?(?:\s+d[ea])?\s+yok|bos\w*\s+(?:ve|ile)\s+yanlis\w*(?:\s+d[ea])?\s+yok|yanlissiz)(?![a-z0-9])/
 const HEPSI_DOGRU_DESENI =
   /(?<![a-z0-9])(?:(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)(?:\s+d[ea])?\s+dogru\w*(?!\s+sayisi)|full(?:e\w*)?(?:\s+dogru\w*)?|ful(?:\s+dogru\w*)?)(?![a-z0-9])/
 const HEPSI_DOGRU_COKLU_DESENI = new RegExp(HEPSI_DOGRU_DESENI.source, 'g')
@@ -2366,6 +2381,12 @@ const KESIR_ORAN_DESENI = new RegExp(
   `(?<![a-z0-9])(?:(${Object.keys(PAYDA_SOZLERI).join('|')})\\s+(${Object.keys(PAY_SOZLERI).join('|')})|(ceyregi(?:ni)?))(?:\\s+tane(?:si)?|\\s+soru\\w*)?(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])`,
   'g',
 )
+// "5te 1i yanlış", "4te 3ü doğru": rakamla söylenmiş kesir (beşte biri). Payda tek basamaklı
+// olmalı ve pay iyelik eki almalı; "40'ta 35'i doğru" 40 soruda 35 doğrudur, oran değil.
+const RAKAM_KESIR_DESENI = new RegExp(
+  `(?<![a-z0-9])([2-9])\\s*'?\\s*(?:de|da|te|ta)\\s+([1-8])\\s*'?\\s*(?:s?[iu]|[iu]n[iu]|s[iu]n[iu])(?:\\s+tane(?:si)?|\\s+soru\\w*)?(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])`,
+  'g',
+)
 // "35 36 doğru", "8 10 arası yanlış": yaklaşık aralık kesin sayı değil, sorulur.
 const ARALIK_SONUC_DESENI = new RegExp(
   `(?<![a-z0-9])(\\d+)\\s*(?:[-–]|\\s+)\\s*(\\d+)(?:\\s+tane(?:si)?|\\s+soru\\w*)?(?:\\s+(?:arasi\\w*|civari\\w*|falan|filan|gibi|kadar))?(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])`,
@@ -2463,6 +2484,14 @@ function soruOzelIfadeleriniAyir(kesit: string): SoruOzelIfadeleri {
     ekle('oran', pay, es as unknown as RegExpExecArray, es[4] as SonucEtiketi, payda)
     temiz = temiz.slice(0, bas) + ' '.repeat(son - bas) + temiz.slice(son)
   }
+  for (const es of [...temiz.matchAll(RAKAM_KESIR_DESENI)]) {
+    const payda = Number(es[1])
+    const pay = Number(es[2])
+    if (pay >= payda) continue
+    const bas = es.index ?? 0
+    ekle('oran', pay, es as unknown as RegExpExecArray, es[3] as SonucEtiketi, payda)
+    temiz = temiz.slice(0, bas) + ' '.repeat(es[0].length) + temiz.slice(bas + es[0].length)
+  }
 
   // Sayıdan sonra kendi etiketi gelen "doğrum 5 yanlışım var"daki 5 yanlıştır;
   // sonraki etiket de bir sayıyla sürüyorsa ("yanlışım 3 doğrum 20") önden etiket geçerlidir.
@@ -2499,14 +2528,6 @@ function soruSonucunuHesapla(sayilar: SayiOgesi[], oncekiToplam?: number): SoruH
   const { kalan, hepsiDogru } = ayrilan
   const toplam = oncekiToplam ?? ayrilan.toplamlar[0]?.deger
   let eksik = belirsizVar
-  if (kalan !== undefined) {
-    if (toplam === undefined || (kalan === 'dogru' && d !== null) || (kalan === 'yanlis' && y !== null) || (kalan === 'bos' && b !== null)) return null
-    const kalanSayi = toplam - (d ?? 0) - (y ?? 0) - (b ?? 0)
-    if (kalanSayi < 0) return null
-    if (kalan === 'dogru') d = kalanSayi
-    if (kalan === 'yanlis') y = kalanSayi
-    if (kalan === 'bos') b = kalanSayi
-  }
   for (const oran of oranlar) {
     // Yüzde ya da kesir tam sayı çıkmıyorsa (25'in yarısı) hangi sayının kastedildiği bilinmez.
     const payda = oran.payda ?? 100
@@ -2522,6 +2543,17 @@ function soruSonucunuHesapla(sayilar: SayiOgesi[], oncekiToplam?: number): SoruH
     if (oran.sonuc === 'bos') b = b === null || b === deger ? deger : Number.NaN
   }
   if ([d, y, b].some((x) => x !== null && Number.isNaN(x))) return null
+  // Kalan, oranlar hesaplandıktan sonra bulunur: "dörtte biri boş gerisi doğru" (16 → 4 boş, 12 doğru).
+  // Hesaplanamayan oran varken kalan bilinemez.
+  if (kalan !== undefined) {
+    if (eksik && oranlar.length > 0) return null
+    if (toplam === undefined || (kalan === 'dogru' && d !== null) || (kalan === 'yanlis' && y !== null) || (kalan === 'bos' && b !== null)) return null
+    const kalanSayi = toplam - (d ?? 0) - (y ?? 0) - (b ?? 0)
+    if (kalanSayi < 0) return null
+    if (kalan === 'dogru') d = kalanSayi
+    if (kalan === 'yanlis') y = kalanSayi
+    if (kalan === 'bos') b = kalanSayi
+  }
 
   const bos = b ?? 0
   const sonucVar = d !== null || y !== null || b !== null || hepsiDogru
@@ -2708,6 +2740,56 @@ const BASKASI_YUKLEMI_DESENI = /(?<![a-z0-9])(?:(?:coz|yap|bak|bitir|ver)(?:mis|
 const ZAMAN_SINIRI_DESENI =
   /(?:[,.;!?]|(?<![a-z0-9])(?:bugun\w*|ama|fakat|ancak|simdi|sonra|[a-z]+(?:d[iu]m|t[iu]m|mis(?:im|tim)|mus(?:um|tum))|(?:dogru|yanlis|bos)\w*)(?![a-z0-9]))/g
 
+const GORUS_SORUSU_DESENI =
+  /(?<![a-z0-9])(?:az|cok|fazla|yeter\w*|iyi|kotu|normal|mantikli|zor|kolay)\s+m[iu](?:\s+(?:sence|acaba|ya))?(?![a-z0-9])/g
+const GORUS_SOZU_DESENI = /(?<![a-z0-9])(?:sence|acaba)(?![a-z0-9])/
+// "dünden 10 fazla", "dünkünden 2 az yanlışım var", "düne göre 5 eksik": kıyas sayısı.
+const DUN_KIYAS_DESENI =
+  /(?<![a-z0-9])dun(?:ku|ki)?n?(?:den|dan|e)(?:\s+gore)?\s+(\d+)\s+(?:(?:soru|tane)\w*\s+)?(?:daha\s+)?(fazla|az|eksik)(?:\s+((?:dogru|yanlis|bos|net)\w*))?(?:\s+(?:var|yaptim|cozdum|cikti))?(?![a-z0-9])/g
+// "iki katı 40", "2 katı": dünkünün katı.
+const KAT_KIYAS_DESENI = /(?<![a-z0-9])(\d+)\s+kat(?:i|ini)?(?:\s+(?:fazla|daha))?(?![a-z0-9])/g
+const DUN_SOZU_DESENI = /(?<![a-z0-9])dun(?:ku)?(?![a-z0-9])/g
+
+/**
+ * Dünle kıyas sayısı bugünün kaydı değildir. Dünkü tek sayı söylendiyse ve bugün başka
+ * sayı yoksa bugünkü sayı kesin hesaplanır ("dün 40 matematik çözmüştüm bugün dünden 10
+ * fazla" → 50); yoksa kıyas sözü maskelenir, sorulmaz da ("bugün 60 soru dünden 15 fazla").
+ * Sonuç kıyası ("dünkünden 2 az yanlışım var") hiçbir zaman hesaplanmaz.
+ */
+function dunKiyasiniCoz(norm: string): string {
+  let m = norm
+  const dunkuSayi = (kiyasBas: number): number | null => {
+    const dun = [...m.slice(0, kiyasBas).matchAll(DUN_SOZU_DESENI)][0]
+    if (!dun) return null
+    const segBas = (dun.index ?? 0) + dun[0].length
+    const bugun = /(?<![a-z0-9])bugun\w*/.exec(m.slice(segBas, kiyasBas))
+    if (!bugun) return null
+    const sayilar = m.slice(segBas, segBas + bugun.index).match(/\d+/g) ?? []
+    return sayilar.length === 1 ? Number(sayilar[0]) : null
+  }
+  // Bugün kısmında kıyastan başka sayı varsa ("iki katı 40") o sayı söylenmiştir; hesap gerekmez.
+  const bugunBaskaSayiYok = (bas: number, son: number) => {
+    const bugun = [...m.slice(0, bas).matchAll(/(?<![a-z0-9])bugun\w*/g)].pop()
+    const segBas = bugun ? (bugun.index ?? 0) : bas
+    return !/\d/.test(m.slice(segBas, bas) + m.slice(son))
+  }
+  for (const es of m.matchAll(DUN_KIYAS_DESENI)) {
+    const bas = es.index ?? 0
+    const son = bas + es[0].length
+    const dunku = es[3] ? null : dunkuSayi(bas)
+    const deger = dunku === null ? null : es[2] === 'fazla' ? dunku + Number(es[1]) : dunku - Number(es[1])
+    m = araligaYaz(m, bas, son, deger !== null && deger > 0 && bugunBaskaSayiYok(bas, son) ? String(deger) : '')
+  }
+  for (const es of m.matchAll(KAT_KIYAS_DESENI)) {
+    const bas = es.index ?? 0
+    const son = bas + es[0].length
+    const dunku = dunkuSayi(bas)
+    const deger = dunku === null ? null : dunku * Number(es[1])
+    m = araligaYaz(m, bas, son, deger !== null && deger > 0 && bugunBaskaSayiYok(bas, son) ? String(deger) : '')
+  }
+  return m
+}
+
 /**
  * Soru kipinde bugünün kaydı olmayan zaman parçaları: gelecek ("yarın 50 fizik
  * çözeceğim"), varsayım ("20 mi yapsaydım"), başkasının/öğretmenin sayısı,
@@ -2764,6 +2846,21 @@ function soruKipiZamanMaskele(norm: string): string {
     const son = sinirlar.find((s) => s.bas > bas)?.bas ?? m.length
     m = araligaYaz(m, bas, son)
   }
+  // "sence 30 paragraf az mı ben bugün 30 paragraf çözdüm": görüş sorusundaki sayı kayıt
+  // değildir. Görüş sorusu kesin olmalı ("sence/acaba" var ya da sayısı sonra yeniden
+  // söyleniyor) ve sonrasında başka sayı kalmalı; tek başına "matematik 40 soru az mı"
+  // ya da "fizik 20 soru iyi mi 2 yanlış" çözülen sayıyı söyler.
+  for (const es of m.matchAll(GORUS_SORUSU_DESENI)) {
+    const soruSon = (es.index ?? 0) + es[0].length
+    const bas = Math.max(0, ...sinirlar.filter((s) => s.son <= (es.index ?? 0)).map((s) => s.son))
+    const soru = m.slice(bas, soruSon)
+    const sayilar = soru.match(/\d+/g) ?? []
+    if (sayilar.length === 0) continue
+    const kalanSayilar = new Set(m.slice(soruSon).match(/\d+/g) ?? [])
+    const gorus = GORUS_SOZU_DESENI.test(soru) || sayilar.every((s) => kalanSayilar.has(s))
+    if (gorus && kalanSayilar.size > 0) m = araligaYaz(m, bas, soruSon)
+  }
+  m = dunKiyasiniCoz(m)
   for (const es of m.matchAll(/(?<![a-z0-9])(?:dun(?:ku)?|evvelsi\s+gun|onceki\s+gun)(?![a-z0-9])/g)) {
     const bas = (es.index ?? 0) + es[0].length
     const bugun = /(?<![a-z0-9])bugun\w*/.exec(m.slice(bas))
@@ -3008,6 +3105,102 @@ function bolumYanlislariniTopla(kesit: string): string {
 }
 
 /**
+ * Ders-ekli sonuç listesi, ortak etiket sonda: "coğrafya 30 soru tarih 30 soru …
+ * coğrafyada 4 tarihte 3 felsefede 2 yanlış" → her sayı yanlıştır. Yalnız listedeki
+ * bütün dersler daha önce anıldıysa (yeniden anılan derse sonuç bağlanır); aksi hâlde
+ * "matematikte 3" adet de olabilir, dokunulmaz. Uzunluk korunur: bulunma eki yerine
+ * tek harfli etiket yazılır ("coğrafya 4 y").
+ */
+const DERSLI_LISTE_OGESI = `(?<![a-z0-9])(${SESLI_SORU_ADLARI.map((a) => a.ad.replace(/ /g, '\\s+'))
+  .sort((a, b) => b.length - a.length)
+  .join('|')})'?(?:n?d[ae]|t[ae])\\s+(\\d+)(?![a-z0-9])`
+const DERSLI_SONUC_LISTESI_DESENI = new RegExp(
+  `${DERSLI_LISTE_OGESI}(?:[\\s,]+(?:ve\\s+)?${DERSLI_LISTE_OGESI})+\\s+(dogru|yanlis|bos)\\w*(?![a-z0-9])`,
+  'g',
+)
+const DERSLI_LISTE_OGESI_DESENI = new RegExp(DERSLI_LISTE_OGESI, 'g')
+
+function dersliSonucListesiniAc(kesit: string): string {
+  let m = kesit
+  for (const es of kesit.matchAll(DERSLI_SONUC_LISTESI_DESENI)) {
+    const listeBas = es.index ?? 0
+    const etiket = es[es.length - 1]!
+    const etiketBas = listeBas + es[0].lastIndexOf(etiket)
+    const ogeler = [...kesit.slice(listeBas, etiketBas).matchAll(DERSLI_LISTE_OGESI_DESENI)]
+    const oncekiDersler = new Set(dersleriTara(kesit.slice(0, listeBas), SORU_HEDEFLERI, []).map((b) => b.hedef))
+    const hepsiAnildi = ogeler.every((o) =>
+      dersleriTara(o[1]!, SORU_HEDEFLERI, []).some((b) => b.hedef !== null && oncekiDersler.has(b.hedef)),
+    )
+    if (ogeler.length < 2 || !hepsiAnildi) continue
+    // Sonuncunun etiketi zaten yerinde; öncekilerin her birine aynı etiket yazılır.
+    for (const o of ogeler.slice(0, -1)) {
+      const bas = listeBas + (o.index ?? 0)
+      m = araligaYaz(m, bas, bas + o[0].length, `${o[1]} ${o[2]} ${etiket[0]}`)
+    }
+  }
+  return m
+}
+
+// "2'si boş kalan 38'in 5'i yanlış": kalan sayı yeniden söylenmiştir (40 − 2), ayrı toplam değil.
+const KALAN_TEKRARI_DESENI = /(?<![a-z0-9])(?:geri\s+)?kalan\s+(\d+)\s*'?\s*n?[iu]n\s+(?=\d)/g
+
+function kalanTekrariniSil(kesit: string): string {
+  let m = kesit
+  for (const es of kesit.matchAll(KALAN_TEKRARI_DESENI)) {
+    const kalan = Number(es[1])
+    const onceki = (kesit.slice(0, es.index ?? 0).match(/\d+/g) ?? []).map(Number)
+    // Tutarlıysa (öndeki iki sayının farkı) silinir; tutmayan "kalan" sorulsun diye kalır.
+    const tutarli = onceki.some((t, i) => onceki.some((x, j) => i !== j && t - x === kalan))
+    if (tutarli) m = araligaYaz(m, es.index ?? 0, (es.index ?? 0) + es[0].length)
+  }
+  return m
+}
+
+/**
+ * "paragraf 40 dil bilgisi 20 toplam 6 yanlış": "toplam" ile söylenen sonuç bütün
+ * derslerin toplamına aittir. Hepsi aynı dersse (bölümleri) tek kayıtta toplanır;
+ * farklı derslerse paylaştırılamaz: sonuç sorulmak üzere döner, hiçbir derse yazılmaz.
+ */
+function toplamSonucunuBirlestir(kesit: string, gruplar: DersGrubu[], atanan: SayiOgesi[][]): SayiOgesi[] {
+  if (gruplar.length < 2) return []
+  const son = atanan[atanan.length - 1]!
+  const ortak = son.filter(
+    (s) => (s.tur === 'dogru' || s.tur === 'yanlis' || s.tur === 'bos') && /(?<![a-z0-9])toplam(?:da)?\s+$/.test(kesit.slice(0, s.bas)),
+  )
+  if (ortak.length === 0) return []
+  atanan[atanan.length - 1] = son.filter((s) => !ortak.includes(s))
+  const dersler = new Set(gruplar.flatMap((g) => g.dersler))
+  const yalnizToplam = atanan.every((s) => s.length === 1 && s[0]!.tur === 'toplam')
+  if (dersler.size !== 1 || !yalnizToplam) return ortak
+  const ilk = atanan[0]![0]!
+  atanan[0] = [{ ...ilk, deger: atanan.reduce((t, s) => t + s[0]!.deger, 0) }, ...ortak]
+  for (let i = 1; i < atanan.length; i++) atanan[i] = []
+  return []
+}
+
+/**
+ * "mat 60 soru, fizik 30 soru, kimya 20 soru. yanlışlar sırayla 10 5 3": sayılar
+ * derslere söylendikleri sırayla dağılır. Sayı adedi ders adedine eşit ve her ders
+ * yalnız kendi toplamını taşıyorsa uygulanır; değilse olduğu yerde kalır (sorulur).
+ */
+const SIRAYLA_DESENI = /(?<![a-z0-9])(dogru|yanlis|bos)\w*\s+(?:d[ea]\s+)?(?:sirasiyla|sirayla)((?:[\s,]+(?:ve\s+)?\d+(?![a-z0-9]))+)/g
+
+function siraylaSonuclariDagit(kesit: string, gruplar: DersGrubu[], atanan: SayiOgesi[][]): void {
+  for (const es of kesit.matchAll(SIRAYLA_DESENI)) {
+    const son = (es.index ?? 0) + es[0].length
+    const bas = son - es[2]!.length
+    const sayilar = atanan.flat().filter((s) => s.bas >= bas && s.son <= son)
+    const oncekiler = gruplar.map((_, j) => j).filter((j) => gruplar[j]!.son <= (es.index ?? 0))
+    if (sayilar.length !== oncekiler.length || sayilar.length < 2 || sayilar.some((s) => s.tur !== 'toplam')) continue
+    const kendi = oncekiler.map((j) => atanan[j]!.filter((s) => !sayilar.includes(s)))
+    if (kendi.some((k) => k.length !== 1 || k[0]!.tur !== 'toplam')) continue
+    oncekiler.forEach((j, k) => {
+      atanan[j] = [...kendi[k]!, { ...sayilar[k]!, tur: es[1] as SonucEtiketi }]
+    })
+  }
+}
+
+/**
  * Paylaştırılan sonuç: "fzk 20 kmy 20 ikisinde de 3er yanlış" → her ikisine 3
  * yanlış. "ikisi/üçü" o kadar sayıda, "hepsi/her biri" bölümdeki bütün önceki
  * derslere gider; derslerin her biri yalnız kendi toplamını taşıyorsa uygulanır,
@@ -3040,7 +3233,8 @@ function paylastirilanSonuclariDagit(kesit: string, gruplar: DersGrubu[], atanan
 }
 
 function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[]; anlasilmayan: string[] } {
-  const soruDisi = soruDisiSayilariAyir(siraliSorulariAc(bolumYanlislariniTopla(soruCarpimlariniAc(hazir.norm.slice(bolum.bas, bolum.son)))))
+  const onHazir = kalanTekrariniSil(dersliSonucListesiniAc(bolumYanlislariniTopla(soruCarpimlariniAc(hazir.norm.slice(bolum.bas, bolum.son)))))
+  const soruDisi = soruDisiSayilariAyir(siraliSorulariAc(onHazir))
   const ozel = soruOzelIfadeleriniAyir(soruDisi.temizMetin)
   const maskeler: SayiMaskesi[] = [...soruDisi.maskeler, ...ozel.dersAdetleri.map((m) => ({ ...m, tur: 'sure' as const, anlasilmayanMi: true }))]
   const anlasilmayanMaskeler = maskeler.filter((m) => m.anlasilmayanMi)
@@ -3087,6 +3281,8 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
   atanan[sonIndeks]!.push(...sonKuyruk)
   genelToplamiAyikla(atanan, gruplar)
   paylastirilanSonuclariDagit(kesit, gruplar, atanan)
+  siraylaSonuclariDagit(kesit, gruplar, atanan)
+  const paylasilamayanSonuc = toplamSonucunuBirlestir(kesit, gruplar, atanan)
 
   const sorular: SesliSoru[] = []
   // Yalnız toplamı bilinen kayıtlar: aynı ders yeniden anılıp sonuç söylenirse
@@ -3101,6 +3297,7 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
     hamEkle(Math.min(grup.bas, sayilar[0]!.bas), Math.max(grup.son, sayilar[sayilar.length - 1]!.son))
   if (genelCekim.sorulacak) hamEkle(genelCekim.sorulacak.bas, genelCekim.sorulacak.son)
   if (bugundenOnce.length > 0) hamEkle(bugundenOnce[0]!.bas, bugundenOnce[bugundenOnce.length - 1]!.son)
+  for (const s of paylasilamayanSonuc) hamEkle(s.bas, s.son)
   // Bir önceki grubun yazdığı kayıtlar: "fizik de o kadar" / "kimya da aynı" onları kopyalar.
   let oncekiGrupSorulari: SesliSoru[] = []
 

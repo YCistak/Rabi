@@ -117,8 +117,8 @@ ardışık aralık `bir iki tane` korunur).
 Sonuç etiketi `doğru`, `yanlış` veya `boş`tur. `20 doğru`, `20'si doğru`,
 `20 doğrum`, `20 yanlışım var`, `3 boş bıraktım`, `boş kaldı` ve `10 tanesi
 ise boş` aynı üç etikete açılır. `hepsi doğru`, `hepsini doğru yaptım`,
-`tamamı doğru` ve `full` toplamı doğruya eşitler. `hiç yanlışım yok` ve
-`yanlışım yok` yanlış sayısını sıfır yapar. Sonuçların sırası önemli değildir.
+`tamamı doğru` ve `full` toplamı doğruya eşitler. `hiç yanlışım yok`,
+`yanlışım yok`, `yanlışım da yok`, `yanlış ve boş yok` yanlış sayısını sıfır yapar. Sonuçların sırası önemli değildir.
 
 Geçmiş zamanlı `doğruydu`, `yanlıştı`, `boştu` da aynı sonuç etiketidir. Bir
 ders adı ikinci kez yalnız `DERS sorularının` biçiminde geldiyse yeni soru
@@ -138,6 +138,7 @@ Soru Takibi'nde ayrıca:
 - `bir tane bile yanlışım yok`, `hiç yanlış yapmadım` yanlış sıfırdır; öndeki
   `bir tane` soru adedi değildir. `hepsi doğru değil` sonuç değildir.
 - Oran: `yarısı yanlış`, `üçte biri yanlış`, `dörtte biri yanlış`, `çeyreği`, `%80 doğru`,
+  rakamla `5te 1i yanlış` (payda tek basamaklı, pay iyelikli; `40'ta 35'i doğru` oran değil adettir),
   `yüzde 90'ı doğru` toplamdan tam bölünüyorsa hesaplanır (`30` → `10`). Sonuç tam
   sayı değilse (25'in yarısı, 30'un %25'i) toplam kaydedilir, sonuç
   `anlasilmayan`a gider; `%25'i yanlış` asla 25 yanlış okunmaz, `üçte biri`ndeki
@@ -257,9 +258,10 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | Aile | Örnek | Beklenen |
 | --- | --- | --- |
 | yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `3D matematik`, `ydt 3D: 63 d 11 y`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz |
-| sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası` | kayda girmez |
-| saat / tarih / yıl | `saat 9dan 11e kadar`, `akşam 8'de`, `akşam 8 gibi`, `8den beri`, `3te başladım 6ya kadar`, `10:15`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez |
-| sıralama / hedef / geçmiş | `sıralamam 50 bin`, `puanım 380`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru`, `dün 34 tü`, `rekorum 120 soruydu` | kayda girmez, sorulmaz |
+| sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası`, `föy 5 ten`, `sayfa 45 ile 52 arası` | kayda girmez (`fasikülünden 40 soru` adettir) |
+| yayın + sınıf | `eis 12 mat`, `palme 11 kimya` | yayın adının ardındaki 9–12 sınıftır |
+| saat / tarih / yıl | `saat 9dan 11e kadar`, `dokuzdan on bire kadar`, `akşam 8'de`, `akşam 8 gibi`, `8den beri`, `3te başladım 6ya kadar`, `2de biyolojiye geçtim`, `7 buçukta`, `8.30 da oturdum`, `10.30 a kadar`, `10:15`, `09:00-10:30`, `akşam 6 ile 9 arası`, satır/ayraç başında `10-12 mat 50 soru / 13-15 fizik`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez; ders adı yerinde kalır. Hâl eki ya da saat sözü olmayan `31.25` ondalıktır (sorulur); `fizik 20-4` sonuçtur; ardından soru/sonuç gelen `30 ile 40 arası soru` miktardır |
+| sıralama / hedef / geçmiş | `sıralamam 50 bin`, `puanım 380`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru`, `geçen haftaki 120 soruluk`, `dün 34 tü`, `dün 8 yanlıştı`, `dün 7 yanlış yapmıştım`, `rekorum 120 soruydu` | kayda girmez, sorulmaz (`rekoru kırdım bugün 130` → 130 bugünündür) |
 | yaş / sınav / kıyas / varsayım | `5 yaşında`, `3 sınav var`, `arkadaşım 80 soru çözmüş`, `hocam 50 soru verdi`, `2. oldum denemede`, `deneme sınavına 3 gün kaldı`, `yarın 50 fizik çözsem yeter mi`, `20 mi yapsaydım` | kayda girmez, deneme yönlendirmesi yapmaz |
 | saat / tarih / yıl | `saat 9dan 11e kadar`, `akşam 8'de`, `8den beri`, `3te başladım 6ya kadar`, `10:15`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez (`tarih 2: 10/1` gibi iki noktalı başlık saat değildir) |
 | sıralama / hedef / geçmiş | `sıralamam 50 bin`, `4512 / 38920`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru` | kayda girmez, sorulmaz |
@@ -291,6 +293,13 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | sayılı plan + bugün | `yarın 60 mat çözecem bugün 35 çözdüm` | planın tek dersi bugünkü sayının dersidir (35); planda sayı yoksa (`yarın kimyaya bakacağım bugün 20 soru`) ders sorulur |
 | bölüm yanlışları | `ingilizce 40 soru kelime 3 yanlış gramer 2 yanlış`, `matematik 30 soru geometri 3 yanlış problem 2 yanlış` | hemen öndeki `DERS N soru`nun bölümleriyse yanlışlar toplanır (40/35/5); başka dersin bölümü ayrı kalır |
 | iki noktalı etiket | `mat:40 d:33 y:7` | `d:`/`y:` ardındaki sayınındır (40/33/7) |
+| ders-ekli sonuç listesi | `coğrafya 30 soru tarih 30 soru … coğrafyada 4 tarihte 3 felsefede 2 yanlış` | sondaki etiket her sayınındır (30/26/4, 30/27/3, 20/18/2); listedeki bütün dersler önce anılmış olmalı |
+| toplam sonucu | `paragraf 40 dil bilgisi 20 toplam 6 yanlış` | aynı dersin bölümleriyse tek kayıt (Türkçe 60/54/6); farklı derslerse (`mat 40 fizik 20 toplam 6 yanlış`) sonuç sorulur, hiçbir derse yazılmaz |
+| sırayla | `mat 60 soru, fizik 30 soru, kimya 20 soru. yanlışlar sırayla 10 5 3` | sayı adedi ders adedine eşit, her dersin yalnız toplamı varsa sırayla dağılır |
+| kalan tekrarı | `türkçe 40 soru 2'si boş kalan 38'in 5'i yanlış` | `kalan 38` 40 − 2 ile tutarlıysa yeniden söyleyiştir (40/33/5); tutmazsa sorulur |
+| dünle kıyas | `dün 40 matematik çözmüştüm bugün dünden 10 fazla` → 50; `bugün mat 60 dünden 15 fazla` → 60; `dünkünden 2 az yanlışım var`; `dün 20 bugün iki katı 40` | dünkü tek sayı ve bugün başka sayı yoksa bugünkü kesin hesaplanır; aksi hâlde kıyas sözü kayda girmez, sorulmaz. Sonuç kıyası hiç hesaplanmaz |
+| görüş sorusu | `sence 30 paragraf az mı ben bugün 30 paragraf çözdüm` | `az/çok/yeter… mı` sorusundaki sayı kayıt değildir; yalnız `sence/acaba` varsa ya da sayı sonra yeniden söyleniyorsa ve sonrasında başka sayı kalıyorsa. Tek başına `matematik 40 soru az mı` 40'tır |
+| ek eylemli ders | `80 soru çözdüm hepsi matematikti` | ders adıdır (hepsi doğru değil) |
 
 Sınırlar: `3 test hepsi 36 soru`da "hepsi" toplamdır (yalnız numaralı test
 listesinden sonra "her biri"dir). Soru kipinde toplamsız `DERS N/M`, ikinci sayı
@@ -395,6 +404,7 @@ anlaşılmayandan kötüdür). Testler: `lib/sesli-dikte-bozulmalari.test.ts`.
 | Aile | Örnek | Beklenen |
 | --- | --- | --- |
 | yazı + rakam karışık sayı | `otuz 2 doğru`, `yirmi 5 soru`, `on 2 soru` | 32 / 25 / 12 (onluk sözcük + tek basamaklı rakam tek sayı) |
+| rakam onluk + yazı birlik | `fizik 20 iki soru`, `kimya 20 beş soru` | 22 / 25; yalnız ardından `soru/tane` gelirse (`20 iki yanlış` 20 soru 2 yanlış olabilir, dokunulmaz; `bir` belirteçtir) |
 | bölünmüş sayı (iki rakam) | `matematik 20 5 doğru 3 yanlış`, `türkçe 30 ve 2 doğru`, `türkçe 30. 2 doğru` | kaydedilmez, sorulur: 25 mi, 20 soru 5 doğru mu? |
 | düşmüş sayı | `Türkçe doğru 4 yanlış` | kaydedilmez, sorulur (4/0 ya da 0/4 uydurulmaz) |
 | okunamayan sonuç sayısı | `matematik 20 soru xyz yanlış` | kaydedilmez, sorulur |
@@ -565,6 +575,8 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Bitişik sayı sözü | `ondokuz`, `yirmibeş`, `yüzelli` | `on dokuz`… |
 | Nokta bölünmesi | `Türkçe 29. Doğru. 6 yanlış.` | `29 doğru` |
 | Önden kısa etiket | `dğ 20 yn 5` | `20 doğru 5 yanlış` |
+| Önde bitişik harf | `türkçe 40 d36 y3 b1`, `biyo 15 d15` | `36 doğru 3 yanlış 1 boş`; farklı harfler yan yana ya da önde toplam varsa (tek `d36` dokunulmaz) |
+| İç konuşma | `kaç yanlış vardı 8`, `kaçı yanlış 6'sı`, `yanlış kaç 4 boş kaç 1`, `kaç tane 40`, `kimya kaç soru 25`, `50 mi 55 mi 55 tamam 55 soru`, `boş var mı yok`, `hepsi doğru muydu? yok …` / `… evet`, `fizik mi kimya mı` | cevap sayısı sorulan etikete bağlanır (`8 yanlış`, `40 soru`, `55`, `boş yok`, `hepsi doğru`); seçenek sorusu düşer |
 | Önde işaret (sayıya bitişik, önü boşluk) | `türkçe ✅34 ❌4` | `34 doğru 4 yanlış` |
 | Sesli harfsiz / İngilizce ders adı | `trkce`, `mtmtk`, `tarh`, `cgrf1`, `sru`; `math`, `physics` | tablodaki sade ad (`turkce`, `matematik`, `tarih`, `cografya1`), `soru` (DERS → sesli harfi düşmüş adlar) |
 | İşaret ve liste imleri | `32✔️ 8❌`; satır başı `✅ mat 40`, `❌ fizik`, `1)`, `1.`, `1-`, `a)`, `b)`; parantez içi `(20d 5y)` | `32 doğru 8 yanlış`; satır başı ✅/im silinir (önceki satıra yapışmaz, açık `(` içindeki `5y)` korunur), sayısız `❌ ders` yapılmadı sayılır |

@@ -1452,3 +1452,59 @@ describe('kalan derlem kalıpları (genel kurallar)', () => {
     ])
   })
 })
+
+describe('soru kipi — 5. tur kalıpları (saat, kaynak, kıyas, iç konuşma, oran)', () => {
+  const soruCoz = (metin: string) => sesliMetniCoz(metin, { sablonlar: SECENEK_SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+  const tablo = (c: SesliCozum) => c.sorular.map((s) => [s.ders, s.toplam, s.dogru, s.yanlis])
+  it.each([
+    // Saat ifadeleri parçayı yutmaz, sayı da olmaz.
+    ['akşam 7.45 te başladım 9.15 e kadar fizik 30 soru 3 yanlış', [['Fizik', 30, 27, 3]]],
+    ['13:30-15:00 kimya 25 soru 5 yanlış', [['Kimya', 25, 20, 5]]],
+    ['öğlen 1 ile 3 arası tarih 40 soru', [['Tarih', 40, 0, 0]]],
+    ['8-10 fizik 20 soru / 11-12 kimya 15 soru', [['Fizik', 20, 0, 0], ['Kimya', 15, 0, 0]]],
+    ['saat 3te kimya 20 soru sonra 5te fiziğe geçtim 30 soru', [['Fizik', 30, 0, 0], ['Kimya', 20, 0, 0]]],
+    ['9 buçukta oturdum matematik 40 soru', [['Matematik', 40, 0, 0]]],
+    ['saat ikiden beşe kadar 50 matematik 5 yanlış', [['Matematik', 50, 45, 5]]],
+    // Kaynak numarası ve yayın + sınıf.
+    ['fizik föy 3 ten 20 soru 2 yanlış', [['Fizik', 20, 18, 2]]],
+    ['palme 11 kimya 25 soru', [['Kimya', 25, 0, 0]]],
+    ['biyoloji sayfa 10 ile 14 arası 24 soru', [['Biyoloji', 24, 0, 0]]],
+    // Ortak etiketli ders-ekli sonuç listesi ve "toplam" sonucu.
+    ['matematik 40 soru fizik 20 soru matematikte 5 fizikte 2 yanlış', [['Matematik', 40, 35, 5], ['Fizik', 20, 18, 2]]],
+    ['geometri 20 problem 30 toplam 5 yanlış', [['Matematik', 50, 45, 5]]],
+    ['matematik 30 soru 2 si boş kalan 28 in 4 ü yanlış', [['Matematik', 30, 24, 4]]],
+    ['mat 30 soru, fizik 20 soru. yanlışlar sırasıyla 6 ve 2', [['Matematik', 30, 24, 6], ['Fizik', 20, 18, 2]]],
+    // Yanlışsız söyleyiş.
+    ['kimya 30 soru yanlışım da yok', [['Kimya', 30, 30, 0]]],
+    ['tarih 25 soru boş ve yanlış yok', [['Tarih', 25, 25, 0]]],
+    // Kıyas sayısı bugünkü sonucu düşürmez.
+    ['dün 30 fizik çözmüştüm bugün dünden 5 az', [['Fizik', 25, 0, 0]]],
+    ['bugün kimya 40 soru dünden 10 fazla', [['Kimya', 40, 0, 0]]],
+    ['dünkünden 3 fazla doğrum var fizik 20 soru 18 doğru', [['Fizik', 20, 18, 0]]],
+    ['matematik 30 soru 6 yanlış dün 9 yanlıştı', [['Matematik', 30, 24, 6]]],
+    ['kimya dün 15 bugün iki katı 30 soru', [['Kimya', 30, 0, 0]]],
+    ['geçen haftaki 200 soruluk rekoru geçtim bugün 210 soru biyoloji', [['Biyoloji', 210, 0, 0]]],
+    ['sence 40 soru az mı bugün 30 matematik çözdüm', [['Matematik', 30, 0, 0]]],
+    ['matematik 40 soru az mı', [['Matematik', 40, 0, 0]]],
+    // Oran ve ek eylemli ders adı.
+    ['kimya 20 soru dörtte biri yanlış gerisi doğru', [['Kimya', 20, 15, 5]]],
+    ['fizik 40 soru 4te 1 i boş', [['Fizik', 40, 0, 0]]],
+    ['mat 30 soru 3te 1 i yanlış', [['Matematik', 30, 20, 10]]],
+    ['bugün 60 soru çözdüm hepsi fizikti', [['Fizik', 60, 0, 0]]],
+  ] as const)('%s', (metin, beklenen) => {
+    const c = soruCoz(metin)
+    expect(tablo(c)).toEqual(beklenen)
+  })
+
+  it('farklı derslerin "toplam N yanlış" sonucu paylaştırılmaz, sorulur', () => {
+    const c = soruCoz('mat 40 fizik 20 toplam 6 yanlış')
+    expect(tablo(c)).toEqual([['Matematik', 40, 0, 0], ['Fizik', 20, 0, 0]])
+    expect(c.anlasilmayan).toEqual(['6 yanlış'])
+  })
+
+  it('tutmayan "kalan N" silinmez, kayıt uydurulmaz', () => {
+    const c = soruCoz('türkçe 40 soru 2 si boş kalan 30 un 5 i yanlış')
+    expect(c.sorular).toEqual([])
+    expect(c.anlasilmayan.length).toBe(1)
+  })
+})

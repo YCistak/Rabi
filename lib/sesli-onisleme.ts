@@ -200,6 +200,17 @@ function karisikSayilar(metin: string): string {
   })
 }
 
+// "bir" çoğu zaman belirteçtir ("20 bir soru daha"), birleştirilmez.
+const RAKAM_ONLUK_SOZ_BIRLIK_DESENI = `${SOL}([1-9]0)[ \\t]+(${BIRLER_SOZLERI.slice(1).join('|')})(?=\\s+(?:soru|tane)\\w*${SAG})`
+
+/**
+ * Tersi de olur: "20 iki soru" → 22, "kimya 20 beş soru" → 25. Yalnız ardından `soru/tane`
+ * geldiğinde: "20 iki yanlış" 20 soru 2 yanlış da olabilir, dokunulmaz.
+ */
+function rakamOnlukSozBirlik(metin: string): string {
+  return golgedeDegistir(metin, RAKAM_ONLUK_SOZ_BIRLIK_DESENI, (es) => String(Number(es[1]) + BIRLER_SOZLERI.indexOf(es[2]!) + 1))
+}
+
 /** "fizik fizik 20", "Matematik Matematik" → tek ad. */
 function dersTekrari(metin: string): string {
   return golgedeDegistir(metin, `(${DERS_YALIN})\\s+(?=\\1${SAG})`, () => '')
@@ -396,6 +407,24 @@ function acikParantezVarMi(metin: string, indeks: number): boolean {
   return (once.match(/\(/g)?.length ?? 0) > (once.match(/\)/g)?.length ?? 0)
 }
 
+const ONDE_BITISIK_HARF_DIZISI = `${SOL}[dyb]\\d+(?:[ \\t]+[dyb]\\d+)*${SAG}`
+const ONDE_BITISIK_HARF_HARFI: Record<string, string> = { d: 'doğru', y: 'yanlış', b: 'boş' }
+
+/**
+ * Harf önde, sayıya bitişik: "türkçe 40 d36 y3 b1", "biyo 15 d15". Dizide farklı
+ * harfler yan yana ya da hemen önde bir sayı (toplam) varsa sonuçtur; tek başına
+ * "d36" bir kod olabilir, dokunulmaz.
+ */
+function ondeBitisikHarfler(metin: string): string {
+  return golgedeDegistir(metin, ONDE_BITISIK_HARF_DIZISI, (es, _ozgun, golge) => {
+    const ogeler = es[0].split(/[ \t]+/).map((o) => ({ harf: o[0]!, sayi: o.slice(1) }))
+    const farkli = new Set(ogeler.map((o) => o.harf)).size === ogeler.length
+    if (!farkli) return null
+    if (ogeler.length === 1 && !/(?<![a-z0-9])\d+[ \t]+$/.test(golge.slice(0, es.index))) return null
+    return ogeler.map((o) => `${o.sayi} ${ONDE_BITISIK_HARF_HARFI[o.harf]}`).join(' ')
+  })
+}
+
 /** "20D", "20 d", "20d5y2b", "25 dğ 5 yn" → "20 doğru 5 yanlış 2 boş". */
 function kisaEtiketleriAc(metin: string): string {
   const kisalar = Object.keys(KISA_ETIKET).sort((a, b) => b.length - a.length)
@@ -429,6 +458,47 @@ const UZUN_ETIKET: Record<string, string> = {
 const SAHIPLI_SAYI_ARDI = new RegExp(`^\\s+(?:dogru|yanlis|bos)(?:um|im|m)?(?:\\s*(?:[.,;!?]|$)|\\s+${DERS_ADI}${DERS_EKI}${SAG})`)
 /** Sayıdan önce gelebilen etiket yazımları ("dğ 20", "yn 5"). */
 const ON_ETIKET_KISALARI = new Set(Object.keys(UZUN_ETIKET))
+
+// --- İç konuşma: öğrencinin kendine sorup cevapladığı söyleyiş ---
+
+const IC_SONUC = '(dogru|yanlis|bos)\\w*'
+const IC_SAYI_ARDI_SONUC_DEGIL = `(?!\\s+(?:soru|tane|m[iu])${SAG})(?!\\s+(?:dogru|yanlis|bos)\\w*(?!\\s+kac${SAG}))`
+/** "50 mi 55 mi 55 (tamam)": seçenek sorusu; ardından seçilen sayı gelir. */
+const IC_SECENEK_SAYI = `${SOL}(\\d+)\\s+m[iu]\\s+(\\d+)\\s+m[iu]\\s+(\\d+)${SAG}(?:\\s+(?:tamam|evet|oydu|olmustu|evet\\s+o))?`
+/** "kaç yanlış vardı 8", "kaçı yanlış 6'sı": soru ardından gelen sayı o etiketindir. */
+const IC_KAC_ETIKET = `${SOL}kac(?:i|ini|inda)?\\s+${IC_SONUC}(?:\\s+(?:vardi|var|yaptim|yapmistim|cikti|oldu|olmustu))?\\s+(\\d+)(?:\\s*'?\\s*(?:si|su|i|u))?${SAG}${IC_SAYI_ARDI_SONUC_DEGIL}`
+/** "yanlış kaç 4", "boş kaç 1". */
+const IC_ETIKET_KAC = `${SOL}${IC_SONUC}\\s+kac(?:\\s+tane)?\\s+(\\d+)${SAG}${IC_SAYI_ARDI_SONUC_DEGIL}`
+/** "kaç tane 40", "kaç soru 25": toplam. */
+const IC_KAC_SORU = `${SOL}kac\\s+(?:tane|soru)(?:\\s+(?:cozdum|yaptim|vardi|olmustu))?\\s+(\\d+)${SAG}${IC_SAYI_ARDI_SONUC_DEGIL}`
+/** "boş var mı yok": sorulan sonuç yok. */
+const IC_VAR_MI = `${SOL}${IC_SONUC}\\s+var\\s+m[iu]\\s*\\??\\s+yok${SAG}`
+/** "hepsi doğru muydu? yok …" / "… evet". */
+const IC_HEPSI_DOGRU_MU = `${SOL}(?:hepsi|tamami|tumu)(?:\\s+d[ea])?\\s+dogru\\w*\\s+m[iu]\\w*\\s*\\??(?:\\s*(evet|he|hee|aynen)|\\s*(?:yok|hayir)\\w*)?${SAG}`
+/** "fizik mi kimya mı önce yapsam": seçenek, veri değil. */
+const IC_SECENEK_DERS = `${DERS_EKLI}\\s+m[iu]\\s+(?:yoksa\\s+)?${DERS_EKLI}\\s+m[iu]${SAG}`
+
+/**
+ * Öğrenci kendine sorup cevaplar: "kaç yanlış vardı 8 galiba", "kaçı yanlış 6",
+ * "yanlış kaç 4 boş kaç 1", "kaç tane 40", "50 mi 55 mi 55 tamam", "hepsi doğru
+ * muydu? yok 2 yanlış". Cevap sayısı sorulan etikete bağlanır, soru kısmı düşer.
+ */
+function icKonusmaSorulari(metin: string): string {
+  if (!/(?<![a-z])(?:kac|m[iu])(?![a-z])|m[iu]ydu/.test(golgeCikar(metin))) return metin
+  let m = golgedeDegistir(metin, IC_SECENEK_SAYI, (es, _ozgun, golge) => {
+    if (es[3] !== es[1] && es[3] !== es[2]) return null
+    const tekrar = new RegExp(`^\\s+${es[3]}${SAG}`).test(golge.slice(es.index + es[0].length))
+    return tekrar ? '' : es[3]!
+  })
+  const etiketli = (es: RegExpExecArray, ozgun: (g: number) => string) => `${ozgun(2)} ${UZUN_ETIKET[es[1]!]!}`
+  m = golgedeDegistir(m, IC_KAC_ETIKET, etiketli)
+  m = golgedeDegistir(m, IC_ETIKET_KAC, etiketli)
+  m = golgedeDegistir(m, IC_KAC_SORU, (_es, ozgun) => `${ozgun(1)} soru`)
+  m = golgedeDegistir(m, IC_VAR_MI, (es) => `${UZUN_ETIKET[es[1]!]!} yok`)
+  m = golgedeDegistir(m, IC_HEPSI_DOGRU_MU, (es) => (es[1] ? 'hepsi doğru' : ''))
+  m = golgedeDegistir(m, IC_SECENEK_DERS, () => '')
+  return m
+}
 
 /**
  * Etiketin sayıdan önce geldiği yazım: "d: 30 y: 5", "doğrum 30 yanlışım 6",
@@ -556,6 +626,8 @@ function bolumluSonuc(metin: string, kip?: SesliKip): string {
       if (tuzakCakisirMi(tuzaklar(), es.index, es.index + es[0].length)) return null
       const ardi = golge.slice(es.index + es[0].length)
       if (/^\s+(?:yanlis|bos|net|soru|tane|[yb](?![a-z0-9]))/.test(ardi)) return null
+      // "5te 1 i yanlış" (beşte biri), "40ta 35 i doğru": iyelikli M kendi sonucunu taşır; çözücü okur.
+      if (/^\s+(?:s?[iu]|[iu]n[iu]|s[iu]n[iu])\s+(?:d[ea]\s+)?(?:dogru|yanlis|bos)/.test(ardi)) return null
       const etiketli = /^\s+dogru/.test(ardi)
       const sonuc = `${ozgun(4)}${etiketli ? '' : ' doğru'}`
       return kip === 'soru' ? `${ozgun(1)} soru ${sonuc}` : sonuc
@@ -1004,7 +1076,7 @@ export type TuzakAraligi = { bas: number; son: number; tur: TuzakTuru; anlasilma
 const YAYIN_ADLARI = [
   'karekok', 'bilgi sarmal', 'bilgisarmal', 'apotemi', 'palme', 'tonguc', 'orijinal', 'endemik', 'acil',
   'hiz ve renk', 'okyanus', 'ozdebir', 'limit', 'aydin', 'miray', 'supara', 'yayin denizi', 'benim hocam',
-  'kafa dengi', 'fdd', 'esen', 'cap', 'yediiklim',
+  'kafa dengi', 'fdd', 'esen', 'cap', 'yediiklim', 'eis',
 ]
 const SORU_ADLARI_DESENI = [...new Set([...DERS_ADLARI, ...SESLI_KONU_ADLARI.map((a) => a.ad)])]
   .sort((a, b) => b.length - a.length)
@@ -1077,6 +1149,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(?:${YAYIN_ADLARI.map((a) => a.replace(/ /g, '\\s+')).join('|')})${YAYIN_EKI}${SAG}`, 'yayin', (es) =>
     ardi(es, `(?:${YAYIN_GUCLU_ARDI}|${YAYIN_ZAYIF_ARDI})`),
   )
+  // "eis 12 mat", "acil 11 kimya": yayın adının ardındaki 9–12 sınıftır, soru adedi değil.
+  ekle(`${SOL}(?:${YAYIN_ADLARI.map((a) => a.replace(/ /g, '\\s+')).join('|')})\\s+(?:9|10|11|12)(?:\\s*(?:\\.|'?\\s*(?:inci|nci|uncu|ncu)))?(?=\\s+(?:${YAYIN_GUCLU_ARDI}|${YAYIN_ZAYIF_ARDI}))`, 'yayin')
   // "X yayınları": ders adı değilse önceki söz yayının adıdır ("limit yayınlarından").
   ekle(`${SOL}([a-z0-9]+)\\s+yayin\\w*`, 'yayin', (es) => !DERS_ADI_SOZU.test(es[1]!))
 
@@ -1095,6 +1169,30 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:den|dan|ten|tan)\\s+(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!) && saatMi(es[2]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:e|a|ye|ya)\\s+kadar${SAG}`, 'saat', (es) => saatMi(es[1]!))
   ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:de|da|te|ta)\\s+(?:basla|otur|kalk|uyu|yat|uyan)\\w*`, 'saat', (es) => saatMi(es[1]!))
+  // "2de biyolojiye geçtim": ders adı arada kalabilir; yalnız saat maskelenir, ad yerinde kalır.
+  ekle(`${SOL}(\\d{1,2})\\s*'?\\s*(?:de|da|te|ta)(?=\\s+(?:[a-z]+\\s+)?(?:basla|otur|kalk|uyan|gec(?:ti|tik|mis)|ara\\s+ver)\\w*)`, 'saat', (es) =>
+    saatMi(es[1]!) && !oncesiSonucBaglamiMi(es.index),
+  )
+  // Dakikalı saat: "8.30 da oturdum", "10.30 a kadar", "sabah 8.30", "09:00-10:30". Hâl eki,
+  // "kadar" ya da önde saat sözü olmayan "31.25" ondalıktır (aşağıda sorulur).
+  ekle(`${SOL}(\\d{1,2})[.:][0-5]\\d\\s*'?\\s*(?:da|de|ta|te|dan|den|tan|ten|a|e|ya|ye)${SAG}(?:\\s+(?:kadar|gibi|civari))?`, 'saat', (es) =>
+    saatMi(es[1]!) && !oncesiSonucBaglamiMi(es.index),
+  )
+  ekle(`${SOL}(?:sabah|aksam|gece|ogle\\w*|ikindi|saat)\\s+(\\d{1,2})[.:][0-5]\\d${SAG}`, 'saat', (es) => saatMi(es[1]!))
+  ekle(`${SOL}(\\d{1,2})[.:][0-5]\\d\\s*[-–]\\s*(\\d{1,2})[.:][0-5]\\d${SAG}`, 'saat', (es) => saatMi(es[1]!) && saatMi(es[2]!))
+  // "7 buçukta başladım", "9 buçuğa kadar": saat. "1 buçuk saat" süredir (çözücü sorar).
+  ekle(`${SOL}(\\d{1,2})\\s+bucu(?:kta|ktan|ga)${SAG}`, 'saat', (es) => saatMi(es[1]!))
+  // Saat aralığı: "akşam 6 ile 9 arası", "10-12 mat 50 soru / 13-15 fizik". Ardından
+  // soru/sonuç gelen aralık ("30 ile 40 arası soru", "8 10 arası yanlış") miktardır, dokunulmaz.
+  ekle(`${SOL}(\\d{1,2})\\s+(?:ile|ve)\\s+(\\d{1,2})\\s+aras\\w*${SAG}(?!\\s+(?:soru|tane|test|dogru|yanlis|bos)\\w*)`, 'saat', (es) =>
+    saatMi(es[1]!) && saatMi(es[2]!) && Number(es[1]) < Number(es[2]),
+  )
+  ekle(`${SOL}(\\d{1,2})\\s*[-–]\\s*(\\d{1,2})(?=\\s+(?:${SORU_ADLARI_DESENI})\\w*${SAG})`, 'saat', (es) => {
+    const [n, m] = [Number(es[1]), Number(es[2])]
+    if (!(saatMi(es[1]!) && saatMi(es[2]!) && n < m && m - n <= 6)) return false
+    // Yalnız satır/ayraç başında ya da saat sözünden sonra: "fizik 20-4 kimya"daki 20-4 sonuçtur.
+    return /(?:^|[/,;.\n]\s*|(?:sabah|aksam|gece|ogle\w*|ikindi|saat)\s+)$/.test(golge.slice(0, es.index))
+  })
   ekle(`${SOL}\\d{1,2}\\s+(?:${AYLAR})\\w*${SAG}`, 'tarih')
   ekle(`${SOL}\\d{1,2}\\s*([./])\\s*\\d{1,2}\\s*\\1\\s*(?:19|20)\\d{2}${SAG}`, 'tarih')
   // Yıl ("2026 YKS", "2026 baskısı"): soru adedi olamayacak kadar büyük, sorulmaz da.
@@ -1106,8 +1204,11 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // test"teki 4 önceki dersin yanlış sayısıdır, sıra numarasına katılmaz.
   ekle(`${SOL}(?:(?:\\d*0|${KUCUK_SAYI_SOZLERI})\\s+)?(?:${SIRA_SOZLERI})\\s+(?=${SIRA_ADLARI})`, 'sira')
   ekle(`${SOL}\\d+\\s+numara\\w*`, 'sira')
+  // "föy 5ten", "fasikül 3 te": numara addan sonra söylenmiş; ardından soru/sonuç gelirse adettir.
+  ekle(`${SOL}(?:foy|fasikul)u?\\s+\\d+(?:\\s*'?\\s*(?:ten|den|tan|dan|te|de|ta|da|i|u|e|a))?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)\\w*)`, 'sira')
   // Sayfa numarası: "sayfa 45 46 47", "sayfa 23teki" (ardından soru/sonuç sözü gelen sayı alınmaz).
   ekle(`${SOL}\\d+\\s*[-–]\\s*\\d+\\s+aras\\w*(?!\\s+(?:dogru|yanlis|bos)\\w*${SAG})`, 'sira')
+  ekle(`${SOL}sayfa\\w*\\s+\\d+\\s+(?:ile|ve)\\s+\\d+\\s+aras\\w*${SAG}`, 'sira')
   ekle(`${SOL}sayfa\\w*(?:\\s+\\d+(?:\\s*[-–]\\s*\\d+)?(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)|\\s+[dyb]${SAG}))+`, 'sira')
   // Yaş ve okul sınavı adedi soru sayısı değildir.
   ekle(`${SOL}\\d+\\s+yas(?:i|inda\\w*|in\\w*|im\\w*)?${SAG}`, 'sira')
@@ -1131,9 +1232,12 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   )
   ekle(`${SOL}hedef\\w*\\s+(?:(?:bugun|gunluk|olarak)\\s+)?\\d+(?:'?[a-z]+)?(?:\\s+(?:soru|tane|net)[a-z]*)?`, 'hedef')
   // Geçmişteki sayı bugünün kaydı değildir: "geçen sefer 62ydi", "geçen hafta 300 soru", "dün 34 tü", "rekorum 120 soruydu".
-  ekle(`${SOL}gecen\\s+(?:sefer|hafta|ay|sene|yil|gun|deneme\\w*)\\s+\\d+(?:'?[a-z]+)?(?:\\s+(?:y?d[iu]|net\\w*|soru\\w*|tane))?${SAG}`, 'gecmis')
+  ekle(`${SOL}gecen\\s+(?:sefer\\w*|hafta\\w*|ay|ayki|sene\\w*|yil\\w*|gun\\w*|deneme\\w*)\\s+\\d+(?:'?[a-z]+)?(?:\\s+(?:y?d[iu]|net\\w*|soru\\w*|tane))?${SAG}`, 'gecmis')
   ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+(?:[a-z]+\\s+){0,2}\\d+(?:\\s*'?(?:y?[dt][iu]|idi)(?:\\s+(?:soru\\w*|tane|net\\w*))?|\\s+(?:soru|tane|net)(?:y?[dt][iu]|idi))${SAG}`, 'gecmis')
-  ekle(`${SOL}rekor\\w*\\s+(?:[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
+  // "dün 8 yanlıştı", "dün 7 yanlış yapmıştım", "dün fizikte 3 boştu": dünkü sonuç geçmiş kipte.
+  ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+(?:[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?\\s+(?:(?:soru\\w*|tane)\\s+)?(?:dogru|yanlis|bos)(?:y?[dt][iu](?:m|k)?|\\w*\\s+[a-z]+m[iu]st[iu]\\w*)${SAG}`, 'gecmis')
+  // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
+  ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 
   // Ondalık sayı ("31,25", "22.5") soru adedi ya da doğru/yanlış olamaz; net
   // olduğu söylenmemişse ne olduğu sorulur (puan/yüzdelik gibi tuzaklarla çakışmıyorsa).
@@ -1165,6 +1269,7 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = bitisikSayilar(m)
   m = yaziliSayiTekrari(m)
   m = karisikSayilar(m)
+  m = rakamOnlukSozBirlik(m)
   m = sesliHarfsizAdlar(m)
   m = dersSayiBitisikligi(m)
   m = dersKisaltmalariniAc(m)
@@ -1177,7 +1282,9 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = listeImleriniTemizle(m, kip)
   m = etiketYazimi(m)
   m = bozukSayilar(m)
+  m = ondeBitisikHarfler(m)
   m = kisaEtiketleriAc(m)
+  m = icKonusmaSorulari(m)
   m = onEtiketliSayilar(m)
   m = harfOkunuslari(m)
   m = bolumluSonuc(m, kip)
