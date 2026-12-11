@@ -291,8 +291,8 @@ body {
     "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`): arka planlar ve
     Rabi'nin süslü balonları.
   */
-  --sohbet-bahce: #fbf3ec;
-  --sohbet-bahce-desen: rgb(179 73 31 / 0.09);
+  --sohbet-bahce: #f9f8f6;
+  --sohbet-bahce-desen: rgb(27 26 25 / 0.07);
   --sohbet-defter: #fcfcfa;
   --sohbet-defter-cizgi: rgb(39 91 145 / 0.09);
   --sohbet-havuc-balon: #fde6d6;
