@@ -55,6 +55,11 @@ export interface OdaGorunumu {
    * okunur. Bilinmeyen kimlik çizerken harfe düşer.
    */
   resimler: Record<string, string>
+  /**
+   * uid → bağlantısının koptuğu an (sunucu saati). Yalnız izni duran ve
+   * `uyeler`de olmayan kişi gerçekten kopuktur; geri gelen kaydını siler.
+   */
+  kopuklar: Record<string, number>
 }
 
 export interface OdaDavetiKaydi {
@@ -120,12 +125,26 @@ export interface OdaServisi {
   /**
    * Odadan tamamen çıkar (izin de gider; dönmek için yeni davet gerekir). Son
    * çıkan odayı ve davetlerini siler; sahip ayrılırsa en eski üye devralır. Tur
-   * başlamış ve bağlantısı kopuk (izni duran) biri varsa oda silinmez: o kişi
-   * dönünce turun son hâlini okur ve odayı o siler.
+   * başlamış ve bağlantısı kopuk (izni duran, süresi dolmamış) biri varsa oda
+   * silinmez: o kişi dönünce turun son hâlini okur ve odayı o siler. Dönmezse
+   * çıkan kişi `kapanis` anını yazar ve cihazına bir temizlik görevi bırakır
+   * (`oda/kapanis-gorevi.ts`, `kapanisTemizle`).
    */
   ayril(): Promise<Sonuc<void>>
   /** `ayril` gibi, ama bu oturumda girilmemiş oda için (öldürülüp açılan uygulama). */
   birak(odaKodu: string): Promise<Sonuc<void>>
+  /**
+   * Bağlantısı `KOPUK_BEKLEME_MS`ten uzun kopmuş üyeleri odadan çıkarır (izni,
+   * kopukluk kaydı, resmi, bildirim jetonu). Yalnız odada bağlı biri yapabilir
+   * (kural); herkes aynı kararı verir, ikinci deneme sessizce düşer. Çıkarılan uidler döner.
+   */
+  kopuklariCikar(odaKodu: string, uidler: readonly string[]): Promise<Sonuc<string[]>>
+  /**
+   * Kopuk üyeler beklenirken boş bırakılmış odayı, `kapanis` anı geçtiyse
+   * siler (odadan çıkmış olsan da: kural kodu bileni kabul eder). Oda yoksa
+   * ya da biri döndüyse (yetki yok) yine `tamam`: görev bitmiştir.
+   */
+  kapanisTemizle(odaKodu: string): Promise<Sonuc<void>>
   /** Bayat/boş kendi odanı siler (ekran açılışında istemci temizliği). */
   bayatTemizle(): Promise<Sonuc<void>>
   /** Hesap silmede: odalar, davetler, presence. */

@@ -85,6 +85,32 @@ describe('kopan bağlantı', () => {
     await vi.waitFor(() => expect(uidler(a)).toEqual(['A', 'B']), 5000)
   })
 
+  it('kopan üyenin kopma anı ötekine görünür, dönünce kalkar; isteyerek çıkan kopuk görünmez', async () => {
+    const { a, b } = await ikili()
+    b.kop()
+    await vi.waitFor(() => expect(Object.keys(a.son()?.kopuklar ?? {})).toEqual(['B']), 5000)
+    expect((await b.s.tazele()).tamam).toBe(true)
+    await vi.waitFor(() => expect(a.son()?.kopuklar).toEqual({}), 5000)
+    await b.s.ayril()
+    await vi.waitFor(() => expect(uidler(a)).toEqual(['A']), 5000)
+    expect(a.son()?.kopuklar).toEqual({})
+  })
+
+  it('süresi dolan kopuğu bağlı üye çıkarır; dolmayanı çıkaramaz', async () => {
+    const { a, b } = await ikili()
+    b.kop()
+    await vi.waitFor(() => expect(Object.keys(a.son()?.kopuklar ?? {})).toEqual(['B']), 5000)
+    expect(await a.s.kopuklariCikar(KOD, ['B'])).toEqual({ tamam: true, deger: [] })
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`odalar/${KOD}/kopuk/B`).set(Date.now() - 11 * 60_000)
+    })
+    await vi.waitFor(() => expect(a.son()?.kopuklar.B).toBeLessThan(Date.now() - 10 * 60_000), 5000)
+    const r = await a.s.kopuklariCikar(KOD, ['B'])
+    expect(r).toEqual({ tamam: true, deger: ['B'] })
+    await vi.waitFor(() => expect(a.son()?.izinli).toEqual(['A']), 5000)
+    expect(a.son()?.kopuklar).toEqual({})
+  })
+
   it('bağlıyken tazelemek üyeliği ve sahipliği değiştirmez', async () => {
     const { a, b } = await ikili()
     const once = a.son()?.uyeler

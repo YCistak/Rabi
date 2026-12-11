@@ -26,8 +26,9 @@ import {
 import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
-import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
-import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
+import { kapanisGorevleri } from '../oda/kapanis-gorevi'
+import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
+import { ODALAR_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_KAPANIS, ODA_KOPUK, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 import { veritabaniAl } from './veritabani'
@@ -141,7 +142,9 @@ class RtdbOda implements OdaServisi {
       await onDisconnect(uyeRef).remove()
       // Bu sırada ayrılındıysa üyeliği geri yazma.
       if (this.kod !== kod) return
+      await this.kopuklukKur(kod)
       await set(uyeRef, uyeYaz(this.ad, this.durum, serverTimestamp()))
+      this.geriGeldim(kod)
       this.resmiYaz(kod)
     })()
     this.yenidenGiris = is
@@ -184,6 +187,25 @@ class RtdbOda implements OdaServisi {
     const r = ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_RESIM}/${this.uid}`)
     if (this.resim) void set(r, this.resim).catch(() => undefined)
     else if (silinsin) void remove(r).catch(() => undefined)
+  }
+
+  private kopukRef(kod: string, uid = this.uid) {
+    return ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_KOPUK}/${uid}`)
+  }
+
+  /**
+   * Bağlantı kopunca kopma anı yazılsın (öteki üyeler "Bağlantısı koptu" görür,
+   * `KOPUK_BEKLEME_MS` sonra çıkarır). En iyi çaba: kural yayımlanmamışsa
+   * reddedilir, oda bugünkü gibi çalışır.
+   */
+  private async kopuklukKur(kod: string): Promise<void> {
+    await onDisconnect(this.kopukRef(kod)).set(serverTimestamp()).catch(() => undefined)
+  }
+
+  /** Geri geldim: kopukluk kaydım ve (boş oda için yazılmış) kapanış anı kalkar. */
+  private geriGeldim(kod: string): void {
+    void remove(this.kopukRef(kod)).catch(() => undefined)
+    void remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_KAPANIS}`)).catch(() => undefined)
   }
 
   resmimiBildir(resim: string | null): void {
@@ -357,7 +379,9 @@ class RtdbOda implements OdaServisi {
       const uyeRef = this.uyeRef(odaKodu)
       // Önce bağlantı kopunca silinecek kaydı kur, sonra presence'ı yaz.
       await onDisconnect(uyeRef).remove()
+      await this.kopuklukKur(odaKodu)
       await set(uyeRef, uyeYaz(this.ad, durum, serverTimestamp()))
+      this.geriGeldim(odaKodu)
       this.kod = odaKodu
       this.durum = durum
       this.yenidenGiris = null
@@ -455,13 +479,28 @@ class RtdbOda implements OdaServisi {
     return sarmala(async () => {
       const uyeRef = this.uyeRef(kod)
       await onDisconnect(uyeRef).cancel()
+      // İsteyerek çıkan kopuk görünmesin.
+      await onDisconnect(this.kopukRef(kod)).cancel().catch(() => undefined)
       await remove(uyeRef)
+      await remove(this.kopukRef(kod)).catch(() => undefined)
       const o = await this.odayiOku(kod)
       if (!o) return
-      if (sonCikanSilerMi(o, this.uid, this.bekleyenDavetler)) {
+      const simdi = this.sunucuSimdi()
+      if (sonCikanSilerMi(o, this.uid, this.bekleyenDavetler, simdi)) {
         // Son çıkan siler (kural: bağlı kimse yoksa izinli üye silebilir).
         await this.odayiKaldir(o)
         return
+      }
+      if (o.uyeler.length === 0) {
+        // Kopuk biri dönebilir: oda kalır. Dönmezse silinsin diye kapanış anı
+        // yazılır, bu cihaz o an geçince odayı siler (`kapanisTemizle`).
+        const an = kapanisAni(o, this.uid, this.bekleyenDavetler, simdi)
+        try {
+          await set(ref(this.db(), `${ODALAR_YOLU}/${kod}/${ODA_KAPANIS}`), an)
+          kapanisGorevleri.koy({ uid: this.uid, kod, an, saatFarki: this.ofset })
+        } catch {
+          // Eski kural: oda, kopuk dönünce ya da 12 saatlik ömürle gider.
+        }
       }
       const izinli = izinliOku((await get(child(this.odaRef(kod), 'izinli'))).val())
       if (o.uyeler.length === 0 && o.sahip === this.uid) {
@@ -476,6 +515,46 @@ class RtdbOda implements OdaServisi {
       const slot = izinli.find((i) => i.uid === this.uid)?.slot
       if (slot) await remove(ref(this.db(), `${ODALAR_YOLU}/${kod}/izinli/${slot}`))
       if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
+    })
+  }
+
+  async kopuklariCikar(odaKodu: string, uidler: readonly string[]): Promise<Sonuc<string[]>> {
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o) return []
+      const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli'))).val())
+      const simdi = this.sunucuSimdi()
+      const cikan: string[] = []
+      for (const u of uidler) {
+        // Sahip kuralda her izni silebilir; süre burada da denetlenir.
+        const son = kopukSonAni(o, u)
+        if (son === null || son >= simdi) continue
+        const slot = izinli.find((i) => i.uid === u)?.slot
+        if (!slot) continue
+        try {
+          // Kural süreyi sunucu saatiyle yeniden hesaplar; erken ya da ikinci deneme reddedilir.
+          await remove(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/izinli/${slot}`))
+        } catch {
+          continue
+        }
+        cikan.push(u)
+        await Promise.all([
+          remove(this.kopukRef(odaKodu, u)).catch(() => undefined),
+          remove(ref(this.db(), `${ODALAR_YOLU}/${odaKodu}/${ODA_RESIM}/${u}`)).catch(() => undefined),
+        ])
+      }
+      return cikan
+    })
+  }
+
+  async kapanisTemizle(odaKodu: string): Promise<Sonuc<void>> {
+    return sarmala(async () => {
+      try {
+        await remove(this.odaRef(odaKodu))
+      } catch (hata) {
+        // Biri döndü ya da oda zaten yok: görev bitti.
+        if (!yetkiYok(hata)) throw hata
+      }
     })
   }
 

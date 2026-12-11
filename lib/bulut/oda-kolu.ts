@@ -23,7 +23,8 @@ import type { OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
 import { tamam, type Sonuc } from './hata'
 import { arkadasServisiAl, odaServisiAl } from './kablolama'
 import type { OdaKimligi } from './oda-davet-kolu'
-import { sayacHesapla, type SayacGorunumu } from './oda/mantik'
+import { kapanisGorevleri, vaktiGelenler } from './oda/kapanis-gorevi'
+import { cikarilacaklar, kopukUyeler, sayacHesapla, type SayacGorunumu } from './oda/mantik'
 import { TurBildirimi, arkaPlanKarari, zilCalsinMi } from './oda/tur-bildirimi'
 import { TurGosterimi, kiminleYaz, turdakiler, type OdaKomutu } from './oda/tur-gosterimi'
 import { kayitKarari, odaSeansKimligi, turKayitlari, type TurKaydi } from './oda/tur-kaydi'
@@ -48,6 +49,11 @@ export type OdaKolu = {
   sahipMi: boolean
   /** Davet edilmiş ama henüz girmemiş arkadaşlar (uid → ad). */
   bekleyenler: Array<{ uid: string; kullaniciAdi: string }>
+  /**
+   * Bağlantısı kopmuş üyeler (uygulama kapandı, ağ gitti, telefon kilitli);
+   * `KOPUK_BEKLEME_MS` içinde dönmezse odadan çıkarılırlar.
+   */
+  kopuklar: Array<{ uid: string; kullaniciAdi: string }>
   /** Davet edilebilecek arkadaşlar (odada/davetli olmayanlar); oda doluysa boş. */
   davetEdilebilir: ArkadasKaydi[]
   arkadasYok: boolean
@@ -341,8 +347,29 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     [siraya, ac, islem, dinle, saatiOku],
   )
 
+  /** Kopuklar için bırakılmış boş odaların vakti gelen temizliği (bağlantı kısa süre açılır). */
+  const kapanislariCoz = useCallback(
+    async (kim: OdaKimligi) => {
+      const { sor, birak } = vaktiGelenler(kapanisGorevleri.oku(kim.uid), Date.now())
+      for (const g of birak) kapanisGorevleri.sil(kim.uid, g.kod)
+      if (sor.length === 0) return
+      await siraya(async () => {
+        const s = await odaServisiAl(kim.uid, kim.kullaniciAdi, () => true)
+        if (!s) return
+        s.baglan()
+        for (const g of sor) {
+          const r = await s.kapanisTemizle(g.kod)
+          if (r.tamam) kapanisGorevleri.sil(kim.uid, g.kod)
+        }
+        await s.kapat()
+      })
+    },
+    [siraya],
+  )
+
   const bekleyenleriCoz = useCallback(
     async (kim: OdaKimligi) => {
+      if (!servis.current) await kapanislariCoz(kim)
       if (servis.current || turKayitlari.oku(kim.uid).length === 0) return
       const giris = girisNo.current
       const donulecek = await siraya(async () => {
@@ -366,7 +393,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       takip.yukle(donulecek.kod, donulecek)
       await gir(kim, async () => tamam(donulecek.kod))
     },
-    [siraya, gir, kayitlariCoz, takip],
+    [siraya, gir, kayitlariCoz, takip, kapanislariCoz],
   )
 
   // Resmimi değiştirirsem odadakiler de görsün.
@@ -388,6 +415,16 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     }, 1000)
     return () => clearInterval(t)
   }, [faz, saatiOku, takip])
+
+  // Süresi dolan kopukları bağlı olan herkes çıkarmayı dener; kural birini geçirir.
+  const cikarilacak = faz === 'odada' && oda && uid ? cikarilacaklar(oda, uid, simdi).join(' ') : ''
+  const cikariliyor = useRef(false)
+  useEffect(() => {
+    const s = servis.current
+    if (!cikarilacak || !kod || !s || cikariliyor.current) return
+    cikariliyor.current = true
+    void s.kopuklariCikar(kod, cikarilacak.split(' ')).finally(() => (cikariliyor.current = false))
+  }, [cikarilacak, kod])
 
   const sayac = oda ? sayacHesapla(oda.sayac, simdi) : BOS_SAYAC
   const bitisZamani = sayac.durum === 'calisiyor' && oda?.sayac ? turBitisi(oda.sayac) - saatFarki.current : null
@@ -503,8 +540,13 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   }, [sahipMi, uid, hataBildir])
 
   const izinli = new Set(oda?.izinli ?? [])
+  const kopukSet = new Set(oda ? kopukUyeler(oda) : [])
+  const kopuklar = [...kopukSet].map((u) => ({
+    uid: u,
+    kullaniciAdi: gorulen.current.get(u) ?? arkadaslar.find((a) => a.uid === u)?.kullaniciAdi ?? 'arkadaşın',
+  }))
   const bekleyenler = (oda?.izinli ?? [])
-    .filter((u) => u !== oda?.sahip && !oda?.uyeler.some((m) => m.uid === u))
+    .filter((u) => u !== oda?.sahip && !kopukSet.has(u) && !oda?.uyeler.some((m) => m.uid === u))
     .map((u) => ({ uid: u, kullaniciAdi: arkadaslar.find((a) => a.uid === u)?.kullaniciAdi ?? 'davetli' }))
 
   return {
@@ -513,6 +555,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     sayac,
     sahipMi,
     bekleyenler,
+    kopuklar,
     davetEdilebilir: izinli.size >= ODA_KAPASITESI ? [] : arkadaslar.filter((a) => !izinli.has(a.uid)),
     arkadasYok: arkadaslar.length === 0,
     mesgul,

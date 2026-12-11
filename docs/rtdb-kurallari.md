@@ -16,6 +16,8 @@ odalar/{kod}
   uyeler/{uid}   ad, durum('calisiyor'|'mola'), katilma   # presence; onDisconnect siler
   sayac          durum, asama, toplam_sn, kalan_sn, baslangic, tur_baslangic, surum
   resim/{uid}    profil resmi kimliği (^rabi-[0-9]{2}$); yalnız kendisi yazar, en iyi çaba
+  kopuk/{uid}    bağlantının koptuğu an (onDisconnect yazar, dönen/çıkan siler)
+  kapanis        kopuklar beklenirken boş bırakılan odanın silinebilir anı
 sahipOda/{uid}   = kod                                       # tek oda; hesap silme/temizlik için
 ```
 
@@ -36,6 +38,16 @@ sahipOda/{uid}   = kod                                       # tek oda; hesap si
   `u0..u5` anahtarlarını kabul eder, yedinci slot yazılamaz.
 - **Yalnız sahip sayacı yazar** (ve bağlı olmalı); süre/sürüm/zaman alanları
   doğrulanır, `baslangic` sunucu saatidir (`now`), istemci saatine güvenilmez.
+- **Bağlantısı kopan üye:** girerken `onDisconnect` ile `kopuk/{uid}`e sunucu
+  saati yazdırır; öteki üyeler onu kırmızı halkayla "Bağlantısı koptu" görür.
+  10 dakika (`KOPUK_BEKLEME_MS`; tur işliyorsa turun bitişinden) içinde
+  dönmezse **odada bağlı herhangi bir üye** izin slotunu ve kaydını silebilir;
+  süreyi kural sunucu saatiyle yeniden hesaplar (`600000`). Herkes dener, biri
+  geçer. Son bağlı kişi kopuk biri beklenirken çıkarsa `kapanis` anını yazar ve
+  cihazına görev bırakır (`oda/kapanis-gorevi.ts`); an geçmiş ve hâlâ boş odayı
+  kodu bilen (izni kalkmış olsa da) silebilir. Kod tahmin edilemez (32^10).
+  Sınır: telefonu kilitli çalışan da sunucuya kopuk görünür (iOS uygulamayı
+  askıya alır); tur bitişinden sayılması bu yüzden.
 - **Sahip çıkarsa:** sahip bağlı değilse bağlı herhangi bir izinli üye `sahip`i
   devralabilir (kural), istemci en eski üyenin dener (`sahipDevralmaliMi`).
   Sayaç olduğu gibi sürer.

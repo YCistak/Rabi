@@ -167,6 +167,7 @@ function OdaIci({
       sahip: u.uid === gorunum.sahip,
       onSec: sahipMi ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined,
     })),
+    ...oda.kopuklar.map((k) => ({ tur: 'kopuk' as const, uid: k.uid, ad: k.kullaniciAdi, sahip: k.uid === gorunum.sahip })),
     ...oda.bekleyenler.map((b) => ({ tur: 'bekleyen' as const, uid: b.uid, ad: b.kullaniciAdi, onSec: sahipMi ? () => setDavetPenceresi(true) : undefined })),
   ].slice(0, ODA_KAPASITESI)
   while (yerler.length < ODA_KAPASITESI) {
@@ -457,6 +458,8 @@ const acikAci = (a: number) => (a === 0 || a === 180 ? a : a + Math.sign(a) * (M
 type Yer =
   | { tur: 'uye'; uid: string; ad: string; ben: boolean; sahip: boolean; onSec?: () => void }
   | { tur: 'bekleyen'; uid: string; ad: string; onSec?: () => void }
+  /** Bağlantısı koptu; `KOPUK_BEKLEME_MS` içinde dönmezse odadan çıkarılır. */
+  | { tur: 'kopuk'; uid: string; ad: string; sahip: boolean; onSec?: undefined }
   | { tur: 'bos'; onSec?: () => void }
 
 function Yorunge({ yayik, sayac, yerler }: { yayik: boolean; sayac: ReactNode; yerler: readonly Yer[] }) {
@@ -498,7 +501,15 @@ function Yorunge({ yayik, sayac, yerler }: { yayik: boolean; sayac: ReactNode; y
 
 function YerDairesi({ yer }: { yer: Yer }) {
   const etiket =
-    yer.tur === 'bos' ? 'Davet et' : yer.tur === 'bekleyen' ? 'Bekleniyor' : yer.ben ? 'Sen' : `@${yer.ad}`
+    yer.tur === 'bos'
+      ? 'Davet et'
+      : yer.tur === 'bekleyen'
+        ? 'Bekleniyor'
+        : yer.tur === 'kopuk'
+          ? 'Bağlantısı koptu'
+          : yer.ben
+            ? 'Sen'
+            : `@${yer.ad}`
   const daire =
     yer.tur === 'bos' ? (
       <span className="grid size-[52px] place-items-center rounded-full border-2 border-dashed border-border bg-background text-primary">
@@ -507,6 +518,16 @@ function YerDairesi({ yer }: { yer: Yer }) {
     ) : yer.tur === 'bekleyen' ? (
       <span className="grid size-[52px] place-items-center rounded-full border-2 border-dashed border-border bg-background text-[20px] font-extrabold text-muted-foreground">
         {yer.ad.charAt(0).toUpperCase()}
+      </span>
+    ) : yer.tur === 'kopuk' ? (
+      // Üyeyle aynı daire; halka kırmızı (kullanıcı istedi, 2026-12-11).
+      <span className="relative block">
+        <HarfDairesi ad={yer.ad} uid={yer.uid} className="size-[52px] border-[2.5px] border-danger bg-background text-[20px]" />
+        {yer.sahip && (
+          <span className="absolute -top-1 -right-1 grid size-[22px] place-items-center rounded-full bg-ters text-ters-yazi" title="Sayacı yönetiyor">
+            <Timer size={13} strokeWidth={2.6} aria-hidden />
+          </span>
+        )}
       </span>
     ) : (
       <span className="relative block">
@@ -525,11 +546,22 @@ function YerDairesi({ yer }: { yer: Yer }) {
         : 'Boş yer'
       : yer.tur === 'bekleyen'
         ? `@${yer.ad}, davet bekleniyor`
-        : `${yer.ben ? 'Sen' : `@${yer.ad}`}${yer.sahip ? ', sayacı yönetiyor' : ''}`
+        : yer.tur === 'kopuk'
+          ? `@${yer.ad}, bağlantısı koptu`
+          : `${yer.ben ? 'Sen' : `@${yer.ad}`}${yer.sahip ? ', sayacı yönetiyor' : ''}`
   const ic = (
     <>
       {daire}
-      <span className={cn('mt-1 block w-[76px] -mx-3 truncate text-center text-xs font-extrabold', yer.tur === 'bos' && !yer.onSec ? 'invisible' : 'text-muted-foreground', yer.tur === 'uye' && 'text-foreground')}>
+      <span
+        className={cn(
+          'mt-1 block w-[76px] -mx-3 text-center text-xs font-extrabold',
+          yer.tur !== 'kopuk' && 'truncate',
+          yer.tur === 'bos' && !yer.onSec ? 'invisible' : 'text-muted-foreground',
+          yer.tur === 'uye' && 'text-foreground',
+          // İki satır: "Bağlantısı / koptu" tek satıra sığmıyor.
+          yer.tur === 'kopuk' && 'leading-tight text-danger',
+        )}
+      >
         {etiket}
       </span>
     </>

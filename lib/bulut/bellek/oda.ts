@@ -8,7 +8,7 @@ import type {
   SayacIstegi,
 } from '../arayuzler/oda'
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
-import { odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi, uyeleriSirala } from '../oda/mantik'
+import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi, uyeleriSirala } from '../oda/mantik'
 import { ODA_KAPASITESI } from '../sozlesme/oda-yollar'
 
 type Uye = { kullaniciAdi: string; durum: OdaDurumu; katilma: number }
@@ -19,6 +19,9 @@ type Oda = {
   uyeler: Map<string, Uye>
   sayac: OdaSayaci | null
   resimler: Map<string, string>
+  kopuklar: Map<string, number>
+  /** Kopuklar beklenirken boş bırakıldı: bu andan sonra kodu bilen siler. */
+  kapanis: number | null
 }
 
 /**
@@ -66,7 +69,10 @@ export class BellekOdaMerkezi {
   /** Bağlantı koptu: `onDisconnect` bu kullanıcının presence'ını siler (izin kalır). */
   baglantiKopar(uid: string): void {
     for (const [kod, o] of this.odalar) {
-      if (o.uyeler.delete(uid)) this.bildir(kod)
+      if (!o.uyeler.delete(uid)) continue
+      // `onDisconnect`: kopma anı yazılır (öteki üyeler "Bağlantısı koptu" görür).
+      o.kopuklar.set(uid, this.saat())
+      this.bildir(kod)
     }
   }
 
@@ -109,6 +115,7 @@ export class BellekOdaMerkezi {
       uyeler: uyeleriSirala(uyeler),
       sayac: o.sayac ? { ...o.sayac } : null,
       resimler: Object.fromEntries(o.resimler),
+      kopuklar: Object.fromEntries(o.kopuklar),
     }
   }
 
@@ -164,6 +171,8 @@ class BellekOda implements OdaServisi {
     const o = this.m.odalar.get(kod)
     if (o?.izinli.has(this.uid) && !o.uyeler.has(this.uid)) {
       o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum: this.durum, katilma: this.m.saat() })
+      o.kopuklar.delete(this.uid)
+      o.kapanis = null
     }
     this.m.bildir(kod)
     return o?.izinli.has(this.uid) ? tamamBos() : basarisiz('yetki', 'Oda artık yok.')
@@ -207,6 +216,8 @@ class BellekOda implements OdaServisi {
       uyeler: new Map(),
       sayac: null,
       resimler: new Map(),
+      kopuklar: new Map(),
+      kapanis: null,
     })
     this.m.sahipOda.set(this.uid, kod)
     return tamam(kod)
@@ -272,6 +283,8 @@ class BellekOda implements OdaServisi {
     if (!o.izinli.has(this.uid)) return basarisiz('yetki', 'Bu odaya davetli değilsin.')
     if (this.kod && this.kod !== odaKodu) await this.ayril()
     o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum, katilma: this.m.saat() })
+    o.kopuklar.delete(this.uid)
+    o.kapanis = null
     if (this.resim) o.resimler.set(this.uid, this.resim)
     else o.resimler.delete(this.uid)
     this.kod = odaKodu
@@ -364,8 +377,11 @@ class BellekOda implements OdaServisi {
     const o = this.m.odalar.get(kod)
     if (!o) return tamamBos()
     o.uyeler.delete(this.uid)
+    o.kopuklar.delete(this.uid)
     const bekleyen = new Set([...o.izinli].filter((u) => this.m.davetler.get(u)?.has(kod)))
-    const sil = sonCikanSilerMi(this.m.gorunum(kod)!, this.uid, bekleyen)
+    const g = this.m.gorunum(kod)!
+    const sil = sonCikanSilerMi(g, this.uid, bekleyen, this.m.saat())
+    if (!sil && o.uyeler.size === 0) o.kapanis = kapanisAni(g, this.uid, bekleyen, this.m.saat())
     o.izinli.delete(this.uid)
     if (this.m.sahipOda.get(this.uid) === kod) this.m.sahipOda.delete(this.uid)
     // Son çıkan siler (kopuk üye yoksa); sahip çıktıysa en eski üye devralır (dinleyici).
@@ -379,6 +395,33 @@ class BellekOda implements OdaServisi {
       }
       this.m.bildir(kod)
     }
+    return tamamBos()
+  }
+
+  async kopuklariCikar(odaKodu: string, uidler: readonly string[]): Promise<Sonuc<string[]>> {
+    const k = this.kapi()
+    if (k) return k as Sonuc<string[]>
+    const o = this.m.odalar.get(odaKodu)
+    const g = this.m.gorunum(odaKodu)
+    if (!o || !g || !o.uyeler.has(this.uid)) return basarisiz('yetki', 'Odada değilsin.')
+    const simdi = this.m.saat()
+    const cikan = uidler.filter((u) => {
+      const son = kopukSonAni(g, u)
+      return son !== null && son < simdi
+    })
+    for (const u of cikan) {
+      o.izinli.delete(u)
+      o.kopuklar.delete(u)
+      o.resimler.delete(u)
+    }
+    if (cikan.length) this.m.bildir(odaKodu)
+    return tamam(cikan)
+  }
+
+  async kapanisTemizle(odaKodu: string): Promise<Sonuc<void>> {
+    if (this.m.cevrimdisi) return basarisiz('cevrimdisi', 'Bağlantı yok.')
+    const o = this.m.odalar.get(odaKodu)
+    if (o && o.kapanis !== null && o.kapanis < this.m.saat() && o.uyeler.size === 0) this.m.odayiSil(odaKodu)
     return tamamBos()
   }
 

@@ -85,7 +85,18 @@ export function odaGorunumuOku(kod: string, ham: unknown): OdaGorunumu | null {
     uyeler: uyeleriSirala(uyeler),
     sayac: sayacOku(o.sayac),
     resimler: resimleriOku(o.resim),
+    kopuklar: kopuklariOku(o.kopuk),
   }
+}
+
+/** `kopuk/{uid}` → uid → kopma anı; sayı olmayan atlanır. */
+export function kopuklariOku(ham: unknown): Record<string, number> {
+  const sonuc: Record<string, number> = {}
+  for (const [uid, v] of Object.entries(nesne(ham) ?? {})) {
+    const n = sayi(v)
+    if (n !== null) sonuc[uid] = n
+  }
+  return sonuc
 }
 
 /** `resim/{uid}` → uid → kimlik; biçimi bozuk olan atlanır. */

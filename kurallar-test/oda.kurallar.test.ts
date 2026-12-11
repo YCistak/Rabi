@@ -467,3 +467,69 @@ describe('RTDB: odadaki profil resmi', () => {
     await assertSucceeds(hesap('B').database().ref(yol('B')).remove())
   })
 })
+
+describe('RTDB: bağlantısı kopan üye', () => {
+  const DK = 60_000
+  /** A ve B bağlı, C kopuk (izni duruyor). */
+  const kopukOda = (kopma: number, sayac?: Ham): Ham => ({
+    ...temelOda(),
+    kopuk: { C: kopma },
+    ...(sayac ? { sayac } : {}),
+  })
+  const sayacHam = (o: Ham): Ham => ({ durum: 'calisiyor', asama: 'calisma', toplam_sn: 1500, kalan_sn: 1500, baslangic: Date.now(), tur_baslangic: Date.now(), surum: 1, ...o })
+  const slotC = `odalar/${KOD}/izinli/u2`
+
+  it('üye kendi kopma anını onDisconnect ile kurar; başkası adına ya da ileri tarihli yazamaz', async () => {
+    await odaTohumla(temelOda())
+    const c = hesap('C').database()
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).onDisconnect().set(ZS))
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).set(ZS))
+    await assertSucceeds(c.ref(`odalar/${KOD}/kopuk/C`).remove())
+    await assertFails(c.ref(`odalar/${KOD}/kopuk/A`).set(ZS))
+    await assertFails(c.ref(`odalar/${KOD}/kopuk/C`).set(Date.now() + 10 * DK))
+    await assertFails(hesap('D').database().ref(`odalar/${KOD}/kopuk/D`).set(ZS))
+  })
+
+  it('10 dakika dolmadan çıkarılamaz; dolunca bağlı üye izni ve kaydı siler', async () => {
+    await odaTohumla(kopukOda(Date.now() - 5 * DK))
+    await assertFails(hesap('B').database().ref(slotC).remove())
+    await assertFails(hesap('B').database().ref(`odalar/${KOD}/kopuk/C`).remove())
+    await odaTohumla(kopukOda(Date.now() - 11 * DK))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+    await assertSucceeds(hesap('B').database().ref(`odalar/${KOD}/kopuk/C`).remove())
+  })
+
+  it('bağlı olmayan ya da odada olmayan çıkaramaz; kaydı olmayan (bağlı) üye çıkarılamaz', async () => {
+    await odaTohumla({ ...kopukOda(Date.now() - 11 * DK), izinli: iz('A', 'B', 'C', 'D') })
+    await assertFails(hesap('D').database().ref(slotC).remove())
+    await assertFails(hesap('X').database().ref(slotC).remove())
+    // C bağlı: eski kopuk kaydı kalsa bile çıkarılamaz.
+    const oda = temelOda()
+    await odaTohumla({ ...oda, uyeler: { ...(oda.uyeler as Ham), C: uye('can') }, kopuk: { C: Date.now() - 11 * DK } })
+    await assertFails(hesap('B').database().ref(slotC).remove())
+  })
+
+  it('tur işliyorsa bekleme turun bitişinden sayılır', async () => {
+    // 20 dk önce koptu ama tur 5 dk sonra bitiyor.
+    await odaTohumla(kopukOda(Date.now() - 20 * DK, sayacHam({ kalan_sn: 300 })))
+    await assertFails(hesap('B').database().ref(slotC).remove())
+    // Tur 11 dk önce bitti.
+    await odaTohumla(kopukOda(Date.now() - 20 * DK, sayacHam({ kalan_sn: 60, baslangic: Date.now() - 12 * DK })))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+    // Duraklatılmış turda kopma anından sayılır.
+    await odaTohumla(kopukOda(Date.now() - 11 * DK, sayacHam({ durum: 'duraklatildi', kalan_sn: 900 })))
+    await assertSucceeds(hesap('B').database().ref(slotC).remove())
+  })
+
+  it('kapanış anı: izinli yazar; an geçmiş boş odayı kodu bilen siler, biri bağlıyken ya da an gelmeden silinemez', async () => {
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('A', 'C'), kopuk: { C: Date.now() - DK }, sayac: sayacHam({}) })
+    await assertSucceeds(hesap('A').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + 9 * DK))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + DK))
+    await assertFails(hesap('A').database().ref(`odalar/${KOD}/kapanis`).set(Date.now() + 5 * SAAT))
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).remove())
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('C'), kapanis: Date.now() - 1000, uyeler: { C: uye('can') } })
+    await assertFails(hesap('X').database().ref(`odalar/${KOD}`).remove())
+    await odaTohumla({ sahip: 'A', olusturma: Date.now(), izinli: iz('C'), kapanis: Date.now() - 1000 })
+    await assertSucceeds(hesap('X').database().ref(`odalar/${KOD}`).remove())
+  })
+})
