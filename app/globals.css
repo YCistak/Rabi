@@ -289,16 +289,12 @@ body {
   --ters-yazi: #f8f8f7;
   /*
     "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`): arka planlar ve
-    Rabi'nin süslü balonları. Gece zemini iki temada da gece; değerleri
-    `.sohbet-zemin-gece` kendi içinde taşıyor.
+    Rabi'nin süslü balonları.
   */
   --sohbet-bahce: #fbf3ec;
   --sohbet-bahce-desen: rgb(179 73 31 / 0.09);
   --sohbet-defter: #fcfcfa;
   --sohbet-defter-cizgi: rgb(39 91 145 / 0.09);
-  --sohbet-gb-1: #fde9d9;
-  --sohbet-gb-2: #fbf1e6;
-  --sohbet-gb-3: #f4e9f3;
   --sohbet-havuc-balon: #fde6d6;
   --sohbet-havuc-kenar: #f3b48f;
   --sohbet-yaprak-balon: #e7f2df;
@@ -608,9 +604,6 @@ body {
   --sohbet-bahce-desen: rgb(242 160 120 / 0.08);
   --sohbet-defter: #201c18;
   --sohbet-defter-cizgi: rgb(127 176 255 / 0.08);
-  --sohbet-gb-1: #33221a;
-  --sohbet-gb-2: #241d18;
-  --sohbet-gb-3: #2a1f29;
   --sohbet-havuc-balon: #44291b;
   --sohbet-havuc-kenar: #7a4128;
   --sohbet-yaprak-balon: #23301e;
@@ -3389,37 +3382,6 @@ body {
     linear-gradient(var(--sohbet-defter-cizgi) 1px, transparent 1px),
     linear-gradient(90deg, var(--sohbet-defter-cizgi) 1px, transparent 1px);
   background-size: 22px 22px;
-}
-.sohbet-zemin-gun-batimi {
-  background: linear-gradient(180deg, var(--sohbet-gb-1), var(--sohbet-gb-2) 55%, var(--sohbet-gb-3));
-}
-/* Gece iki temada da gece: içindeki yüzeyler ve yazılar koyu takımın değerlerini alır. */
-.sohbet-zemin-gece {
-  --background: #1a1612;
-  --card: #25201b;
-  --muted: #312a24;
-  --border: #3a322b;
-  --foreground: #f2ebe4;
-  --muted-foreground: #ab9f94;
-  --primary: #f08b5c;
-  --primary-soft: #3b2519;
-  --sohbet-havuc-balon: #44291b;
-  --sohbet-havuc-kenar: #7a4128;
-  --sohbet-yaprak-balon: #23301e;
-  --sohbet-yaprak-kenar: #3f5e33;
-  --sohbet-yaprak: #7fbf6a;
-  --sohbet-not-balon: #3a331a;
-  --sohbet-not-kenar: #6a5b25;
-  color: var(--foreground);
-  background-color: #141a2b;
-  background-image:
-    radial-gradient(1.5px 1.5px at 18% 22%, rgb(255 255 255 / 0.55), transparent),
-    radial-gradient(1px 1px at 72% 12%, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1.5px 1.5px at 84% 46%, rgb(255 255 255 / 0.4), transparent),
-    radial-gradient(1px 1px at 34% 64%, rgb(255 255 255 / 0.45), transparent),
-    radial-gradient(1px 1px at 58% 84%, rgb(255 255 255 / 0.4), transparent),
-    linear-gradient(180deg, #141a2b, #1d1a2c 60%, #241b22);
-  background-size: 220px 220px, 260px 260px, 300px 300px, 240px 240px, 280px 280px, 100% 100%;
 }
 
 /* Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. */

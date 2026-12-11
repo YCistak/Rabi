@@ -153,17 +153,18 @@ function RabiAvatari({ gizli = false, buyuk = false }: { gizli?: boolean; buyuk?
       aria-hidden
       className={cn(
         'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-primary-soft',
-        buyuk ? 'size-[42px]' : 'size-[30px]',
+        buyuk ? 'size-[46px]' : 'size-[32px]',
         gizli && 'invisible',
       )}
     >
+      {/* Kulak ucundan omza kırpım (`tavsan-tam.png`'den): yalnız yüz dar ve sıkışık duruyordu. */}
       <img
-        src="/tavsan-yuz.png"
+        src="/tavsan-avatar.png"
         alt=""
-        width={28}
-        height={28}
+        width={176}
+        height={176}
         draggable={false}
-        className={cn('translate-y-0.5 object-contain', buyuk ? 'size-9' : 'size-6')}
+        className="size-full translate-y-[3%] object-contain"
       />
     </span>
   )
@@ -1034,7 +1035,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             )}
 
             {kip === 'deneme' && ciplerAcik && (
-              <div className="flex flex-wrap gap-2 pl-[38px] pt-1 pb-1">
+              <div className="flex flex-wrap gap-2 pl-[40px] pt-1 pb-1">
                 {seviyeSecimAsamasi === null &&
                   secenekler.map((s) => {
                     const ad = s.id === 'okul' ? 'Seviye Tespit' : s.ad

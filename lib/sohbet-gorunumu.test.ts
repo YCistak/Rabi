@@ -15,11 +15,16 @@ describe('sohbetGorunumunuCoz', () => {
   })
 
   it('geçerli alanları korur, yalnız bozuk alanı düzeltir', () => {
-    expect(sohbetGorunumunuCoz({ zemin: 'gece', rabiBalonu: 'not', kullaniciBalonu: 'mor' })).toEqual({
-      zemin: 'gece',
+    expect(sohbetGorunumunuCoz({ zemin: 'defter', rabiBalonu: 'not', kullaniciBalonu: 'mor' })).toEqual({
+      zemin: 'defter',
       rabiBalonu: 'not',
       kullaniciBalonu: VARSAYILAN_SOHBET_GORUNUMU.kullaniciBalonu,
     })
+  })
+
+  it('kaldırılan zeminler varsayılana düşer', () => {
+    expect(sohbetGorunumunuCoz({ zemin: 'gece' }).zemin).toBe(VARSAYILAN_SOHBET_GORUNUMU.zemin)
+    expect(sohbetGorunumunuCoz({ zemin: 'gun-batimi' }).zemin).toBe(VARSAYILAN_SOHBET_GORUNUMU.zemin)
   })
 
   it('her seçenek kendini korur', () => {

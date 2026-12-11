@@ -4,9 +4,11 @@
  * `globals.css`teki `.sohbet-zemin-*` / `.rabi-balon-*` sınıflarında.
  *
  * Bu cihazdaki görünüm, veri değil: yedeğe girmez (`ANAHTARLAR.sohbetGorunumu`).
+ * Gün batımı ve Gece zeminleri kullanıcı kaldırttı (2026-12-11); eski kayıttaki
+ * bu değerler `sohbetGorunumunuCoz`da varsayılana düşer.
  */
 
-export type SohbetZemini = 'sade' | 'bahce' | 'defter' | 'gun-batimi' | 'gece'
+export type SohbetZemini = 'sade' | 'bahce' | 'defter'
 export type RabiBalonu = 'sade' | 'havuc' | 'yaprak' | 'not'
 export type KullaniciBalonu = 'turuncu' | 'tugla' | 'mavi' | 'yesil'
 
@@ -20,8 +22,6 @@ export const SOHBET_ZEMINLERI: readonly { id: SohbetZemini; ad: string }[] = [
   { id: 'sade', ad: 'Sade' },
   { id: 'bahce', ad: 'Havuç bahçesi' },
   { id: 'defter', ad: 'Kareli defter' },
-  { id: 'gun-batimi', ad: 'Gün batımı' },
-  { id: 'gece', ad: 'Gece' },
 ]
 
 export const RABI_BALONLARI: readonly { id: RabiBalonu; ad: string }[] = [

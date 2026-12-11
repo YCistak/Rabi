@@ -1,7 +1,7 @@
 'use client'
 
-import type { ReactNode } from 'react'
-import { Check } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Check, X } from 'lucide-react'
 import { useGeriKatmani } from '@/lib/geri'
 import { cn } from '@/lib/utils'
 import {
@@ -113,63 +113,73 @@ export function RabiBalonu({
   )
 }
 
-function Secenek({
-  secili,
-  ad,
-  onClick,
-  children,
-}: {
-  secili: boolean
-  ad: string
-  onClick: () => void
-  children: ReactNode
-}) {
+type Sekme = 'zemin' | 'rabi' | 'sen'
+
+const SEKMELER: readonly { id: Sekme; ad: string }[] = [
+  { id: 'zemin', ad: 'Arka plan' },
+  { id: 'rabi', ad: "Rabi'nin balonu" },
+  { id: 'sen', ad: 'Senin balonun' },
+]
+
+/** Seçili kutunun işareti: köşede küçük turuncu tik. */
+function SeciliIsareti() {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={secili}
-      className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
-    >
-      <span
-        className={cn(
-          'relative flex h-[96px] w-full items-center justify-center overflow-hidden rounded-[14px] border',
-          secili ? 'border-2 border-primary-parlak' : 'border-border',
-        )}
-      >
-        {children}
-        {secili && (
-          <span className="absolute top-1.5 right-1.5 inline-flex size-[18px] items-center justify-center rounded-full bg-primary-parlak text-white">
-            <Check size={12} strokeWidth={3} aria-hidden />
-          </span>
-        )}
-      </span>
-      <span
-        className={cn(
-          'text-center text-[11.5px] leading-tight',
-          secili ? 'font-extrabold text-primary' : 'font-bold text-muted-foreground',
-        )}
-      >
-        {ad}
-      </span>
-    </button>
+    <span className="absolute top-2 right-2 z-10 inline-flex size-5 items-center justify-center rounded-full bg-primary-parlak text-white">
+      <Check size={12} strokeWidth={3} aria-hidden />
+    </span>
   )
 }
 
-function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
+/** Üstteki canlı önizleme: seçimler burada küçük bir sohbet olarak görünür. */
+function Onizleme({ gorunum }: { gorunum: SohbetGorunumu }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="px-1 text-[11.5px] font-extrabold uppercase tracking-wider text-muted-foreground">
-        {baslik}
-      </h3>
-      <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pt-2 pb-1">{children}</div>
-    </section>
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-[20px] border border-border',
+        `sohbet-zemin-${gorunum.zemin}`,
+      )}
+    >
+      <SohbetZeminKatmani zemin={gorunum.zemin} />
+      <div className="relative flex flex-col gap-2.5 px-3.5 pt-4 pb-4">
+        <div className="flex items-end gap-2">
+          <span
+            aria-hidden
+            className="inline-flex size-7 shrink-0 overflow-hidden rounded-full border border-primary/20 bg-primary-soft"
+          >
+            <img
+              src="/tavsan-avatar.png"
+              alt=""
+              width={176}
+              height={176}
+              draggable={false}
+              className="size-full translate-y-[3%] object-contain"
+            />
+          </span>
+          <RabiBalonu bicim={gorunum.rabiBalonu} className="max-w-[75%]">
+            <p className="text-[13.5px] font-extrabold leading-snug text-foreground">
+              Bugün ne çözdün?
+            </p>
+          </RabiBalonu>
+        </div>
+        <div className="flex justify-end">
+          <p
+            className={cn(
+              'max-w-[75%] rounded-[16px] rounded-br-[4px] px-3 py-2 text-[13px] font-semibold leading-snug text-white',
+              KULLANICI_BALON_SINIFI[gorunum.kullaniciBalonu],
+            )}
+          >
+            40 matematik çözdüm
+          </p>
+        </div>
+      </div>
+    </div>
   )
 }
 
 /**
- * Sohbetin görünüm seçicisi: pencerenin içinde alttan açılan küçük sayfa.
- * Seçim anında uygulanır (arkadaki sohbet önizleme olur); "Tamam" yalnız kapatır.
+ * Sohbetin görünüm seçicisi: pencerenin içinde alttan açılan sayfa. Üstte canlı
+ * önizleme, altında üç sekme; seçenekler ızgarada (yatay kaydırma yok, ilk
+ * tasarımda kutular kesiliyordu). Seçim anında uygulanır; "Tamam" yalnız kapatır.
  */
 export function SohbetGorunumSecici({
   gorunum,
@@ -181,6 +191,8 @@ export function SohbetGorunumSecici({
   kapat: () => void
 }) {
   useGeriKatmani(true, kapat)
+  const [sekme, setSekme] = useState<Sekme>('zemin')
+
   return (
     <div
       data-surukleme-yok
@@ -190,78 +202,175 @@ export function SohbetGorunumSecici({
       <div
         role="dialog"
         aria-label="Sohbet görünümü"
-        className="alt-pencere-girisi flex max-h-[85%] w-full flex-col gap-4 overflow-y-auto rounded-t-[24px] bg-card px-4 pt-3 pb-[calc(1rem+var(--guvenli-alt))]"
+        className="alt-pencere-girisi flex max-h-[92%] w-full flex-col rounded-t-[26px] bg-card pb-[calc(0.75rem+var(--guvenli-alt))]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto h-1 w-[42px] shrink-0 rounded-full bg-border" />
-        <p className="font-display text-lg font-extrabold tracking-tight">Sohbet görünümü</p>
-
-        <Bolum baslik="Arka plan">
-          {SOHBET_ZEMINLERI.map((z) => (
-            <Secenek
-              key={z.id}
-              ad={z.ad}
-              secili={gorunum.zemin === z.id}
-              onClick={() => degistir({ zemin: z.id })}
+        <div className="shrink-0 px-4 pt-2.5">
+          <div className="mx-auto mb-2.5 h-1 w-[42px] rounded-full bg-border" />
+          <div className="flex items-center gap-2 pb-3">
+            <p className="font-display flex-1 text-lg font-extrabold tracking-tight">
+              Sohbet görünümü
+            </p>
+            <button
+              type="button"
+              onClick={kapat}
+              aria-label="Kapat"
+              className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition active:scale-95"
             >
-              <span className={cn('absolute inset-0', `sohbet-zemin-${z.id}`)}>
-                <SohbetZeminKatmani zemin={z.id} />
-                <span className="absolute top-4 left-2 h-3.5 w-10 rounded-[7px] rounded-bl-[2px] bg-muted" />
-                <span
+              <X size={16} strokeWidth={2.4} aria-hidden />
+            </button>
+          </div>
+          <Onizleme gorunum={gorunum} />
+
+          <div role="tablist" className="mt-3.5 flex gap-1 rounded-[14px] bg-muted p-1">
+            {SEKMELER.map((s) => {
+              const secili = sekme === s.id
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={secili}
+                  onClick={() => setSekme(s.id)}
                   className={cn(
-                    'absolute right-2 bottom-3 h-3.5 w-9 rounded-[7px] rounded-br-[2px]',
-                    KULLANICI_BALON_SINIFI[gorunum.kullaniciBalonu],
+                    'h-9 flex-1 rounded-[10px] px-1 text-[12.5px] transition',
+                    secili
+                      ? 'golge-kart bg-card font-extrabold text-foreground'
+                      : 'font-bold text-muted-foreground',
                   )}
-                />
-              </span>
-            </Secenek>
-          ))}
-        </Bolum>
+                >
+                  {s.ad}
+                </button>
+              )
+            })}
+          </div>
+        </div>
 
-        <Bolum baslik="Rabi'nin balonu">
-          {RABI_BALONLARI.map((b) => (
-            <Secenek
-              key={b.id}
-              ad={b.ad}
-              secili={gorunum.rabiBalonu === b.id}
-              onClick={() => degistir({ rabiBalonu: b.id })}
-            >
-              <span className={cn('absolute inset-0', `sohbet-zemin-${gorunum.zemin}`)}>
-                <SohbetZeminKatmani zemin={gorunum.zemin} />
-              </span>
-              <RabiBalonu bicim={b.id} className="relative !px-2.5 !py-1.5">
-                <span className="text-[12px] font-extrabold text-foreground">Selam!</span>
-              </RabiBalonu>
-            </Secenek>
-          ))}
-        </Bolum>
+        {/* Sabit yükseklik: sekme değişince sayfanın boyu zıplamasın (en uzunu Rabi balonları). */}
+        <div className="min-h-[244px] shrink overflow-y-auto px-4 pt-3 pb-1">
+          {sekme === 'zemin' && (
+            <div className="grid grid-cols-3 gap-2.5">
+              {SOHBET_ZEMINLERI.map((z) => {
+                const secili = gorunum.zemin === z.id
+                return (
+                  <button
+                    key={z.id}
+                    type="button"
+                    aria-pressed={secili}
+                    onClick={() => degistir({ zemin: z.id })}
+                    className="flex flex-col gap-1.5 text-left transition active:scale-[0.97]"
+                  >
+                    <span
+                      className={cn(
+                        'relative block h-[104px] overflow-hidden rounded-[14px] border',
+                        `sohbet-zemin-${z.id}`,
+                        secili ? 'border-2 border-primary-parlak' : 'border-border',
+                      )}
+                    >
+                      <SohbetZeminKatmani zemin={z.id} />
+                      {secili && <SeciliIsareti />}
+                      <span className="absolute top-5 left-2.5 h-4 w-12 rounded-[8px] rounded-bl-[2px] border border-border bg-muted" />
+                      <span
+                        className={cn(
+                          'absolute right-2.5 bottom-4 h-4 w-10 rounded-[8px] rounded-br-[2px]',
+                          KULLANICI_BALON_SINIFI[gorunum.kullaniciBalonu],
+                        )}
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        'px-0.5 text-[12.5px]',
+                        secili ? 'font-extrabold text-primary' : 'font-bold text-foreground',
+                      )}
+                    >
+                      {z.ad}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
-        <Bolum baslik="Senin balonun">
-          {KULLANICI_BALONLARI.map((k) => (
-            <Secenek
-              key={k.id}
-              ad={k.ad}
-              secili={gorunum.kullaniciBalonu === k.id}
-              onClick={() => degistir({ kullaniciBalonu: k.id })}
-            >
-              <span className={cn('absolute inset-0', `sohbet-zemin-${gorunum.zemin}`)}>
-                <SohbetZeminKatmani zemin={gorunum.zemin} />
-              </span>
-              <span
-                className={cn(
-                  'relative rounded-[14px] rounded-br-[4px] px-2.5 py-1.5 text-[12px] font-bold text-white',
-                  KULLANICI_BALON_SINIFI[k.id],
-                )}
-              >
-                40 soru
-              </span>
-            </Secenek>
-          ))}
-        </Bolum>
+          {sekme === 'rabi' && (
+            <div className="grid grid-cols-2 gap-2.5">
+              {RABI_BALONLARI.map((b) => {
+                const secili = gorunum.rabiBalonu === b.id
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={secili}
+                    onClick={() => degistir({ rabiBalonu: b.id })}
+                    className={cn(
+                      'relative flex flex-col items-start gap-3 rounded-[16px] border bg-background px-3.5 pt-5 pb-3 text-left transition active:scale-[0.97]',
+                      secili ? 'border-2 border-primary-parlak' : 'border-border',
+                    )}
+                  >
+                    {secili && <SeciliIsareti />}
+                    <RabiBalonu bicim={b.id} className="!px-3 !py-2">
+                      <span className="text-[13px] font-extrabold text-foreground">Selam!</span>
+                    </RabiBalonu>
+                    <span
+                      className={cn(
+                        'text-[12.5px]',
+                        secili ? 'font-extrabold text-primary' : 'font-bold text-foreground',
+                      )}
+                    >
+                      {b.ad}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
-        <Buton onClick={kapat} className="h-[48px] w-full shrink-0 rounded-[16px]">
-          Tamam
-        </Buton>
+          {sekme === 'sen' && (
+            <div className="grid grid-cols-4 gap-2">
+              {KULLANICI_BALONLARI.map((k) => {
+                const secili = gorunum.kullaniciBalonu === k.id
+                return (
+                  <button
+                    key={k.id}
+                    type="button"
+                    aria-pressed={secili}
+                    onClick={() => degistir({ kullaniciBalonu: k.id })}
+                    className="flex flex-col items-center gap-1.5 py-1 transition active:scale-95"
+                  >
+                    <span
+                      className={cn(
+                        'flex size-[54px] items-center justify-center rounded-full border-[3px]',
+                        secili ? 'border-primary-parlak' : 'border-transparent',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'flex size-[42px] items-center justify-center rounded-full text-white',
+                          KULLANICI_BALON_SINIFI[k.id],
+                        )}
+                      >
+                        {secili && <Check size={18} strokeWidth={3} aria-hidden />}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        'text-[12.5px]',
+                        secili ? 'font-extrabold text-primary' : 'font-bold text-foreground',
+                      )}
+                    >
+                      {k.ad}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="shrink-0 px-4 pt-3">
+          <Buton onClick={kapat} className="h-[48px] w-full rounded-[16px]">
+            Tamam
+          </Buton>
+        </div>
       </div>
     </div>
   )
