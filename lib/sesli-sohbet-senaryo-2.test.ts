@@ -33,6 +33,7 @@ import {
   type SohbetBaglami,
   type SohbetBirikimi,
 } from './sesli-sohbet'
+import { aileDeseni } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const sablonlar: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
@@ -56,8 +57,9 @@ type Senaryo = {
   deneme?: DenemeBeklentisi
 }
 
-const DENEME_YONU = /Denemeleri buradan giremezsin/
-const SORU_YONU = /Soru Takibi'ndeki/
+// Yönlendirme cümleleri havuzdan gelir (lib/sesli-cevap-havuzu.ts); desen ailenin tüm söyleyişlerini yakalar.
+const DENEME_YONU = aileDeseni('yanlisYerDeneme')
+const SORU_YONU = aileDeseni('yanlisYerSoru')
 
 /** Bileşendeki `mesajGonder` akışının saf kopyası; her adımın cevabını ve sonrasındaki birikimi döner. */
 function sohbet(mesajlar: string[], kip: SesliKip, sablonId: string) {
@@ -321,12 +323,12 @@ const SENARYOLAR: Senaryo[] = [
   },
 
   // ───────────── DENEME KİPİ ─────────────
-  // "Kalan dersleri de söyler misin?" sorusuna cevaplar
+  // Deneme kapanış sorusuna ("Kalan dersleri de söyler misin?" vb.) cevaplar
   {
     ad: 'kalan dersler: o kadar',
     kip: 'deneme',
     sablon: 'tyt',
-    adimlar: ['türkçe 30 5', { m: 'matematik 25 6', icerir: /Kalan dersleri/ }, 'o kadar'],
+    adimlar: ['türkçe 30 5', { m: 'matematik 25 6', icerir: aileDeseni('denemeKapanis') }, 'o kadar'],
     deneme: {
       dersler: [
         { dersId: 'turkce', dogru: 30, yanlis: 5 },
@@ -338,7 +340,7 @@ const SENARYOLAR: Senaryo[] = [
     ad: 'kalan dersler: diğerlerini boş bıraktım',
     kip: 'deneme',
     sablon: 'tyt',
-    adimlar: ['türkçe 28 7', { m: 'matematik 15 3', icerir: /Kalan dersleri/ }, { m: 'diğerlerini boş bıraktım', bos: true }],
+    adimlar: ['türkçe 28 7', { m: 'matematik 15 3', icerir: aileDeseni('denemeKapanis') }, { m: 'diğerlerini boş bıraktım', bos: true }],
     deneme: {
       dersler: [
         { dersId: 'turkce', dogru: 28, yanlis: 7 },

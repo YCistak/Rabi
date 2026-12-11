@@ -8,9 +8,19 @@ import {
   rabiCevabi,
   type SohbetBirikimi,
 } from './sesli-sohbet'
+import { aileSoyleyisleri, CEVAP_HAVUZU, havuzdanKuruluMu, type AileParcasi, type CevapAilesi } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const SECENEK_SABLONLAR: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
+
+/**
+ * Rabi'nin cümleleri havuzdan seçilir (lib/sesli-cevap-havuzu.ts, 2026-12-11): sabit
+ * metin yerine her balonun doğru ailelerden, doğru bilgiyle (sayı, ders adı) kurulduğu sınanır.
+ */
+function balonlar(cevap: string[], ...beklenen: (readonly AileParcasi[])[]) {
+  expect(cevap).toHaveLength(beklenen.length)
+  beklenen.forEach((parcalar, i) => expect(havuzdanKuruluMu(cevap[i]!, parcalar), cevap[i]).toBe(true))
+}
 
 describe('Sabitler', () => {
   it('BOS_BIRIKIM başlangıç durumu boş sorular ve null deneme içermelidir', () => {
@@ -29,12 +39,21 @@ describe('sohbet niyeti', () => {
   const bosCozum: SesliCozum = { sorular: [], deneme: null, anlasilmayan: [] }
 
   it('merhaba ve selam öneklerini mesaj sırasından bağımsız korur', () => {
-    expect(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 2, metin: 'Merhaba abi' })).toEqual(['Merhaba!'])
-    expect(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 1, metin: 'Selam kanka' })).toEqual(['Selam!'])
+    for (let sira = 0; sira < 6; sira++) {
+      balonlar(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: sira, metin: 'Merhaba abi' }), ['selamMerhaba'])
+      balonlar(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: sira, metin: 'Selam kanka' }), ['selamSelam'])
+    }
+    expect(aileSoyleyisleri('selamMerhaba').every((c) => c.startsWith('Merhaba'))).toBe(true)
+    expect(aileSoyleyisleri('selamSelam').every((c) => c.startsWith('Selam'))).toBe(true)
   })
 
   it('Buradayım yanıtını yalnız varlık yoklamasında verir', () => {
-    expect(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0, metin: 'Orada mısın?' })).toEqual(['Buradayım!'])
+    balonlar(rabiCevabi(bosCozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0, metin: 'Orada mısın?' }), ['orada'])
+    expect(aileSoyleyisleri('orada').every((c) => /buradayım/i.test(c))).toBe(true)
+    // Öbür ailelerde "buradayım" geçmez: yoklama cevabı başka niyete karışmasın.
+    for (const aile of Object.keys(CEVAP_HAVUZU) as CevapAilesi[]) {
+      if (aile !== 'orada') expect(aileSoyleyisleri(aile).filter((c) => /buradayım/i.test(c)), aile).toEqual([])
+    }
   })
 })
 
@@ -322,7 +341,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual(['Matematik 80 soru, not aldım.', 'Başka?'])
+    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 80 }]], ['kapanis'])
   })
 
   it('tek ders doğru/yanlış varken ayrıntılı özet üretir', () => {
@@ -337,10 +356,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 1,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 40 soru, 32 doğru 8 yanlış. Not aldım.',
-      'Başka ne çözdün?',
-    ])
+    balonlar(cevap, [['soruTekDersSonuclu', { ders: 'Matematik', toplam: 40, dogru: 32, yanlis: 8 }]], ['kapanis'])
   })
 
   it('birden çok ders (2-4 ders) özetini ders ve soru sayılarıyla birleştirir', () => {
@@ -355,10 +371,10 @@ describe('rabiCevabi', () => {
 
     expect(
       rabiCevabi(ikiDers, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 2 }),
-    ).toEqual([
-      'Matematik 80, Kimya 65 soru. Not aldım.',
-      'Eklemek istediğin başka bir şey var mı?',
-    ])
+    ).toSatisfy((cevap: string[]) => {
+      balonlar(cevap, [['soruCokDers', { dersler: 'Matematik 80, Kimya 65' }]], ['kapanis'])
+      return true
+    })
 
     const dortDers: SesliCozum = {
       sorular: [
@@ -373,10 +389,10 @@ describe('rabiCevabi', () => {
 
     expect(
       rabiCevabi(dortDers, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0 }),
-    ).toEqual([
-      'Matematik 40, Fizik 30, Kimya 25, Biyoloji 20 soru. Not aldım.',
-      'Başka?',
-    ])
+    ).toSatisfy((cevap: string[]) => {
+      balonlar(cevap, [['soruCokDers', { dersler: 'Matematik 40, Fizik 30, Kimya 25, Biyoloji 20' }]], ['kapanis'])
+      return true
+    })
   })
 
   it('çok ders (5 ders) için en çok 4 dersi sayıp "ve 1 ders daha" ekler', () => {
@@ -397,10 +413,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 3,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 40, Kimya 30, Fizik 20, Biyoloji 15 soru ve 1 ders daha. Not aldım.',
-      'Başka?',
-    ])
+    balonlar(cevap, [['soruCokDersFazla', { dersler: 'Matematik 40, Kimya 30, Fizik 20, Biyoloji 15', kalan: 1 }]], ['kapanis'])
   })
 
   it('çok ders (6 ders) için "ve 2 ders daha" ekler', () => {
@@ -422,10 +435,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 40, Kimya 30, Fizik 20, Biyoloji 15 soru ve 2 ders daha. Not aldım.',
-      'Başka?',
-    ])
+    balonlar(cevap, [['soruCokDersFazla', { dersler: 'Matematik 40, Kimya 30, Fizik 20, Biyoloji 15', kalan: 2 }]], ['kapanis'])
   })
 
   it('deneme anlaşıldığında şablon ve ders adlarını gerçek adlarla yazar', () => {
@@ -448,10 +458,11 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'TYT denemesi: Türkçe 33 doğru 4 yanlış, Temel Matematik 29 doğru 6 yanlış.',
-      'Başka?',
-    ])
+    balonlar(
+      cevap,
+      [['denemeDersOzetiBaslikli', { baslik: 'TYT denemesi', ozet: 'Türkçe 33 doğru 4 yanlış, Temel Matematik 29 doğru 6 yanlış.' }]],
+      ['kapanis'],
+    )
   })
 
   it('deneme şablonunda veya listesinde bulunamayan ders/şablon kimliğini korur', () => {
@@ -471,10 +482,11 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'bilinmeyen-sablon denemesi: bilinmeyen-ders 10 doğru 2 yanlış.',
-      'Başka?',
-    ])
+    balonlar(
+      cevap,
+      [['denemeDersOzetiBaslikli', { baslik: 'bilinmeyen-sablon denemesi', ozet: 'bilinmeyen-ders 10 doğru 2 yanlış.' }]],
+      ['kapanis'],
+    )
   })
 
   it('denemede yalnız toplam net söylendiyse ondalık virgülle özetler', () => {
@@ -494,7 +506,10 @@ describe('rabiCevabi', () => {
         sablonlar: SECENEK_SABLONLAR,
         mesajSirasi: 0,
       }),
-    ).toEqual(['TYT denemesi, toplam 85,5 net.', 'Başka?'])
+    ).toSatisfy((cevap: string[]) => {
+      balonlar(cevap, [['denemeToplamNetBaslikli', { baslik: 'TYT denemesi', net: '85,5' }]], ['kapanis'])
+      return true
+    })
 
     const tamNet: SesliCozum = {
       sorular: [],
@@ -512,7 +527,10 @@ describe('rabiCevabi', () => {
         sablonlar: SECENEK_SABLONLAR,
         mesajSirasi: 0,
       }),
-    ).toEqual(['TYT denemesi, toplam 90 net.', 'Başka?'])
+    ).toSatisfy((cevap: string[]) => {
+      balonlar(cevap, [['denemeToplamNetBaslikli', { baslik: 'TYT denemesi', net: 90 }]], ['kapanis'])
+      return true
+    })
   })
 
   it('anlaşılmayan parça ile anlaşılan ders birlikte geldiğinde uyarıyı özetin sonuna ekler', () => {
@@ -527,13 +545,11 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 80 soru, not aldım. “sosyal 15 doğru” kısmını anlayamadım.',
-      'Başka?',
-    ])
+    // Kısa parça tırnaksız, olduğu gibi anılır.
+    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 80 }], ['anlasilmayanKisa', { parca: 'sosyal 15 doğru' }]], ['kapanis'])
   })
 
-  it('anlaşılmayan parça 40 karakterden uzunsa 40 karaktere kısaltıp … ekler', () => {
+  it('uzun anlaşılmayan parçanın yalnız ilk sözcükleri … ile anılır', () => {
     const uzunParca = 'kimyadan çözdüğüm soruların ikinci testi çok zordu'
     expect(uzunParca.length).toBeGreaterThan(40)
 
@@ -548,11 +564,11 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    const beklenenKirpma = `${uzunParca.slice(0, 40)}…`
-    expect(cevap).toEqual([
-      `Matematik 40 soru, not aldım. “${beklenenKirpma}” kısmını anlayamadım.`,
-      'Başka?',
-    ])
+    balonlar(
+      cevap,
+      [['soruTekDers', { ders: 'Matematik', toplam: 40 }], ['anlasilmayanUzun', { bas: 'kimyadan çözdüğüm soruların…' }]],
+      ['kapanis'],
+    )
   })
 
   it('hiçbir şey anlaşılmadığında tek balon ve örnekli yönlendirme döner', () => {
@@ -567,9 +583,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'Bunu anlayamadım. Mesela “80 matematik” ya da “TYT Türkçe 33 doğru 4 yanlış” diyebilirsin.',
-    ])
+    balonlar(cevap, ['anlasilmayanOrnek'])
   })
 
   it('yalnızca anlaşılmayan parça olduğunda tek balon olarak uyarı döner', () => {
@@ -584,7 +598,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual(['“otuz beş sosyoloji” kısmını anlayamadım.'])
+    balonlar(cevap, [['anlasilmayanKisa', { parca: 'otuz beş sosyoloji' }]])
   })
 
   it('hedefeKalan verildiğinde toplam soru hedefe eşit veya büyükse kutlama cümlesi ekler', () => {
@@ -600,10 +614,7 @@ describe('rabiCevabi', () => {
       hedefeKalan: 50,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 80 soru, not aldım. Bugünkü hedefin tamam!',
-      'Başka?',
-    ])
+    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 80 }], 'hedefTamam'], ['kapanis'])
   })
 
   it('hedefeKalan henüz sağlanmadıysa veya 0/negatif ise kutlama cümlesi eklemez', () => {
@@ -618,45 +629,37 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
       hedefeKalan: 50,
     })
-    expect(cevapYetmeyen).toEqual(['Matematik 40 soru, not aldım.', 'Başka?'])
+    balonlar(cevapYetmeyen, [['soruTekDers', { ders: 'Matematik', toplam: 40 }]], ['kapanis'])
 
     const cevapSifir = rabiCevabi(cozum, {
       sablonlar: SECENEK_SABLONLAR,
       mesajSirasi: 0,
       hedefeKalan: 0,
     })
-    expect(cevapSifir).toEqual(['Matematik 40 soru, not aldım.', 'Başka?'])
+    balonlar(cevapSifir, [['soruTekDers', { ders: 'Matematik', toplam: 40 }]], ['kapanis'])
 
     const cevapNull = rabiCevabi(cozum, {
       sablonlar: SECENEK_SABLONLAR,
       mesajSirasi: 0,
       hedefeKalan: null,
     })
-    expect(cevapNull).toEqual(['Matematik 40 soru, not aldım.', 'Başka?'])
+    balonlar(cevapNull, [['soruTekDers', { ders: 'Matematik', toplam: 40 }]], ['kapanis'])
   })
 
-  it('kapanış sorusu mesajSirasi değerine göre (0, 1, 2, 3) sırayla döner', () => {
+  it('kapanış sorusu havuzdan gelir; art arda iki mesajda aynı soru tekrar etmez', () => {
     const cozum: SesliCozum = {
       sorular: [{ ders: 'Fizik', toplam: 20, dogru: 0, yanlis: 0 }],
       deneme: null,
       anlasilmayan: [],
     }
 
-    expect(
-      rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0 })[1],
-    ).toBe('Başka?')
-
-    expect(
-      rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 1 })[1],
-    ).toBe('Başka ne çözdün?')
-
-    expect(
-      rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 2 })[1],
-    ).toBe('Eklemek istediğin başka bir şey var mı?')
-
-    expect(
-      rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 3 })[1],
-    ).toBe('Başka?')
+    const kapanislar = Array.from({ length: 30 }, (_, sira) => rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: sira })[1]!)
+    for (const [sira, kapanis] of kapanislar.entries()) {
+      expect(aileSoyleyisleri('kapanis'), `${sira}`).toContain(kapanis)
+      if (sira > 0) expect(kapanis, `${sira}`).not.toBe(kapanislar[sira - 1])
+    }
+    // Aynı girdi her zaman aynı cümleyi verir (deterministik).
+    expect(rabiCevabi(cozum, { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 7 })[1]).toBe(kapanislar[7])
   })
 
   it('hem soru hem deneme anlaşıldığında özetler tek balonda birleşir', () => {
@@ -676,10 +679,11 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    expect(cevap).toEqual([
-      'Matematik 80 soru, not aldım. TYT denemesi, toplam 87 net.',
-      'Başka?',
-    ])
+    balonlar(
+      cevap,
+      [['soruTekDers', { ders: 'Matematik', toplam: 80 }], ['denemeToplamNetBaslikli', { baslik: 'TYT denemesi', net: 87 }]],
+      ['kapanis'],
+    )
   })
 
   it('gerçek sesliMetniCoz çıktılarıyla uçtan uca doğru yanıtlar üretir', () => {
@@ -691,10 +695,7 @@ describe('rabiCevabi', () => {
       sablonlar: SECENEK_SABLONLAR,
       mesajSirasi: 0,
     })
-    expect(cevap1).toEqual([
-      'Matematik 40 soru, 32 doğru 8 yanlış. Not aldım.',
-      'Başka?',
-    ])
+    balonlar(cevap1, [['soruTekDersSonuclu', { ders: 'Matematik', toplam: 40, dogru: 32, yanlis: 8 }]], ['kapanis'])
 
     const cozum2 = sesliMetniCoz('bugün çok yoruldum', {
       sablonlar: SECENEK_SABLONLAR,
@@ -704,9 +705,7 @@ describe('rabiCevabi', () => {
       sablonlar: SECENEK_SABLONLAR,
       mesajSirasi: 1,
     })
-    expect(cevap2).toEqual([
-      'Bunu anlayamadım. Mesela “80 matematik” ya da “TYT Türkçe 33 doğru 4 yanlış” diyebilirsin.',
-    ])
+    balonlar(cevap2, ['anlasilmayanOrnek'])
 
     let birikim = BOS_BIRIKIM
     birikim = birikimeEkle(birikim, cozum1)

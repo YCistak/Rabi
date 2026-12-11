@@ -22,6 +22,7 @@ import {
   type SohbetBaglami,
   type SohbetBirikimi,
 } from './sesli-sohbet'
+import { aileDeseni } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const sablonlar: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
@@ -43,8 +44,9 @@ type Senaryo = {
   deneme?: DenemeBeklentisi
 }
 
-const DENEME_YONU = /Denemeleri buradan giremezsin/
-const SORU_YONU = /Soru Takibi'ndeki/
+// Yönlendirme cümleleri havuzdan gelir (lib/sesli-cevap-havuzu.ts); desen ailenin tüm söyleyişlerini yakalar.
+const DENEME_YONU = aileDeseni('yanlisYerDeneme')
+const SORU_YONU = aileDeseni('yanlisYerSoru')
 
 /** Bileşendeki `mesajGonder` akışının saf kopyası; her adımın cevabını ve sonrasındaki birikimi döner. */
 function sohbet(mesajlar: string[], kip: SesliKip, sablonId: string) {
