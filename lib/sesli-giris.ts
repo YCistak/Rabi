@@ -20,7 +20,7 @@ import {
   edebiyataYakinMi,
   type SesliAd,
 } from './sesli-adlar'
-import { sesliOnisle, tuzakSayiAraliklari, type TuzakTuru } from './sesli-onisleme'
+import { sesliOnisle, tuzakSayiAraliklari, type TuzakAraligi, type TuzakTuru } from './sesli-onisleme'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
 import type { Sablon, SablonDers, SablonTuru, TopluGrup as TopluGrupTemeli } from './types'
@@ -435,6 +435,15 @@ function yaziliSayiOku(kelimeler: Kelime[], basIndeks: number, metin: string): {
     (sonrakiBelirsizSayiMi || BELIRSIZ_BIR_SONRASI.has(s.kucuk) || /^deneme/.test(sadelestir(s.ham)))
   ) {
     return null
+  }
+  // "dur bir dakika kitapçığı açayım": mesaj başında ya da bekleme sözünden sonra yalın
+  // "bir dakika/saniye" beklemedir, süre değildir ("1 dakika kala bitti" süre kalır).
+  if (imlec === basIndeks + 1 && ilk.kucuk === 'bir' && s && yanYana(ilk, s) && /^(?:dakika|saniye)$/.test(s.kucuk)) {
+    const onceki = basIndeks > 0 ? kelimeler[basIndeks - 1] : undefined
+    const sonraki = kelimeler[basIndeks + 2]
+    const oncekiUygun = !onceki || !yanYana(onceki, ilk) || /^(?:dur|durun|bekle|bekleyin|ya|abi|tamam|pardon|hmm|sey|rabi)$/.test(sadelestir(onceki.ham))
+    const sureArdi = sonraki && yanYana(s, sonraki) && /^(?:kala|kaldi|surdu|sur|once|icinde|erken|gec|fazla|eksik|daha|\d)/.test(sadelestir(sonraki.ham))
+    if (oncekiUygun && !sureArdi) return null
   }
   // "tam bir maratondu", "bir türkçeden 40 soru": sayı ya da ders adından sonra gelmeyen,
   // ardından sayılabilir birim/sonuç sözü ya da sayı gelmeyen yalın "bir" belirsiz
@@ -2318,6 +2327,27 @@ function denemeBolumleriniCoz(
       const beklenenNet = netHesapla(sayilar.dogru, sayilar.yanlis, sablon.yanlisKatsayi)
       return Math.abs(bagliNet.deger - beklenenNet) >= 0.001
     }
+    // "türkçe 30 net 4 yanlış": doğru söylenmemiş ama dersin neti ve yanlışı söylenmişse
+    // doğru kesin hesaplanır (doğru = net + yanlış / katsayı → 31). Sonuç tam sayı değilse
+    // ("türkçe 30 net 3 yanlış" → 30,75) söyleyiş tutarsızdır: 'tutarsiz', ders sorulur.
+    // Doğru etiketi, "hepsi doğru" ya da "gerisi/kalanı" söylenen parçaya uygulanmaz.
+    const nettenDogruHesapla = (
+      sayilar: DenemeSayilari | null,
+      net: NetOgesi | undefined,
+      duzenli: string,
+    ): DenemeSayilari | 'tutarsiz' | null => {
+      if (!sayilar || !net || sayilar.dogru !== 0 || !/yanlis/.test(duzenli)) return null
+      if (/dogru|hepsi|tamami|tumu|full|geri|kalan/.test(duzenli)) return null
+      const dogru = net.deger + sayilar.yanlis / sablon.yanlisKatsayi
+      if (Math.abs(dogru - Math.round(dogru)) >= 0.001 || dogru < 0) return 'tutarsiz'
+      return { ...sayilar, dogru: Math.round(dogru) }
+    }
+    // Tek dersli şablonda (YDT) ders netleri toplam nete ayrılır; adın hemen ardındaki net
+    // ("ydt 65,5 net 6 yanlış") yalnız doğrunun hesabı için o derse bağlanır.
+    const tekDersNetiBul = (adSon: number, parcaSon: number) =>
+      sablon.dersler.length === 1
+        ? netler.find((n) => !n.kiyasMi && n.bas >= adSon && n.bas < parcaSon && DERS_NETI_ARASI_DESENI.test(temizMetin.slice(adSon, n.bas)))
+        : undefined
 
     type SayisizAday =
       | { tur: 'ders'; hedefId: string | null; bas: number; ham: string }
@@ -2438,7 +2468,15 @@ function denemeBolumleriniCoz(
         kayitEkle(bulgu.hedef, cozulenIlk, ilkHam, etiket)
         continue
       }
-      const cozulen = bulgu.hedef ? denemeSayilariCoz(kaynak, bulgu.hedef.soruSayisi, sablon.tur === 'okul') : null
+      let cozulen = bulgu.hedef ? denemeSayilariCoz(kaynak, bulgu.hedef.soruSayisi, sablon.tur === 'okul') : null
+      const nettenNet = bagliNet ?? tekDersNetiBul(bulgu.son, parcaSon)
+      const nettenOkunan = nettenDogruHesapla(cozulen, nettenNet, duzenli)
+      if (nettenOkunan === 'tutarsiz') {
+        const tutarsizHam = hazir.hamKesit(bolum.bas + Math.min(bulgu.bas, kaynakBas), bolum.bas + Math.max(bulgu.son, kaynakBas + parcaAnlamliSonu(kaynak)))
+        if (tutarsizHam) anlasilmayan.add(tutarsizHam)
+        continue
+      }
+      if (nettenOkunan) cozulen = nettenOkunan
       if (cozulen && netTutarsizMi(cozulen, bagliNet)) {
         const tutarsizHam = hazir.hamKesit(bolum.bas + Math.min(bulgu.bas, kaynakBas), bolum.bas + Math.max(bulgu.son, bagliNet!.son))
         if (tutarsizHam) anlasilmayan.add(tutarsizHam)
@@ -2501,13 +2539,19 @@ function denemeBolumleriniCoz(
         continue
       }
       const esnekSinir = sablon.tur === 'okul'
-      const sayilar = sonucOnceDuzeni
+      let sayilar = sonucOnceDuzeni
         ? topluSonuclariCoz(onParca, soruSayisi, esnekSinir)
         : sonucDersinOnundeMi(parca)
         ? topluSonuclariCoz(onParca, soruSayisi, esnekSinir) ?? topluSonuclariCoz(guncelParca, soruSayisi, esnekSinir)
         : dersArasindaSonucMu(parca)
           ? topluSonuclariCoz(`${onParca} ${guncelParca}`, soruSayisi, esnekSinir) ?? topluSonuclariCoz(guncelParca, soruSayisi, esnekSinir)
         : topluSonuclariCoz(guncelParca, soruSayisi, esnekSinir)
+      const nettenOkunan = ondenSonuc ? null : nettenDogruHesapla(sayilar, bagliNet, denemeParcasiniDuzenle(guncelParca))
+      if (nettenOkunan === 'tutarsiz') {
+        if (hamParca) anlasilmayan.add(hamParca)
+        continue
+      }
+      if (nettenOkunan) sayilar = nettenOkunan
       if (!sayilar) {
         if (hamParca) anlasilmayan.add(hamParca)
         continue
@@ -3291,7 +3335,18 @@ function tuzaklariAyikla(hazir: HazirMetin, kip?: SesliKip): { hazir: HazirMetin
   const anlasilmayan: string[] = []
   const tuzaklar = tuzakSayiAraliklari(hazir.norm)
   const kiyasAraliklari = kip === 'deneme' ? denemeKiyasAraliklari(hazir.norm) : []
+  // Deneme kipinde "dün türkçe 28 doğruydu bugün 34 doğru 4 yanlış": geçmiş tuzağı ders adını
+  // da örter, oysa ad güncel sonucundur. Tuzağın bütün sayıları kıyas aralıklarındaysa ve kıyas
+  // adı açık bırakıyorsa maskeyi kıyas kuralına bırak (ad korunur, geçmiş sayı yine düşer).
+  const kiyasaBirakilir = (t: TuzakAraligi) => {
+    if (t.tur !== 'gecmis' || kiyasAraliklari.length === 0) return false
+    const icinde = (i: number) => kiyasAraliklari.some((a) => i >= a.bas && i < a.son)
+    const sayilar = [...hazir.norm.slice(t.bas, t.son).matchAll(/\d/g)].map((es) => t.bas + (es.index ?? 0))
+    if (sayilar.length === 0 || !sayilar.every(icinde)) return false
+    return dersleriTara(hazir.norm.slice(t.bas, t.son), TUM_AD_HEDEFLERI, [], false).some((d) => !icinde(t.bas + d.bas))
+  }
   for (const t of tuzaklar) {
+    if (kiyasaBirakilir(t)) continue
     norm = araligaYaz(norm, t.bas, t.son)
     const kiyasNeti =
       kip === 'deneme' &&
@@ -3581,13 +3636,29 @@ const PAYLASTIRMA_DESENI = new RegExp(
   'dg',
 )
 
+/**
+ * Sayısız ortak sonuç: "sabah 16 felsefe akşam 14 felsefe daha ikisinde de hiç yanlış yok",
+ * "mat 30 fizik 20 ikisinin de hepsi doğru". Kurallar PAYLASTIRMA_DESENI ile aynıdır.
+ */
+const SAYISIZ_PAYLASTIRMA_DESENI =
+  /(?<![a-z0-9])(ikisinde|ikisinin|ikisi|ucunde|ucunun|ucu|hepsinde|hepsinin|her\s+birinde|her\s+birinin|her\s+ikisinde)(?:\s+d[ea])?(?![a-z0-9])/g
+
 function paylastirilanSonuclariDagit(kesit: string, gruplar: DersGrubu[], atanan: SayiOgesi[][]): void {
-  for (const es of kesit.matchAll(PAYLASTIRMA_DESENI)) {
-    const sayiBas = es.indices![2]![0]
+  const eslesmeler = [
+    ...[...kesit.matchAll(PAYLASTIRMA_DESENI)].map((es) => ({ es, sayiBas: es.indices![2]![0] })),
+    // Ardındaki ilk öğe sayısız sonuçsa ("hiç yanlış yok" maskelenmiş olarak yanlış 0, "hepsi doğru").
+    ...[...kesit.matchAll(SAYISIZ_PAYLASTIRMA_DESENI)].flatMap((es) => {
+      const son = (es.index ?? 0) + es[0].length
+      const oge = atanan.flat().filter((s) => s.bas >= son && /^\s*$/.test(kesit.slice(son, s.bas))).sort((a, b) => a.bas - b.bas)[0]
+      const sayisiz = oge && (oge.tur === 'hepsi-dogru' || (oge.tur === 'yanlis' && oge.deger === 0 && !/\d/.test(kesit.slice(oge.bas, oge.son))))
+      return sayisiz ? [{ es, sayiBas: oge.bas }] : []
+    }),
+  ]
+  for (const { es, sayiBas } of eslesmeler) {
     const sahip = atanan.findIndex((sayilar) => sayilar.some((s) => s.bas === sayiBas))
     if (sahip < 0) continue
     const oge = atanan[sahip]!.find((s) => s.bas === sayiBas)!
-    if (oge.tur !== 'dogru' && oge.tur !== 'yanlis' && oge.tur !== 'bos') continue
+    if (oge.tur !== 'dogru' && oge.tur !== 'yanlis' && oge.tur !== 'bos' && oge.tur !== 'hepsi-dogru') continue
     const oncekiler = gruplar.map((g, j) => j).filter((j) => gruplar[j]!.son <= (es.index ?? 0))
     const adet = /^iki/.test(es[1]!) ? 2 : /^uc/.test(es[1]!) ? 3 : oncekiler.length
     if (adet < 2 || oncekiler.length < adet) continue
@@ -3736,10 +3807,20 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
     }
 
     const tekDers = new Set(grup.dersler).size === 1 ? grup.dersler[0] : null
-    const onceki = tekDers ? sorular.find((soru) => soru.ders === tekDers && sonucsuzlar.has(soru)) : undefined
+    const sonucsuzOncekiler = tekDers ? sorular.filter((soru) => soru.ders === tekDers && sonucsuzlar.has(soru)) : []
+    const onceki = sonucsuzOncekiler[0]
     if (onceki && !sayilar.some((s) => s.tur === 'toplam' || s.tur === 'ulestirme')) {
-      const hesap = soruSonucunuHesapla(sayilar, onceki.toplam)
+      // "kimyadan 18 soru … kimyadan 12 soru daha … kimyanın hepsi doğru": yeniden anılan
+      // dersin sonucu, sonucu henüz söylenmemiş bütün kayıtlarınındır; toplamlar birleşir
+      // (yalnız ilk kayda bağlanınca 30/18 gibi tutarsız bir kayıt çıkıyordu; 11. tur).
+      const toplam = sonucsuzOncekiler.reduce((t, soru) => t + soru.toplam, 0)
+      const hesap = soruSonucunuHesapla(sayilar, toplam)
       if (hesap) {
+        onceki.toplam = toplam
+        for (const fazla of sonucsuzOncekiler.slice(1)) {
+          sorular.splice(sorular.indexOf(fazla), 1)
+          sonucsuzlar.delete(fazla)
+        }
         onceki.dogru = hesap.dogru
         onceki.yanlis = hesap.yanlis
         if (hesap.sonucVar) sonucsuzlar.delete(onceki)
@@ -3949,7 +4030,8 @@ const SOHBET_AD_DESENI = new RegExp(
   'g',
 )
 const OLUMSUZ_AD_SOZU = /^(?:yok|yoktu|[a-z]+(?:m[ae]d[iu](?:m|k)?|[ae]m[ae]d[iu](?:m|k)?))$/
-const OLUMSUZ_AD_ARTIGI = /^(?:ve|ile|da|de|hem|hic|o|bu|iki|ikisi\w*|abi|bugun|bu\s+sefer)$/
+// "kimyaya bakmadım bile", "fiziğe daha girmedim": pekiştirme sözleri olumsuzu değiştirmez.
+const OLUMSUZ_AD_ARTIGI = /^(?:ve|ile|da|de|hem|hic|o|bu|iki|ikisi\w*|abi|bugun|bu\s+sefer|bile|daha)$/
 const GELECEK_YUKLEMI_DESENI = /(?<![a-z0-9])[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]c[ae]m|[iu]c[ae]m)\w*(?![a-z0-9])/
 
 /**
@@ -3957,8 +4039,10 @@ const GELECEK_YUKLEMI_DESENI = /(?<![a-z0-9])[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]
  * ("tarih coğrafya yok", "kimya yapmadım") ya da gelecek zamanlı plan ("yarın ydt
  * denemesine giricem"). Sohbet bunları niyet olarak karşılar; çözülemeyen parça değildir.
  * YDT şablonunda "ydt" ders adı da olduğu için plan cümlesi ders sanılıyordu.
+ * Numaralı testleri olan şablonda ad numarası sayı değildir ("tarih 2 coğrafya 2 yok").
  */
-function denemeSohbetSozuMu(norm: string): boolean {
+function denemeSohbetSozuMu(norm: string, numaraliAdVar = false): boolean {
+  if (numaraliAdVar) norm = norm.replace(/(?<![a-z0-9])((?:tarih|tar|cografya|cog)[a-z']*)\s*-?\s*[12](?![0-9])(?!\s*(?:dogru|yanlis|bos|net)(?![a-z]))/g, '$1')
   if (/\d/.test(norm)) return false
   if (GELECEK_YUKLEMI_DESENI.test(norm)) return true
   const kalan = norm.replace(SOHBET_AD_DESENI, ' ')
@@ -4518,7 +4602,7 @@ export function sesliMetniCoz(
     const veriYok =
       !denemeSonucu.deneme ||
       (denemeSonucu.deneme.dersler.length === 0 && (denemeSonucu.deneme.toplu?.length ?? 0) === 0 && denemeSonucu.deneme.toplamNet === null)
-    const sohbetSozu = veriYok && !maskelenen.gunlukSoruVar && denemeSonucu.fazlaSoru.length === 0 && denemeSohbetSozuMu(hazir.norm)
+    const sohbetSozu = veriYok && !maskelenen.gunlukSoruVar && denemeSonucu.fazlaSoru.length === 0 && denemeSohbetSozuMu(hazir.norm, seciliSablon?.dersler.some((d) => /[12]$/.test(d.id)) ?? false)
     const sonuc: SesliCozum = {
       sorular: [],
       deneme: denemeKipiSonucunuTamamla(denemeSonucu.deneme, secenek.varsayilanSablonId),

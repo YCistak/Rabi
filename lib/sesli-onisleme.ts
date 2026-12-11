@@ -362,11 +362,14 @@ function parantezSoruSayisiSil(metin: string): string {
   )
 }
 
-/** "sınıf ortalaması 62 net benimki 71" gibi öncesinde net geçen "benimki N"ye net ekler. */
+/**
+ * "sınıf ortalaması 62 net benimki 71" gibi öncesinde net geçen "benimki N"ye net ekler.
+ * Ondalık bütün kalır: "benimki 73,5 net" "73 net,5 net" yazılıp 73 okunuyordu (11. tur).
+ */
 function benimkiNetiAc(metin: string): string {
   return golgedeDegistir(
     metin,
-    `${SOL}(benimki(?:nde|si)?)(\\s+)(\\d+(?:[.,]\\d+)?(?:\\s+bucuk)?)(?!\\s*(?:net|dogru|yanlis|bos|puan|soru|tane|[dyb](?![a-z0-9])))${SAG}`,
+    `${SOL}(benimki(?:nde|si)?)(\\s+)(\\d+(?:[.,]\\d+)?(?:\\s+bucuk)?)(?![.,]?\\d)(?!\\s*(?:net|dogru|yanlis|bos|puan|soru|tane|[dyb](?![a-z0-9])))${SAG}`,
     (es, ozgun, golge) => {
       if (!/\bnet\w*\b/.test(golge.slice(0, es.index))) return null
       return `${ozgun(1)}${ozgun(2)}${ozgun(3)} net`
@@ -710,7 +713,8 @@ const AYRAC_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|${SONRAKI_ETIKET
 // "sos 15 2 boş 3"te "boş" 2'nin değil 3'ün ön-etiketidir; ardından çıplak sayı gelen
 // etiket önceki iki sayının doğru/yanlışa açılmasını engellemez.
 const CIPLAK_SONRAKI_ETIKET = `(?:\\s+(?:(?:dogru|yanlis|bos)(?!\\s+\\d+(?!\\s*(?:dogru|yanlis|bos|[dyb]${SAG})))|net|soru|tane|test|dakika|saat|sayfa)|\\s+[dyb]${SAG})`
-const CIPLAK_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|${CIPLAK_SONRAKI_ETIKET})`
+// "tarih 1 7,5 net": virgüllü/buçuklu ikinci sayı ondalığın parçasıdır, yanlış sayısı değil.
+const CIPLAK_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|,\\d|\\s+(?:bucuk|virgul|nokta)(?![a-z])|${CIPLAK_SONRAKI_ETIKET})`
 
 /**
  * "DERS 32/4", "DERS: 18/6", "DERS 27/9/4", "40 soru 32-6" → doğru/yanlış(/boş).
