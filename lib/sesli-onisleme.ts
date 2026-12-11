@@ -478,9 +478,11 @@ function etiketYazimi(metin: string): string {
  */
 function sayiArdiBozukEtiket(metin: string): string {
   // "yanlız" da "yalnız"ın yaygın yanlış yazımıdır; aynı koşulla etikettir.
-  const sonuc = golgedeDegistir(metin, `(${SAYI})(\\s*'?\\s*)(dogu|ned|neet|yalniz|yanliz|dogrul)${SAG}`, (es, ozgun) =>
+  let sonuc = golgedeDegistir(metin, `(${SAYI})(\\s*'?\\s*)(dogu|ned|neet|yalniz|yanliz|dogrul)${SAG}`, (es, ozgun) =>
     `${ozgun(1)}${ozgun(2) || ' '}${es[3] === 'ned' || es[3] === 'neet' ? 'net' : es[3] === 'yalniz' || es[3] === 'yanliz' ? 'yanlış' : 'doğru'}`,
   )
+  // "seksen iki buçuk neet": yalnız net buçuklu olabilir.
+  sonuc = golgedeDegistir(sonuc, `(${SAYI}\\s+bucuk\\s+)(?:ned|neet)${SAG}`, (_es, ozgun) => `${ozgun(1)}net`)
   // İyelikli sayıdan sonra da: "dördü yalnız", "6'sı yalnız". "onu/biri yalnız" zamir de
   // olabildiği için yalnız metinde daha önce bir sayı (soru adedi) geçmişse etikettir.
   return golgedeDegistir(sonuc, `(${IYELIKLI_SAYI})(\\s+)yalniz${SAG}`, (es, ozgun, golge) =>
@@ -941,10 +943,12 @@ type Birim =
   | { tur: 'fiil' | 'dolgu' | 'diger'; bas: number; son: number }
 
 const SONUC_ETIKETI = /^(dogru|yanlis|bos|soru|net)/
+const KONU_EKLI = `${SOL}(?:${[...SESLI_KONU_ADLARI.map((a) => a.ad)].sort((a, b) => b.length - a.length).map((ad) => kacisla(ad).replace(/ /g, '\\s+')).join('|')})${DERS_EKI}${SAG}`
 
 /** Metni düzeltme çözümü için sayı / ders / düzeltme işareti birimlerine ayırır. */
 function birimlereAyir(golge: string): Birim[] {
-  const dersAraliklari = [...golge.matchAll(new RegExp(DERS_EKLI, 'g'))].map((es) => {
+  // "optik 20 soru yok hayır elektrik 20 soru": konu adı da düzeltmede ders gibi söyleyiştir.
+  const dersAraliklari = [...golge.matchAll(new RegExp(DERS_EKLI, 'g')), ...golge.matchAll(new RegExp(KONU_EKLI, 'g'))].map((es) => {
     // "tarih 2 doğru": ardından sonuç etiketi gelen numara adın değil sonucun parçasıdır.
     const numara = /[\s-]*(?:\d+|bir|iki)$/.exec(es[0])
     const son = es.index + es[0].length
@@ -1011,6 +1015,11 @@ function birimlereAyir(golge: string): Birim[] {
           deger += ` ${sozcukler[i + 1]!.s}`
           son = sozcukler[++i]!.son
         }
+      }
+      // "60 buçuk değil 63 buçuk net": buçuk sayının parçasıdır (ondalık gibi tek sayı).
+      if (sozcukler[i + 1]?.s === 'bucuk') {
+        deger += ' bucuk'
+        son = sozcukler[++i]!.son
       }
       let etiket: string | null = null
       let j = i + 1
@@ -1188,7 +1197,14 @@ function duzeltmeleriUygula(metin: string): string {
           }
           return false
         })()
-        if (oncekiDers && yeniSayiVar && !/[.!?\n]/.test(sonuc.slice(oncekiDers.son, onceki.bas))) {
+        // "…18 yanlış söyledim, felsefeden de 20 soru": "de/da" ile gelen ders eklemedir, düzeltme değil.
+        const eklemeMi = /^\s+(?:de|da)(?![a-z0-9])/.test(golge.slice(sonraki.son))
+        if (eklemeMi && isaret.aciklamaMi) {
+          // Önceki söyleyiş kalır; "yanlış söyledim" yalnız açıklamadır, "18 yanlış" diye okunmaz.
+          silme = { bas: isaret.bas, son: isaret.son }
+          break
+        }
+        if (oncekiDers && yeniSayiVar && !eklemeMi && !/[.!?\n]/.test(sonuc.slice(oncekiDers.son, onceki.bas))) {
           const ayniDers = dersKoku(golge.slice(oncekiDers.bas, oncekiDers.son)) === dersKoku(golge.slice(sonraki.bas, sonraki.son))
           const guclu = !isaret.degilMi && golge.slice(isaret.bas, isaret.son) !== 'yok'
           if (ayniDers ? !isaret.degilMi : guclu) {
@@ -1371,6 +1387,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
     const ciplak3D = /^3d(?:'|$)/i.test(es[0])
     return (
       ardi(es, YAYIN_GUCLU_ARDI) ||
+      // "ydt 3D 6. deneme": ardından sıra sayılı deneme/fasikül gelen 3D yayındır.
+      ardi(es, `\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|uncu|ncu))\\s*${YAYIN_GUCLU_ARDI}`) ||
       (ciplak3D &&
         (/^\s*:\s*\d/.test(ardiMetin) ||
           /^\s*:?\s*\d+\s*(?:d(?:ogru)?|dogr|dg)(?![a-z0-9])/.test(ardiMetin))) ||

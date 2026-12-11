@@ -1,0 +1,3376 @@
+[
+  {
+    "metin": "Rabia te ye te sonucumu söylüyorum türkçe otuz beş doğru dört yanlış matematik yirmi dokuz doğru beş yanlış sosyal on altı doğru iki yanlış fen on üç doğru üç yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): Rabia, te ye te, yazıyla dört bölüm, noktalama yok"
+  },
+  {
+    "metin": "Ruby a ye te sayısal sonucum matamatik otuz bir doğru beş yalnız vizik on bir doğru iki yalnız kimya on doğru iki yalnız bi oloji on bir doğru bir yalnız",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (AYT-SAY): Ruby, a ye te, matamatik/vizik/bi oloji, yalnız → yanlış"
+  },
+  {
+    "metin": "Rabbi ayte eşit ağırlık ede biyat yirmi bir doğru iki yanlış matematik yirmi altı doğru altı yanlış tarih bir sekiz doğru bir yanlış cografiya bir beş doğru bir yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (AYT-EA): Rabbi, ayte, ede biyat, cografiya bir, yazıyla sayılar"
+  },
+  {
+    "metin": "Ravi eyte sözel ede biyat yirmi doğru üç yanlış tarih bir dokuz doğru bir yanlış cografiya bir beş doğru tarih iki dokuz doğru iki yanlış cografiya iki sekiz doğru iki yanlış felsef on doğru bir yanlış din altı doğru",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (AYT-SOZ): Ravi, eyte, 7 ders yazıyla, ede biyat/cografiya bir-iki/felsef"
+  },
+  {
+    "metin": "Arabi ye de te denemesi inglizce altmış sekiz doğru sekiz yanlış dört boş",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (YDT): Arabi, ye de te, inglizce, yazıyla doğru/yanlış/boş"
+  },
+  {
+    "metin": "Rabiye tiyti toplam otuz dört virgül yetmiş beş net yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 34.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (TYT): Rabiye, tiyti ve otuz dört virgül yetmiş beş net"
+  },
+  {
+    "metin": "tete toplam seksen iki buçuk neet geldi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 82.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (TYT): tete, seksen iki buçuk ve neet"
+  },
+  {
+    "metin": "a ye te sayısal toplam elli altı buçuk net çıktı",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 56.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (AYT-SAY): a ye te ve elli altı buçuk net"
+  },
+  {
+    "metin": "ayte eşit ağırlık kırk sekiz virgül yirmi beş net geldi",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 48.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (AYT-EA): ayte ve kırk sekiz virgül yirmi beş net"
+  },
+  {
+    "metin": "a y t sözel toplam elli dokuz virgül yetmiş beş net yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 59.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (AYT-SOZ): a y t ve elli dokuz virgül yetmiş beş net"
+  },
+  {
+    "metin": "yedete altmış dört buçuk net geldi",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 64.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + net söyleyişi (YDT): yedete altmış dört buçuk net"
+  },
+  {
+    "metin": "Rabia t y t türkçe otuz 4 doğru dürt yanlış mat yirmi 7 doğru meş yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): yazı+rakam karışık (otuz 4, yirmi 7) ve dürt/meş"
+  },
+  {
+    "metin": "Türkçe 33. Doğru. 5. Yanlış. Matematik 26. Doğru. 6. Yanlış.",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): nokta bölünmesi (33. Doğru. 5. Yanlış.)"
+  },
+  {
+    "metin": "trkce 32 doru 5 yanlş mtmtk 25 doru 7 yanlş tarh 4 doru 1 yanlş cgrf 4 doru 1 yanlş felsfe 5 doru",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ünlü düşmesi (TYT): beş derste sesli harfsiz ad ve doru/yanlş"
+  },
+  {
+    "metin": "mtmtk 32 doru 4 yanlş fzk 11 doru 2 yanlş kmy 10 doru 2 yanlş biyolojik 11 doru 1 yanlş",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ünlü düşmesi + dikte (AYT-SAY): mtmtk, fzk, kmy, biyolojik"
+  },
+  {
+    "metin": "edebiat 22 doğum 2 yanlış mtmtk 28 dolu 6 yanlış tarh 9 doru 1 yanlş cgrf1 5 doru 1 yanlş",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte + ünlü düşmesi (AYT-EA): edebiat, doğum/dolu, tarh/cgrf1"
+  },
+  {
+    "metin": "edebiat 19 3 tarh1 8 1 cgrf1 5 1 tarh2 9 2 cgrf2 8 1 felsfe 10 2 din 5 1",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 19,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ünlü düşmesi (AYT-SOZ): 7 derste sesli harfsiz adlar + iki çıplak sayı"
+  },
+  {
+    "metin": "Ruby y d t ingilizice yetmiş bir doğum altı yanlış",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 71,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (YDT): Ruby, y d t, ingilizice, doğum → doğru"
+  },
+  {
+    "metin": "türkçe 34 doğum 3 yanlış mat 27 dolu 5 yanlış fizik 6 doğum 1 yanlış kimya 5 dolu 2 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): dört derste doğum ve dolu → doğru"
+  },
+  {
+    "metin": "fizi beş doğru bir yanlış kimya altı doğru bir yanlış bi yoloji beş doğru",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): fizi ve bi yoloji bozulması"
+  },
+  {
+    "metin": "teyete tarih dört doğru bir yanlış coğrafi beş doğru felsef dört doğru din beş doğru",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte (TYT): teyete, coğrafi + sayı ve felsef"
+  },
+  {
+    "metin": "te ye te türkçe doğru 4 yanlış matematik 26 doğru 5 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "dikte belirsizliği (TYT): düşmüş sayı (türkçe doğru 4 yanlış) sorulur, mat düşmez"
+  },
+  {
+    "metin": "türkçe 31 yok yok 34 doğru 4 yanlış, matematik 25 pardon 27 doğru 6 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): yok yok ve pardon ile doğru sayısı düzeltme"
+  },
+  {
+    "metin": "pardon fizik değil kimya 11 doğru 2 yanlış, matematik 32 doğru 5 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SAY): ders değiştirme (pardon fizik değil kimya)"
+  },
+  {
+    "metin": "edebiyat 19 doğru 4 yanlış değil 21 doğru 2 yanlış, tarih-1 8 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-EA): değil ile edebiyat dizi düzeltmesi"
+  },
+  {
+    "metin": "tarih 1 8 doğru 2 yanlış değil ya tarih 2 9 doğru 1 yanlış, din 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SOZ): tarih 1 iptal edilip tarih 2 yazılır"
+  },
+  {
+    "metin": "ingilizce 64 doğru 10 yanlış doğrusu 66 doğru 8 yanlış",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 66,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (YDT): doğrusu ile d/y dizisi düzeltmesi"
+  },
+  {
+    "metin": "sosyal 14 doğru 4 yanlış yok pardon 16 doğru 2 yanlış, fen 11 doğru 5 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 11,
+        "yanlis": 5
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): toplu sosyal sonucu yok pardon ile düzeltilir"
+  },
+  {
+    "metin": "fizik 10 doğru 3 yanlış özür dilerim biyoloji 10 doğru 3 yanlış, matematik 30 doğru 6 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "biyoloji",
+        "dogru": 10,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SAY): özür dilerim ile ders geri alma"
+  },
+  {
+    "metin": "matematik 24 doğru 8 yanlış. Yok, 26 doğru 6 yanlış. Edebiyat 20 doğru 3 yanlış.",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-EA): cümle başı Yok ile sonuç düzeltme"
+  },
+  {
+    "metin": "coğrafya 2 7 doğru 3 yanlış pardon 9 doğru 1 yanlış, felsefe 10 doğru 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SOZ): coğrafya-2 pardon ile düzeltilir"
+  },
+  {
+    "metin": "ydt 62 doğru 9 yanlış yok yanlış söyledim 68 doğru 7 yanlış",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (YDT): yok yanlış söyledim ile d/y düzeltmesi"
+  },
+  {
+    "metin": "türkçe 36 doğru 2 yanlış değil 35 doğru 3 yanlış 2 boş",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): yeni dizi devamına boş ekliyor"
+  },
+  {
+    "metin": "tarih 3 doğru 2 yanlış değil 4 doğru 1 yanlış, coğrafya 4 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): tarih dizi düzeltmesi"
+  },
+  {
+    "metin": "kimya 4 doğru 2 yanlış yok yok kimya değil fizik 4 doğru 2 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 4,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): yok yok kimya değil fizik ile ders geri alma"
+  },
+  {
+    "metin": "toplam 76 buçuk yok pardon 78 buçuk net yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 78.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme + net söyleyişi (TYT): 76 buçuk → 78 buçuk net"
+  },
+  {
+    "metin": "ayt sayısal toplam 54 değil 57,5 net geldi",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 57.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme + net söyleyişi (AYT-SAY): 54 değil 57,5 net"
+  },
+  {
+    "metin": "coğrafya 1 4 doğru 2 yanlış doğrusu 5 doğru 1 yanlış, matematik 29 doğru 4 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-EA): coğrafya-1 doğrusu ile düzeltilir"
+  },
+  {
+    "metin": "felsefe 9 doğru 3 yanlış dedim ama 10 doğru 2 yanlışmış aslında, din 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SOZ): dedim ama ...mış aslında"
+  },
+  {
+    "metin": "ydt 60 buçuk değil 63 buçuk net çıktı",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 63.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme + net söyleyişi (YDT): 60 buçuk değil 63 buçuk net"
+  },
+  {
+    "metin": "Türkçe Türkçe 34 Türkçe 34 doğru Türkçe 34 doğru 3 yanlış, fen 14 doğru 3 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 3
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): yarım kalan söyleyiş yalnız son tam ifadeyi alır"
+  },
+  {
+    "metin": "Matematik 20. Tamam. Matematik 25 doğru 7 yanlış, biyoloji 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): Matematik 20. Tamam. → 25 doğru 7 yanlış"
+  },
+  {
+    "metin": "felsefe 4 yanlış pardon 4 doğru 1 yanlış, din 4 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): etiket düzeltmesi (4 yanlış pardon 4 doğru 1 yanlış)"
+  },
+  {
+    "metin": "şey rabi bugünkü tyt denemesini tek tek söyleyeyim ııı ilk önce türkçeden 35 doğru 3 yanlış yaptım 2 boş var ondan sonra şey tarihten 4 doğru 1 yanlış coğrafyadan 5 doğru hepsi doğru felsefeden 4 doğru 1 yanlış din kültüründen 5 doğru eee sonra matematiğe geçtim 24 doğru 6 yanlış bir de geometriden 6 doğru 1 yanlış geldi işte fizikten 5 doğru 2 yanlış kimyadan 6 doğru 1 yanlış biyolojiden de 5 doğru 1 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 7
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): 9 ders tek mesajda + geometri matematiğe eklenir"
+  },
+  {
+    "metin": "yani rabi bugünkü ayt sayısal denemesi baya zordu ııı önce matematik kısmından 23 doğru 5 yanlış yaptım ondan sonra işte geometriden de 8 doğru 1 yanlış çıktı eee fen kısmına geçtim fizikten 11 doğru 2 yanlış yaptım 1 boş bıraktım kimyadan 10 doğru 2 yanlış 1 boş biyolojiden de 12 doğru 1 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 6
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SAY): mat+geo birleşimi + 3 fen dersi + boşlar"
+  },
+  {
+    "metin": "eee şimdi eşit ağırlık denememi anlatayım şey edebiyattan 21 doğru 2 yanlış yaptım 1 boş bıraktım ondan sonra tarih 1'den 8 doğru 1 yanlış geldi coğrafya 1'den 5 doğru 1 yanlış yaptım ııı sonra matematiğe döndüm 21 doğru 5 yanlış bir de geometriden 7 doğru 2 yanlış yaptım işte böyle geçti",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-EA): 4 ders + geometri matematiğe eklenir"
+  },
+  {
+    "metin": "şey rabi bugünkü ayt sözel denemesini uzun uzun söyleyeyim ııı edebiyattan 22 doğru 1 yanlış 1 boş yaptım ondan sonra tarih 1'den 9 doğru 1 yanlış coğrafya 1'den 5 doğru 1 yanlış eee sosyal 2 kısmında tarih 2'den 10 doğru 1 yanlış coğrafya 2'den 9 doğru 2 yanlış yaptım felsefe grubunda psikoloji 3 doğru 1 yanlış sosyoloji 3 doğru mantık 4 doğru 1 yanlış çıktı din kültüründen de 6 doğru hepsi doğru",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SOZ): 7 ders + psikoloji/sosyoloji/mantık Felsefeye toplanır"
+  },
+  {
+    "metin": "yani rabi bugünkü ydt denemesini bölüm bölüm baktım şey kelime kısmında 2 yanlış çıktı ondan sonra gramerde 1 yanlış yaptım ııı okuma parçalarında 3 yanlış çeviride 1 yanlış diyalogda 1 yanlış toplam 70 doğru yaptım 2 boş var",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 70,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (YDT): 5 bölüm yanlışı (2+1+3+1+1=8) + 70 doğru toplanır"
+  },
+  {
+    "metin": "eee işte bugünkü tyt böyle geçti rabi şey türkçeden 33 doğru 5 yanlış ondan sonra matematikten 26 doğru 7 yanlış eee sosyal kısmında tarih 4 doğru 1 yanlış coğrafya 4 doğru felsefe 5 doğru din 4 doğru 1 yanlış fen kısmında ise fizik 5 doğru 1 yanlış kimya 6 doğru 1 yanlış biyoloji 4 doğru 2 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 4,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): 9 ders, sosyal/fen başlık geçişleri kayıt dışı"
+  },
+  {
+    "metin": "şey ya bugünkü tyt'de baya süre yetmedi ııı türkçeyi bitirdim 31 doğru 6 yanlış 3 boş sonra sosyale geçtim toplam sosyalden 15 doğru 3 yanlış yaptım ondan sonra işte matematikten 22 doğru 8 yanlış 10 boş kaldı fenden de 12 doğru 4 yanlış yapabildim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 31,
+        "yanlis": 6
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 22,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): iki ders + iki toplu grup + boşlar"
+  },
+  {
+    "metin": "yani rabi bugünkü ayt sayısal denemesi biraz ters köşeydi şey matematikten 28 doğru 6 yanlış yaptım ondan sonra işte fen kısmında toplu hesapladım fenden 31 doğru 6 yanlış 3 boş geldi toplamda böyle",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 31,
+        "yanlis": 6
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SAY): matematik + AYT Fen toplu (40 soru içinde 31d/6y/3b)"
+  },
+  {
+    "metin": "eee işte eşit ağırlık denemem açıklandı rabi şey edebiyattan 22 doğru 2 yanlış yaptım ondan sonra sosyal kısmında toplu söylüyorum sosyalden 13 doğru 2 yanlış 1 boş geldi matematikten de 30 doğru 5 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 13,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-EA): edebiyat + matematik + EA sosyal toplu (16 soru)"
+  },
+  {
+    "metin": "şey rabi bugünkü ayt sözelde felsefe grubu iyi geldi işte edebiyattan 21 doğru 3 yanlış yaptım sonra tarih-1 9 doğru 1 yanlış coğrafya-1 5 doğru 1 yanlış eee tarih-2 8 doğru 2 yanlış coğrafya-2 10 doğru 1 yanlış yaptım felsefe grubunda psikoloji 4 doğru sosyoloji 3 doğru 1 yanlış mantık 3 doğru 1 yanlış çıktı din kültürünü de 5 doğru 1 yanlış bitirdim",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SOZ): 7 ders + psikoloji/sosyoloji/mantık birleşir"
+  },
+  {
+    "metin": "yani rabi ydt denemesinde bu sefer çeviri ve paragraf iyiydi şey vocabulary 18 doğru 2 yanlış grammar 9 doğru 1 yanlış ondan sonra reading 19 doğru 3 yanlış çeviri 11 doğru 1 yanlış diğer bölümler 14 doğru 2 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 71,
+        "yanlis": 9
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (YDT): 5 İngilizce/Türkçe bölüm tek ydt dersinde toplanır"
+  },
+  {
+    "metin": "şey ya bugün tyt denemesinde baya sinirlendim hiç odaklanamadım türkçeden 28 doğru 9 yanlış yaptım matematikten 19 doğru 11 yanlış yaptım tarihten 3 doğru 2 yanlış coğrafyadan 3 doğru 1 yanlış felsefeden 3 doğru 2 yanlış dinden 4 doğru 1 yanlış fizikten 3 doğru 3 yanlış kimyadan 4 doğru 2 yanlış biyolojiden 3 doğru 2 yanlış rezalet",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 28,
+        "yanlis": 9
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 19,
+        "yanlis": 11
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 3,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 3,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 3,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 3,
+        "yanlis": 3
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 4,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 3,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun konuşma + sinirli üslup (TYT): 9 ders tek mesajda"
+  },
+  {
+    "metin": "Merhaba Rabi, rica etsem bugünkü TYT denememin bütün derslerini sırayla kaydeder misin? Türkçeden 37 doğru 2 yanlış yaptım. Tarihten 5 doğru hepsi doğru, Coğrafyadan 4 doğru 1 yanlış, Felsefeden 5 doğru, Din Kültüründen 4 doğru 1 yanlış. Matematikten 33 doğru 4 yanlış. Fizikten 6 doğru 1 yanlış, Kimyadan 6 doğru 1 yanlış, Biyolojiden 5 doğru 1 yanlış. Çok teşekkür ederim.",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 37,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun konuşma + çok kibar üslup (TYT): 9 ders tek mesajda"
+  },
+  {
+    "metin": "eee işte ayt sayısal böyle oldu rabi şey matematikten 25 doğru 4 yanlış yaptım ama geometriden de 9 doğru 1 yanlış geldi ondan sonra fizikten 12 doğru 1 yanlış kimyadan 11 doğru 1 yanlış biyolojiden 11 doğru 2 yanlış yaptım eee fenim baya iyi geldi bu sefer",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 34,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SAY): mat+geo birleşimi + 3 fen dersi + sonda sayısız yorum"
+  },
+  {
+    "metin": "şey rabi bugünkü tyt'de matematiğe hiç yetişemedim ama anlatayım ııı türkçeden 34 doğru 4 yanlış yaptım sonra tarihten 4 doğru 1 yanlış coğrafyadan 4 doğru felsefeden 4 doğru 1 yanlış din kültüründen 5 doğru eee fizikten 5 doğru 1 yanlış kimyadan 5 doğru 2 yanlış biyolojiden 5 doğru yaptım matematiği de 18 doğru 6 yanlışta bıraktım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 18,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): baştaki sayısız matematik yorumu düşer, sonda mat 18/6"
+  },
+  {
+    "metin": "yani rabi bugünkü ayt eşit ağırlıkta edebiyat çok rahat geçti işte edebiyattan 23 doğru 1 yanlış yaptım ondan sonra tarih 1'den 9 doğru 1 yanlış coğrafya 1'den 6 doğru hepsi doğru eee sonra matematiğe geçtim 24 doğru 6 yanlış yaptım bir de geometriden 6 doğru 2 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 23,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-EA): edebiyat/tarih1/cografya1 + mat ve geo birleşimi"
+  },
+  {
+    "metin": "eee işte sözel denemesini söylüyorum şey sosyal bilimler 1 testinde edebiyat 20 doğru 2 yanlış tarih 8 doğru 2 yanlış coğrafya 5 doğru 1 yanlış ondan sonra sosyal bilimler 2 testinde tarih 9 doğru 1 yanlış coğrafya 9 doğru 2 yanlış felsefe 11 doğru 1 yanlış din kültürü 6 doğru yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SOZ): sosyal bilimler 1/2 başlığı numarasız tarih/coğrafyayı bağlar"
+  },
+  {
+    "metin": "şey rabi bugünkü ydt'de boş bırakmadım hiç işte kelime bilgisinde 2 yanlış çıktı dil bilgisinde 2 yanlış çıktı okumada 3 yanlış çıktı çeviride 1 yanlış çıktı gerisi doğru",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 72,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (YDT): 4 bölüm yanlışı (2+2+3+1=8) + gerisi doğru → 72/8"
+  },
+  {
+    "metin": "ııı rabi tyt'yi anlatayım hemen şey türkçeden 36 doğru 3 yanlış yaptım bunun 22 doğrusu 1 yanlışı paragraftan ondan sonra matematikten 29 doğru 5 yanlış yaptım bunun 7 doğrusu geometriden işte sosyalden 17 doğru 2 yanlış fenden de 14 doğru 3 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): alt kırılım (bunun ... paragraftan/geometriden) üst sonuca eklenmez"
+  },
+  {
+    "metin": "şey rabi bugün tyt'de fene hiç bakmadım tamamını boş bıraktım ama türkçeden 35 doğru 3 yanlış yaptım ondan sonra tarihten 4 doğru 1 yanlış coğrafyadan 5 doğru felsefeden 4 doğru din kültüründen 5 doğru eee matematikten de 26 doğru 6 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): fenin tamamını boş bıraktım → fen toplu 0/0 + 6 ders"
+  },
+  {
+    "metin": "yani rabi bugünkü ayt sayısalda kimyayı hiç yapmadım ama diğerlerini söyleyeyim şey matematikten 33 doğru 4 yanlış yaptım ondan sonra fizikten 12 doğru 2 yanlış yaptım biyolojiden de 11 doğru 1 yanlış 1 boş bıraktım işte öyle",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (AYT-SAY): kimyayı hiç yapmadım → 0/0 + 3 ders"
+  },
+  {
+    "metin": "eee işte tyt sonucum böyle rabi şey türkçeden 32 doğru 5 yanlış yaptım ondan sonra matematikten 27 doğru 5 yanlış sosyalden 16 doğru 3 yanlış fenden 13 doğru 3 yanlış yaptım toplamda 84 net geldi işte böyle",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": 84,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): 4 bölüm + tutarlı toplam net (88 - 16/4 = 84)"
+  },
+  {
+    "metin": "şey ya bugünkü tyt'de baya yoruldum ama fena değil ııı türkçe 34 doğru 4 yanlış 33 net geldi matematik 28 doğru 4 yanlış 27 net geldi sosyal 16 doğru 4 yanlış 15 net geldi fen 12 doğru 4 yanlış 11 net geldi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma + net söyleyişi (TYT): tutarlı ders/grup netleri sessizce yutulur"
+  },
+  {
+    "metin": "yani rabi şöyle oldu bugünkü tyt'de önce türkçeden 33 doğru 4 yanlış yaptım sonra fizikten 6 doğru 1 yanlış kimyadan 5 doğru 2 yanlış biyolojiden 5 doğru 1 yanlış ondan sonra tarihten 4 doğru 1 yanlış coğrafyadan 5 doğru felsefeden 3 doğru 1 yanlış din kültüründen 5 doğru en son da matematikten 25 doğru 7 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 3,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun dolgulu konuşma (TYT): karışık sırada 9 ders"
+  },
+  {
+    "metin": "toplam 34 buçuk net yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 34.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net söyleyişi (TYT): 34 buçuk net → toplamNet 34.5"
+  },
+  {
+    "metin": "ayt sayısaldan otuz dört virgül yetmiş beş net geldi",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 34.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net söyleyişi (AYT-SAY): yazıyla otuz dört virgül yetmiş beş net"
+  },
+  {
+    "metin": "edebiyat 21 doğru 2 yanlış 20 buçuk net, matematik 35 doğru 2 yanlış 34 buçuk net",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 35,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net söyleyişi (AYT-EA): tutarlı buçuklu ders netleri (20.5 ve 34.5) yutulur"
+  },
+  {
+    "metin": "matematik 34 buçuk net yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "net söyleyişi (AYT-SAY): yalnız ders neti kaydedilmez, toplamNet olmaz, anlasilmayanVar true"
+  },
+  {
+    "metin": "ingilizce 66 buçuk net geldi",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 66.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net söyleyişi (YDT): tek dersli YDT'de ingilizce 66 buçuk net toplamNettir"
+  },
+  {
+    "metin": "ydt neti 71 virgül yetmiş beş çıktı",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 71.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net söyleyişi (YDT): önden net (ydt neti) + yazıyla virgül yetmiş beş"
+  },
+  {
+    "metin": "Tarih-I 9D 1Y, Coğrafya-I 5D 1Y, Tarih-II 10D 1Y, Coğrafya-II 8D 2Y, Edebiyat 21D 2Y, Felsefe 10D 1Y, Din 6D",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "telgraf dili + Roma rakamları (AYT-SOZ): 7 ders Tarih-I/II ve Coğrafya-I/II"
+  },
+  {
+    "metin": "edeb 22/2 mat 31/5 tar1 9/1 cog1 5/1",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "telgraf dili (AYT-EA): dört derste kısa ad ve ayraç"
+  },
+  {
+    "metin": "Matematik 40 32 4 4 31 | Fizik 14 11 2 1 10,5 | Kimya 13 10 2 1 9,5 | Biyoloji 13 12 1 0 11,75",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "karne tablo satırı (AYT-SAY): S D Y B Net biçimi tutarlı dört ders"
+  },
+  {
+    "metin": "Türkçe 40 34 4 2 33\nSosyal 20 15 2 3 14,5\nTemel Matematik 40 27 6 7 25,5\nFen 20 12 4 4 11\nToplam 120 88 16 16 84",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": 84,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "karne tablo satırı (TYT): dört bölüm + tutarlı Toplam satırı (88d/16y/16b, net 84)"
+  },
+  {
+    "metin": "türkçe 33 doğru matematik 26 doğru sosyal 16 doğru fen 13 doğru yanlışlar sırayla 4 6 2 3",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sıra karışıklığı (TYT): yanlışlar sırayla dört bölüme dağıtılır"
+  },
+  {
+    "metin": "doğrularım fizik 12 kimya 10 biyoloji 11 yanlışlarım fizik 2 kimya 2 biyoloji 1",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sıra karışıklığı (AYT-SAY): doğrularım ve yanlışlarım listeleri birleşir"
+  },
+  {
+    "metin": "4 yanlış 32 doğru türkçede, 6 yanlış 27 doğru matematikte",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sıra karışıklığı (TYT): yanlış+doğru önde, ders sonda"
+  },
+  {
+    "metin": "edebiyatta 2 boş 1 yanlış gerisi doğru, tarih 1'de 1 yanlış gerisi doğru, coğrafya 1 full",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kısa takip parçaları (AYT-EA): gerisi doğru ve full (24/10/6 soru sayıları)"
+  },
+  {
+    "metin": "1. tarih 8 doğru 2 yanlış, 2. tarih 10 doğru 1 yanlış, 1. coğrafya 5 doğru 1 yanlış, 2. coğrafya 9 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sıra karışıklığı (AYT-SOZ): noktalı 1./2. tarih ve 1./2. coğrafya madde imi sayılmaz"
+  },
+  {
+    "metin": "tarih 2'nin hepsi doğru, din 1 boş gerisi doğru, edebiyat 24'te 21 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih2",
+        "dogru": 11,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kısa takip parçaları (AYT-SOZ): ekli tarih 2'nin hepsi doğru, gerisi doğru, 24'te 21"
+  },
+  {
+    "metin": "ydt'de 5 boş 7 yanlış gerisi doğru",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kısa takip parçası (YDT): 80 - 5 - 7 = 68 doğru, 7 yanlış"
+  },
+  {
+    "metin": "türkçe:33 mat:27 sos:16 fen:14 hepsi doğru sayısı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 0
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 0
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "telgraf dili (TYT): hepsi doğru sayısı → yanlış 0"
+  },
+  {
+    "metin": "türkçe d 35 y 3 b 2, matematik d 28 y 6 b 6",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "telgraf dili (TYT): harf önde D/Y/B (d 35 y 3 b 2)"
+  },
+  {
+    "metin": "türkçede 7. 19. 28. ve 39. sorular yanlış gerisi doğru, dinde 3. soruyu yanlış yaptım gerisi doğru",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 4
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sıra karışıklığı (TYT): numaralı soru listesi + gerisi doğru (40-4=36, 5-1=4)"
+  },
+  {
+    "metin": "birinci testte 35 doğru 3 yanlış yaptım, matematik 29 doğru 5 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "TYT ilk test: birinci test Türkçe olarak çözülür"
+  },
+  {
+    "metin": "türkçe 32/5 | mat 25/7 | sos 16/2 | fen 13/4",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "telgraf dili (TYT): ayraçlı dört bölüm"
+  },
+  {
+    "metin": "İyi günler Rabi, zahmet olmazsa şu TYT netlerimi işler misin: Türkçede doğrum 36 yanlışım 2, Matematikte doğrum 31 yanlışım 4. Çok teşekkürler.",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "çok kibar üslup + önden etiket (TYT): doğrum N yanlışım M"
+  },
+  {
+    "metin": "of ya çıldıracağım tyt'den 64,25 geldi!",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 64.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sinirli üslup + net sözsüz ondalık (TYT): 64,25 toplamNet olur"
+  },
+  {
+    "metin": "345 tyt 7. deneme türkçe 35 doğru 3 yanlış mat 29 doğru 5 yanlış sosyal 17 doğru 2 yanlış fen 14 doğru 3 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (TYT): 345 ve 7. deneme atlanır"
+  },
+  {
+    "metin": "3D ayt sayısal 4. denemede mat 33 doğru 4 yanlış fizik 12 doğru 1 yanlış kimya 11 doğru 2 yanlış biyoloji 12 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (AYT-SAY): 3D (3 doğru olmaz) ve 4. deneme"
+  },
+  {
+    "metin": "bilgi sarmal 5. ayt eşit ağırlık denemesi edebiyat 22 doğru 2 yanlış mat 28 doğru 5 yanlış tarih-1 9 doğru 1 yanlış coğrafya-1 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (AYT-EA): Bilgi Sarmal 5. AYT EA"
+  },
+  {
+    "metin": "limit 3. ayt sözel denemesinde edebiyat 21 doğru 2 yanlış tarih-1 8 doğru 1 yanlış coğrafya-1 5 doğru tarih-2 10 doğru 1 yanlış coğrafya-2 9 doğru 1 yanlış felsefe 10 doğru 2 yanlış din 6 doğru",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (AYT-SOZ): Limit 3. AYT Sözel 7 ders"
+  },
+  {
+    "metin": "ydt 3D 6. deneme: 71 d 6 y 3 b",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 71,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (YDT): 3D (3 doğru olmaz) ve 6. deneme"
+  },
+  {
+    "metin": "özdebir tg-14 83,75",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 83.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi + net sözsüz ondalık (TYT): Özdebir TG-14 atlanır, 83.75 toplamNet"
+  },
+  {
+    "metin": "165 dakikalık sınavda 12:50'de bitti, 15 dk kala bitirdim, türkçe 34 doğru 4 yanlış mat 28 doğru 5 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak sayı (TYT): 165 dakikalık sınav, bitiş saati ve 15 dk kala atlanır"
+  },
+  {
+    "metin": "tyt puanım 438,5 geldi sıralamam 18 bin yüzde 0,8 dilimdeyim, toplam 94,25 net yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 94.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak sayı (TYT): puan, sıralama ve yüzdelik atlanır, 94.25 toplamNet"
+  },
+  {
+    "metin": "töder 8. tyt denemesi 12/12/2026 tarihinde girdim, sosyal 18 doğru 1 yanlış fen 15 doğru 3 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 18,
+        "yanlis": 1
+      },
+      {
+        "grup": "fen",
+        "dogru": 15,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi + tarih tuzağı (TYT): Töder 8 ve 12/12/2026 atlanır"
+  },
+  {
+    "metin": "geçen denemede 72 netti bu sefer 79 buçuk net yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 79.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + net söyleyişi (TYT): geçen deneme 72 net atlanır, bu sefer 79 buçuk net alınır"
+  },
+  {
+    "metin": "180 dakikalık ayt'de 150 dakikada bitirdim, apotemi 2. ayt matematik 31 doğru 5 yanlış fizik 11 doğru 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + yayınevi (AYT-SAY): 180 dakikalık sınav, 150 dakikada bitirme ve apotemi 2. atlanır"
+  },
+  {
+    "metin": "hedefim 65 netti 58,25 yaptım",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 58.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + kıyas neti (AYT-EA): hedef 65 net atlanır, 58.25 toplamNet"
+  },
+  {
+    "metin": "7 iklim ayt sözel 4. denemede edebiyat 20 doğru 3 yanlış tarih-1 9 doğru 1 yanlış tarih-2 9 doğru 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi/deneme sayısı (AYT-SOZ): 7 iklim ve 4. deneme atlanır"
+  },
+  {
+    "metin": "geçen tyt 71 netti bu sefer 79,75",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 79.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + kıyas neti (TYT): geçen tyt 71 net atlanır, bu sefer 79.75 toplamNet"
+  },
+  {
+    "metin": "modadil ydt 4. deneme 100 dakikada bitirdim 69 doğru 8 yanlış",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 69,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayınevi + sınav süresi (YDT): 4. deneme ve 100 dakikada bitirdim atlanır"
+  },
+  {
+    "metin": "arkadaşım 92 net yapmış ben 81,5",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 81.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + başkası kıyası (TYT): arkadaşımın 92 neti atlanır, ben 81.5 toplamNet"
+  },
+  {
+    "metin": "sınıf ortalaması 68 net benimki 76",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 76,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + ortalama kıyası (TYT): sınıf ortalaması atlanır, benimki 76 toplamNet"
+  },
+  {
+    "metin": "kankam türkçe 37 yaptı ben 33 doğru 5 yanlış yaptım, matematikte hedefim 32 doğruydu 27 doğru 6 yanlışta kaldım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tuzak + başkası/hedef kıyası (TYT): kankam ve hedefim atlanır, güncel sonuçlar alınır"
+  },
+  {
+    "metin": "geçen denemeye göre 6 net arttım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yalnız kayıt dışı sayı (TYT): kıyas artışı anlaşılmayan değil, asıl sonuç sorulur"
+  },
+  {
+    "metin": "ortalamam 78 net tyt puanım 420,5 geldi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yalnız kayıt dışı sayı (TYT): ortalama ve puan kayda geçmez, anlaşılmayan değil"
+  },
+  {
+    "metin": "2 saat çalıştım deneme için",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "tuzak süre (TYT): deneme kipinde 2 saat çalıştım anlasilmayanVar true"
+  },
+  {
+    "metin": "selam rabi nasılsın bugünkü tyt denemem türkçe 35 doğru 3 yanlış matematik 28 doğru 5 yanlış sağ ol",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (TYT): selam, hâl sorma, iki ders ve teşekkür"
+  },
+  {
+    "metin": "merhaba rabi iyi akşamlar ayt sayısal matematik 32 doğru 4 yanlış fizik 12 doğru 1 yanlış kimya 11 doğru 1 yanlış biyoloji 12 doğru 1 yanlış görüşürüz",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (AYT-SAY): merhaba, dört ders ve veda"
+  },
+  {
+    "metin": "slm rabi edebiyat 21 doğru 2 yanlış mat 27 doğru 5 yanlış tarih-1 9 doğru 1 yanlış coğrafya-1 5 doğru 1 yanlış tşk",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (AYT-EA): klavye kısaltmaları (slm, tşk) ve 4 ders"
+  },
+  {
+    "metin": "Merhaba Rabi, rica etsem bugünkü AYT Sözel sonuçlarımı kaydeder misin? Edebiyat 22 doğru 1 yanlış, felsefe 11 doğru 1 yanlış, din kültürü 6 doğru. Çok teşekkür ederim.",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri + çok kibar üslup (AYT-SOZ): üç ders ve teşekkür"
+  },
+  {
+    "metin": "hey rabi naber bugün ydt'de ingilizce 73 doğru 5 yanlış yaptım eyv",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 73,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (YDT): samimi selam, 73/5 ve eyv"
+  },
+  {
+    "metin": "of ya bıktım artık berbat geçti türkçe 27 doğru 8 yanlış mat 17 doğru 10 yanlış sinirlerim bozuldu",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 27,
+        "yanlis": 8
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 17,
+        "yanlis": 10
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri + sinirli üslup (TYT): iki ders"
+  },
+  {
+    "metin": "Rabi orada mısın? Sosyal 16 doğru 2 yanlış fen 14 doğru 3 yanlış yaptım teşekkürler.",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (TYT): yoklama (orada mısın), toplu sosyal/fen ve teşekkür"
+  },
+  {
+    "metin": "günaydın rabi ayt sayısal toplam 62 buçuk net yaptım kolay gelsin",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 62.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + net söyleyişi (AYT-SAY): günaydın, 62 buçuk net ve iyi dilek"
+  },
+  {
+    "metin": "bugün denemeye girmedim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saf sohbet (TYT): denemeye girmedim çalışmadım niyeti"
+  },
+  {
+    "metin": "yarın tyt denemesine gireceğim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saf sohbet (TYT): gelecek zamanlı plan niyeti"
+  },
+  {
+    "metin": "tamam bu kadar şimdilik sağ ol",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saf sohbet (TYT): kapanış (bitti) ve teşekkür"
+  },
+  {
+    "metin": "kaç yanlış hatırlamıyorum sonra söylerim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saf sohbet (TYT): bilmiyorum niyeti, anlaşılmayan değil"
+  },
+  {
+    "metin": "diğerlerini boş bıraktım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saf sohbet (TYT): kalanı boş niyeti, boş ders yazılmaz"
+  },
+  {
+    "metin": "tarih 8 doğru 1 yanlış edebiyat 21 doğru 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz numaralı ders (AYT-SOZ): yalın tarih tarih1/tarih2 arasında belirsiz, edebiyat düşmez"
+  },
+  {
+    "metin": "edebiyat 19,25 net",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz ders neti (AYT-EA): yalnız edebiyat neti kaydedilmez, anlasilmayanVar true"
+  },
+  {
+    "metin": "ingilizce 65",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "eksik bilgi (YDT): tek çıplak sayı doğru mu belirsiz, anlasilmayanVar true"
+  },
+  {
+    "metin": "türkçe 31 doğru 5",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "eksik etiket (TYT): tek etiketin yanındaki etiketsiz 5 belirsiz, anlasilmayanVar true"
+  },
+  {
+    "metin": "deneme çözdüm 32 doğru 6 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "derssiz sonuç (TYT): hiçbir derse bağlanmayan d/y anlasilmayanVar true"
+  },
+  {
+    "metin": "bugün 40 soru paragraf çözdüm 4 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): günlük paragraf sorusu çözümü"
+  },
+  {
+    "metin": "bugün türevden 30 soru çözdüm 5 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): konu adıyla günlük soru çözümü"
+  },
+  {
+    "metin": "matematikten 35 soru çözdüm 6 yanlış, fizikten 20 soru çözdüm 3 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): iki derste günlük soru çözümü"
+  },
+  {
+    "metin": "bugün 50 tane matematik sorusu çözdüm 8 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): N tane ders sorusu çözdüm"
+  },
+  {
+    "metin": "Rabia bugün kırk beş tane türkçe sorusu çözdüm dördü yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + dikte (TYT): Rabia ve yazıyla günlük soru"
+  },
+  {
+    "metin": "sabah 25 soru kimya çözdüm akşam 15 soru daha kimya çözdüm 3 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): sabah/akşam aynı derse dönerek günlük soru"
+  },
+  {
+    "metin": "345 matematikten 30 soru çözdüm 4 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + yayınevi (TYT): 345 kitabından günlük soru"
+  },
+  {
+    "metin": "soru takibine ekler misin biyolojiden 35 soru çözdüm 2 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): açık soru takibine ekleme isteği"
+  },
+  {
+    "metin": "bugün çözdüğüm soruları da gireyim fizikten 28 soru çözdüm 4 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): günlük soru girme isteği"
+  },
+  {
+    "metin": "Merhaba Rabi, rica etsem bugünkü 45 soru geometri çalışmamı kaydeder misin? 6 yanlışım çıktı.",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + çok kibar üslup (TYT): günlük geometri sorusu"
+  },
+  {
+    "metin": "of ya kafam şişti bugün 60 soru problem çözdüm 11 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + sinirli üslup (TYT): günlük problem sorusu"
+  },
+  {
+    "metin": "selam rabi bugün 30 soru tarih 25 soru coğrafya 20 soru felsefe çözdüm",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + sohbet (TYT): üç sözel derste günlük soru"
+  },
+  {
+    "metin": "bugün 40 soru ayt kimya çözdüm 5 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SAY): AYT kimya günlük soru çözümü"
+  },
+  {
+    "metin": "Ruby bugün otuz soru optik çözdüm dört yanlış yirmi beş soru organik kimya çözdüm iki yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı + dikte (AYT-SAY): Ruby ve iki konu adıyla günlük soru"
+  },
+  {
+    "metin": "bugün 45 tane edebiyat sorusu çözdüm 3 yanlış, 30 soru matematik çözdüm 5 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-EA): edebiyat ve matematik günlük soru"
+  },
+  {
+    "metin": "osmanlı tarihinden 35 soru çözdüm bugün 4 yanlışım var",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-EA): konu adıyla günlük tarih sorusu"
+  },
+  {
+    "metin": "felsefeden 30 soru çözdüm 2 yanlış din kültüründen 20 soru çözdüm hepsi doğru",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SOZ): iki sözel derste günlük soru"
+  },
+  {
+    "metin": "bugün 35 tane coğrafya sorusu çözdüm 3 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SOZ): N tane coğrafya sorusu çözdüm"
+  },
+  {
+    "metin": "bugün 65 soru ingilizce çözdüm 7 yanlış 2 boş",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (YDT): İngilizce günlük soru çözümü"
+  },
+  {
+    "metin": "vocabulary 40 soru çözdüm 3 yanlış grammar 30 soru çözdüm 2 yanlış",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (YDT): vocabulary/grammar günlük soru çözümü"
+  }
+]
