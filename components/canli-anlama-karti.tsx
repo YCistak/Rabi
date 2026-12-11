@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { dersRengi } from '@/lib/banka'
 import {
   CANLI_POZLAR,
@@ -9,6 +9,7 @@ import {
   yaziBosNotu,
   canliPoz,
   degerEtiketi,
+  degerOkunusu,
   type CanliAnlama,
   type CanliDeger,
 } from '@/lib/canli-anlama'
@@ -132,10 +133,12 @@ function Sayi({ deger }: { deger: CanliDeger }) {
     <span className="inline-flex overflow-hidden">
       <span
         key={`${deger.alan}-${deger.sayi}`}
+        aria-hidden
         className={cn('canli-sayi-cevir inline-block', degerRengi(deger))}
       >
         {degerEtiketi(deger)}
       </span>
+      <span className="sr-only">{degerOkunusu(deger)}</span>
     </span>
   )
 }
@@ -163,10 +166,26 @@ export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu, tohum }: Props)
   const ozetler = anlama.satirlar.filter((s) => s.ozet)
   const bos = anlama.satirlar.length === 0
 
+  /*
+    Yeni ders sona eklenir; çipler üç satırı aşınca kutu kendi içinde kayar.
+    Yeni söylenen görünsün diye en alta inilir.
+  */
+  const ciplerRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const kutu = ciplerRef.current
+    if (kutu) kutu.scrollTop = kutu.scrollHeight
+  }, [dersler.length])
+
   return (
     <div
+      role="group"
       className="acilir-giris mb-2 flex items-stretch gap-2.5 rounded-[20px] border border-border bg-card py-2 pr-3 pl-2"
-      aria-live="polite"
+      /*
+        Dinlerken canlı bölge susar: kart saniyede birkaç kez değişiyor, ekran
+        okuyucu sürekli konuşup hem sözü bölüyor hem kendi sesini mikrofona
+        veriyordu. Duraklayınca ve yazarken yeniden duyurur.
+      */
+      aria-live={dinliyor ? 'off' : 'polite'}
       aria-label="Rabi'nin anladığı"
     >
       {dinliyor ? <RabiPozlari /> : null}
@@ -180,7 +199,7 @@ export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu, tohum }: Props)
             {dinliyor ? bosDavet(kip, tohum) : yaziBosNotu(tohum)}
           </p>
         ) : (
-          <div className="mt-1 flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-y-auto">
+          <div ref={ciplerRef} className="mt-1 flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-y-auto">
             {dersler.map((satir) => {
               const ton = dersTonlari(satir.ders)
               return (

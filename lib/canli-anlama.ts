@@ -143,6 +143,63 @@ export function canliAnlamaCikar(
   return { satirlar, eksikVar, yanlisYer: cozum.yanlisYer ?? null }
 }
 
+/**
+ * Metnin son sözcüğü atılmış hâli. Dinlerken cümle yarımdır: "Matematik 40
+ * soru 30" derken "doğru" henüz gelmemiştir ve etiketsiz `30` bütün satırı
+ * düşürür; bir sonraki ara metinde çip yeniden doğar (kart zıplıyordu).
+ */
+export function sonSozcuguAt(metin: string): string {
+  return metin.trimEnd().replace(/\s*\S+$/u, '')
+}
+
+/**
+ * Dinlerken yarım cümle koruması: tam metnin çözümü, son sözcük atılınca
+ * görünen bir ders satırını düşürüyorsa yarım sözcük yüzündendir; o anlık son
+ * sözcüksüz çözüm gösterilir. Satır düşmüyorsa (yeni sayı bir şeyi tamamladı)
+ * tam çözüm kalır. Yalnız dinlerken kullanılır: duraklayınca kart, gönderimde
+ * çözülecek metnin kendisini gösterir.
+ */
+export function yarimCumleyiKoru(tam: CanliAnlama, sonSozcuksuz: CanliAnlama): CanliAnlama {
+  const tamdakiler = new Set(tam.satirlar.map((s) => s.anahtar))
+  const dustu = sonSozcuksuz.satirlar.some((s) => !s.ozet && !tamdakiler.has(s.anahtar))
+  return dustu ? sonSozcuksuz : tam
+}
+
+/**
+ * Çipler ilk görüldükleri sırada kalır: çözücü dersleri katalog sırasına
+ * dizer; "Kimya… Matematik…" anlatılınca Matematik öne geçip duran çipleri
+ * itiyordu. Yeni ders sona eklenir, toplam satırları en sonda durur. Dönen
+ * `sira` bir sonraki çözümde `oncekiSira` olarak verilir.
+ */
+export function canliSirayiKoru(
+  oncekiSira: readonly string[],
+  anlama: CanliAnlama,
+): { anlama: CanliAnlama; sira: string[] } {
+  const dersler = anlama.satirlar.filter((s) => !s.ozet)
+  const ozetler = anlama.satirlar.filter((s) => s.ozet)
+  const yer = (anahtar: string) => {
+    const i = oncekiSira.indexOf(anahtar)
+    return i === -1 ? Number.POSITIVE_INFINITY : i
+  }
+  // `sort` kararlı: yeni gelenler çözücünün kendi sırasıyla sona dizilir.
+  const sirali = [...dersler].sort((a, b) => yer(a.anahtar) - yer(b.anahtar))
+  const sira = [...oncekiSira]
+  for (const s of sirali) if (!sira.includes(s.anahtar)) sira.push(s.anahtar)
+  return { anlama: { ...anlama, satirlar: [...sirali, ...ozetler] }, sira }
+}
+
+/** Ekran okuyucu için tam okunuş: "20D" "20 de" diye okunmasın. */
+export function degerOkunusu(deger: CanliDeger): string {
+  switch (deger.alan) {
+    case 'dogru':
+      return `${deger.sayi} doğru`
+    case 'yanlis':
+      return `${deger.sayi} yanlış`
+    default:
+      return degerEtiketi(deger)
+  }
+}
+
 /** Kartta bir sayının yazılışı: "40 soru", "20D", "6Y", "87,5 net". */
 export function degerEtiketi(deger: CanliDeger): string {
   switch (deger.alan) {

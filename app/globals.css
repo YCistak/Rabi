@@ -3369,8 +3369,17 @@ body {
 }
 
 /* Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. */
+/*
+  Önce düz `--card`: eski WebView `color-mix`i tanımıyor, kural düşünce başlık
+  ve alt çubuk tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de
+  kaydırırken ve canlı kart değişirken her karede yeniden bulanıklaştırma
+  takıltıyor (alt menüdeki kuralın aynısı, hareket-ve-gecisler.md).
+*/
 .sohbet-yuzey {
+  background: var(--card);
   background: color-mix(in srgb, var(--card) 86%, transparent);
+}
+:root[data-platform='ios'] .sohbet-yuzey {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
 }

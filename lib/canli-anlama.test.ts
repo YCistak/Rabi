@@ -4,8 +4,12 @@ import {
   canliAnlamaBosMu,
   canliAnlamaCikar,
   canliPoz,
+  canliSirayiKoru,
   degerEtiketi,
+  degerOkunusu,
+  sonSozcuguAt,
   taslakBirlestir,
+  yarimCumleyiKoru,
   type CanliSatir,
 } from './canli-anlama'
 import { MASKOT_POZLARI } from './maskot'
@@ -141,5 +145,59 @@ describe('poz sırası', () => {
     expect(canliPoz(0)).toBe(CANLI_POZLAR[0])
     expect(canliPoz(CANLI_POZLAR.length)).toBe(CANLI_POZLAR[0])
     expect(canliPoz(CANLI_POZLAR.length + 2)).toBe(CANLI_POZLAR[2])
+  })
+})
+
+describe('dinlerken yarım cümle', () => {
+  const dinlerken = (metin: string) => yarimCumleyiKoru(soruCoz(metin), soruCoz(sonSozcuguAt(metin)))
+
+  it('son sözcüğü atar, boşlukları kırpar', () => {
+    expect(sonSozcuguAt('Matematik 40 soru 30 ')).toBe('Matematik 40 soru')
+    expect(sonSozcuguAt('Matematik')).toBe('')
+    expect(sonSozcuguAt('')).toBe('')
+  })
+
+  it('etiketi gelmemiş sayı çipi düşürmez', () => {
+    // Tam metinde Matematik düşüyor (etiketsiz 30); kart onu yerinde tutar.
+    expect(soruCoz('Matematik 40 soru 30').satirlar).toHaveLength(0)
+    const anlama = dinlerken('Matematik 40 soru 30')
+    expect(anlama.satirlar.map((s) => s.anahtar)).toEqual(['soru:Matematik'])
+    expect(etiketler(anlama.satirlar[0])).toEqual(['40 soru'])
+
+    const devam = dinlerken('Matematik 40 soru 30 doğru 5')
+    expect(etiketler(devam.satirlar[0])).toEqual(['40 soru', '30D'])
+  })
+
+  it('son sözcük bir şeyi tamamladıysa tam çözüm kalır', () => {
+    const anlama = dinlerken('Matematik 40 soru 30 doğru')
+    expect(etiketler(anlama.satirlar[0])).toEqual(['40 soru', '30D'])
+  })
+})
+
+describe('canliSirayiKoru', () => {
+  it('çipler ilk görüldükleri sırada kalır, yeni ders sona eklenir', () => {
+    const ilk = canliSirayiKoru([], soruCoz('kimya 30 soru'))
+    expect(ilk.sira).toEqual(['soru:Kimya'])
+    const ikinci = canliSirayiKoru(ilk.sira, soruCoz('kimya 30 soru matematik 40 soru'))
+    // Çözücü Matematik'i öne alır; kartta Kimya yerinde kalır.
+    expect(ikinci.anlama.satirlar.map((s) => s.anahtar)).toEqual([
+      'soru:Kimya',
+      'soru:Matematik',
+      'soru:toplam',
+    ])
+  })
+
+  it('düşen ders sıradan silinmez: geri gelince eski yerine oturur', () => {
+    const sira = ['soru:Kimya', 'soru:Matematik']
+    const sonuc = canliSirayiKoru(sira, soruCoz('matematik 40 soru'))
+    expect(sonuc.sira).toEqual(sira)
+  })
+})
+
+describe('degerOkunusu', () => {
+  it('D/Y kısaltmasını açar', () => {
+    expect(degerOkunusu({ alan: 'dogru', sayi: 20 })).toBe('20 doğru')
+    expect(degerOkunusu({ alan: 'yanlis', sayi: 6 })).toBe('6 yanlış')
+    expect(degerOkunusu({ alan: 'toplam', sayi: 40 })).toBe('40 soru')
   })
 })

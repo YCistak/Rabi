@@ -58,6 +58,16 @@ const YENIDEN_BASLATILMAYACAK_HATALAR = new Set([
   'audio-capture',
 ])
 
+/**
+ * Android sessizlikte önce `SPEECH_TIMEOUT`/`NO_MATCH` hatasını, ardından
+ * `stopped`ı yayar. Hata dinleyicisi bunu hata sayıp oturumu kapatınca
+ * `stopped`daki yeniden başlatmaya hiç sıra gelmiyordu: öğrenci bir sonraki
+ * dersi düşünürken dikte kesiliyordu. Söylenmiş bir şey varken bu kadar
+ * ardışık sessiz pencereye (her biri ~5 sn) izin verilir, sonra kapanır.
+ */
+const SESSIZLIK_HAKKI = 1
+const SESSIZLIK_KODLARI = new Set(['speech_timeout', 'no_match'])
+
 /** Tarayıcıda çakışan iki tanıma oturumunu önlemek için etkin tanıma nesnesi. */
 let aktifTarayiciTanima: TarayiciSpeechRecognition | null = null
 
@@ -306,6 +316,8 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
         }
 
         const baslangicZamani = Date.now()
+        /** Söz gelmeden üst üste kaç sessizlik hatası geldi (bkz. `SESSIZLIK_HAKKI`). */
+        let ardisikSessizlik = 0
 
         // Ara sonuçlar dinleyicisi
         const partialDinleyici = await SpeechRecognition.addListener('partialResults', (olay) => {
@@ -313,6 +325,7 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
           // Kapanışta gelen boş aday (`[""]`) söylenmiş ara metni silmesin.
           const aday = gecerliAdaySec(olay.matches ?? [])
           if (aday === null) return
+          if (aday.trim()) ardisikSessizlik = 0
           gecerliAraMetin = aday
           secenek.onKismi(metinBirlestir(birikmisMetin, gecerliAraMetin))
         })
@@ -379,6 +392,15 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
           }
 
           const hataKodu = sonHataKodu
+          const sonMetin = metinBirlestir(birikmisMetin, gecerliAraMetin)
+
+          // Söylenmiş bir şey varken kısa sessizlik oturumu bitirmez; ardından
+          // gelen `stopped` tanıyıcıyı yeniden başlatır.
+          if (sonMetin && SESSIZLIK_KODLARI.has(hataKodu) && ardisikSessizlik < SESSIZLIK_HAKKI) {
+            ardisikSessizlik += 1
+            return
+          }
+
           let mesaj = 'Ses anlaşılamadı, tekrar dene.'
           if (hataKodu.includes('permission')) {
             mesaj = 'Mikrofon izni verilmedi.'
@@ -386,9 +408,11 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
             mesaj = 'Ses servisi meşgul, lütfen tekrar dene.'
           } else if (hataKodu.includes('network')) {
             mesaj = 'Ses tanıma için internet gerekiyor. Yazarak anlatabilirsin.'
+          } else if (hataKodu.includes('audio')) {
+            // Telefon görüşmesi ya da başka uygulama mikrofonu tutuyor; izin sorunu değil.
+            mesaj = 'Mikrofon şu an kullanılamıyor. Birazdan tekrar dene ya da yaz.'
           }
 
-          const sonMetin = metinBirlestir(birikmisMetin, gecerliAraMetin)
           if (sonMetin) {
             await oturumuKapat()
           } else {
@@ -413,9 +437,11 @@ function cihazdaDinle(secenek: { onKismi: (metin: string) => void }): {
         await SpeechRecognition.start(BASLATMA_SECENEKLERI)
       } catch {
         // Başlarken Duraklat'a basıldıysa iOS bekleyen `start()`ı reddeder;
-        // kullanıcı kendisi durdurdu, hata balonu düşmesin.
+        // kullanıcı kendisi durdurdu, hata balonu düşmesin. Mesajda "izin"
+        // geçmez: izin baştan denetlendi, burada sorun geçicidir (arama, meşgul
+        // servis) ve arayüz "izin" görünce mikrofonu oturum boyunca gizliyordu.
         await oturumuKapat(
-          kullaniciDurdurdu ? undefined : 'Mikrofon başlatılamadı. İzinleri kontrol edip tekrar dene.',
+          kullaniciDurdurdu ? undefined : 'Mikrofon şu an açılamadı. Birazdan tekrar dene ya da yaz.',
         )
       }
     })()
