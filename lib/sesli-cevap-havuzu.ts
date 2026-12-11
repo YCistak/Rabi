@@ -419,6 +419,68 @@ export const CEVAP_HAVUZU = {
     'Boş ver onu, sıradaki derse geçelim.',
   ],
   /**
+   * "Kaydettin mi?": söylenenler kendiliğinden kaydolmaz (özet kartı atlanmaz kuralı).
+   * Rabi birikimi göremediği için kartta ne olduğunu iddia etmez, nasıl kaydolduğunu söyler.
+   */
+  kayit: [
+    'Söylediklerin özet kartında duruyor; ‘Kaydet’e basınca kaydolur.',
+    'Anlattıkların özet kartına geliyor; kontrol edip ‘Kaydet’e basman yeter.',
+    'Henüz değil; özete bir bak, doğruysa ‘Kaydet’e bas.',
+    'Özet kartında bekliyor. ‘Kaydet’e bastığında takvime işlenir.',
+    'Ben özete yazıyorum, kaydı sen yaparsın: ‘Kaydet’e basman yeterli.',
+    'Kartı bir kontrol et; her şey yerindeyse ‘Kaydet’e bas, tamamdır.',
+    'Son sözü sen söylüyorsun: özete bak, uygunsa ‘Kaydet’e bas.',
+    'Özette duruyor. Eksik yoksa ‘Kaydet’le kaydolur.',
+    'Kaydı ‘Kaydet’ düğmesi yapar; önce özete bir göz at.',
+    'Kartta hazır bekliyor; ‘Kaydet’e basınca bitti demektir.',
+    'Daha kaydolmadı. Özet doğruysa ‘Kaydet’e basabilirsin.',
+    'Anlattığın her şey özet kartında; ‘Kaydet’e basınca kaydolur.',
+  ],
+  denemeKayit: [
+    'Sonuçların özet kartında; ‘Denemeye geç’e basınca denemeye yazılır.',
+    'Anlattıkların özet kartına geliyor; kontrol edip ‘Denemeye geç’e basman yeter.',
+    'Henüz değil; özete bir bak, doğruysa ‘Denemeye geç’e bas.',
+    'Özet kartında bekliyor. ‘Denemeye geç’e bastığında denemeye işlenir.',
+    'Ben özete yazıyorum, gerisi sende: ‘Denemeye geç’e basman yeterli.',
+    'Kartı bir kontrol et; her şey yerindeyse ‘Denemeye geç’e bas.',
+    'Son sözü sen söylüyorsun: özete bak, uygunsa ‘Denemeye geç’e bas.',
+    'Özette duruyor. Eksik yoksa ‘Denemeye geç’le denemeye geçer.',
+    'Denemeye ‘Denemeye geç’ düğmesiyle yazılır; önce özete bir göz at.',
+    'Kartta hazır bekliyor; ‘Denemeye geç’e basınca tamamdır.',
+    'Daha yazılmadı. Özet doğruysa ‘Denemeye geç’e basabilirsin.',
+    'Söylediğin dersler özet kartında; ‘Denemeye geç’e basınca denemene eklenir.',
+  ],
+  /** "Kaç net yaptım sence?" soru kipinde: net yoktur, ne çözüldüğü sorulur. */
+  net: [
+    'Net denemede hesaplanır. Bugün hangi dersten kaç soru çözdün?',
+    'Burada net tutmuyorum, soruları sayıyorum. Hangi dersten kaç soru çözdün?',
+    'Net deneme işi. Sen bugün hangi dersten kaç soru çözdüğünü söyle.',
+    'Netini Denemeler’de hesaplarım. Burada hangi dersten kaç soru çözdüğünü anlat.',
+    'Burası soru sayma yeri; net için Denemeler var. Bugün neler çözdün?',
+    'Neti denemede konuşuruz. Bugün hangi dersten kaç soru var?',
+    'Net hesabı denemelerde. Şimdilik bugün çözdüğün soruları söyler misin?',
+    'Burada net değil soru sayısı tutuyorum. Hangi derse baktın?',
+    'Net için Denemeler’e uğra. Bugün kaç soru çözdün, hangi dersten?',
+    'Onu denemede hesaplarız. Sen bugünün sorularını anlat, hangi dersten kaç tane?',
+    'Net burada çıkmıyor, denemede çıkıyor. Bugün ne çözdün?',
+    'Burada soruları sayıyorum, neti denemede. Hangi dersten başlayalım?',
+  ],
+  /** Deneme kipinde net sorusu: net ders ders doğru/yanlıştan hesaplanır; Rabi tahmin etmez. */
+  denemeNet: [
+    'Neti ders ders doğru ve yanlışından hesaplarım; mesela “Türkçe 32 doğru 4 yanlış” de.',
+    'Tahmin edemem ama hesaplarım: her dersin doğru ve yanlışını söyle yeter.',
+    'Doğru ve yanlışlarını söylersen neti özette görürsün. Hangi dersten başlayalım?',
+    'Net, doğru ve yanlıştan çıkar. Ders ders kaç doğru kaç yanlış yaptın?',
+    'Söylersen hesaplarım: hangi derste kaç doğru, kaç yanlış?',
+    'Neti tahmin etmeyeyim; doğru ve yanlışlarını söyle, özet hesaplasın.',
+    'Dört yanlış bir doğruyu götürür; sen doğru ve yanlışları söyle, gerisi bende.',
+    'Ders ders doğru ve yanlışını anlatırsan net kendiliğinden çıkar.',
+    'Hesaplamak için doğru ve yanlışlarına ihtiyacım var. Hangi dersten başlayalım?',
+    'Netini bilmek için önce doğru ve yanlışları duymam lazım. Hangi derste kaç doğru var?',
+    'Doğru ve yanlışlarını söyle, neti özette birlikte görelim.',
+    'Neti uydurmayayım; hangi derste kaç doğru, kaç yanlış yaptın?',
+  ],
+  /**
    * Kötü geçen deneme moral bozukluğunun en sık sebebi; Pomodoro yerine denemeye
    * değinilir. Rabi soru inceleyemez: "yanlışlarına bakarız" gibi vaat yok.
    */

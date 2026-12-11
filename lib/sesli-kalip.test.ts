@@ -174,12 +174,541 @@ const ZINCIR_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }
   ])
 })
 
+/**
+ * 6. tur yuvaları (katalog → DİKTE BOZULMALARI / ÖNİŞLEME → Düzeltme): yeniden başlama,
+ * ders taşıyan güçlü işaret, "doğrusu", etiket düzeltmesi, "N daha", sonuç önce ders sonda.
+ */
+const SORU_DUZELTME_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  const a0 = bicimler[0]
+  const b0 = b.bicimler[0]
+  const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+  return [
+    { metin: `${a0} 20. yok ya, ${a0} 26 soru 5 yanlış`, beklenen: tek(26, 21, 5) },
+    { metin: `${bicimler[4]} 20 soru yok ${bicimler[4]} 26 soru 5 yanlış`, beklenen: tek(26, 21, 5) },
+    ...['özür dilerim', 'pardon', 'yok yok', 'yanlış söyledim'].map((isaret) => ({
+      metin: `${b0} 15 soru ${isaret} ${a0} 15 soru 1 yanlış`,
+      beklenen: tek(15, 14, 1),
+    })),
+    { metin: `${b0} 24 soru 6 yanlış yok yok ${b0} değil ${a0} 24 soru 6 yanlış`, beklenen: tek(24, 18, 6) },
+    { metin: `${a0} 50 soru 10 yanlış doğrusu 7 yanlış 3 boş`, beklenen: tek(50, 40, 7) },
+    { metin: `${a0} 40 soru 5 yanlış pardon 5 boş 3 yanlış`, beklenen: tek(40, 32, 3) },
+    { metin: `${a0} 30 soru çözdüm akşam bir 20 daha çözdüm`, beklenen: tek(50, 0, 0) },
+    {
+      metin: `18 doğru 3 yanlış 4 boş ${a0}, 20 doğru 2 yanlış ${b0}`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 25, dogru: 18, yanlis: 3 }, { ders: b.ders, toplam: 22, dogru: 20, yanlis: 2 }] },
+    },
+    // Başka derse geçen tek "yok" belirsizdir: iki ders de olduğu gibi kalır.
+    {
+      metin: `${a0} 40 soru 5 yanlış yok ${b0} 20 soru`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 40, dogru: 35, yanlis: 5 }, { ders: b.ders, toplam: 20, dogru: 0, yanlis: 0 }] },
+    },
+  ]
+})
+
+/** "doğrusu" ardındaki etiketsiz sayı doğru sayısı da olabilir: düzeltme yapılmaz, sorulur. */
+const DOGRUSU_BELIRSIZ = DERS_YUVALARI.map(({ ders, bicimler }) => ({ metin: `${bicimler[0]} 20 soru doğrusu 15`, ders }))
+
+/** Deneme kipinde: olumsuz yüklemli ders öndeki sonucu almaz; boşla uzayan dizi düzeltmesi. */
+const DENEME_DUZELTME_KALIPLARI: KalipTesti[] = DENEME_KIPI_DERS_YUVALARI.flatMap(({ dersId, bicimler }, sira) => {
+  const b = DENEME_KIPI_DERS_YUVALARI[(sira + 1) % DENEME_KIPI_DERS_YUVALARI.length]!
+  const deneme = (dogru: number, yanlis: number) => ({
+    sorular: [],
+    deneme: { sablonId: 'tyt', dersler: [{ dersId, dogru, yanlis }], toplu: [], toplamNet: null },
+    anlasilmayan: [],
+  })
+  return [
+    ...['yapmadım', 'çözmedim', 'bakamadım'].map((yuklem) => ({ metin: `${bicimler[0]} 4 doğru 1 yanlış ${b.bicimler[0]} ${yuklem}`, beklenen: deneme(4, 1) })),
+    { metin: `${bicimler[0]} 2 doğru 2 yanlış değil 3 doğru 1 yanlış 1 boş`, beklenen: deneme(3, 1) },
+    { metin: `${bicimler[0]} 2. yok ya, ${bicimler[0]} 3 doğru 1 yanlış`, beklenen: deneme(3, 1) },
+  ]
+})
+
+/**
+ * 7. tur yuvaları (katalog → TUZAK SAYILAR / ÖNİŞLEME → Düzeltme, DİKTE): yalın "bir"
+ * tanımlığı, sıklık ("iki kez"), duygu sözü ("moralim sıfır"), tarih sözü, bozuk sayı +
+ * "yalnız", ders düzeltmesinin önündeki işaret, deneme adındaki sıra numarası.
+ */
+const YAYINLAR = ['limit', 'töder', 'bilgi sarmal', 'özdebir'] as const
+const SORU_TUR7_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  const c = DERS_YUVALARI[(sira + 2) % DERS_YUVALARI.length]!
+  const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+  return [
+    { metin: `bugün tam bir maratondu ${bicimler[4]} 30 soru çözdüm 4 yanlış`, beklenen: tek(30, 26, 4) },
+    { metin: `${bicimler[4]} yirmi soru çözdüm dürt yalnız`, beklenen: tek(20, 16, 4) },
+    { metin: `${bicimler[4]} yirmi soru çözdüm dördü yalnız`, beklenen: tek(20, 16, 4) },
+    { metin: `${bicimler[4]} 30 soru 5 yanlış yani ${bicimler[2]} iki kez oturdum`, beklenen: tek(30, 25, 5) },
+    { metin: `${bicimler[4]} 30 soru 5 yanlış yani moralim sıfır`, beklenen: tek(30, 25, 5) },
+    { metin: `14 kasım 2026 tarihinde ${bicimler[4]} 30 soru 3 yanlış`, beklenen: tek(30, 27, 3) },
+    {
+      metin: `${b.bicimler[0]} 20 soru 2 yanlış, pardon ${c.bicimler[0]} değil ${bicimler[0]} 30 soru 3 yanlış`,
+      beklenen: { ...bosCozum(), sorular: [{ ders: b.ders, toplam: 20, dogru: 18, yanlis: 2 }, { ders, toplam: 30, dogru: 27, yanlis: 3 }] },
+    },
+    {
+      metin: `${YAYINLAR[sira % YAYINLAR.length]} ${sira + 2}. tyt denemesi ${bicimler[0]} 3 doğru 1 yanlış`,
+      beklenen: { ...bosCozum(), yanlisYer: 'deneme' as const },
+    },
+  ]
+})
+
+/** Deneme kipinde 7. tur: "dedim ama aslında" dizi düzeltmesi, uzatılmış ikiz harf, ders adedi, "neredeyse full". */
+const TYT_SORU_SAYISI = new Map(SABLONLAR.find((s) => s.id === 'tyt')!.dersler.map((d) => [d.id, d.soruSayisi]))
+const DENEME_TUR7_KALIPLARI: KalipTesti[] = DENEME_KIPI_DERS_YUVALARI.flatMap(({ dersId, bicimler }, sira) => {
+  const b = DENEME_KIPI_DERS_YUVALARI[(sira + 1) % DENEME_KIPI_DERS_YUVALARI.length]!
+  const c = DENEME_KIPI_DERS_YUVALARI[(sira + 2) % DENEME_KIPI_DERS_YUVALARI.length]!
+  const deneme = (dersler: { dersId: string; dogru: number; yanlis: number }[]) => ({
+    sorular: [],
+    deneme: { sablonId: 'tyt', dersler, toplu: [], toplamNet: null },
+    anlasilmayan: [],
+  })
+  const tek = (dogru: number, yanlis: number) => deneme([{ dersId, dogru, yanlis }])
+  const ad = bicimler[0]
+  const n = TYT_SORU_SAYISI.get(dersId)!
+  const nB = TYT_SORU_SAYISI.get(b.dersId)!
+  return [
+    { metin: `${ad} 3 doğru 1 yanlış dedim ama aslında 4 doğru 1 yanlış`, beklenen: tek(4, 1) },
+    { metin: `${ad}${ad.at(-1)} üçç doğruu bir yanlışş`, beklenen: tek(3, 1) },
+    { metin: `${ad} 3 doğru 1 yanlış yani dokuz dersi de saydım`, beklenen: tek(3, 1) },
+    { metin: `${ad} 3 doğru 1 yanlış neredeyse full geliyordu`, beklenen: tek(3, 1) },
+    {
+      metin: `${b.bicimler[0]} 2 doğru 1 yanlış, pardon ${c.bicimler[0]} değil ${ad} 3 doğru 1 yanlış`,
+      beklenen: deneme([{ dersId: b.dersId, dogru: 2, yanlis: 1 }, { dersId, dogru: 3, yanlis: 1 }]),
+    },
+    {
+      metin: `2. ve 4. sorular yanlış ${bicimler[3]} gerisi doğru, ${b.bicimler[3]} 1. soru yanlış gerisi doğru`,
+      beklenen: deneme([{ dersId, dogru: n - 2, yanlis: 2 }, { dersId: b.dersId, dogru: nB - 1, yanlis: 1 }]),
+    },
+  ]
+})
+
+/** Denemede net düzeltmesi ondalığı bölmez; YDT'de "netim … net" toplam nettir. */
+const NET_TUR7_KALIPLARI = [
+  { metin: 'toplam netim 79,5 yok yok 82,25 net', sablon: 'tyt', net: 82.25 },
+  { metin: 'netim 64,5 pardon 68,75 net geldi', sablon: 'tyt', net: 68.75 },
+  { metin: 'ydt netim 64,5 yok pardon 68,75 net geldi', sablon: 'ydt', net: 68.75 },
+  { metin: 'YDT netimi 73,75 net olarak yazar mısın', sablon: 'ydt', net: 73.75 },
+] as const
+
+/** Deneme kipinde "N soru daha çözdüm", "N soru DERS ve N soru DERS çalışmamı" günlük sorudur. */
+const DENEME_GUNLUK_TUR7 = DERS_YUVALARI.map(({ bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  return [
+    `sabah 20 ${bicimler[0]} çözdüm sonra akşam ${bicimler[4]} 15 soru daha çözdüm`,
+    `bugünkü 40 soru ${bicimler[0]} ve 30 soru ${b.bicimler[0]} çalışmamı kaydeder misin`,
+  ]
+}).flat()
+
+/**
+ * 8. tur yuvaları (katalog → ÖNİŞLEME → Düzeltme, TUZAK SAYILAR, HESAPLI SAYILAR, Sınırlar):
+ * konu adıyla söyleyiş geri alma, "de/da" ile gelen ders eklemedir, adı söylenen dersin
+ * "toplam" sonucu, ardda adetli test ("testi 2 tane"), çalışma adedi, "N. tamam." yeniden başlama.
+ */
+const KONU_CIFTLERI = [
+  { ders: 'Fizik', a: 'optik', b: 'elektrik' },
+  { ders: 'Matematik', a: 'türev', b: 'limit' },
+  { ders: 'Türkçe', a: 'paragraf', b: 'noktalama' },
+  { ders: 'Kimya', a: 'mol', b: 'asit baz' },
+  { ders: 'Biyoloji', a: 'hücre', b: 'genetik' },
+] as const
+const SORU_TUR8_KALIPLARI: KalipTesti[] = [
+  ...KONU_CIFTLERI.flatMap(({ ders, a, b }) => [
+    { metin: `${a} 20 soru yok hayır ${b} 20 soru 3 yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 20, dogru: 17, yanlis: 3 }] } },
+    { metin: `${a} 20 soru pardon ${b} 25 soru 3 yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 25, dogru: 22, yanlis: 3 }] } },
+    // Tek "yok" başka söyleyişe geçişte belirsizdir; iki çalışma toplanır.
+    { metin: `${a} 20 soru yok ${b} 20 soru`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 40, dogru: 0, yanlis: 0 }] } },
+  ]),
+  ...DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+    const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+    const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+    return [
+      {
+        metin: `${bicimler[4]} 15 değil 18 yanlış söyledim, ${b.bicimler[4]} de 20 soru 2 yanlış`,
+        beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 18, dogru: 0, yanlis: 0 }, { ders: b.ders, toplam: 20, dogru: 18, yanlis: 2 }] },
+      },
+      {
+        metin: `${bicimler[4]} 20 soru çözdüm ${b.bicimler[4]} 25 soru 3 yanlış akşam ${bicimler[4]} 15 soru daha çözdüm bütün ${bicimler[4]} toplam 5 yanlışım çıktı`,
+        beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 35, dogru: 30, yanlis: 5 }, { ders: b.ders, toplam: 25, dogru: 22, yanlis: 3 }] },
+      },
+      { metin: `${bicimler[0]} testi 2 tane her biri 14 soru, 3 yanlış`, beklenen: tek(28, 25, 3) },
+      { metin: `şu iki çalışmamı ekler misin: ${bicimler[4]} 32 soru çözdüm 2 yanlış`, beklenen: tek(32, 30, 2) },
+      // "daha" ile süren ikinci söyleyiş bilinçli eklemedir.
+      { metin: `${bicimler[0]} 20 soru çözdüm akşam ${bicimler[4]} 10 soru daha çözdüm`, beklenen: tek(30, 0, 0) },
+    ]
+  }),
+]
+/** Sorulması gereken (kayda yazılmayan) 8. tur söyleyişleri; yanındaki ders korunur. */
+const SORU_TUR8_SORULANLAR = DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  return [
+    { metin: `${bicimler[0]} testi 2 tane çözdüm`, ders, kalan: [] as { ders: string; toplam: number; dogru: number; yanlis: number }[] },
+    { metin: `${bicimler[0]} 15. tamam. ${bicimler[0]} 19 soru 2 yanlış`, ders, kalan: [] },
+    { metin: `${bicimler[0]} 15. neyse. ${bicimler[0]} 23 soru`, ders, kalan: [] },
+    {
+      metin: `${b.bicimler[0]} 30 soru 3 yanlış, ${bicimler[0]} 15. tamam. ${bicimler[0]} 19 soru 2 yanlış`,
+      ders,
+      kalan: [{ ders: b.ders, toplam: 30, dogru: 27, yanlis: 3 }],
+    },
+  ]
+})
+
+/** Deneme kipinde 8. tur: "buçuk neet", buçuklu net düzeltmesi, "sosyal 2 kısmında", "|" karne, "3D N. deneme". */
+const NET_TUR8_KALIPLARI = [
+  { metin: 'tete toplam seksen iki buçuk neet geldi', sablon: 'tyt', net: 82.5 },
+  { metin: 'toplam 70 buçuk yok yok 72 buçuk net', sablon: 'tyt', net: 72.5 },
+  { metin: 'ydt 60 buçuk değil 63 buçuk net çıktı', sablon: 'ydt', net: 63.5 },
+  { metin: 'ayt sayısal 41 buçuk pardon 44 buçuk net', sablon: 'ayt-say', net: 44.5 },
+] as const
+const DENEME_TUR8_KALIPLARI: { metin: string; sablon: string; dersler: { dersId: string; dogru: number; yanlis: number }[] }[] = [
+  ...(['1', '2'] as const).flatMap((no) =>
+    ['kısmında', 'testinde', 'bölümünde'].map((soz) => ({
+      metin: `edebiyat 20 doğru 2 yanlış sosyal ${no} ${soz} tarih 8 doğru 1 yanlış coğrafya 5 doğru`,
+      sablon: 'ayt-soz',
+      dersler: [
+        { dersId: 'edebiyat', dogru: 20, yanlis: 2 },
+        { dersId: `tarih${no}`, dogru: 8, yanlis: 1 },
+        { dersId: `cografya${no}`, dogru: 5, yanlis: 0 },
+      ],
+    })),
+  ),
+  {
+    metin: 'Matematik 40 32 4 4 31 | Fizik 14 11 2 1 10,5 | Kimya 13 10 2 1 9,5 | Biyoloji 13 12 1 0 11,75',
+    sablon: 'ayt-say',
+    dersler: [
+      { dersId: 'matematik', dogru: 32, yanlis: 4 },
+      { dersId: 'fizik', dogru: 11, yanlis: 2 },
+      { dersId: 'kimya', dogru: 10, yanlis: 2 },
+      { dersId: 'biyoloji', dogru: 12, yanlis: 1 },
+    ],
+  },
+  {
+    metin: 'Türkçe 40 30 6 4 28,5 | Temel Matematik 40 25 10 5 22,5',
+    sablon: 'tyt',
+    dersler: [
+      { dersId: 'turkce', dogru: 30, yanlis: 6 },
+      { dersId: 'matematik', dogru: 25, yanlis: 10 },
+    ],
+  },
+  ...[2, 4, 6].flatMap((n) => [
+    { metin: `ydt 3D ${n}. deneme: 70 d 6 y 4 b`, sablon: 'ydt', dersler: [{ dersId: 'ydt', dogru: 70, yanlis: 6 }] },
+    { metin: `tyt 3D ${n}. deneme türkçe 30 doğru 4 yanlış`, sablon: 'tyt', dersler: [{ dersId: 'turkce', dogru: 30, yanlis: 4 }] },
+  ]),
+]
+/** Deneme kipinde 8. tur günlük soru: "N soru daha DERS", ayraçsız "N soru DERS" zinciri, ardda kalan sonuç. */
+const DENEME_GUNLUK_TUR8 = DERS_YUVALARI.map(({ bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  const c = DERS_YUVALARI[(sira + 2) % DERS_YUVALARI.length]!
+  return [
+    `sabah 25 soru ${bicimler[0]} çözdüm akşam 15 soru daha ${bicimler[0]} çözdüm 3 yanlış`,
+    `bugün 30 soru ${bicimler[0]} 25 soru ${b.bicimler[0]} 20 soru ${c.bicimler[0]} çözdüm`,
+    `rica etsem bugünkü 45 soru ${bicimler[0]} çalışmamı kaydeder misin? 6 yanlışım çıktı.`,
+  ]
+}).flat()
+
+/**
+ * 9. tur yuvaları (katalog → DİKTE BOZULMALARI, Düzeltme, DENEME SONUCU YUVALARI, SOHBET):
+ * gerçek sözcüğe bölünen ders adları ("kimi ya", "fiziki", "edebi") yalnız ardından sayı
+ * ya da "değil + ders" gelirse ders adıdır; noktalı bozuk sayı ("Dürt. Yanlış."); toplamlı
+ * dizi düzeltmesine boş eklenmesi; saat/tarihten sonra bölünmüş "3 4 5" yayını.
+ */
+const DIKTE_ADLARI_TUR9 = [
+  { soz: 'kimi ya', ders: 'Kimya', dersId: 'kimya' },
+  { soz: 'fiziki', ders: 'Fizik', dersId: 'fizik' },
+  { soz: 'edebi', ders: 'Türkçe', dersId: 'turkce' },
+] as const
+const SAYI_YAZIMLARI_TUR9 = [
+  { yazi: '25', deger: 25 },
+  { yazi: 'yirmi beş', deger: 25 },
+  { yazi: 'yirmibeş', deger: 25 },
+  { yazi: 'otuz 2', deger: 32 },
+  { yazi: 'onsekiz', deger: 18 },
+] as const
+const SORU_TUR9_KALIPLARI: KalipTesti[] = [
+  ...DIKTE_ADLARI_TUR9.flatMap(({ soz, ders }) =>
+    SAYI_YAZIMLARI_TUR9.flatMap(({ yazi, deger }) => [
+      { metin: `Rabia ${soz} ${yazi} soru çözdüm üç yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: deger, dogru: deger - 3, yanlis: 3 }] } },
+      { metin: `${soz} ${yazi} soru meş yanış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: deger, dogru: deger - 5, yanlis: 5 }] } },
+      { metin: `${soz}. ${yazi}. Soru. Dürt. Yanlış.`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: deger, dogru: deger - 4, yanlis: 4 }] } },
+    ]),
+  ),
+  ...DIKTE_ADLARI_TUR9.flatMap(({ soz, ders }) =>
+    DIKTE_ADLARI_TUR9.filter((b) => b.ders !== ders).map((b) => ({
+      // "A değil B": düzeltilen ad da gerçek sözcük olabilir; A'ya hiçbir şey yazılmaz.
+      metin: `${soz} 22 soru 4 yanlış yok yok ${soz} değil ${b.soz} 22 soru 4 yanlış`,
+      beklenen: { ...bosCozum(), sorular: [{ ders: b.ders, toplam: 22, dogru: 18, yanlis: 4 }] },
+    })),
+  ),
+  ...DERS_YUVALARI.flatMap(({ ders, bicimler }) => {
+    const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+    return [
+      { metin: `${bicimler[0]} 40 soru 34 doğru 6 yanlış değil 32 doğru 5 yanlış 3 boş`, beklenen: tek(40, 32, 5) },
+      { metin: `${bicimler[0]}. Yirmi sekiz. Soru. Dürt. Yanlış.`, beklenen: tek(28, 24, 4) },
+      { metin: `akşam 9da 3 4 5 ${bicimler[4]} 40 soru çözdüm 3 yanlış`, beklenen: tek(40, 37, 3) },
+      { metin: `10 aralık 2026 tarihinde 3 4 5 ${bicimler[4]} 30 soru çözdüm 2 yanlış`, beklenen: tek(30, 28, 2) },
+      { metin: `${bicimler[4]} 24 soru çözdüm hepsi doğru muydu yok 3 yanlışım var`, beklenen: tek(24, 21, 3) },
+    ]
+  }),
+]
+/** Gerçek sözcük olarak kullanılan "kimi", "fiziki", "edebi" veri değildir (yanlış pozitif yasak). */
+const SORU_TUR9_VERISIZ = [
+  'bugün kimi ya geldi kimi gelmedi',
+  'fiziki olarak çok yoruldum',
+  'edebi eserler okudum biraz',
+  'kimi ya, bunu da sorarsın',
+  'fiziki şartlar kötüydü ama çalıştım',
+  'edebi bir dili var bu kitabın',
+]
+/** Deneme kipinde 9. tur: dikte adları, ayraç düzeltmesi, iç konuşma, sonuç önce + grup/numaralı ad. */
+const DENEME_TUR9_KALIPLARI: { metin: string; sablon: string; dersler: { dersId: string; dogru: number; yanlis: number }[]; toplu?: { grup: string; dogru: number; yanlis: number }[] }[] = [
+  ...DIKTE_ADLARI_TUR9.flatMap(({ soz, dersId }) => [
+    { metin: `Ruby tete ye ${soz} beş doğru iki yalnız`, sablon: 'tyt', dersler: [{ dersId, dogru: 5, yanlis: 2 }] },
+    { metin: `${soz} meş doğru bir yalnız`, sablon: 'tyt', dersler: [{ dersId, dogru: 5, yanlis: 1 }] },
+    { metin: `${soz} 6/1`, sablon: 'tyt', dersler: [{ dersId, dogru: 6, yanlis: 1 }] },
+  ]),
+  ...(['turkce', 'matematik'] as const).flatMap((dersId) => {
+    const ad = dersId === 'turkce' ? 'türkçe' : 'matematik'
+    return [
+      { metin: `${ad} 30/5 değil 32/4`, sablon: 'tyt', dersler: [{ dersId, dogru: 32, yanlis: 4 }] },
+      { metin: `${ad} 30/5 pardon 31/6`, sablon: 'tyt', dersler: [{ dersId, dogru: 31, yanlis: 6 }] },
+      { metin: `${ad} 30 doğru hepsi doğru muydu yok 28 doğru 2 yanlış`, sablon: 'tyt', dersler: [{ dersId, dogru: 28, yanlis: 2 }] },
+      { metin: `${ad}. Yirmi altı. Doğru. Dürt. Yanlış.`, sablon: 'tyt', dersler: [{ dersId, dogru: 26, yanlis: 4 }] },
+    ]
+  }),
+  { metin: 'ydt 62/10 değil 65/8', sablon: 'ydt', dersler: [{ dersId: 'ydt', dogru: 65, yanlis: 8 }] },
+  // Kişi kıyası: güncel sonuç öncesi ders adı korunur; arddaki toplam net bunu değiştirmez (İş 2).
+  ...['kankam', 'arkadaşım', 'kardeşim'].flatMap((kisi) =>
+    ['', ', şimdi 81,75 net geldi', ', geçen denemede 74 netti şimdi 81,75 net geldi', ' toplam 80 net'].map((kuyruk) => ({
+      metin: `${kisi} türkçe 37 yaptı ben 33 doğru 5 yanlış${kuyruk}`,
+      sablon: 'tyt',
+      dersler: [{ dersId: 'turkce', dogru: 33, yanlis: 5 }],
+    })),
+  ),
+  {
+    metin: '16 doğru 3 yanlış sosyal, 13 doğru 3 yanlış fen',
+    sablon: 'tyt',
+    dersler: [],
+    toplu: [{ grup: 'fen', dogru: 13, yanlis: 3 }, { grup: 'sosyal', dogru: 16, yanlis: 3 }],
+  },
+  {
+    metin: '34 doğru 4 yanlış türkçe, 15 doğru 2 yanlış sosyal',
+    sablon: 'tyt',
+    dersler: [{ dersId: 'turkce', dogru: 34, yanlis: 4 }],
+    toplu: [{ grup: 'sosyal', dogru: 15, yanlis: 2 }],
+  },
+  ...(['1', '2'] as const).flatMap((no) => [
+    {
+      metin: `5 doğru 1 yanlış din, 7 doğru 2 yanlış tarih ${no}`,
+      sablon: 'ayt-soz',
+      dersler: [{ dersId: 'din', dogru: 5, yanlis: 1 }, { dersId: `tarih${no}`, dogru: 7, yanlis: 2 }],
+    },
+    {
+      metin: `21 doğru 2 yanlış edebiyat, 8 doğru 1 yanlış tarih ${no}, 5 doğru 1 yanlış coğrafya ${no}`,
+      sablon: 'ayt-soz',
+      dersler: [
+        { dersId: 'edebiyat', dogru: 21, yanlis: 2 },
+        { dersId: `tarih${no}`, dogru: 8, yanlis: 1 },
+        { dersId: `cografya${no}`, dogru: 5, yanlis: 1 },
+      ],
+    },
+  ]),
+]
+/** Kendi sonucu söylenmiş dersin soru sayısını aşan net ders neti olamaz: toplam nettir. */
+const NET_TUR9_KALIPLARI = [
+  { metin: 'türkçe 33 doğru 5 yanlış, şimdi 81,75 net geldi', sablon: 'tyt', net: 81.75 },
+  { metin: 'matematik 30 doğru 6 yanlış 77 net', sablon: 'tyt', net: 77 },
+  { metin: 'kankam türkçe 37 yaptı ben 33 doğru 5 yanlış, geçen denemede 74 netti şimdi 81,75 net geldi', sablon: 'tyt', net: 81.75 },
+  { metin: 'fizik 10 doğru 2 yanlış bugün 52,5 net', sablon: 'ayt-say', net: 52.5 },
+] as const
+/** Denemede doğru ile yanlışın arasına giren etiketsiz sayı belirsizdir: sorulur, yutulmaz. */
+const DENEME_TUR9_SORULANLAR = [
+  'türkçe 30 doğru 34 5 yanlış',
+  'matematik 22 doğru 25 6 yanlış',
+  'türkçe 30 doğru dedim ama 34müş aslında 5 yanlışım var',
+  'türkçe 30 dedim ama 34müş aslında 5 yanlışım var',
+]
+/** Deneme kipinde veri taşımayan sohbet: olumsuz ad listesi ve gelecek zamanlı plan anlaşılmayan değildir. */
+const DENEME_TUR9_VERISIZ = [
+  { metin: 'tarih coğrafya yok', sablon: 'tyt' },
+  { metin: 'tarih ve coğrafya yok', sablon: 'tyt' },
+  { metin: 'kimya yapmadım', sablon: 'tyt' },
+  { metin: 'fizik kimya biyoloji yok', sablon: 'ayt-say' },
+  { metin: 'Ruby yarın ydt denemesine giricem', sablon: 'ydt' },
+  { metin: 'yarın ayt sayısal denemesine gireceğim', sablon: 'ayt-say' },
+] as const
+
+/**
+ * 10. tur yuvaları (katalog → Kesinlik kuralları, TUZAK SAYILAR, DENEME SONUCU YUVALARI):
+ * iyelikli ders adedi ("5 dersimi ekler misin"), sonuç ardında söylenen toplam sahibi
+ * ("toplamda 3 yanlışım çıktı biyolojiden"), testin son N sorusu ("son 10 soruya
+ * yetişemedim"), dersi söylenmemiş "dün N soru çözmüştüm" ve bileşik sınav süresi.
+ */
+const SORU_TUR10_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }) => {
+  const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+  return [
+    { metin: `rica etsem bugünkü 5 dersimi sırasıyla ekler misin: ${bicimler[4]} 30 soru 3 yanlış`, beklenen: tek(30, 27, 3) },
+    { metin: `3 dersimden biri şu ${bicimler[4]} 26 soru çözdüm 2 yanlış`, beklenen: tek(26, 24, 2) },
+    { metin: `sabah 18 soru ${bicimler[0]} çözdüm akşam bir 12 daha ${bicimler[0]} çözdüm toplamda 3 yanlışım çıktı ${bicimler[4]}`, beklenen: tek(30, 27, 3) },
+    { metin: `son 10 soruya yetişemedim vaktim bitti ama ${bicimler[4]} 24 soru çözdüm 3 yanlış`, beklenen: tek(24, 21, 3) },
+    { metin: `${bicimler[4]} 24 soru çözdüm 3 yanlış son beş soruya bakamadım`, beklenen: tek(24, 21, 3) },
+    { metin: `dün 50 soru çözmüştüm bugün ${bicimler[4]} 30 soru çözdüm 2 yanlış`, beklenen: tek(30, 28, 2) },
+    // Ders adı hemen ardında: dün kayıt gününü değiştirmez, kayıttır (07 #106).
+    { metin: `dün 40 soru çözmüştüm ${bicimler[4]}`, beklenen: tek(40, 0, 0) },
+  ]
+})
+/** Kayıt dışı sayı taşıyan, verisiz soru kipi cümleleri: ne kayıt ne "anlayamadım". */
+const SORU_TUR10_VERISIZ = [
+  'dün 50 soru çözmüştüm hedefim 80 soruydu',
+  'dün 30 soru çözmüştüm',
+  'son 10 soruya yetişemedim',
+  'son beş soruya bakamadım',
+]
+/** Deneme kipinde 10. tur: bileşik sınav süresi ve testin son N sorusu sorulmaz. */
+const DENEME_TUR10_KALIPLARI = (['türkçe', 'matematik'] as const).flatMap((ad) => {
+  const dersId = ad === 'türkçe' ? 'turkce' : 'matematik'
+  return [
+    `bugün denemenin 2 saat 45 dakika başında oturdum ${ad} 30 doğru 5 yanlış`,
+    `deneme 2 saat 30 dakika sürdü ${ad} 30 doğru 5 yanlış`,
+    `${ad} 30 doğru 5 yanlış son 8 soruya yetişemedim bile`,
+    `${ad}de son 6 soruya hiç bakamadım 30 doğru 5 yanlış`,
+  ].map((metin) => ({ metin, dersler: [{ dersId, dogru: 30, yanlis: 5 }] }))
+})
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
   it.each(ZINCIR_KALIPLARI)('soru zinciri: $metin', ({ metin, beklenen }) => {
     const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
     expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_DUZELTME_KALIPLARI)('soru düzeltme/sıra: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(DOGRUSU_BELIRSIZ)('belirsiz doğrusu sorulur: $metin', ({ metin, ders }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([{ ders, toplam: 20, dogru: 0, yanlis: 0 }])
+    expect(cozum.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each(DENEME_DUZELTME_KALIPLARI)('deneme düzeltme/sıra: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.sorular).toEqual(beklenen.sorular)
+    expect(cozum.deneme).toEqual(beklenen.deneme)
+    expect(cozum.anlasilmayan).toEqual(beklenen.anlasilmayan)
+  })
+
+  it.each(SORU_TUR7_KALIPLARI)('soru 7. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(DENEME_TUR7_KALIPLARI)('deneme 7. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    const dersSirali = (d: SesliCozum['deneme']) => (d ? { ...d, dersler: [...d.dersler].sort((x, y) => x.dersId.localeCompare(y.dersId)) } : d)
+    expect(cozum.sorular).toEqual(beklenen.sorular)
+    expect(dersSirali(cozum.deneme)).toEqual(dersSirali(beklenen.deneme))
+    expect(cozum.anlasilmayan).toEqual(beklenen.anlasilmayan)
+  })
+
+  it.each(NET_TUR7_KALIPLARI)('deneme net 7. tur: $metin', ({ metin, sablon, net }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.toplamNet).toBe(net)
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_GUNLUK_TUR7)('deneme kipinde günlük soru yönlendirilir: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.yanlisYer).toBe('soru')
+    expect(cozum.anlasilmayan).toEqual([])
+    expect(cozum.deneme?.dersler).toEqual([])
+  })
+
+  it.each(SORU_TUR8_KALIPLARI)('soru 8. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR8_SORULANLAR)('soru 8. tur, sorulur: $metin', ({ metin, ders, kalan }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular.filter((s) => s.ders === ders)).toEqual([])
+    expect(cozum.sorular).toEqual(kalan)
+    expect(cozum.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each(NET_TUR8_KALIPLARI)('deneme net 8. tur: $metin', ({ metin, sablon, net }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.toplamNet).toBe(net)
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_TUR8_KALIPLARI)('deneme 8. tur: $metin', ({ metin, sablon, dersler }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    const sirala = (d: { dersId: string }[]) => [...d].sort((x, y) => x.dersId.localeCompare(y.dersId))
+    expect(sirala(cozum.deneme?.dersler ?? [])).toEqual(sirala(dersler))
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_GUNLUK_TUR8)('deneme kipinde 8. tur günlük soru yönlendirilir: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.yanlisYer).toBe('soru')
+    expect(cozum.anlasilmayan).toEqual([])
+    expect(cozum.deneme?.dersler).toEqual([])
+  })
+
+  it.each(SORU_TUR9_KALIPLARI)('soru 9. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR9_VERISIZ)('soru 9. tur, gerçek sözcük veri değildir: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([])
+  })
+
+  it.each(DENEME_TUR9_KALIPLARI)('deneme 9. tur: $metin', ({ metin, sablon, dersler, toplu }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    const sirala = <T extends { dersId?: string; grup?: string }>(d: T[]) => [...d].sort((x, y) => (x.dersId ?? x.grup ?? '').localeCompare(y.dersId ?? y.grup ?? ''))
+    expect(sirala(cozum.deneme?.dersler ?? [])).toEqual(sirala(dersler))
+    expect(sirala(cozum.deneme?.toplu ?? [])).toEqual(sirala(toplu ?? []))
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(NET_TUR9_KALIPLARI)('deneme net 9. tur: $metin', ({ metin, sablon, net }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.toplamNet).toBe(net)
+    expect(cozum.deneme?.dersler.length).toBe(1)
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_TUR9_SORULANLAR)('deneme 9. tur, sorulur: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.deneme?.dersler).toEqual([])
+    expect(cozum.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each(DENEME_TUR9_VERISIZ)('deneme 9. tur, veri taşımayan sohbet: $metin', ({ metin, sablon }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.dersler).toEqual([])
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(SORU_TUR10_KALIPLARI)('soru 10. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR10_VERISIZ)('soru 10. tur, kayıt dışı sayı sorulmaz: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([])
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(DENEME_TUR10_KALIPLARI)('deneme 10. tur: $metin', ({ metin, dersler }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.deneme?.dersler).toEqual(dersler)
+    expect(cozum.anlasilmayan).toEqual([])
   })
 
   it('en az 1200 cümle üretir; tüm ders ve çekim yuvaları kapsanır', () => {

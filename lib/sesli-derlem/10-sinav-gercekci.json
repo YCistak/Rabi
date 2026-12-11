@@ -2104,10 +2104,10 @@
     ],
     "toplu": [],
     "toplamNet": null,
-    "anlasilmayanVar": true,
+    "anlasilmayanVar": false,
     "yanlisYer": null,
     "fazlaSoru": [],
-    "not": "süre kuralı"
+    "not": "süre kuralı; 10. turda düzeltildi: denemenin sürdüğü süre (bileşik '2 saat 45 dakika sürdü' de) sınav anlatımıdır, sorulmaz (katalog: sınav süresi)"
   },
   {
     "metin": "mat 30d 5y fizik 6d 1y kimya 5d 2y biyo 6d",

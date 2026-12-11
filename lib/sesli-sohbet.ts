@@ -15,6 +15,7 @@ import {
   type SesliKip,
   type SesliSoru,
   type TopluGrup,
+  RABI_ADLARI,
 } from './sesli-giris'
 import { SESLI_AD_TABLOSU, type SesliAd } from './sesli-adlar'
 import { sadelestir } from './metin'
@@ -63,6 +64,8 @@ export type SohbetNiyeti =
   | 'bilmiyorum'
   | 'gec'
   | 'bekle'
+  | 'kayit'
+  | 'net'
 
 /** Her niyetin cevap ailesi; cümleler `lib/sesli-cevap-havuzu.ts` içindedir. */
 const SOHBET_AILESI: Record<SohbetNiyeti, CevapAilesi> = {
@@ -80,6 +83,8 @@ const SOHBET_AILESI: Record<SohbetNiyeti, CevapAilesi> = {
   bilmiyorum: 'bilmiyorum',
   gec: 'gec',
   bekle: 'bekle',
+  kayit: 'kayit',
+  net: 'net',
 }
 
 /** Deneme kipinde aynı niyetin denemeye uygun ailesi; olmayanlar genel aileyi kullanır. */
@@ -89,6 +94,8 @@ const DENEME_SOHBET_AILESI: Partial<Record<SohbetNiyeti, CevapAilesi>> = {
   bitti: 'denemeBitti',
   plan: 'denemePlan',
   gec: 'denemeGec',
+  kayit: 'denemeKayit',
+  net: 'denemeNet',
 }
 
 /**
@@ -122,7 +129,7 @@ const SORU_YOK = /\b(?:bugun|hic)(?: de)? (?:soru|test) yok\b/
 // Veri taşımayan kısa cevaplar (sesli-konusma-kaliplari.md → SOHBET). Klavye
 // kısaltmaları (`slm`, `tşk`, `tmm`, `eyv`) aynı niyetin yazımıdır.
 const MORAL_SOZU =
-  /(?:yoruldum|sikildim|canim sikkin|yapamiyorum|motivasyonum yok|stresliyim|moral\w* (?:cok |hic )?bozu|moralim sifir|kotu gecti|berbat|rezalet|felaket|uzgunum|uzuldum|bunaldim|daraldim|mahvoldum|tukendim|beceremiyorum|kafam karisik)/
+  /(?:moral\w* (?:yerlerde|yerde|dibe vurdu|dipte|alt ust)|\w+(?:asim|esim) gelmiyor|yoruldum|sikildim|canim sikkin|yapamiyorum|motivasyonum yok|stresliyim|moral\w* (?:cok |hic )?bozu|moralim sifir|kotu gecti|berbat|rezalet|felaket|uzgunum|uzuldum|bunaldim|daraldim|mahvoldum|tukendim|beceremiyorum|kafam karisik)/
 const YARDIM_SOZU =
   /(?:ne yapabilirsin|nasil kullan|yardim|\bne (?:yaz(?!ik)\w*|soyle\w*|diy\w*|deyi\w*|demem\w*|demeli\w*|dicem)|\bnasil (?:yap(?:iyoruz|iyorum|ilir|iliyor|acagim|icam|alim)|calisiyor|yaz\w*|soyle\w*|anlat\w*)|^anlamadim\b|ornek ver)/
 /** Sayıyı hatırlamıyor ya da sonraya bırakıyor ("kaç yanlış hatırlamıyorum", "yanlışları sonra söylerim"). */
@@ -132,15 +139,21 @@ const TESEKKUR_SOZU = /(?:sag ?ol|saol|tesekkur|eyvallah|\beyv\w*|\beyw\b|\btsk\
 const VEDA_SOZU =
   /(?:gorusuruz|iyi geceler|bay bay|hosca kal|\bkactim\b|\bkaciyorum\b|\bkacayim\b|\bgidiyorum\b|\bgitmem lazim\b|\byatiyorum\b|\bbye\b)/
 const SELAM_SOZU = /(?:merhaba|selam|naber|\bhey\b|gunaydin|iyi aksamlar|\babi\b|\bkanka\b|\bhocam\b|\bslm\b|\bmrb\b|\bmrhb\b)/
-const BITTI_SOZU =
-  /^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\s+){0,2}(?:bu kadar(?:di)?|o kadar(?:di)?|bitti|baska(?:\s+(?:bir\s+sey|ders|soru))?\s+yok|(?:yok|hayir)\s+baska(?:\s+(?:bir\s+sey|ders|soru))?|hepsi\s+bu(?:\s+kadar)?|yok(?:\s+yok)?|hayir)$/
+const BITTI_KAPANISI =
+  '(?:(?:bugunluk\\s+|simdilik\\s+)?(?:bu|o)\\s+kadar(?:di)?(?:\\s+yeter)?|bitti|baska(?:\\s+(?:bir\\s+sey|ders|soru))?\\s+yok|(?:yok|hayir)\\s+baska(?:\\s+(?:bir\\s+sey|ders|soru))?|hepsi\\s+bu(?:\\s+kadar)?|yok(?:\\s+yok)?|hayir)'
+// İki kapanış art arda da gelir: "şimdilik bu kadar başka soru yok", "başka bir şey yok bugünlük bu kadar".
+const BITTI_SOZU = new RegExp(
+  `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?$`,
+)
 /** Denemede kalan dersleri boş bırakmak ("diğerlerini boş bıraktım") kapanıştır; boş ders kaydı yazılmaz. */
 const KALANI_BOS_SOZU = /\b(?:digerleri\w*|otekiler\w*|kalanlar\w*|kalan dersler\w*|gerisi\w*|geri kalan\w*)\s+(?:(?:hep|hepsi\w*|de|da|tamamen)\s+)?bos\b/
-const ONAY_SOZU =
-  /^(?:evet|evt|evet evet|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|aynen|he|hee|hi hi|tabi|tabii)$/
+const ONAY_KOKU = '(?:evet|evt|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|anlastik|aynen(?: oyle)?|he|hee|hi hi|tabi|tabii)'
+// Onay sözleri üçe kadar art arda gelebilir: "peki tamam", "tamamdır anladım", "evet evet".
+const ONAY_SOZU = new RegExp(`^${ONAY_KOKU}(?:\\s+${ONAY_KOKU}){0,2}$`)
 /** Sorulan dersi atlamak ("geç", "onu geç", "pas"): bağlamı da kapatır. */
-const GEC_SOZU =
-  /^(?:(?:onu|bunu|sunu|o|bu|tamam|neyse)\s+)*(?:gec|gecelim|gec gitsin|pas|pas gec|pasla|atla|atlayalim|bos ver|bosver|sonrakine gec)$/
+// Atlama sözleri art arda da gelir: "boşver onu geçelim", "onu boşver geçelim".
+const GEC_KOKU = '(?:gec|gecelim|gec gitsin|pas|pas gec|pas gecelim|pasla|atla|atlayalim|bos ver|bosver|sonrakine gec)'
+const GEC_SOZU = new RegExp(`^(?:(?:onu|bunu|sunu|o|bu|tamam|neyse)\\s+)*${GEC_KOKU}(?:\\s+(?:onu|bunu|sunu|${GEC_KOKU}))*$`)
 /** Bekleme ve dolgu ("hmm", "bi dakika", "dur bakayım", "tamam buldum karneyi"). */
 const BEKLE_DOLGU = /^(?:(?:h?m+|i+|e+|e+m+|hi+|a+h?|ha+|sey|ya+)\s*)+$/
 const BEKLE_SOZU =
@@ -158,6 +171,22 @@ function adListesiYokMu(sade: string): boolean {
   return adlar !== null && adlar.length > 0
 }
 
+/** "Kaydettin mi?", "yazdın mı hepsini": kaydın durumunu soruyor. */
+const KAYIT_SORUSU = /\b(?:kaydett?|yazd|ekled|not ald|isled)(?:in|iniz) m[iu]\b|\b(?:kaydedildi|kaydoldu|yazildi|eklendi) m[iu]\b/
+/** "Kaç net yaptım sence?": neti Rabi'ye soruyor. */
+const NET_SORUSU = /\bkac net\b|\bnetim kac\b/
+
+/**
+ * Baştaki ve sondaki hitabı ("rabi kaydettin mi", "kaydettin mi rabi") atar: başa/sona
+ * bağlı niyet desenleri (onay, geç, bitti) hitapla bozulmasın.
+ */
+function hitapsiz(sade: string): string {
+  const sozcukler = sade.split(' ')
+  while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler[0]!)) sozcukler.shift()
+  while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler.at(-1)!)) sozcukler.pop()
+  return sozcukler.join(' ')
+}
+
 /** Gündelik sohbeti, veriyi çözmeye çalışmadan kısa niyetlere ayırır. */
 export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
   if (yalnizIsaretMi(metin)) {
@@ -167,14 +196,16 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
     if (/^[\s?¿.…!]*\?[\s?¿.…!]*$/u.test(metin)) return 'yardim'
     return 'onay'
   }
-  const sade = sohbetSade(metin)
+  const sade = hitapsiz(sohbetSade(metin))
   if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || SORU_YOK.test(sade) || OLUMSUZ_CALISMA.test(sade) || adListesiYokMu(sade)) return 'cozmedim'
   if (MORAL_SOZU.test(sade)) return 'moral'
   if (YARDIM_SOZU.test(sade)) return 'yardim'
+  if (KAYIT_SORUSU.test(sade)) return 'kayit'
+  if (NET_SORUSU.test(sade)) return 'net'
   if (BILMIYORUM_SOZU.test(sade)) return 'bilmiyorum'
   if (TESEKKUR_SOZU.test(sade)) return 'tesekkur'
   if (VEDA_SOZU.test(sade)) return 'veda'
-  if (/(?:orada misin|burada misin)/.test(sade)) return 'orada'
+  if (/(?:or(?:a)?da misin|bur(?:a)?da misin|(?:duyuyor|dinliyor) musun)/.test(sade)) return 'orada'
   if (/(?:nasilsin|ne haber|iyi misin)/.test(sade)) return 'hal'
   if (GEC_SOZU.test(sade)) return 'gec'
   if (BEKLE_DOLGU.test(sade) || BEKLE_SOZU.test(sade)) return 'bekle'
@@ -193,7 +224,7 @@ function gelecekZamanMi(metin: string): boolean {
 
 /** Yalnız sohbet edilen (veri taşımayan) cümlede kalan niyetler; veri özetinin başına gelmez. */
 const YALNIZ_VERISIZ_NIYETLER: ReadonlySet<SohbetNiyeti> = new Set([
-  'cozmedim', 'moral', 'yardim', 'onay', 'bitti', 'plan', 'bilmiyorum', 'gec', 'bekle',
+  'cozmedim', 'moral', 'yardim', 'onay', 'bitti', 'plan', 'bilmiyorum', 'gec', 'bekle', 'kayit', 'net',
 ])
 
 function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, kip?: SesliKip): string {

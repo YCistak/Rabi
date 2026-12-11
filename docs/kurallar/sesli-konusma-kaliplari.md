@@ -95,7 +95,8 @@ sonucu değildir; sınır ya da anlaşılmayan parça da üretmez.
 
 **Numaralı AYT dersleri:** `tarih 1`, `tarih bir`, `tarih1`, `tarih-1`,
 `birinci tarih`, `tarih ikide`, `coğrafya ikiden`, `ikinci coğrafya`, `coğ 2`
-→ `tarih1`/`tarih2`/`cografya1`/`cografya2`. Numaranın ardından sonuç etiketi
+→ `tarih1`/`tarih2`/`cografya1`/`cografya2`. Ad tablosundaki bozuk biçimler de numara
+alır (`cografiya bir 5 doğru` → `cografya1`). Numaranın ardından sonuç etiketi
 gelirse (`tarih 1 yanlış`, `tarih 1 de 3 ye`) ya da ardında hiç sayı yoksa
 numara sonuç sayısıdır, ad değil. Sözel'de yalın `tarih`/`coğrafya` iki teste
 gidebildiği için belirsizdir (anlaşılmayan); EA'da tek teste gider. TYT gibi
@@ -111,6 +112,11 @@ yaklaşık söylenen sayıyı öğrencinin verdiği tam sayı olarak yazar. Raka
 onluk/yüz/bin yazımıyla başlayan bir sayının hemen önündeki `bir` (`akşam bir 20
 daha`, `bir yirmi soru`) belirsiz belirteçtir, `1` sayısına çevrilmez (yalnız
 ardışık aralık `bir iki tane` korunur).
+Sayı ya da ders adından sonra gelmeyen yalın `bir`, ardından sonuç etiketi, adet/süre
+birimi (`soru`, `tane`, `test`, `net`, `saat`, `düzine`…) ya da sayı gelmiyorsa
+tanımlıktır: `tam bir maratondu`, `bir türkçeden 40 soru` 1 değildir (1 sayılınca
+sonraki derse kayıp bütün sayıları kaydırıyordu). `kimya bir`, `tarih bir dokuz doğru`,
+`bir yanlış`, `bir düzine` sayıdır.
 
 ### SONUÇ
 
@@ -196,6 +202,7 @@ her zaman açık olan bugünün kaydına gider.
 | önden etiket | `kimya 25 soru yanlışım 3` | Kimya 25, 22 doğru, 3 yanlış |
 | oran | `kimyadan 30 soru çözdüm yarısı yanlış` | Kimya 30, 15 doğru, 15 yanlış |
 | olumsuz ders | `kimya yapmadım biyoloji 10 doğru`, `fizik 30 kimya 0` | Kimya kaydı yok, anlaşılmayan da yok |
+| sonuç önce, ders sonda | `18 doğru 3 yanlış 4 boş fizik, 20 doğru 2 yanlış kimya` | Fizik 25/18/3; Kimya 22/20/2 — yalnız son dersin ardında sayı yoksa, her dersin önünde yalnız etiketli sonuç (toplamsız) varsa ve ad sonucun hemen ardındaysa; `40 soru çözdüm matematik 30 fizik` belirsizdir |
 | deneme çerçevesi | `AYT sayısal denemesinde matematik 25 doğru 5 yanlış` | AYT sayısal; Matematik 25 doğru, 5 yanlış |
 | toplam deneme neti | `TYT denemesinden 87 netim var` | TYT, toplam 87 net; derslere dağıtılmaz |
 
@@ -229,7 +236,9 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
   tekrarıdır, tek derstir.
 - Baştaki genel toplam (`toplamda 100 soru`), derslere dağıtılan sayıların
   toplamına eşitse ayrı kayıt değildir; eşit değilse parça sorulur.
-- `N ders çalıştım` ders adedidir, soru sayısı değildir; sonraki derse kaymaz.
+- `N ders çalıştım` ders adedidir, soru sayısı değildir; sonraki derse kaymaz. İyelikli
+  biçimi de öyledir (`bugünkü 5 dersimi sırasıyla ekler misin: coğrafyadan 22 soru…`,
+  `3 dersimden biri`); 5 sayılınca bütün sayılar bir sonraki derse kayıyordu (10. tur).
 - Sessiz kayıp yoktur: dersi olmayan sayı/sonuç (`30 doğru 5 yanlış`, `40`),
   sayısı olmayan ders (`matematik 40 fizik`, tek başına `matematik`), test ya da
   süre adedi `anlasilmayan`a gider. Olumsuz ya da gelecek zamanlı ders sözü
@@ -257,7 +266,7 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 
 | Aile | Örnek | Beklenen |
 | --- | --- | --- |
-| yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `3D matematik`, `ydt 3D: 63 d 11 y`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz |
+| yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `akşam 9da 3 4 5 türkçeden 40 soru`, `10 aralık 2026 tarihinde 3 4 5 türkçeden`, `3D matematik`, `ydt 3D: 63 d 11 y`, `ydt 3D 6. deneme: 71 d`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz |
 | sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası`, `föy 5 ten`, `sayfa 45 ile 52 arası` | kayda girmez (`fasikülünden 40 soru` adettir) |
 | yayın + sınıf | `eis 12 mat`, `palme 11 kimya` | yayın adının ardındaki 9–12 sınıftır |
 | saat / tarih / yıl | `saat 9dan 11e kadar`, `dokuzdan on bire kadar`, `akşam 8'de`, `akşam 8 gibi`, `8den beri`, `3te başladım 6ya kadar`, `2de biyolojiye geçtim`, `7 buçukta`, `8.30 da oturdum`, `10.30 a kadar`, `10:15`, `09:00-10:30`, `akşam 6 ile 9 arası`, satır/ayraç başında `10-12 mat 50 soru / 13-15 fizik`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez; ders adı yerinde kalır. Hâl eki ya da saat sözü olmayan `31.25` ondalıktır (sorulur); `fizik 20-4` sonuçtur; ardından soru/sonuç gelen `30 ile 40 arası soru` miktardır |
@@ -268,15 +277,22 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | puan / yüzdelik | `tyt puanım 412,5 geldi`, `%0.5'e girdim`, `yüzde 1,2 dilimdeyim`, `binde 8'e girdim` | denemede tuzak sayıdır; ondalık diye sorulmaz |
 | ondalık | `türkçe 31,25` | sorulur (net mi, ne?) |
 | yalnız tuzak | `345'i bitirdim`, `80. sayfaya geldim` | veri yok; mesaj sorulur |
-| yalnız kayıt dışı sayı | `geçen denemeye göre 7 net arttım`, `ortalamam 75 net`, `tyt puanım 412,5 geldi`, `yüzde 1,2 dilimdeyim` | anlaşılmayan değil; Rabi "anlayamadım" demez, sayıyı kayda geçirmediğini söyleyip asıl sonucu sorar |
-| adet sözü | `3 sayfa paragraf`, `bir deste matematik`, `iki fasikül fizik`, `yarım düzine test` | test adedi gibi: başka soru sayısı yoksa sorulur (`bir düzine` = `12`) |
+| sıklık | `matematiğe iki kez oturdum`, `fizik ve kimyaya ikişer kez döndüm`, `3 defa` | kayda girmez; ardından sayı gelen `2 kere 15 soru` (çarpım olabilir) sorulur |
+| duygu sözü | `moralim sıfır`, `motivasyonum 0` | kayda girmez |
+| tarih sözü | `14 kasım 2026 tarihinde`, `12.05.2026 tarihli` | `tarihinde/tarihli` Tarih dersi değildir |
+| deneme adı numarası | `limit 2. ayt denemesi`, `töder 6. tyt denemesinde`, `bilgi sarmal 5. ayt sayısal denemesinde`, `özdebir tg-9` | sınav adından önceki sıra sayısı ve önündeki yayın adı (konu adı `limit` dahil) kayda girmez; soru kipinde yalnız Denemeler'e yönlendirilir |
+| yalnız kayıt dışı sayı | `geçen denemeye göre 7 net arttım`, `ortalamam 75 net`, `tyt puanım 412,5 geldi`, `yüzde 1,2 dilimdeyim`, `dün 50 soru çözmüştüm hedefim 80 soruydu`, `hedefim 80 soruydu ama olmadı`, `son 10 soruya yetişemedim` | anlaşılmayan değil; Rabi "anlayamadım" demez, sayıyı kayda geçirmediğini söyleyip asıl sonucu sorar. Geride başka söz kalsa da böyledir: yalnız yayın/sıra/saat gibi adlandırıcı tuzak (`345'i bitirdim`) mesajı sorulur kılar; kıyas, hedef, geçmiş, puan, yüzdelik ve durum sözü kılmaz (10. tur) |
+| durum sözü | `son 10 soruya yetişemedim`, `son 6 soruya hiç bakamadım`, `son beş soruya vaktim kalmadı` | testin son N sorusu çözülen adet değildir: ardından (en çok iki söz içinde) `yetiş-`, `bakama-`, `vakit`, `zaman`, `süre … kalmadı/yetmedi/bitti` gelirse iki kipte kayıt dışıdır, sorulmaz; yanındaki ders sonucu kalır |
+| dersi söylenmemiş dünkü adet | `dün 50 soru çözmüştüm`, `dün 30 tane çözmüştüm bugün fizikten 20` | `-mıştı` kipindeki dünkü adet arka plandır, kayıt dışı. Ders adı arada ya da hemen ardındaysa (`dün 50 fizik çözmüştüm`, `dün 50 soru çözmüştüm matematikten`) kayıttır: `dün` kayıt gününü değiştirmez |
+| adet sözü | `3 sayfa paragraf`, `bir deste matematik`, `iki fasikül fizik`, `yarım düzine test`, `limit testi 2 tane`, `paragraf testinden 3 tane` | test adedi gibi: başka soru sayısı yoksa sorulur (`bir düzine` = `12`); ardda söylenen test adedi (`testi N tane`) `N test`tir, soru sayısı değil |
+| çalışma adedi | `şu iki çalışmamı ekler misin: paragraftan 32 soru…` | ders adedi gibi kayda da anlaşılmayana da girmez |
 
 Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 
 | Söyleyiş | Örnek | Beklenen |
 | --- | --- | --- |
 | test × soru | `2 test 24'er soruluk`, `3 test 12şer soru 5 yanlış`, `24'er soruluk 2 test` | 48 / 36 (31/5) |
-| her test / her biri | `kimyadan 3 test her test 12 soru`, `test 5 ve test 6 her biri 13 soru`, `test 4 test 5 test 6 hepsi 12 soru` | 36 / 26 / 36 |
+| her test / her biri | `kimyadan 3 test her test 12 soru`, `test 5 ve test 6 her biri 13 soru`, `test 4 test 5 test 6 hepsi 12 soru`, `limit testi 2 tane her biri 14 soru` | 36 / 26 / 36 / 28 |
 | biri … biri | `2 test biri 12 biri 16 soru` | 28 |
 | çarpı / artı | `2x15 soru`, `mat 20+20`, `mat 20+5 doğru` (iki kipte) | 30 / 40 / 25 doğru |
 | üleştirilen sonuç | `fizik ve kimyadan onar soru 2şer yanlış` | her biri 10/8/2 |
@@ -285,7 +301,7 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | dağıtım | `toplam 80 soru mat 50 gerisi fizik`, `70 soru 40'ı türkçe kalanı tarih`, `60 soru yarısı kimya yarısı biyoloji` | kalan/yarı hesaplanır |
 | tutmayan toplam | `toplam 80 soru mat 50 fizik 20` | 50 ve 20 yazılır, genel toplam sorulur |
 | o kadar / aynı | `matematik 40 fizik de o kadar`, `fizik 20 soru 4 yanlış kimya da aynı` | toplam / toplam+sonuç kopyalanır |
-| N daha | `sabah 20 matematik çözdüm akşam 20 daha` | aynı derse eklenir (40) |
+| N daha | `sabah 20 matematik çözdüm akşam 20 daha`, `mat 30 soru çözdüm akşam bir 20 daha çözdüm` | aynı derse eklenir (40 / 50); `daha`lı sayı `mat 40 soru 32`deki belirsiz çıplak sayı sayılmaz |
 | dün / gelecek | `dün 50 fizik çözmüştüm bugün de 30`, `dün 40 bugün 60 matematik`, `dünkü 30'a ek bugün 20 daha matematik`, `yarın 50 fizik çözeceğim bugün kimya 30`, `yarın 50 fizik çözsem yeter mi` | yalnız bugünkü sayı; gelecek/varsayım cümlesi kayıt dışı |
 | bugünden önceki sayı | `son 3 günde 300 soru çözdüm bugün de mat 50` | bugünkü ders yazılır; önceki belirsiz sayı sorulur |
 | aralık | `iki üç tane yanlışım var`, `iki üç test` | belirsiz miktar: toplam yazılır, sonuç sorulur |
@@ -294,7 +310,7 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | bölüm yanlışları | `ingilizce 40 soru kelime 3 yanlış gramer 2 yanlış`, `matematik 30 soru geometri 3 yanlış problem 2 yanlış` | hemen öndeki `DERS N soru`nun bölümleriyse yanlışlar toplanır (40/35/5); başka dersin bölümü ayrı kalır |
 | iki noktalı etiket | `mat:40 d:33 y:7` | `d:`/`y:` ardındaki sayınındır (40/33/7) |
 | ders-ekli sonuç listesi | `coğrafya 30 soru tarih 30 soru … coğrafyada 4 tarihte 3 felsefede 2 yanlış` | sondaki etiket her sayınındır (30/26/4, 30/27/3, 20/18/2); listedeki bütün dersler önce anılmış olmalı |
-| toplam sonucu | `paragraf 40 dil bilgisi 20 toplam 6 yanlış` | aynı dersin bölümleriyse tek kayıt (Türkçe 60/54/6); farklı derslerse (`mat 40 fizik 20 toplam 6 yanlış`) sonuç sorulur, hiçbir derse yazılmaz |
+| toplam sonucu | `paragraf 40 dil bilgisi 20 toplam 6 yanlış`, `matematikten 20 … kimyadan 25 soru 3 yanlış … matematikten 15 daha … bütün matematikten toplam 5 yanlış` | aynı dersin bölümleriyse tek kayıt (Türkçe 60/54/6); sonuçtan önce ders adı söylenmişse (`bütün matematikten toplam`) o dersin yalnız toplamlı bütün kayıtlarınındır (Matematik 35/30/5); farklı derslerse (`mat 40 fizik 20 toplam 6 yanlış`) sonuç sorulur, hiçbir derse yazılmaz. Ad sonuçtan **sonra** da gelebilir: `sabah 18 soru biyoloji … akşam bir 12 daha biyoloji … toplamda 3 yanlışım çıktı biyolojiden` → Biyoloji 30/27/3 (sonuçla ad arasında yalnız `çıktı/var/oldu/geldi`; o dersin kayıtlarından biri kendi sonucunu taşıyorsa uygulanmaz; 10. tur) |
 | sırayla | `mat 60 soru, fizik 30 soru, kimya 20 soru. yanlışlar sırayla 10 5 3` | sayı adedi ders adedine eşit, her dersin yalnız toplamı varsa sırayla dağılır |
 | kalan tekrarı | `türkçe 40 soru 2'si boş kalan 38'in 5'i yanlış` | `kalan 38` 40 − 2 ile tutarlıysa yeniden söyleyiştir (40/33/5); tutmazsa sorulur |
 | dünle kıyas | `dün 40 matematik çözmüştüm bugün dünden 10 fazla` → 50; `bugün mat 60 dünden 15 fazla` → 60; `dünkünden 2 az yanlışım var`; `dün 20 bugün iki katı 40` | dünkü tek sayı ve bugün başka sayı yoksa bugünkü kesin hesaplanır; aksi hâlde kıyas sözü kayda girmez, sorulmaz. Sonuç kıyası hiç hesaplanmaz |
@@ -316,22 +332,25 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 | --- | --- | --- |
 | tek etiketli sonuç | `türkçe 20 doğru matematik 20 yanlış` | Türkçe 20/0, Matematik 0/20 |
 | etiket önce | `türkçede doğrum 30 yanlışım 6`, `doğru sayısı 31 yanlış sayısı 7` | 30/6, 31/7 |
-| sonuç önce, ders sonda | `yanlış 5 doğru 30 türkçe` | Türkçe 30/5 |
+| sonuç önce, ders sonda | `yanlış 5 doğru 30 türkçe`, `16 doğru 3 yanlış sosyal, 13 doğru 3 yanlış fen`, `5 doğru 1 yanlış din, 7 doğru 2 yanlış tarih 2` | Türkçe 30/5; grup adları (sosyal/fen) da bu düzende sonda gelebilir; sonucun ardında virgül/nokta/metin sonu ile kapanan numaralı ad (`tarih 2`) addır, `2` sayı değildir |
 | yanlış yok | `hiç yanlış yapmadım 37 doğru` | 37/0 |
 | ortak etiket | `tarih 3 coğrafya 4 din 4 doğru` | her biri N/0 |
 | tamamen boş | `fenin hepsini boş bıraktım`, `matematiği hiç yapmadım` | 0/0 (toplu ya da ders) |
-| yapılmayan / başlık | `kimya yapmadım`, `fene girmedim`, `fenden fizik 4 doğru…` | ad kayıt dışı, anlaşılmayan değil |
+| yapılmayan / başlık | `kimya yapmadım`, `fene girmedim`, `fenden fizik 4 doğru…` | ad kayıt dışı, anlaşılmayan değil; `biyoloji 4 doğru 1 yanlış kimya yapmadım`da olumsuz yüklemli ad öndeki sonucu almaz (yalnız `yaptım/çözdüm` gibi olumlu yüklem "sonuç önce" düzenidir) |
 | alt bölüm | `geometri 8 doğru 2 yanlış matematik 20 doğru 6 yanlış` | Matematik 28/8 (soru sayısını aşmıyorsa) |
 | toplam net | `toplam netim 85`, `toplam 80 net`, `ydt'den 60 net` | toplamNet |
 | boşlu sonuç | `matematik 20 doğru 5 yanlış 2 boş`, `20D5Y2B`, `2 boşum var 30 doğru 5 yanlış`, `boş 4`, `fen 10 doğru 4 yanlış 2 boş` | 20/5 (boş kaydedilmez) |
 | boş yok | `boşum yok`, `hiç boş bırakmadım`, `boşları saymadım` | sonucu değiştirmez |
 | boş + gerisi doğru | `türkçede 2 boş bıraktım gerisi doğru`, `fen 4 boş 2 yanlış gerisi doğru` | kalanı doğru (`soruSayisi − b − y`) |
 | N'de N / N'ta N | `matematik 40ta 40`, `türkçe 40ta 37 3 yanlış`, `tarih 12de 11`, `sosyal 20 de 20` | M sorudan K doğru (+ varsa Y yanlış) |
+| doğru ile yanlış arasında etiketsiz sayı | `türkçe 30 doğru 34 5 yanlış`, `türkçe 30 doğru dedim ama 34müş aslında 5 yanlışım var`, `türkçe 30 dedim ama 34müş … 5 yanlışım var` | ikinci doğru mu düzeltme mi bilinmez: sorulur (30/5 sessizce yazılmaz). Sayı soru sayısı ya da `d + y + b` ise, ardında `soru/tane/test` varsa ya da dizinin dışındaysa (`deneme 2:`, `1. sıradayım`) bu kural uygulanmaz |
 | ders sonucu + ders neti | `türkçe 36 doğru 4 yanlış 35 net`, `edebiyat 21 doğru 3 yanlış 20,25 net` | `d − y/katsayı` ile tutarlıysa net sessizce yutulur, tutarsızsa anlaşılmayan |
 | kıyas / ortalama / hedef / başkası | `geçen denemeden 5 net fazla`, `ortalamam 75 net`, `hedefim 95 net ama 84 net geldi`, `önceki 64.5 şimdi 70.75 net`, `geçen deneme türkçe 28 doğruydu bu sefer 33 doğru 5 yanlış`, `hedefim matematikte 30 doğru ama 24 doğru 9 yanlışta kaldım`, `kankam türkçe 36 yaptı ben 31 doğru 7 yanlış`, `sınıf ortalaması 62 net benimki 71` | kıyas/ortalama/hedef/başkası sözü yalnız ardındaki ilk sonucu/neti atlar (güncel sonuç öncesi ders adı korunur), varsa güncel sonuç alınır |
+| kişi kıyasında ders adı (tek kural) | `kankam türkçe 37 yaptı ben 33 doğru 5 yanlış`, `… ben 33 doğru 5 yanlış, şimdi 81,75 net geldi`, `… geçen denemede 74 netti şimdi 81,75 net geldi` | kıyastaki ders adının ardından `ben` + güncel D/Y geliyorsa ad güncel sonucundur (Türkçe 33/5): Türkçede `X türkçe 37 yaptı ben 33` öznesi düşmüş karşılaştırmadır, ders ortaktır. Kural yalnız kıyastan sonraki **ilk** güncel söze bakar; mesajın ilerisine eklenen toplam net ya da geçen-deneme kıyası dersi düşürmez (aynı söyleyiş net eklenince başka çözülemez) |
+| dersi aşan net | `türkçe 33 doğru 5 yanlış, şimdi 81 net geldi`, `matematik 30 doğru 6 yanlış 77 net` | kendi D/Y'si söylenmiş dersin soru sayısını aşan net o dersin neti olamaz → toplam net. Sonucu olmayan adın ardındaki net (`matematik 81 net`) yine sorulur; okul şablonunda uygulanmaz |
 | doğrular / yanlışlar listesi | `doğrularım türkçe 30 mat 25 yanlışlarım türkçe 5 mat 8` | her dersin doğru ve yanlışı birleşir |
 | sütunlu / etiketli tablo | `türkçe mat \n doğru 32 24 \n yanlış 5 9`, `türkçe mat fen sosyal doğru 30 25 10 15 yanlış 6 8 4 3` | satır sırasıyla derslere dağıtılır |
-| karne / optik tablo satırı | `Türkçe 40 32 5 3 30,75`, `Türkçe \| 40 \| 30 \| 7 \| 3 \| 28,25`, `Toplam 120 77 20 23 72`, `Matematik (40): 25-9`, `Temel Matematik (40): 27/9/4`, `Tarih-1 10 8 1 1 7,75` | `S = D + Y + B` ise (ve `S` şablon ders soru sayısına eşitse veya okul şablonundaysa) D/Y/B okunur; net tutarsızsa anlaşılmayan; `Toplam` satırı `toplamNet` olur; parantezli `(S)` soru sayısıdır; numaralı ad (`Tarih-1`, `Coğrafya 2`) satırın sayılarıyla birlikte tanınır |
+| karne / optik tablo satırı | `Türkçe 40 32 5 3 30,75`, `Türkçe \| 40 \| 30 \| 7 \| 3 \| 28,25`, `Toplam 120 77 20 23 72`, `Matematik (40): 25-9`, `Temel Matematik (40): 27/9/4`, `Tarih-1 10 8 1 1 7,75` | `S = D + Y + B` ise (ve `S` şablon ders soru sayısına eşitse veya okul şablonundaysa) D/Y/B okunur; net tutarsızsa anlaşılmayan; `Toplam` satırı `toplamNet` olur; parantezli `(S)` soru sayısıdır; numaralı ad (`Tarih-1`, `Coğrafya 2`) satırın sayılarıyla birlikte tanınır; tek satıra `\|` ile dizilmiş satırlar (`Matematik 40 32 4 4 31 \| Fizik 14 11 2 1 10,5`) ardından ad gelen ayraçta bölünür, yalnız her parça karne satırıysa açılır |
 | numaralı soru listesi | `türkçede 5. 14. 22. ve 37. sorular yanlış gerisi doğru`, `dinde 6. soruyu yanlış yaptım gerisi doğru`, `türkçede 12. 18. ve 33. soruları yanlış yaptım`, `matematikte 31 32 ve 40ıncı soruları boş bıraktım 30 doğru 7 yanlış` | sayılan sorular kadar yanlış/boş; `gerisi doğru` varsa kalanı doğru, yoksa yalnız sayılan yanlış (doğru 0) |
 | önden net yazımı | `neti 78 çıktı denemenin`, `net 81,25 toplamda`, `türkçenin neti 30,75`, `ydt neti 72,5` | `net` önde de gelebilir; ders neti `anlasilmayan`dır (ondalık doğru/yanlış diye bölünmez), tek dersli YDT'de `toplamNet`tir |
 | YDT alt bölümleri | `kelime kısmında 3 yanlış paragrafta 4 yanlış toplam 70 doğru` | tek dersli YDT şablonunda bölüm yanlışları toplanır (`70/7`) |
@@ -352,8 +371,8 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 | alt kırılım | `matematik 22 doğru 6 yanlış bunun 5 doğrusu geometriden`, `fen 21 doğru 7 yanlış bunun 6 doğrusu fizik`, `Türkçe 33 doğru 4 yanlış (paragraf 20/2)` | alt bölüm aynı dersin, alt ders aynı grubun parçasıysa ve sayılar üst sonucu aşmıyorsa sonucun içindedir, eklenmez. Toplam nete bağlı (`toplam netim 64 bunun 30u türkçeden`), başka derse ait ya da aşan kırılım sorulur; ayrı ders kaydı olmaz |
 | YDT bölüm adları | `cümle tamamlama 6 doğru 2 yanlış`, `vocabulary 17 3 grammar 9 1 reading 18 5`, `çeviri … 6sı doğru 4ü yanlış diğer bölümler 50 doğru 8 yanlış`, `kelime bilgisinde 2 yanlış dil bilgisinde 3 yanlış okumada 5 yanlış gerisi doğru` | tek dersli YDT'de bölümler toplanır; `dil bilgisi` YDT'de gramerdir. Bölüm yanlışlarının ardındaki `gerisi doğru` testin tamamının kalanıdır (80 − yanlış − boş) |
 | sınav numarası | `limit ydt 3 deneme 58 12` | sınav adı ile `deneme` arasındaki sayı deneme numarasıdır |
-| Roma rakamlı / test bağlamlı numaralı ad | `Tarih-II 10D 1Y`, `sosyal bilimler 2 testinde tarih 9 doğru 2 yanlış`, `sosyal bilimler 1 de tarih 8 doğru coğrafya 4 doğru` | `-I/-II` rakama çevrilir; `sosyal bilimler N` başlığı sonraki başlığa kadar numarasız tarih/coğrafyayı N. teste bağlar |
-| sınav süresi / saat | `165 dakikalık sınavda`, `180 dakikalık ayt de`, `matematiğe 95 dakika kaldı`, `12.55te bitti` | sınavın süresi (`-lık` + sınav/deneme/TYT…), kalan süre (`kala`, `kaldı`) ve hâl ekli noktalı saat + başlama/bitme yüklemi kayıt dışıdır, sorulmaz |
+| Roma rakamlı / test bağlamlı numaralı ad | `Tarih-II 10D 1Y`, `sosyal bilimler 2 testinde tarih 9 doğru 2 yanlış`, `sosyal bilimler 1 de tarih 8 doğru coğrafya 4 doğru`, `sosyal 2 kısmında tarih 2'den 10 doğru` | `-I/-II` rakama çevrilir; `sosyal bilimler N` başlığı sonraki başlığa kadar numarasız tarih/coğrafyayı N. teste bağlar; ardından `kısım/test/bölüm/oturum` gelen `sosyal N` aynı başlıktır (sonuçsuz grup ya da sayı değil) |
+| sınav süresi / saat | `165 dakikalık sınavda`, `180 dakikalık ayt de`, `matematiğe 95 dakika kaldı`, `12.55te bitti`, `sınav 3 saat sürdü`, `2 saat 45 dakika başında oturdum`, `2 saat 45 dakika sürdü` | sınavın süresi (`-lık` + sınav/deneme/TYT…), sürdüğü süre (`sürdü`, `başında`), kalan süre (`kala`, `kaldı`) ve hâl ekli noktalı saat + başlama/bitme yüklemi kayıt dışıdır, sorulmaz. Bileşik süre (`2 saat 45 dakika`) tek süredir: yüklem son parçadan sonra gelse de ilk parça da sınav süresidir (10. tur; 10-sinav-gercekci #128 beklentisi buna göre düzeltildi). `2 saat çalıştım` çalışma süresidir, sorulur |
 
 - Geçmiş kipli kıyas sayısı (`doğruydu`, `netti`, `62ydi`) sıfırlayıcı söz olmasa da kıyası
   bitirir: `hedefim matematikte 35 doğruydu 29 doğru 6 yanlışta kaldım` → Matematik 29/6
@@ -365,7 +384,7 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
   `anlasilmayan`a gider ve toplam net sayılmaz. Ders sonucunun (`d`, `y`) hemen ardındaki
   net de o dersin netidir; `d − y/katsayı` ile tutarlıysa sessizce yutulur, tutarsızsa
   `anlasilmayan`a gider. Sınav adı, `toplam` ya da adsız güncel net toplam nettir.
-  Tek dersli şablonda (YDT) ders neti denemenin netidir.
+  Tek dersli şablonda (YDT) ders neti denemenin netidir (`ydt toplam 71,25 net` de).
 - Kıyas (`geçen denemeden 5 net fazla`, `geçen hafta 72 netti`), ortalama (`ortalamam 75 net`),
   hedef (`hedefim 95 net`) ve sıralama (`sıralamam 50 bin geliyo`) ifadeleri güncel
   denemenin sonucu sayılmaz ve `anlasilmayan`a atılmaz.
@@ -406,7 +425,23 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 - Günlük `N soru çözdüm` kalıbı sayı ile fiil arasına ders adı aldığında
   (`bugün de 40 soru matematik çözdüm`), fiilden sonra ders adı geldiğinde
   (`…çözdüm bugün paragraftan`) ve o çalışmanın sonucunu (`…çözdüm 25 doğru`)
-  da kapsar. Deneme kipinde `N soru DERS çözdüm` Soru Takibi'ne yönlendirilir.
+  da kapsar. Deneme kipinde `N soru DERS çözdüm` Soru Takibi'ne yönlendirilir; fiili paylaşan
+  önceki `DERS N soru` parçaları da (`tarihten 20 soru coğrafyadan 20 soru çözdüm`) günlüktür.
+  `matematikten 15 soru daha çözdüm` (`daha`) ve `40 soru matematik ve 30 soru paragraf
+  çalışmamı kaydeder misin` (`N soru DERS` zinciri, `çalış-` fiili) da günlüktür.
+  Ayraçsız zincir (`30 soru tarih 25 soru coğrafya 20 soru felsefe çözdüm`), `N soru daha DERS`
+  (`15 soru daha kimya çözdüm`) ve günlük parça ayrıldıktan sonra geride ders adı ya da deneme
+  sözü olmadan kalan sonuç (`45 soru geometri çalışmamı kaydeder misin? 6 yanlışım çıktı`) da
+  günlüktür (8. tur).
+- Deneme kipinde kayıt dışı: 3 ve üstü ders adedi (`yani dokuz dersi de eksiksiz saydım`;
+  `coğrafya-1 dersi` ad numarasıdır), ardından sonuç gelmeyen sınav soru adedi (`yani 80
+  soruda iyi iş çıkardım`) ve söylenen sonuca yorum `neredeyse full geliyordu` (sonuç yoksa
+  ders yine sorulur).
+- İlk adın önündeki sahipsiz sonuç, adın ardında yalnız sayısız `gerisi doğru` varsa o adındır;
+  sonraki dersler kendi sırasıyla söylense de: `6. 19. ve 33. sorular yanlış türkçede gerisi
+  doğru, dinde 2. soru yanlış gerisi doğru` → Türkçe 37/3, Din 4/1.
+- Tek dersli YDT'de `ydt netim 68,75 net`, `YDT netimi 73,75 net olarak yazar mısın`
+  toplam nettir (adla net arasında `toplam`, `genel` ya da `net-` sözü).
 
 ## DİKTE BOZULMALARI (iki kipte)
 
@@ -423,8 +458,12 @@ anlaşılmayandan kötüdür). Testler: `lib/sesli-dikte-bozulmalari.test.ts`.
 | düşmüş sayı | `Türkçe doğru 4 yanlış` | kaydedilmez, sorulur (4/0 ya da 0/4 uydurulmaz) |
 | okunamayan sonuç sayısı | `matematik 20 soru xyz yanlış` | kaydedilmez, sorulur |
 | bozuk sayı (etiketten önce) | `dürt yanlış`, `meş yanlış`, `onu doğru onu yanlış`, `onu da doğru`, `bi yanlış bi boş` | 4 / 5 / 10'u / 1 |
-| bozuk etiket (sayıdan sonra) | `16 doğum 4 yanlış`, `15 dolu 5 yanlış`, `75 neet`, `Üç. Yanlış.` | doğru / net / `3 yanlış` |
+| bozuk sayı + bozuk etiket | `dürt yalnız`, `meş yalnız`, `dördü yalnız`, `altısı yalnız`, `4 yanlız` | 4 yanlış / 5 yanlış / 4 yanlış / 6 yanlış; iyelikli sayı (`onu/biri yalnız` zamir olabilir) yalnız metinde önce bir sayı geçtiyse |
+| bozuk etiket (sayıdan sonra) | `16 doğum 4 yanlış`, `15 dolu 5 yanlış`, `75 neet`, `seksen iki buçuk neet`, `Üç. Yanlış.` | doğru / net (buçuklu sayıdan sonra yalnız net) / `3 yanlış` |
 | bozuk ders adı | `vizik`, `fizi`, `bi oloji`, `ede biyat` (ad tablosu → `DIKTE_BOZULMALARI`); `coğrafi 15` | Fizik / Biyoloji / Türkçe-Edebiyat / Coğrafya |
+| gerçek sözcüğe bölünen ders adı | `kimi ya 24 soru`, `fiziki 22 soru`, `edebi 28/4`, `kimi ya meş doğru`, `fiziki değil kimi ya 22 soru` | Kimya / Fizik / Edebiyat **yalnız** ardından sayı ya da `değil` + ders adı gelirse. `kimi ya geldi kimi gelmedi`, `fiziki olarak yoruldum`, `edebi bir dili var` veri değildir (yalın `bir` sayı sayılmaz) |
+| noktalı bozuk sayı | `Dürt. Yanlış.`, `Meş. Doğru.` | 4 yanlış / 5 doğru |
+| yanlış duyma / yazım tablosu | hitap `Ruby`, `Robbie`, `Robi`, `Rabiya`; sınav `tiyete`, `teye te`, `eyete`, `ayede`, `yedet`, `yede te`; ders `matametik`, `matemitik`, `jeometri`, `geometi`, `proplem`, `problen`, `prob lem`, `bioloji`, `coğrafia`, `corafiya`, `edebiyet`, `türçe`, `parakraf`, `para graf`, `ingilice`, `ingilisce`, `felsafe`, `dinkültürü`, `fi zik`, `sosyel`, `social`; konu `trigo`, `entegral`, `logoritma`; etiket `yalış`, `yanılş`, `toğru` | hepsi Türkçe sözcük olmayan biçimlerdir; gerçek sözcük olan adaylar (`Arap`, `abi`, `teyit`, `ayet`, `hayat`, `program`, `müzik`, `ben/sen`…) eklenmez |
 | YDT bölümü | `gramer 15 doğru 2 yanlış kelime 18 doğru…` | tek dersli YDT'de bölümler toplanır |
 | yarım kalan söyleyiş | `fizik 20 fizik 20 soru 4 yanlış`, `Türkçe Türkçe 32 Türkçe 32 doğru Türkçe 32 doğru 4 yanlış`, `Matematik 20. Tamam. Matematik 24 doğru 8 yanlış` | yalnız son, tam söyleyiş |
 | noktalı yeniden başlama | `30 soru çözdüm 20. 24 doğru` | 24 doğru |
@@ -442,6 +481,7 @@ Sınırlar:
   (sonunda yalnız `tamam`, `yani` gibi dolgu kalabilir; son sayı yuvarlaksa aynı onluktan
   sayıya tamamlanabilir). Araya `sonra`, `bir de` girerse ya da sonraki parça `daha` ile
   sürerse ayrı çalışmadır.
+- `yalış` yalnız eksiz düzeltilir: ekli gölgesi `yalısı` (yalı) ile çakışır.
 - `Türkçe doğru 4 yanlış`ta etiket önde okunmaz: 4'ün ardında kendi etiketi cümleyi kapatıyor.
   `doğru 30 yanlış 5` ve `doğru 30 yanlış yok` önden etiketlidir.
 
@@ -502,8 +542,13 @@ bağlamı korur (araya girdiklerinde önceki soru/kayıt bağlamı kopmaz):
 | geç | `geç`, `onu geç`, `pas`, `boşver` | geçilir; sorulan dersin bağlamı **kapanır** |
 | bekle | `hmm`, `ıı`, `bi dakika`, `dur bakayım`, `tamam buldum karneyi` | bekliyorum / dinliyorum |
 | klavye kısaltması | `slm`, `mrb` (selam); `tşk`, `eyv`, `saol` (teşekkür); `tmm`, `ok`, `evt` (onay); `kaçtım`, `gidiyorum` (veda) | ilgili niyet |
-| ad + yok | `tarih coğrafya yok`, `fen yok` | çalışmadım ailesi; denemede "Tamam, Tarih ve Coğrafya yok." |
+| ad + yok | `tarih coğrafya yok`, `fen yok`, `kimya yapmadım` | çalışmadım ailesi; denemede "Tamam, Tarih ve Coğrafya yok." Deneme kipinde de anlaşılmayan üretmez (çözücü: yalnız ad + bağlaç + olumsuz söz, rakam yok) |
+| plan (deneme) | `Ruby yarın ydt denemesine giricem`, `yarın ayt sayısal denemesine gireceğim` | rakamsız gelecek zaman plandır; YDT şablonunda `ydt` ders adı da olduğu hâlde anlaşılmayan değildir |
+| çoklu kapanış / onay / geç | `tamam bu kadar şimdilik bu kadar`, `evet evet tamam`, `pas geçelim onu` | aynı niyet; 1–3 onay sözü, art arda iki kapanış, `geçelim` + `onu/bunu` |
 | kalanı boş (deneme) | `diğerlerini boş bıraktım`, `gerisi boş` | bitti; boş ders kaydı yazılmaz |
+| kayıt sorusu | `kaydettin mi rabi`, `yazdın mı hepsini`, `sonuçları yazdın mı hepsini`, `ekledin mi` | söylenenlerin özet kartında durduğu, `Kaydet`e (denemede `Denemeye geç`e) basınca kaydolduğu söylenir; Rabi birikimi görmediği için kartta ne olduğunu iddia etmez. Veri yanında söylenirse cevap yalnız veri özetidir |
+| net sorusu | `kaç net yaptım sence`, `netim kaç` | denemede net ders ders doğru/yanlıştan hesaplanır, örnekle istenir; soru kipinde ne çözüldüğü sorulur. Veri yanında söylenirse yalnız veri özeti |
+| hitaplı / birleşik söyleyiş (10. tur) | `rabi beni duyuyor musun`, `dinliyor musun`, `orda mısın` (orada); `moralim yerlerde`, `çalışasım gelmiyor` (moral); `aynen öyle tamam`, `anlaştık tamam` (onay); `başka bir şey yok bugünlük bu kadar`, `başka ders yok bu kadar yeter` (bitti); `boşver onu geçelim`, `onu boşver geçelim` (geç) | baştaki/sondaki hitap (`rabi`, `ruby`…) niyet desenine bakılmadan atılır; atlama sözleri art arda gelebilir |
 
 Denemeler sohbetinde günlük soru girme isteği (`bugün çözdüğüm soruları da
 gireyim`, `soru takibine de ekle`) Soru Takibi'ne yönlendirilir.
@@ -582,12 +627,13 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | İki çıplak sayı (yalnız deneme kipi, ders adından hemen sonra) | `türkçe 32 4`, `coğrafya 1 5 1`, `sos 15 2 boş 3` | `32 doğru 4 yanlış` (`boş 3` → `3 boş`) |
 | Ders kısaltması (ardından rakam gelirse) | `tr`, `edb`, `edeb`, `sos`, `tar`, `trh`, `fel`, `ing`, `biy`, `kmy`, `fzk`; dikte `biyolojik` | tam ders adı |
 | Yutulmuş / uzatılmış harf | `doru`, `yanış`, `yalnış`, `yanlş`, `dgr`; `matematiiik`, `soruuu`, `yanlışşş` | `doğru`, `yanlış`, `matematik`, `soru` (3+ ardışık aynı harf teke iner, ikiler korunur) |
+| Uzatılmış ikiz son harf | `türkçee`, `beşş`, `matematikk`, `nett` | tekli hâli ders adı, sayı sözü ya da `doğru/yanlış/boş/soru/net` ise teke iner; başka sözcüğün ikizine dokunulmaz |
 | Düzeltme | `30 doğru yok yok 32 doğru`, `7 yanlış pardon 6 yanlış`, `40 değil 45 soru`, `fizik 30 yok 35`, `30 değil 35 yanlış söyledim`, `yok yanlış söyledim 25`, `40 dedim ama 45miş aslında`, `matematik yok yok önce fen` | yalnız düzeltilmiş değer |
 | Tekrar ve kekeleme | `fizik fizik 20`, `otuz otuz iki`, `30 32 doğru` | tek ders / son sayı |
 | Dolgu | `ıı`, `eee`, `hıı`, `hmm` | silinir |
 | Sayıdan sonra yanlış duyma | `5 yalnız`, `12 doğrul` | `5 yanlış`, `12 doğru` |
 | Bitişik sayı sözü | `ondokuz`, `yirmibeş`, `yüzelli` | `on dokuz`… |
-| Nokta bölünmesi | `Türkçe 29. Doğru. 6 yanlış.` | `29 doğru` |
+| Nokta bölünmesi | `Türkçe 29. Doğru. 6 yanlış.`, `Matematik 32. Soru. Altı. Yanlış.` | `29 doğru`, `32 soru` (`N. soru` yalnız ardından cümle sonu gelirse adettir; `5. soru yanlış` sıralı sorudur) |
 | Önden kısa etiket | `dğ 20 yn 5` | `20 doğru 5 yanlış` |
 | Önde bitişik harf | `türkçe 40 d36 y3 b1`, `biyo 15 d15` | `36 doğru 3 yanlış 1 boş`; farklı harfler yan yana ya da önde toplam varsa (tek `d36` dokunulmaz) |
 | İç konuşma | `kaç yanlış vardı 8`, `kaçı yanlış 6'sı`, `yanlış kaç 4 boş kaç 1`, `kaç tane 40`, `kimya kaç soru 25`, `50 mi 55 mi 55 tamam 55 soru`, `boş var mı yok`, `hepsi doğru muydu? yok …` / `… evet`, `fizik mi kimya mı` | cevap sayısı sorulan etikete bağlanır (`8 yanlış`, `40 soru`, `55`, `boş yok`, `hepsi doğru`); seçenek sorusu düşer |
@@ -598,7 +644,16 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Eşit ayraç (soru kipi) | `20/20`, `full 20/20` | `20 soru hepsi doğru` |
 | Baştan tekrar | `matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru` | tek başlangıç |
 | Cümle başı düzeltme | `Fizik 20 soru. Yok, 25 soru.`, `fel 15/12 değil fel 12/3` | yalnız düzeltilmiş değer |
-| Dizi düzeltmesi | `kimyadan 30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış` | `değil`in iki yanında aynı etiket dizilişinde (çıplak, doğru, yanlış…) en az iki sayı varsa bütün dizi düzelir: `30 24 doğru 6 yanlış` |
+| Dizi düzeltmesi | `kimyadan 30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış`, `türkçe 35 doğru 3 yanlış değil 34 doğru 4 yanlış 2 boş` | `değil`in iki yanında aynı etiket dizilişinde (çıplak, doğru, yanlış…) en az iki sayı varsa bütün dizi düzelir: `30 24 doğru 6 yanlış`; yeni dizi eskinin devamına yeni etiketli sayı (boş) ekliyorsa da öyle |
+| Dizi düzeltmesi (öteki işaretler) | `sosyal 14 doğru 4 yanlış dedim ama aslında 16 doğru 2 yanlış`, `türkçe 30 doğru 5 yanlış pardon 28 doğru 6 yanlış` | `değil` dışındaki işarette yalnız iki yanda da bütün sayılar sonuç etiketliyse ve diziliş aynıysa (en az iki sayı) bütün dizi düzelir. `N yanlış dedim ama` → `yanlış` sayının etiketidir |
+| Ondalık düzeltme | `toplam netim 79,5 yok yok 82,25 net`, `ydt netim 64,5 yok pardon 68,75 net`, `ydt 60 buçuk değil 63 buçuk net` | ondalık ve `N buçuk` tek sayıdır: 82,25 / 68,75 / 63,5 (parçalanınca 79,82 yazılıyordu, `YDT 60` soruluyordu) |
+| Ders düzeltmesinin işareti | `coğrafya 4 doğru 1 yanlış, pardon fizik değil biyoloji 5 doğru 1 yanlış` | `A değil B`nin önündeki işaret o düzeltmenindir, önceki dersi (coğrafya) geri aldırmaz. İşaretten önceki ders A ile aynı dersse (`fizik 24 soru yok yok fizik değil kimya`, `felsefe 15 soru özür dilerim sosyoloji değil tarih`) önceki söyleyiş geri alınır |
+| Ders söyleyişini geri alma | `geometri 20. yok ya, geometri 26 soru 5 yanlış`, `felsefe 15 soru özür dilerim din kültürü 15 soru 1 yanlış`, `fizik 24 soru 6 yanlış yok yok fizik değil kimya 24 soru 6 yanlış` | sayıdan hemen sonraki işaretin ardından sayılı yeni ders gelirse önceki dersin bütün söyleyişi düşer. Aynı ders yeniden söylenince her işaret (`yok`, `pardon`…) yeter; başka derse geçişte yalnız güçlü işaret (`pardon`, `özür dilerim`, `yok yok`, `hayır`, `yanlış söyledim`) — tek `yok` (`5 yanlış yok kimya 20`) ve `değil` dokunulmaz. Konu adı da söyleyiştir (`optik 20 soru yok hayır elektrik 20 soru` → 20). Yeni ders `de/da` ile gelirse ekleme sayılır, geri alma yapılmaz (`din kültüründen 15 değil 18 yanlış söyledim, felsefeden de 20 soru` → Din 18, Felsefe 20; `yanlış söyledim` "18 yanlış" okunmaz) |
+| `doğrusu` | `ingilizce 50 soru 10 yanlış doğrusu 7 yanlış 3 boş`, `edebiyat 18 doğru 5 yanlış doğrusu 20 doğru 3 yanlış` | sayıya etiket olarak bağlanmamış `doğrusu`, iki yanı da sonuç etiketli sayıysa düzeltmedir; `20 soru doğrusu 15` (15 doğru da olabilir) dokunulmaz, sorulur |
+| Dizi düzeltmesi, önde toplam | `mat 40 soru 34 doğru 6 yanlış değil 32 doğru 5 yanlış 3 boş` | yeni dizinin "eskinin devamı" sayılması yalnız eski dizinin sonuç etiketli kuyruğuyla karşılaştırılır; öndeki toplam (`40 soru`) diziye katılmaz → 40/32/5 |
+| Düzeltmeden sonra ayraç | `ydt 62/10 değil 65/8`, `türkçe 30/5 pardon 31/6` | işaretten sonraki ayraç da açılır: 65/8, 31/6 |
+| `hepsi doğru muydu` + `yok` | `din 5 doğru hepsi doğru muydu yok 4 doğru 1 yanlış` | iç soru `doğru` sayısından sonra `yok/hayır` ile cevaplanırsa düzeltme işaretidir: Din 4/1 (5/0 yazılmaz) |
+| Etiket düzeltmesi | `mat 40 soru 5 yanlış pardon 5 boş 3 yanlış` | işaretten sonra aynı sayı başka sonuç etiketiyle geliyorsa eski etiket düşer: 40/32/3 |
 | Yeniden söyleme | `fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru`, `40 soru diyelim` | `N diyeyim/diyelim` önceki aynı türden (aynı ders, aynı cümle) yaklaşık sayıyı yuvarlar; tek kayıt: `20 soru 15 doğru` |
 
 Sınırlar:
@@ -610,6 +665,14 @@ Sınırlar:
   düzeltmedir; `yanlışım yok`, `hiç yanlış yok` düzeltme değildir. Düzelen öğe,
   işaretten sonra gelenle aynı türden son değerdir; arada ders adı ya da cümle
   sonu varsa düzeltme yapılmaz.
+- Ad numarası sanılan sayı (`tarih 2 doğru 2 yanlış değil 3 doğru 1 yanlış`) düzeltmede de
+  sonuçtur; ardından sonuç etiketi gelen numara adın parçası sayılmaz.
+- `DERS N. tamam. DERS M …` (M, N'nin aynı onluktan devamı değilse) belirsizdir: yeniden başlama
+  da olabilir iki ayrı çalışma da; yarım kalan söyleyiş kuralı genişletilmez. Toplanmaz, sorulur
+  (8. tur): aynı ders adı, sonuçsuz sayı (`N` ya da `N soru`), `tamam/neyse/peki/ok`, aynı ad +
+  yeni sayı ise o dersin kaydı yazılmaz, parça (ikinci söyleyişin sonuçlarıyla, sonraki derse
+  kadar) `anlasilmayan`a gider; yanındaki dersler kalır. İkinci söyleyiş `daha` ile sürerse
+  (`kimya 15. neyse kimya 19 soru daha`) bilinçli eklemedir, toplanır.
 - Rakamla yeniden başlama yalnız yuvarlak sayı + aynı onluktan etiketli sayıdır
   (`30 32 doğru`); `40 30 doğru` toplam + doğru olabilir, dokunulmaz.
 - Büyük `II` Romen rakamıdır (`Tarih II`), dolgu sayılmaz.

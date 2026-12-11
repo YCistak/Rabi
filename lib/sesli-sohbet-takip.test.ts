@@ -445,3 +445,42 @@ describe('yarım cümle: dikte bölünmesi ve grup adı', () => {
     expect(sohbet(['fen 20', '5 yanlış']).birikim.sorular).toEqual([])
   })
 })
+
+describe('veri taşımayan kısa cevaplar (10. tur)', () => {
+  it.each([
+    ['rabi beni duyuyor musun', 'orada'],
+    ['beni dinliyor musun', 'orada'],
+    ['orda mısın', 'orada'],
+    ['moralim yerlerde ya hiç çalışasım gelmiyor', 'moral'],
+    ['aynen öyle tamam', 'onay'],
+    ['anlaştık tamam', 'onay'],
+    ['başka bir şey yok bugünlük bu kadar', 'bitti'],
+    ['başka ders yok bu kadar yeter', 'bitti'],
+    ['boşver onu geçelim', 'gec'],
+    ['onu boşver geçelim', 'gec'],
+    ['kaydettin mi rabi', 'kayit'],
+    ['yazdın mı hepsini', 'kayit'],
+    ['sonuçları yazdın mı hepsini', 'kayit'],
+    ['ekledin mi', 'kayit'],
+    ['kaç net yaptım sence', 'net'],
+    ['netim kaç', 'net'],
+  ] as const)('%s → %s', (metin, niyet) => {
+    expect(sohbetNiyeti(metin)).toBe(niyet)
+  })
+
+  it('kayıt ve net sorusu "anlayamadım" almaz; veri varsa özetin önüne geçmez', () => {
+    expect(cevap('kaydettin mi rabi')).toMatch(/Kaydet/)
+    expect(cevap('kaydettin mi rabi', 'deneme')).toMatch(/Denemeye geç/)
+    expect(cevap('kaç net yaptım sence', 'deneme')).toMatch(/doğru/)
+    expect(cevap('kaç net yaptım sence', 'soru')).not.toMatch(/anlayamadım/i)
+    expect(cevap('matematikten 38 soru çözdüm 4 yanlış kaydettin mi')).toMatch(/^Matematik/)
+  })
+
+  it('kayıt dışı sayı taşıyan mesaj "anlayamadım" almaz', () => {
+    // Söyleyiş havuzdan gelir (kayitDisiSayi ailesi); sabit cümleye değil anlama bakılır.
+    for (const metin of ['dün 50 soru çözmüştüm hedefim 80 soruydu', 'son 10 soruya yetişemedim']) {
+      expect(cevap(metin)).not.toMatch(/anlayamadım/i)
+      expect(cevap(metin)).toMatch(/kaç soru|soru sayı|soruları|kaç tane/)
+    }
+  })
+})
