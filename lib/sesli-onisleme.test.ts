@@ -190,3 +190,27 @@ describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
     expect(sesliOnisle(girdi, kip)).toBe(beklenen)
   })
 })
+
+describe('sesliOnisle — 5. tur: bitişik ön harf, karışık sayı, iç konuşma', () => {
+  it.each([
+    // Harf önde, sayıya bitişik: farklı harfler yan yana ya da önde toplam varsa sonuçtur.
+    ['kimya 30 d24 y5 b1', 'soru', 'kimya 30 24 doğru 5 yanlış 1 boş'],
+    ['tarih 20 d18', 'deneme', 'tarih 20 18 doğru'],
+    ['kod d36', 'soru', 'kod d36'],
+    // Rakamla onluk + yazıyla birlik, ardından soru/tane: tek sayı.
+    ['kimya 30 dört soru 5 yanlış', 'soru', 'kimya 34 soru 5 yanlış'],
+    ['fizik 20 iki yanlış', 'soru', 'fizik 20 iki yanlış'],
+    // Öğrencinin kendine sorup cevapladığı söyleyiş.
+    ['fizik 30 soru kaç yanlış yaptım 4', 'soru', 'fizik 30 soru 4 yanlış'],
+    ['fizik 30 soru kaç yanlış vardı 4 sanırım', 'soru', 'fizik 30 soru 4 yanlış sanırım'],
+    ['biyoloji kaç tane 20 kaçı doğru 15', 'soru', 'biyoloji 20 soru 15 doğru'],
+    ['tarih kaç soru 30 doğru kaç 25', 'soru', 'tarih 30 soru 25 doğru'],
+    ['fizik 40 mı 45 mi 45 tamam 45 soru', 'soru', 'fizik 45 soru'],
+    ['fizik 40 mı 45 mi 45 2 yanlış', 'soru', 'fizik 45 2 yanlış'],
+    ['yanlış var mı yok', 'soru', 'yanlış yok'],
+    ['hepsi doğru muydu evet kimya 20 soru', 'soru', 'hepsi doğru kimya 20 soru'],
+    ['matematik mi geometri mi bilmem mat 30 soru', 'soru', 'bilmem mat 30 soru'],
+  ] as const)('%s', (girdi, kip, beklenen) => {
+    expect(sesliOnisle(girdi, kip)).toBe(beklenen)
+  })
+})
