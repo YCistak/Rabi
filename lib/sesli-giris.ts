@@ -1408,7 +1408,9 @@ function denemeSayilariCoz(hamParca: string, soruSayisi: number, esnekSinir = fa
 
 /** Sonuçların ders isminden önce söylendiği "20 doğru Türkçe yaptım" kalıbını ayırt eder. */
 function sonucDersinOnundeMi(metin: string): boolean {
-  return /^\s*(?:yap|coz|bitir)\w*/.test(metin)
+  // Olumsuz ya da gelecek zamanlı yüklem ("kimya yapmadım") öndeki sonucu almaz; o ders hiç yapılmamıştır.
+  const yuklem = /^\s*((?:yap|coz|bitir)\w*)/.exec(metin)
+  return yuklem !== null && !KAYITSIZ_YUKLEM_DESENI.test(yuklem[1]!)
 }
 
 /** "10 tane Türkçe doğrusu yaptım" sonucunun ders adını ortada taşıdığını ayırt eder. */
@@ -2303,7 +2305,8 @@ function denemeBolumleriniCoz(
           netler.some(
             (n) =>
               !n.kiyasMi &&
-              ((n.bas >= bulgu.son && n.bas < parcaSon && DERS_NETI_ARASI_DESENI.test(temizMetin.slice(bulgu.son, n.bas))) ||
+              // "ydt toplam 71,25 net geldi": tek dersli şablonda adın ardındaki toplam net de denemenindir.
+              ((n.bas >= bulgu.son && n.bas < parcaSon && (n.toplamSozu || /^\s*(?:toplam\w*|genel)\s*$/.test(temizMetin.slice(bulgu.son, n.bas)) || DERS_NETI_ARASI_DESENI.test(temizMetin.slice(bulgu.son, n.bas)))) ||
                 (n.son <= bulgu.bas && NET_ONCESI_FIIL_DESENI.test(temizMetin.slice(n.son, bulgu.bas)))),
           )
         if (bulgu.hedef && BOS_TEST_DESENI.test(parca)) {
@@ -3430,6 +3433,24 @@ function paylastirilanSonuclariDagit(kesit: string, gruplar: DersGrubu[], atanan
   }
 }
 
+/**
+ * "18 doğru 3 yanlış 4 boş fizik, 20 doğru 2 yanlış kimya": her ders kendinden önce
+ * söylenen sonucu alır. Yalnız şu tek anlamlı düzende uygulanır: son dersin ardında sayı
+ * yok, her dersin önünde yalnız sonuç etiketli (toplamsız) sayılar var ve ders adı son
+ * sonucun hemen ardından geliyor. "40 soru çözdüm matematik 30 fizik" gibi toplamlı
+ * diziler belirsizdir, dokunulmaz.
+ */
+function sonucOnceDersSonraDuzeni(araliklar: SayiOgesi[][], gruplar: DersGrubu[], kesit: string, atanan: SayiOgesi[][]): void {
+  if (gruplar.length < 2 || araliklar[gruplar.length]!.length > 0) return
+  const yalnizSonuc = (o: SayiOgesi) => o.tur === 'dogru' || o.tur === 'yanlis' || o.tur === 'bos'
+  for (let m = 0; m < gruplar.length; m++) {
+    const aralik = araliklar[m]!
+    if (aralik.length === 0 || !aralik.every(yalnizSonuc)) return
+    if (!/^[\s,;.]*$/.test(kesit.slice(aralik[aralik.length - 1]!.son, gruplar[m]!.bas))) return
+  }
+  for (let m = 0; m < gruplar.length; m++) atanan[m] = [...araliklar[m]!]
+}
+
 function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[]; anlasilmayan: string[] } {
   const onHazir = kalanTekrariniSil(dersliSonucListesiniAc(bolumYanlislariniTopla(soruCarpimlariniAc(hazir.norm.slice(bolum.bas, bolum.son)))))
   const soruDisi = soruDisiSayilariAyir(siraliSorulariAc(onHazir))
@@ -3477,6 +3498,7 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
     sonKuyruk.pop()
   }
   atanan[sonIndeks]!.push(...sonKuyruk)
+  sonucOnceDersSonraDuzeni(araliklar, gruplar, kesit, atanan)
   genelToplamiAyikla(atanan, gruplar)
   paylastirilanSonuclariDagit(kesit, gruplar, atanan)
   siraylaSonuclariDagit(kesit, gruplar, atanan)
@@ -3562,7 +3584,8 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
     if (
       soruluToplam &&
       sayilar.length >= 2 &&
-      sayilar.slice(1).every((s) => s.tur === 'toplam' && s.deger <= soruluToplam.deger && /^\d+$/.test(kesit.slice(s.bas, s.son)))
+      // "akşam 20 daha" ayrı bir çalışmadır, belirsiz sonuç değil (aşağıda eklenir).
+      sayilar.slice(1).every((s) => s.tur === 'toplam' && s.deger <= soruluToplam.deger && /^\d+$/.test(kesit.slice(s.bas, s.son)) && !/^\s+daha(?![a-z0-9])/.test(kesit.slice(s.son)))
     ) {
       const cozum = soruGrubuDegerlendir(grup, [soruluToplam])
       if (cozum) {
@@ -3698,7 +3721,8 @@ const BELIRSIZ_AYRAC_DESENI = new RegExp(
 )
 
 const GUNLUK_SORU_MASKE_DESENI = new RegExp(
-  `\\b(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:coz|yap|bitir|hallet|bak)\\w*` +
+  // "tarihten 20 soru coğrafyadan 20 soru çözdüm": fiili paylaşan önceki "DERS N soru" parçaları da günlüktür.
+  `\\b(?:${GUNLUK_SORU_DERS_ADI}\\s+\\d+\\s+(?:tane\\s+)?soru(?:lar)?(?![a-z])\\s*(?:(?:,|ve|ile)\\s*)?)*(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:coz|yap|bitir|hallet|bak)\\w*` +
     // Fiilden sonra gelen ders adı ("…çözdüm bugün paragraftan") ve o çalışmanın
     // sonucu ("…çözdüm 25 doğru") da günlük anlatıma aittir; ardından sayı gelen ad
     // ise deneme dersi olabileceği için alınmaz.

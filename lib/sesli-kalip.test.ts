@@ -174,12 +174,80 @@ const ZINCIR_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }
   ])
 })
 
+/**
+ * 6. tur yuvaları (katalog → DİKTE BOZULMALARI / ÖNİŞLEME → Düzeltme): yeniden başlama,
+ * ders taşıyan güçlü işaret, "doğrusu", etiket düzeltmesi, "N daha", sonuç önce ders sonda.
+ */
+const SORU_DUZELTME_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }, sira) => {
+  const b = DERS_YUVALARI[(sira + 1) % DERS_YUVALARI.length]!
+  const a0 = bicimler[0]
+  const b0 = b.bicimler[0]
+  const tek = (toplam: number, dogru: number, yanlis: number) => ({ ...bosCozum(), sorular: [{ ders, toplam, dogru, yanlis }] })
+  return [
+    { metin: `${a0} 20. yok ya, ${a0} 26 soru 5 yanlış`, beklenen: tek(26, 21, 5) },
+    { metin: `${bicimler[4]} 20 soru yok ${bicimler[4]} 26 soru 5 yanlış`, beklenen: tek(26, 21, 5) },
+    ...['özür dilerim', 'pardon', 'yok yok', 'yanlış söyledim'].map((isaret) => ({
+      metin: `${b0} 15 soru ${isaret} ${a0} 15 soru 1 yanlış`,
+      beklenen: tek(15, 14, 1),
+    })),
+    { metin: `${b0} 24 soru 6 yanlış yok yok ${b0} değil ${a0} 24 soru 6 yanlış`, beklenen: tek(24, 18, 6) },
+    { metin: `${a0} 50 soru 10 yanlış doğrusu 7 yanlış 3 boş`, beklenen: tek(50, 40, 7) },
+    { metin: `${a0} 40 soru 5 yanlış pardon 5 boş 3 yanlış`, beklenen: tek(40, 32, 3) },
+    { metin: `${a0} 30 soru çözdüm akşam bir 20 daha çözdüm`, beklenen: tek(50, 0, 0) },
+    {
+      metin: `18 doğru 3 yanlış 4 boş ${a0}, 20 doğru 2 yanlış ${b0}`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 25, dogru: 18, yanlis: 3 }, { ders: b.ders, toplam: 22, dogru: 20, yanlis: 2 }] },
+    },
+    // Başka derse geçen tek "yok" belirsizdir: iki ders de olduğu gibi kalır.
+    {
+      metin: `${a0} 40 soru 5 yanlış yok ${b0} 20 soru`,
+      beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 40, dogru: 35, yanlis: 5 }, { ders: b.ders, toplam: 20, dogru: 0, yanlis: 0 }] },
+    },
+  ]
+})
+
+/** "doğrusu" ardındaki etiketsiz sayı doğru sayısı da olabilir: düzeltme yapılmaz, sorulur. */
+const DOGRUSU_BELIRSIZ = DERS_YUVALARI.map(({ ders, bicimler }) => ({ metin: `${bicimler[0]} 20 soru doğrusu 15`, ders }))
+
+/** Deneme kipinde: olumsuz yüklemli ders öndeki sonucu almaz; boşla uzayan dizi düzeltmesi. */
+const DENEME_DUZELTME_KALIPLARI: KalipTesti[] = DENEME_KIPI_DERS_YUVALARI.flatMap(({ dersId, bicimler }, sira) => {
+  const b = DENEME_KIPI_DERS_YUVALARI[(sira + 1) % DENEME_KIPI_DERS_YUVALARI.length]!
+  const deneme = (dogru: number, yanlis: number) => ({
+    sorular: [],
+    deneme: { sablonId: 'tyt', dersler: [{ dersId, dogru, yanlis }], toplu: [], toplamNet: null },
+    anlasilmayan: [],
+  })
+  return [
+    ...['yapmadım', 'çözmedim', 'bakamadım'].map((yuklem) => ({ metin: `${bicimler[0]} 4 doğru 1 yanlış ${b.bicimler[0]} ${yuklem}`, beklenen: deneme(4, 1) })),
+    { metin: `${bicimler[0]} 2 doğru 2 yanlış değil 3 doğru 1 yanlış 1 boş`, beklenen: deneme(3, 1) },
+    { metin: `${bicimler[0]} 2. yok ya, ${bicimler[0]} 3 doğru 1 yanlış`, beklenen: deneme(3, 1) },
+  ]
+})
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
   it.each(ZINCIR_KALIPLARI)('soru zinciri: $metin', ({ metin, beklenen }) => {
     const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
     expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_DUZELTME_KALIPLARI)('soru düzeltme/sıra: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(DOGRUSU_BELIRSIZ)('belirsiz doğrusu sorulur: $metin', ({ metin, ders }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([{ ders, toplam: 20, dogru: 0, yanlis: 0 }])
+    expect(cozum.anlasilmayan.length).toBeGreaterThan(0)
+  })
+
+  it.each(DENEME_DUZELTME_KALIPLARI)('deneme düzeltme/sıra: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(cozum.sorular).toEqual(beklenen.sorular)
+    expect(cozum.deneme).toEqual(beklenen.deneme)
+    expect(cozum.anlasilmayan).toEqual(beklenen.anlasilmayan)
   })
 
   it('en az 1200 cümle üretir; tüm ders ve çekim yuvaları kapsanır', () => {

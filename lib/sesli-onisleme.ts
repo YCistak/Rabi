@@ -459,6 +459,9 @@ function etiketYazimi(metin: string): string {
   sonuc = golgedeDegistir(sonuc, DOGRU_BOZULMASI_DESENI, (_es, ozgun) => `${ozgun(1)}${ozgun(2) || ' '}doğru`)
   // Telefonun noktası sayı ile etiketin arasına girer: "Türkçe 29. Doğru. 6 yanlış.", "Üç. Yanlış."
   sonuc = golgedeDegistir(sonuc, `(${SOL}\\d+|${YAZILI_SAYI})\\s*\\.\\s+(?=(?:dogru|yanlis|bos)${SAG})`, (_es, ozgun) => `${ozgun(1)} `)
+  // Aynı bölünme adette de olur: "Matematik 32. Soru. Altı. Yanlış." Sıralı soru ("5. soru
+  // yanlış", "10. soruyu") ayrılmaz: yalnız ardından cümle sonu gelen yalın "soru" adettir.
+  sonuc = golgedeDegistir(sonuc, `(${SOL}\\d+|${YAZILI_SAYI})\\s*\\.\\s+(?=soru\\s*[.!?](?:\\s|$))`, (_es, ozgun) => `${ozgun(1)} `)
   return sonuc
 }
 
@@ -900,14 +903,29 @@ function ciplakIkiSayi(metin: string): string {
 type Birim =
   | { tur: 'sayi'; bas: number; son: number; deger: string; etiket: string | null; rakam: boolean }
   | { tur: 'ders'; bas: number; son: number }
-  | { tur: 'isaret'; bas: number; son: number; degilMi: boolean; aciklamaMi: boolean; esitEtiketZorunlu?: boolean }
+  | {
+      tur: 'isaret'
+      bas: number
+      son: number
+      degilMi: boolean
+      aciklamaMi: boolean
+      esitEtiketZorunlu?: boolean
+      /** "doğrusu": yalnız iki yanı da sonuç etiketli sayıyken düzeltmedir ("20 soru doğrusu 15" doğru sayısı olabilir). */
+      sonucZorunlu?: boolean
+    }
   | { tur: 'fiil' | 'dolgu' | 'diger'; bas: number; son: number }
 
 const SONUC_ETIKETI = /^(dogru|yanlis|bos|soru|net)/
 
 /** Metni düzeltme çözümü için sayı / ders / düzeltme işareti birimlerine ayırır. */
 function birimlereAyir(golge: string): Birim[] {
-  const dersAraliklari = [...golge.matchAll(new RegExp(DERS_EKLI, 'g'))].map((es) => ({ bas: es.index, son: es.index + es[0].length }))
+  const dersAraliklari = [...golge.matchAll(new RegExp(DERS_EKLI, 'g'))].map((es) => {
+    // "tarih 2 doğru": ardından sonuç etiketi gelen numara adın değil sonucun parçasıdır.
+    const numara = /[\s-]*(?:\d+|bir|iki)$/.exec(es[0])
+    const son = es.index + es[0].length
+    if (numara && numara.index > 0 && /^\s+(?:dogru|yanlis|bos)/.test(golge.slice(son))) return { bas: es.index, son: son - numara[0].length }
+    return { bas: es.index, son }
+  })
   const sozcukler = [...golge.matchAll(/[a-z0-9']+/g)].map((es) => ({ s: es[0], bas: es.index, son: es.index + es[0].length }))
   const hamBirimler: Birim[] = []
   for (let i = 0; i < sozcukler.length; i++) {
@@ -939,6 +957,11 @@ function birimlereAyir(golge: string): Birim[] {
         hamBirimler.push({ tur: 'isaret', bas: w.bas, son, degilMi: false, aciklamaMi: false, esitEtiketZorunlu: true })
         continue
       }
+    }
+    // "10 yanlış doğrusu 7 yanlış": etiket olarak bir sayıya bağlanmamış "doğrusu" düzeltmedir.
+    if (w.s === 'dogrusu') {
+      hamBirimler.push({ tur: 'isaret', bas: w.bas, son: w.son, degilMi: false, aciklamaMi: false, sonucZorunlu: true })
+      continue
     }
     if (w.s === 'ozur' && sonraki?.s === 'dilerim') {
       hamBirimler.push({ tur: 'isaret', bas: w.bas, son: sonraki.son, degilMi: false, aciklamaMi: false })
@@ -989,6 +1012,7 @@ function birimlereAyir(golge: string): Birim[] {
         degilMi: false,
         aciklamaMi: son.aciklamaMi || b.aciklamaMi,
         esitEtiketZorunlu: b.esitEtiketZorunlu,
+        sonucZorunlu: son.sonucZorunlu || b.sonucZorunlu,
       }
     } else {
       birimler.push(b)
@@ -1051,6 +1075,11 @@ function yenidenSoylenenSayi(metin: string): string {
   return metin
 }
 
+/** Ders sözünün eksiz kökü; "geometri" ile "geometriden" aynı derstir. */
+function dersKoku(soz: string): string {
+  return new RegExp(DERS_KOKLU_DESENI.source).exec(soz)?.[1]?.replace(/\s+/g, ' ') ?? soz
+}
+
 function duzeltmeleriUygula(metin: string): string {
   let sonuc = golgedeDegistir(metin, `${SOL}(?:hepsi|tamami|tumu)\\s+dogru\\s+degil${SAG}[ \\t]*,?`, () => '')
   for (let tur = 0; tur < 8; tur++) {
@@ -1095,7 +1124,33 @@ function duzeltmeleriUygula(metin: string): string {
           break
         }
       }
+      // "geometri 20. yok ya, geometri 26 soru", "felsefe 15 soru özür dilerim din 15 soru",
+      // "fizik 24 soru 6 yanlış yok yok kimya 24 soru": sayıdan hemen sonraki işaretin ardından
+      // yeni bir ders sayıyla söyleniyorsa önceki dersin bütün söyleyişi geri alınmıştır. Tek
+      // "yok" ya da "değil" yalnız aynı ders yeniden söylenince böyle okunur; başka derse geçen
+      // tek "yok" ("5 yanlış yok kimya …") ya da "değil" belirsizdir, dokunulmaz.
+      if (sonraki.tur === 'ders' && onceki.tur === 'sayi' && !isaret.sonucZorunlu) {
+        const dersIndeks = birimler.slice(0, p).map((b) => b.tur).lastIndexOf('ders')
+        const oncekiDers = birimler[dersIndeks]
+        const yeniSayiVar = (() => {
+          for (let g = n + 1; g < birimler.length; g++) {
+            if (birimler[g]!.tur === 'sayi') return true
+            if (birimler[g]!.tur === 'ders' || birimler[g]!.tur === 'isaret') return false
+          }
+          return false
+        })()
+        if (oncekiDers && yeniSayiVar && !/[.!?\n]/.test(sonuc.slice(oncekiDers.son, onceki.bas))) {
+          const ayniDers = dersKoku(golge.slice(oncekiDers.bas, oncekiDers.son)) === dersKoku(golge.slice(sonraki.bas, sonraki.son))
+          const guclu = !isaret.degilMi && golge.slice(isaret.bas, isaret.son) !== 'yok'
+          if (ayniDers ? !isaret.degilMi : guclu) {
+            silme = { bas: oncekiDers.bas, son: sonraki.bas }
+            break
+          }
+        }
+      }
       if (sonraki.tur !== 'sayi') continue
+      const sonucEtiketi = (e: string | null) => e === 'dogru' || e === 'yanlis' || e === 'bos'
+      if (isaret.sonucZorunlu && (onceki.tur !== 'sayi' || !sonucEtiketi(onceki.etiket) || !sonucEtiketi(sonraki.etiket))) continue
       // "30 34 doğru 6 yanlış değil 30 24 doğru 6 yanlış": değil'in ardında aynı etiket
       // dizilişiyle birden çok sayı yeniden söylenmişse düzelen tek sayı değil bütün dizidir.
       if (isaret.degilMi && onceki.tur === 'sayi') {
@@ -1105,6 +1160,18 @@ function duzeltmeleriUygula(metin: string): string {
           silme = { bas: eskiDizi[0]!.bas, son: sonraki.bas }
           break
         }
+        // "35 doğru 3 yanlış değil 34 doğru 4 yanlış 2 boş": yeni dizi eskinin aynı etiketli
+        // devamıdır (boş eklenmiş); düzelen yine bütün eski dizidir.
+        const eskiTam = ardisikSayilar(birimler, p, -1).reverse()
+        if (
+          eskiTam.length >= 2 &&
+          yeniDizi.length > eskiTam.length &&
+          eskiTam.every((b, i) => b.etiket !== null && b.etiket === yeniDizi[i]!.etiket) &&
+          yeniDizi.slice(eskiTam.length).every((b) => b.etiket !== null && !eskiTam.some((e) => e.etiket === b.etiket))
+        ) {
+          silme = { bas: eskiTam[0]!.bas, son: sonraki.bas }
+          break
+        }
       }
       const uyumluEtiket = isaret.esitEtiketZorunlu
         ? onceki.tur === 'sayi' &&
@@ -1112,7 +1179,12 @@ function duzeltmeleriUygula(metin: string): string {
             ? sonraki.etiket === null || sonraki.etiket === 'soru'
             : onceki.etiket === sonraki.etiket)
         : onceki.tur === 'sayi' &&
-          (onceki.etiket === null || sonraki.etiket === null || onceki.etiket === sonraki.etiket || isaret.degilMi)
+          (onceki.etiket === null ||
+            sonraki.etiket === null ||
+            onceki.etiket === sonraki.etiket ||
+            isaret.degilMi ||
+            // "5 yanlış pardon 5 boş": aynı sayının etiketi düzeltilmiştir.
+            (onceki.deger === sonraki.deger && sonucEtiketi(onceki.etiket) && sonucEtiketi(sonraki.etiket)))
       if (uyumluEtiket) {
         silme = { bas: onceki.bas, son: sonraki.bas }
         break

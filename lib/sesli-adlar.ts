@@ -202,10 +202,14 @@ const ipucuDisiAdlar = new Set([...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI, .
  * Yalın "tarih" Sözel'de iki teste birden gittiği için belirsiz kalır; numaralı
  * ad yalnız o numaralı derse gider, numarasız şablonlarda (TYT) ad olmaz.
  */
+// Telefonun bozduğu adlar da numara alır ("cografiya bir beş doğru"); tek tablodan türetilir.
+const bozukKokler = (soruDersi: string) =>
+  [...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI].filter((kume) => kume.soruDersi === soruDersi).flatMap((kume) => kume.adlar)
 const NUMARALI_DERSLER: readonly { kokler: readonly string[]; soruDersi: string; kimlik: (no: 1 | 2) => string }[] = [
-  { kokler: ['tarih', 'tar'], soruDersi: 'Tarih', kimlik: (no) => `tarih${no}` },
-  { kokler: ['coğrafya', 'coğ', 'cog'], soruDersi: 'Coğrafya', kimlik: (no) => `cografya${no}` },
+  { kokler: ['tarih', 'tar', ...bozukKokler('Tarih')], soruDersi: 'Tarih', kimlik: (no) => `tarih${no}` },
+  { kokler: ['coğrafya', 'coğ', 'cog', ...bozukKokler('Coğrafya')], soruDersi: 'Coğrafya', kimlik: (no) => `cografya${no}` },
 ]
+const bozukKokSet = new Set([...bozukKokler('Tarih'), ...bozukKokler('Coğrafya')])
 const NUMARA_SOZLERI = { 1: { yazi: 'bir', sira: 'birinci' }, 2: { yazi: 'iki', sira: 'ikinci' } } as const
 const numaralilar = new Set<string>()
 for (const { kokler, soruDersi, kimlik } of NUMARALI_DERSLER) {
@@ -214,12 +218,15 @@ for (const { kokler, soruDersi, kimlik } of NUMARALI_DERSLER) {
     for (const kok of kokler) {
       // "tarih bir/iki" sayıya çevrildiği için çoğu zaman "tarih 1/2" olarak
       // gelir; yazılı biçim yalnız ekli hâlde ("tarih ikide") kalır.
-      const numaraliAdlar = [`${kok} ${no}`, `${kok}${no}`, `${kok}-${no}`, `${kok} ${yazi}`]
+      // Bozuk biçim dikteden gelir; dikte numarayı bitişik ya da tireli yazmaz.
+      const numaraliAdlar = bozukKokSet.has(kok) ? [`${kok} ${no}`, `${kok} ${yazi}`] : [`${kok} ${no}`, `${kok}${no}`, `${kok}-${no}`, `${kok} ${yazi}`]
       for (const ad of numaraliAdlar) {
         ekle(ad, { soruDersi, dersKimlikleri: [kimlik(no)] })
         numaralilar.add(sadeAd(ad))
+        if (bozukKokSet.has(kok)) ipucuDisiAdlar.add(sadeAd(ad))
       }
       ekle(`${sira} ${kok}`, { soruDersi, dersKimlikleri: [kimlik(no)] })
+      if (bozukKokSet.has(kok)) ipucuDisiAdlar.add(sadeAd(`${sira} ${kok}`))
     }
   }
 }
