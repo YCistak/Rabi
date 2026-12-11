@@ -153,13 +153,19 @@ for (const ekAd of EK_ADLAR) for (const ad of ekAd.adlar) ekle(ad, ekAd)
  * anlama gelmeyen bozulmalar buraya girer ("fiziksel" gibi gerçek sözcükler girmez).
  */
 const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: string; dersKimlikleri: readonly string[] }[] = [
-  { adlar: ['biyolojik', 'biyolji', 'biyaloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
-  { adlar: ['geometrik', 'geomatri', 'matamatik', 'matemetik', 'matematk'], soruDersi: 'Matematik', dersKimlikleri: ['matematik'] },
-  { adlar: ['cografiya', 'coğrafiya', 'corafya'], soruDersi: 'Coğrafya', dersKimlikleri: ['cografya', 'cografya1', 'cografya2'] },
-  { adlar: ['edebiat'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
-  { adlar: ['inglizce', 'ingilizice'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
+  { adlar: ['biyolojik', 'biyolji', 'biyaloji', 'bioloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  // "proplem", "problen", "jeometri": yazarken ve dikte ederken ünsüzü kayan biçimler; hiçbiri Türkçe sözcük değildir.
+  {
+    adlar: ['geometrik', 'geomatri', 'matamatik', 'matemetik', 'matematk', 'matametik', 'matemitik', 'jeometri', 'geometi', 'proplem', 'problen'],
+    soruDersi: 'Matematik',
+    dersKimlikleri: ['matematik'],
+  },
+  { adlar: ['cografiya', 'coğrafiya', 'corafya', 'coğrafia', 'corafiya'], soruDersi: 'Coğrafya', dersKimlikleri: ['cografya', 'cografya1', 'cografya2'] },
+  { adlar: ['edebiat', 'edebiyet', 'türçe', 'parakraf'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+  { adlar: ['inglizce', 'ingilizice', 'ingilice', 'ingilisce'], soruDersi: 'Yabancı Dil', dersKimlikleri: ['ydt'] },
   // Hızlı yazarken son ünlüsü düşen ad ("felsef 3 dogru"); Türkçede başka sözcük değildir.
-  { adlar: ['felsef'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
+  { adlar: ['felsef', 'felsafe'], soruDersi: 'Felsefe', dersKimlikleri: ['felsefe'] },
+  { adlar: ['dinkültürü'], soruDersi: 'Din Kültürü', dersKimlikleri: ['din'] },
 ]
 
 /**
@@ -168,9 +174,10 @@ const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: stri
  * Gerçek sözcük olanlar ("coğrafi") buraya girmez; önişlemede yalnız sayıdan önce düzeltilir.
  */
 const DIKTE_BOZULMALARI: typeof YANLIS_DUYULAN_ADLAR = [
-  { adlar: ['vizik', 'fizi'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
+  { adlar: ['vizik', 'fizi', 'fi zik'], soruDersi: 'Fizik', dersKimlikleri: ['fizik'] },
   { adlar: ['bi oloji', 'bi yoloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
-  { adlar: ['ede biyat'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+  { adlar: ['ede biyat', 'para graf'], soruDersi: 'Türkçe', dersKimlikleri: TURKCE_AILESI_KIMLIKLERI },
+  { adlar: ['prob lem'], soruDersi: 'Matematik', dersKimlikleri: ['matematik'] },
 ]
 
 for (const kume of [...YANLIS_DUYULAN_ADLAR, ...DIKTE_BOZULMALARI]) for (const ad of kume.adlar) ekle(ad, kume)
@@ -240,6 +247,8 @@ const GRUP_ADLARI: readonly { grup: TopluGrup; adlar: readonly string[] }[] = [
     adlar: [
       'sosyal', 'sos', 'sosyal bilimler', 'sosyal bilgiler', 'sosyal testi', 'sosyal bilimler testi', 'sosyaller',
       'sosyal bilimler 1', 'sosyal bilimler 2', 'edebiyat sosyal 1',
+      // Yanlış yazım/duyma: "sosyel" Türkçe sözcük değildir, "social" İngilizceye kaçıştır.
+      'sosyel', 'social',
     ],
   },
 ]
@@ -278,6 +287,8 @@ const KONU_ADLARI: readonly { soruDersi: string; adlar: readonly string[] }[] = 
       'limit', 'türev', 'integral', 'logaritma', 'üçgen', 'fonksiyon', 'polinom', 'olasılık',
       'trigonometri', 'permütasyon', 'kombinasyon', 'binom', 'karmaşık sayılar', 'üslü sayılar',
       'köklü sayılar', 'mutlak değer', 'bölünebilme', 'çember', 'parabol', 'analitik geometri',
+      // Öğrenci kısaltması ve sık yanlış yazımlar (Türkçe sözcük değiller).
+      'trigo', 'entegral', 'logoritma',
     ],
   },
   {
