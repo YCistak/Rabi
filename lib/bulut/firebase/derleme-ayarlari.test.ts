@@ -14,7 +14,7 @@ const geri = {
 function nextAyariniYukle(ayar: Record<string, string>) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([ad]) => !ad.startsWith('NEXT_PUBLIC_')))
   return spawnSync(process.execPath, ['--input-type=module', '-e',
-    "import ayar from './next.config.mjs'; ayar()"], { env: { ...env, ...ayar }, encoding: 'utf8' })
+    "import ayar from './next.config.mjs'; ayar()"], { env: { ...env, ...ayar, NODE_ENV: 'test' }, encoding: 'utf8' })
 }
 
 describe('Firebase yapılandırması', () => {
