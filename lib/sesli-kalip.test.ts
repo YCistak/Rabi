@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sesliMetniCoz, type SesliCozum } from './sesli-giris'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
+import { sohbetNiyeti, type SohbetNiyeti } from './sesli-sohbet'
 import type { Sablon } from './types'
 
 const SABLONLAR: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
@@ -625,6 +626,71 @@ const DENEME_TUR11_VERISIZ = [
   { metin: 'bir dakika rabi karneye bakıyorum', sablon: 'tyt' },
 ]
 
+/**
+ * 12. tur yuvaları (katalog → Önişleme "harf hatası", "numaralı ad bitişik sayı",
+ * Kesinlik kuralları "dün + bugün aynı ders", SOHBET "Rabi'ye istek"): hızlı yazımda
+ * tek harfi kayan uzun ad, soru kipinde "tar22d3y", dünkü adın bugün yeniden anılması,
+ * "full çalıştım" zarfı, sayısız istek/soru niyetleri.
+ */
+/** Tek harf düşürülmüş ya da komşu iki harfi yer değiştirmiş biçim (ilk harf korunur). */
+const harfDusur = (ad: string, yer: number) => ad.slice(0, yer) + ad.slice(yer + 1)
+const harfKaydir = (ad: string, yer: number) => ad.slice(0, yer) + ad[yer + 1] + ad[yer] + ad.slice(yer + 2)
+const HARF_HATASI_ADLARI = [
+  { ad: 'matematik', ders: 'Matematik' }, { ad: 'biyoloji', ders: 'Biyoloji' }, { ad: 'cografya', ders: 'Coğrafya' },
+  { ad: 'felsefe', ders: 'Felsefe' }, { ad: 'edebiyat', ders: 'Türkçe' }, { ad: 'paragraf', ders: 'Türkçe' },
+  { ad: 'geometri', ders: 'Matematik' }, { ad: 'ingilizce', ders: 'Yabancı Dil' },
+] as const
+const SORU_TUR12_KALIPLARI: KalipTesti[] = [
+  ...HARF_HATASI_ADLARI.flatMap(({ ad, ders }) => {
+    const tek = { ...bosCozum(), sorular: [{ ders, toplam: 30, dogru: 26, yanlis: 4 }] }
+    return [
+      { metin: `${harfDusur(ad, 4)} 30 soru 4 yanlis`, beklenen: tek },
+      { metin: `${harfKaydir(ad, 3)} 30 soru 4 yanlis`, beklenen: tek },
+      { metin: `${harfDusur(ad, ad.length - 2)}30 soru 4y`, beklenen: tek },
+    ]
+  }),
+  { metin: 'cografyda 25 soru 3 yanlis', beklenen: { ...bosCozum(), sorular: [{ ders: 'Coğrafya', toplam: 25, dogru: 22, yanlis: 3 }] } },
+  { metin: 'biyolij28d2y tar22d3y cog16d1y', beklenen: { ...bosCozum(), sorular: [
+    { ders: 'Biyoloji', toplam: 30, dogru: 28, yanlis: 2 }, { ders: 'Tarih', toplam: 25, dogru: 22, yanlis: 3 }, { ders: 'Coğrafya', toplam: 17, dogru: 16, yanlis: 1 },
+  ] } },
+  ...DERS_YUVALARI.flatMap(({ ders, bicimler }) => [
+    { metin: `dün 40 ${bicimler[0]} yaptım bugün 30 ${bicimler[0]} 3 yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 30, dogru: 27, yanlis: 3 }] } },
+    { metin: `bugün full çalıştım ${bicimler[0]} 20 soru 2 yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 20, dogru: 18, yanlis: 2 }] } },
+  ]),
+  { metin: 'vizik yirmi dört soru yaptım yirmi dolu dürt yalnız', beklenen: { ...bosCozum(), sorular: [{ ders: 'Fizik', toplam: 24, dogru: 20, yanlis: 4 }] } },
+]
+/** Bilinen adın çekimi ("edebiyatı", "matematiği") harf hatası sayılıp bozulmaz. */
+const SORU_TUR12_KORUNANLAR = [
+  { metin: 'türk dili ve edebiyatı 25 soru', beklenen: { ...bosCozum(), sorular: [{ ders: 'Türkçe', toplam: 25, dogru: 0, yanlis: 0 }] } },
+  { metin: 'matematiği 20 soru 2 yanlış', beklenen: { ...bosCozum(), sorular: [{ ders: 'Matematik', toplam: 20, dogru: 18, yanlis: 2 }] } },
+]
+const DENEME_TUR12_KALIPLARI = [
+  { metin: 'biyolij4d1y kim6d1y', sablon: 'tyt', dersler: [{ dersId: 'biyoloji', dogru: 4, yanlis: 1 }, { dersId: 'kimya', dogru: 6, yanlis: 1 }] },
+  { metin: 'cografyda 1 5/1 tar1 8/1', sablon: 'ayt-ea', dersler: [{ dersId: 'cografya1', dogru: 5, yanlis: 1 }, { dersId: 'tarih1', dogru: 8, yanlis: 1 }] },
+  { metin: 'son 15 dakika zor yetiştirdim türkçe 30 doğru 5 yanlış', sablon: 'tyt', dersler: [{ dersId: 'turkce', dogru: 30, yanlis: 5 }] },
+  { metin: 'son on dakika vaktim yetmedi matematik 25 doğru 6 yanlış', sablon: 'tyt', dersler: [{ dersId: 'matematik', dogru: 25, yanlis: 6 }] },
+]
+/** Sayısız istek ve sorular kendi niyetini alır (veri yok, "anlayamadım" yok). */
+const NIYET_TUR12: { metin: string; niyet: SohbetNiyeti }[] = [
+  { metin: 'dünkünü sil', niyet: 'sil' }, { metin: 'son eklediğimi silebilir misin', niyet: 'sil' },
+  { metin: 'hepsini temizle baştan başlayalım', niyet: 'sil' }, { metin: 'yanlışlıkla gönderdim iptal eder misin', niyet: 'sil' },
+  { metin: 'son eklediğim dersi kaldırır mısın', niyet: 'sil' },
+  { metin: 'kaydetmeden kapatırsam hepsi gider mi', niyet: 'kapatma' }, { metin: 'kaydetmeden çıkarsam silinir mi', niyet: 'kapatma' },
+  { metin: 'kaç soru yazdın', niyet: 'ozet' }, { metin: 'az önce ne kaydettin rabi', niyet: 'ozet' },
+  { metin: 'hangi dersleri ekledin listeler misin', niyet: 'ozet' }, { metin: 'toplam kaç soru oldu şimdi', niyet: 'ozet' },
+  { metin: 'hangi dersler eksik kaldı', niyet: 'ozet' },
+  { metin: 'neden anlamadın', niyet: 'sitem' }, { metin: 'neden beni hep yanlış anlıyorsun ya', niyet: 'sitem' },
+  { metin: 'sesimi neden yarım kesiyorsun', niyet: 'sitem' },
+  { metin: 'yanlış yazdın nasıl düzeltebilirim', niyet: 'duzelt' }, { metin: 'yanlış girdim nasıl düzeltebilirim', niyet: 'duzelt' },
+  { metin: 'dünkü kayıtlarımı buradan görebilir miyim', niyet: 'gecmis' }, { metin: 'önceki denememle kıyaslar mısın', niyet: 'gecmis' },
+  { metin: 'bugünkü hedefime ne kadar kaldı', niyet: 'hedef' },
+  { metin: 'deneme türünü değiştirebilir miyim', niyet: 'tur' },
+  { metin: 'boşları da söylemem gerekiyor mu', niyet: 'bos' },
+  { metin: 'karneyi okutup girebilir miyim', niyet: 'okut' },
+  { metin: 'toplam neti sen mi hesaplıyorsun', niyet: 'net' },
+  { metin: 'tamam hepsi bu kadar bugünlük bitti', niyet: 'bitti' },
+]
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
@@ -793,6 +859,28 @@ describe('sesli konuşma kalıpları — üretilen katalog', () => {
     const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
     expect(cozum.deneme?.dersler).toEqual([])
     expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(SORU_TUR12_KALIPLARI)('soru 12. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR12_KORUNANLAR)('soru 12. tur, bilinen adın çekimi bozulmaz: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(DENEME_TUR12_KALIPLARI)('deneme 12. tur: $metin', ({ metin, sablon, dersler }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    const sirala = (d: readonly { dersId: string }[]) => [...d].sort((x, y) => x.dersId.localeCompare(y.dersId))
+    expect(sirala(cozum.deneme?.dersler ?? [])).toEqual(sirala(dersler))
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(NIYET_TUR12)('12. tur istek niyeti: $metin → $niyet', ({ metin, niyet }) => {
+    expect(sohbetNiyeti(metin)).toBe(niyet)
+    expect(sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' }).sorular).toEqual([])
   })
 
   it('en az 1200 cümle üretir; tüm ders ve çekim yuvaları kapsanır', () => {

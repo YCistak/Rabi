@@ -283,9 +283,72 @@ function sesliHarfsizAdlar(metin: string): string {
   return golgedeDegistir(metin, SESLI_HARFSIZ_SOZ, (es) => iskeletleAdBul(es[0]))
 }
 
-/** "türkçe32d4y", "tarih1" → ders adıyla sayı arasına boşluk. */
-function dersSayiBitisikligi(metin: string): string {
-  const adlar = [...DERS_ADLARI.filter((ad) => !ad.includes(' ')), ...Object.keys(DERS_KISALTMALARI)]
+/**
+ * Hızlı yazarken tek harfi kayan uzun ders adları: "biyolij" (harf düştü),
+ * "cografyda" (coğrafyada, harf düştü + ek), "matematk", "felsfee" (yer değişti).
+ * Söz, en az yedi harfli tek sözcüklü bir ad ile arasında tek düzeltme (düşen,
+ * eklenen, değişen ya da yer değiştiren bir harf) olan bir kök + isteğe bağlı
+ * ayrılma/bulunma ekidir. Yalnız ardından sayı gelirse ad sayılır ("biyolij 28",
+ * "cografyda 25 soru"); ilk harf korunmuş olmalı ve aday tek derse açılmalıdır.
+ * Kısa adlar ("fizik", "kimya") girmez: tek harf farkıyla gerçek sözcüğe değerler.
+ * Tek harf farkıyla gerçek sözcük olanlar (`felsefi`) ad sayılmaz.
+ */
+const HARF_HATASI_KAYNAKLARI = (() => {
+  const ipucu = new Set(SESLI_IPUCU_ADLARI)
+  return SESLI_AD_TABLOSU.filter((a) => ipucu.has(a.ad) && /^[a-z]{7,}$/.test(a.ad)).map((a) => ({
+    ad: a.ad,
+    aile: a.soruDersi ?? a.grup ?? a.ad,
+  }))
+})()
+const HARF_HATASI_GERCEK_SOZCUKLER = new Set(['felsefi'])
+const HARF_HATASI_EKLERI = ['', 'nden', 'ndan', 'den', 'dan', 'ten', 'tan', 'nde', 'nda', 'de', 'da', 'te', 'ta']
+
+/** İki söz arasında tam bir düzeltme (düşme, ekleme, değişme, komşu yer değiştirme) var mı. */
+function tekHarfFarkiMi(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  const kuyruk = (x: number, y: number) => a.slice(x) === b.slice(y)
+  if (a.length === b.length) return kuyruk(i + 1, i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && kuyruk(i + 2, i + 2))
+  return a.length > b.length ? kuyruk(i + 1, i) : kuyruk(i, i + 1)
+}
+
+const BES_HARFLI_BILINEN_ADLAR = [...BILINEN_ADLAR].filter((ad) => /^[a-z]{5,}$/.test(ad))
+const harfHatasiOnbellegi = new Map<string, string | null>()
+
+function harfHatasiAdBul(soz: string): string | null {
+  const onbellekte = harfHatasiOnbellegi.get(soz)
+  if (onbellekte !== undefined) return onbellekte
+  let sonuc: string | null = null
+  // Bilinen bir adın çekimli hâli ("edebiyatı", "matematiği") harf hatası değildir.
+  const bilinenEkli = BES_HARFLI_BILINEN_ADLAR.some((ad) => soz.startsWith(ad))
+  if (!bilinenEkli) {
+    for (const ek of HARF_HATASI_EKLERI) {
+      if (!soz.endsWith(ek)) continue
+      const kok = soz.slice(0, soz.length - ek.length)
+      if (kok.length < 6 || HARF_HATASI_GERCEK_SOZCUKLER.has(kok)) continue
+      const adaylar = HARF_HATASI_KAYNAKLARI.filter((k) => k.ad[0] === kok[0] && tekHarfFarkiMi(kok, k.ad))
+      if (adaylar.length > 0 && new Set(adaylar.map((k) => k.aile)).size === 1) {
+        sonuc = [...adaylar].sort((a, b) => a.ad.length - b.ad.length)[0]!.ad + ek
+        break
+      }
+    }
+  }
+  harfHatasiOnbellegi.set(soz, sonuc)
+  return sonuc
+}
+
+function harfHatasiAdlari(metin: string): string {
+  return golgedeDegistir(metin, `(?<![a-z'])[a-z]{6,}(?=[ \\t]*:?[ \\t]*(?:\\d|${SAYI_SOZU}))`, (es) => harfHatasiAdBul(es[0]))
+}
+
+/**
+ * "türkçe32d4y", "tarih1" → ders adıyla sayı arasına boşluk. Soru kipinde
+ * numaralı test yoktur: "tar22d3y", "cog16d1y" Tarih 22 / Coğrafya 16'dır,
+ * numaralı ad ("tar2", "cog1") bitişik sayının ilk rakamını almaz.
+ */
+function dersSayiBitisikligi(metin: string, kip?: SesliKip): string {
+  const adlar = [...DERS_ADLARI.filter((ad) => !ad.includes(' ') && !(kip === 'soru' && /\d$/.test(ad))), ...Object.keys(DERS_KISALTMALARI)]
     .sort((a, b) => b.length - a.length)
     .map(kacisla)
   return golgedeDegistir(metin, `${SOL}(?:${adlar.join('|')})(?=\\d)`, (_es, ozgun) => `${ozgun(0)} `)
@@ -511,7 +574,9 @@ function sayiArdiBozukEtiket(metin: string): string {
 }
 const IYELIKLI_SAYI = `(?:${SOL}\\d+\\s*'?\\s*s?[iu]|(?:${SAYI_SOZU}\\s+)*${SOL}(?:bir|iki|uc|dord|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan)s?[iu])${SAG}`
 
-const DOGRU_BOZULMASI_DESENI = `(${SAYI})(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI})\\s+(?:yanlis|bos)${SAG})`
+// Ardındaki yanlış sayısı da bozuk duyulmuş olabilir ("yirmi dolu dürt yalnız"): bozuk
+// sayılar ve "yalnız" bu adımdan sonra çevrildiği için ileri bakış onları da kabul eder.
+const DOGRU_BOZULMASI_DESENI = `(${SAYI})(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI}|durt|mes)\\s+(?:yanlis|bos|yalniz)${SAG})`
 /** Gölgede sayı biçimi ("dört", "beş") olmayan, telefonun sonuç etiketinden önce bozduğu sayılar. */
 const BOZUK_SAYI_SOZLERI: Record<string, string> = { durt: 'dört', mes: 'beş' }
 const SONUC_ETIKETI_ONU = `(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos)[a-z]*${SAG})`
@@ -1556,8 +1621,9 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
     !ardi(es, `(?:${SORU_ADLARI_DESENI})`),
   )
   // "son 10 soruya yetişemedim", "son 6 soruya bakamadım": testin son N sorusu çözülen adet
-  // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz).
-  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+soru\\w*(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
+  // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz). Sınavın son
+  // N dakikası da öyle ("son 15 dakika zor yetiştirdim"): süre sorusu değil, yorum.
+  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
   // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
   ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 
@@ -1593,7 +1659,8 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = karisikSayilar(m)
   m = rakamOnlukSozBirlik(m)
   m = sesliHarfsizAdlar(m)
-  m = dersSayiBitisikligi(m)
+  m = harfHatasiAdlari(m)
+  m = dersSayiBitisikligi(m, kip)
   m = dersKisaltmalariniAc(m)
   m = romaNumaraliAdlar(m)
   m = maddeImleriniTemizle(m)

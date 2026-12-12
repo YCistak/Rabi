@@ -792,8 +792,9 @@ const REDDEDILEN_TOPLAM_DESENI = /(?<![a-z0-9])toplam\s+\d+\s+degil(?![a-z0-9])/
 // "yanlışım da yok", "yanlış ve boş yok", "boş ve yanlış yok": yanlış sıfır.
 const YANLIS_YOK_DESENI =
   /(?<![a-z0-9])(?:(?:hic\s+)?yanlis\w*(?:\s+(?:ve|ile)\s+bos\w*)?(?:\s+d[ea])?\s+yok|bos\w*\s+(?:ve|ile)\s+yanlis\w*(?:\s+d[ea])?\s+yok|yanlissiz)(?![a-z0-9])/
+// "full çalıştım", "full kasıldım": çalışma fiilinden önceki "full" zarftır (tam gaz), sonuç değil.
 const HEPSI_DOGRU_DESENI =
-  /(?<![a-z0-9])(?:(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)(?:\s+d[ea])?\s+dogru\w*(?!\s+sayisi)|full(?:e\w*)?(?:\s+dogru\w*)?|ful(?:\s+dogru\w*)?)(?![a-z0-9])/
+  /(?<![a-z0-9])(?:(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)(?:\s+d[ea])?\s+dogru\w*(?!\s+sayisi)|full?(?!\s+(?:calis|kasil|odaklan)\w*)(?:e\w*)?(?:\s+dogru\w*)?)(?![a-z0-9])/
 const HEPSI_DOGRU_COKLU_DESENI = new RegExp(HEPSI_DOGRU_DESENI.source, 'g')
 const ON_SAYI_DESENI = /(\d+(?:\s*'?\s*(?:ser|sar|er|ar))?)\s*(?:d[ea]\s+)?$/
 
@@ -3212,7 +3213,18 @@ function soruKipiZamanMaskele(norm: string): string {
     const bugun = /(?<![a-z0-9])bugun\w*/.exec(m.slice(bas))
     if (!bugun) continue
     const son = bas + bugun.index
-    m = m.slice(0, bas) + m.slice(bas, son).replace(/\d+(?:'?[a-z]+)?(?:\s+(?:soru\w*|tane))?/g, (s) => ' '.repeat(s.length)) + m.slice(son)
+    const dunku = m.slice(bas, son)
+    let maskeli = dunku.replace(/\d+(?:'?[a-z]+)?(?:\s+(?:soru\w*|tane))?/g, (s) => ' '.repeat(s.length))
+    // "dün 40 kimya yaptım bugün 30 kimya": bugün aynı ders yeniden anılıyorsa dünkü ad
+    // da düşer, yoksa sayısız kalan ad bugünkü sayıları kendine çeker. Bugün ad yoksa
+    // ("dün 50 fizik çözmüştüm bugün de 30") dünkü ad bugünkü sayının dersidir, kalır.
+    if (maskeli !== dunku) {
+      const bugunkuDersler = new Set(dersleriTara(m.slice(son), SORU_HEDEFLERI, []).map((d) => d.hedef))
+      for (const d of dersleriTara(maskeli, SORU_HEDEFLERI, [])) {
+        if (bugunkuDersler.has(d.hedef)) maskeli = araligaYaz(maskeli, d.bas, d.son)
+      }
+    }
+    m = m.slice(0, bas) + maskeli + m.slice(son)
   }
   return m
 }
