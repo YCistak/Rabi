@@ -36,6 +36,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     `hedefSayilariGecerli`) Kaydet'i / kurulumda Devam'ı pasif yapar, sebep kutunun
     altında. Elle giriş kipinde sayılar isteğe bağlı ama yazılmışsa aynı denetim.
   - Hedefim'de Kaydet ekranı kapatmaz (kullanıcı istedi): "Hedefin kaydedildi." toast'ı.
+  - Kayıtlı hedef varken Hedefim seçim formu kapalı açılır (kullanıcı istedi): özet kart,
+    sil ve "Hedefi değiştir"; form Vazgeç ile kayıtlı değere döner, Kaydet'te kapanır.
   - Üniversite değişip aynı adlı bölüm yenide de varsa kutular yeni programın
     değeriyle dolar.
 - Çıkan sayılar tahmindir (**Doğruluk** kuralı): kutular düzenlenebilir, uyarı

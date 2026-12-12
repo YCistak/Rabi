@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Trash2 } from 'lucide-react'
+import { Check, Pencil, Trash2 } from 'lucide-react'
 import type { Hedef, PuanTuru } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
 import {
@@ -80,6 +80,13 @@ export function HedefEkrani({
   )
   const [basariSirasi, setBasariSirasi] = useState(hedef?.basariSirasi?.toString() ?? '')
   const [silmeAcik, setSilmeAcik] = useState(false)
+  /*
+    Kayıtlı hedef varken seçim formu kapalı açılıyor (kullanıcı istedi): ekrana
+    girmek hedefe bakmak içindi, form hemen açılınca düzeltme ekranına
+    düşülmüş gibi oluyordu. Hedef yoksa form doğrudan açık.
+  */
+  const [duzenleniyor, setDuzenleniyor] = useState(false)
+  const formAcik = hedef === null || duzenleniyor
   /*
     Kayıt bildirimi. Kaydet ekranı kapatmıyor (kullanıcı kaldırttı: araç
     menüsüne atılmak, kaydettiği değeri görmeden ekrandan çıkarıyordu); kaydın
@@ -183,6 +190,21 @@ export function HedefEkrani({
       basariSirasi: sayiOku(basariSirasi),
     })
     setKayitBildirimi((n) => n + 1)
+    // Form kapanınca kaydedilen değer üstteki kartta görünüyor; ekran kapanmıyor.
+    setDuzenleniyor(false)
+  }
+
+  /** Vazgeçince yarım kalan seçim atılır, kutular kayıtlı hedefe döner. */
+  const vazgec = () => {
+    setUniversite(hedef?.universite ?? '')
+    setBolum(hedef?.bolum ?? '')
+    setPuanTuru(hedef?.puanTuru ?? varsayilanTur ?? 'ea')
+    setTabanPuan(hedef?.tabanPuan != null ? puanMetni(hedef.tabanPuan) : '')
+    setBasariSirasi(hedef?.basariSirasi?.toString() ?? '')
+    setUniArama('')
+    setBolumArama('')
+    setElleMod(hedef !== null && universiteBul(hedef.universite) === null)
+    setDuzenleniyor(false)
   }
 
   const fark =
@@ -221,6 +243,24 @@ export function HedefEkrani({
         </Kart>
       )}
 
+      {!formAcik && (
+        <div className="flex gap-2">
+          <Buton
+            bicim="tehlike"
+            boy="simge"
+            onClick={() => setSilmeAcik(true)}
+            aria-label="Hedefi sil"
+          >
+            <Trash2 size={18} aria-hidden />
+          </Buton>
+          <Buton bicim="ikincil" className="flex-1" onClick={() => setDuzenleniyor(true)}>
+            <Pencil size={17} aria-hidden />
+            Hedefi değiştir
+          </Buton>
+        </div>
+      )}
+
+      {formAcik && (
       <Kart className="space-y-4">
         {elleMod ? (
           <ElleGiris
@@ -400,13 +440,8 @@ export function HedefEkrani({
 
         <div className="flex gap-2 pt-1">
           {hedef && (
-            <Buton
-              bicim="tehlike"
-              boy="simge"
-              onClick={() => setSilmeAcik(true)}
-              aria-label="Hedefi sil"
-            >
-              <Trash2 size={18} aria-hidden />
+            <Buton bicim="ikincil" onClick={vazgec}>
+              Vazgeç
             </Buton>
           )}
           <Buton className="flex-1" onClick={kaydet} disabled={!kaydedilebilir}>
@@ -423,6 +458,7 @@ export function HedefEkrani({
           {elleMod ? 'Listeden seçeyim' : 'Bölümüm listede yok, kendim yazayım'}
         </button>
       </Kart>
+      )}
 
       {/* Uzun açıklamalar kısaltıldı; ekranın altı bir paragraf duvarıydı.
           İki cümle kalıyor ve ikisi de süs değil: taban puan gerçekten bir
