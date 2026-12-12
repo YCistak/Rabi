@@ -3434,8 +3434,18 @@ body {
   animation: canliSayiCevir 260ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
+/*
+  Rabi'nin canlı pozları: "önce sol, sonra gel". Giden 160 ms'de söner, gelen
+  100 ms sonra başlayıp 220 ms'de belirir; ikisi yalnız çok soluk anda üst üste
+  biner. 700 ms çapraz solmada iki pozun başı uzun süre birlikte görünüyordu.
+*/
 .canli-poz {
-  transition: opacity 700ms ease-in-out;
+  opacity: 0;
+  transition: opacity 160ms ease-in;
+}
+.canli-poz[data-gorunur] {
+  opacity: 1;
+  transition: opacity 220ms ease-out 100ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3443,7 +3453,8 @@ body {
   .canli-sayi-cevir {
     animation: none;
   }
-  .canli-poz {
+  .canli-poz,
+  .canli-poz[data-gorunur] {
     transition: none;
   }
 }

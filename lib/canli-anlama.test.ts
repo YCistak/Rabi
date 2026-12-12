@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CANLI_POZ_HIZASI,
   CANLI_POZLAR,
+  acilisPozAdimi,
   canliAnlamaBosMu,
   canliAnlamaCikar,
+  canliCozumSec,
   canliPoz,
   canliSirayiKoru,
+  pozKaydirmasi,
+  siraAyniMi,
+  yarimKuyruguAt,
   degerEtiketi,
   degerOkunusu,
   sonSozcuguAt,
@@ -146,6 +152,40 @@ describe('poz sırası', () => {
     expect(canliPoz(CANLI_POZLAR.length)).toBe(CANLI_POZLAR[0])
     expect(canliPoz(CANLI_POZLAR.length + 2)).toBe(CANLI_POZLAR[2])
   })
+
+  it('başı büyük çıkan oturan/çömelen pozlar listede yok (ölçüm 2026-12-12)', () => {
+    for (const oturan of ['yazan', 'laptoplu', 'abakuslu', 'buyutecli', 'cantali', 'supuren'] as const) {
+      expect(CANLI_POZLAR).not.toContain(oturan)
+    }
+  })
+
+  it('hiza telafisi küçük: baş tuvalde en çok 20 px kayar, ayak tabanı tuvalden taşmaz', () => {
+    for (const { x, y } of CANLI_POZ_HIZASI) {
+      expect(Math.abs(x)).toBeLessThanOrEqual(20)
+      expect(Math.abs(y)).toBeLessThanOrEqual(20)
+      // Bütün pozların tabanı y 248'de; aşağı kaydırma 8 px'i geçerse ayak kesilir.
+      expect(y).toBeLessThanOrEqual(8)
+    }
+  })
+
+  it('kaydırma kutu yüzdesiyle yazılır, referans poz kaydırılmaz', () => {
+    expect(pozKaydirmasi('kahveli')).toBe('none')
+    expect(pozKaydirmasi('bitkili')).toBe('translate(-2.73%, -4.3%)')
+    expect(pozKaydirmasi('yazan')).toBe('none')
+  })
+
+  it('ardışık iki adım hep farklı poz (liste sonundan başa dönüş dahil)', () => {
+    for (let adim = 0; adim < CANLI_POZLAR.length * 2; adim++) {
+      expect(canliPoz(adim + 1)).not.toBe(canliPoz(adim))
+    }
+  })
+
+  it('yeni dinleme, az önce görünen pozun bir sonrasıyla açılır (Duraklat → mikrofon)', () => {
+    expect(acilisPozAdimi(null)).toBe(0)
+    for (const son of [0, 1, CANLI_POZLAR.length - 1, 23]) {
+      expect(canliPoz(acilisPozAdimi(son))).not.toBe(canliPoz(son))
+    }
+  })
 })
 
 describe('dinlerken yarım cümle', () => {
@@ -174,6 +214,45 @@ describe('dinlerken yarım cümle', () => {
   })
 })
 
+describe('canliCozumSec — iki sözcüklü yarım kuyruk', () => {
+  it('sondaki etiketsiz sayı + dolgu kuyruğunu atar', () => {
+    expect(yarimKuyruguAt('Matematik 40 soru 30 tane')).toBe('Matematik 40 soru')
+    expect(yarimKuyruguAt('Matematik 40 soru yirmi beş')).toBe('Matematik 40 soru')
+    expect(yarimKuyruguAt('Matematik 40 soru 30 da')).toBe('Matematik 40 soru')
+    expect(yarimKuyruguAt('Matematik 40 soru')).toBe('Matematik 40 soru')
+  })
+
+  it('"30 tane", "yirmi beş", "30 da" anında çip düşmez', () => {
+    for (const metin of [
+      'Matematik 40 soru 30 tane',
+      'Matematik 40 soru yirmi beş',
+      'Matematik 40 soru 30 da',
+      'Matematik 40 soru 30 doğ',
+    ]) {
+      const satir = canliCozumSec(metin, soruCoz).satirlar.find((s) => s.ders === 'Matematik')
+      expect(etiketler(satir), metin).toEqual(['40 soru'])
+    }
+  })
+
+  it('etiketsiz sayı var olan dersin toplamını bir an şişirmez', () => {
+    expect(etiketler(soruCoz('Matematik 40 soru. Matematik 30').satirlar[0])).toEqual(['70 soru'])
+    const satir = canliCozumSec('Matematik 40 soru. Matematik 30', soruCoz).satirlar.find(
+      (s) => s.ders === 'Matematik',
+    )
+    expect(etiketler(satir)).toEqual(['40 soru'])
+  })
+
+  it('tamamlanan sayı ve yeni ders hemen görünür', () => {
+    const dogru = canliCozumSec('Matematik 40 soru 30 doğru', soruCoz).satirlar.find(
+      (s) => s.ders === 'Matematik',
+    )
+    expect(etiketler(dogru)).toEqual(['40 soru', '30D'])
+    const yeni = canliCozumSec('Matematik 40 soru Türkçe 30', soruCoz)
+    expect(yeni.satirlar.some((s) => s.ders === 'Türkçe')).toBe(true)
+    expect(etiketler(canliCozumSec('Matematik 40', soruCoz).satirlar[0])).toEqual(['40 soru'])
+  })
+})
+
 describe('canliSirayiKoru', () => {
   it('çipler ilk görüldükleri sırada kalır, yeni ders sona eklenir', () => {
     const ilk = canliSirayiKoru([], soruCoz('kimya 30 soru'))
@@ -185,6 +264,23 @@ describe('canliSirayiKoru', () => {
       'soru:Matematik',
       'soru:toplam',
     ])
+  })
+
+  it('dinlemiyorken (unut) silinen ders sıradan düşer, yeniden yazılınca sona eklenir', () => {
+    const ilk = canliSirayiKoru([], soruCoz('Kimya 20 soru Matematik 30 soru'))
+    const silindi = canliSirayiKoru(ilk.sira, soruCoz('Matematik 30 soru'), true)
+    expect(silindi.sira).toEqual(['soru:Matematik'])
+    const geri = canliSirayiKoru(silindi.sira, soruCoz('Matematik 30 soru Kimya 15 soru'), true)
+    expect(geri.anlama.satirlar.filter((s) => !s.ozet).map((s) => s.ders)).toEqual([
+      'Matematik',
+      'Kimya',
+    ])
+  })
+
+  it('siraAyniMi', () => {
+    expect(siraAyniMi(['a', 'b'], ['a', 'b'])).toBe(true)
+    expect(siraAyniMi(['a', 'b'], ['b', 'a'])).toBe(false)
+    expect(siraAyniMi(['a'], ['a', 'b'])).toBe(false)
   })
 
   it('düşen ders sıradan silinmez: geri gelince eski yerine oturur', () => {

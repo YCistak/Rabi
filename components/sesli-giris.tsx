@@ -17,12 +17,12 @@ import { TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import {
   CANLI_COZUM_ARALIGI_MS,
   canliAnlamaCikar,
+  canliCozumSec,
   canliSirayiKoru,
   eksikIpucu,
-  sonSozcuguAt,
+  siraAyniMi,
   taslakBirlestir,
   yanlisYerIpucu,
-  yarimCumleyiKoru,
 } from '@/lib/canli-anlama'
 import { titret } from '@/lib/titresim'
 import { soyleyisSec, yeniTohum } from '@/lib/sesli-acilis-havuzu'
@@ -684,6 +684,11 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     }
 
     setSesDurumu('var')
+    // İzin/durum beklenirken uygulama arka plana geçtiyse mikrofon orada açılmaz.
+    if (typeof document !== 'undefined' && document.hidden) {
+      bosaDon()
+      return
+    }
     setDurum((o) => ({ ...o, dinleme: 'dinliyor', araMetin: '' }))
     titret()
 
@@ -846,9 +851,14 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     [],
   )
 
-  /** Kartta çiplerin ilk görülme sırası; kart boşalınca (gönderildi, silindi) sıfırlanır. */
-  const canliSiraRef = useRef<string[]>([])
-  const canliAnlama = useMemo(() => {
+  /*
+    Kartta çiplerin ilk görülme sırası; kart boşalınca (gönderildi, silindi)
+    sıfırlanır. State, ref değil: render sırasında ref değiştirmek React'in
+    kuralına aykırı (eşzamanlı render'da sıra kayabiliyordu). Yeni sıra
+    çizimden sonra yazılır; bir sonraki çözüm onu kullanır.
+  */
+  const [canliSira, setCanliSira] = useState<string[]>([])
+  const { anlama: canliAnlama, sira: yeniCanliSira } = useMemo(() => {
     const coz = (metin: string) =>
       canliAnlamaCikar(
         sesliMetniCoz(metin, {
@@ -858,14 +868,22 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         }),
         { kip, sablonlar: cozucuSablonlari },
       )
-    const tam = coz(cozulenMetin)
     // Dinlerken cümle yarım: etiketi gelmemiş son sayı çipi bir an düşürmesin.
-    const gosterilecek = dinlemedeMi ? yarimCumleyiKoru(tam, coz(sonSozcuguAt(cozulenMetin))) : tam
-    if (!cozulenMetin) canliSiraRef.current = []
-    const { anlama, sira } = canliSirayiKoru(canliSiraRef.current, gosterilecek)
-    canliSiraRef.current = sira
-    return anlama
-  }, [cozulenMetin, cozucuSablonlari, seciliSablonId, ayarlar.varsayilanSablonId, kip, dinlemedeMi])
+    const gosterilecek = dinlemedeMi ? canliCozumSec(cozulenMetin, coz) : coz(cozulenMetin)
+    // Dinlemiyorken silinen ders sıradan düşer: yeniden yazılınca öne zıplamasın.
+    return canliSirayiKoru(cozulenMetin ? canliSira : [], gosterilecek, !dinlemedeMi)
+  }, [
+    cozulenMetin,
+    cozucuSablonlari,
+    seciliSablonId,
+    ayarlar.varsayilanSablonId,
+    kip,
+    dinlemedeMi,
+    canliSira,
+  ])
+  useEffect(() => {
+    setCanliSira((onceki) => (siraAyniMi(onceki, yeniCanliSira) ? onceki : yeniCanliSira))
+  }, [yeniCanliSira])
 
   /*
     İpucu (anlaşılmayan parça ya da yanlış ekran) dinlerken ancak konuşma
@@ -905,6 +923,24 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   }
 
   /*
+    Onay penceresi açılırken mikrofon kapanır: pencere dururken telefon arkada
+    dinlemeyi sürdürüyordu, Vazgeç'te de hâlâ açıktı. Söylenen kutuya düşer
+    (onaydaki "kutudaki yazı" metni böylece doğru olur); klavye açılmasın diye
+    odaklanılmaz, titreşim de olmaz (dokunuşun kendisi Kaydet/✕).
+  */
+  const dinlemeyiOnayIcinBitir = () => {
+    if (durum.dinleme === 'hazirlaniyor') {
+      oturumuTemizle()
+      setDurum((o) => ({ ...o, dinleme: 'bos', araMetin: '' }))
+      return
+    }
+    if (durum.dinleme !== 'dinliyor') return
+    arkaPlandaDurduRef.current = true
+    setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
+    oturumRef.current?.durdur()
+  }
+
+  /*
     Uygulama arka plana geçince (ana ekran, bildirim, gelen arama) dinleme
     Duraklat gibi biter, söylenen kutuya düşer. Yoksa arayüz dönüşte hâlâ
     "dinliyor" görünüyor, sayaç sıçrıyor; Android arka planda mikrofonu
@@ -913,9 +949,29 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   */
   const dinlemeRef = useRef(durum.dinleme)
   dinlemeRef.current = durum.dinleme
+  const sesDurumuRef = useRef(sesDurumu)
+  sesDurumuRef.current = sesDurumu
   useEffect(() => {
     const gorunurluk = () => {
-      if (!document.hidden || dinlemeRef.current !== 'dinliyor') return
+      if (!document.hidden) {
+        /*
+          Öne dönüş: izin reddedildikten sonra telefonun Ayarlar'ından verildiyse
+          mikrofon düğmesi geri gelsin. Yalnız izin gerçekten verildiyse ('hazir'):
+          'izin-yok' dönerse düğme yine sorup hemen reddedilirdi.
+        */
+        if (sesDurumuRef.current === 'yok') {
+          void sesTanimaDurumu().then((sonuc) => {
+            if (etkinRef.current && sonuc === 'hazir') setSesDurumu('var')
+          })
+        }
+        return
+      }
+      /*
+        'hazirlaniyor' burada kesilmez: Android izin penceresi de bu sırada
+        açılıyor. Başlatma, mikrofonu açmadan hemen önce `document.hidden`a
+        kendisi bakar (`dinlemeyiBaslat`).
+      */
+      if (dinlemeRef.current !== 'dinliyor') return
       arkaPlandaDurduRef.current = true
       setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
       oturumRef.current?.durdur()
@@ -1003,7 +1059,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
   const onaylaVeIlerle = () => {
     if (!kaydedilecekVar || soruHatasiVar) return
-    if (taslakVar || dinlemedeMi) {
+    // Dinlerken hiçbir şey söylenmediyse sorulacak bir şey yok: mikrofon kapanır, kaydedilir.
+    dinlemeyiOnayIcinBitir()
+    if (taslakVar) {
       taslakOnayi.sor(kaydetVeIlerle)
       return
     }
@@ -1128,7 +1186,14 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             </button>
             <button
               type="button"
-              onClick={() => (kaydedilecekVar || taslakVar ? kapatmaOnayi.sor(kapat) : kapat())}
+              onClick={() => {
+                if (!kaydedilecekVar && !taslakVar) {
+                  kapat()
+                  return
+                }
+                dinlemeyiOnayIcinBitir()
+                kapatmaOnayi.sor(kapat)
+              }}
               aria-label="Kapat"
               className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition before:absolute before:-inset-[3px] before:content-[''] active:scale-95 active:bg-muted"
             >
@@ -1487,6 +1552,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
               anlama={canliAnlama}
               kip={kip}
               dinliyor={dinleniyor}
+              pozDonsun={durum.dinleme === 'dinliyor'}
               ipucu={gosterilenIpucu}
               tohum={tohum}
             />

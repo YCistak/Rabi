@@ -156,36 +156,102 @@ export function sonSozcuguAt(metin: string): string {
  * Dinlerken yarım cümle koruması: tam metnin çözümü, son sözcük atılınca
  * görünen bir ders satırını düşürüyorsa yarım sözcük yüzündendir; o anlık son
  * sözcüksüz çözüm gösterilir. Satır düşmüyorsa (yeni sayı bir şeyi tamamladı)
- * tam çözüm kalır. Yalnız dinlerken kullanılır: duraklayınca kart, gönderimde
- * çözülecek metnin kendisini gösterir.
+ * tam çözüm kalır. `degisenDe` açıkken var olan satırın sayısı değişse de
+ * kesik çözüm seçilir: metin etiketsiz sayıyla bitiyorsa o sayı hiçbir şeyi
+ * tamamlamamıştır ("Matematik 40 soru. Matematik 30" bir an 70 soru oluyordu).
+ * Yalnız dinlerken kullanılır: duraklayınca kart, gönderimde çözülecek metnin
+ * kendisini gösterir.
  */
-export function yarimCumleyiKoru(tam: CanliAnlama, sonSozcuksuz: CanliAnlama): CanliAnlama {
-  const tamdakiler = new Set(tam.satirlar.map((s) => s.anahtar))
-  const dustu = sonSozcuksuz.satirlar.some((s) => !s.ozet && !tamdakiler.has(s.anahtar))
+export function yarimCumleyiKoru(
+  tam: CanliAnlama,
+  sonSozcuksuz: CanliAnlama,
+  degisenDe = false,
+): CanliAnlama {
+  const tamdakiler = new Map(tam.satirlar.map((s) => [s.anahtar, s]))
+  const dustu = sonSozcuksuz.satirlar.some((s) => {
+    if (s.ozet) return false
+    const karsi = tamdakiler.get(s.anahtar)
+    if (!karsi) return true
+    return degisenDe && JSON.stringify(karsi.degerler) !== JSON.stringify(s.degerler)
+  })
   return dustu ? sonSozcuksuz : tam
+}
+
+/** Etiketsiz sayı ya da dolgu: tek başına hiçbir satırı tamamlamaz. */
+const SAYI_SOZCUKLERI = new Set([
+  'sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz',
+  'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan', 'yüz',
+  'buçuk',
+])
+const DOLGU_SOZCUKLERI = new Set(['tane', 'da', 'de', 'ta', 'te', 've', 'ile'])
+
+function kuyrukSozcuguMu(sozcuk: string): boolean {
+  const s = sozcuk.toLocaleLowerCase('tr-TR').replace(/[.,;:!?]+$/u, '')
+  return /^\d+([.,]\d+)?$/u.test(s) || SAYI_SOZCUKLERI.has(s) || DOLGU_SOZCUKLERI.has(s)
+}
+
+/**
+ * Metnin sonundaki etiketsiz sayı + dolgu kuyruğu atılmış hâli: "Matematik 40
+ * soru 30 tane" → "Matematik 40 soru", "… yirmi beş" → "…". Tek sözcük atmak
+ * yetmiyordu: "30 tane" ya da "yirmi beş" iki sözcük, ilki kalınca çip yine
+ * düşüyordu.
+ */
+export function yarimKuyruguAt(metin: string): string {
+  const sozcukler = metin.trim().split(/\s+/u).filter(Boolean)
+  while (sozcukler.length > 0 && kuyrukSozcuguMu(sozcukler[sozcukler.length - 1])) sozcukler.pop()
+  return sozcukler.join(' ')
+}
+
+/**
+ * Dinlerken gösterilecek çözüm. Metin etiketsiz sayı/dolguyla bitiyorsa kuyruk
+ * atılır ve kuyruk var olan bir satırı düşürüyor ya da sayısını değiştiriyorsa
+ * kesik çözüm gösterilir (yeni ders ekliyorsa tam çözüm: "Türkçe 30" hemen
+ * görünür). Son sözcük başka bir şeyse yarım sözcük olabilir: o atılır, kalan
+ * kuyruk da atılır ve yalnız satır düşüyorsa kesik çözüm seçilir. Kesik metin
+ * tamla aynıysa ikinci çözüm yapılmaz.
+ */
+export function canliCozumSec(metin: string, coz: (metin: string) => CanliAnlama): CanliAnlama {
+  const tam = coz(metin)
+  const sozcukler = metin.trim().split(/\s+/u).filter(Boolean)
+  if (sozcukler.length === 0) return tam
+  const kuyrukla = kuyrukSozcuguMu(sozcukler[sozcukler.length - 1])
+  const kesik = kuyrukla ? yarimKuyruguAt(metin) : yarimKuyruguAt(sonSozcuguAt(metin))
+  if (kesik === metin.trim()) return tam
+  return yarimCumleyiKoru(tam, coz(kesik), kuyrukla)
 }
 
 /**
  * Çipler ilk görüldükleri sırada kalır: çözücü dersleri katalog sırasına
  * dizer; "Kimya… Matematik…" anlatılınca Matematik öne geçip duran çipleri
  * itiyordu. Yeni ders sona eklenir, toplam satırları en sonda durur. Dönen
- * `sira` bir sonraki çözümde `oncekiSira` olarak verilir.
+ * `sira` bir sonraki çözümde `oncekiSira` olarak verilir. `unut` açıkken
+ * (yazarken, duraklatılmışken) artık görünmeyen ders sıradan düşer: kutudan
+ * silinip sonra yeniden yazılan ders eski yerine, öne zıplamasın. Dinlerken
+ * unutulmaz: yarım cümlede bir an düşen çip sona kaçmasın.
  */
 export function canliSirayiKoru(
   oncekiSira: readonly string[],
   anlama: CanliAnlama,
+  unut = false,
 ): { anlama: CanliAnlama; sira: string[] } {
   const dersler = anlama.satirlar.filter((s) => !s.ozet)
   const ozetler = anlama.satirlar.filter((s) => s.ozet)
+  const gorunen = new Set(dersler.map((s) => s.anahtar))
+  const temel = unut ? oncekiSira.filter((a) => gorunen.has(a)) : [...oncekiSira]
   const yer = (anahtar: string) => {
-    const i = oncekiSira.indexOf(anahtar)
+    const i = temel.indexOf(anahtar)
     return i === -1 ? Number.POSITIVE_INFINITY : i
   }
   // `sort` kararlı: yeni gelenler çözücünün kendi sırasıyla sona dizilir.
   const sirali = [...dersler].sort((a, b) => yer(a.anahtar) - yer(b.anahtar))
-  const sira = [...oncekiSira]
+  const sira = [...temel]
   for (const s of sirali) if (!sira.includes(s.anahtar)) sira.push(s.anahtar)
   return { anlama: { ...anlama, satirlar: [...sirali, ...ozetler] }, sira }
+}
+
+/** İki sıra aynı mı (gereksiz state güncellemesi olmasın). */
+export function siraAyniMi(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((x, i) => x === b[i])
 }
 
 /** Ekran okuyucu için tam okunuş: "20D" "20 de" diye okunmasın. */
@@ -249,23 +315,57 @@ export function yanlisYerIpucu(yanlisYer: 'deneme' | 'soru' | null, tohum = 0): 
 }
 
 /**
- * Dinlerken dönen sakin pozlar. Hepsi aynı 256'lık tuvalde, aynı boyda ve
- * tabanda (y 8–248) duruyor; kutuda alttan hizalı çapraz solmayla geçince Rabi
- * yerinden oynamaz. Zıplayan, dans eden, kupa kaldıran gibi hareketliler ve
- * kadrajı yatay olan `kitapli` alınmadı.
+ * Dinlerken dönen sakin pozlar ve her birinin hiza telafisi (256'lık tuval
+ * pikseli; kutuda yüzdeye çevrilir).
+ *
+ * Neden telafi: üretici (`scripts/maskot-uret.mjs`) her pozu tavşan + nesne
+ * kutusuyla aynı boya sığdırıp ortalıyor; tavşanın kendisi ortalanmıyor. Yan
+ * nesneli pozda (bitki, harita) baş yana kayar, öne eğilen pozda aşağı iner.
+ * Değerler görsellerden ölçüldü (2026-12-12, alfa sınırı + göz bebekleri):
+ * baş merkezi (yanak hizasında alfa koşusunun ortası, göz bebeklerinin dikey
+ * ortası) `kahveli`deki (128, 104) noktasına taşınır. Ölçek hep 1: bu pozların
+ * hepsi ayakta, aynı tuval boyunda, baş genişliği referansın en çok %8 fazlası (yanak hizasında; dönük başta ölçüm şişer, bindirmede aynı boy).
+ *
+ * Alınmayanlar ve sebebi (ölçüm): oturan/çömelen `yazan`, `laptoplu`,
+ * `abakuslu`, `buyutecli`, `cantali` aynı boya büyütüldüğü için başı %10–22
+ * büyük; küçültülünce gövdesi 30–45 px havada kalıyor. `supuren` başı 19 px
+ * aşağıda ve süpürgeyle hareketli. Zıplayan, dans eden, kupa kaldıran gibi
+ * hareketliler, selam veren el sallamalar ve yatay kadrajlı `kitapli` de yok.
+ * Görseller elle düzeltilmez (maskot kuralı); hiza yalnız burada.
  */
-export const CANLI_POZLAR: readonly MaskotPozu[] = [
-  'kahveli',
-  'dusunen',
-  'yazan',
-  'defterli',
-  'laptoplu',
-  'okuyan',
-  'abakuslu',
-  'saatli',
-  'buyutecli',
-  'bitkili',
-]
+export const CANLI_POZ_HIZASI = [
+  { poz: 'kahveli', x: 0, y: 0 },
+  { poz: 'dusunen', x: -6.5, y: 3.5 },
+  { poz: 'defterli', x: 0.5, y: 0 },
+  { poz: 'bitkili', x: -7, y: -11 },
+  { poz: 'okuyan', x: 0, y: -3 },
+  { poz: 'elleri-belde', x: -6, y: 7 },
+  { poz: 'saatli', x: -8.5, y: -14 },
+  { poz: 'basparmak', x: 0.5, y: 0 },
+  { poz: 'haritali', x: 18.5, y: -13 },
+] as const satisfies readonly { poz: MaskotPozu; x: number; y: number }[]
+
+/** Dönen pozların sırası (ardışık ikisi hep farklı: liste tekrarsız). */
+export const CANLI_POZLAR: readonly MaskotPozu[] = CANLI_POZ_HIZASI.map((h) => h.poz)
+
+/**
+ * Pozun kutudaki kaydırması (CSS `translate`, kutu boyunun yüzdesi). Görsel
+ * kutuyu tam doldurduğu için tuval pikseli / 256 × 100.
+ */
+export function pozKaydirmasi(poz: MaskotPozu): string {
+  const hiza = CANLI_POZ_HIZASI.find((h) => h.poz === poz)
+  if (!hiza || (hiza.x === 0 && hiza.y === 0)) return 'none'
+  const yuzde = (px: number) => `${Math.round((px / 256) * 10000) / 100}%`
+  return `translate(${yuzde(hiza.x)}, ${yuzde(hiza.y)})`
+}
+
+/**
+ * Yeni dinlemede ilk poz: az önce ekranda kalanın bir sonrası. Duraklat →
+ * mikrofon art arda geldiğinde Rabi aynı pozla açılmasın. İlk açılışta baştan.
+ */
+export function acilisPozAdimi(sonGorunenAdim: number | null): number {
+  return sonGorunenAdim === null ? 0 : sonGorunenAdim + 1
+}
 
 /** Bir pozun ekranda kalma süresi. */
 export const POZ_SURESI_MS = 3600

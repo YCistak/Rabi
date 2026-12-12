@@ -8,6 +8,8 @@ import {
   bosDavet,
   yaziBosNotu,
   canliPoz,
+  acilisPozAdimi,
+  pozKaydirmasi,
   degerEtiketi,
   degerOkunusu,
   type CanliAnlama,
@@ -62,10 +64,11 @@ function useHareketAzaltilmis(): boolean {
 }
 
 /**
- * Pencere açıkken dönen pozun sırası: kart her dinlemede yeniden açılıyor,
- * Rabi her seferinde aynı pozdan başlamasın.
+ * Son görünen pozun adımı (modül düzeyinde): kart her dinlemede yeniden açılıyor;
+ * yeni dinleme bir sonraki pozla başlar, Duraklat → mikrofonda aynı poz art
+ * arda gelmez (`acilisPozAdimi`).
  */
-let sonPozAdimi = 0
+let sonGorunenPozAdimi: number | null = null
 
 /** Pozları önden yükler: ilk geçişte boş kare ya da titreme olmasın. */
 export function canliPozlariYukle() {
@@ -78,23 +81,26 @@ export function canliPozlariYukle() {
 
 /**
  * Dinlerken Rabi'nin pozu birkaç saniyede bir değişir. Bütün pozlar aynı kutuda
- * üst üste durur, yalnız opaklık değişir: Rabi yerinden oynamaz, zıplamaz.
- * Hareket azaltılmışsa poz sabit kalır.
+ * üst üste durur; her biri ölçülmüş hiza telafisiyle (`pozKaydirmasi`) başı
+ * aynı yere gelecek biçimde kaydırılır, yalnız opaklık değişir: Rabi yerinden
+ * oynamaz, zıplamaz. Geçiş çapraz solma değil "önce sol, sonra gel"
+ * (`globals.css` → `.canli-poz`): iki poz uzun süre üst üste binince iki baş
+ * hayaleti görünüyordu. `donsun` kapalıyken (mikrofon hazırlanıyor ya da
+ * kapanıyor) o anki pozda durur. Hareket azaltılmışsa poz sabit.
  */
-function RabiPozlari() {
-  const [adim, setAdim] = useState(sonPozAdimi)
+function RabiPozlari({ donsun }: { donsun: boolean }) {
+  const [adim, setAdim] = useState(() => acilisPozAdimi(sonGorunenPozAdimi))
   const hareketAzaltilmis = useHareketAzaltilmis()
 
   useEffect(() => {
-    if (hareketAzaltilmis) return
-    const aralik = window.setInterval(() => {
-      setAdim((a) => {
-        sonPozAdimi = a + 1
-        return a + 1
-      })
-    }, POZ_SURESI_MS)
+    sonGorunenPozAdimi = adim
+  }, [adim])
+
+  useEffect(() => {
+    if (hareketAzaltilmis || !donsun) return
+    const aralik = window.setInterval(() => setAdim((a) => a + 1), POZ_SURESI_MS)
     return () => window.clearInterval(aralik)
-  }, [hareketAzaltilmis])
+  }, [hareketAzaltilmis, donsun])
 
   const gorunen = canliPoz(adim)
 
@@ -108,10 +114,10 @@ function RabiPozlari() {
           width={256}
           height={256}
           draggable={false}
-          className={cn(
-            'canli-poz absolute inset-0 size-full object-contain object-bottom',
-            poz === gorunen ? 'opacity-100' : 'opacity-0',
-          )}
+          data-gorunur={poz === gorunen ? '' : undefined}
+          data-poz={poz}
+          className="canli-poz absolute inset-0 size-full object-contain object-bottom"
+          style={{ transform: pozKaydirmasi(poz) }}
         />
       ))}
     </span>
@@ -148,6 +154,8 @@ type Props = {
   kip: SesliKip
   /** Dinlerken Rabi'nin dönen pozları görünür; yazarken kart yalnız anlaşılanları gösterir. */
   dinliyor: boolean
+  /** Poz yalnız mikrofon gerçekten dinlerken döner; hazırlanırken ve kapanırken durur. */
+  pozDonsun?: boolean
   /** Kararlı hâle gelmiş ipucu (dinlerken konuşma sürdükçe yanıp sönmesin diye üstte geciktirilir). */
   ipucu: string | null
   /** Pencere açılışında bir kez seçilen tohum: davet metni sohbetten sohbete değişir, render'da değişmez. */
@@ -161,19 +169,23 @@ type Props = {
  * için yalnız yeni olan yeniden doğar, duranlar yerinde kalır.
  * Yalnız önizleme: birikime gönderilmeden hiçbir şey yazılmaz.
  */
-export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu, tohum }: Props) {
+export function CanliAnlamaKarti({ anlama, kip, dinliyor, pozDonsun = dinliyor, ipucu, tohum }: Props) {
   const dersler = anlama.satirlar.filter((s) => !s.ozet)
   const ozetler = anlama.satirlar.filter((s) => s.ozet)
   const bos = anlama.satirlar.length === 0
 
   /*
     Yeni ders sona eklenir; çipler üç satırı aşınca kutu kendi içinde kayar.
-    Yeni söylenen görünsün diye en alta inilir.
+    Yeni söylenen görünsün diye en alta inilir; yalnız ders eklenince (bir çip
+    düşünce kullanıcının baktığı yer kaymasın).
   */
   const ciplerRef = useRef<HTMLDivElement | null>(null)
+  const oncekiDersSayisiRef = useRef(0)
   useEffect(() => {
+    const artti = dersler.length > oncekiDersSayisiRef.current
+    oncekiDersSayisiRef.current = dersler.length
     const kutu = ciplerRef.current
-    if (kutu) kutu.scrollTop = kutu.scrollHeight
+    if (kutu && artti) kutu.scrollTop = kutu.scrollHeight
   }, [dersler.length])
 
   return (
@@ -188,7 +200,7 @@ export function CanliAnlamaKarti({ anlama, kip, dinliyor, ipucu, tohum }: Props)
       aria-live={dinliyor ? 'off' : 'polite'}
       aria-label="Rabi'nin anladığı"
     >
-      {dinliyor ? <RabiPozlari /> : null}
+      {dinliyor ? <RabiPozlari donsun={pozDonsun} /> : null}
       <div className={cn('flex min-w-0 flex-1 flex-col justify-center', !dinliyor && 'pl-1')}>
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
           Rabi&apos;nin anladığı
