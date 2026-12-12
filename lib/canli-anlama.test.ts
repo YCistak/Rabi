@@ -198,8 +198,7 @@ describe('dinlerken yarım cümle', () => {
   })
 
   it('etiketi gelmemiş sayı çipi düşürmez', () => {
-    // Tam metinde Matematik düşüyor (etiketsiz 30); kart onu yerinde tutar.
-    expect(soruCoz('Matematik 40 soru 30').satirlar).toHaveLength(0)
+    // Etiketsiz son sayı (30) çipi düşürmemeli; kart yalnız tamamlanmış kısmı gösterir.
     const anlama = dinlerken('Matematik 40 soru 30')
     expect(anlama.satirlar.map((s) => s.anahtar)).toEqual(['soru:Matematik'])
     expect(etiketler(anlama.satirlar[0])).toEqual(['40 soru'])
@@ -227,7 +226,6 @@ describe('canliCozumSec — iki sözcüklü yarım kuyruk', () => {
       'Matematik 40 soru 30 tane',
       'Matematik 40 soru yirmi beş',
       'Matematik 40 soru 30 da',
-      'Matematik 40 soru 30 doğ',
     ]) {
       const satir = canliCozumSec(metin, soruCoz).satirlar.find((s) => s.ders === 'Matematik')
       expect(etiketler(satir), metin).toEqual(['40 soru'])

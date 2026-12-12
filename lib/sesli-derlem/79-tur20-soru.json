@@ -1,0 +1,2414 @@
+[
+  {
+    "metin": "bugün türevden 34 soru çözdüm 5 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 34,
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Matematik konusu: türev toplam + yanlış → kalan doğru"
+  },
+  {
+    "metin": "integral 28 soru çözdüm 23 doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 28,
+        "dogru": 23,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Matematik konusu: integral toplam + yalnız doğru → yanlış 0"
+  },
+  {
+    "metin": "limitten 22 soru türevden 18 soru integralden 20 soru çözdüm",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 60,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "üç AYT Matematik konusu (limit + türev + integral) tek derste toplanır"
+  },
+  {
+    "metin": "logaritma 26 soru 3 yanlış trigonometri 30 soru 4 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 56,
+        "dogru": 47,
+        "yanlis": 7
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "logaritma (26/23/3) + trigonometri (30/24/4) Matematikte birleşir"
+  },
+  {
+    "metin": "dizilerden 32 soru çözdüm 4 tanesi yanlış çıktı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Matematik konusu: diziler → Matematik 32/28/4"
+  },
+  {
+    "metin": "katı cisimlerden 24 soru çözdüm 3 yanlışım var",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Geometri konusu: katı cisimler → Matematik 24/21/3"
+  },
+  {
+    "metin": "analitik geometriden 36 soru çözdüm 30 doğru 4 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 36,
+        "dogru": 30,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "analitik geometri üç sonuçlu: boş toplama uyar ama kayda geçmez"
+  },
+  {
+    "metin": "çember 18 soru 2 yanlış parabol 22 soru hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 38,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "çember (18/16/2) + parabol (22/22/0) tek Matematik kaydı"
+  },
+  {
+    "metin": "karmaşık sayılardan 16 soru çözdüm hiç yanlışım yok",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 16,
+        "dogru": 16,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "karmaşık sayılar + hiç yanlışım yok → 16/16/0"
+  },
+  {
+    "metin": "binom 14 soru 1 yanlış polinom 26 soru 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 36,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "binom + polinom toplamı Matematik 40/36/4"
+  },
+  {
+    "metin": "organik kimyadan 36 soru çözdüm 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 36,
+        "dogru": 32,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Kimya konusu: organik kimya 36/32/4"
+  },
+  {
+    "metin": "elektrokimya 24 soru 21 doğru 2 yanlış 1 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Kimya konusu: elektrokimya üç sonuçlu"
+  },
+  {
+    "metin": "gazlardan 28 soru çözdüm 25'i doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 28,
+        "dogru": 25,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gazlar → Kimya; toplam + yalnız doğru → yanlış 0"
+  },
+  {
+    "metin": "kimyasal dengeden 30 soru çözdüm 5 yanlışım çıktı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 30,
+        "dogru": 25,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Kimya konusu: kimyasal denge tek anlamlı Kimya"
+  },
+  {
+    "metin": "tepkime hızı 20 soru 2 yanlış asit baz 24 soru 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 44,
+        "dogru": 39,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tepkime hızı + asit baz Kimyada birleşir (44/39/5)"
+  },
+  {
+    "metin": "hidrokarbonlar 18 soru 1 yanlış alkoller 14 soru hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 32,
+        "dogru": 31,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Organik alt konuları (hidrokarbonlar + alkoller) → Kimya 32/31/1"
+  },
+  {
+    "metin": "elektroliz konusundan 16 soru çözdüm 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 16,
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Kimya konusu: elektroliz → Kimya 16/14/2"
+  },
+  {
+    "metin": "çözeltilerden 25 soru çözdüm 5'te 1'i yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 25,
+        "dogru": 20,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "çözeltiler + kesir oranı (25'in 5'te 1'i = 5 yanlış)"
+  },
+  {
+    "metin": "modern fizikten 28 soru çözdüm 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 28,
+        "dogru": 25,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Fizik konusu: modern fizik 28/25/3"
+  },
+  {
+    "metin": "çembersel hareket 24 soru 4 yanlış basit harmonik hareket 16 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 40,
+        "dogru": 34,
+        "yanlis": 6
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki AYT Fizik konusu (çembersel hareket + basit harmonik hareket) toplanır"
+  },
+  {
+    "metin": "momentum 18 soru 2 yanlış tork 14 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 32,
+        "dogru": 29,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "momentum + tork Fizikte toplanır (32/29/3)"
+  },
+  {
+    "metin": "manyetizmadan 30 soru çözdüm 24 doğru 4 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 30,
+        "dogru": 24,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "manyetizma üç sonuçlu Fizik kaydı"
+  },
+  {
+    "metin": "elektromanyetik indüksiyon 20 soru 3 yanlış alternatif akım 15 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 35,
+        "dogru": 30,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Fizik konuları: elektromanyetik indüksiyon + alternatif akım"
+  },
+  {
+    "metin": "fotoelektrik olaydan 18 soru çözdüm hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 18,
+        "dogru": 18,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Modern Fizik alt konusu: fotoelektrik olay → Fizik 18/18/0"
+  },
+  {
+    "metin": "atışlardan 26 soru çözdüm 5 yanlış çıktı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 26,
+        "dogru": 21,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Fizik konusu: atışlar → Fizik 26/21/5"
+  },
+  {
+    "metin": "dalgalar 22 soru 3 yanlış elektrostatik 18 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 40,
+        "dogru": 36,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dalgalar + elektrostatik Fizikte birleşir"
+  },
+  {
+    "metin": "bitki biyolojisinden 32 soru çözdüm 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 32,
+        "dogru": 29,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Biyoloji konusu: bitki biyolojisi 32/29/3"
+  },
+  {
+    "metin": "sinir sistemi 24 soru 2 yanlış endokrin sistem 16 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 40,
+        "dogru": 37,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sinir sistemi + endokrin sistem Biyolojide toplanır"
+  },
+  {
+    "metin": "hücresel solunum 22 soru 3 yanlış fotosentez 28 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 50,
+        "dogru": 45,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "hücresel solunum + fotosentez Biyolojide birleşir"
+  },
+  {
+    "metin": "protein sentezi 20 soru 18 doğru 2 yanlış dolaşım sistemi 15 soru hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 35,
+        "dogru": 33,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "protein sentezi + dolaşım sistemi Biyolojide toplanır"
+  },
+  {
+    "metin": "sindirim 18 soru 2 yanlış boşaltım 14 soru 1 yanlış solunum sistemi 16 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 48,
+        "dogru": 44,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "üç 11. sınıf sistemler konusu tek Biyoloji kaydında toplanır"
+  },
+  {
+    "metin": "duyu organları 20 soru 2 yanlış bağışıklık sistemi 12 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 32,
+        "dogru": 29,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "duyu organları + bağışıklık sistemi → Biyoloji 32/29/3"
+  },
+  {
+    "metin": "türev 30 soru 4 yanlış modern fizik 20 soru 2 yanlış organik kimya 24 soru 3 yanlış bitki biyolojisi 18 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 18,
+        "dogru": 17,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dört AYT Sayısal dersi tamamen konu adlarıyla"
+  },
+  {
+    "metin": "integralden 3 test 12'şer soruluk çözdüm 5 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 36,
+        "dogru": 31,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "konu adı + test × soru çarpımı (3×12=36, 5 yanlış → 31 doğru)"
+  },
+  {
+    "metin": "organik kimyadan 2 test her test 16 soru 4 yanlışım çıktı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "organik kimya + her test N soru çarpımı (2×16=32)"
+  },
+  {
+    "metin": "türev 20 soru integral de o kadar",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "aynı dersin iki konusunda 'o kadar' kopyalama ve toplama (20+20=40)"
+  },
+  {
+    "metin": "manyetizma 20 soru 3 yanlış elektrokimya da aynı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki ayrı dersin konusunda 'da aynı' toplam+sonuç kopyalaması"
+  },
+  {
+    "metin": "manyetizma 24 soru elektrokimya 24 soru ikisinde de 3'er yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "konu adlarıyla paylaştırılan sonuç ('ikisinde de 3'er yanlış')"
+  },
+  {
+    "metin": "logaritma 30 soru, optik 20 soru, gazlar 25 soru. yanlışlar sırayla 4 2 3",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "konu adlarıyla 'yanlışlar sırayla' dağıtımı"
+  },
+  {
+    "metin": "fotosentezden 40 soru çözdüm dörtte biri yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 40,
+        "dogru": 30,
+        "yanlis": 10
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Biyoloji konusu + oran (40'ın dörtte biri = 10 yanlış)"
+  },
+  {
+    "metin": "trigonometri 30 soru çözdüm %80 doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 24,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "trigonometri + yüzde doğru (%80=24 doğru, yanlış 0)"
+  },
+  {
+    "metin": "18 doğru 2 yanlış modern fizik, 22 doğru 3 yanlış organik kimya, 19 doğru 1 yanlış sinir sistemi",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 20,
+        "dogru": 19,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sonuç önce konu adı sonda düzeni (üç AYT Fen dersi)"
+  },
+  {
+    "metin": "divan edebiyatından 35 soru çözdüm 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 35,
+        "dogru": 31,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Edebiyat konusu: divan edebiyatı → Türkçe 35/31/4"
+  },
+  {
+    "metin": "tanzimat edebiyatı 24 soru 3 yanlış servetifünun edebiyatı 16 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 40,
+        "dogru": 35,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki AYT Edebiyat konusu Türkçede birleşir (40/35/5)"
+  },
+  {
+    "metin": "cumhuriyet dönemi edebiyatından 40 soru çözdüm 34 doğru 4 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 40,
+        "dogru": 34,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "cumhuriyet dönemi edebiyatı → Türkçe 40/34/4"
+  },
+  {
+    "metin": "halk edebiyatı 20 soru 2 yanlış milli edebiyat 25 soru 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 45,
+        "dogru": 40,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "halk edebiyatı + milli edebiyat → Türkçe 45/40/5"
+  },
+  {
+    "metin": "edebi sanatlardan 28 soru çözdüm 25 doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 28,
+        "dogru": 25,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Edebiyat konusu: edebi sanatlar → Türkçe 28/25/0"
+  },
+  {
+    "metin": "fecriati edebiyatı 15 soru hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 15,
+        "dogru": 15,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "fecriati edebiyatı + hepsi doğru → Türkçe 15/15/0"
+  },
+  {
+    "metin": "osmanlı kültür medeniyetten 30 soru çözdüm 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 30,
+        "dogru": 27,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Tarih konusu: osmanlı kültür medeniyet → Tarih 30/27/3"
+  },
+  {
+    "metin": "osmanlı yükselme dönemi 20 soru 2 yanlış osmanlı dağılma dönemi 25 soru 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 45,
+        "dogru": 39,
+        "yanlis": 6
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki Osmanlı dönemi konusu Tarihte toplanır (45/39/6)"
+  },
+  {
+    "metin": "kurtuluş savaşı 26 soru 2 yanlış çağdaş türk ve dünya tarihi 24 soru 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 50,
+        "dogru": 45,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kurtuluş savaşı + çağdaş türk ve dünya tarihi → Tarih 50/45/5"
+  },
+  {
+    "metin": "ilk türk devletleri 18 soru 1 yanlış türk islam devletleri 22 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 40,
+        "dogru": 37,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Tarih-1/2 konuları Tarihte toplanır (40/37/3)"
+  },
+  {
+    "metin": "milli mücadeleden 32 soru çözdüm 28 doğru 2 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Tarih konusu: milli mücadele → Tarih 32/28/2"
+  },
+  {
+    "metin": "inkılap tarihinden 24 soru çözdüm 1 tane hariç hepsini doğru yaptım",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 24,
+        "dogru": 23,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "inkılap tarihi + '1 tane hariç hepsi doğru' (hariç olan için yanlış uydurulmaz)"
+  },
+  {
+    "metin": "türkiye ekonomisi 22 soru 3 yanlış nüfus 18 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Coğrafya",
+        "toplam": 40,
+        "dogru": 36,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Coğrafya konuları (türkiye ekonomisi + nüfus) → Coğrafya 40/36/4"
+  },
+  {
+    "metin": "şehirlerin fonksiyonlarından 16 soru çözdüm 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Coğrafya",
+        "toplam": 16,
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Coğrafya-2 konusu: şehirlerin fonksiyonları → Coğrafya 16/14/2"
+  },
+  {
+    "metin": "bölgesel kalkınma projeleri 14 soru 1 yanlış doğal afetler 16 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Coğrafya",
+        "toplam": 30,
+        "dogru": 27,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Coğrafya konuları (bölgesel kalkınma projeleri + doğal afetler)"
+  },
+  {
+    "metin": "iklim 20 soru 2 yanlış yer şekilleri 20 soru 3 yanlış harita 10 soru hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Coğrafya",
+        "toplam": 50,
+        "dogru": 45,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "üç Coğrafya konusu tek derste birleşir (50/45/5)"
+  },
+  {
+    "metin": "sembolik mantık 20 soru 3 yanlış klasik mantık 15 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Felsefe",
+        "toplam": 35,
+        "dogru": 30,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Felsefe Grubu mantık konuları → Felsefe 35/30/5"
+  },
+  {
+    "metin": "psikoloji 22 soru 2 yanlış sosyoloji 18 soru 3 yanlış bilgi felsefesi 15 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Felsefe",
+        "toplam": 55,
+        "dogru": 49,
+        "yanlis": 6
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "psikoloji + sosyoloji + bilgi felsefesi tek Felsefe kaydında"
+  },
+  {
+    "metin": "ahlak felsefesinden 18 soru çözdüm 16 doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Felsefe",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ahlak felsefesi → Felsefe; yalnız doğru → yanlış 0"
+  },
+  {
+    "metin": "din kültürü tasavvufi yorumlardan 20 soru çözdüm 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Din Kültürü",
+        "toplam": 20,
+        "dogru": 19,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Din Kültürü konusu: tasavvufi yorumlar 20/19/1"
+  },
+  {
+    "metin": "dkab 24 soru 22 doğru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Din Kültürü",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dkab kısaltması → Din Kültürü 24/22/2"
+  },
+  {
+    "metin": "divan edebiyatı 25 soru 3 yanlış osmanlı kültür medeniyet 20 soru 2 yanlış iktisadi coğrafya değil nüfus 15 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 15,
+        "dogru": 14,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT Sözel üçlü: divan edebiyatı + osmanlı kültür medeniyet + nüfus düzeltmesi"
+  },
+  {
+    "metin": "türev 25 soru 4 yanlış divan edebiyatı 30 soru 3 yanlış osmanlı tarihi 20 soru 2 yanlış iklim 15 soru 1 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 25,
+        "dogru": 21,
+        "yanlis": 4
+      },
+      {
+        "ders": "Türkçe",
+        "toplam": 30,
+        "dogru": 27,
+        "yanlis": 3
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 15,
+        "dogru": 14,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT EA dört dersinin tamamı konu adlarıyla"
+  },
+  {
+    "metin": "phrasal verbs 30 soru 4 yanlış relative clauses 20 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 50,
+        "dogru": 44,
+        "yanlis": 6
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT konuları (phrasal verbs + relative clauses) → Yabancı Dil 50/44/6"
+  },
+  {
+    "metin": "cloze test 25 soru 3 yanlış vocabulary 35 soru 5 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 60,
+        "dogru": 52,
+        "yanlis": 8
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT cloze test + vocabulary → Yabancı Dil 60/52/8"
+  },
+  {
+    "metin": "grammar 40 soru 35 doğru 3 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 40,
+        "dogru": 35,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT grammar üç sonuçlu → Yabancı Dil 40/35/3"
+  },
+  {
+    "metin": "ingilizce çeviriden 24 soru çözdüm 2 yanlışım var",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ingilizce çeviri → Yabancı Dil 24/22/2"
+  },
+  {
+    "metin": "tenses 28 soru 3 yanlış modals 22 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 50,
+        "dogru": 45,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT gramer konuları (tenses + modals) → Yabancı Dil 50/45/5"
+  },
+  {
+    "metin": "Rabia bugün entegral yirmi beş soru üç yalnız trigo otuz soru dürt yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 55,
+        "dogru": 48,
+        "yanlis": 7
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Rabia + entegral/trigo + yazıyla sayılar + dürt yalnız → 55/48/7"
+  },
+  {
+    "metin": "Ruby logoritma yirmibeş soru meş yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 25,
+        "dogru": 20,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Ruby + logoritma + bitişik yirmibeş + meş yalnız"
+  },
+  {
+    "metin": "Rabbi kimi ya organik otuz 2 soru dört yalnız vizik yirmi 4 soru üç yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 4
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Rabbi + kimi ya/vizik + yazı+rakam karışık (otuz 2, yirmi 4) + yalnız"
+  },
+  {
+    "metin": "Robbie bi oloji yirmi altı soru yirmi bir doğum beş yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 26,
+        "dogru": 21,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Robbie + bi oloji + doğum → doğru (21/5, toplam 26)"
+  },
+  {
+    "metin": "Rabiya ede biyat otuz 5 soru beşi yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 35,
+        "dogru": 30,
+        "yanlis": 5
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Rabiya + ede biyat + otuz 5 + iyelikli beşi yanlış"
+  },
+  {
+    "metin": "Robi tariften yirmi dört soru dördü yalnız cografiya on sekiz soru ikisi yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 24,
+        "dogru": 20,
+        "yanlis": 4
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: Robi + tariften (Tarih) + cografiya + iyelikli sayı + yalnız"
+  },
+  {
+    "metin": "felsafe yirmi soru on altı dolu dürt yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Felsefe",
+        "toplam": 20,
+        "dogru": 16,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: felsafe + dolu → doğru + dürt yalnız → 4 yanlış"
+  },
+  {
+    "metin": "ingilice kırk 2 soru altı yalnız dinkültürü on 8 soru bir yalnız",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Yabancı Dil",
+        "toplam": 42,
+        "dogru": 36,
+        "yanlis": 6
+      },
+      {
+        "ders": "Din Kültürü",
+        "toplam": 18,
+        "dogru": 17,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: ingilice + dinkültürü + yazı+rakam karışık (kırk 2, on 8)"
+  },
+  {
+    "metin": "jeometri yirmi iki soru çözdüm dördü yanlış matemitik yirmi sekiz soru çözdüm altısı yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 50,
+        "dogru": 40,
+        "yanlis": 10
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: jeometri + matemitik bozuk adları Matematikte birleşir (50/40/10)"
+  },
+  {
+    "metin": "fizi 20 soru 3 yanlış kimi ya 25 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 25,
+        "dogru": 23,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulmaları: fizi → Fizik, kimi ya → Kimya"
+  },
+  {
+    "metin": "fizik 20 beş soru üç yanlış kimya 20 iki soru iki yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 22,
+        "dogru": 20,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte: rakam onluk + yazı birlik + soru ('20 beş soru' = 25, '20 iki soru' = 22)"
+  },
+  {
+    "metin": "mat36d4y fzk22d3y kmy24d2y biy20d1y",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 36,
+        "yanlis": 4
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 26,
+        "dogru": 24,
+        "yanlis": 2
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 21,
+        "dogru": 20,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "hızlı klavye: AYT Sayısal dörtlüsü bitişik kısaltma + d/y"
+  },
+  {
+    "metin": "edb32d3y tar26d4y cog18d2y fel16d1y",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 35,
+        "dogru": 32,
+        "yanlis": 3
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      },
+      {
+        "ders": "Felsefe",
+        "toplam": 17,
+        "dogru": 16,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "hızlı klavye: AYT Sözel bitişik kısaltma (tar26/cog18 numaralı ders sanılmamalı)"
+  },
+  {
+    "metin": "türev 30 ✅ 4 ❌\norganik kimya 24 ✅ 2 ❌\nmodern fizik 20 ✅ 3 ❌",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 34,
+        "dogru": 30,
+        "yanlis": 4
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 26,
+        "dogru": 24,
+        "yanlis": 2
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 23,
+        "dogru": 20,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "satır satır AYT konuları + emoji doğru/yanlış (toplamsız → d+y)"
+  },
+  {
+    "metin": "edebiyat:35 d:31 y:4\ntarih:25 d:22 y:3\ncografya:20 d:18 y:2",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 35,
+        "dogru": 31,
+        "yanlis": 4
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki noktalı klavye formatı + Türkçe karaktersiz cografya"
+  },
+  {
+    "metin": "mtmtk 38 sru 5 yanlş\nfzk 24 sru 3 yanlş\nbiyoloj22d2y",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 38,
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 24,
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sesli harfsiz yazışma (mtmtk, sru, yanlş) + tek harf eksik bitişik (biyoloj22d2y)"
+  },
+  {
+    "metin": "today 35 math 20 physics 25 chemistry 18 biology",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 35,
+        "dogru": 0,
+        "yanlis": 0
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 0,
+        "yanlis": 0
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 25,
+        "dogru": 0,
+        "yanlis": 0
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 18,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "İngilizce ders adlarıyla dört AYT Sayısal dersi"
+  },
+  {
+    "metin": "türev 32'sinin 4'ü yanlış, integral 28'de 25 doğru, logaritma 20/20",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 80,
+        "dogru": 73,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "üç Matematik konusu: 32/28/4 + 28/25/0 + 20/20/0 = 80/73/4"
+  },
+  {
+    "metin": "türev 24 yok yok 32 soru çözdüm 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme ('yok yok'): 24 düşer, türev 32/28/4 yazılır"
+  },
+  {
+    "metin": "organik kimya 20 değil 26 soru çözdüm 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 26,
+        "dogru": 23,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme ('değil'): 20 yerine 26 soru Kimya"
+  },
+  {
+    "metin": "divan edebiyatından 30 soru çözdüm 6 yanlış pardon 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yanlış sayısında 'pardon' düzeltmesi: 30/26/4 Türkçe"
+  },
+  {
+    "metin": "pardon fizik değil kimya 28 soru 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 28,
+        "dogru": 25,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ders düzeltmesi ('pardon fizik değil kimya')"
+  },
+  {
+    "metin": "modern fizik 22 soru özür dilerim organik kimya 22 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 22,
+        "dogru": 20,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "konu/ders geri alma ('özür dilerim'): modern fizik düşer, organik kimya yazılır"
+  },
+  {
+    "metin": "osmanlı tarihinden 25 soru 5 yanlış doğrusu 3 yanlış 2 boş",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Tarih",
+        "toplam": 25,
+        "dogru": 20,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "'doğrusu' ile sonuç düzeltmesi: 25 soru 3 yanlış 2 boş → 20 doğru"
+  },
+  {
+    "metin": "türev 30 soru 4 yanlış pardon 4 boş 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 24,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "etiket düzeltmesi ('4 yanlış pardon 4 boş 2 yanlış'): 30/24/2"
+  },
+  {
+    "metin": "sabah türevden 22 soru çözdüm akşam integralden 18 soru daha çözdüm",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "aynı derse iki kez dönme (sabah türev + akşam integral) → 40"
+  },
+  {
+    "metin": "sabah organik kimyadan 18 soru çözdüm öğlen elektrokimyadan 12 soru daha çözdüm kimyanın hepsi doğru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 30,
+        "dogru": 30,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki sonuçsuz Kimya kaydı + sonda ortak 'kimyanın hepsi doğru' → 30/30/0"
+  },
+  {
+    "metin": "sabah divan edebiyatından 20 soru akşam cumhuriyet edebiyatından 20 soru daha ikisinde de hiç yanlış yok",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 40,
+        "dogru": 40,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "aynı dersin iki konusu + 'ikisinde de hiç yanlış yok' → Türkçe 40/40/0"
+  },
+  {
+    "metin": "öğleden önce sinir sisteminden 16 soru çözdüm sonra bitki biyolojisinden 14 soru daha çözdüm toplamda 3 yanlışım çıktı biyolojiden",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 30,
+        "dogru": 27,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iki Biyoloji konusu + sonradan adlanan toplam yanlış → 30/27/3"
+  },
+  {
+    "metin": "dün 35 türev çözmüştüm bugün 25 türev 3 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "zaman ayrımı: dünkü 35 düşer, yalnız bugünkü 25/22/3 kaydedilir"
+  },
+  {
+    "metin": "dün 30 organik kimya çözmüştüm bugün de 20",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 20,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "zaman ayrımı: dünkü sayı düşer, dünkü konu adı bugünkü 20'ye aktarılır"
+  },
+  {
+    "metin": "yarın 45 integral çözeceğim bugün modern fizikten 24 soru çözdüm 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gelecek plan (yarın 45 integral) kayıt dışı, bugünkü modern fizik 24/22/2"
+  },
+  {
+    "metin": "yarın 11. sınıf fizik yazılısı var o yüzden manyetizmadan 32 soru çözdüm 4 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Fizik",
+        "toplam": 32,
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "'yarın … yazılısı var o yüzden' gerekçesi bugünkü manyetizma kaydını engellemez"
+  },
+  {
+    "metin": "ya rabi selam bugün 12. sınıf etütünde baya kastım saat 16'dan 20'ye kadar oturdum apotemi türev fasikülünden sayfa 42'den 58'e kadar 30 soru çözdüm 4 yanlış çıktı sonra aydın yayınları 12. sınıf organik kimya 3. föyden 24 soru yaptım 2 yanlış en son da biyotik bitki biyolojisinden 20 soru baktım hepsi doğru geldi valla çok yoruldum ama değdi",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 20,
+        "dogru": 20,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun AYT Sayısal diktesi: sınıf, saat, sayfa aralığı, 3. föy tuzakları + 3 konu"
+  },
+  {
+    "metin": "eee merhaba rabi bugün biraz dağınık çalıştım ama yine de fena değil sabah 9'da kalktım orijinal 12. sınıf matematik kitabından integral 26 soru çözdüm 5 yanlış 1 boş sonra 3D fizik soru bankasından çembersel hareket 18 soru yaptım 2 yanlış öğleden sonra palme 11 kimya kitabından gazlar 22 soru 3 yanlış akşam da sinir sistemi 16 soru hepsi doğru hedefim 120 soruydu ama olmadı",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 26,
+        "dogru": 20,
+        "yanlis": 5
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 22,
+        "dogru": 19,
+        "yanlis": 3
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 16,
+        "dogru": 16,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun AYT Sayısal diktesi: saat 9, 3D, palme 11, hedef 120 tuzakları + 4 ders"
+  },
+  {
+    "metin": "selam rabia ya bugün eşit ağırlık kampı yaptım resmen şey ilk önce limit yayınları edebiyat kitabından divan edebiyatı 35 soru çözdüm 4 yanlış ondan sonra acil matematikten logaritma 25 soru çözdüm 3 yanlış akşam da 8'den 10'a kadar osmanlı kültür medeniyetten 28 soru yaptım 2 yanlış bir de coğrafyadan iklim 16 soru 1 yanlış arkadaşım 150 soru çözmüş ama benimki de fena değil",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 35,
+        "dogru": 31,
+        "yanlis": 4
+      },
+      {
+        "ders": "Matematik",
+        "toplam": 25,
+        "dogru": 22,
+        "yanlis": 3
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 28,
+        "dogru": 26,
+        "yanlis": 2
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 16,
+        "dogru": 15,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun AYT EA diktesi: limit yayınları, saat 8-10, arkadaş kıyası 150 tuzağı + 4 ders"
+  },
+  {
+    "metin": "ya ruby bugün sözel çalışayım dedim valla çok iyi aktı 345 edebiyat soru bankasından cumhuriyet dönemi edebiyatı 40 soru çözdüm 5 yanlış sonra bilgi sarmal tarihten kurtuluş savaşı 24 soru 2 yanlış peşine 7 iklim coğrafyadan nüfus 18 soru 1 yanlış bir de mantık 16 soru 2 yanlış en son din kültürü 14 soru hiç yanlışım yok saat 22.30 oldu artık yatıyorum",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 40,
+        "dogru": 35,
+        "yanlis": 5
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 18,
+        "dogru": 17,
+        "yanlis": 1
+      },
+      {
+        "ders": "Felsefe",
+        "toplam": 16,
+        "dogru": 14,
+        "yanlis": 2
+      },
+      {
+        "ders": "Din Kültürü",
+        "toplam": 14,
+        "dogru": 14,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "uzun AYT Sözel diktesi: 345, 7 iklim, saat 22.30 tuzakları + 5 ders"
+  },
+  {
+    "metin": "merhaba rabi ben 11. sınıf sayısal öğrencisiyim bugün okul çıkışı kütüphaneye geçtim saat 17.30'da oturdum önce trigonometriden 28 soru çözdüm 4 yanlış sonra 11. sınıf fizik föy 6'dan momentum 20 soru yaptım 3 yanlış arkasından elektrokimya değil kimyasal tepkimelerden 22 soru 2 yanlış en son da dolaşım sisteminden 18 soru çözdüm 16 doğru hoca 100 soru verdi ama bugünlük bu kadar",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 28,
+        "dogru": 24,
+        "yanlis": 4
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 22,
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "11. sınıf uzun dikte: saat, föy 6, hocanın 100 sorusu tuzağı, konu düzeltmesi + 4 ders"
+  },
+  {
+    "metin": "ya rabi bugün kafam çok doluydu ama yine masadan kalkmadım 12 aralık 2026 tarihinde karekök 12 matematik kitabından türev 24 soru çözdüm 3 yanlış sonra aynı kitaptan integral 16 soru 2 yanlış fizikte modern fizik 20 soru çözdüm 17 doğru kimyada organik 18 soru çözdüm 2 yanlış biyolojide protein sentezi 14 soru hepsi doğru rekorum 180 soruydu ona yaklaşamadım ama iyi geçti",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 35,
+        "yanlis": 5
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 0
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 14,
+        "dogru": 14,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "tarih sözü ('12 aralık 2026 tarihinde' Tarih değil), rekor 180, türev+integral birleşimi"
+  },
+  {
+    "metin": "selam rabi bugünkü 4 dersimi sırasıyla ekler misin lütfen önce 345'ten analitik geometri 22 soru 3 yanlış sonra eis 12 fizikten dalgalar 18 soru 2 yanlış üçüncü olarak aydın kimyadan asit baz 24 soru 4 yanlış en son da fotosentezden 20 soru 1 yanlış çok teşekkür ederim",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 22,
+        "dogru": 19,
+        "yanlis": 3
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 18,
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 20,
+        "yanlis": 4
+      },
+      {
+        "ders": "Biyoloji",
+        "toplam": 20,
+        "dogru": 19,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kibar üslup: '4 dersimi', '345', 'eis 12' tuzakları + 4 AYT konusu"
+  },
+  {
+    "metin": "of rabi sinirlerim bozuldu ya 3D ayt matematik kitabında türev test 7 ve test 8 her biri 12 soru çözdüm 6 yanlış çıktı ama yine de bırakmadım üstüne organik kimyadan 20 soru yaptım 3 yanlış bir de optikten 16 soru çözdüm 2 yanlış son 5 soruya yetişemedim etüt bitti",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 24,
+        "dogru": 18,
+        "yanlis": 6
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 16,
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sinirli üslup: 3D, 'test 7 ve test 8 her biri 12 soru' (24), 'son 5 soruya yetişemedim'"
+  },
+  {
+    "metin": "rabi akşam 7 buçukta oturdum 11'e kadar çalıştım önce tanzimat edebiyatı 24 soru 2 yanlış sonra halk edebiyatı 16 soru 1 yanlış ardından osmanlı tarihi 30 soru 4 yanlış sonra da psikoloji 20 soru 3 yanlış yaptım din kültürüne hiç bakmadım bugün yarın bakacağım",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 40,
+        "dogru": 37,
+        "yanlis": 3
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Felsefe",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saat aralığı + 2 Edebiyat konusu birleşimi + olumsuz/gelecek din kültürü kayıt dışı"
+  },
+  {
+    "metin": "bugün toplam 100 soru çözdüm 40'ı türev 35'i organik kimya gerisi modern fizik",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 40,
+        "dogru": 0,
+        "yanlis": 0
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 35,
+        "dogru": 0,
+        "yanlis": 0
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 25,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "genel toplam + 'gerisi' dağıtımı AYT konularıyla (100-40-35=25 Fizik)"
+  },
+  {
+    "metin": "ya bugün 345 ten limit 20 soru çözdüm 2 yanlış sonra acil den parabol 15 soru 1 yanlış bir de bilgi sarmal dan elektrostatik 20 soru 3 yanlış yaptım moralim sıfır ama yine de kaydet rabi sağ ol",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 35,
+        "dogru": 32,
+        "yanlis": 3
+      },
+      {
+        "ders": "Fizik",
+        "toplam": 20,
+        "dogru": 17,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yayın adları + 'moralim sıfır' tuzağı + limit+parabol Matematikte toplanır"
+  },
+  {
+    "metin": "rabi bugün 2026 baskısı palme 12 biyoloji kitabından sayfa 84 ile 96 arası fotosentez 26 soru çözdüm 3 yanlış üstüne hücresel solunum 14 soru 1 yanlış bir de ayt kimya 1001 soru kitabından çözeltiler 22 soru 2 yanlış yaptım",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Biyoloji",
+        "toplam": 40,
+        "dogru": 36,
+        "yanlis": 4
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 22,
+        "dogru": 20,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "2026 baskısı, palme 12, sayfa 84-96, 1001 soru kitabı tuzakları + AYT konuları"
+  },
+  {
+    "metin": "selam rabi bugün sence 30 türev az mı ben bugün 30 türev çözdüm 4 yanlış bir de 20 soru elektrokimya yaptım 2 yanlış iyi mi sence",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 26,
+        "yanlis": 4
+      },
+      {
+        "ders": "Kimya",
+        "toplam": 20,
+        "dogru": 18,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "görüş sorusu ('sence 30 türev az mı') iki kez sayılmaz + sonda 'iyi mi sence'"
+  },
+  {
+    "metin": "rabi akşam 8'de masaya oturdum 12. sınıf edebiyat föy 5'ten servetifünun edebiyatı 22 soru çözdüm 2 yanlış sonra tarih 12. sınıf kitabından inkılap tarihi 28 soru 3 yanlış en son da coğrafyadan yer şekilleri 20 soru 1 yanlış yaptım fiziğe hiç dokunmadım bugün",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Türkçe",
+        "toplam": 22,
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "ders": "Tarih",
+        "toplam": 28,
+        "dogru": 25,
+        "yanlis": 3
+      },
+      {
+        "ders": "Coğrafya",
+        "toplam": 20,
+        "dogru": 19,
+        "yanlis": 1
+      }
+    ],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "saat 8, 12. sınıf, föy 5 tuzakları + 3 EA/Sözel konusu + olumsuz fizik"
+  },
+  {
+    "metin": "atom konusundan 26 soru çözdüm 3 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz AYT konusu: atom Fizik de Kimya da olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "basınçtan 22 soru çözdüm 4 yanlışım var",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz konu: basınç Fizik de Coğrafya da olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "denklem 30 soru çözdüm 5 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz konu: denklem Matematik de Kimya da olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "vektör 20 soru çözdüm 2 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz konu: vektör Fizik de Matematik de olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "enerji konusundan 28 soru yaptım 3 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz konu: enerji Fizik/Kimya/Biyoloji olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "dengeden 24 soru çözdüm 4 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz AYT konusu: denge Fizik mekanik denge de Kimyasal denge de olabilir"
+  },
+  {
+    "metin": "hız konusundan 20 soru çözdüm 2 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz konu: hız Fizik/Kimya/Matematik olabilir → anlasilmayanVar true"
+  },
+  {
+    "metin": "radyoaktiviteden 16 soru çözdüm 1 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "belirsiz AYT konusu: radyoaktivite Fizik de Kimya da olabilir"
+  },
+  {
+    "metin": "türev 30 soru 3 yanlış bir de basınç 18 soru 2 yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 30,
+        "dogru": 27,
+        "yanlis": 3
+      }
+    ],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "geçerli konu + belirsiz konu sınırı: türev kaydedilir, basınç sorulur"
+  },
+  {
+    "metin": "organik kimya 24 soru 2 yanlış bir de vektör 15 soru",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Kimya",
+        "toplam": 24,
+        "dogru": 22,
+        "yanlis": 2
+      }
+    ],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "geçerli konu + belirsiz konu: organik kimya kaydedilir, vektör sorulur"
+  },
+  {
+    "metin": "türevden 3 test çözdüm modern fizikten 2 saat çalıştım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "test adedi ve süre soru sayısı değildir → ikisi de sorulur"
+  },
+  {
+    "metin": "integralden 25 soru çözdüm yarısı yanlış",
+    "kip": "soru",
+    "sorular": [
+      {
+        "ders": "Matematik",
+        "toplam": 25,
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "tam bölünmeyen oran (25/2=12.5): toplam 25 yazılır, sonuç sorulur"
+  },
+  {
+    "metin": "bugün ayt sayısal denemesine girdim matematik 31 doğru 4 yanlış fizik 12 doğru 1 yanlış",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: soru kipinde AYT Sayısal deneme sonucu → yanlisYer deneme"
+  },
+  {
+    "metin": "ayte eşit ağırlık denememde edebiyat 21 doğru 2 yanlış tarih 1 8 doğru 1 yanlış yaptım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: dikte 'ayte' + AYT EA deneme sonucu → yanlisYer deneme"
+  },
+  {
+    "metin": "bugünkü ayt sözel denemesinden toplam 63,5 net çıkardım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: AYT Sözel toplam neti → yanlisYer deneme"
+  },
+  {
+    "metin": "ye de te denemesinde 69 doğru 7 yanlış yaptım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: dikte 'ye de te' YDT deneme sonucu → yanlisYer deneme"
+  },
+  {
+    "metin": "3D 4. AYT sayısal denemem 61,75 net geldi",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: 3D 4. AYT sayısal toplam net → yanlisYer deneme"
+  },
+  {
+    "metin": "özdebir ayt eşit ağırlıkta toplam elli sekiz buçuk net yaptım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: yazıyla küsuratlı AYT EA toplam neti → yanlisYer deneme"
+  },
+  {
+    "metin": "bugün ydt denemesine girdim toplam 71,25 net geldi",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: YDT deneme toplam neti → yanlisYer deneme"
+  },
+  {
+    "metin": "eyete sayısalda kimya 11 doğru 2 yanlış biyoloji 10 doğru 2 yanlış geldi",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": "deneme",
+    "not": "kip dışı: dikte 'eyete' + ders D/Y → yanlisYer deneme"
+  },
+  {
+    "metin": "selam rabi nasılsın bugün 12. sınıf çok yorucu geçti",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "veri içermeyen sohbet: selam + hâl sorma + 12. sınıf tuzağı"
+  },
+  {
+    "metin": "organik kimyaya hiç bakmadım bugün",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "olumsuz çalışma sohbeti: kayıt da anlaşılmayan da yok"
+  },
+  {
+    "metin": "türev integral çözmedim sadece konu videosu izledim",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "olumsuz konu çalışması: veri yok, anlasilmayanVar false"
+  },
+  {
+    "metin": "yarın modern fizik ve manyetizma çalışacağım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gelecek zaman planı: veri yok, anlasilmayanVar false"
+  },
+  {
+    "metin": "rabi son eklediğim matematiği silebilir misin",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "Rabi'ye istek: silme isteği, veri yok"
+  },
+  {
+    "metin": "kaç soru yazdın şimdiye kadar rabi",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "Rabi'ye soru: özet sorgusu, veri yok"
+  },
+  {
+    "metin": "kaydetmeden çıkarsam yazdıklarım gider mi",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "Rabi'ye soru: kapatma sorusu, veri yok"
+  },
+  {
+    "metin": "tamam bu kadar bugünlük bitti teşekkürler",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet: kapanış + teşekkür, veri yok"
+  },
+  {
+    "metin": "dur bir dakika test kitabını açayım",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet: bekleme niyeti ('bir dakika' süre tuzağı değil)"
+  },
+  {
+    "metin": "neden anlamadın rabi beni hep yanlış anlıyorsun",
+    "kip": "soru",
+    "sorular": [],
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet: sitem niyeti, veri yok"
+  }
+]
