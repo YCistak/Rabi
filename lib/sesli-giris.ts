@@ -2578,7 +2578,17 @@ function denemeBolumleriniCoz(
         const baskaYerdeSonucuVar =
           aday.hedefId !== null &&
           (bulunanlar.has(aday.hedefId) || (hedefAd !== undefined && fazlaSoru.has(hedefAd)) || cakisanlar.has(aday.hedefId))
-        if (baskaYerdeSonucuVar) sessizAtlananlar.add(aday.ham)
+        // 13. tur: sayısız ad, sonucu başka biçimde söylenmiş bir derse ait yorumdur
+        // ("fen 14 doğru … fizikte hep zorlanırdım": fizik Fen grubunun içinde söylendi;
+        // AYT'de "coğrafyada biraz dikkat hatam olmuş": iki coğrafyanın da sonucu var).
+        const adayGrubu = aday.hedefId !== null ? dersinGrubu(aday.hedefId) : null
+        const grupSonucuVar = adayGrubu !== null && toplu.has(adayGrubu)
+        const numarasizKok = aday.hedefId === null ? /^(tar|coğ|cog)/i.exec(aday.ham)?.[1]?.toLocaleLowerCase('tr-TR') : undefined
+        const numaraliAdaylar = numarasizKok
+          ? sablon.dersler.filter((d) => d.id.startsWith(numarasizKok === 'tar' ? 'tarih' : 'cografya') && /\d$/.test(d.id))
+          : []
+        const numaralilarinSonucuVar = numaraliAdaylar.length > 0 && numaraliAdaylar.every((d) => bulunanlar.has(d.id))
+        if (baskaYerdeSonucuVar || grupSonucuVar || numaralilarinSonucuVar) sessizAtlananlar.add(aday.ham)
         else anlasilmayan.add(aday.ham)
       } else {
         const grupSonrasiUyeSonucuVar =
@@ -2704,6 +2714,8 @@ const BELIRSIZ_SONUC_DESENI = new RegExp(
     `|(?<![a-z0-9])${SONUC_KOKU_DESENI}\\s+(?:cok|az|fazla|baya\\w*|epey\\w*)(?![a-z0-9])`,
   'g',
 )
+// "SONUÇ çok" kalıbının önünde sonucun kendi sayısı (12, 4ü, 3 tanesi) ya da "hepsi" varsa miktar bellidir.
+const SAYILI_SONUC_ONU_DESENI = new RegExp(`(?:\\d${SAYI_ARA_EK_DESENI}?|(?<![a-z0-9])(?:hepsi|tamami|tumu)(?:\\s+d[ea])?)\\s*$`)
 // "yarısı yanlış", "%80 doğru", "yüzde 90'ı doğru": toplamdan hesaplanır.
 const ORAN_SONUC_DESENI = new RegExp(
   `(?<![a-z0-9])(?:(yarisi(?:ni|nda)?)|(?:%\\s*|yuzde\\s*)(\\d+)${IYELIK_EK_DESENI}?)(?:\\s+tane(?:si)?|\\s+soru\\w*)?(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])`,
@@ -2800,7 +2812,9 @@ function soruOzelIfadeleriniAyir(kesit: string): SoruOzelIfadeleri {
     const bas = es.index ?? 0
     const son = bas + es[0].length
     // "12 yanlış çok mu sence": sayıdan sonraki "yanlış" kesin sayıdır, belirsiz değildir.
-    if (es[2] && (/\d\s*$/.test(temiz.slice(0, bas)) || /^\s+m[iu](?![a-z0-9])/.test(temiz.slice(son)))) continue
+    // "dördü yanlış çok yoruldum", "hepsi doğru çok rahatladım" (13. tur): sonucun sayısı zaten
+    // söylenmiş; ardındaki "çok/baya" sonraki yorumun zarfıdır, miktar değildir.
+    if (es[2] && (SAYILI_SONUC_ONU_DESENI.test(temiz.slice(0, bas)) || /^\s+m[iu](?![a-z0-9])/.test(temiz.slice(son)))) continue
     ekle('belirsiz', 0, es as unknown as RegExpExecArray, (es[1] ?? es[2]) as SonucEtiketi)
     temiz = temiz.slice(0, bas) + ' '.repeat(son - bas) + temiz.slice(son)
   }
@@ -4290,9 +4304,9 @@ const NUMARASIZ_TARIH_COG_DESENI =
 function sosyalBilimlerTestiniAc(metin: string, sablon: Sablon): string {
   if (!sablon.dersler.some((d) => d.id === 'tarih1' || d.id === 'cografya1')) return metin
   // "sosyal 2 kısmında": ardından bölüm sözü gelen numaralı "sosyal" testin adıdır
-  // (Sosyal Bilimler-2), sonuçsuz "sosyal" grubu ve "2" sayısı değil.
+  // (Sosyal Bilimler-2), sonuçsuz "sosyal" grubu ve "2" sayısı değil ("sosyal iki tarafına geçtim", 13. tur).
   metin = metin.replace(
-    /(^|[^a-zçğıöşü0-9])(sosyal)(\s*-?\s*(?:1|2|bir|iki|birinci|ikinci)\s+(?:kısm|kism|test|bölüm|bolum|oturum)[a-zçğıöşü]*)/gi,
+    /(^|[^a-zçğıöşü0-9])(sosyal)(\s*-?\s*(?:1|2|bir|iki|birinci|ikinci)\s+(?:kısm|kism|test|bölüm|bolum|oturum|taraf)[a-zçğıöşü]*)/gi,
     '$1$2 bilimler$3',
   )
   if (!/sosyal\s+bilimler/i.test(metin)) return metin

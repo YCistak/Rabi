@@ -576,7 +576,8 @@ const IYELIKLI_SAYI = `(?:${SOL}\\d+\\s*'?\\s*s?[iu]|(?:${SAYI_SOZU}\\s+)*${SOL}
 
 // Ardındaki yanlış sayısı da bozuk duyulmuş olabilir ("yirmi dolu dürt yalnız"): bozuk
 // sayılar ve "yalnız" bu adımdan sonra çevrildiği için ileri bakış onları da kabul eder.
-const DOGRU_BOZULMASI_DESENI = `(${SAYI})(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI}|durt|mes)\\s+(?:yanlis|bos|yalniz)${SAG})`
+// Öndeki sayı da bozuk duyulmuş olabilir ("dürt doğum iki yanlış", 13. tur); dürt/meş sonra çevrilir.
+const DOGRU_BOZULMASI_DESENI = `(${SAYI}|${SOL}(?:durt|mes))(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI}|durt|mes)\\s+(?:yanlis|bos|yalniz)${SAG})`
 /** Gölgede sayı biçimi ("dört", "beş") olmayan, telefonun sonuç etiketinden önce bozduğu sayılar. */
 const BOZUK_SAYI_SOZLERI: Record<string, string> = { durt: 'dört', mes: 'beş' }
 const SONUC_ETIKETI_ONU = `(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos)[a-z]*${SAG})`
@@ -1440,7 +1441,8 @@ const SORU_ADLARI_DESENI = [...new Set([...DERS_ADLARI, ...SESLI_KONU_ADLARI.map
 const SORU_ADI_SOZU = new RegExp(`^(?:${SORU_ADLARI_DESENI})\\w*$`)
 const DERS_ADI_SOZU = new RegExp(`^(?:${DERS_ADLARI.map(kacisla).join('|')})$`)
 /** Yayın adından sonra gelince onu kesin ad yapan sözler. */
-const YAYIN_GUCLU_ARDI = '(?:yayin\\w*|deneme\\w*|turkiye\\s+genel\\w*|soru\\s+banka\\w*|fasikul\\w*|kitab\\w*|kitap\\w*|foy\\w*)'
+// `tg` Türkiye geneli kısaltmasıdır ("3D TG-5", 13. tur).
+const YAYIN_GUCLU_ARDI = '(?:yayin\\w*|deneme\\w*|turkiye\\s+genel\\w*|tg(?![a-z])|soru\\s+banka\\w*|fasikul\\w*|kitab\\w*|kitap\\w*|foy\\w*)'
 const YAYIN_ZAYIF_ARDI = `(?:tyt|ayt|ydt|${SORU_ADLARI_DESENI})\\w*`
 const YAYIN_EKI = "(?:'?(?:nin|un|in|ten|den|tan|dan|i|u|e|a|te|de|ta|da|le|la|ler\\w*|lar\\w*)|\\s+(?:ten|den|tan|dan)(?![a-z0-9]))?"
 const AYLAR = 'ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik'
@@ -1620,10 +1622,10 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+\\d+(?:'?[a-z]+)?\\s+(?:(?:soru|tane|test)\\w*\\s+)?[a-z]+m[iu]st[iu]\\w*${SAG}`, 'gecmis', (es) =>
     !ardi(es, `(?:${SORU_ADLARI_DESENI})`),
   )
-  // "son 10 soruya yetişemedim", "son 6 soruya bakamadım": testin son N sorusu çözülen adet
+  // "son 10 soruya yetişemedim", "son 6 soruya (hiç) bakamadım": testin son N sorusu çözülen adet
   // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz). Sınavın son
   // N dakikası da öyle ("son 15 dakika zor yetiştirdim"): süre sorusu değil, yorum.
-  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
+  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?:\\s+hic(?=\\s))?(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
   // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
   ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 
