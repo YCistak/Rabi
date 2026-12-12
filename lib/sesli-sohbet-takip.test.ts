@@ -15,9 +15,17 @@ import {
   type SohbetBaglami,
   type SohbetBirikimi,
 } from './sesli-sohbet'
+import { aileSoyleyisleri, type CevapAilesi, type YerTutucular } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const sablonlar: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
+
+/**
+ * Rabi'nin cümleleri havuzdan seçilir (lib/sesli-cevap-havuzu.ts, 2026-12-11): sabit
+ * metin yerine cevabın doğru aileden ve doğru bilgiyle (ekli ders adı, sayı) geldiği sınanır.
+ */
+const havuzdan = (cevapMetni: string, aile: CevapAilesi, degerler?: YerTutucular) =>
+  expect(aileSoyleyisleri(aile, degerler), cevapMetni).toContain(cevapMetni)
 
 const cevap = (metin: string, kip: SesliKip = 'soru', sablonId = 'tyt') =>
   rabiCevabi(sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: sablonId, kip }), {
@@ -83,7 +91,7 @@ describe('niyetler: anlayamadım denmez', () => {
     for (const metin of ['geçen denemeye göre 7 net arttım', 'denemelerde ortalamam 75 net', 'tyt puanım 412,5 geldi', 'yüzde 1,2 dilimdeyim bu denemede']) {
       const c = sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: 'tyt', kip: 'deneme' })
       expect(c.anlasilmayan, metin).toEqual([])
-      expect(cevap(metin, 'deneme'), metin).toMatch(/kayda geçirmiyorum.*kaç doğru, kaç yanlış/)
+      havuzdan(cevap(metin, 'deneme'), 'denemeKayitDisiSayi')
     }
     // Sayısız, verisiz mesaj eskisi gibi örnekli "anlayamadım" alır.
     expect(cevap('bilmem ki', 'deneme')).toMatch(/anlayamadım/)
@@ -109,8 +117,9 @@ describe('niyetler: anlayamadım denmez', () => {
   })
 
   it('çözmedim ailesi bağlama göre cevap verir', () => {
-    expect(cevap('bugün test çözmedim konu çalıştım')).toMatch(/Konu/)
-    expect(cevap('denemeye girmedim', 'deneme')).toMatch(/Denemeye girince|Girdiğin gün/)
+    havuzdan(cevap('bugün test çözmedim konu çalıştım'), 'konuCalistim')
+    expect(aileSoyleyisleri('konuCalistim').every((c) => /konu/i.test(c))).toBe(true)
+    havuzdan(cevap('denemeye girmedim', 'deneme'), 'denemeYok')
     expect(cevap('kimyaya bakmadım')).toMatch(/Kimya/)
   })
 
@@ -120,8 +129,8 @@ describe('niyetler: anlayamadım denmez', () => {
 
   it('gelecek zamanlı deneme sözü yönlendirme değil, plan cevabı alır', () => {
     const r = cevap('teşekkürler rabi yarın denemeye gireceğim')
-    expect(r).toMatch(/^Rica ederim/)
-    expect(r).toMatch(/Kolay gelsin/)
+    expect(aileSoyleyisleri('tesekkur').some((c) => r.startsWith(`${c} `))).toBe(true)
+    expect(aileSoyleyisleri('denemePlaniSoruKipinde').some((c) => r.endsWith(` ${c}`))).toBe(true)
     expect(r).not.toMatch(/buradan giremezsin/)
   })
 
@@ -133,32 +142,32 @@ describe('niyetler: anlayamadım denmez', () => {
 
 describe('eksik bilgi: yönlendirici soru', () => {
   it('yalnız ders adı → sayısını sorar', () => {
-    expect(cevap('matematik')).toBe("Matematik'ten kaç soru çözdün?")
-    expect(cevap('kimya', 'deneme')).toBe("Kimya'da kaç doğru, kaç yanlış yaptın?")
+    havuzdan(cevap('matematik'), 'dersSoruSayisi', { dersDen: "Matematik'ten" })
+    havuzdan(cevap('kimya', 'deneme'), 'dersDogruYanlis', { dersDe: "Kimya'da" })
   })
 
   it('yalnız sayı → dersini sorar', () => {
-    expect(cevap('40')).toBe('40 soru hangi dersten?')
+    havuzdan(cevap('40'), 'derssizSayi', { sayi: 40 })
   })
 
   it('dersi olmayan sonuç → dersini sorar', () => {
-    expect(cevap('5 yanlış')).toMatch(/^Hangi derste\?/)
-    expect(cevap('hepsi doğru')).toMatch(/^Hangi derste\?/)
-    expect(cevap('30 doğru 5 yanlış', 'deneme')).toMatch(/^Hangi dersin sonucu/)
+    havuzdan(cevap('5 yanlış'), 'soruDerssizSonuc')
+    havuzdan(cevap('hepsi doğru'), 'soruDerssizSonuc')
+    havuzdan(cevap('30 doğru 5 yanlış', 'deneme'), 'denemeDerssizSonuc')
   })
 
   it('denemede ders + tek sayı → doğru mu diye sorar', () => {
-    expect(cevap('türkçe 25', 'deneme')).toMatch(/^Türkçe 25 doğru mu\?/)
+    havuzdan(cevap('türkçe 25', 'deneme'), 'dersTekSayiDogruMu', { ders: 'Türkçe', sayi: 25, ornekYanlis: 3 })
   })
 
   it('süre ve test adedi → soru sayısını sorar', () => {
-    expect(cevap('bugün 3 saat çalıştım')).toMatch(/soru sayısını/)
-    expect(cevap('2 test çözdüm')).toMatch(/soru sayısını/)
+    havuzdan(cevap('bugün 3 saat çalıştım'), 'sureYerineSoru')
+    havuzdan(cevap('2 test çözdüm'), 'testYerineSoru')
   })
 
   it('ekli ders adları: Din Kültürü’nden, Fizik’ten', () => {
-    expect(cevap('din kültürü')).toBe("Din Kültürü'nden kaç soru çözdün?")
-    expect(cevap('fiziği')).toBe("Fizik'ten kaç soru çözdün?")
+    havuzdan(cevap('din kültürü'), 'dersSoruSayisi', { dersDen: "Din Kültürü'nden" })
+    havuzdan(cevap('fiziği'), 'dersSoruSayisi', { dersDen: "Fizik'ten" })
   })
 })
 
@@ -270,7 +279,7 @@ describe('çok mesajlı takip', () => {
 
   it('veri + sayısız ders durumunda eksik dersi sorar ve sonraki sayıyı ona bağlar', () => {
     const { birikim, cevaplar } = sohbet(['matematik 40 fizik', '25'])
-    expect(cevaplar[0]).toMatch(/Fizik'ten kaç soru/)
+    expect(cevaplar[0]).toMatch(/Fizik'ten .*kaç soru/)
     expect(cevaplar[0]).not.toMatch(/anlayamadım/i)
     expect(birikim.sorular).toEqual([
       { ders: 'Matematik', toplam: 40, dogru: 0, yanlis: 0 },
@@ -280,7 +289,7 @@ describe('çok mesajlı takip', () => {
 
   it('bir de X → ders sorar ve sonraki sayıyı bağlar', () => {
     const { birikim, cevaplar } = sohbet(['mat 40', 'bir de kimya', '25'])
-    expect(cevaplar[1]).toBe("Kimya'dan kaç soru çözdün?")
+    havuzdan(cevaplar[1]!, 'dersSoruSayisi', { dersDen: "Kimya'dan" })
     expect(birikim.sorular).toEqual([
       { ders: 'Matematik', toplam: 40, dogru: 0, yanlis: 0 },
       { ders: 'Kimya', toplam: 25, dogru: 0, yanlis: 0 },
@@ -288,7 +297,7 @@ describe('çok mesajlı takip', () => {
   })
 
   it('denemede tür onayı: "tyt’ye girdim" anlayamadım demez', () => {
-    expect(cevap("tyt'ye girdim", 'deneme', 'tyt')).toBe('TYT, tamam. Ders ders doğru ve yanlışlarını anlat.')
+    havuzdan(cevap("tyt'ye girdim", 'deneme', 'tyt'), 'denemeTuruSecildi', { sablon: 'TYT' })
   })
 })
 
@@ -329,8 +338,8 @@ describe('veri taşımayan kısa cevaplar (2. tur)', () => {
   })
 
   it('denemede yapılmayan dersler adlarıyla anılır', () => {
-    expect(cevap('tarih coğrafya yok', 'deneme', 'ayt-ea')).toBe('Tamam, Tarih ve Coğrafya yok. Başka ders var mı?')
-    expect(cevap('tarih coğrafya yok')).toMatch(/^Tamam, Tarih ve Coğrafya başka güne kaldı/)
+    havuzdan(cevap('tarih coğrafya yok', 'deneme', 'ayt-ea'), 'denemedeDersYapilmadi', { liste: 'Tarih ve Coğrafya' })
+    havuzdan(cevap('tarih coğrafya yok'), 'soruDersYapilmadi', { liste: 'Tarih ve Coğrafya' })
   })
 
   it('denemede günlük soru isteği Soru Takibi’ne yönlendirilir', () => {
@@ -390,7 +399,9 @@ describe('işaretli tek sayı son kaydı düzeltir', () => {
     // Son söylenen alan yanlış; 35 yanlış 30 soruya sığmaz.
     const sigmayan = sohbet(['fizik 30 soru 5 yanlış', '35 olacak'])
     expect(sigmayan.birikim.sorular).toEqual([{ ders: 'Fizik', toplam: 30, dogru: 25, yanlis: 5 }])
-    expect(sigmayan.cevaplar[1]).toMatch(/düzelteyim\?/)
+    // Örnek ders mesajdan mesaja değişir (hep "matematik" tek düzeydi); örnekteki ders alınıp aileye bakılır.
+    const ornekDers = sigmayan.cevaplar[1]!.match(/“(\S+) 35”/)?.[1] ?? ''
+    havuzdan(sigmayan.cevaplar[1]!, 'duzeltmeHangiDersSoru', { sayi: 35, ornekDers })
     // Son söylenen boş: hangi alanın düzeltildiği bilinmez.
     const bosSonra = sohbet(['matematik 30 doğru 5 yanlış 2 boş', 'pardon 6'], 'deneme')
     expect(bosSonra.birikim.deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 5 }])
@@ -428,7 +439,7 @@ describe('yarım cümle: dikte bölünmesi ve grup adı', () => {
   })
 
   it('denemede yalın grup adı sonraki sonuca bağlanır', () => {
-    expect(cevap('sosyal', 'deneme')).toBe("Sosyal'de kaç doğru, kaç yanlış yaptın?")
+    havuzdan(cevap('sosyal', 'deneme'), 'dersDogruYanlis', { dersDe: "Sosyal'de" })
     expect(sohbet(['Fen.', '11 doğru 6 yanlış.'], 'deneme').birikim.deneme?.toplu).toEqual([{ grup: 'fen', dogru: 11, yanlis: 6 }])
   })
 
@@ -468,7 +479,10 @@ describe('veri taşımayan kısa cevaplar (10. tur)', () => {
   })
 
   it('kayıt dışı sayı taşıyan mesaj "anlayamadım" almaz', () => {
-    expect(cevap('dün 50 soru çözmüştüm hedefim 80 soruydu')).toMatch(/kayda geçirmiyorum/)
-    expect(cevap('son 10 soruya yetişemedim')).toMatch(/kayda geçirmiyorum/)
+    // Söyleyiş havuzdan gelir (kayitDisiSayi ailesi); sabit cümleye değil anlama bakılır.
+    for (const metin of ['dün 50 soru çözmüştüm hedefim 80 soruydu', 'son 10 soruya yetişemedim']) {
+      expect(cevap(metin)).not.toMatch(/anlayamadım/i)
+      expect(cevap(metin)).toMatch(/kaç soru|soru sayı|soruları|kaç tane/)
+    }
   })
 })
