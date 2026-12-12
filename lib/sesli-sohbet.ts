@@ -19,6 +19,7 @@ import {
 } from './sesli-giris'
 import { SESLI_AD_TABLOSU, type SesliAd } from './sesli-adlar'
 import { sadelestir } from './metin'
+import { klavyeYazimiSade } from './sesli-onisleme'
 import { dersinGrubu, TOPLU_GRUP_ADI } from './toplu-grup'
 import { aileSoyleyisleri, cevapUret, OTURUM_HAFIZASI, oturumdaKacinarak, type CevapAilesi } from './sesli-cevap-havuzu'
 import { net as netHesapla } from './hesap'
@@ -145,11 +146,13 @@ const DENEME_SOHBET_AILESI: Partial<Record<SohbetNiyeti, CevapAilesi>> = {
  * verebildiği için (`çözmedim`/`cozmedim`) kurallar tek yazıma bakar.
  */
 function sohbetSade(metin: string): string {
-  return sadelestir(metin)
+  const sade = sadelestir(metin)
     .replace(/[’‘`]/g, "'")
     .replace(/[^a-z0-9' ]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+  // Klavye kısaltmaları ("bgn", "kdr", "çözmedm") sohbet kurallarında da açık yazımla okunur.
+  return klavyeYazimiSade(sade)
 }
 
 /** Harf ya da rakam yoksa mesaj yalnız emoji/işarettir. */
@@ -189,14 +192,15 @@ const SELAM_SOZU = /(?:merhaba|selam|naber|\bhey\b|gunaydin|iyi aksamlar|\babi\b
 const BITTI_KAPANISI =
   '(?:(?:bugunluk\\s+|simdilik\\s+)?(?:bu|o)\\s+kadar(?:di)?(?:\\s+yeter)?|(?:bugunluk\\s+|simdilik\\s+)?bitti|baska(?:\\s+(?:bir\\s+sey|ders|soru))?\\s+yok|(?:yok|hayir)\\s+baska(?:\\s+(?:bir\\s+sey|ders|soru))?|hepsi\\s+bu(?:\\s+kadar)?|yok(?:\\s+yok)?|hayir)'
 // İki kapanış art arda da gelir: "şimdilik bu kadar başka soru yok", "başka bir şey yok bugünlük bu kadar".
+// Sonda bir onay da gelebilir: "başka bir şey yok bugünlük bu kadar tamam" (17. tur).
 const BITTI_SOZU = new RegExp(
-  `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?$`,
+  `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?(?:\\s+(?:tamam|tamammi|peki|o kadar))?$`,
 )
 /** Denemede kalan dersleri boş bırakmak ("diğerlerini boş bıraktım") kapanıştır; boş ders kaydı yazılmaz. */
 const KALANI_BOS_SOZU = /\b(?:digerleri\w*|otekiler\w*|kalanlar\w*|kalan dersler\w*|gerisi\w*|geri kalan\w*)\s+(?:(?:hep|hepsi\w*|de|da|tamamen)\s+)?bos\b/
 const ONAY_KOKU = '(?:evet|evt|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|anlastik|aynen(?: oyle)?|he|hee|hi hi|tabi|tabii)'
-// Onay sözleri üçe kadar art arda gelebilir: "peki tamam", "tamamdır anladım", "evet evet".
-const ONAY_SOZU = new RegExp(`^${ONAY_KOKU}(?:\\s+${ONAY_KOKU}){0,2}$`)
+// Onay sözleri dörde kadar art arda gelebilir: "peki tamam", "evet evet tamam anlaştık".
+const ONAY_SOZU = new RegExp(`^${ONAY_KOKU}(?:\\s+${ONAY_KOKU}){0,3}$`)
 /** Sorulan dersi atlamak ("geç", "onu geç", "pas"): bağlamı da kapatır. */
 // Atlama sözleri art arda da gelir: "boşver onu geçelim", "onu boşver geçelim".
 const GEC_KOKU = '(?:gec|gecelim|gec gitsin|pas|pas gec|pas gecelim|pasla|atla|atlayalim|bos ver|bosver|sonrakine gec)'
@@ -206,8 +210,9 @@ const BEKLE_DOLGU = /^(?:(?:h?m+|i+|e+|e+m+|hi+|a+h?|ha+|sey|ya+)\s*)+$/
 const BEKLE_SOZU =
   /\b(?:bi|bir) (?:dakika|dk|saniye|sn)\b|^(?:dur|bekle)(?:\s|$)|\bbekle(?:r misin|yin|sene)\b|\b(?:bakayim|bakiyim|bakiyorum|dusuneyim|dusunuyorum|hatirlayayim|ariyorum|bulayim|buldum)\b/
 /** "tarih coğrafya yok", "fen yok": yalnız ders/grup adları ve sonda "yok". */
-const AD_LISTESI_YOK = /^(.+?)\s+(?:yok|yoktu|hic yok)$/
-const AD_BAGLACI = new Set(['ve', 'ile', 'da', 'de', 'hem', 'hic', 'o', 'bu', 'iki', 'ikisi', 'ikisinde', 'abi'])
+// Sonda zaman sözü kalabilir: "tarih coğrafya yok bugün" (17. tur).
+const AD_LISTESI_YOK = /^(.+?)\s+(?:yok|yoktu|hic yok)(?:\s+(?:bugun|bugunluk|simdilik))?$/
+const AD_BAGLACI = new Set(['ve', 'ile', 'da', 'de', 'hem', 'hic', 'o', 'bu', 'iki', 'ikisi', 'ikisinde', 'abi', 'bugun'])
 
 /** Yalnız ders/grup adlarından (bağlaçlarla) oluşan söz "yok" ile bitiyorsa o adlar yapılmadı demektir. */
 function adListesiYokMu(sade: string): boolean {
@@ -277,6 +282,8 @@ function istekNiyeti(sade: string): SohbetNiyeti | null {
   return null
 }
 
+const SON_PARCACIKLAR: ReadonlySet<string> = new Set(['ya', 'yaa', 'be', 'yav', 'valla', 'vallahi'])
+
 /**
  * Baştaki ve sondaki hitabı ("rabi kaydettin mi", "kaydettin mi rabi") atar: başa/sona
  * bağlı niyet desenleri (onay, geç, bitti) hitapla bozulmasın.
@@ -284,6 +291,9 @@ function istekNiyeti(sade: string): SohbetNiyeti | null {
 function hitapsiz(sade: string): string {
   const sozcukler = sade.split(' ')
   while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler[0]!)) sozcukler.shift()
+  while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler.at(-1)!)) sozcukler.pop()
+  // Sondaki ünlem parçacığı ("boşver onu geçelim ya", "tamam be") niyeti değiştirmez (17. tur).
+  while (sozcukler.length > 1 && SON_PARCACIKLAR.has(sozcukler.at(-1)!)) sozcukler.pop()
   while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler.at(-1)!)) sozcukler.pop()
   // Hitap kısa bir açılış sözünden sonra da gelir ("tamam rabi bu kadar", "iyi akşamlar rabi
   // görüşürüz"); ilk iki sözcükten sonraki hitap niyet kalıplarını bölmesin diye düşer (16. tur).

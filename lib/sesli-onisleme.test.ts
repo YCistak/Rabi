@@ -163,7 +163,7 @@ describe('sesliOnisle — tuzak sayılar ve dikte biçimleri', () => {
     ['geo 25 soru dğ 20 yn 5', 'soru', 'geo 25 soru 20 doğru 5 yanlış'],
     ['matematikten 30 soru çözdüm matematikten 30 soru çözdüm 25 doğru', 'soru', 'matematikten 30 soru çözdüm 25 doğru'],
     ['matematiiik 40 soruuu çözdüüüm', 'soru', 'matematik 40 soru çözdüm'],
-    ['paragraf 30 cozdm hepsi dgr', 'soru', 'paragraf 30 cozdm hepsi doğru'],
+    ['paragraf 30 cozdm hepsi dgr', 'soru', 'paragraf 30 cozdum hepsi doğru'],
     ['fizik 20den 18', 'soru', 'fizik 20 soru 18 doğru'],
     ['biyoloji 30 üstünden 27', 'soru', 'biyoloji 30 soru 27 doğru'],
     ['mat 40 dedim ama 45miş aslında', 'soru', 'mat 45miş aslında'],

@@ -24,6 +24,9 @@ Sınav adından sonraki `prova` (`tyt provasına girdik`, `ayt provasında`) ve 
 `denemesinin` / `denememin` / `denememizin` (`ayt sayısal denemesinin sonuçları`) de deneme
 sözüdür; soru kipinde Denemeler'e yönlendirilir (15. tur).
 
+Sınav adı ile ilk ders sonucu arasına `sonucum`, `netlerim`, `karnem` girebilir (`3D tyt
+sonucum türkçe 33d 5y …`); bu da deneme sonucudur, soru kipinde Denemeler'e yönlendirilir (17. tur).
+
 ## Yuvalar
 
 ### DERS
@@ -332,6 +335,7 @@ Soru kipinde hesaplanan sayılar (söylenen sayılardan kesin çıkan):
 | tutmayan toplam | `toplam 80 soru mat 50 fizik 20` | 50 ve 20 yazılır, genel toplam sorulur |
 | o kadar / aynı | `matematik 40 fizik de o kadar`, `fizik 20 soru 4 yanlış kimya da aynı` | toplam / toplam+sonuç kopyalanır |
 | N daha | `sabah 20 matematik çözdüm akşam 20 daha`, `mat 30 soru çözdüm akşam bir 20 daha çözdüm` | aynı derse eklenir (40 / 50); `daha`lı sayı `mat 40 soru 32`deki belirsiz çıplak sayı sayılmaz |
+| N daha + hepsi doğru | `sabah 15 kimya akşam 15 kimya daha hepsi doğru` | `daha` ile eklenen çalışmadan sonra gelen sayısız `hepsi doğru` o dersin sonucu söylenmemiş bütün kayıtlarınındır: Kimya 30/30 (önce yalnız ikinci 15'e gidip 30/15 yazılıyordu; 17. tur) |
 | yarın + var | `yarın tarih yazılısı var o yüzden tarihten 38 soru çözdüm 4 yanlış`, `yarın kimya sınavı olduğu için kimyadan 30 soru`, `yarın fizik yazılısı var diye …` | fiilsiz `yarın …` planı `var`, `olduğu için`, `o/bu yüzden`, `diye` ile kapanır; sonrası bugünün kaydıdır (14. tur; önce plan cümle sonuna kadar uzayıp bugünkü sonuç da soruluyordu) |
 | 3D + N. sınav denemesi | `3D 4. tyt denemesine girdim`, `3D 9. ayt sayısal denemesinde`, `3D 5. ydt denemesinde` | `3D` yayın adıdır (3 doğru değil) ardından `N.` / `N'inci` + sınav adı (+ en çok iki alan sözü) + `deneme-` gelirse (15. tur) |
 | N dakika boyunca | `165 dakika boyunca kafam şişti`, `180 dk boyunca hiç kalkmadım` | sınav süresidir, sonuç değil (15. tur) |
@@ -595,6 +599,13 @@ bir şey yok`) `bitti` niyetidir. Deneme kipinde veri ve ders adı olmadan
 söylenen sınav/tür sözü (`tyt'ye girdim`, `denemeye girdim`) seçili şablonla
 tür onayı verir.
 
+Klavye kısaltmaları sohbet kurallarında da açılır (`bgn hic soru cozmedm` çalışmadım,
+`baska bise yok bgnluk bu kdr tmm` bitti, `rabi orda misin duyuyo musun` orada — önişlemedeki
+WhatsApp kısaltması ve fiil eki kuralı, 17. tur). Kapanışın sonunda bir onay (`… bu kadar tamam`),
+onay dizisinde dört söz (`evt evt tmm anlaştık`), ad listesi + `yok`un ardında zaman sözü
+(`tarih coğrafya yok bugün`) ve sonda ünlem parçacığı (`boşver onu geçelim ya`, `be`, `valla`)
+niyeti değiştirmez (17. tur).
+
 Veri taşımayan kısa cevaplar da niyettir, "anlayamadım" almaz, kaydı değiştirmez ve
 bağlamı korur (araya girdiklerinde önceki soru/kayıt bağlamı kopmaz). Rabi'ye istek ve
 sorular (12. tur, `istekNiyeti`) yalnız rakamsız mesajda tanınır; rakam varsa takip ve
@@ -730,6 +741,13 @@ düzgün yazılmış hâlini görür (`20d5y` → `20 doğru 5 yanlış`).
 | Aynı sonucun yeniden söylenmesi | `paragraf 35 soru 3 yanlış 32 doğru 3 yanlış`, `paragraf 35 soru 3 yanlış hepsi doğru muydu yok 32 doğru 3 yanlış` | aynı etiket aynı sayıyla, arada yalnız başka etiketli sonuçlar (ve `yok/hayır`) varken yeniden söylenirse öndeki düşer: Türkçe 35/32/3. Arada soru adedi varsa (`20 soru 3 yanlış akşam 20 soru 3 yanlış`) iki çalışmadır, dokunulmaz; sayı farklıysa çakışmadır (14. tur) |
 | Etiket düzeltmesi | `mat 40 soru 5 yanlış pardon 5 boş 3 yanlış` | işaretten sonra aynı sayı başka sonuç etiketiyle geliyorsa eski etiket düşer: 40/32/3 |
 | Yeniden söyleme | `fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru`, `40 soru diyelim` | `N diyeyim/diyelim` önceki aynı türden (aynı ders, aynı cümle) yaklaşık sayıyı yuvarlar; tek kayıt: `20 soru 15 doğru` |
+| Klavye etiket hatası (17. tur) | `dpgru`, `dofru`, `dorgu`, `dogry`; `yanlsi`, `yamlış`, `yankış`, `tanlış`; ekli `dpgrum` | `doğru` / `yanlış`: Q klavyede komşu tuşa kayan, komşusuyla yer değiştiren ya da (ilk harften sonra) düşen tek harf. Gerçek sözcükler (`doğur-`, `doğdu`, `yanlı`) ve başka kuralın işlediği biçimler (`doğu`, `yanlız`, eksiz `yalış`) üretilmez; ek yalnız tanıdık iyelik/çoğul/ek-fiil ekiyse alınır |
+| WhatsApp kısaltması (17. tur) | `bgn`, `bgnluk`, `kdr`, `tmm`, `slm`, `mrb`, `knk`, `nbr`, `evt`, `bise/bisey`, `ckti`, `dgl` | `bugün`, `bugünlük`, `kadar`, `tamam`, `selam`, `merhaba`, `kanka`, `naber`, `evet`, `bir şey`, `çıktı`, `değil`. Yalnız Türkçede sözcük olmayan biçimler; çözücü (`dün … bugün`) ve sohbet (`bu kadar`) kuralları tek yazıma bakar |
+| Ünlüsü düşmüş fiil eki (17. tur) | `yaptm`, `çözmedm`, `bakmadm`, `çalıştm`, `girdm`; `gelmiyo`, `duyuyo musun`, `bilmiyom` | dar ünlü büyük ünlü uyumuyla eklenir (`yaptım`, `çözmedim`); `-iyo/-uyo` → `-iyor` (önde en az üç harf: `biyo` dokunulmaz; `-yon` eklenmez: `fonksiyon`, `milyon`) |
+| Ekli ünsüz iskeleti (17. tur) | `fzikten`, `trhten`, `cgrfdan`, `mtmtkten` | kök (en çok beş harf) ünsüz iskeleti kuralıyla bir ada açılıyorsa ayrılma/bulunma eki korunur: `fizikten`. Uzun kökün tek harf hatası (`cografyda`) harf hatası kuralına kalır |
+| Sayfa kısaltması (17. tur) | `sf 44-59`, `syf. 120` | ardından sayı gelirse `sayfa`; sayfa tuzağına girer, sonuç sayılmaz |
+| Başlık satırlı tablo (17. tur) | `DERS SORU DOGRU YANLIS` + `turkce 40 35 3`; `ders \| s \| d \| y` + `fizik \| 20 \| 17 \| 2` | başlık satırı (yalnız `ders/soru/doğru/yanlış/boş/net` ya da `s/d/y/b`, rakamsız) düşer; altındaki satırlar, sayı adedi sütun adedine eşitse etiketlenir (`turkce 40 soru 35 doğru 3 yanlış`). Sayı adedi tutmayan satıra dokunulmaz, tablo orada biter |
+| Bilinmeyen ünsüz kısaltma satırı (17. tur, soru kipi) | `mat 30 soru 4 yanlış` + alt satırda `flz 15 soru 2 yanlış`; `türkçe 36/4; kmz 20/2; biyoloji 18/1` | satır başında (ya da `;`/`,` sonrası) ünlüsüz, hiçbir derse/kısaltmaya/birime açılmayan söz + sayı: yazım hatası yüzünden ders belirsizdir. Yalnız o satır sorulur, öteki satırlar kaydedilir (önce bütün mesaj soruluyordu). Satır sonu çözücüde boşluğa indiği için önişleme önceki satırın sonuna `;` koyar |
 
 Sınırlar:
 - Soru kipinde `matematik 40 32` belirsizdir (toplam mı doğru mu); dokunulmaz.
