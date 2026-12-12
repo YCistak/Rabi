@@ -133,8 +133,10 @@ function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string): 
 
 /** Anlaşılmayan parçayı en çok 40 karakter olacak şekilde tırnak içinde biçimlendirir. */
 function anlasilmayanMetni(parca: string): string {
-  const kirpilmis = parca.trim()
-  const gorunen = kirpilmis.length > 40 ? `${kirpilmis.slice(0, 40)}…` : kirpilmis
+  // Kod noktasıyla sayılır: UTF-16 `slice` emojiyi ortadan bölüp bozuk karakter bırakıyordu.
+  const karakterler = Array.from(parca.trim())
+  const gorunen =
+    karakterler.length > 40 ? `${karakterler.slice(0, 40).join('')}…` : karakterler.join('')
   return `“${gorunen}” kısmını anlayamadım.`
 }
 

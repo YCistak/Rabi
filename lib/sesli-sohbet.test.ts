@@ -555,6 +555,17 @@ describe('rabiCevabi', () => {
     ])
   })
 
+  it('kısaltma emojiyi ortadan bölmez', () => {
+    const parca = `${'a'.repeat(39)}🎉🎉 devam`
+    const cevap = rabiCevabi(
+      { sorular: [], deneme: null, anlasilmayan: [parca] },
+      { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0 },
+    )
+    const metin = cevap.join(' ')
+    expect(metin).toContain(`${'a'.repeat(39)}🎉…`)
+    expect(metin).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/)
+  })
+
   it('hiçbir şey anlaşılmadığında tek balon ve örnekli yönlendirme döner', () => {
     const cozum: SesliCozum = {
       sorular: [],

@@ -303,6 +303,10 @@ body {
   --sohbet-not-balon: #fff3b8;
   --sohbet-not-kenar: #ecd77a;
   --sohbet-bant: rgb(217 98 47 / 0.28);
+  /* Öğrencinin turuncu balonu: beyaz yazıyla ≥ 4,5 olan en canlı turuncu.
+     `--primary-parlak` (3,7) gövde yazısında okunmuyordu, `--primary-derin`
+     Tuğla balonuyla karışıyordu. */
+  --sohbet-turuncu-balon: #c4501f;
   /*
     Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
     çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
@@ -612,6 +616,7 @@ body {
   --sohbet-not-balon: #3a331a;
   --sohbet-not-kenar: #6a5b25;
   --sohbet-bant: rgb(242 140 98 / 0.3);
+  --sohbet-turuncu-balon: #c4501f;
   --murekkep-kursun: #ece4da;
   --murekkep-kirmizi: #ff7a66;
   --murekkep-mavi: #7fb0ff;
@@ -3205,6 +3210,10 @@ body {
   padding-bottom: 1.5rem;
   box-shadow: 0 24px 60px rgba(27, 26, 25, 0.22);
 }
+/* Sohbetin alt çubuğu pencerenin kenarına oturur; alt dolgu altında boş şerit bırakıyordu. */
+:root[data-yerlesim='tablet'] .tablet-orta-pencere.sohbet-pencere {
+  padding-bottom: 0;
+}
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
 }
@@ -3384,9 +3393,17 @@ body {
   background-size: 22px 22px;
 }
 
-/* Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. */
+/*
+  Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. Önce düz
+  kart rengi: eski WebView `color-mix`i tanımıyor, bildirim düşünce yüzey
+  tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de kaydırırken
+  yeniden bulanıklaştırma takıltıyor (alt menüdeki aynı karar).
+*/
 .sohbet-yuzey {
+  background: var(--card);
   background: color-mix(in srgb, var(--card) 86%, transparent);
+}
+:root[data-platform='ios'] .sohbet-yuzey {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
 }
