@@ -97,6 +97,8 @@ export type SohbetNiyeti =
   | 'tur'
   | 'bos'
   | 'okut'
+  | 'sevinc'
+  | 'kip'
 
 const SOHBET_CEVAPLARI: Record<SohbetNiyeti, readonly string[]> = {
   selam: [
@@ -221,6 +223,15 @@ const SOHBET_CEVAPLARI: Record<SohbetNiyeti, readonly string[]> = {
   okut: [
     "Burada sesle ya da yazarak anlatıyorsun; kâğıdı okutmak için deneme eklerken ‘Okut’ düğmesini kullanabilirsin.",
   ],
+  // Olumlu duygu (18. tur): sevinç paylaşılır, veri yoksa ne çözdüğü sorulur.
+  sevinc: [
+    'Ne güzel! Bugün hangi dersten kaç soru çözdün?',
+    'Harika, sevindim! Anlat bakalım, neler çözdün?',
+  ],
+  // "Deneme mi soru mu seçeyim" (18. tur): hangi sohbette olduğunu ve öbür işin yerini söyler.
+  kip: [
+    "Burası Soru Takibi: günlük çözdüğün soruları yazıyorum. Deneme sonucunu Denemeler'deki ‘Rabi'ye anlat’tan girersin.",
+  ],
 }
 
 /** Deneme kipinde aynı niyetin denemeye uygun söylenişi; olmayanlar genel cevabı kullanır. */
@@ -280,6 +291,13 @@ const DENEME_SOHBET_CEVAPLARI: Partial<Record<SohbetNiyeti, readonly string[]>> 
   okut: [
     "Burada sesle ya da yazarak anlatıyorsun; kâğıdı okutmak istersen deneme eklerken ‘Okut’ düğmesini kullanabilirsin.",
   ],
+  sevinc: [
+    'Ne güzel, sevindim! Hangi derste kaç doğru, kaç yanlış yaptın?',
+    'Harika! Anlat bakalım, ders ders nasıl geçti?',
+  ],
+  kip: [
+    "Burası Denemeler: deneme sonucunu ders ders yazıyorum. Günlük soruları Soru Takibi'ndeki ‘Rabi'ye anlat’tan girersin.",
+  ],
 }
 
 /** Kötü geçen deneme moral bozukluğunun en sık sebebi; Pomodoro önermek yerine denemeye değinilir. */
@@ -321,11 +339,16 @@ function yalnizIsaretMi(metin: string): boolean {
   return metin.trim().length > 0 && !/[\p{L}\p{N}]/u.test(metin)
 }
 
+// "hiç soru açmadım", "kimyaya hiç dokunmadım" da aynı ailedendir (18. tur).
 const OLUMSUZ_CALISMA =
-  /\b(?:coz|calis|bak|gir|yap|oku|ugras|otur)(?:[ea]m[ea]d[iu]m|m[ea]d[iu]m|m[ea]d[iu]k|[ea]m[ea]d[iu]k)\b/
+  /\b(?:coz|calis|bak|gir|yap|oku|ugras|otur|ac|dokun)(?:[ea]m[ea]d[iu]m|m[ea]d[iu]m|m[ea]d[iu]k|[ea]m[ea]d[iu]k)\b/
+// Kök listesi yalnız çalışma fiilleri değildir: "kasacağım", "başlayacağım", "tekrar edeceğim"
+// da plandır (18. tur). Gelecek eki taşıyan ad (`bacağım`, `kucağım`) dışarıda kalır.
 const GELECEK_ZAMAN =
-  /\b(?:coz|calis|bak|gir|yap|oku|bitir|ugras|otur)(?:[ea]c[ea]g[iu]m|[ea]c[ea]m|[iu]c[ea]m|[ea]c[ea]z|[iu]c[ea]z|[ea]c[ea]g[iu]z)\b/
+  /\b(?!(?:bacag|kucag|ocag|sacag|yatag|bucag|tokag)\w*\b)[a-z]{2,}?y?(?:[ea]c[ea]g[iu]m|[ea]c[ea]m|[iu]c[ea]m|[ea]c[ea]z|[iu]c[ea]z|[ea]c[ea]g[iu]z)\b/
 // Varsayım ("yarın 50 fizik çözsem yeter mi") da henüz yapılmamış işi anlatır: plandır.
+// Çalışma fiilinin geniş zamanı ("birazdan 40 soru çözerim") da yapılmamış işi anlatır (18. tur).
+const GENIS_ZAMAN_PLAN = /\b(?:cozer|yapar|bakar|bitirir|halleder|calisir|okur|ugrasir)(?:im|iz)\b/
 const VARSAYIM = /\b(?:coz|calis|bak|gir|yap|oku|bitir|ugras|otur)s[ea](?:m|k)\b/
 // "Bugün soru yok, konu çalıştım": soru çözülmediğini söyler; tek başına "soru yok"
 // ise "Başka?" sorusuna kapanış olabileceğinden zaman/hiç sözü aranır.
@@ -337,12 +360,20 @@ const SONUC_SOZU = /\b(?:dogru|yanlis)\w*/
 // Veri taşımayan kısa cevaplar (sesli-konusma-kaliplari.md → SOHBET). Klavye
 // kısaltmaları (`slm`, `tşk`, `tmm`, `eyv`) aynı niyetin yazımıdır.
 const MORAL_SOZU =
-  /(?:moral\w* (?:yerlerde|yerde|dibe vurdu|dipte|alt ust)|\w+(?:asim|esim) gelmiyor|yoruldum|sikildim|canim sikkin|yapamiyorum|motivasyonum yok|stresliyim|moral\w* (?:cok |hic )?bozu|moralim sifir|kotu gecti|berbat|rezalet|felaket|uzgunum|uzuldum|bunaldim|daraldim|mahvoldum|tukendim|beceremiyorum|kafam karisik)/
+  /(?:moral\w* (?:yerlerde|yerde|dibe vurdu|dipte|alt ust)|\w+(?:asim|esim) gelmiyor|yoruldum|sikildim|canim sikkin|yapamiyorum|motivasyonum yok|stresliyim|moral\w* (?:\w+ )?bozu|moralim sifir|\w+(?:asim|esim) (?:hic |pek )?yok|panikli\w*|kaygili\w*|cildiracag\w*|yetismeyecek|basim catli\w*|devam edemeyecegim|kafam basmadi|kotu gecti|berbat|rezalet|felaket|uzgunum|uzuldum|bunaldim|daraldim|mahvoldum|tukendim|beceremiyorum|kafam karisik)/
+// "sadece ders adını söylesem olur mu", "konu adını desem anlar mısın": nasıl anlatacağını soruyor (18. tur).
 const YARDIM_SOZU =
-  /(?:ne yapabilirsin|nasil kullan|yardim|\bne (?:yaz(?!ik)\w*|soyle\w*|diy\w*|deyi\w*|demem\w*|demeli\w*|dicem)|\bnasil (?:yap(?:iyoruz|iyorum|ilir|iliyor|acagim|icam|alim)|calisiyor|yaz\w*|soyle\w*|anlat\w*)|^anlamadim\b|ornek ver)/
+  /(?:\b(?:soylesem|desem|yazsam)\b(?: \w+){0,3} (?:olur|yeter|anlar|anliyor)\w*|ne yapabilirsin|nasil kullan|yardim|\bne (?:yaz(?!ik)\w*|soyle\w*|diy\w*|deyi\w*|demem\w*|demeli\w*|dicem)|\bnasil (?:yap(?:iyoruz|iyorum|ilir|iliyor|acagim|icam|alim)|calisiyor|yaz\w*|soyle\w*|anlat\w*)|^anlamadim\b|ornek ver)/
 /** Sayıyı hatırlamıyor ya da sonraya bırakıyor ("kaç yanlış hatırlamıyorum", "yanlışları sonra söylerim"). */
 const BILMIYORUM_SOZU =
   /\b(?:bilmiyorum|bilemiyorum|bilmiyom|hatirlamiyorum|hatirlayamiyorum|hatirlamiyom|hatirlamadim|unuttum|saymadim|sayamadim|emin degilim)\b|\bsonra (?:soylerim|soyleyecegim|soylicem|soyleyeyim|derim|bakarim|eklerim|yazarim)\b/
+/*
+ * Olumlu duygu (18. tur): "harika gitti", "kendimle gurur duyuyorum", "keyfim yerinde",
+ * "kafama yattı", "enerjim tavan". Olumsuzlanmış biçim ("iyi geçmedi") buraya düşmez:
+ * desenler olumlu yüklemle biter.
+ */
+const SEVINC_SOZU =
+  /\b(?:harika|super|sahane|muhtesem|mukemmel|bomba|cok iyi|acayip iyi|iyi|verimli|guzel)\b(?: \w+){0,2} (?:gitti|gecti|gectim|bir gun\w*|bir deneme\w*|bir sinav\w*|gibiydim|gibi gecti|hissediyorum)\b|\bgurur duy\w*|\bkeyf\w* (?:\w+ )?(?:yerinde|tavan)|\benerji\w* (?:\w+ )?tavan|\bkafama yatt\w*|\b(?:cok )?mutluyum\b|\bguven\w* geldi|\bbekledigimden (?:cok |daha )?iyi|\bistedigim gibi gecti|\bakip gitti|\bucuyorum\b|\buctum\b/
 const TESEKKUR_SOZU = /(?:sag ?ol|saol|tesekkur|eyvallah|\beyv\w*|\beyw\b|\btsk\w*|\bthx\b|\bthanks\b)/
 const VEDA_SOZU =
   /(?:gorusuruz|iyi geceler|bay bay|hosca kal|\bkactim\b|\bkaciyorum\b|\bkacayim\b|\bgidiyorum\b|\bgitmem lazim\b|\byatiyorum\b|\bbye\b)/
@@ -352,10 +383,12 @@ const BITTI_KAPANISI =
 // İki kapanış art arda da gelir: "şimdilik bu kadar başka soru yok", "başka bir şey yok bugünlük bu kadar".
 // Sonda bir onay da gelebilir: "başka bir şey yok bugünlük bu kadar tamam" (17. tur).
 const BITTI_SOZU = new RegExp(
-  `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?(?:\\s+(?:tamam|tamammi|peki|o kadar))?$`,
+  `^(?:(?:tamam|tamamdir|tmm|ok|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?(?:\\s+(?:tamam|tamammi|peki|o kadar))?$`,
 )
+/** "bu kadar yeter başka eklemeyeceğim şimdilik": kapanış sözü ardından ekleme olmadığını söyleyen yüklem (18. tur). */
+const BITTI_GENIS = /\b(?:bu|o) kadar yeter\b|\bbaska (?:bir sey |ders |soru )?(?:ekle|soyle|yaz|gir)m[ea]y[ea]c[ea]g[iu]m\b/
 /** Denemede kalan dersleri boş bırakmak ("diğerlerini boş bıraktım") kapanıştır; boş ders kaydı yazılmaz. */
-const KALANI_BOS_SOZU = /\b(?:digerleri\w*|otekiler\w*|kalanlar\w*|kalan dersler\w*|gerisi\w*|geri kalan\w*)\s+(?:(?:hep|hepsi\w*|de|da|tamamen)\s+)?bos\b/
+const KALANI_BOS_SOZU = /\b(?:digerleri\w*|otekiler\w*|kalanlar\w*|kalan dersler\w*|diger dersler\w*|gerisi\w*|geri kalan\w*)\s+(?:(?:hep|hepsi\w*|de|da|tamamen)\s+)?bos\b/
 const ONAY_KOKU = '(?:evet|evt|tamam|tamamdir|tmm|tm|tmam|ok|okey|okay|oki|okk|olur|peki|anladim|anlastik|aynen(?: oyle)?|he|hee|hi hi|tabi|tabii)'
 // Onay sözleri dörde kadar art arda gelebilir: "peki tamam", "evet evet tamam anlaştık".
 const ONAY_SOZU = new RegExp(`^${ONAY_KOKU}(?:\\s+${ONAY_KOKU}){0,3}$`)
@@ -382,45 +415,74 @@ function adListesiYokMu(sade: string): boolean {
 }
 
 /** "Kaydettin mi?", "yazdın mı hepsini": kaydın durumunu soruyor. */
-const KAYIT_SORUSU = /\b(?:kaydett?|yazd|ekled|not ald|isled)(?:in|iniz) m[iu]\b|\b(?:kaydedildi|kaydoldu|yazildi|eklendi) m[iu]\b/
+// "bu nereye kaydoluyor", "doğru almış mısın" da kaydın durumunu sorar (18. tur).
+const KAYIT_SORUSU =
+  /\b(?:kaydett?|yazd|ekled|not ald|isled)(?:in|iniz) m[iu]\b|\b(?:kaydedildi|kaydoldu|yazildi|eklendi) m[iu]\b|\bnereye (?:\w+ )?(?:kayd|kaydol|yazil|gid|gidi|ekleni)\w*/
 /** "Kaç net yaptım sence?": neti Rabi'ye soruyor. */
-const NET_SORUSU = /\bkac net\b|\bnetim kac\b|\bnet\w* (?:\w+ ){0,2}hesapl\w*/
+const NET_SORUSU = /\bkac net\b|\bnetim kac\b|\bnet\w* (?:\w+ ){0,3}hesapl\w*/
 
 /*
  * Rabi'ye istek ve sorular (sesli-konusma-kaliplari.md → SOHBET, 12. tur). Hepsi sayısız
  * mesajda geçerlidir; sayı varsa takip/düzeltme kurallarına bırakılır.
  */
 /** "kaydetmeden kapatırsam gider mi", "kaydetmeden çıkarsam silinir mi". */
-const KAPATMA_SORUSU = /\bkaydet\w*m[ea]d[ea]n (?:\w+ )?(?:kapat|cik)\w*|\b(?:kapat|cik)\w*s[ea]m (?:\w+ ){0,2}(?:gider|silin|kaybol)\w*/
+const KAPATMA_SORUSU = /\bkaydet\w*m[ea]d[ea]n (?:\w+ )?(?:kapat|cik)\w*|\b(?:kapat|cik)\w*s[ea]m (?:\w+ ){0,2}(?:gider|silin|kaybol|ucar|ucup)\w*/
 /** "dünkünü sil", "son eklediğimi silebilir misin", "hepsini temizle", "iptal eder misin". */
-const SIL_ISTEGI = /\b(?:sil|silebilir|silsene|siler|temizle|kaldir|iptal|vazgec)\w*/
+// Geri alma, baştan başlama ve sıfırlama da aynı istektir; "listeden çıkar" yalnız liste/kart sözüyle (18. tur).
+const SIL_ISTEGI =
+  /\b(?:sil|silebilir|silsene|siler|temizle|kaldir|iptal|vazgec|sifirla)\w*|\bgeri al\w*|\bbastan (?:al|basla|basl)\w*|\b(?:listeden|karttan|ozetten|kayittan|kayitlardan) cikar\w*/
 /** "kaç soru yazdın", "az önce ne kaydettin", "hangi dersleri ekledin", "toplam kaç soru oldu", "hangi dersler eksik kaldı". */
+// "özetle", "hangi dersleri girdim bir sayar mısın", "neleri kaydettiğini söyler misin" (18. tur).
 const OZET_SORUSU =
-  /\b(?:kac|ne|neler|hangi\w*)\b(?: \w+){0,3} (?:yazdin|kaydettin|ekledin|aldin|girdin|oldu|eksik)\b|\blistele\w*/
+  /\b(?:kac|ne|neler\w*|hangi\w*)\b(?: \w+){0,4} (?:yazdin|kaydettin|kaydettigin\w*|ekledin|aldin|girdin|girdim|girmis\w*|oldu|oldum|eksik|gorun\w*|soylemedim)\b|\blistele\w*|\bozet(?:le\w*| cikar\w*| ver\w*| gec\w*)|\b(?:sayar|soyler|okur) m[iu]s[iu]n\b|\b(?:bir|bi) oku(?:r musun|sana)?\b/
 /** "neden anlamadın", "beni hep yanlış anlıyorsun", "sesimi neden kesiyorsun". */
-const SITEM_SOZU = /\b(?:neden|niye|nicin)\b(?: \w+){0,3} (?:anla\w*|kes\w*|duy\w*)|\byanlis anl\w*/
+/*
+ * "yine anlamadın", "hep eksik yazıyorsun", "beni hiç dinlemiyorsun", "ses gitti", "mikrofon
+ * bozuldu": Rabi'ye sitem ve ses yakınması (18. tur). Fiil ikinci tekil kişide olmalı
+ * ("anlamıyorum bu konuyu" sitem değil); ses sözü yakınma fiiliyle gelir.
+ */
+const SITEM_SOZU = new RegExp(
+  [
+    '\\b(?:neden|niye|nicin)\\b(?: \\w+){0,3} (?:anla\\w*|kes\\w*|duy\\w*)',
+    '\\byanlis anl\\w*',
+    '\\b(?:anlam|duym|dinlem|alm|yazm)(?:iyor|i?yo|uyor)(?:sun|musun|sunuz| m[iu]s[iu]n)\\b',
+    '\\b(?:anlama|duyma|dinleme|yazma)d[iu]n\\b',
+    '\\b(?:eksik|yanlis) (?:yaz|duy|kaydet|al|anl)\\w*(?:sun|sin|din|dun)\\b',
+    '\\b(?:ses\\w*|mikrofon\\w*)\\b(?: \\w+){0,4} (?:gitti|kesil\\w*|kapan\\w*|algila\\w*|bozu\\w*|yazmiyor|gelmiyor|calismiyor)',
+    '\\b(?:yarida |surekli )?kesiliyor\\b|\\byarida kes\\w*',
+  ].join('|'),
+)
 /** "nasıl düzeltebilirim", "düzeltebilir miyim". */
-const DUZELT_SORUSU = /\bnasil (?:\w+ )?(?:duzelt|degistir)\w*|\bduzelt\w* (?:m[iu]|miyim|misin|nasil)\b/
+// "nereden değiştireceğim", "güncelleyebilir misin", "düzeltebilir miyiz" (18. tur).
+const DUZELT_SORUSU =
+  /\b(?:nasil|nereden|nerden) (?:\w+ ){0,2}(?:duzelt|degistir|guncelle)\w*|\b(?:duzelt|guncelle|degistir)\w* (?:m[iu]|miyim|miyiz|misin|misiniz|nasil|istiyorum)\b/
 /** "dünkü kayıtlarımı görebilir miyim", "önceki denememle kıyaslar mısın". */
-const GECMIS_SORUSU = /\b(?:dunku\w*|onceki\w*|gecen\w*|eski\w*)\b(?: \w+){0,3} (?:gor|bak|kiyas|karsilastir|goster)\w*/
+// Başka güne yazma isteği ("dünküne ekler misin", "dün olarak kaydedebilir miyiz") da geçmiş
+// kaydın yerini sorar: Rabi açık günü yazar, öbür günler kendi ekranındadır (18. tur).
+const GECMIS_SORUSU =
+  /\b(?:dunku\w*|onceki\w*|gecen\w*|eski\w*)\b(?: \w+){0,4} (?:gor|bak|kiyas|karsilastir|goster|ekle|yaz|kaydet|kaydedebil)\w*|\bdun olarak\b|\byanlis gune\b/
 /** "hedefime ne kadar kaldı", "hedefim kaç". */
 const HEDEF_SORUSU = /\bhedef\w*\b(?: \w+){0,2} (?:kaldi|kac|ne kadar|tamam m[iu])\b/
 /** "deneme türünü değiştirebilir miyim". */
 const TUR_SORUSU = /\b(?:tur|turu|turunu|sablon\w*)\b(?: \w+)? degis\w*/
 /** "boşları da söylemem gerekiyor mu". */
-const BOS_SORUSU = /\bbos\w*\b(?: \w+){0,2} (?:soyle|gerek|yaz|gir)\w*(?: \w+)? m[iu]\b/
+const BOS_SORUSU = /\bbos\w*\b(?: \w+){0,5} (?:soyle|gerek|yaz|gir)\w*(?: \w+){0,3} m[iu](?:y[iu]m|s[iu]n)?\b/
 /** "karneyi okutup girebilir miyim", "kâğıdı tarasam olur mu". */
+/** "deneme mi soru mu seçeyim", "burası doğru yer mi" (18. tur). */
+const KIP_SORUSU = /\bdeneme mi soru mu\b|\bsoru mu deneme mi\b|\bdogru yer m[iu]\b/
 const OKUT_SORUSU = /\b(?:karne\w*|kagid\w*|kagit\w*|optig\w*|optik\w*|sonuc belges\w*)\b(?: \w+){0,2} (?:okut|tara|fotograf)\w*|\bokut\w* (?:\w+ )?m[iu]\b/
 
 /** Sayısız istek/soru mesajının niyeti; sıra önemlidir (kapatma sorusu "silinir" de içerir). */
 function istekNiyeti(sade: string): SohbetNiyeti | null {
   if (/\d/.test(sade)) return null
   if (KAPATMA_SORUSU.test(sade)) return 'kapatma'
+  if (KIP_SORUSU.test(sade)) return 'kip'
   if (TUR_SORUSU.test(sade)) return 'tur'
   if (OKUT_SORUSU.test(sade)) return 'okut'
   if (DUZELT_SORUSU.test(sade)) return 'duzelt'
-  if (SIL_ISTEGI.test(sade)) return 'sil'
   if (BOS_SORUSU.test(sade)) return 'bos'
+  if (OZET_SORUSU.test(sade) && /\bozet/.test(sade)) return 'ozet'
+  if (SIL_ISTEGI.test(sade)) return 'sil'
   if (HEDEF_SORUSU.test(sade)) return 'hedef'
   if (GECMIS_SORUSU.test(sade)) return 'gecmis'
   if (SITEM_SOZU.test(sade)) return 'sitem'
@@ -461,6 +523,7 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
   const istek = istekNiyeti(sade)
   if (istek) return istek
   if (MORAL_SOZU.test(sade)) return 'moral'
+  if (SEVINC_SOZU.test(sade)) return 'sevinc'
   if (YARDIM_SOZU.test(sade)) return 'yardim'
   if (KAYIT_SORUSU.test(sade)) return 'kayit'
   if (NET_SORUSU.test(sade)) return 'net'
@@ -473,9 +536,9 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
   if (BEKLE_DOLGU.test(sade) || BEKLE_SOZU.test(sade)) return 'bekle'
   if (SELAM_SOZU.test(sade)) return 'selam'
   // Kısa kapanış kalıpları ("tamam bu kadar", "hayır başka yok", "yok o kadar", "şimdilik bu kadar").
-  if (BITTI_SOZU.test(sade) || (!/\d/.test(sade) && KALANI_BOS_SOZU.test(sade))) return 'bitti'
+  if (BITTI_SOZU.test(sade) || (!/\d/.test(sade) && (KALANI_BOS_SOZU.test(sade) || BITTI_GENIS.test(sade)))) return 'bitti'
   if (ONAY_SOZU.test(sade)) return 'onay'
-  if (GELECEK_ZAMAN.test(sade) || VARSAYIM.test(sade)) return 'plan'
+  if (GELECEK_ZAMAN.test(sade) || VARSAYIM.test(sade) || GENIS_ZAMAN_PLAN.test(sade)) return 'plan'
   return null
 }
 
@@ -487,7 +550,7 @@ function gelecekZamanMi(metin: string): boolean {
 /** Yalnız sohbet edilen (veri taşımayan) cümlede kalan niyetler; veri özetinin başına gelmez. */
 const YALNIZ_VERISIZ_NIYETLER: ReadonlySet<SohbetNiyeti> = new Set([
   'cozmedim', 'moral', 'yardim', 'onay', 'bitti', 'plan', 'bilmiyorum', 'gec', 'bekle', 'kayit', 'net',
-  'sil', 'kapatma', 'ozet', 'sitem', 'duzelt', 'gecmis', 'hedef', 'tur', 'bos', 'okut',
+  'sil', 'kapatma', 'ozet', 'sitem', 'duzelt', 'gecmis', 'hedef', 'tur', 'bos', 'okut', 'sevinc', 'kip',
 ])
 
 function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, kip?: SesliKip): string {
@@ -513,7 +576,7 @@ function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, k
   }
   if (niyet === 'bekle' && /\bbuldum\b/.test(sade)) return 'Süper, dinliyorum.'
   // "Sesimi neden kesiyorsun": dinlemeyi telefon keser; kısa parça ya da yazı önerilir.
-  if (niyet === 'sitem' && /\b(?:ses\w*|kes\w*|duy\w*)\b/.test(sade)) {
+  if (niyet === 'sitem' && /\b(?:ses\w*|kes\w*|duy\w*|mikrofon\w*)\b/.test(sade)) {
     return 'Kusura bakma; uzun konuşmada telefon dinlemeyi kesebiliyor. Kısa parçalar hâlinde söyleyebilir ya da yazabilirsin.'
   }
   if (niyet === 'plan' && kip !== 'deneme' && denemeSozu) {

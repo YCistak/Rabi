@@ -3204,7 +3204,10 @@ function siraliSorulariAc(kesit: string, testListesiAc = true): string {
   return desenleDegistir(m, TEST_LISTESI_DESENI, (es) => es[0].replace(/\d+/g, (s) => ' '.repeat(s.length)))
 }
 
-const GELECEK_FIILI_DESENI = /(?<![a-z0-9])[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]c[ae]m|[iu]c[ae]m)\w*(?![a-z0-9])/g
+// Çalışma fiilinin geniş zamanı ("birazdan 40 soru çözerim herhalde", "akşam yaparım") da
+// henüz yapılmamış işi anlatır; gelecek gibi plandır (18. tur).
+const GELECEK_FIILI_DESENI =
+  /(?<![a-z0-9])(?:[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]c[ae]m|[iu]c[ae]m)\w*|(?:cozer|yapar|bakar|bitirir|halleder|calisir|okur|ugrasir)(?:im|iz))(?![a-z0-9])/g
 const VARSAYIM_FIILI_DESENI = /(?<![a-z0-9])[a-z]+(?:saydi|seydi)[a-z]*(?![a-z0-9])/g
 const BASKASI_YUKLEMI_DESENI = /(?<![a-z0-9])(?:(?:coz|yap|bak|bitir|ver)(?:mis|mus)|verdi)(?![a-z0-9])/g
 // Gelecek cümlesinin başını bulmak için: noktalama, bağlaç, geçmiş zamanlı fiil ve sonuç sözü.
@@ -3371,8 +3374,13 @@ function soruKipiZamanMaskele(norm: string): string {
  * sorulmaz (güncel net deneme çözümünde ayrıca alınır).
  */
 const KIYAS_ONCESI_DESENI = /(?:onceki|gecen|ortalama\w*|hedef\w*|eskiden|evvelki)\s+(?:\S+\s+){0,3}$/
-const KIYAS_BASLANGIC_GENIS_DESENI =
-  /(?<![a-z0-9])(?:gecen(?:\s+(?:hafta|ay|gun|sefer|deneme\w*|tyt\w*|ayt\w*|ydt\w*|sozel\w*|sayisal\w*|esit\s+agirlik\w*|okul\w*))?|onceki(?:\s+(?:deneme\w*|hafta|ay|sefer|tyt\w*|ayt\w*|ydt\w*))?|evvelki|eski|dun(?:ku)?|(?:(?:sinif|okul|genel|turkiye)\s+)?ortalama\w*|hedef\w*|kankam\w*|arkadasim\w*|kardesim\w*|(?:(?:sinif|okul|sube|dershane|kurs|turkiye|il|ilce)\s+)?(?:birincisi|ikincisi|ucuncusu)(?!\s+ol\w*)|(?:o|onun)(?=\s+(?!zaman|yuzden|kadar|da\s+var)(?:[a-z]+\s+){0,3}\d))(?![a-z0-9])/g
+// "önceki yazdıklarımı silme, üstüne ekle": ardından ortaç (-dık/-diği) gelen "önceki/geçen/eski"
+// geçmiş sonuç değil, Rabi'ye söylenen sözdür; kıyas başlatmaz (18. tur).
+const KIYAS_ORTAC_DEGIL = '(?!\\s+[a-z]+[dt][iu][kg](?:lar|ler|[iu]m|[iu]n)\\w*)'
+const KIYAS_BASLANGIC_GENIS_DESENI = new RegExp(
+  String.raw`(?<![a-z0-9])(?:gecen${KIYAS_ORTAC_DEGIL}(?:\s+(?:hafta|ay|gun|sefer|deneme\w*|tyt\w*|ayt\w*|ydt\w*|sozel\w*|sayisal\w*|esit\s+agirlik\w*|okul\w*))?|onceki${KIYAS_ORTAC_DEGIL}(?:\s+(?:deneme\w*|hafta|ay|sefer|tyt\w*|ayt\w*|ydt\w*))?|evvelki${KIYAS_ORTAC_DEGIL}|eski${KIYAS_ORTAC_DEGIL}|dun(?:ku)?|(?:(?:sinif|okul|genel|turkiye)\s+)?ortalama\w*|hedef\w*|kankam\w*|arkadasim\w*|kardesim\w*|(?:(?:sinif|okul|sube|dershane|kurs|turkiye|il|ilce)\s+)?(?:birincisi|ikincisi|ucuncusu)(?!\s+ol\w*)|(?:o|onun)(?=\s+(?!zaman|yuzden|kadar|da\s+var)(?:[a-z]+\s+){0,3}\d))(?![a-z0-9])`,
+  'g',
+)
 const KIYAS_SIFIRLAMA_TEK_DESENI =
   /(?<![a-z0-9])(?:bu\s+(?:deneme\w*|sefer|tyt\w*|ayt\w*|ydt\w*|sinav\w*)|bunda|simdi|bugun|su\s+an|ama|fakat|lakin|ancak|benimki\w*|bense|bende|benim|ben)(?![a-z0-9])/
 const KIYAS_GECMIS_SONU_DESENI =
@@ -3983,6 +3991,13 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
       if (!baskaYerdeVar) hamEkle(grup.bas, grup.son)
       continue
     }
+    // "türkçe 40 soru 3 yanlış bir de iki test çözdüm": ek iş bağlacından sonra gelen test adedi
+    // dersin sayılarından sonra yeni bir iştir; soru sayısı bilinmediği için sorulur (18. tur).
+    // Bağlaçsız "40 soru 3 yanlış 2 test" 40 sorunun kaç testte çözüldüğü olabilir, dokunulmaz.
+    for (const m of araliktakiMaskeler) {
+      if (m.tur !== 'test' || !m.anlasilmayanMi || m.bas < grup.son || !sayilar.every((s) => s.son <= m.bas)) continue
+      if (/(?<![a-z0-9])(?:bir\s+de|ayrica|ek\s+olarak|bunun\s+yaninda)\s+$/.test(kesit.slice(Math.max(0, m.bas - 24), m.bas))) hamEkle(m.bas, m.son)
+    }
     // "kimya 0": çözmediğini söylüyor; kayıt da anlaşılmayan da oluşmaz.
     // "0 soru çözdüm" ise yanlış duyma olabileceğinden aşağıda reddedilir.
     if (sayilar.length === 1 && sayilar[0]!.tur === 'toplam' && sayilar[0]!.deger === 0 && /^\d+$/.test(kesit.slice(sayilar[0]!.bas, sayilar[0]!.son))) continue
@@ -4266,6 +4281,27 @@ function denemeSohbetSozuMu(norm: string, numaraliAdVar = false): boolean {
   if (kalan === norm) return false
   const sozler = kalan.match(/[a-z]+/g) ?? []
   return sozler.some((soz) => OLUMSUZ_AD_SOZU.test(soz)) && sozler.every((soz) => OLUMSUZ_AD_SOZU.test(soz) || OLUMSUZ_AD_ARTIGI.test(soz))
+}
+
+/** Rabi'ye yönelik istek (sil, düzelt, geri al), kip sorusu ya da ikinci tekil kişili sitem. */
+const RABIYE_SOZ_DESENI = new RegExp(
+  [
+    '(?<![a-z0-9])(?:sil|silebilir|siler|silsene|kaldir|iptal|sifirla|guncelle|duzelt|degistir)[a-z]*',
+    '(?<![a-z0-9])geri\\s+al[a-z]*',
+    '(?<![a-z0-9])(?:listeden|karttan|ozetten)\\s+cikar[a-z]*',
+    '(?<![a-z0-9])deneme\\s+mi\\s+soru\\s+mu(?![a-z0-9])|(?<![a-z0-9])soru\\s+mu\\s+deneme\\s+mi(?![a-z0-9])',
+    '(?<![a-z0-9])(?:anlam|duym|dinlem|yazm)(?:iyor|uyor)(?:sun|\\s+musun)(?![a-z0-9])',
+    '(?<![a-z0-9])(?:anlama|duyma|dinleme)d[iu]n(?![a-z0-9])',
+  ].join('|'),
+)
+
+/**
+ * Sayısız (maskelemeden sonra rakamı kalmamış) mesaj Rabi'ye istek ya da sitem mi? Ders adı en
+ * çok bir kez geçer: "matematik değil fizik düzelt" gibi iki adlı söz takip düzeltmesine kalır.
+ */
+function rabiyeSozMu(norm: string): boolean {
+  if (/\d/.test(norm) || !RABIYE_SOZ_DESENI.test(norm)) return false
+  return dersleriTara(norm, TUM_AD_HEDEFLERI, [], false).length <= 1
 }
 
 const ONDE_HARF_SONUC_DESENI =
@@ -4780,6 +4816,13 @@ export function sesliMetniCoz(
       return { sorular: [], deneme: denemeKipiSonucunuTamamla(null, secenek.varsayilanSablonId), anlasilmayan: ayiklanan.anlasilmayan }
     }
     return { sorular: [], deneme: null, anlasilmayan: ayiklanan.anlasilmayan }
+  }
+
+  // "matematik satırını kaldırır mısın", "fiziği yanlış söylemiştim düzeltebilir miyiz", "deneme mi
+  // soru mu seçeyim", "aynı şeyi üç kere söyledim hâlâ anlamıyorsun": sayısız mesajda Rabi'ye
+  // yönelik istek ya da sitem veri değildir; içindeki ders adı sorulmaz, sohbet karşılar (18. tur).
+  if (rabiyeSozMu(hazir.norm)) {
+    return { sorular: [], deneme: secenek.kip === 'deneme' ? denemeKipiSonucunuTamamla(null, secenek.varsayilanSablonId) : null, anlasilmayan: [] }
   }
 
   const bolumler = bolumlereAyir(hazir.norm)
