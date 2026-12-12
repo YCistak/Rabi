@@ -96,6 +96,12 @@ export const ANAHTARLAR = {
    */
   soruBankasiTercihi: 'rabi-soru-bankasi-tercih',
   /**
+   * "Rabi'ye anlat" sohbetinin arka planı ve balon biçimleri
+   * (`lib/sohbet-gorunumu.ts`, okurken `sohbetGorunumunuCoz`). Yedeğe
+   * **girmiyor**: veri değil, bu cihazdaki görünüm.
+   */
+  sohbetGorunumu: 'rabi-sohbet-gorunumu',
+  /**
    * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
    * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
    * okurken `oturumlariCoz`). Çizimler burada değil, IndexedDB'de

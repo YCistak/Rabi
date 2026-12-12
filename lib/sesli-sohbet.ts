@@ -507,7 +507,7 @@ function anlasilmayanMetni(parca: string, sira: number, tohum: string): string {
     return cevapUret('anlasilmayanKisa', sira, tohum, { parca: temiz })
   }
   let bas = sozcukler.slice(0, 3).join(' ')
-  if (bas.length > KISA_PARCA_HARF) bas = bas.slice(0, KISA_PARCA_HARF).trimEnd()
+  if (Array.from(bas).length > KISA_PARCA_HARF) bas = Array.from(bas).slice(0, KISA_PARCA_HARF).join("").trimEnd()
   return cevapUret('anlasilmayanUzun', sira, tohum, { bas: `${bas}…` })
 }
 

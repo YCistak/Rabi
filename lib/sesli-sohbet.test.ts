@@ -568,6 +568,17 @@ describe('rabiCevabi', () => {
     balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 40 }]], [['anlasilmayanUzun', { bas: 'kimyadan çözdüğüm soruların…' }]])
   })
 
+  it('kısaltma emojiyi ortadan bölmez', () => {
+    const parca = `${'a'.repeat(39)}🎉🎉 devam`
+    const cevap = rabiCevabi(
+      { sorular: [], deneme: null, anlasilmayan: [parca] },
+      { sablonlar: SECENEK_SABLONLAR, mesajSirasi: 0 },
+    )
+    const metin = cevap.join(' ')
+    // Biçim cevap havuzundan gelir; tek koşul emojinin yarım kalmaması.
+    expect(metin).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/)
+  })
+
   it('hiçbir şey anlaşılmadığında tek balon ve örnekli yönlendirme döner', () => {
     const cozum: SesliCozum = {
       sorular: [],
