@@ -1,7 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
+import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { useGeriKatmani } from '@/lib/geri'
 import { cn } from '@/lib/utils'
 import {
@@ -15,9 +16,13 @@ import {
 } from '@/lib/sohbet-gorunumu'
 import { Buton } from '@/components/ui'
 
-/** Öğrenci balonunun dolgusu; yazı hepsinde beyaz (dolgu tonları iki temada da koyu). */
+/**
+ * Öğrenci balonunun dolgusu; yazı hepsinde beyaz, iki temada da beyazla ≥ 4,5
+ * (`lib/tema-kontrast.test.ts`). Turuncu kendi değişkeninden: `--primary-parlak`
+ * gövde yazısında 3,7'de kalıyordu, `--primary-derin` Tuğla ile karışıyordu.
+ */
 export const KULLANICI_BALON_SINIFI: Record<KullaniciBalonu, string> = {
-  turuncu: 'bg-primary-parlak',
+  turuncu: 'bg-[var(--sohbet-turuncu-balon)]',
   tugla: 'bg-ikincil-dolu',
   mavi: 'bg-konu-matematik-dolgu',
   yesil: 'bg-success-dolu',
@@ -38,8 +43,9 @@ function Havuc({ className }: { className?: string }) {
       />
       <path
         d="M14 22.5l2.6 2.4M17.8 18.4l2.4 2.3M21.6 14.4l1.8 1.8"
-        stroke="currentColor"
-        strokeOpacity={0.22}
+        // `currentColor` koyu temada açık yazı rengine dönüp havucu beyaz çizgiliyordu.
+        stroke="var(--primary-derin)"
+        strokeOpacity={0.75}
         strokeWidth={1.4}
         strokeLinecap="round"
         fill="none"
@@ -83,7 +89,8 @@ export function RabiBalonu({
   return (
     <div
       className={cn(
-        'relative px-3.5 py-2.5',
+        // `min-w-0`: boşluksuz uzun sözcük flex içinde balonu genişletip taşırmasın.
+        'relative min-w-0 px-3.5 py-2.5',
         `rabi-balon-${bicim}`,
         bicim === 'not' ? 'rounded-[8px] rounded-bl-[3px]' : 'rounded-[18px] rounded-bl-[4px]',
         bicim === 'havuc' && susle && 'pr-5',
@@ -131,10 +138,13 @@ function Secenek({
     <button
       type="button"
       onClick={onClick}
-      aria-pressed={secili}
+      role="radio"
+      aria-checked={secili}
       className="flex min-w-0 flex-col items-center gap-1.5 transition active:scale-95"
     >
+      {/* Önizleme yazıları ("Selam!", "40 soru") düğmenin adına karışmasın. */}
       <span
+        aria-hidden
         className={cn(
           'relative flex w-full items-center justify-center overflow-hidden rounded-[14px] border',
           yukseklik,
@@ -162,12 +172,23 @@ function Secenek({
 
 /** Başlık + seçenek ızgarası; satır ekrana sığar, yana kaydırma yok (kutular kesiliyordu). */
 function Bolum({ baslik, sutun, children }: { baslik: string; sutun: 3 | 4; children: ReactNode }) {
+  const baslikId = useId()
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="px-1 text-[11.5px] font-extrabold uppercase tracking-wider text-muted-foreground">
+      <h3
+        id={baslikId}
+        className="px-1 text-[11.5px] font-extrabold uppercase tracking-wider text-muted-foreground"
+      >
         {baslik}
       </h3>
-      <div className={cn('grid gap-2', sutun === 3 ? 'grid-cols-3' : 'grid-cols-4')}>{children}</div>
+      {/* Tek seçimli grup: iki bölümdeki "Sade" ekran okuyucuda bölüm adıyla ayrılır. */}
+      <div
+        role="radiogroup"
+        aria-labelledby={baslikId}
+        className={cn('grid gap-2', sutun === 3 ? 'grid-cols-3' : 'grid-cols-4')}
+      >
+        {children}
+      </div>
     </section>
   )
 }
@@ -176,6 +197,7 @@ function Bolum({ baslik, sutun, children }: { baslik: string; sutun: 3 | 4; chil
 function Onizleme({ gorunum }: { gorunum: SohbetGorunumu }) {
   return (
     <div
+      aria-hidden
       className={cn(
         'relative overflow-hidden rounded-[20px] border border-border',
         `sohbet-zemin-${gorunum.zemin}`,
@@ -235,6 +257,40 @@ export function SohbetGorunumSecici({
   kapat: () => void
 }) {
   useGeriKatmani(true, kapat)
+  const baslikId = useId()
+  const pencereRef = useRef<HTMLDivElement | null>(null)
+  const kapatDugmesiRef = useRef<HTMLButtonElement | null>(null)
+  // Tutamaç "aşağı çek" diyor; zemindeki `data-surukleme-yok` yalnız arkadaki sohbeti durdurur.
+  const kaydir = useAsagiKaydirKapat(kapat)
+
+  // Açılınca odak içeri, kapanınca açan düğmeye (görünüm düğmesi) döner.
+  useEffect(() => {
+    const onceki = document.activeElement
+    kapatDugmesiRef.current?.focus({ preventScroll: true })
+    return () => {
+      if (onceki instanceof HTMLElement && onceki.isConnected) onceki.focus({ preventScroll: true })
+    }
+  }, [])
+
+  // Escape kapatır, Tab pencerenin içinde döner (arkadaki sohbete çıkmasın).
+  const tusaBasildi = (olay: KeyboardEvent<HTMLDivElement>) => {
+    olay.stopPropagation()
+    if (olay.key === 'Escape') {
+      olay.preventDefault()
+      kapat()
+      return
+    }
+    if (olay.key !== 'Tab' || !pencereRef.current) return
+    const dugmeler = pencereRef.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    const ilk = dugmeler[0]
+    const son = dugmeler[dugmeler.length - 1]
+    const odak = document.activeElement
+    if (ilk && son && (olay.shiftKey ? odak === ilk : odak === son)) {
+      olay.preventDefault()
+      ;(olay.shiftKey ? son : ilk).focus()
+    }
+  }
+
   return (
     <div
       data-surukleme-yok
@@ -242,22 +298,30 @@ export function SohbetGorunumSecici({
       onClick={kapat}
     >
       <div
+        ref={(dugum) => {
+          pencereRef.current = dugum
+          kaydir(dugum)
+        }}
         role="dialog"
-        aria-label="Sohbet görünümü"
+        aria-modal="true"
+        aria-labelledby={baslikId}
+        onKeyDown={tusaBasildi}
         className="alt-pencere-girisi flex max-h-[92%] w-full flex-col rounded-t-[26px] bg-card pb-[calc(0.75rem+var(--guvenli-alt))]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 px-4 pt-2.5">
           <div className="mx-auto mb-2.5 h-1 w-[42px] rounded-full bg-border" />
           <div className="flex items-center gap-2 pb-3">
-            <p className="font-display flex-1 text-lg font-extrabold tracking-tight">
+            <h2 id={baslikId} className="font-display flex-1 text-lg font-extrabold tracking-tight">
               Sohbet görünümü
-            </p>
+            </h2>
             <button
+              ref={kapatDugmesiRef}
               type="button"
               onClick={kapat}
               aria-label="Kapat"
-              className="inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition active:scale-95"
+              // Görünen daire 34 px; görünmez `after` dokunma alanını 44 px'e çıkarır.
+              className="relative inline-flex size-[34px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition after:absolute after:-inset-[5px] active:scale-95"
             >
               <X size={16} strokeWidth={2.4} aria-hidden />
             </button>
@@ -301,7 +365,11 @@ export function SohbetGorunumSecici({
                 <span className={cn('absolute inset-0', `sohbet-zemin-${gorunum.zemin}`)}>
                   <SohbetZeminKatmani zemin={gorunum.zemin} />
                 </span>
-                <RabiBalonu bicim={b.id} className="relative !px-2.5 !py-1.5">
+                {/* Sağ dolgu ezilmez: havuç balonunun `pr-5`i süsü yazıdan uzak tutar. */}
+                <RabiBalonu
+                  bicim={b.id}
+                  className={cn('relative !py-1.5 pl-2.5', b.id !== 'havuc' && 'pr-2.5')}
+                >
                   <span className="text-[12px] font-extrabold text-foreground">Selam!</span>
                 </RabiBalonu>
               </Secenek>
