@@ -286,6 +286,19 @@ uydurulmaz; soru kaydı oluşturmaz ve anlaşılmayan ya da boş kalır.
 - Ders adından önce, aradaki 3+ sözcük `yap/çöz/çıkar` fiiliyle başlayan sayısız yorum
   (`dikkatsizlikten çok yanlış yaptım sinir oldum kendime neyse matematikten 40 soru 5 yanlış`)
   sahipsiz belirsiz parça sayılmaz, sorulmaz (15. tur).
+- Rabi'ye istek ve sitem veri değildir (iki kipte, 18. tur): maskelemeden sonra rakamı kalmamış
+  mesajda `sil/kaldır/iptal/sıfırla/güncelle/düzelt/değiştir`, `geri al`, `listeden çıkar`,
+  `deneme mi soru mu`, ikinci tekil sitem (`anlamıyorsun`, `duymuyor musun`, `anlamadın`) varsa
+  ve en çok bir ders adı geçiyorsa çözüm boştur: `matematik satırını kaldırır mısın`,
+  `fiziği yanlış söylemiştim düzeltebilir miyiz`, `aynı şeyi üç kere söyledim hâlâ anlamıyorsun`
+  içindeki ders adı ya da sıklık sözü sorulmaz, sohbet karşılar. İki adlı söz (`matematik değil
+  fizik düzelt`) takip düzeltmesine kalır.
+- Ek iş bağlacından (`bir de`, `ayrıca`, `ek olarak`, `bunun yanında`) sonra dersin sayılarının
+  ardında gelen test adedi yeni bir iştir, soru sayısı bilinmez, sorulur: `türkçe 40 soru 3 yanlış
+  bir de iki test çözdüm` → Türkçe 40/37/3, `iki test` sorulur. Bağlaçsız `40 soru 3 yanlış 2 test`
+  40 sorunun kaç testte çözüldüğü olabilir, dokunulmaz (18. tur).
+- Çalışma fiilinin geniş zamanı (`çözerim`, `yaparım`, `bakarım`, `bitiririm`, `hallederim`) gelecek
+  gibi plandır: `birazdan kimyadan 40 soru çözerim herhalde` kayıt da anlaşılmayan da üretmez (18. tur).
 - `yanlışlar sırayla 6 4 2 bir de biyoloji 20 soru`: sırayla dağıtılan liste sayıları önceki
   derslere yazıldıktan sonra listeden sonraki dersin parçasından çıkarılır; Biyoloji yalnız kendi
   sonucunu alır (15. tur).
@@ -299,7 +312,7 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 
 | Aile | Örnek | Beklenen |
 | --- | --- | --- |
-| yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `akşam 9da 3 4 5 türkçeden 40 soru`, `10 aralık 2026 tarihinde 3 4 5 türkçeden`, `3D matematik`, `ydt 3D: 63 d 11 y`, `ydt 3D 6. deneme: 71 d`, `3D TG-5 tyt puanım…`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz. `TG` (Türkiye geneli) `deneme` gibi güçlü yayın ardıdır (13. tur) |
+| yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `akşam 9da 3 4 5 türkçeden 40 soru`, `10 aralık 2026 tarihinde 3 4 5 türkçeden`, `3D matematik`, `ydt 3D: 63 d 11 y`, `ydt 3D 6. deneme: 71 d`, `3Dden 30 soru integral` (ayrılma/tamlayan ekli 3D ardından soru adedi; 18. tur), `3D TG-5 tyt puanım…`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz. `TG` (Türkiye geneli) `deneme` gibi güçlü yayın ardıdır (13. tur) |
 | sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası`, `föy 5 ten`, `sayfa 45 ile 52 arası` | kayda girmez (`fasikülünden 40 soru` adettir) |
 | yayın + sınıf | `eis 12 mat`, `palme 11 kimya` | yayın adının ardındaki 9–12 sınıftır |
 | saat / tarih / yıl | `saat 9dan 11e kadar`, `dokuzdan on bire kadar`, `akşam 8'de`, `akşam 8 gibi`, `8den beri`, `3te başladım 6ya kadar`, `2de biyolojiye geçtim`, `7 buçukta`, `8.30 da oturdum`, `10.30 a kadar`, `10:15`, `09:00-10:30`, `akşam 6 ile 9 arası`, satır/ayraç başında `10-12 mat 50 soru / 13-15 fizik`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez; ders adı yerinde kalır. Hâl eki ya da saat sözü olmayan `31.25` ondalıktır (sorulur); `fizik 20-4` sonuçtur; ardından soru/sonuç gelen `30 ile 40 arası soru` miktardır |
@@ -307,6 +320,8 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | yaş / sınav / kıyas / varsayım | `5 yaşında`, `3 sınav var`, `arkadaşım 80 soru çözmüş`, `hocam 50 soru verdi`, `2. oldum denemede`, `deneme sınavına 3 gün kaldı`, `yarın 50 fizik çözsem yeter mi`, `20 mi yapsaydım` | kayda girmez, deneme yönlendirmesi yapmaz |
 | saat / tarih / yıl | `saat 9dan 11e kadar`, `akşam 8'de`, `8den beri`, `3te başladım 6ya kadar`, `10:15`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez (`tarih 2: 10/1` gibi iki noktalı başlık saat değildir) |
 | sıralama / hedef / geçmiş | `sıralamam 50 bin`, `4512 / 38920`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru` | kayda girmez, sorulmaz |
+| gelecek / varsayım neti (18. tur) | `yarın 65 net yapacağım`, `70 net yapsam yeter mi`, `haftaya 75 net yapacağım inşallah`, `gelecek hafta 70 net hedefliyorum` | hedef tuzağıdır: toplam net sayılmaz, sorulmaz. Net ile fiil arasına en çok bir söz girer ve o söz geçmiş zamanlı fiil olamaz (`30 net yaptım sonra bakacağım` bugünündür) |
+| `doğru` zarfı (18. tur) | `neti doğru hesapladın mı`, `doğru almış mısın`, `doğru yazdın mı` | Rabi'ye yönelik fiilden (`hesapla/al/yaz/kaydet/anla/duy/ekle/oku` + `-dın/-mış/-ıyor/-abil`) önceki `doğru` zarftır, sonuç etiketi değildir; önünde sayı ya da `hepsi/tamamı/full` varsa (`coğrafya 1 5 doğru yazdın mı`, `hepsi doğru yazdın mı`) etikettir |
 | puan / yüzdelik | `tyt puanım 412,5 geldi`, `%0.5'e girdim`, `yüzde 1,2 dilimdeyim`, `binde 8'e girdim` | denemede tuzak sayıdır; ondalık diye sorulmaz. `özdebir TG-11 puanım 425,5`: ardından sayı gelen `N puanım`daki N puan değildir, eşleşme asıl puanı yutmaz (16. tur) |
 | ondalık | `türkçe 31,25` | sorulur (net mi, ne?) |
 | yalnız tuzak | `345'i bitirdim`, `80. sayfaya geldim` | veri yok; mesaj sorulur |
@@ -429,6 +444,9 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 - Geçmiş kipli kıyas sayısı (`doğruydu`, `netti`, `62ydi`) sıfırlayıcı söz olmasa da kıyası
   bitirir: `hedefim matematikte 35 doğruydu 29 doğru 6 yanlışta kaldım` → Matematik 29/6
   (kıyasın tamamı maskelenip güncel sonuç sessizce düşmez).
+- Ardından ortaç (`-dık/-diği`) gelen `önceki/geçen/eski/evvelki` kıyas başlatmaz: `önceki
+  yazdıklarımı silme üstüne ekle fizik 6 doğru 1 yanlış` Rabi'ye söylenen sözdür, Fizik 6/1
+  yazılır (18. tur; önce kıyas sanılıp Fizik düşüyordu).
 - Tek etiketin yanına etiketsiz bir sayı eklenmişse (`türkçe 30 doğru 5`) hangisi
   olduğu belirsizdir: parça `anlasilmayan`a gider. Tek çıplak sayı (`türkçe 25`) da öyle.
 - `N net` ders ya da grup adının hemen ardındaysa (veya `otuz üç buçuk net çıktı türkçeden`
@@ -631,6 +649,11 @@ de `bitti` niyetidir:
 | düzeltme sorusu (12. tur) | `yanlış yazdın nasıl düzeltebilirim`, `yanlış girdim nasıl düzeltebilirim` | kartta satıra dokunarak ya da `fiziği 25 yap` (denemede `yanlış 6 olacak`) diyerek |
 | geçmiş / hedef / tür / boş / okut (12. tur) | `dünkü kayıtlarımı görebilir miyim`, `önceki denememle kıyaslar mısın`; `bugünkü hedefime ne kadar kaldı`; `deneme türünü değiştirebilir miyim`; `boşları da söylemem gerekiyor mu`; `karneyi okutup girebilir miyim`; `toplam neti sen mi hesaplıyorsun` (net) | geçmiş Soru Takibi'nde / Denemeler'de; hedef kalanı Soru Takibi veriyorsa söylenir (`Bugünkü hedefine 20 soru kaldı.`), yoksa uydurulmaz; tür sohbet boyunca sabit; denemede boş gerekmez; kâğıt deneme eklerken `Okut` ile |
 | hitaplı / birleşik söyleyiş (10. tur) | `rabi beni duyuyor musun`, `dinliyor musun`, `orda mısın` (orada); `moralim yerlerde`, `çalışasım gelmiyor` (moral); `aynen öyle tamam`, `anlaştık tamam` (onay); `başka bir şey yok bugünlük bu kadar`, `başka ders yok bu kadar yeter` (bitti); `boşver onu geçelim`, `onu boşver geçelim` (geç) | baştaki/sondaki hitap (`rabi`, `ruby`…) ve ilk iki sözcükten sonra gelen hitap (`tamam rabi bugünlük bu kadar başka bir şey yok`, 16. tur) niyet desenine bakılmadan atılır; atlama sözleri art arda gelebilir |
+| istek genişlemesi (18. tur) | silme: `geri al`, `baştan alalım`, `sıfırlar mısın`, `listeden çıkarır mısın`; düzeltme: `güncelleyebilir misin`, `nereden değiştireceğim`, `düzeltebilir miyiz`, `güncellemek istiyorum`; özet: `özetle`, `özet çıkarır mısın`, `sayar mısın`, `söyler misin`, `ne kadar soru girmiş oldum`, `hangi dersler görünüyor`, `hangi dersleri söylemedim`; kayıt: `nereye kaydoluyor`; boş: `boş bıraktıklarımı tek tek söylemek zorunda mıyım`; kapatma: `çıkarsam yazdıklarım uçar mı`; geçmiş: `dünküne ekler misin`, `dün olarak kaydedebilir miyiz`, `geçen haftaki denemeye yazabilir miyiz`; net: `neti söylemesem kendin hesaplıyor musun`; yardım: `sadece ders adını söylesem olur mu`, `konu adını desem anlar mısın` | ilgili istek cevabı. `özet çıkar` silmeden önce okunur (`listeden çıkar` silmedir). Başka güne yazma isteği geçmiş cevabını alır: Rabi açık günü yazar, öbür günler kendi ekranındadır |
+| sitem genişlemesi (18. tur) | `yine anlamadın`, `hep eksik yazıyorsun`, `beni hiç dinlemiyorsun`, `beni duymuyor musun`, `hiçbir şeyi doğru almıyorsun`; ses: `ses gitti mikrofona basıyorum algılamıyor`, `mikrofon bozuldu`, `sesim yarıda kesiliyor`, `yarıda kesiyorsun` | yüklem ikinci tekil kişide olmalı (`anlamıyorum bu konuyu` sitem değil); ses/mikrofon sözü yakınma fiiliyle gelir ve "telefon dinlemeyi kesebiliyor, kısa parça ya da yazı" cevabını alır |
+| kip sorusu (18. tur, yeni niyet `kip`) | `deneme mi soru mu seçeyim`, `soru mu deneme mi`, `burası doğru yer mi` | soru kipinde "Burası Soru Takibi…", deneme kipinde "Burası Denemeler…": hangi sohbette olduğu ve öbür işin yeri söylenir; çözücü `deneme` sözünü deneme çerçevesi saymaz (Denemeler'e yönlendirmez) |
+| sevinç (18. tur, yeni niyet `sevinc`) | `harika gitti`, `kendimle gurur duyuyorum`, `keyfim yerinde/tavan`, `enerjim tavan`, `kafama yattı`, `çok mutluyum`, `süper hissediyorum`, `kendime güvenim geldi`, `beklediğimden iyi`, `istediğim gibi geçti`, `uçtum` | sevinç paylaşılır, ne çözüldüğü (denemede ders ders sonuç) sorulur. Veri yanında söylenirse yalnız veri özeti. Desenler olumlu yüklemle biter; `iyi geçmedi` buraya düşmez |
+| moral / plan / çalışmadım / bitti genişlemesi (18. tur) | moral: `moralim acayip bozuk`, `çalışasım hiç yok`, `panikliyorum`, `başım çatlıyor`, `kafam basmadı`; plan: herhangi bir fiilin gelecek eki (`kasacağım`, `başlayacağım`, `tekrar edeceğim`) ve çalışma fiilinin geniş zamanı (`çözerim`, `yaparım`, `bakarım`); çalışmadım: `hiç soru açmadım`, `kimyaya hiç dokunmadım`; bitti: `bu kadar yeter başka eklemeyeceğim`, `tamamdır bu kadar`, `diğer derslerin hepsini boş bıraktım` | ilgili niyet. Gelecek eki taşıyan ad (`bacağım`, `kucağım`) plan değildir; `sonra bakarım` bilmiyorum niyetidir (önce o denenir) |
 
 Denemeler sohbetinde günlük soru girme isteği (`bugün çözdüğüm soruları da
 gireyim`, `soru takibine de ekle`) Soru Takibi'ne yönlendirilir.

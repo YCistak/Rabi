@@ -1697,6 +1697,9 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
     const ciplak3D = /^3d(?:'|$)/i.test(es[0])
     return (
       ardi(es, YAYIN_GUCLU_ARDI) ||
+      // "3Dden 30 soru", "3D'den 40 soru": ayrılma/tamlayan ekli 3D sonuç olamaz ("3 doğrudan"
+      // denmez), yayın adıdır; ardından soru adedi gelir (18. tur).
+      (/^3\s*d'?(?:den|dan|ten|tan|nin|in)$/i.test(es[0]) && !oncesiSonucBaglamiMi(es.index) && ardi(es, `\\d+\\s+(?:soru|tane)`)) ||
       // "ydt 3D 6. deneme": ardından sıra sayılı deneme/fasikül gelen 3D yayındır.
       ardi(es, `\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|uncu|ncu))\\s*${YAYIN_GUCLU_ARDI}`) ||
       // "3D 4. tyt denemesine", "3D 3. ayt eşit ağırlık denemesinde": sıra sayısı ile deneme
@@ -1814,6 +1817,18 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
       }
       return /[.,]\d|(?:'?(?:e|a|ye|ya|l[iu]k)\b)|\s+(?:dilim\w*|gir\w*|sirala\w*)/.test(es[0] + ardiMetin)
     },
+  )
+  // "yarın 65 net yapacağım", "70 net yapsam yeter mi", "70 net hedefliyorum": gelecek ya da
+  // varsayım kipindeki net hedeftir, bugünün sonucu değil. Araya en çok bir söz girer; o söz
+  // geçmiş zamanlı fiil olamaz ("30 net yaptım sonra bakacağım" bugünündür) (18. tur).
+  ekle(
+    `${SOL}\\d+(?:[.,]\\d+)?\\s*'?\\s*net\\w*(?:\\s+(?![a-z]+(?:d[iu]m|t[iu]m|d[iu]k|t[iu]k|d[iu]|t[iu])${SAG})[a-z]+)?\\s+(?:[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]c[ae]m|[iu]c[ae]m|s[ae]m|s[ae]ydi)[a-z]*|hedefl[a-z]*)${SAG}`,
+    'hedef',
+  )
+  // "neti doğru hesapladın mı", "doğru almış mısın": fiilden önceki "doğru" zarftır, sonuç etiketi
+  // değil; önünde sayı varsa ("30 doğru aldım") etikettir (18. tur).
+  ekle(`${SOL}dogru(?=\\s+(?:hesapla|al|yaz|kaydet|anla|duy|ekle|isle|oku)[a-z]*(?:d[iu]n|m[iu]s|iyor|abil|r\\s+m[iu])[a-z]*${SAG})`, 'yorum', (es) =>
+    !/(?:\d|hepsi\w*|tamami\w*|full)\s*$/.test(golge.slice(0, es.index)),
   )
   ekle(`${SOL}hedef\\w*\\s+(?:(?:bugun|gunluk|olarak)\\s+)?\\d+(?:'?[a-z]+)?(?:\\s+(?:soru|tane|net)[a-z]*)?`, 'hedef')
   // Geçmişteki sayı bugünün kaydı değildir: "geçen sefer 62ydi", "geçen hafta 300 soru", "dün 34 tü", "rekorum 120 soruydu".

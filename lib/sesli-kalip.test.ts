@@ -1023,6 +1023,67 @@ const DENEME_TUR17_KALIPLARI: DenemeTur15[] = KLAVYE_ETIKETLERI.flatMap(([d, y])
   { metin: `sosyel 15 ${d} 3 ${y} fen 12 ${d} 5 ${y}`, sablon: 'tyt', dersler: [], toplu: [{ grup: 'sosyal', dogru: 15, yanlis: 3 }, { grup: 'fen', dogru: 12, yanlis: 5 }] },
 ])
 
+/**
+ * 18. tur yuvaları: verisiz ya da az verili mesajlar (katalog → SOHBET 18. tur satırları,
+ * Kesinlik kuralları "Rabi'ye istek/sitem veri değildir", "ek iş bağlacından sonraki test adedi",
+ * TUZAK SAYILAR "gelecek/varsayım neti", "fiilden önceki doğru zarfı", "ekli 3D", "geniş zamanlı plan",
+ * deneme kıyası "önceki + ortaç").
+ */
+const SOHBET_TUR18: { metin: string; niyet: SohbetNiyeti }[] = [
+  ...['geri al onu', 'rabi geri alır mısın', 'baştan alalım her şey karıştı', 'baştan başlayalım', 'hepsini sıfırla', 'yazdıklarımı sıfırlar mısın', 'son dersi listeden çıkarır mısın', 'onu karttan çıkar'].map((metin) => ({ metin, niyet: 'sil' as const })),
+  ...['önceki kaydı güncelleyebilir misin', 'sonucu nereden değiştireceğim', 'yanlış söyledim düzeltebilir miyiz', 'doğruyu güncellemek istiyorum', 'nasıl geri alıp düzeltebilirim'].map((metin) => ({ metin, niyet: 'duzelt' as const })),
+  ...['şimdiye kadar söylediklerimi özetle', 'bana bir özet çıkarır mısın', 'hangi dersleri girdim sayar mısın', 'neleri kaydettiğini söyler misin', 'bugün ne kadar soru girmiş oldum', 'listede hangi dersler görünüyor', 'kalan hangi dersleri söylemedim'].map((metin) => ({ metin, niyet: 'ozet' as const })),
+  ...['bu söylediklerim nereye kaydoluyor', 'sonuçlar nereye gidiyor'].map((metin) => ({ metin, niyet: 'kayit' as const })),
+  ...['deneme mi soru mu seçeyim', 'soru mu deneme mi bilemedim', 'burası doğru yer mi'].map((metin) => ({ metin, niyet: 'kip' as const })),
+  ...['boş bıraktıklarımı da tek tek söylemek zorunda mıyım', 'boşları söylemezsem sorun olur mu'].map((metin) => ({ metin, niyet: 'bos' as const })),
+  { metin: 'şimdi çıkarsam yazdıklarım uçar mı', niyet: 'kapatma' },
+  ...['bunu dünküne ekler misin', 'dün olarak kaydedebilir miyiz', 'geçen haftaki denemeye yazabilir miyiz', 'geçen haftaki sorularımı nereden görebilirim'].map((metin) => ({ metin, niyet: 'gecmis' as const })),
+  ...['off yine anlamadın', 'hep eksik yazıyorsun', 'beni hiç dinlemiyorsun', 'beni duymuyor musun', 'yine yanlış yazıyorsun dersleri', 'ses gitti mikrofona basıyorum algılamıyor', 'mikrofon bozuldu galiba', 'sesim yarıda kesiliyor', 'karnemi okurken yarıda kesiyorsun', 'hiçbir şeyi doğru almıyorsun ki'].map((metin) => ({ metin, niyet: 'sitem' as const })),
+  ...['moralim acayip bozuk', 'çalışasım hiç yok', 'sınav yaklaştıkça panikliyorum', 'başım çatlıyor devam edemeyeceğim'].map((metin) => ({ metin, niyet: 'moral' as const })),
+  ...['bugün harika gitti', 'kendimle gurur duyuyorum', 'keyfim çok yerinde', 'enerjim tavan', 'sonunda kafama yattı', 'çok mutluyum', 'süper hissediyorum', 'acayip iyi geçti kendime güvenim geldi', 'beklediğimden çok iyi yaptım'].map((metin) => ({ metin, niyet: 'sevinc' as const })),
+  ...['hafta sonu matematik kasacağım', 'haftaya ayt çalışmaya başlayacağım', 'akşam tekrar edeceğim', 'birazdan oturup çözerim'].map((metin) => ({ metin, niyet: 'plan' as const })),
+  ...['bugün hiç soru açmadım', 'kimyaya hiç dokunmadım'].map((metin) => ({ metin, niyet: 'cozmedim' as const })),
+  ...['bu kadar yeter başka eklemeyeceğim', 'tamamdır bu kadar', 'tamamdır başka ders yok', 'diğer derslerin hepsini boş bıraktım'].map((metin) => ({ metin, niyet: 'bitti' as const })),
+  ...['sadece ders adını söylesem olur mu', 'konu adını desem anlar mısın'].map((metin) => ({ metin, niyet: 'yardim' as const })),
+  { metin: 'toplam neti söylemesem sen kendin hesaplıyor musun', niyet: 'net' },
+]
+/** Rabi'ye istek/sitem içindeki ders adı sorulmaz; iki kipte de veri yoktur. */
+const TUR18_ISTEKLER = DERS_YUVALARI.flatMap(({ bicimler }) => [
+  `${bicimler[0]} satırını kaldırır mısın`,
+  `${bicimler[1]} yanlış söyledim düzeltebilir miyiz`,
+  `az önce girdiğim ${bicimler[1]} siler misin`,
+  `${bicimler[1]} geri al`,
+])
+/** Soru kipi: geniş zamanlı plan, ekli 3D, ek iş bağlacından sonraki test adedi. */
+const SORU_TUR18_KALIPLARI: (KalipTesti & { sorulan?: string[] })[] = DERS_YUVALARI.flatMap(({ ders, bicimler }): (KalipTesti & { sorulan?: string[] })[] => [
+  { metin: `birazdan ${bicimler[4]} 40 soru çözerim herhalde`, beklenen: bosCozum() },
+  { metin: `akşam ${bicimler[4]} 30 soru daha yaparım`, beklenen: bosCozum() },
+  { metin: `3Dden 30 soru ${bicimler[0]} 3 yanlış`, beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 30, dogru: 27, yanlis: 3 }] } },
+  {
+    metin: `${bicimler[0]} 40 soru 3 yanlış bir de iki test çözdüm`,
+    beklenen: { ...bosCozum(), sorular: [{ ders, toplam: 40, dogru: 37, yanlis: 3 }], anlasilmayan: ['iki test'] },
+  },
+])
+/** Deneme kipi: gelecek/varsayım neti, "neti doğru hesapladın mı", "önceki yazdıklarımı silme". */
+const DENEME_TUR18_KALIPLARI: DenemeTur15[] = [
+  ...['yarın 70 net yapacağım', '70 net yapsam yeter mi', 'haftaya 70 net hedefliyorum ama', 'yarınki denemede 70 net yapıcam inşallah'].flatMap((plan) => [
+    { metin: `${plan} bugün türkçe 30 doğru 5 yanlış`, sablon: 'tyt', dersler: [{ dersId: 'turkce', dogru: 30, yanlis: 5 }], net: null },
+    { metin: `${plan} bugün 77,25 net geldi`, sablon: 'tyt', dersler: [], net: 77.25 },
+  ]),
+  ...['neti doğru hesapladın mı', 'doğru yazdın mı', 'doğru aldın mı'].map((soru) => ({
+    metin: `türkçe 31 net 4 yanlış matematik 25 net 4 yanlış ${soru}`,
+    sablon: 'tyt',
+    dersler: [{ dersId: 'turkce', dogru: 32, yanlis: 4 }, { dersId: 'matematik', dogru: 26, yanlis: 4 }],
+  })),
+  ...['önceki yazdıklarımı silme üstüne ekle', 'eski söylediklerimi bırak', 'geçen eklediklerim kalsın'].map((giris) => ({
+    metin: `${giris} fizik 6 doğru 1 yanlış kimya 5 doğru 2 yanlış`,
+    sablon: 'tyt',
+    dersler: [{ dersId: 'fizik', dogru: 6, yanlis: 1 }, { dersId: 'kimya', dogru: 5, yanlis: 2 }],
+  })),
+  // Önünde sayı ya da "hepsi" varsa "doğru" etikettir: "coğrafya 5 doğru yazdın mı".
+  { metin: 'edebiyat 21 doğru 2 yanlış coğrafya 1 5 doğru yazdın mı', sablon: 'ayt-ea', dersler: [{ dersId: 'edebiyat', dogru: 21, yanlis: 2 }, { dersId: 'cografya1', dogru: 5, yanlis: 0 }] },
+]
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
@@ -1377,6 +1438,30 @@ describe('sesli konuşma kalıpları — üretilen katalog', () => {
     const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
     expect(cozum.deneme?.dersler ?? []).toEqual(dersler)
     expect(cozum.deneme?.toplu ?? []).toEqual(toplu ?? [])
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(SOHBET_TUR18)('sohbet 18. tur, verisiz mesaj: $metin', ({ metin, niyet }) => {
+    expect(sohbetNiyeti(metin)).toBe(niyet)
+  })
+
+  it.each(TUR18_ISTEKLER)('18. tur, Rabi\'ye istek veri değildir: %s', (metin) => {
+    expect(sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })).toEqual(bosCozum())
+    const deneme = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'deneme' })
+    expect(deneme.deneme?.dersler ?? []).toEqual([])
+    expect(deneme.anlasilmayan).toEqual([])
+  })
+
+  it.each(SORU_TUR18_KALIPLARI)('soru 18. tur: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(DENEME_TUR18_KALIPLARI)('deneme 18. tur: $metin', ({ metin, sablon, dersler, toplu, net }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.dersler ?? []).toEqual(dersler)
+    expect(cozum.deneme?.toplu ?? []).toEqual(toplu ?? [])
+    if (net !== undefined) expect(cozum.deneme?.toplamNet ?? null).toBe(net)
     expect(cozum.anlasilmayan).toEqual([])
   })
 

@@ -849,6 +849,70 @@ export const CEVAP_HAVUZU = {
     'İstersen deneme ekleme ekranındaki ‘Okut’la karneni okut, istersen burada ders ders bana söyle.',
   ],
   /**
+   * Olumlu duygu (18. tur): sevinç abartısız paylaşılır, veri yoksa ne çözdüğü açık
+   * uçlu sorulur. Evet/hayır sorusu yok: "evet" onay niyetine düşer.
+   */
+  sevinc: [
+    'Ne güzel! Bugün hangi dersten kaç soru çözdün?',
+    'Harika, sevindim! Anlat bakalım, neler çözdün?',
+    'Bunu duymak iyi geldi. Hangi derslere çalıştın?',
+    'Sevindim! Günün nasıl geçti, ders ders anlatır mısın?',
+    'Böyle günler güzel. Bugün kaç soru çözdün?',
+    'Keyfin yerinde, belli oluyor. Hangi dersten başlayalım?',
+    'Ne iyi! Bugün nelere çalıştığını anlatsana.',
+    'Emeğinin karşılığını almak güzel. Hangi dersten kaç soru çıktı bugün?',
+    'Süper, sevincine ortağım. Neler çözdüğünü anlat.',
+    'Güzel haber! Bugünün sorularını ders ders söyler misin?',
+    'İçim açıldı. Hangi derste kaç soru çözdün?',
+    'Aferin sana! Bugün hangi derslere oturdun?',
+  ],
+  denemeSevinc: [
+    'Ne güzel, sevindim! Hangi derste kaç doğru, kaç yanlış yaptın?',
+    'Harika! Anlat bakalım, ders ders nasıl geçti?',
+    'Bunu duymak iyi geldi. Sonuçlarını ders ders söyler misin?',
+    'Sevindim! Hangi dersten başlayalım?',
+    'İyi geçen deneme insanı rahatlatır. Doğru ve yanlışlarını anlat.',
+    'Emeğin karşılığını vermiş. İlk derste kaç doğru, kaç yanlış çıktı?',
+    'Süper! Ders ders sonuçlarını dinliyorum, nereden başlayalım?',
+    'Ne iyi! Hangi derste kaç doğru yaptın?',
+    'Güzel haber! Sonuçları ders ders söylersen özete eklerim.',
+    'Aferin! Hangi ders en iyi geçti, ondan başla istersen.',
+    'Keyfin yerinde belli. Doğru ve yanlış sayılarını anlat bakalım.',
+    'İçim açıldı. Hangi derste kaç doğru, kaç yanlış?',
+  ],
+  /**
+   * "Deneme mi soru mu seçeyim" (18. tur): hangi sohbette olunduğu ve öbür işin yeri
+   * söylenir. Soru Takibi günlük çözülen soruları, Denemeler deneme sonucunu tutar.
+   */
+  kip: [
+    "Burası Soru Takibi: günlük çözdüğün soruları yazıyorum. Deneme sonucunu Denemeler'deki ‘Rabi'ye anlat’tan girersin.",
+    "Bugün çözdüğün sorular buraya, Soru Takibi'ne. Deneme sonucun varsa Denemeler'deki ‘Rabi'ye anlat’ı aç.",
+    "Burada günlük soruları tutuyoruz. Denemeye girdiysen sonucunu Denemeler'deki ‘Rabi'ye anlat’tan anlatırsın.",
+    "Şu an Soru Takibi'ndesin; gün içinde çözdüğün soruları anlat. Deneme sonucu için Denemeler'e geç.",
+    "Soru çözdüysen doğru yerdesin, burası Soru Takibi. Deneme sonucu Denemeler'deki ‘Rabi'ye anlat’ta girilir.",
+    "Burası günlük soru sayıların için. Denemenin doğru ve yanlışlarını Denemeler'de ‘Rabi'ye anlat’tan söylersin.",
+    "Soru Takibi günlük çözdüğün soruları tutar, Denemeler deneme sonucunu. Şu an Soru Takibi'ndesin.",
+    "Bugün kaç soru çözdüğünü burada anlatırsın. Deneme sonucu ayrı yerde: Denemeler'deki ‘Rabi'ye anlat’.",
+    "Burada günlük soruları yazıyorum. Deneme sonucunu Denemeler'e girersen netlerin de orada görünür.",
+    "Burası Soru Takibi, test ve soru çözümün için. Deneme sonucun için Denemeler'deki ‘Rabi'ye anlat’ı kullan.",
+    "Günlük çözdüğün soruları bana burada söyle. Deneme sonucunu Denemeler ekranındaki ‘Rabi'ye anlat’tan girebilirsin.",
+    "Soru Takibi'ndesin: ders ders çözdüğün soruları anlatırsın. Deneme sonuçları Denemeler'deki ‘Rabi'ye anlat’ta.",
+  ],
+  denemeKip: [
+    "Burası Denemeler: deneme sonucunu ders ders yazıyorum. Günlük soruları Soru Takibi'ndeki ‘Rabi'ye anlat’tan girersin.",
+    "Deneme sonucun buraya, Denemeler'e. Gün içinde çözdüğün sorular için Soru Takibi'ndeki ‘Rabi'ye anlat’ı aç.",
+    "Burada denemenin doğru ve yanlışlarını tutuyoruz. Günlük soruları Soru Takibi'nde anlatırsın.",
+    "Şu an Denemeler'desin; deneme sonucunu ders ders anlat. Günlük soru çözümü için Soru Takibi'ne geç.",
+    "Denemeye girdiysen doğru yerdesin, burası Denemeler. Günlük sorular Soru Takibi'ndeki ‘Rabi'ye anlat’ta girilir.",
+    "Burası deneme sonuçların için. Bugün çözdüğün soruları Soru Takibi'nde ‘Rabi'ye anlat’tan söylersin.",
+    "Denemeler deneme sonucunu tutar, Soru Takibi günlük çözdüğün soruları. Şu an Denemeler'desin.",
+    "Denemede kaç doğru, kaç yanlış yaptığını burada anlatırsın. Günlük sorular ayrı yerde: Soru Takibi.",
+    "Burada deneme sonucunu yazıyorum, netin de buradan çıkar. Günlük soruları Soru Takibi'ne girersin.",
+    "Burası Denemeler, deneme sonucun için. Gün içinde çözdüğün testler için Soru Takibi'ndeki ‘Rabi'ye anlat’ı kullan.",
+    "Deneme sonuçlarını bana burada ders ders söyle. Günlük soruları Soru Takibi ekranındaki ‘Rabi'ye anlat’tan girebilirsin.",
+    "Denemeler'desin: ders ders doğru ve yanlışlarını anlatırsın. Günlük çözdüğün sorular Soru Takibi'nde.",
+  ],
+  /**
    * Kötü geçen deneme moral bozukluğunun en sık sebebi; Pomodoro yerine denemeye
    * değinilir. Rabi soru inceleyemez: "yanlışlarına bakarız" gibi vaat yok.
    */
