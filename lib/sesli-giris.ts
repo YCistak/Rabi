@@ -21,7 +21,7 @@ import {
   edebiyataYakinMi,
   type SesliAd,
 } from './sesli-adlar'
-import { sesliOnisle, tuzakSayiAraliklari, type TuzakAraligi, type TuzakTuru } from './sesli-onisleme'
+import { sesliOnisle, tanidikKisaltmaMi, tuzakSayiAraliklari, type TuzakAraligi, type TuzakTuru } from './sesli-onisleme'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import { dersinGrubu } from './toplu-grup'
 import type { Sablon, SablonDers, SablonTuru, TopluGrup as TopluGrupTemeli } from './types'
@@ -1167,10 +1167,11 @@ function sinavDenemeCapasiMi(norm: string, sBas: number, sSon: number, ustSinir:
 
   const ara = temizDilim.slice(0, ilkDers.bas)
   if (/\d/.test(ara) || SORU_BELIRTECI_DESENI.test(ara) || ACIK_SORU_GECISI_DESENI.test(ara)) return false
+  // "TYT sonucum türkçe 33d 5y": sonuç/net/karne sözü sınav adıyla dersin arasına girebilir (17. tur).
   const araKelimeler = ara.match(/[a-z0-9]+/g) ?? []
   if (
     !araKelimeler.every((k) =>
-      /^(?:sayisal\w*|esit|agirlik\w*|sozel\w*|yabanci|dil\w*|coz\w*|yap\w*|gir\w*|ol\w*|toplam\w*|bugun|dun|sabah|aksam|gece|okulda|dershanede|kurs\w*|d[ea])$/.test(k),
+      /^(?:sayisal\w*|esit|agirlik\w*|sozel\w*|yabanci|dil\w*|coz\w*|yap\w*|gir\w*|ol\w*|toplam\w*|bugun|dun|sabah|aksam|gece|okulda|dershanede|kurs\w*|d[ea]|sonuc\w*|netler\w*|karne\w*)$/.test(k),
     )
   ) {
     return false
@@ -3846,16 +3847,40 @@ function sonucOnceDersSonraDuzeni(araliklar: SayiOgesi[][], gruplar: DersGrubu[]
   for (let m = 0; m < gruplar.length; m++) atanan[m] = [...araliklar[m]!]
 }
 
+/**
+ * Liste satırının (satır başı, `;` ya da `,` sonrası) başındaki çözülemeyen ünsüz
+ * kısaltması ("kmz 20/2", "flz 15 soru 2 yanlış"): yazım hatası yüzünden hangi ders
+ * olduğu bilinmez. Ünlüsüz söz Türkçe sözcük olamaz ve ünsüz iskeleti hiçbir derse
+ * açılmamıştır (önişleme açabildiğini açar). Satır yalnız kendisi sorulur; öteki
+ * satırların sonuçlarına karışmaz (17. tur; önce bütün mesaj soruluyordu).
+ */
+function bilinmeyenKisaltmaSatirlari(kesit: string): { metin: string; araliklar: { bas: number; son: number }[] } {
+  const araliklar: { bas: number; son: number }[] = []
+  let metin = kesit
+  for (const es of kesit.matchAll(/(?:^|[\n;,])[ \t]*((?![dyb](?![a-z]))[bcdfghjklmnprstvyzqwx]{2,5})[ \t]*:?[ \t]*\d+[^\n;,]*/g)) {
+    const bas = (es.index ?? 0) + es[0].indexOf(es[1]!)
+    const son = (es.index ?? 0) + es[0].length
+    if (tanidikKisaltmaMi(es[1]!) || dersleriTara(es[1]!, SORU_HEDEFLERI, SORU_YEDEK_ANAHTARLARI).length > 0) continue
+    araliklar.push({ bas, son })
+    metin = araligaYaz(metin, bas, son, ' '.repeat(son - bas))
+  }
+  return { metin, araliklar }
+}
+
 function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[]; anlasilmayan: string[] } {
   const onHazir = kalanTekrariniSil(dersliSonucListesiniAc(bolumYanlislariniTopla(soruCarpimlariniAc(hazir.norm.slice(bolum.bas, bolum.son)))))
   const soruDisi = soruDisiSayilariAyir(siraliSorulariAc(onHazir))
   const ozel = soruOzelIfadeleriniAyir(soruDisi.temizMetin)
+  const bilinmeyenKisaltmalar = bilinmeyenKisaltmaSatirlari(ozel.temizMetin)
+  ozel.temizMetin = bilinmeyenKisaltmalar.metin
   const maskeler: SayiMaskesi[] = [...soruDisi.maskeler, ...ozel.dersAdetleri.map((m) => ({ ...m, tur: 'sure' as const, anlasilmayanMi: true }))]
   const anlasilmayanMaskeler = maskeler.filter((m) => m.anlasilmayanMi)
   const bulgular = dersleriTara(ozel.temizMetin, SORU_HEDEFLERI, SORU_YEDEK_ANAHTARLARI)
   const dagitim = dagitimiAc(ozel.temizMetin, bulgular)
   const kesit = dagitim.metin
+  const kisaltmaHamlari = bilinmeyenKisaltmalar.araliklar.map((a) => hazir.hamKesit(bolum.bas + a.bas, bolum.bas + a.son)).filter((h): h is string => !!h)
   if (bulgular.length === 0) {
+    if (kisaltmaHamlari.length > 0 && !/\d/.test(kesit)) return { sorular: [], anlasilmayan: kisaltmaHamlari }
     // Ders adı olmadan söylenen soru adedini ya da sonucu bir derse yazmak
     // güvenli değildir; sessizce de yutulmaz, kullanıcıya geri verilir.
     const veriVar =
@@ -3910,7 +3935,7 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
   // Yalnız toplamı bilinen kayıtlar: aynı ders yeniden anılıp sonuç söylenirse
   // ("matematik 40 fizik 20 fiziğin 3'ü yanlış") yeni kayıt değil, ona bağlanır.
   const sonucsuzlar = new Set<SesliSoru>()
-  const anlasilmayan: string[] = []
+  const anlasilmayan: string[] = [...kisaltmaHamlari]
   const hamEkle = (bas: number, son: number) => {
     const ham = hazir.hamKesit(bolum.bas + bas, bolum.bas + son)
     if (ham) anlasilmayan.push(ham)
@@ -4013,6 +4038,16 @@ function soruBolumunuCoz(bolum: Bolum, hazir: HazirMetin): { sorular: SesliSoru[
     const parcalar = dahaIndeks > 0 ? [sayilar.slice(0, dahaIndeks), sayilar.slice(dahaIndeks)] : [sayilar]
     const cozumler = parcalar.map((parca) => soruGrubuDegerlendir(grup, parca))
     if (cozumler.every((c) => c !== null)) {
+      // "sabah 15 kimya akşam 15 kimya daha hepsi doğru": "daha" ile eklenen çalışmadan sonra
+      // gelen sayısız "hepsi doğru" o dersin sonucu söylenmemiş bütün kayıtlarınındır (17. tur).
+      const grupMetni = kesit.slice(Math.min(grup.bas, sayilar[0]!.bas), aralikSon)
+      if (sonucsuzOncekiler.length > 0 && sayilar.some((s) => s.tur === 'hepsi-dogru') && /(?<![a-z0-9])daha(?![a-z0-9])/.test(grupMetni)) {
+        for (const soru of sonucsuzOncekiler) {
+          soru.dogru = soru.toplam
+          soru.yanlis = 0
+          sonucsuzlar.delete(soru)
+        }
+      }
       for (const cozum of cozumler) {
         sorular.push(...cozum.sorular)
         if (!cozum.sonucVar) for (const s of cozum.sorular) sonucsuzlar.add(s)

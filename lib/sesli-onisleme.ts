@@ -147,6 +147,91 @@ function dolguyuTemizle(metin: string): string {
   )
 }
 
+// --- 1b. Klavye (WhatsApp) yazımı ---
+
+/**
+ * Hızlı yazışmanın herkesçe bilinen kısaltmaları (17. tur): "bgn" bugün, "kdr" kadar,
+ * "tmm" tamam. Yalnız Türkçede sözcük olmayan biçimler girer; çözücü ve sohbet
+ * kuralları ("bugün … dün", "bu kadar", "çözmedim") tek yazıma baksın diye açılır.
+ */
+export const KLAVYE_KISALTMALARI: Record<string, string> = {
+  bgn: 'bugün', bgnluk: 'bugünlük', bgnlk: 'bugünlük', kdr: 'kadar', tmm: 'tamam', tmam: 'tamam',
+  slm: 'selam', slmm: 'selam', mrb: 'merhaba', mrhb: 'merhaba', knk: 'kanka', nbr: 'naber',
+  evt: 'evet', bise: 'bir şey', bisey: 'bir şey', bisi: 'bir şey', ckti: 'çıktı',
+  dgl: 'değil', dgil: 'değil',
+}
+
+/** Son ünlüye göre dar ünlü (büyük ünlü uyumu): yap → ı, gel → i, çöz → ü, oku → u. */
+function darUnlu(kok: string): string {
+  const unluler = kok.toLocaleLowerCase('tr-TR').match(/[aeıioöuü]/g)
+  const son = unluler?.at(-1)
+  return son === 'a' || son === 'ı' ? 'ı' : son === 'o' || son === 'u' ? 'u' : son === 'ö' || son === 'ü' ? 'ü' : 'i'
+}
+
+/**
+ * Ünlüsü düşmüş geçmiş zaman eki ("yaptm", "çözmedm", "bakmadm", "çalıştm") ve
+ * "-yo" şimdiki zamanı ("gelmiyo", "duyuyo musun"). Türkçede ünsüz + `dm/tm` ile
+ * biten sözcük yoktur; `-iyo` için önde en az üç harf aranır ki "biyo" (biyoloji) girmesin.
+ */
+function klavyeFiilEkleri(metin: string): string {
+  let sonuc = golgedeDegistir(metin, `${SOL}([a-z]*[aeiou][a-z]*[a-z])([dt])m${SAG}`, (es, ozgun) =>
+    es[1]!.length < 2 ? null : `${ozgun(1)}${ozgun(2)}${darUnlu(ozgun(1))}m`,
+  )
+  // "-yon" eklenmez: "fonksiyon", "milyon" gerçek sözcüktür.
+  sonuc = golgedeDegistir(sonuc, `${SOL}([a-z]{3,}[iu]yo)(m)?${SAG}`, (es, ozgun) => `${ozgun(1)}r${es[2] ? 'um' : ''}`)
+  return sonuc
+}
+
+/** Kısaltmaları ve düşük ünlülü fiil eklerini açar (gölge üzerinde). */
+function klavyeYazimi(metin: string): string {
+  let sonuc = golgedeDegistir(metin, `${SOL}(${Object.keys(KLAVYE_KISALTMALARI).join('|')})${SAG}`, (es) => KLAVYE_KISALTMALARI[es[1]!] ?? null)
+  // "sf 44-59", "syf. 120": yalnız ardından sayı gelen sayfa kısaltması (sayfa tuzağına girsin).
+  sonuc = golgedeDegistir(sonuc, `${SOL}(?:sf|syf|sayf)\\.?(?=\\s*\\d)`, () => 'sayfa')
+  return klavyeFiilEkleri(sonuc)
+}
+
+const TABLO_BASLIGI = new Map<string, string>(Object.entries({
+  soru: 'soru', s: 'soru', dogru: 'doğru', d: 'doğru', yanlis: 'yanlış', y: 'yanlış', bos: 'boş', b: 'boş', net: 'net',
+}))
+
+/**
+ * Başlık satırlı tablo (17. tur): "DERS SORU DOGRU YANLIS" satırının altındaki
+ * "turkce 40 35 3" satırları, sayı adedi başlıktaki sütun adedine eşitse
+ * "turkce 40 soru 35 doğru 3 yanlış" olur; başlık satırı düşer. Sütun adedi tutmayan
+ * satıra dokunulmaz (eksik sütunu tahmin etmek uydurma olur).
+ */
+function baslikliTablo(metin: string): string {
+  if (!metin.includes('\n')) return metin
+  const satirlar = metin.split('\n')
+  const sonuc: string[] = []
+  let sutunlar: string[] | null = null
+  for (const satir of satirlar) {
+    const golge = golgeCikar(satir).trim()
+    const sozler = golge.split(/[\s|:;,/-]+/).filter(Boolean)
+    const baslikMi = sozler.length >= 2 && !/\d/.test(golge) && sozler.every((x) => x === 'ders' || TABLO_BASLIGI.has(x))
+    if (baslikMi && sozler.filter((x) => TABLO_BASLIGI.has(x)).length >= 2) {
+      sutunlar = sozler.filter((x) => TABLO_BASLIGI.has(x)).map((x) => TABLO_BASLIGI.get(x)!)
+      continue
+    }
+    if (sutunlar) {
+      const es = /^([^\d|]*?)[\s|:]+((?:\d+[\s|]+)*\d+)[\s|]*$/.exec(satir.trim())
+      const sayilar = es?.[2]!.split(/[\s|]+/) ?? []
+      if (es && es[1]!.trim() && sayilar.length === sutunlar.length) {
+        sonuc.push(`${es[1]!.trim()} ${sayilar.map((n, i) => `${n} ${sutunlar![i]}`).join(' ')}`)
+        continue
+      }
+      if (golge) sutunlar = null
+    }
+    sonuc.push(satir)
+  }
+  return sonuc.join('\n')
+}
+
+/** Sohbet kurallarının sadeleştirilmiş (ASCII) metni için aynı açılım. */
+export function klavyeYazimiSade(sade: string): string {
+  return golgeCikar(klavyeYazimi(sade))
+}
+
 /**
  * Uzatılmış harfleri ("matematiiik", "soruuu", "yanlışşş") teke indirir.
  * "ss/ll/nn/tt" gibi gerçek ikiz harfler ve "III" Romen rakamı korunur.
@@ -252,6 +337,7 @@ const ISKELET_KAYNAKLARI = (() => {
 })()
 const BILINEN_ADLAR = new Set(SESLI_AD_TABLOSU.map((a) => a.ad))
 const iskeletOnbellegi = new Map<string, string | null>()
+const ISKELET_EKLERI = ['nden', 'ndan', 'den', 'dan', 'ten', 'tan', 'nde', 'nda', 'de', 'da', 'te', 'ta']
 
 function iskeletleAdBul(soz: string): string | null {
   const onbellekte = iskeletOnbellegi.get(soz)
@@ -271,6 +357,18 @@ function iskeletleAdBul(soz: string): string | null {
     // Aynı derse giden birden çok ad sorun değildir; en kısası yazılır.
     if (adaylar.length > 0 && new Set(adaylar.map((k) => k.aile)).size === 1) {
       sonuc = [...adaylar].sort((a, b) => a.ad.length - b.ad.length)[0]!.ad
+    }
+  }
+  // Ekli iskelet ("fzikten", "trhte", "cgrfdan"): kök kendi başına iskeletse ek korunur (17. tur).
+  if (sonuc === null) {
+    for (const ek of ISKELET_EKLERI) {
+      // Yalnız kısa kök: uzun kökün tek harf hatasını ("cografyda") harf hatası kuralı çözer.
+      if (!soz.endsWith(ek) || soz.length - ek.length < 3 || soz.length - ek.length > 5) continue
+      const kok = iskeletleAdBul(soz.slice(0, soz.length - ek.length))
+      if (kok) {
+        sonuc = kok + ek
+        break
+      }
     }
   }
   iskeletOnbellegi.set(soz, sonuc)
@@ -548,6 +646,35 @@ function netSozsuzNetleriAc(metin: string): string {
 
 // --- 4. Sonuç etiketlerinin yazımı ---
 
+/** Q klavyede komşu tuşlar (yalnız harfler; gölge alfabesi). */
+const KOMSU_TUSLAR: Record<string, string> = {
+  q: 'wa', w: 'qeas', e: 'wrsd', r: 'etdf', t: 'ryfg', y: 'tugh', u: 'yihj', i: 'uojk', o: 'ipkl', p: 'ol',
+  a: 'qwsz', s: 'awedxz', d: 'serfcx', f: 'drtgvc', g: 'ftyhbv', h: 'gyujnb', j: 'huikmn', k: 'jiolm', l: 'kop',
+  z: 'asx', x: 'zsdc', c: 'xdfv', v: 'cfgb', b: 'vghn', n: 'bhjm', m: 'njk',
+}
+
+/**
+ * Bir sözcüğün tek klavye hatalı biçimleri: komşu tuş, komşu iki harfin yer değiştirmesi,
+ * ilk harften sonra bir harfin düşmesi. İlk harf korunur (yer değiştirme hariç).
+ */
+function klavyeHatalari(soz: string): Set<string> {
+  const sonuc = new Set<string>()
+  for (let i = 0; i < soz.length; i++) {
+    for (const k of KOMSU_TUSLAR[soz[i]!] ?? '') sonuc.add(soz.slice(0, i) + k + soz.slice(i + 1))
+    if (i > 0) sonuc.add(soz.slice(0, i) + soz.slice(i + 1))
+    if (i + 1 < soz.length) sonuc.add(soz.slice(0, i) + soz[i + 1] + soz[i] + soz.slice(i + 2))
+  }
+  sonuc.delete(soz)
+  return sonuc
+}
+
+// Gerçek sözcükler ve başka kuralın (eksiz "yalış", sayıdan sonra "yanlız/doğu") işlediği biçimler.
+const KLAVYE_ETIKET_DISI = new Set(['dogur', 'dogdu', 'doru', 'dogu', 'dogr', 'yanli', 'yalis', 'yanliz', 'yanis', 'yanls', 'yalnis', 'yanils', 'dolu'])
+const KLAVYE_DOGRU_HATALARI = new Set([...klavyeHatalari('dogru')].filter((s) => !KLAVYE_ETIKET_DISI.has(s)))
+const KLAVYE_YANLIS_HATALARI = new Set([...klavyeHatalari('yanlis')].filter((s) => !KLAVYE_ETIKET_DISI.has(s)))
+export const KLAVYE_ETIKET_HATALARI_LISTESI = () => [...KLAVYE_DOGRU_HATALARI, ...KLAVYE_YANLIS_HATALARI]
+const KLAVYE_ETIKET_HATALARI = [...KLAVYE_DOGRU_HATALARI, ...KLAVYE_YANLIS_HATALARI].sort((a, b) => b.length - a.length).join('|')
+
 /** Yutulmuş harfli yazımlar: "doru", "yanış", "yalnış", "yanlş", "dgr", "ynlş". */
 function etiketYazimi(metin: string): string {
   let sonuc = golgedeDegistir(metin, `${SOL}doru(?![kg])([a-z]*)${SAG}`, (_es, ozgun) => `doğru${ozgun(1)}`)
@@ -559,6 +686,14 @@ function etiketYazimi(metin: string): string {
   // Kısaltmalar sayıdan bağımsız da geçebilir ("hepsi dgr").
   sonuc = golgedeDegistir(sonuc, `${SOL}(?:dgr|dgru|dogr)${SAG}`, () => 'doğru')
   sonuc = golgedeDegistir(sonuc, `${SOL}(?:ynls|ynl|yln)${SAG}`, () => 'yanlış')
+  // Klavyede komşu tuşa kayan, yer değiştiren ya da düşen tek harf ("dpgru", "dorgu",
+  // "yanlsi", "yamlış"); gerçek sözcükler (doğur-, doğdu, yanlı) üretilmez (17. tur).
+  sonuc = golgedeDegistir(sonuc, `${SOL}(${KLAVYE_ETIKET_HATALARI})([a-z]{0,5})${SAG}`, (es, ozgun) => {
+    const dogru = KLAVYE_DOGRU_HATALARI.has(es[1]!)
+    // Ek ile gerçek sözcük oluşabilir ("doğurdu" gibi); ekli biçim yalnız ekin kendisi tanıdıksa.
+    if (es[2] && !/^(?:m|um|im|lar|ler|lari|leri|larim|lerim|s[iu]|y[iu]|d[iu]r|t[iu]r)$/.test(es[2])) return null
+    return `${dogru ? 'doğru' : 'yanlış'}${ozgun(2)}`
+  })
   // "sru", "srudan": sesli harfi düşmüş "soru" (iki ünsüzlü iskelet ders adı eşlemesine girmez).
   sonuc = golgedeDegistir(sonuc, `${SOL}sru([a-z]*)${SAG}`, (_es, ozgun) => `soru${ozgun(1)}`)
   sonuc = golgedeDegistir(sonuc, `(${SOL}(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)\\s+)dg${SAG}`, (_es, ozgun) => `${ozgun(1)}doğru`)
@@ -1732,7 +1867,9 @@ function tuzakCakisirMi(tuzaklar: TuzakAraligi[], bas: number, son: number): boo
  */
 export function sesliOnisle(metin: string, kip?: SesliKip): string {
   if (!metin) return metin
-  let m = dolguyuTemizle(metin)
+  let m = klavyeYazimi(metin)
+  m = baslikliTablo(m)
+  m = dolguyuTemizle(m)
   m = uzatilmisHarfleriIndir(m)
   m = bitisikSayilar(m)
   m = yaziliSayiTekrari(m)
@@ -1774,5 +1911,24 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
     // Çıplak sayılar açıldıktan sonra geride kalan "boş 3" gibi ön-etiketli sayılar da kanonikleşsin.
     m = onEtiketliSayilar(m)
   }
+  m = bilinmeyenKisaltmaSatiri(m)
   return m.replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/gm, '')
 }
+
+/**
+ * Ünlüsüz, hiçbir derse açılmamış kısaltmayla başlayan liste satırı ("kmz 20/2",
+ * "flz 15 soru 2 yanlış") önündeki satır sonuna `;` alır: çözücü satır sonunu
+ * boşluğa indirdiği için satır sınırı yalnız böyle korunur ve o satır öteki
+ * satırlardan ayrı sorulur (17. tur).
+ */
+function bilinmeyenKisaltmaSatiri(metin: string): string {
+  return golgedeDegistir(metin, `([^;,\\n])([ \\t]*\\n[ \\t]*)([bcdfghjklmnprstvyzqwx]{2,5})(?=[ \\t]*:?[ \\t]*\\d)`, (es, ozgun) =>
+    tanidikKisaltmaMi(es[3]!) ? null : `${ozgun(1)};${ozgun(2)}${ozgun(3)}`,
+  )
+}
+
+/** Ünlüsüz söz bilinen bir ad, ders kısaltması ya da birim/sınav kısaltması mı. */
+export function tanidikKisaltmaMi(soz: string): boolean {
+  return BILINEN_ADLAR.has(soz) || KISALTMA_SATIRI_DISI.has(soz) || soz in DERS_KISALTMALARI || iskeletleAdBul(soz) !== null
+}
+const KISALTMA_SATIRI_DISI = new Set(['tyt', 'ayt', 'ydt', 'yds', 'ygs', 'lys', 'lgs', 'kpss', 'dk', 'sn', 'tg', 'tl', 'kg', 'km', 'cm', 'mm', 'pdf'])

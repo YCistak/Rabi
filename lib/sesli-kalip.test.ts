@@ -960,6 +960,69 @@ const DENEME_TUR16_KALIPLARI: DenemeTur15[] = [
   ...['tarih 2 coğrafya 2 yok bugün onlara bakmadım', 'tarih 2 coğrafya 2 yok şimdilik'].map((metin) => ({ metin, sablon: 'ayt-soz', dersler: [], net: null })),
 ]
 
+/**
+ * 17. tur yuvaları: klavyeyle yazılmış mesajlar (katalog → KLAVYE YAZIMI: komşu tuş/yer
+ * değiştirme etiket hataları, WhatsApp kısaltmaları, düşük ünlülü fiil ekleri, ekli ünsüz
+ * iskeleti, `sf` sayfa kısaltması, başlık satırlı tablo, bilinmeyen ünsüz kısaltma satırı;
+ * Kesinlik kuralları "N daha + hepsi doğru"; KİP SINIRI "TYT sonucum"; SOHBET kısaltmalı niyetler).
+ */
+const ascii = (s: string) => s.replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]!)
+const KLAVYE_ETIKETLERI = [
+  ['dpgru', 'yanlsi'],
+  ['dofru', 'yamlis'],
+  ['dogry', 'yankış'],
+  ['dorgu', 'tanlış'],
+] as const
+const SORU_TUR17_KALIPLARI: KalipTesti[] = DERS_YUVALARI.flatMap(({ ders, bicimler }, i): KalipTesti[] => {
+  const [d, y] = KLAVYE_ETIKETLERI[i % KLAVYE_ETIKETLERI.length]!
+  const ad = ascii(bicimler[0])
+  const kayit = (toplam: number, dogru: number, yanlis: number) => ({ ders: ders as string, toplam, dogru, yanlis })
+  return [
+    { metin: `${ad} 30 soru 24 ${d} 4 ${y}`, beklenen: { ...bosCozum(), sorular: [kayit(30, 24, 4)] } },
+    { metin: `slm bgn ${ad} 25 soru yaptm 3 yanlis tmm`, beklenen: { ...bosCozum(), sorular: [kayit(25, 22, 3)] } },
+    { metin: `sabah 15 ${ad} aksam 15 ${ad} daha hepsi dogru`, beklenen: { ...bosCozum(), sorular: [kayit(30, 30, 0)] } },
+    { metin: `3D yayinlari sf 44-59 ${ad} 24 soru 3 yanlis`, beklenen: { ...bosCozum(), sorular: [kayit(24, 21, 3)] } },
+    { metin: `dun 30 ${ad} cozmustum bgn 45 ${ad} 6 yanlis`, beklenen: { ...bosCozum(), sorular: [kayit(45, 39, 6)] } },
+  ]
+}).concat(
+  [
+    ['fzikten', 'Fizik'],
+    ['trhten', 'Tarih'],
+    ['cgrfdan', 'Coğrafya'],
+    ['mtmtkten', 'Matematik'],
+  ].map(([ad, ders]) => ({ metin: `${ad} 22 sru cozdum 18i dogru 3u yanlis`, beklenen: { ...bosCozum(), sorular: [{ ders: ders!, toplam: 22, dogru: 18, yanlis: 3 }] } })),
+  [
+    { metin: 'DERS SORU DOGRU YANLIS\nturkce 40 35 3\nmat 30 24 4', sorular: [{ ders: 'Türkçe', toplam: 40, dogru: 35, yanlis: 3 }, { ders: 'Matematik', toplam: 30, dogru: 24, yanlis: 4 }] },
+    { metin: 'ders | s | d | y\nfizik | 20 | 17 | 2\nkimya | 15 | 12 | 3', sorular: [{ ders: 'Fizik', toplam: 20, dogru: 17, yanlis: 2 }, { ders: 'Kimya', toplam: 15, dogru: 12, yanlis: 3 }] },
+  ].map(({ metin, sorular }) => ({ metin, beklenen: { ...bosCozum(), sorular } })),
+)
+/** Hiçbir derse açılmayan ünsüz kısaltma satırı yalnız kendisi sorulur. */
+const SORU_TUR17_SORULANLAR = DERS_YUVALARI.flatMap(({ ders, bicimler }) =>
+  ['kmz 15 soru 2 yanlış', 'flz 15/2', 'xyz: 15 soru'].flatMap((satir) => [
+    { metin: `${ascii(bicimler[0])} 30 soru 4 yanlis\n${satir}`, kalan: [{ ders, toplam: 30, dogru: 26, yanlis: 4 }], sorulan: [satir] },
+    { metin: `${ascii(bicimler[0])} 30 soru 4 yanlis; ${satir}`, kalan: [{ ders, toplam: 30, dogru: 26, yanlis: 4 }], sorulan: [satir] },
+  ]),
+)
+/** Soru kipinde "TYT sonucum …": deneme sonucudur, Denemeler'e yönlendirilir. */
+const SORU_TUR17_DENEME = ['tyt sonucum', '3D tyt sonucum', 'tyt netlerim', 'ayt karnem'].map((giris) => `slm rabi ${giris} turkce 33d 5y mat 26d 7y`)
+const SOHBET_TUR17: { metin: string; niyet: SohbetNiyeti }[] = [
+  { metin: 'bgn hic soru cozmedm yaa cok uykum var', niyet: 'cozmedim' },
+  { metin: 'fzik hic cozmedm kimyaya bakmadm bile bgn', niyet: 'cozmedim' },
+  { metin: 'bgn soru yok sadece konu calistm', niyet: 'cozmedim' },
+  { metin: 'tarih cografya yok bgn', niyet: 'cozmedim' },
+  { metin: 'baska bise yok bgnluk bu kdr tmm', niyet: 'bitti' },
+  { metin: 'baska ders yok bu kdr yeter tmm', niyet: 'bitti' },
+  { metin: 'bosver onu gecelim ya', niyet: 'gec' },
+  { metin: 'evt evt tmm anlastik', niyet: 'onay' },
+  { metin: 'rabi orda misin beni duyuyo musun', niyet: 'orada' },
+  { metin: 'moralim cok bozuk yaa calisasim gelmiyo', niyet: 'moral' },
+]
+const DENEME_TUR17_KALIPLARI: DenemeTur15[] = KLAVYE_ETIKETLERI.flatMap(([d, y]) => [
+  { metin: `turkce 34 ${d} 4 ${y} matemtik 28 ${d} 6 ${y}`, sablon: 'tyt', dersler: [{ dersId: 'turkce', dogru: 34, yanlis: 4 }, { dersId: 'matematik', dogru: 28, yanlis: 6 }] },
+  { metin: `slm rabi bgn ydt girdm inglzce 66 ${d} 10 ${y} 4 bos`, sablon: 'ydt', dersler: [{ dersId: 'ydt', dogru: 66, yanlis: 10 }] },
+  { metin: `sosyel 15 ${d} 3 ${y} fen 12 ${d} 5 ${y}`, sablon: 'tyt', dersler: [], toplu: [{ grup: 'sosyal', dogru: 15, yanlis: 3 }, { grup: 'fen', dogru: 12, yanlis: 5 }] },
+])
+
 const derseGoreSirala = (cozum: SesliCozum): SesliCozum => ({ ...cozum, sorular: [...cozum.sorular].sort((a, b) => a.ders.localeCompare(b.ders)) })
 
 describe('sesli konuşma kalıpları — üretilen katalog', () => {
@@ -1286,6 +1349,34 @@ describe('sesli konuşma kalıpları — üretilen katalog', () => {
     expect(cozum.deneme?.dersler ?? []).toEqual(dersler)
     expect(cozum.deneme?.toplu ?? []).toEqual(toplu ?? [])
     if (net !== undefined) expect(cozum.deneme?.toplamNet ?? null).toBe(net)
+    expect(cozum.anlasilmayan).toEqual([])
+  })
+
+  it.each(SORU_TUR17_KALIPLARI)('soru 17. tur, klavye: $metin', ({ metin, beklenen }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(derseGoreSirala(cozum)).toEqual(derseGoreSirala(beklenen))
+  })
+
+  it.each(SORU_TUR17_SORULANLAR)('soru 17. tur, bilinmeyen kısaltma satırı sorulur: $metin', ({ metin, kalan, sorulan }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual(kalan)
+    expect(cozum.anlasilmayan).toEqual(sorulan)
+  })
+
+  it.each(SORU_TUR17_DENEME)('soru 17. tur, sınav sonucu Denemeler\'e: %s', (metin) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: 'tyt', kip: 'soru' })
+    expect(cozum.sorular).toEqual([])
+    expect(cozum.yanlisYer).toBe('deneme')
+  })
+
+  it.each(SOHBET_TUR17)('sohbet 17. tur, klavye kısaltması: $metin', ({ metin, niyet }) => {
+    expect(sohbetNiyeti(metin)).toBe(niyet)
+  })
+
+  it.each(DENEME_TUR17_KALIPLARI)('deneme 17. tur, klavye: $metin', ({ metin, sablon, dersler, toplu }) => {
+    const cozum = sesliMetniCoz(metin, { sablonlar: SABLONLAR, varsayilanSablonId: sablon, kip: 'deneme' })
+    expect(cozum.deneme?.dersler ?? []).toEqual(dersler)
+    expect(cozum.deneme?.toplu ?? []).toEqual(toplu ?? [])
     expect(cozum.anlasilmayan).toEqual([])
   })
 
