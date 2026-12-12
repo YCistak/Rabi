@@ -368,7 +368,7 @@ function dersKisaltmalariniAc(metin: string): string {
 
 /**
  * Dikte "kimya"yı iki gerçek sözcüğe ("kimi ya"), "fizik"i sıfata ("fiziki"),
- * "edebiyat"ı sıfata ("edebi") böler. Gerçek sözcük oldukları için ad tablosuna
+ * "edebiyat"ı sıfata ("edebi") böler, "tarih"i "tarif" duyar. Gerçek sözcük oldukları için ad tablosuna
  * girmezler; yalnız ardından (dikte noktasıyla da) sayı gelirse ("kimi ya 25 soru",
  * "Kimi ya. Yirmi dört", "edebi 28/4") ya da ders düzeltmesinde "değil" + ders adı gelirse
  * ("fiziki değil kimi ya") ders adıdır. Bozuk sayılar ("kimi ya meş doğru")
@@ -377,9 +377,13 @@ function dersKisaltmalariniAc(metin: string): string {
 function gercekSozcukDersAdlari(metin: string): string {
   // Ders düzeltmesinde ("fiziki değil kimi ya 22 soru") ardından "değil" + ders adı da gelir.
   // Yalın "bir" tanımlıktır ("edebi bir dili var"); sayı sayılmaz.
-  const ardindaSayi = `(?=[.,]?\\s+(?:(?!bir${SAG})${SAYI}|degil\\s+(?:${DERS_ADI}|fiziki|edebi|kimi\\s+ya)${SAG}))`
+  const ardindaSayi = `(?=[.,]?\\s+(?:(?!bir${SAG})${SAYI}|degil\\s+(?:${DERS_ADI}|fiziki|edebi|kimi\\s+ya|tarif)${SAG}))`
   let sonuc = golgedeDegistir(metin, `${SOL}kimi\\s+ya${ardindaSayi}`, () => 'kimya')
   sonuc = golgedeDegistir(sonuc, `${SOL}fiziki${ardindaSayi}`, () => 'fizik')
+  // "tarif" (h → f kayması) gerçek sözcüktür; yalnız ardından sayı gelirse "tarih"tir.
+  // "tarif bir 8 doğru": ardında başka sayı olan "bir" AYT test numarasıdır.
+  const ardindaNumaraliSayi = `(?=[.,]?\\s+(?:bir\\s+${SAYI}|(?!bir${SAG})${SAYI}|degil\\s+${DERS_ADI}${SAG}))`
+  sonuc = golgedeDegistir(sonuc, `${SOL}tarif(te|ten)?${ardindaNumaraliSayi}`, (es) => `tarih${es[1] ?? ''}`)
   return golgedeDegistir(sonuc, `${SOL}edebi${ardindaSayi}`, () => 'edebiyat')
 }
 
@@ -455,6 +459,15 @@ const KIYAS_NET_DEVAMI_DESENI = new RegExp(
 )
 /** Net sözü olmadan söylenen ondalık sayı ("72,25", "toplam 61,25"). */
 const CIPLAK_ONDALIK_DESENI = /(?<![a-z0-9.,/:])(\d{1,3}[.,]\d{1,2})(?![a-z0-9]|[.,/:]\d)/g
+/**
+ * Dikte küsuratı yazıyla bırakır ("altmış üç virgül yirmi beş"). Net çeyreklidir
+ * (4 yanlış 1 doğru götürür), küsurat yalnız 25/5/50/75 olabilir; "30 virgül 5 yanlış"
+ * gibi sayı ayıran söylenmiş virgül sonuç etiketiyle elenir.
+ */
+const VIRGULLU_ONDALIK_DESENI = new RegExp(
+  `(?:${SOL}\\d{1,3}${SAG}|${YAZILI_SAYI})\\s+(?:virgul|nokta)\\s+(?:25|5|50|75|yirmi\\s+bes|bes|elli|yetmis\\s+bes)${SAG}`,
+  'g',
+)
 /** Ondalığı net olmaktan çıkaran ard sözler: birim, sonuç etiketi, ek. */
 const ONDALIK_ARDI_BASKA_DESENI = new RegExp(`^\\s*(?:'|%|(?:net|saat|dakika|dk|puan|bucuk|soru|tane|bin|dogru|yanlis|bos)|[dyb]${SAG})`)
 /** Ondalığın hemen önündeyse onu puan, yüzdelik, sıralama ya da saat yapan sözler. */
@@ -482,9 +495,16 @@ const NETLER_SAYI_ONU_DESENI = new RegExp(`(?:${DERS_ADI}${DERS_EKI}|${SOL}(?:to
  *   ardındaki ondalık dokunulmaz; ders neti olduğu için sorulur.
  */
 function netSozsuzNetleriAc(metin: string): string {
-  if (!/\d/.test(metin)) return metin
+  if (!/\d|virg[uü]l|nokta/i.test(metin)) return metin
   const golge = golgeCikar(metin)
   const ekler = new Map<number, string>()
+  // "sözel toplam altmış üç virgül yirmi beş": yalnız toplam/sınav sözünün hemen ardında nettir.
+  for (const es of golge.matchAll(VIRGULLU_ONDALIK_DESENI)) {
+    const bas = es.index ?? 0
+    const son = bas + es[0].length
+    if (ONDALIK_ARDI_BASKA_DESENI.test(golge.slice(son))) continue
+    if (ONDALIK_TOPLAM_ONU_DESENI.test(golge.slice(Math.max(0, bas - 40), bas))) ekler.set(son, ' net')
+  }
   for (const es of golge.matchAll(KIYAS_NET_DEVAMI_DESENI)) {
     if (DERS_EKLI_DESENI.test(es[1] ?? '')) continue
     const son = (es as RegExpExecArray).indices?.[2]?.[1]
@@ -576,7 +596,8 @@ const IYELIKLI_SAYI = `(?:${SOL}\\d+\\s*'?\\s*s?[iu]|(?:${SAYI_SOZU}\\s+)*${SOL}
 
 // Ardındaki yanlış sayısı da bozuk duyulmuş olabilir ("yirmi dolu dürt yalnız"): bozuk
 // sayılar ve "yalnız" bu adımdan sonra çevrildiği için ileri bakış onları da kabul eder.
-const DOGRU_BOZULMASI_DESENI = `(${SAYI})(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI}|durt|mes)\\s+(?:yanlis|bos|yalniz)${SAG})`
+// Öndeki sayı da bozuk duyulmuş olabilir ("dürt doğum iki yanlış", 13. tur); dürt/meş sonra çevrilir.
+const DOGRU_BOZULMASI_DESENI = `(${SAYI}|${SOL}(?:durt|mes))(\\s*'?\\s*)(?:dogum|dolu)(?=\\s*,?\\s+(?:\\d+|${YAZILI_SAYI}|durt|mes)\\s+(?:yanlis|bos|yalniz)${SAG})`
 /** Gölgede sayı biçimi ("dört", "beş") olmayan, telefonun sonuç etiketinden önce bozduğu sayılar. */
 const BOZUK_SAYI_SOZLERI: Record<string, string> = { durt: 'dört', mes: 'beş' }
 const SONUC_ETIKETI_ONU = `(?=\\s+(?:d[ea]\\s+)?(?:dogru|yanlis|bos)[a-z]*${SAG})`
@@ -956,7 +977,8 @@ const ONDE_YANLIS_ISARETI = /(^|[ \t])(?:❌|✖️|✖|✗|✘|❎)️?(\d+)(?!
  * Yazışmada sonuç işareti: "32✔️ 8❌" → "32 doğru 8 yanlış"; işaret sayıdan
  * önce ve ona bitişikse ("✅34 ❌4") de aynıdır.
  * Satır başındaki ✅/❌ ise satıra aittir, önceki satırın sayısına yapışmaz;
- * sayısız satır başındaki ❌ dersin yapılmadığını bildirir ("❌ fizik" → "hiç fizik").
+ * sayısız satır başındaki ❌ dersin yapılmadığını bildirir ("❌ fizik" → "hiç fizik");
+ * sonucu tamamlanmış sayının ardındaki satır içi ❌ de öyledir ("kim 5/2 ❌ biyoloji").
  */
 function isaretliSonuclar(metin: string): string {
   // "türkçe ✅34 ❌4": boşluktan sonra gelip sayıya bitişen işaret o sayının önündeki etikettir.
@@ -966,6 +988,12 @@ function isaretliSonuclar(metin: string): string {
   const satir = onde
     .replace(/(^|\n)[ \t]*(?:❌|✖️|✖|✗|✘|❎)\uFE0F?[ \t]*(?=[^\n\d]*[a-zçğıöşüA-ZÇĞİÖŞÜ][^\n\d]*(?:\n|$))/g, '$1hiç ')
     .replace(/(^|\n)[ \t]*(?:✔️|✔|✅|☑️|☑)\uFE0F?[ \t]*/g, '$1')
+    // "kim 5/2 ❌ biyoloji": sonucu tamamlanmış sayıdan sonra gelip ardında yalnız ad kalan
+    // ❌ önceki sayının etiketi değil, sonraki dersin satır içi imidir (o ders yapılmadı).
+    .replace(
+      /(\d+[ \t]*\/[ \t]*\d+|(?:doğru|dogru|yanlış|yanlis|boş|bos)[a-zçğıöşü]*)[ \t]+(?:❌|✖️|✖|✗|✘|❎)\uFE0F?[ \t]*(?=[^\n\d]*[a-zçğıöşüA-ZÇĞİÖŞÜ][^\n\d]*(?:\n|$))/g,
+      '$1 hiç ',
+    )
   return satir
     .replace(/(\d+)[ \t]*(?:✔️|✔|✅|☑️|☑)\uFE0F?/g, '$1 doğru ')
     .replace(/(\d+)[ \t]*(?:❌|✖️|✖|✗|✘|❎)\uFE0F?/g, '$1 yanlış ')
@@ -1177,6 +1205,24 @@ function ardisikSayilar(birimler: readonly Birim[], i: number, yon: 1 | -1): Say
 }
 
 const YENIDEN_SOYLEME = /^(?:diyeyim|diyelim|diyim|deyim)$/
+
+/**
+ * "paragraf 35 soru 3 yanlış (hepsi doğru muydu yok) 32 doğru 3 yanlış": aynı sonuç aynı
+ * sayıyla, arada yalnız başka etiketli sonuçlar varken yeniden söylenir; iki ayrı kayıt
+ * değil eksiği tamamlanan tek söyleyiştir, öndeki silinir. Arada soru adedi varsa
+ * ("20 soru 3 yanlış akşam 20 soru 3 yanlış") iki çalışmadır, dokunulmaz.
+ */
+const TEKRARLANAN_SONUC_DESENI = `${SOL}(\\d+)\\s+(dogru|yanlis|bos)[a-z]*(?:\\s+(?:yok|hayir))?((?:\\s+\\d+\\s+(?:dogru|yanlis|bos)[a-z]*)+?)\\s+(\\d+)\\s+(dogru|yanlis|bos)[a-z]*${SAG}`
+function tekrarlananSonuc(metin: string): string {
+  if (!/\d/.test(metin)) return metin
+  return golgedeDegistir(metin, TEKRARLANAN_SONUC_DESENI, (es, ozgun) => {
+    if (es[1] !== es[4] || es[2] !== es[5]) return null
+    const aradakiler = [...es[3]!.matchAll(/(dogru|yanlis|bos)/g)].map((e) => e[1])
+    if (aradakiler.includes(es[2])) return null
+    const bas = es[0].indexOf(es[3]!)
+    return ozgun(0).slice(bas).trimStart()
+  })
+}
 
 /**
  * "fizik 20 küsur soru çözdüm 20 soru diyeyim 15 doğru": "N diyeyim" yaklaşık
@@ -1440,7 +1486,8 @@ const SORU_ADLARI_DESENI = [...new Set([...DERS_ADLARI, ...SESLI_KONU_ADLARI.map
 const SORU_ADI_SOZU = new RegExp(`^(?:${SORU_ADLARI_DESENI})\\w*$`)
 const DERS_ADI_SOZU = new RegExp(`^(?:${DERS_ADLARI.map(kacisla).join('|')})$`)
 /** Yayın adından sonra gelince onu kesin ad yapan sözler. */
-const YAYIN_GUCLU_ARDI = '(?:yayin\\w*|deneme\\w*|turkiye\\s+genel\\w*|soru\\s+banka\\w*|fasikul\\w*|kitab\\w*|kitap\\w*|foy\\w*)'
+// `tg` Türkiye geneli kısaltmasıdır ("3D TG-5", 13. tur).
+const YAYIN_GUCLU_ARDI = '(?:yayin\\w*|deneme\\w*|turkiye\\s+genel\\w*|tg(?![a-z])|soru\\s+banka\\w*|fasikul\\w*|kitab\\w*|kitap\\w*|foy\\w*)'
 const YAYIN_ZAYIF_ARDI = `(?:tyt|ayt|ydt|${SORU_ADLARI_DESENI})\\w*`
 const YAYIN_EKI = "(?:'?(?:nin|un|in|ten|den|tan|dan|i|u|e|a|te|de|ta|da|le|la|ler\\w*|lar\\w*)|\\s+(?:ten|den|tan|dan)(?![a-z0-9]))?"
 const AYLAR = 'ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik'
@@ -1620,10 +1667,10 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}(?:dun(?:ku)?|evvelsi\\s+gun|onceki\\s+(?:gun|sefer))\\s+\\d+(?:'?[a-z]+)?\\s+(?:(?:soru|tane|test)\\w*\\s+)?[a-z]+m[iu]st[iu]\\w*${SAG}`, 'gecmis', (es) =>
     !ardi(es, `(?:${SORU_ADLARI_DESENI})`),
   )
-  // "son 10 soruya yetişemedim", "son 6 soruya bakamadım": testin son N sorusu çözülen adet
+  // "son 10 soruya yetişemedim", "son 6 soruya (hiç) bakamadım": testin son N sorusu çözülen adet
   // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz). Sınavın son
   // N dakikası da öyle ("son 15 dakika zor yetiştirdim"): süre sorusu değil, yorum.
-  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
+  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?:\\s+hic(?=\\s))?(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
   // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
   ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 
@@ -1677,6 +1724,7 @@ export function sesliOnisle(metin: string, kip?: SesliKip): string {
   m = ondeBitisikHarfler(m)
   m = kisaEtiketleriAc(m)
   m = icKonusmaSorulari(m)
+  m = tekrarlananSonuc(m)
   m = onEtiketliSayilar(m)
   m = harfOkunuslari(m)
   m = bolumluSonuc(m, kip)
