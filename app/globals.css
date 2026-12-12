@@ -3049,6 +3049,46 @@ body {
 }
 
 /*
+  Koyu tema: mercekte ince parlak çizgi yok. Mercek kayarken `scale` ile
+  yatayda %20–50 esniyor; 0,5–1 px'lik beyaz iç çizgiler de onunla esneyip
+  kalınlaşıyor ve koyu zeminde titreşiyordu (açık temada beyaz üstünde beyaz,
+  görünmüyordu). Mercek burada dolgu ve geniş, bulanık bir iç ışıkla seçiliyor;
+  esneyince bozulacak keskin kenar kalmıyor. Dolgu tek değer (`background-color`):
+  `data-koyu` örneklemesi sayfa kaydıkça değişince mercek rengi zıplamasın.
+  Basılı damlanın beyaz parlaması ve `brightness`ı koyu zeminde bir anda
+  parlıyordu; kısıldı.
+*/
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu-mercek,
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] .alt-menu-mercek {
+  background: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, 0.07),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.12);
+  backface-visibility: hidden;
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-basili] .alt-menu-mercek {
+  background-color: transparent;
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, 0),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 -2px 8px rgba(0, 0, 0, 0);
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu-mercek::after {
+  background:
+    radial-gradient(110% 90% at 50% -5%, rgba(255, 255, 255, 0.13), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.06));
+  -webkit-backdrop-filter: saturate(150%);
+  backdrop-filter: saturate(150%);
+  box-shadow:
+    inset 0 3px 10px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.18),
+    0 10px 24px rgba(0, 0, 0, 0.32);
+  will-change: opacity;
+}
+
+/*
   Büyüteç: simge ve yazı birlikte büyüyor. Ölçeği de motor yazıyor
   (merceğin kalkmasıyla birlikte yaylanarak); CSS geçişi yok, olsaydı her
   karede yazılan ölçeğin gerisinde kalırdı.
