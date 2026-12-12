@@ -319,6 +319,15 @@ const SON_EKLI_SAYILAR: Record<string, readonly [number, string]> = {
   kırkını: [40, "'ını"], kirkini: [40, "'ını"], ellisini: [50, "'sini"],
   altmışını: [60, "'ını"], altmisini: [60, "'ını"], yetmişini: [70, "'ini"], yetmisini: [70, "'ini"],
   seksenini: [80, "'ini"], doksanını: [90, "'ını"], doksanini: [90, "'ını"], yüzünü: [100, "'ünü"], yuzunu: [100, "'ünü"],
+  // Tamlayan hâli toplamı söyler: "kırkın otuz beşi doğru" = 40'ın 35'i (16. tur). "onun"
+  // zamir, "altının" altın olabildiği için eklenmez.
+  ikinin: [2, "'nin"], üçün: [3, "'ün"], ucun: [3, "'ün"], dördün: [4, "'ün"], dordun: [4, "'ün"],
+  beşin: [5, "'in"], besin: [5, "'in"], yedinin: [7, "'nin"], sekizin: [8, "'in"], dokuzun: [9, "'un"],
+  yirminin: [20, "'nin"], otuzun: [30, "'un"], kırkın: [40, "'ın"], kirkin: [40, "'ın"],
+  ellinin: [50, "'nin"], altmışın: [60, "'ın"], altmisin: [60, "'ın"], yetmişin: [70, "'in"], yetmisin: [70, "'in"],
+  seksenin: [80, "'in"], doksanın: [90, "'ın"], doksanin: [90, "'ın"], yüzün: [100, "'ün"], yuzun: [100, "'ün"],
+  kırkının: [40, "'ının"], kirkinin: [40, "'ının"], otuzunun: [30, "'unun"], yirmisinin: [20, "'sinin"],
+  ellisinin: [50, "'sinin"], sekseninin: [80, "'inin"],
   // Saat söyleyişi: "dokuzdan on bire kadar", "ikiden beşe". "ona/ondan" zamirdir, eklenmez;
   // bulunma hâli ("dörtte biri") kesir paydasıdır, eklenmez. "bire/birden" yalnız onluktan sonra.
   bire: [1, "'e"], birden: [1, "'den"], ikiye: [2, "'ye"], ikiden: [2, "'den"],
@@ -622,6 +631,8 @@ const EK_ALABILEN_KISALTMALAR = new Set(KISALTMALAR)
  */
 const KISALTMA_GIBI_SOZCUKLER = new Set([
   'kime', 'kimi', 'kimin', 'kimde', 'kimden', 'kimle', 'kimsi', 'tara', 'tarla', 'tari', 'tarda', 'fele', 'felin', 'sosu', 'mati',
+  // "kimyanın çoğu doğru": çoğu, çoğunu, çoğunda coğ + ek değildir (16. tur).
+  'cogu', 'cogun', 'cogunu', 'cogunda', 'cogundan', 'coguna',
 ])
 
 type AnahtarTanimi = { metin: string; yumusamis: boolean; ekAlabilir: boolean; cogulAlabilir: boolean }
@@ -2038,6 +2049,27 @@ function denemeBolumleriniCoz(
     const hamDenemeMetni = hazir.norm.slice(bolum.bas, bolum.son)
     // "önceki denemede 64.5 yapmıştım", "geçen sefer 62 ydi": kıyas puanı maskelenir.
     let temizMetin = bosluklaMaskele(hamDenemeMetni, KIYAS_SKOR_DESENI)
+    // "kimyanın çoğu doğru", "fende neredeyse hepsi doğru": sayıya dökülemeyen sonuç; dersin
+    // adıyla birlikte maskelenir ve sorulur (16. tur; önce "neredeyse hepsi" full yazılıyordu).
+    const belirsizler: { bas: number; son: number }[] = []
+    temizMetin = bosluklaMaskele(temizMetin, DENEME_BELIRSIZ_SONUC_DESENI, (es) => {
+      belirsizler.push({ bas: es.index ?? 0, son: (es.index ?? 0) + es[0].length })
+    })
+    if (belirsizler.length > 0) {
+      const adlar = [...dersleriTara(temizMetin, hedefler, yedekSinirlar), ...topluGrupBulgulari(temizMetin)]
+      for (const b of belirsizler) {
+        const ad = adlar
+          .filter((a) => {
+            const ara = temizMetin.slice(a.son, b.bas)
+            return a.son <= b.bas && !/[\d.,;!?\n]/.test(ara) && ara.trim().split(/\s+/).filter(Boolean).length <= 2
+          })
+          .sort((x, y) => x.son - y.son)
+          .at(-1)
+        const bas = ad ? ad.bas : b.bas
+        temizMetin = araligaYaz(temizMetin, bas, b.son, ' '.repeat(b.son - bas))
+        anlasilmayan.add(hazir.hamKesit(bolum.bas + bas, bolum.bas + b.son))
+      }
+    }
     // "toplam netim 85" ve "neti 78 çıktı denemenin": netin sayıdan önce geldiği biçimler.
     const netler: NetOgesi[] = []
     if (sablon.dersler.length > 1) {
@@ -2490,7 +2522,9 @@ function denemeBolumleriniCoz(
             (n) =>
               !n.kiyasMi &&
               // "ydt toplam 71,25 net geldi", "ydt netim 68,75 net": tek dersli şablonda adın ardındaki toplam net de denemenindir.
-              ((n.bas >= bulgu.son && n.bas < parcaSon && (n.toplamSozu || /^\s*(?:(?:toplam\w*|genel|net\w*)\s*)+$/.test(temizMetin.slice(bulgu.son, n.bas)) || DERS_NETI_ARASI_DESENI.test(temizMetin.slice(bulgu.son, n.bas)))) ||
+              // "ydt bugün 71,75 net geldi", "ydt geçen denemede 64 netti bugün …": araya giren
+              // sayısız söz (zaman, maskelenmiş kıyas) netin denemeye ait olduğunu değiştirmez (16. tur).
+              ((n.bas >= bulgu.son && n.bas < parcaSon && (n.toplamSozu || /^\s*(?:(?:toplam\w*|genel|net\w*)\s*)+$/.test(temizMetin.slice(bulgu.son, n.bas)) || DERS_NETI_ARASI_DESENI.test(temizMetin.slice(bulgu.son, n.bas)) || /^[^\d]*$/.test(temizMetin.slice(bulgu.son, n.bas)))) ||
                 (n.son <= bulgu.bas && NET_ONCESI_FIIL_DESENI.test(temizMetin.slice(n.son, bulgu.bas)))),
           )
         if (bulgu.hedef && BOS_TEST_DESENI.test(parca)) {
@@ -2775,9 +2809,18 @@ const BELIRSIZ_SONUC_DESENI = new RegExp(
   '(?<![a-z0-9])(?:' +
     '(?:neredeyse|nerdeyse|hemen\\s+hemen)\\s+(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)' +
     '|yarisindan\\s+(?:fazlasi|azi|cogu)\\w*' +
-    '|(?:cogu(?:nu)?|cogunlugu|bircogu|bazilari(?:ni)?|bazisi|birkac|bir\\s+kac|biraz|baya\\w*|epey\\w*|cok|az|fazla)(?:\\s+tane(?:si)?|\\s+soru\\w*)?' +
+    '|(?:cogu(?:nu)?|cogunlugu|bircogu|bazilari(?:ni)?|bazisi|birkac(?:i(?:ni)?)?|bir\\s+kac(?:i(?:ni)?)?|biraz(?:i(?:ni)?)?|baya\\w*|epey\\w*|cok|az|fazla)(?:\\s+tane(?:si)?|\\s+soru\\w*)?' +
     `)(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])` +
     `|(?<![a-z0-9])${SONUC_KOKU_DESENI}\\s+(?:cok|az|fazla|baya\\w*|epey\\w*)(?![a-z0-9])`,
+  'g',
+)
+// Denemede sayıya dökülemeyen miktar ("kimyanın çoğu doğru", "fenden birkaçı yanlış",
+// "fende neredeyse hepsi doğru"). "çok/az yanlış yaptım" denemede yorumdur (15. tur), girmez.
+const DENEME_BELIRSIZ_SONUC_DESENI = new RegExp(
+  '(?<![a-z0-9])(?:(?:neredeyse|nerdeyse|hemen\\s+hemen)\\s+(?:hepsi(?:ni)?|tamami(?:ni)?|tumu(?:nu)?)' +
+    '|yarisindan\\s+(?:fazlasi|azi|cogu)\\w*|yarisina\\s+yakin\\w*' +
+    '|cogu(?:nu)?|cogunlugu|bircogu|bazilari(?:ni)?|bazisi|birkac(?:i(?:ni)?)?|bir\\s+kac(?:i(?:ni)?)?|birazi(?:ni)?|bayagisi(?:ni)?|epeyi(?:si)?)' +
+    `(?:\\s+tane(?:si)?)?(?:\\s+d[ea])?\\s+${SONUC_KOKU_DESENI}(?![a-z0-9])`,
   'g',
 )
 // "SONUÇ çok" kalıbının önünde sonucun kendi sayısı (12, 4ü, 3 tanesi) ya da "hepsi" varsa miktar bellidir.
@@ -4099,7 +4142,9 @@ const GUNLUK_ZAMAN_AYRACI = `(?:(?:sabah|ogle\\w*|aksam|gece|sonra|ondan\\s+sonr
 const GUNLUK_SORU_MASKE_DESENI = new RegExp(
   // "tarihten 20 soru coğrafyadan 20 soru çözdüm", "40 soru matematik ve 30 soru paragraf
   // çalışmamı": fiili paylaşan önceki "DERS N soru" / "N soru DERS" parçaları da günlüktür.
-  `\\b(?:${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+\\s+(?:tane\\s+)?soru(?:lar)?(?![a-z])\\s*(?:(?:,|ve|ile)\\s*)?|\\d+\\s+(?:tane\\s+)?soru\\s+${GUNLUK_SORU_DERS_ADI}(?:(?![a-z]*[\\s']*\\d)\\s*(?:,|ve|ile)\\s*|\\s+${GUNLUK_ZAMAN_AYRACI}(?=\\d+\\s+(?:tane\\s+)?soru(?![a-z]))))*(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+daha)?(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+(?:\\s+tane)?)\\s+(?:soru\\w*\\s+)?(?:daha\\s+)?(?:coz|yap|bitir|hallet|bak|calis)\\w*` +
+  // "matematiği 30 yaptım" (soru/tane sözü olmadan yap-) denemede sonuç anlatımıdır, etiketi
+  // eksik olduğu için sorulur; günlük değildir (16. tur).
+  `\\b(?:${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+\\s+(?:tane\\s+)?soru(?:lar)?(?![a-z])\\s*(?:(?:,|ve|ile)\\s*)?|\\d+\\s+(?:tane\\s+)?soru\\s+${GUNLUK_SORU_DERS_ADI}(?:(?![a-z]*[\\s']*\\d)\\s*(?:,|ve|ile)\\s*|\\s+${GUNLUK_ZAMAN_AYRACI}(?=\\d+\\s+(?:tane\\s+)?soru(?![a-z]))))*(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+daha)?(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+(?:\\s+tane|(?!\\s+yap)))\\s+(?:soru\\w*\\s+)?(?:daha\\s+)?(?:coz|yap|bitir|hallet|bak|calis)\\w*` +
     // Fiilden sonra gelen ders adı ("…çözdüm bugün paragraftan") ve o çalışmanın
     // sonucu ("…çözdüm 25 doğru") da günlük anlatıma aittir; ardından sayı gelen ad
     // ise deneme dersi olabileceği için alınmaz.
@@ -4167,7 +4212,8 @@ const SOHBET_AD_DESENI = new RegExp(
 )
 const OLUMSUZ_AD_SOZU = /^(?:yok|yoktu|[a-z]+(?:m[ae]d[iu](?:m|k)?|[ae]m[ae]d[iu](?:m|k)?))$/
 // "kimyaya bakmadım bile", "fiziğe daha girmedim": pekiştirme sözleri olumsuzu değiştirmez.
-const OLUMSUZ_AD_ARTIGI = /^(?:ve|ile|da|de|hem|hic|o|bu|iki|ikisi\w*|abi|bugun|bu\s+sefer|bile|daha)$/
+// "onlara bakmadım": olumsuzun nesnesi olan zamir de artıktır (16. tur).
+const OLUMSUZ_AD_ARTIGI = /^(?:ve|ile|da|de|hem|hic|o|bu|iki|ikisi\w*|abi|bugun|bu\s+sefer|bile|daha|onlara|onlari|ona|onu|bunlara|bunlari|simdilik|hicbirine)$/
 const GELECEK_YUKLEMI_DESENI = /(?<![a-z0-9])[a-z]+(?:[ae]c[ae]k|[ae]c[ae]g|[ae]c[ae]m|[iu]c[ae]m)\w*(?![a-z0-9])/
 
 /**

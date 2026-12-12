@@ -1077,12 +1077,22 @@ type Birim =
   | { tur: 'fiil' | 'dolgu' | 'diger'; bas: number; son: number }
 
 const SONUC_ETIKETI = /^(dogru|yanlis|bos|soru|net)/
+// Belirtme/yönelme hâlli ad da düzeltmede söyleyiştir ("fizik değil kimyayı 25 soru"); sonu k
+// olan ad ünlüden önce yumuşar (fiziği → fizigi). Yalnız düzeltme birimlerinde kullanılır (16. tur).
+const DERS_HALLI = `${SOL}(?:${DERS_ADLARI.filter((ad) => ad.length >= 4).map((ad) => {
+  const k = kacisla(ad).replace(/ /g, '\\s+')
+  return ad.endsWith('k') ? `${k.slice(0, -1)}g|${k}` : k
+}).join('|')})y?(?:i|u|e|a)${SAG}`
 const KONU_EKLI = `${SOL}(?:${[...SESLI_KONU_ADLARI.map((a) => a.ad)].sort((a, b) => b.length - a.length).map((ad) => kacisla(ad).replace(/ /g, '\\s+')).join('|')})${DERS_EKI}${SAG}`
 
 /** Metni düzeltme çözümü için sayı / ders / düzeltme işareti birimlerine ayırır. */
 function birimlereAyir(golge: string): Birim[] {
   // "optik 20 soru yok hayır elektrik 20 soru": konu adı da düzeltmede ders gibi söyleyiştir.
-  const dersAraliklari = [...golge.matchAll(new RegExp(DERS_EKLI, 'g')), ...golge.matchAll(new RegExp(KONU_EKLI, 'g'))].map((es) => {
+  const dersAraliklari = [
+    ...golge.matchAll(new RegExp(DERS_EKLI, 'g')),
+    ...golge.matchAll(new RegExp(DERS_HALLI, 'g')),
+    ...golge.matchAll(new RegExp(KONU_EKLI, 'g')),
+  ].map((es) => {
     // "tarih 2 doğru": ardından sonuç etiketi gelen numara adın değil sonucun parçasıdır.
     const numara = /[\s-]*(?:\d+|bir|iki)$/.exec(es[0])
     const son = es.index + es[0].length
@@ -1656,7 +1666,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // Sıralama, puan, hedef ve geçmiş kıyas.
   ekle(`${SOL}(?:siralama\\w*\\s+(?:(?:da|de|ise|olarak|tahmin\\w*)\\s+)?)?\\d+(?:[.,]\\d+)?\\s*(?:bin|1000|k)${SAG}`, 'siralama')
   ekle(`${SOL}siralama\\w*(?:\\s*[:=])?\\s+\\d+(?:[.,]\\d+)?(?:\\s*\\/\\s*\\d+)?${SAG}`, 'siralama')
-  ekle(`${SOL}(?:puan\\w*(?:\\s*[:=]|\\s+(?:da|de|ise|olarak|tahmini|yaklasik|en\\s+az))?\\s+\\d+(?:[.,]\\d+)?(?:\\s+puan\\w*)?|\\d+(?:[.,]\\d+)?\\s+puan\\w*)${SAG}`, 'puan')
+  // "TG-11 puanım 425,5": ardından sayı gelen "N puanım"daki N puan değildir; eşleşme "puanım 425,5"i yutmasın (16. tur).
+  ekle(`${SOL}(?:puan\\w*(?:\\s*[:=]|\\s+(?:da|de|ise|olarak|tahmini|yaklasik|en\\s+az))?\\s+\\d+(?:[.,]\\d+)?(?:\\s+puan\\w*)?|\\d+(?:[.,]\\d+)?\\s+puan\\w*(?!\\s*[:=]?\\s*\\d))${SAG}`, 'puan')
   ekle(`${SOL}binde\\s+\\d+(?:[.,]\\d+)?(?:\\s*'?\\s*(?:e|a|de|da|te|ta|den|dan|l[iu]k\\w*))?${SAG}`, 'yuzdelik')
   ekle(
     `(?:%|${SOL}yuzde)\\s*\\d+(?:[.,]\\d+)?(?:\\s*'?\\s*(?:e|a|ye|ya|de|da|te|ta|den|dan|l[iu]k\\w*))?${SAG}`,
