@@ -26,6 +26,9 @@ import {
   birikimeEkle,
   denemeTuruSecildi,
   rabiCevabi,
+  sonrakiBaglam,
+  takipMesajiniBagla,
+  type SohbetBaglami,
   type SohbetBirikimi,
 } from '@/lib/sesli-sohbet'
 import { useGeriKatmani } from '@/lib/geri'
@@ -236,6 +239,8 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const kullaniciSirasiRef = useRef(0)
   /** Birikimin anlık kopyası: cevap hesabı aynı tıklamada güncel birikimi okumalı. */
   const birikimRef = useRef<SohbetBirikimi>(BOS_BIRIKIM)
+  /** Önceki mesajdan kalan bağlam: "matematik" → "40" gibi kısa takip mesajı buna bağlanır. */
+  const baglamRef = useRef<SohbetBaglami>(null)
   const zamanlayicilarRef = useRef<number[]>([])
   const listeRef = useRef<HTMLDivElement | null>(null)
   const sonaYakinRef = useRef(true)
@@ -374,6 +379,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     if (oncekiId !== null && oncekiId !== yeniId) {
       // Tür değişti: birikmiş deneme sonuçları sıfırlanır
       birikimiYaz({ ...birikimRef.current, deneme: null })
+      baglamRef.current = null
       rabiMetni = oncekiSonucVar
         ? `Deneme türünü ${yeniAd} olarak değiştirdin, önceki deneme sonuçlarını sıfırladım. Ders ders doğru ve yanlışlarını anlat.`
         : `Deneme türünü ${yeniAd} olarak değiştirdin. Ders ders doğru ve yanlışlarını anlat.`
@@ -426,6 +432,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
     if (oncekiId !== null && oncekiId !== yeniId) {
       birikimiYaz({ ...birikimRef.current, deneme: null })
+      baglamRef.current = null
       rabiMetni = oncekiSonucVar
         ? `Deneme türünü ${turAdi} olarak değiştirdin, önceki deneme sonuçlarını sıfırladım. Ders ders doğru ve yanlışlarını anlat.`
         : `Deneme türünü ${turAdi} olarak değiştirdin. Ders ders doğru ve yanlışlarını anlat.`
@@ -546,10 +553,26 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       if (!metin) return
       if (kip === 'deneme' && seciliSablonIdRef.current === null) return
       const sira = kullaniciSirasiRef.current++
-      const cozum = sesliMetniCoz(metin, {
+      const hamCozum = sesliMetniCoz(metin, {
         sablonlar: cozucuRef.current.sablonlar,
         varsayilanSablonId: seciliSablonIdRef.current ?? cozucuRef.current.varsayilanSablonId,
         kip,
+      })
+      const takip = takipMesajiniBagla({
+        metin,
+        cozum: hamCozum,
+        birikim: birikimRef.current,
+        baglam: baglamRef.current,
+        kip,
+        sablonlar: cozucuRef.current.sablonlar,
+      })
+      const cozum = takip?.cozum ?? hamCozum
+      baglamRef.current = sonrakiBaglam({
+        onceki: baglamRef.current,
+        metin,
+        cozum,
+        kip,
+        sablonlar: cozucuRef.current.sablonlar,
       })
 
       // Kalan, bu mesajdan önceki birikim düşülerek verilir; bu mesajın payını `rabiCevabi` bilir.
@@ -559,12 +582,13 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       const cevap = rabiCevabi(cozum, {
         sablonlar: cozucuRef.current.sablonlar,
         mesajSirasi: sira,
-        hedefeKalan: kip === 'soru' ? kalan : null,
+        // Takip mesajı önceki kaydı değiştirir; payı zaten sayıldığı için hedef yeniden kutlanmaz.
+        hedefeKalan: kip === 'soru' && !takip ? kalan : null,
         metin,
         kip,
       })
 
-      const yeniBirikim = birikimeEkle(birikimRef.current, cozum)
+      const yeniBirikim = takip?.birikim ?? birikimeEkle(birikimRef.current, cozum)
       birikimRef.current = yeniBirikim
       sonaYakinRef.current = true
       setDurum((onceki) => ({
@@ -742,6 +766,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const soruKaldir = (ders: string) => {
     const b = birikimRef.current
     birikimiYaz({ ...b, sorular: b.sorular.filter((s) => s.ders !== ders) })
+    if (baglamRef.current && ('ders' in baglamRef.current) && baglamRef.current.ders === ders) {
+      baglamRef.current = null
+    }
     if (acikDers === ders) setAcikDers(null)
   }
 
@@ -760,6 +787,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
   const denemeKaldir = () => {
     birikimiYaz({ ...birikimRef.current, deneme: null })
+    baglamRef.current = null
   }
 
   const { sorular, deneme } = durum.birikim
@@ -1120,38 +1148,45 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                       </div>
 
                       {deneme.dersler.length > 0 || (deneme.toplu && deneme.toplu.length > 0) ? (
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {deneme.dersler.map((okunan) => {
-                            const dersAdi =
-                              denemeSablonu?.dersler.find((d) => d.id === okunan.dersId)?.ad ??
-                              okunan.dersId
-                            return (
-                              <span
-                                key={okunan.dersId}
-                                className="rakam inline-flex items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
-                              >
-                                <span>{dersAdi}</span>
-                                <span className="text-success">{okunan.dogru}D</span>
-                                <span className="text-danger">{okunan.yanlis}Y</span>
-                              </span>
-                            )
-                          })}
-                          {deneme.toplu?.map((topluSonuc) => {
-                            const grupAdi =
-                              TOPLU_GRUP_ADI[topluSonuc.grup] ??
-                              (topluSonuc.grup === 'sosyal' ? 'Sosyal' : 'Fen')
-                            return (
-                              <span
-                                key={`toplu-${topluSonuc.grup}`}
-                                className="rakam inline-flex items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
-                              >
-                                <span>{grupAdi} (Toplu)</span>
-                                <span className="text-success">{topluSonuc.dogru}D</span>
-                                <span className="text-danger">{topluSonuc.yanlis}Y</span>
-                              </span>
-                            )
-                          })}
-                        </div>
+                        <>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {deneme.dersler.map((okunan) => {
+                              const dersAdi =
+                                denemeSablonu?.dersler.find((d) => d.id === okunan.dersId)?.ad ??
+                                okunan.dersId
+                              return (
+                                <span
+                                  key={okunan.dersId}
+                                  className="rakam inline-flex items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
+                                >
+                                  <span>{dersAdi}</span>
+                                  <span className="text-success">{okunan.dogru}D</span>
+                                  <span className="text-danger">{okunan.yanlis}Y</span>
+                                </span>
+                              )
+                            })}
+                            {deneme.toplu?.map((topluSonuc) => {
+                              const grupAdi =
+                                TOPLU_GRUP_ADI[topluSonuc.grup] ??
+                                (topluSonuc.grup === 'sosyal' ? 'Sosyal' : 'Fen')
+                              return (
+                                <span
+                                  key={`toplu-${topluSonuc.grup}`}
+                                  className="rakam inline-flex items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
+                                >
+                                  <span>{grupAdi} (Toplu)</span>
+                                  <span className="text-success">{topluSonuc.dogru}D</span>
+                                  <span className="text-danger">{topluSonuc.yanlis}Y</span>
+                                </span>
+                              )
+                            })}
+                          </div>
+                          {deneme.toplamNet !== null && (
+                            <p className="rakam mt-2 text-xs font-bold text-muted-foreground">
+                              Toplam {netMetniYaz(deneme.toplamNet)} net
+                            </p>
+                          )}
+                        </>
                       ) : deneme.toplamNet !== null ? (
                         <p className="rakam mt-1.5 text-[13px] font-semibold text-muted-foreground">
                           {netMetniYaz(deneme.toplamNet)} net — ders ders girmen gerek

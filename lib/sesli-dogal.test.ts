@@ -48,7 +48,8 @@ describe('sesliMetniCoz — doğal öğrenci konuşması', () => {
     ['ingilizce 45 soru çözdüm', { ...bos, sorular: [soru('Yabancı Dil', 45)] }],
     ['40 soru çözdüm 30u doğru', { ...bos, anlasilmayan: ['40 soru çözdüm 30u doğru'] }],
     ['30 doğrum 5 yanlışım var', { ...bos, anlasilmayan: ['30 doğrum 5 yanlışım var'] }],
-    ['matematikte 5 tane yanlışım var', { ...bos, anlasilmayan: ['matematikte 5 tane yanlışım'] }],
+    // Toplam söylenmediyse toplam = d+y+b (Soru Takibi kuralı).
+    ['matematikte 5 tane yanlışım var', { ...bos, sorular: [soru('Matematik', 5, 0, 5)] }],
     ['fizikten 20 soru çözdüm yanlışım yok', { ...bos, sorular: [soru('Fizik', 20, 20)] }],
     ['kimyadan 30 çözdüm hepsini doğru yaptım', { ...bos, sorular: [soru('Kimya', 30, 30)] }],
     ['türkçeden 40 çözdüm üç boş bıraktım', { ...bos, sorular: [soru('Türkçe', 40, 0, 0)] }],
