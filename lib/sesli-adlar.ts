@@ -324,6 +324,15 @@ const KONU_ADLARI: readonly { soruDersi: string; adlar: readonly string[] }[] = 
   { soruDersi: 'Yabancı Dil', adlar: ['ingilizce kelime', 'vocabulary', 'grammar'] },
 ]
 
+/**
+ * İki derse açılan konu adları (atom: Kimya/Fizik, basınç: Fizik/Coğrafya, denklem:
+ * Matematik/Kimya, vektör: Matematik/Fizik). Hiçbir derse
+ * yazılmaz; soru kipinde yalnız sınır olarak tanınır ki "paragraf 30 soru 2 yanlış bir de
+ * basınç 15 soru" içindeki 15 soru önceki derse kaymasın ve yalnız o parça sorulsun.
+ * "enerji" girmez: gündelik anlamı ("enerjim yok") baskındır.
+ */
+export const BELIRSIZ_KONU_ADLARI: readonly string[] = ['atom', 'denklem', 'basinc', 'vektor']
+
 /** Soru kipine özel konu adları; deneme ve grup tanımada kullanılmaz. */
 export const SESLI_KONU_ADLARI: readonly (SesliAd & { soruDersi: string })[] = KONU_ADLARI.flatMap(({ soruDersi, adlar }) =>
   adlar.map((ad) => ({ ad: sadeAd(ad), soruDersi, dersKimlikleri: [] as readonly string[], grup: null })),
