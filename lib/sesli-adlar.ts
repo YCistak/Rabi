@@ -287,6 +287,8 @@ const KONU_ADLARI: readonly { soruDersi: string; adlar: readonly string[] }[] = 
       'limit', 'türev', 'integral', 'logaritma', 'üçgen', 'fonksiyon', 'polinom', 'olasılık',
       'trigonometri', 'permütasyon', 'kombinasyon', 'binom', 'karmaşık sayılar', 'üslü sayılar',
       'köklü sayılar', 'mutlak değer', 'bölünebilme', 'çember', 'parabol', 'analitik geometri',
+      // AYT konuları (20. tur). "dizi" tekili gündelik (dizi izledim) olduğu için yalnız çoğul.
+      'diziler', 'katı cisimler', 'dörtgenler', 'çokgenler', 'dönüşüm geometrisi',
       // Öğrenci kısaltması ve sık yanlış yazımlar (Türkçe sözcük değiller).
       'trigo', 'entegral', 'logoritma',
     ],
@@ -296,6 +298,9 @@ const KONU_ADLARI: readonly { soruDersi: string; adlar: readonly string[] }[] = 
     adlar: [
       'hücre', 'genetik', 'kalıtım', 'ekoloji', 'sindirim', 'fotosentez', 'mitoz', 'mayoz',
       'boşaltım', 'dolaşım sistemi', 'sinir sistemi', 'protein sentezi',
+      // AYT konuları (20. tur).
+      'solunum', 'hücresel solunum', 'solunum sistemi', 'endokrin', 'endokrin sistem', 'hormonlar', 'duyu organları',
+      'bağışıklık sistemi', 'destek ve hareket sistemi', 'üreme sistemi', 'nükleik asitler', 'genden proteine', 'kemosentez',
     ],
   },
   {
@@ -303,25 +308,76 @@ const KONU_ADLARI: readonly { soruDersi: string; adlar: readonly string[] }[] = 
     adlar: [
       'mol', 'asit baz', 'organik kimya', 'asitler ve bazlar', 'organik', 'gazlar', 'periyodik sistem', 'periyodik tablo',
       'kimyasal tepkimeler', 'tepkime', 'çözeltiler', 'elektrokimya',
+      // AYT konuları (20. tur).
+      'kimyasal denge', 'elektroliz', 'hidrokarbonlar', 'alkoller', 'karbon kimyası', 'redoks', 'çözünürlük',
+      'aldehitler', 'ketonlar', 'esterler', 'eterler', 'karboksilik asitler', 'hibritleşme',
     ],
   },
   {
     soruDersi: 'Fizik',
-    adlar: ['kuvvet ve hareket', 'kuvvet', 'elektrik', 'optik', 'dalgalar', 'manyetizma', 'momentum', 'tork', 'elektrostatik'],
+    adlar: [
+      'kuvvet ve hareket', 'kuvvet', 'elektrik', 'optik', 'dalgalar', 'manyetizma', 'momentum', 'tork', 'elektrostatik',
+      // AYT konuları (20. tur). Yalın "hareket" gündeliktir; nitelenmiş hareket adları tek anlamlıdır.
+      'çembersel hareket', 'basit harmonik hareket', 'dönme hareketi', 'atışlar', 'eğik atış', 'yatay atış',
+      'elektromanyetik indüksiyon', 'alternatif akım', 'transformatörler', 'fotoelektrik olay', 'kütle çekim',
+      'özel görelilik', 'manyetik alan', 'sığaçlar',
+    ],
   },
   {
     soruDersi: 'Tarih',
     adlar: [
       'osmanlı', 'osmanlı tarihi', 'inkılap tarihi', 'kurtuluş savaşı', 'ilk türk devletleri',
       'türk islam devletleri', 'çağdaş türk ve dünya tarihi',
+      // AYT konuları (20. tur).
+      'milli mücadele', 'atatürk ilkeleri', 'atatürkçülük', 'soğuk savaş', 'birinci dünya savaşı', 'ikinci dünya savaşı',
+      'selçuklular', 'haçlı seferleri',
     ],
   },
-  { soruDersi: 'Coğrafya', adlar: ['harita', 'iklim', 'nüfus', 'yer şekilleri'] },
+  {
+    soruDersi: 'Coğrafya',
+    adlar: [
+      'harita', 'iklim', 'nüfus', 'yer şekilleri',
+      // AYT konuları (20. tur).
+      'türkiye ekonomisi', 'şehirlerin fonksiyonları', 'bölgesel kalkınma projeleri', 'doğal afetler',
+      'ekonomik faaliyetler', 'doğal sistemler', 'beşeri sistemler', 'küresel ortam',
+    ],
+  },
   {
     soruDersi: 'Türkçe',
-    adlar: ['sözcükte anlam', 'cümlede anlam', 'anlatım bozukluğu', 'yazım kuralları', 'noktalama'],
+    adlar: [
+      'sözcükte anlam', 'cümlede anlam', 'anlatım bozukluğu', 'yazım kuralları', 'noktalama',
+      // AYT edebiyat konuları (20. tur).
+      'şiir bilgisi', 'söz sanatları', 'nazım biçimleri',
+    ],
   },
-  { soruDersi: 'Yabancı Dil', adlar: ['ingilizce kelime', 'vocabulary', 'grammar'] },
+  // Nitelikli ders adları (20. tur): niteleyici + ders adı tek addır. Ayrı okununca niteleyici
+  // ad ile önündeki sonuç arasına girip "sonuç önce, ders sonda" düzenini bozuyordu
+  // ("19 doğru 1 yanlış modern fizik, …"); "fiziki coğrafya"daki "fiziki" de Fizik'in dikte
+  // bozulmasıyla, "din felsefesi" Din Kültürü ile çakışıp soruluyordu.
+  { soruDersi: 'Fizik', adlar: ['modern fizik', 'atom fiziği', 'nükleer fizik'] },
+  { soruDersi: 'Biyoloji', adlar: ['bitki biyolojisi', 'hücre biyolojisi', 'insan fizyolojisi'] },
+  { soruDersi: 'Kimya', adlar: ['anorganik kimya', 'çekirdek kimyası'] },
+  {
+    soruDersi: 'Türkçe',
+    adlar: [
+      'divan edebiyatı', 'halk edebiyatı', 'tanzimat edebiyatı', 'servetifünun edebiyatı', 'fecriati edebiyatı',
+      'milli edebiyat', 'cumhuriyet edebiyatı', 'cumhuriyet dönemi edebiyatı',
+    ],
+  },
+  { soruDersi: 'Tarih', adlar: ['islam tarihi', 'çağdaş tarih'] },
+  { soruDersi: 'Coğrafya', adlar: ['fiziki coğrafya', 'beşeri coğrafya', 'iktisadi coğrafya', 'ekonomik coğrafya', 'türkiye coğrafyası'] },
+  {
+    soruDersi: 'Felsefe',
+    adlar: ['bilgi felsefesi', 'ahlak felsefesi', 'varlık felsefesi', 'siyaset felsefesi', 'sanat felsefesi', 'din felsefesi', 'bilim felsefesi'],
+  },
+  {
+    soruDersi: 'Yabancı Dil',
+    // İngilizce yazılan dil bilgisi konuları (20. tur); Türkçe "gramer" iki dile de açıldığı için girmez.
+    adlar: [
+      'ingilizce kelime', 'vocabulary', 'grammar', 'phrasal verbs', 'relative clauses', 'cloze test', 'tenses', 'modals',
+      'conditionals', 'passive voice', 'prepositions', 'noun clauses', 'adverbial clauses', 'reading',
+    ],
+  },
 ]
 
 /**
