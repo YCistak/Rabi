@@ -787,7 +787,12 @@ function harfOkunuslari(metin: string): string {
   const ikili = `(${SAYI})\\s+([dyb])[ae]${SAG}`
   return golgedeDegistir(metin, `${ikili}\\s+${ikili}(?:\\s+${ikili})?`, (es, ozgun) => {
     const harfler = [es[2], es[4], es[6]].filter((h): h is string => h !== undefined)
-    if (new Set(harfler).size !== harfler.length) return null
+    if (new Set(harfler).size !== harfler.length) {
+      // "18 de 2 ye bir de coğrafya": üçüncü "bir de" bağlaçtır; ilk ikisi yine açılır (15. tur).
+      if (harfler.length !== 3 || es[2] === es[4] || es[5] === undefined || !es.indices?.[5]) return null
+      const kalan = ozgun(0).slice(es.indices[5][0] - es.index)
+      return `${ozgun(1)} ${UZUN_ETIKET[es[2]!]} ${ozgun(3)} ${UZUN_ETIKET[es[4]!]} ${kalan}`
+    }
     const parcalar = [[1, 2], [3, 4], [5, 6]].filter(([, h]) => es[h!] !== undefined)
     return parcalar.map(([s, h]) => `${ozgun(s!)} ${UZUN_ETIKET[es[h!]!]}`).join(' ')
   })
@@ -811,11 +816,13 @@ const CIPLAK_SONRASI_DEGIL = `(?![a-z0-9]|\\s*[/.-]\\s*\\d|\\s*'|,\\d|\\s+(?:buc
  * ikinci sayı herkesçe doğru/yanlıştır.
  */
 function ayracliSonuclar(metin: string, kip?: SesliKip): string {
-  // Tuzak taraması pahalıdır; yalnız eşleşme olunca yapılır.
-  let tuzakOnbellek: TuzakAraligi[] | null = null
-  const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(metin)))
-  const ac = (oncu: string) => (sonuc: string) =>
-    golgedeDegistir(
+  // Tuzak taraması pahalıdır; yalnız eşleşme olunca yapılır. Önbellek her geçişin kendi
+  // metnine aittir: ilk geçiş metni uzattığı için eski konumlar ikinci geçişte kayıyor,
+  // "ydt 64/10 değil 68/7 çıktı puanım 475"teki 68/7 puan tuzağıyla çakışmış sanılıyordu (15. tur).
+  const ac = (oncu: string) => (sonuc: string) => {
+    let tuzakOnbellek: TuzakAraligi[] | null = null
+    const tuzaklar = () => (tuzakOnbellek ??= tuzakSayiAraliklari(golgeCikar(sonuc)))
+    return golgedeDegistir(
       sonuc,
       `(${oncu})(\\d+)\\s*([/-])\\s*(\\d+)(?:\\s*\\3\\s*(\\d+))?${AYRAC_SONRASI_DEGIL}`,
       (es, ozgun) => {
@@ -830,6 +837,7 @@ function ayracliSonuclar(metin: string, kip?: SesliKip): string {
         return es[5] !== undefined ? `${on}${temel} ${ozgun(5)} boş` : `${on}${temel}`
       },
     )
+  }
   const ilk = ac(`${DERS_EKLI}(?:\\s*:)?\\s*|${SOL}\\d+\\s+(?:soru[a-z]*|tane)\\s+`)(metin)
   // "ydt 62/10 değil 65/8": düzeltme işaretinden sonra yeniden söylenen ayraç, açılmış
   // ayraçlı sonucun yerine geçer; aynı biçimde açılır ki düzeltme iki diziyi eşleyebilsin.
@@ -1489,6 +1497,8 @@ const DERS_ADI_SOZU = new RegExp(`^(?:${DERS_ADLARI.map(kacisla).join('|')})$`)
 // `tg` Türkiye geneli kısaltmasıdır ("3D TG-5", 13. tur).
 const YAYIN_GUCLU_ARDI = '(?:yayin\\w*|deneme\\w*|turkiye\\s+genel\\w*|tg(?![a-z])|soru\\s+banka\\w*|fasikul\\w*|kitab\\w*|kitap\\w*|foy\\w*)'
 const YAYIN_ZAYIF_ARDI = `(?:tyt|ayt|ydt|${SORU_ADLARI_DESENI})\\w*`
+/** Deneme adındaki sınav ve alan adı: "tyt", "ayt sayısal", "ayt eşit ağırlık". */
+const DENEME_SINAV_ADI = '(?:tyt|ayt|ydt|yds)\\w*(?:\\s+(?:sayisal|sozel|esit|agirlik|ea|dil|ingilizce)\\w*){0,2}'
 const YAYIN_EKI = "(?:'?(?:nin|un|in|ten|den|tan|dan|i|u|e|a|te|de|ta|da|le|la|ler\\w*|lar\\w*)|\\s+(?:ten|den|tan|dan)(?![a-z0-9]))?"
 const AYLAR = 'ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik'
 /** Sıra numarası alan sözler; "N. soru" sonuç taşıyabildiği için çözücüde ayrıca ele alınır. */
@@ -1544,6 +1554,9 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
       ardi(es, YAYIN_GUCLU_ARDI) ||
       // "ydt 3D 6. deneme": ardından sıra sayılı deneme/fasikül gelen 3D yayındır.
       ardi(es, `\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|uncu|ncu))\\s*${YAYIN_GUCLU_ARDI}`) ||
+      // "3D 4. tyt denemesine", "3D 3. ayt eşit ağırlık denemesinde": sıra sayısı ile deneme
+      // arasında sınav (ve alan) adı da olabilir (15. tur).
+      ardi(es, `\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|uncu|ncu))\\s*${DENEME_SINAV_ADI}\\s+deneme\\w*`) ||
       (ciplak3D &&
         (/^\s*:\s*\d/.test(ardiMetin) ||
           /^\s*:?\s*\d+\s*(?:d(?:ogru)?|dogr|dg)(?![a-z0-9])/.test(ardiMetin))) ||
@@ -1637,7 +1650,8 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   ekle(`${SOL}sayfa\\w*(?:\\s+\\d+(?:\\s*[-–]\\s*\\d+)?(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)|\\s+[dyb]${SAG}))+`, 'sira')
   // Yaş ve okul sınavı adedi soru sayısı değildir.
   ekle(`${SOL}\\d+\\s+yas(?:i|inda\\w*|in\\w*|im\\w*)?${SAG}`, 'sira')
-  ekle(`${SOL}\\d+\\s+(?:sinav|yazili)\\w*${SAG}(?!\\s+(?:tane|soru|dogru|yanlis|bos|net)${SAG})`, 'sira')
+  // "fen 12-4 sınav 165 dakika sürdü": ayraçlı sonucun ikinci sayısı sınav adedi değildir (15. tur).
+  ekle(`${SOL}(?<![0-9]\\s*[-/]\\s*)\\d+\\s+(?:sinav|yazili)\\w*${SAG}(?!\\s+(?:tane|soru|dogru|yanlis|bos|net)${SAG})`, 'sira')
 
   // Sıralama, puan, hedef ve geçmiş kıyas.
   ekle(`${SOL}(?:siralama\\w*\\s+(?:(?:da|de|ise|olarak|tahmin\\w*)\\s+)?)?\\d+(?:[.,]\\d+)?\\s*(?:bin|1000|k)${SAG}`, 'siralama')
@@ -1671,6 +1685,14 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz). Sınavın son
   // N dakikası da öyle ("son 15 dakika zor yetiştirdim"): süre sorusu değil, yorum.
   ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?:\\s+hic(?=\\s))?(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
+  // "bir de 25 soru çözdüm ama hangi dersti hatırlamıyorum", "20 soru daha yaptım dersini
+  // unuttum": öğrenci dersi bilmediğini söylüyor; sayı önceki derse eklenmez, sorulur (15. tur).
+  ekle(
+    `${SOL}\\d+\\s+(?:soru|tane)\\w*((?:\\s+[a-z]+){0,4}?)\\s+(?:hangi\\s+ders\\w*|ders(?:i|ini)|ne\\s+dersi\\w*)(?:\\s+[a-z]+){0,3}?\\s+(?:hatirla\\w*|unut\\w*|bilmiyor\\w*|emin\\s+degil\\w*)${SAG}`,
+    'yorum',
+    (es) => !(es[1] ?? '').trim().split(/\s+/).some((s) => s && SORU_ADI_SOZU.test(s)),
+    true,
+  )
   // "rekoru kırdım bugün 130": rekoru geçen sayı bugünündür, geçmiş değil.
   ekle(`${SOL}rekor\\w*\\s+(?:(?!(?:bugun|simdi|ama|fakat|kir|gec|ast)\\w*\\s)[a-z]+\\s+){0,2}\\d+(?:'?[a-z]+)?(?:\\s+(?:soru\\w*|tane|net\\w*))?${SAG}`, 'gecmis')
 
