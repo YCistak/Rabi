@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Check, ChevronDown, FileSpreadsheet, Mic, X } from 'lucide-react'
+import { ArrowUp, Check, ChevronDown, FileSpreadsheet, Mic, Palette, X } from 'lucide-react'
 import type { Ayarlar, PuanTuru, Sablon, SoruKaydi, TopluGrup } from '@/lib/types'
 import { dersRengi } from '@/lib/banka'
 import { sadelestir } from '@/lib/dersler'
@@ -29,10 +29,23 @@ import {
   type SohbetBirikimi,
 } from '@/lib/sesli-sohbet'
 import { useGeriKatmani } from '@/lib/geri'
+import { ANAHTARLAR, useYerelDepo } from '@/lib/depo'
+import { useGorunurAlan } from '@/lib/gorunur-alan'
+import {
+  VARSAYILAN_SOHBET_GORUNUMU,
+  sohbetGorunumunuCoz,
+  type SohbetGorunumu,
+} from '@/lib/sohbet-gorunumu'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { cn } from '@/lib/utils'
 import { Buton, useKapatmaOnayi } from '@/components/ui'
 import { BosKutusu, HataNotu, SayiKutusu, sayiya } from '@/components/ekranlar/soru-takibi'
+import {
+  KULLANICI_BALON_SINIFI,
+  RabiBalonu,
+  SohbetGorunumSecici,
+  SohbetZeminKatmani,
+} from '@/components/sohbet-gorunumu'
 
 export type DenemeBaslangici = {
   sablonId: string
@@ -134,24 +147,35 @@ function hareketAzaltilmisMi(): boolean {
   )
 }
 
-function RabiAvatari({ gizli = false }: { gizli?: boolean }) {
+function RabiAvatari({ gizli = false, buyuk = false }: { gizli?: boolean; buyuk?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        'inline-flex size-[34px] shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-primary-soft',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-primary/20 bg-primary-soft',
+        buyuk ? 'size-[46px]' : 'size-[32px]',
         gizli && 'invisible',
       )}
     >
+      {/* Kulak ucundan omza kırpım (`tavsan-tam.png`'den): yalnız yüz dar ve sıkışık duruyordu. */}
       <img
-        src="/tavsan-yuz.png"
+        src="/tavsan-avatar.png"
         alt=""
-        width={28}
-        height={28}
+        width={176}
+        height={176}
         draggable={false}
-        className="size-7 translate-y-0.5 object-contain"
+        className="size-full translate-y-[3%] object-contain"
       />
     </span>
+  )
+}
+
+function CevrimiciYazisi() {
+  return (
+    <p className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-success">
+      <span aria-hidden className="size-2 rounded-full bg-success-dolu" />
+      Çevrimiçi
+    </p>
   )
 }
 
@@ -239,7 +263,19 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const zamanlayicilarRef = useRef<number[]>([])
   const listeRef = useRef<HTMLDivElement | null>(null)
   const sonaYakinRef = useRef(true)
+  /** Liste son sona dönüşten beri kullanıcı eliyle kaydırıldı mı (`listeKaydirildi`). */
+  const kullaniciKaydirdiRef = useRef(false)
   const yaziKutusuRef = useRef<HTMLTextAreaElement | null>(null)
+  /** Balonun altındaki saat: mesaj ilk çizildiğinde yazılır, sonra sabit kalır. */
+  const saatlerRef = useRef(new Map<number, string>())
+
+  const [gorunumHam, setGorunumHam] = useYerelDepo<SohbetGorunumu>(
+    ANAHTARLAR.sohbetGorunumu,
+    VARSAYILAN_SOHBET_GORUNUMU,
+  )
+  const gorunum = sohbetGorunumunuCoz(gorunumHam)
+  const [seciciAcik, setSeciciAcik] = useState(false)
+  const gorunurAlan = useGorunurAlan()
 
   const seciliSablonIdRef = useRef<string | null>(seciliSablonId)
   seciliSablonIdRef.current = seciliSablonId
@@ -708,14 +744,57 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   useEffect(() => {
     const liste = listeRef.current
     if (!liste || !sonaYakinRef.current) return
+    // Yumuşak kayma ara karelerde sondan uzak görünür; bayrağı düşürmesin (`listeKaydirildi`).
+    kullaniciKaydirdiRef.current = false
     liste.scrollTo({ top: liste.scrollHeight, behavior: hareketAzaltilmisMi() ? 'auto' : 'smooth' })
   }, [durum.mesajlar.length, durum.araMetin, durum.bekleyenCevap, durum.birikim, ciplerAcik])
 
+  // Özet kartında açılan ders satırı (sayı kutuları) görünür alana gelsin.
+  useEffect(() => {
+    if (acikDers === null) return
+    const kare = window.requestAnimationFrame(() => {
+      listeRef.current
+        ?.querySelector('[data-acik-ders]')
+        ?.scrollIntoView({ block: 'nearest', behavior: hareketAzaltilmisMi() ? 'auto' : 'smooth' })
+    })
+    return () => window.cancelAnimationFrame(kare)
+  }, [acikDers])
+
+  /*
+    Liste kısalınca (klavye açıldı, yazı kutusu büyüdü) son mesajlar yerinde
+    kalsın: kullanıcı sondaysa yeniden sona yaslanır. Mesajlar alttan dizildiği
+    için klavye üstten keser, alttaki son konuşma görünür kalır.
+  */
+  useEffect(() => {
+    const liste = listeRef.current
+    if (!liste || typeof ResizeObserver === 'undefined') return
+    const gozlemci = new ResizeObserver(() => {
+      if (sonaYakinRef.current) liste.scrollTop = liste.scrollHeight
+    })
+    gozlemci.observe(liste)
+    return () => gozlemci.disconnect()
+  }, [])
+
+  /*
+    "Sondayım" bayrağını yalnız kullanıcının kaydırması düşürür. Kodun başlattığı
+    yumuşak kayma ve klavyeyle kısalan liste ara karelerde sondan uzak görünüp
+    bayrağı düşürüyordu; sonraki cevapta liste aşağı inmiyor, son mesaj klavyenin
+    altında kalıyordu. Kullanıcı listeye dokununca / tekerleği çevirince sayılır,
+    sona dönünce sıfırlanır.
+  */
   const listeKaydirildi = () => {
     const liste = listeRef.current
     if (!liste) return
-    sonaYakinRef.current =
-      liste.scrollHeight - liste.scrollTop - liste.clientHeight < SONA_YAKIN_PX
+    const uzaklik = liste.scrollHeight - liste.scrollTop - liste.clientHeight
+    if (uzaklik < SONA_YAKIN_PX) {
+      sonaYakinRef.current = true
+      if (uzaklik < 2) kullaniciKaydirdiRef.current = false
+    } else if (kullaniciKaydirdiRef.current) {
+      sonaYakinRef.current = false
+    }
+  }
+  const kullaniciKaydiriyor = () => {
+    kullaniciKaydirdiRef.current = true
   }
 
   // Yazı kutusu içeriğe göre 1–4 satır büyür, sonra kendi içinde kayar.
@@ -809,10 +888,27 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const canliBalon = dinleniyor && durum.araMetin.trim() !== ''
   const yaziyor = durum.bekleyenCevap > 0
   const yaziVar = yazi.trim() !== ''
+  const klavyeAcik = gorunurAlan.klavyeAcik
+  const kullaniciBalonSinifi = KULLANICI_BALON_SINIFI[gorunum.kullaniciBalonu]
+
+  const saatAl = (id: number) => {
+    let saat = saatlerRef.current.get(id)
+    if (!saat) {
+      saat = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      saatlerRef.current.set(id, saat)
+    }
+    return saat
+  }
 
   return (
     <div
-      className="katman-zemin tablet-orta-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40"
+      className="katman-zemin tablet-orta-zemin fixed inset-x-0 z-50 flex items-end justify-center bg-black/40"
+      // Katman görünür alana oturur: klavye açıkken pencere klavyenin üstünde biter (`useGorunurAlan`).
+      style={
+        gorunurAlan.yukseklik === null
+          ? { top: 0, bottom: 0 }
+          : { top: gorunurAlan.ust, height: gorunurAlan.yukseklik }
+      }
       onClick={kapat}
     >
       {kapatmaOnayi.pencere}
@@ -821,47 +917,76 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         role="dialog"
         aria-modal="true"
         aria-label="Rabi'ye anlat"
-        className="alt-pencere-girisi tablet-orta-pencere flex h-[88%] w-full max-w-md flex-col overflow-hidden rounded-t-[26px] bg-card pb-[calc(0.75rem+var(--guvenli-alt))] tablet:pb-4"
+        className={cn(
+          'alt-pencere-girisi tablet-orta-pencere sohbet-pencere relative flex w-full max-w-md flex-col overflow-hidden rounded-t-[26px]',
+          `sohbet-zemin-${gorunum.zemin}`,
+          klavyeAcik ? 'h-[calc(100%-0.5rem)]' : 'h-[88%]',
+        )}
         onClick={(e) => e.stopPropagation()}
       >
+        <SohbetZeminKatmani zemin={gorunum.zemin} />
+
         {/* Başlık: aşağı çekerek kapatma yalnız buradan (liste ve alt çubuk `data-surukleme-yok`). */}
-        <div className="shrink-0 px-4 pt-3 tablet:px-6 tablet:pt-5">
-          <div className="tablet-orta-tutamac mx-auto mb-3 h-1 w-[42px] rounded-full bg-border" />
-          <div className="flex items-center gap-2.5 pb-3">
-            <RabiAvatari />
-            <p className="font-display text-lg font-extrabold tracking-tight">Rabi</p>
-            {kip === 'deneme' ? (
-              seciliSablonAd && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSeviyeSecimAsamasi(null)
-                    setCiplerAcik((o) => !o)
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary-soft px-2.5 py-1 text-xs font-extrabold text-primary transition active:scale-95"
-                  aria-label={`Deneme türü: ${seciliSablonAd}. Değiştirmek için dokun.`}
-                >
-                  <span>{seciliSablonAd}</span>
-                  <ChevronDown
-                    size={13}
-                    strokeWidth={2.5}
-                    aria-hidden
-                    className={cn('transition-transform duration-200', ciplerAcik && 'rotate-180')}
-                  />
-                </button>
-              )
-            ) : (
-              gunEtiketi && (
-                <p className="text-[12.5px] font-bold text-muted-foreground/70">{gunEtiketi}</p>
-              )
-            )}
+        <div className="sohbet-yuzey relative z-10 shrink-0 border-b border-border/70 px-4 pt-2.5 tablet:px-6 tablet:pt-5">
+          <div className="tablet-orta-tutamac mx-auto mb-2.5 h-1 w-[42px] rounded-full bg-border" />
+          <div className="flex items-center gap-3 pb-3">
+            <span className="relative shrink-0">
+              <RabiAvatari buyuk />
+              {/* Sohbet havası için "çevrimiçi" noktası; Rabi cihazda çalışır, ağ durumunu göstermez. */}
+              <span
+                aria-hidden
+                className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-card bg-success-dolu"
+              />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col items-start">
+              <p className="font-display text-[17px] font-extrabold leading-tight tracking-tight">
+                Rabi
+              </p>
+              {kip === 'deneme' ? (
+                seciliSablonAd ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeviyeSecimAsamasi(null)
+                      setCiplerAcik((o) => !o)
+                    }}
+                    className="relative mt-0.5 inline-flex max-w-full items-center gap-1 rounded-lg border after:absolute after:-inset-x-1 after:-inset-y-3 border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary transition active:scale-95"
+                    aria-label={`Deneme türü: ${seciliSablonAd}. Değiştirmek için dokun.`}
+                  >
+                    <span className="truncate">{seciliSablonAd}</span>
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2.5}
+                      aria-hidden
+                      className={cn('shrink-0 transition-transform duration-200', ciplerAcik && 'rotate-180')}
+                    />
+                  </button>
+                ) : (
+                  <CevrimiciYazisi />
+                )
+              ) : (
+                <CevrimiciYazisi />
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                // Klavye açıksa önce kapansın: seçici klavyeyle kısalmış pencereye sıkışıyordu.
+                yaziKutusuRef.current?.blur()
+                setSeciciAcik(true)
+              }}
+              aria-label="Sohbet görünümü"
+              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition after:absolute after:-inset-[3px] active:scale-95 active:bg-muted"
+            >
+              <Palette size={17} strokeWidth={2.3} aria-hidden />
+            </button>
             <button
               type="button"
               onClick={() => (kaydedilecekVar ? kapatmaOnayi.sor(kapat) : kapat())}
               aria-label="Kapat"
-              className="ml-auto inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl bg-muted/70 text-muted-foreground active:bg-muted"
+              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition after:absolute after:-inset-[3px] active:scale-95 active:bg-muted"
             >
-              <X size={16} strokeWidth={2.4} aria-hidden />
+              <X size={17} strokeWidth={2.4} aria-hidden />
             </button>
           </div>
         </div>
@@ -870,36 +995,82 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
           ref={listeRef}
           data-surukleme-yok
           onScroll={listeKaydirildi}
+          onTouchStart={kullaniciKaydiriyor}
+          onWheel={kullaniciKaydiriyor}
+          onPointerDown={kullaniciKaydiriyor}
+          onKeyDown={kullaniciKaydiriyor}
           aria-live="polite"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-border px-4 pt-4 pb-3 tablet:px-6"
+          className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-3 tablet:px-6"
         >
-          <div className="flex flex-col gap-2">
+          {/*
+            Mesajlar alttan dizilir: Rabi sol altta, öğrenci sağ altta başlar, eskiler
+            yukarı itilir. Klavye açılınca üstten kesilir, son konuşma görünür kalır.
+          */}
+          <div className="flex min-h-full flex-col justify-end gap-2">
+            <div className="flex justify-center pb-1">
+              <span className="sohbet-yuzey rounded-full border border-border/60 px-3 py-1 text-[11.5px] font-extrabold text-muted-foreground">
+                {gunEtiketi ?? 'Bugün'}
+              </span>
+            </div>
+
             {durum.mesajlar.map((mesaj, i) => {
+              const saat = saatAl(mesaj.id)
               if (mesaj.kim === 'kullanici') {
                 return (
                   <div key={mesaj.id} className="flex justify-end pt-1">
-                    <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white">
-                      {mesaj.metin}
-                    </p>
+                    <div
+                      className={cn(
+                        'min-w-0 max-w-[80%] rounded-[18px] rounded-br-[4px] px-3.5 pt-2 pb-1.5 text-white',
+                        kullaniciBalonSinifi,
+                      )}
+                    >
+                      <p className="whitespace-pre-wrap text-[14.5px] font-semibold leading-snug [overflow-wrap:anywhere]">
+                        <span className="sr-only">Sen: </span>
+                        {mesaj.metin}
+                      </p>
+                      <span className="rakam mt-0.5 block text-right text-[10.5px] font-bold text-white">
+                        {saat}
+                      </span>
+                    </div>
                   </div>
                 )
               }
               const sonraki = durum.mesajlar[i + 1]
               // Avatar ardışık Rabi balonlarının yalnız sonuncusunun yanında.
               const avatarGizli = sonraki?.kim === 'rabi' || (sonraki === undefined && yaziyor)
+              // Üstten taşan süs (yaprak, bant) bir önceki Rabi balonuna binmesin.
+              const ustSusPayi =
+                !avatarGizli && gorunum.rabiBalonu !== 'sade' && durum.mesajlar[i - 1]?.kim === 'rabi'
               return (
-                <div key={mesaj.id} className="flex items-end gap-2.5">
+                <div key={mesaj.id} className={cn('flex items-end gap-2', ustSusPayi && 'pt-1')}>
                   <RabiAvatari gizli={avatarGizli} />
-                  <p className="max-w-[78%] rounded-[18px] rounded-bl-[4px] border border-border bg-muted px-3.5 py-2.5 text-[15px] font-extrabold leading-snug text-foreground">
-                    {mesaj.metin}
-                  </p>
+                  <RabiBalonu
+                    bicim={gorunum.rabiBalonu}
+                    susle={!avatarGizli}
+                    className="max-w-[78%]"
+                  >
+                    <p className="whitespace-pre-wrap text-[15px] font-extrabold leading-snug text-foreground [overflow-wrap:anywhere]">
+                      <span className="sr-only">Rabi: </span>
+                      {mesaj.metin}
+                    </p>
+                    <span className="rakam mt-0.5 block text-[10.5px] font-bold text-muted-foreground">
+                      {saat}
+                    </span>
+                  </RabiBalonu>
                 </div>
               )
             })}
 
             {canliBalon && (
               <div className="flex justify-end pt-1">
-                <p className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-br-[4px] bg-primary-parlak px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white">
+                <p
+                  // Canlı dikte her kelimede değişir; ekran okuyucuyu boğmasın.
+                  aria-live="off"
+                  className={cn(
+                    'min-w-0 max-w-[80%] whitespace-pre-wrap rounded-[18px] [overflow-wrap:anywhere] rounded-br-[4px] px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white',
+                    kullaniciBalonSinifi,
+                  )}
+                >
                   {durum.araMetin}
                   {durum.dinleme === 'dinliyor' && <span aria-hidden className="sohbet-imlec" />}
                 </p>
@@ -907,9 +1078,15 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             )}
 
             {yaziyor && (
-              <div className="flex items-end gap-2.5" aria-label="Rabi yazıyor">
+              <div
+                className={cn(
+                  'flex items-end gap-2',
+                  gorunum.rabiBalonu !== 'sade' && durum.mesajlar.at(-1)?.kim === 'rabi' && 'pt-1',
+                )}
+                aria-label="Rabi yazıyor"
+              >
                 <RabiAvatari />
-                <span className="inline-flex items-center gap-1 rounded-[18px] rounded-bl-[4px] border border-border bg-muted px-3.5 py-3.5">
+                <RabiBalonu bicim={gorunum.rabiBalonu} className="inline-flex items-center gap-1 !py-3.5">
                   {[0, 1, 2].map((n) => (
                     <span
                       key={n}
@@ -918,12 +1095,12 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                       style={{ animationDelay: `${n * 0.15}s` }}
                     />
                   ))}
-                </span>
+                </RabiBalonu>
               </div>
             )}
 
             {kip === 'deneme' && ciplerAcik && (
-              <div className="flex flex-wrap gap-2 pl-[44px] pt-1 pb-1">
+              <div className="flex flex-wrap gap-2 pl-[40px] pt-1 pb-1">
                 {seviyeSecimAsamasi === null &&
                   secenekler.map((s) => {
                     const ad = s.id === 'okul' ? 'Seviye Tespit' : s.ad
@@ -940,7 +1117,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                           }
                         }}
                         className={cn(
-                          'flex h-10 items-center rounded-xl border px-3.5 text-[13px] font-bold transition active:scale-95',
+                          'flex h-11 items-center rounded-xl border px-3.5 text-[13px] font-bold transition active:scale-95',
                           secili
                             ? 'border-[1.5px] border-primary-parlak bg-primary-soft font-extrabold text-primary'
                             : 'border-border bg-card text-foreground active:bg-muted',
@@ -960,7 +1137,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                         type="button"
                         onClick={() => seviyeSinifSec(s)}
                         className={cn(
-                          'flex h-10 items-center rounded-xl border px-3.5 text-[13px] font-bold transition active:scale-95',
+                          'flex h-11 items-center rounded-xl border px-3.5 text-[13px] font-bold transition active:scale-95',
                           oneri
                             ? 'border-primary/40 bg-primary-soft/35 font-extrabold text-foreground'
                             : 'border-border bg-card text-foreground active:bg-muted',
@@ -977,7 +1154,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                       key={alan.id}
                       type="button"
                       onClick={() => seviyeAlanSec(seviyeSecimAsamasi.sinif, alan.id, alan.ad)}
-                      className="flex h-10 items-center rounded-xl border border-border bg-card px-3.5 text-[13px] font-bold text-foreground transition active:scale-95 active:bg-muted"
+                      className="flex h-11 items-center rounded-xl border border-border bg-card px-3.5 text-[13px] font-bold text-foreground transition active:scale-95 active:bg-muted"
                     >
                       {alan.ad}
                     </button>
@@ -986,7 +1163,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             )}
 
             {kaydedilecekVar && (
-              <div className="mt-2 rounded-[22px] border border-border p-3">
+              <div aria-live="off" className="mt-2 rounded-[22px] border border-border bg-card p-3">
                 {kip === 'soru' && sorular.length > 0 && (
                   <div className="flex flex-col gap-2">
                     <span className="px-0.5 text-[11.5px] font-extrabold uppercase tracking-wider text-muted-foreground">
@@ -1003,6 +1180,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                       return (
                         <div
                           key={satir.ders}
+                          data-acik-ders={acik || undefined}
                           className={cn(
                             'rounded-[18px] border border-border bg-muted/35 p-2.5 transition-colors',
                             (asim || sifir) && 'border-danger/50',
@@ -1032,7 +1210,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                                 <span
                                   className={cn(
                                     'text-xs font-extrabold',
-                                    satir.dogru > 0 ? 'text-success' : 'text-muted-foreground/60',
+                                    satir.dogru > 0 ? 'text-success' : 'text-muted-foreground',
                                   )}
                                 >
                                   {satir.dogru}D
@@ -1040,7 +1218,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                                 <span
                                   className={cn(
                                     'text-xs font-extrabold',
-                                    satir.yanlis > 0 ? 'text-danger' : 'text-muted-foreground/60',
+                                    satir.yanlis > 0 ? 'text-danger' : 'text-muted-foreground',
                                   )}
                                 >
                                   {satir.yanlis}Y
@@ -1052,7 +1230,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                               type="button"
                               aria-label={`${satir.ders} satırını kaldır`}
                               onClick={() => soruKaldir(satir.ders)}
-                              className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 active:bg-danger-soft active:text-danger"
+                              className="relative relative inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 after:absolute after:-inset-[7px] after:absolute after:-inset-[7px] active:bg-danger-soft active:text-danger"
                             >
                               <X size={15} aria-hidden />
                             </button>
@@ -1113,7 +1291,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                           type="button"
                           aria-label="Denemeyi kaldır"
                           onClick={denemeKaldir}
-                          className="-mr-1 inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 active:bg-danger-soft active:text-danger"
+                          className="-mr-1 relative relative inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 after:absolute after:-inset-[7px] after:absolute after:-inset-[7px] active:bg-danger-soft active:text-danger"
                         >
                           <X size={15} aria-hidden />
                         </button>
@@ -1128,9 +1306,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                             return (
                               <span
                                 key={okunan.dersId}
-                                className="rakam inline-flex items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
+                                className="rakam inline-flex min-w-0 max-w-full items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 py-1 text-xs font-bold text-foreground"
                               >
-                                <span>{dersAdi}</span>
+                                <span className="min-w-0 truncate">{dersAdi}</span>
                                 <span className="text-success">{okunan.dogru}D</span>
                                 <span className="text-danger">{okunan.yanlis}Y</span>
                               </span>
@@ -1172,14 +1350,20 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 >
                   {anaButonMetni}
                 </Buton>
-                {kayitHatasi && <p role="alert" className="text-sm text-danger">{kayitHatasi}</p>}
+                {kayitHatasi && <p role="alert" className="mt-2 text-sm text-danger">{kayitHatasi}</p>}
               </div>
             )}
           </div>
         </div>
 
         {/* Alt çubuk: dinlerken ses dalgası + süre + Bitir; değilken yazı kutusu + mikrofon/gönder. */}
-        <div data-surukleme-yok className="shrink-0 px-3 pt-2 tablet:px-5">
+        <div
+          data-surukleme-yok
+          className={cn(
+            'sohbet-yuzey relative z-10 shrink-0 border-t border-border/70 px-3 pt-2 tablet:px-5',
+            klavyeAcik ? 'pb-2' : 'pb-[calc(0.75rem+var(--guvenli-alt))] tablet:pb-4',
+          )}
+        >
           {dinleniyor ? (
             <div className="flex items-center gap-2.5 rounded-3xl border border-border bg-background py-1.5 pr-1.5 pl-2.5">
               <span
@@ -1226,7 +1410,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 onClick={dinlemeyiBitir}
                 disabled={durum.dinleme !== 'dinliyor'}
                 className={cn(
-                  'inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-colors disabled:opacity-60',
+                  'relative inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 after:absolute after:inset-x-0 after:-inset-y-px text-sm font-extrabold transition-colors disabled:opacity-60',
                   durum.araMetin.trim() !== ''
                     ? 'bg-primary-parlak text-white'
                     : 'bg-primary-soft text-primary',
@@ -1254,7 +1438,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 placeholder={turSecilmedi ? 'Önce deneme türünü seç' : 'Yaz ya da konuş'}
                 aria-label="Mesaj"
                 className={cn(
-                  'min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground/80',
+                  'min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground',
                   turSecilmedi && 'cursor-not-allowed opacity-50',
                 )}
               />
@@ -1265,7 +1449,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                   disabled={!yaziVar || turSecilmedi}
                   aria-label="Gönder"
                   className={cn(
-                    'inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition active:scale-95 disabled:opacity-40',
+                    'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition after:absolute after:-inset-0.5 active:scale-95 disabled:opacity-40',
                     turSecilmedi && 'cursor-not-allowed opacity-40',
                   )}
                 >
@@ -1280,7 +1464,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                   }}
                   aria-label="Konuşarak anlat"
                   className={cn(
-                    'inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition active:scale-95',
+                    'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition after:absolute after:-inset-0.5 active:scale-95',
                     turSecilmedi && 'cursor-not-allowed opacity-40',
                   )}
                 >
@@ -1290,6 +1474,14 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             </div>
           )}
         </div>
+
+        {seciciAcik && (
+          <SohbetGorunumSecici
+            gorunum={gorunum}
+            degistir={(yeni) => setGorunumHam((o) => ({ ...sohbetGorunumunuCoz(o), ...yeni }))}
+            kapat={() => setSeciciAcik(false)}
+          />
+        )}
       </div>
     </div>
   )

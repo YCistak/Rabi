@@ -288,6 +288,26 @@ body {
   --ters: #1b1a19;
   --ters-yazi: #f8f8f7;
   /*
+    "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`): arka planlar ve
+    Rabi'nin süslü balonları.
+  */
+  --sohbet-bahce: #f9f8f6;
+  --sohbet-bahce-desen: rgb(27 26 25 / 0.07);
+  --sohbet-defter: #fcfcfa;
+  --sohbet-defter-cizgi: rgb(39 91 145 / 0.09);
+  --sohbet-havuc-balon: #fde6d6;
+  --sohbet-havuc-kenar: #f3b48f;
+  --sohbet-yaprak-balon: #e7f2df;
+  --sohbet-yaprak-kenar: #a9cf98;
+  --sohbet-yaprak: #4f8a3f;
+  --sohbet-not-balon: #fff3b8;
+  --sohbet-not-kenar: #ecd77a;
+  --sohbet-bant: rgb(217 98 47 / 0.28);
+  /* Öğrencinin turuncu balonu: beyaz yazıyla ≥ 4,5 olan en canlı turuncu.
+     `--primary-parlak` (3,7) gövde yazısında okunmuyordu, `--primary-derin`
+     Tuğla balonuyla karışıyordu. */
+  --sohbet-turuncu-balon: #c4501f;
+  /*
     Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
     çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
     bir tona döner; renkliler koyu zeminde okunacak kadar açılır. Vurgulayıcı
@@ -584,6 +604,19 @@ body {
   /* Ters balon koyu zeminde açık: tersine çevrilmiş yüzey yine ters kalır. */
   --ters: #f2ebe4;
   --ters-yazi: #1a1612;
+  --sohbet-bahce: #1f1a16;
+  --sohbet-bahce-desen: rgb(242 160 120 / 0.08);
+  --sohbet-defter: #201c18;
+  --sohbet-defter-cizgi: rgb(127 176 255 / 0.08);
+  --sohbet-havuc-balon: #44291b;
+  --sohbet-havuc-kenar: #7a4128;
+  --sohbet-yaprak-balon: #23301e;
+  --sohbet-yaprak-kenar: #3f5e33;
+  --sohbet-yaprak: #7fbf6a;
+  --sohbet-not-balon: #3a331a;
+  --sohbet-not-kenar: #6a5b25;
+  --sohbet-bant: rgb(242 140 98 / 0.3);
+  --sohbet-turuncu-balon: #c4501f;
   --murekkep-kursun: #ece4da;
   --murekkep-kirmizi: #ff7a66;
   --murekkep-mavi: #7fb0ff;
@@ -3177,6 +3210,10 @@ body {
   padding-bottom: 1.5rem;
   box-shadow: 0 24px 60px rgba(27, 26, 25, 0.22);
 }
+/* Sohbetin alt çubuğu pencerenin kenarına oturur; alt dolgu altında boş şerit bırakıyordu. */
+:root[data-yerlesim='tablet'] .tablet-orta-pencere.sohbet-pencere {
+  padding-bottom: 0;
+}
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
 }
@@ -3328,6 +3365,64 @@ body {
 
 .sohbet-nokta {
   animation: sohbetNokta 1.2s ease-in-out infinite;
+}
+
+/*
+  "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`). Zemin bütün
+  pencereye verilir; başlık ve alt çubuk yarı saydam yüzeyle üstünde yüzer.
+  Desen `mask` ile çiziliyor: rengi değişkenden gelsin, iki temaya da uysun.
+*/
+.sohbet-zemin-sade {
+  background: var(--card);
+}
+.sohbet-zemin-bahce {
+  background-color: var(--sohbet-bahce);
+}
+.sohbet-zemin-bahce .sohbet-desen {
+  background-color: var(--sohbet-bahce-desen);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 32c5-4 12-4 16 0l-8 26z'/%3E%3Cpath d='M30 46l3 1M28 40l4 1'/%3E%3Cpath d='M32 30l-4-10M32 30l0-11M32 30l5-9'/%3E%3Cpath d='M92 26c6-3 12-3 18 0v22c-6-3-12-3-18 0zM110 26c6-3 12-3 18 0v22c-6-3-12-3-18 0z'/%3E%3Cpath d='M20 128l28-28 7 7-28 28h-7zM44 104l7 7'/%3E%3Cpath d='M108 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Ccircle cx='70' cy='76' r='2'/%3E%3Ccircle cx='138' cy='72' r='2'/%3E%3Ccircle cx='76' cy='138' r='2'/%3E%3Cpath d='M64 12c3 3 3 7 0 10M132 128c-4 1-7 4-7 8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 32c5-4 12-4 16 0l-8 26z'/%3E%3Cpath d='M30 46l3 1M28 40l4 1'/%3E%3Cpath d='M32 30l-4-10M32 30l0-11M32 30l5-9'/%3E%3Cpath d='M92 26c6-3 12-3 18 0v22c-6-3-12-3-18 0zM110 26c6-3 12-3 18 0v22c-6-3-12-3-18 0z'/%3E%3Cpath d='M20 128l28-28 7 7-28 28h-7zM44 104l7 7'/%3E%3Cpath d='M108 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Ccircle cx='70' cy='76' r='2'/%3E%3Ccircle cx='138' cy='72' r='2'/%3E%3Ccircle cx='76' cy='138' r='2'/%3E%3Cpath d='M64 12c3 3 3 7 0 10M132 128c-4 1-7 4-7 8'/%3E%3C/svg%3E");
+  -webkit-mask-size: 150px 150px;
+  mask-size: 150px 150px;
+}
+.sohbet-zemin-defter {
+  background-color: var(--sohbet-defter);
+  background-image:
+    linear-gradient(var(--sohbet-defter-cizgi) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sohbet-defter-cizgi) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/*
+  Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. Önce düz
+  kart rengi: eski WebView `color-mix`i tanımıyor, bildirim düşünce yüzey
+  tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de kaydırırken
+  yeniden bulanıklaştırma takıltıyor (alt menüdeki aynı karar).
+*/
+.sohbet-yuzey {
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+}
+:root[data-platform='ios'] .sohbet-yuzey {
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.rabi-balon-sade {
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.rabi-balon-havuc {
+  background: var(--sohbet-havuc-balon);
+  border: 1.5px solid var(--sohbet-havuc-kenar);
+}
+.rabi-balon-yaprak {
+  background: var(--sohbet-yaprak-balon);
+  border: 1.5px solid var(--sohbet-yaprak-kenar);
+}
+.rabi-balon-not {
+  background: var(--sohbet-not-balon);
+  border: 1px solid var(--sohbet-not-kenar);
 }
 
 @media (prefers-reduced-motion: reduce) {
