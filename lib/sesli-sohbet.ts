@@ -67,6 +67,16 @@ export type SohbetNiyeti =
   | 'bekle'
   | 'kayit'
   | 'net'
+  | 'sil'
+  | 'kapatma'
+  | 'ozet'
+  | 'sitem'
+  | 'duzelt'
+  | 'gecmis'
+  | 'hedef'
+  | 'tur'
+  | 'bos'
+  | 'okut'
 
 /** Her niyetin cevap ailesi; cümleler `lib/sesli-cevap-havuzu.ts` içindedir. */
 const SOHBET_AILESI: Record<SohbetNiyeti, CevapAilesi> = {
@@ -86,6 +96,18 @@ const SOHBET_AILESI: Record<SohbetNiyeti, CevapAilesi> = {
   bekle: 'bekle',
   kayit: 'kayit',
   net: 'net',
+  // Rabi'ye istek ve sorular (12. tur): Rabi sohbetten kayıt silemez, birikimi göremez;
+  // yapamadığını uydurmaz, işin yapıldığı yeri söyler.
+  sil: 'sil',
+  kapatma: 'kapatma',
+  ozet: 'ozet',
+  sitem: 'sitem',
+  duzelt: 'duzelt',
+  gecmis: 'gecmis',
+  hedef: 'hedef',
+  tur: 'tur',
+  bos: 'bos',
+  okut: 'okut',
 }
 
 /** Deneme kipinde aynı niyetin denemeye uygun ailesi; olmayanlar genel aileyi kullanır. */
@@ -97,6 +119,15 @@ const DENEME_SOHBET_AILESI: Partial<Record<SohbetNiyeti, CevapAilesi>> = {
   gec: 'denemeGec',
   kayit: 'denemeKayit',
   net: 'denemeNet',
+  sil: 'denemeSil',
+  kapatma: 'denemeKapatma',
+  sitem: 'denemeSitem',
+  duzelt: 'denemeDuzelt',
+  gecmis: 'denemeGecmis',
+  hedef: 'denemeHedef',
+  tur: 'denemeTur',
+  bos: 'denemeBos',
+  okut: 'denemeOkut',
 }
 
 /**
@@ -144,7 +175,7 @@ const VEDA_SOZU =
   /(?:gorusuruz|iyi geceler|bay bay|hosca kal|\bkactim\b|\bkaciyorum\b|\bkacayim\b|\bgidiyorum\b|\bgitmem lazim\b|\byatiyorum\b|\bbye\b)/
 const SELAM_SOZU = /(?:merhaba|selam|naber|\bhey\b|gunaydin|iyi aksamlar|\babi\b|\bkanka\b|\bhocam\b|\bslm\b|\bmrb\b|\bmrhb\b)/
 const BITTI_KAPANISI =
-  '(?:(?:bugunluk\\s+|simdilik\\s+)?(?:bu|o)\\s+kadar(?:di)?(?:\\s+yeter)?|bitti|baska(?:\\s+(?:bir\\s+sey|ders|soru))?\\s+yok|(?:yok|hayir)\\s+baska(?:\\s+(?:bir\\s+sey|ders|soru))?|hepsi\\s+bu(?:\\s+kadar)?|yok(?:\\s+yok)?|hayir)'
+  '(?:(?:bugunluk\\s+|simdilik\\s+)?(?:bu|o)\\s+kadar(?:di)?(?:\\s+yeter)?|(?:bugunluk\\s+|simdilik\\s+)?bitti|baska(?:\\s+(?:bir\\s+sey|ders|soru))?\\s+yok|(?:yok|hayir)\\s+baska(?:\\s+(?:bir\\s+sey|ders|soru))?|hepsi\\s+bu(?:\\s+kadar)?|yok(?:\\s+yok)?|hayir)'
 // İki kapanış art arda da gelir: "şimdilik bu kadar başka soru yok", "başka bir şey yok bugünlük bu kadar".
 const BITTI_SOZU = new RegExp(
   `^(?:(?:tamam|peki|evet|yok|hayir|simdilik|bugunluk|su an|yani|ee+)\\s+){0,2}${BITTI_KAPANISI}(?:\\s+${BITTI_KAPANISI})?$`,
@@ -178,7 +209,49 @@ function adListesiYokMu(sade: string): boolean {
 /** "Kaydettin mi?", "yazdın mı hepsini": kaydın durumunu soruyor. */
 const KAYIT_SORUSU = /\b(?:kaydett?|yazd|ekled|not ald|isled)(?:in|iniz) m[iu]\b|\b(?:kaydedildi|kaydoldu|yazildi|eklendi) m[iu]\b/
 /** "Kaç net yaptım sence?": neti Rabi'ye soruyor. */
-const NET_SORUSU = /\bkac net\b|\bnetim kac\b/
+const NET_SORUSU = /\bkac net\b|\bnetim kac\b|\bnet\w* (?:\w+ ){0,2}hesapl\w*/
+
+/*
+ * Rabi'ye istek ve sorular (sesli-konusma-kaliplari.md → SOHBET, 12. tur). Hepsi sayısız
+ * mesajda geçerlidir; sayı varsa takip/düzeltme kurallarına bırakılır.
+ */
+/** "kaydetmeden kapatırsam gider mi", "kaydetmeden çıkarsam silinir mi". */
+const KAPATMA_SORUSU = /\bkaydet\w*m[ea]d[ea]n (?:\w+ )?(?:kapat|cik)\w*|\b(?:kapat|cik)\w*s[ea]m (?:\w+ ){0,2}(?:gider|silin|kaybol)\w*/
+/** "dünkünü sil", "son eklediğimi silebilir misin", "hepsini temizle", "iptal eder misin". */
+const SIL_ISTEGI = /\b(?:sil|silebilir|silsene|siler|temizle|kaldir|iptal|vazgec)\w*/
+/** "kaç soru yazdın", "az önce ne kaydettin", "hangi dersleri ekledin", "toplam kaç soru oldu", "hangi dersler eksik kaldı". */
+const OZET_SORUSU =
+  /\b(?:kac|ne|neler|hangi\w*)\b(?: \w+){0,3} (?:yazdin|kaydettin|ekledin|aldin|girdin|oldu|eksik)\b|\blistele\w*/
+/** "neden anlamadın", "beni hep yanlış anlıyorsun", "sesimi neden kesiyorsun". */
+const SITEM_SOZU = /\b(?:neden|niye|nicin)\b(?: \w+){0,3} (?:anla\w*|kes\w*|duy\w*)|\byanlis anl\w*/
+/** "nasıl düzeltebilirim", "düzeltebilir miyim". */
+const DUZELT_SORUSU = /\bnasil (?:\w+ )?(?:duzelt|degistir)\w*|\bduzelt\w* (?:m[iu]|miyim|misin|nasil)\b/
+/** "dünkü kayıtlarımı görebilir miyim", "önceki denememle kıyaslar mısın". */
+const GECMIS_SORUSU = /\b(?:dunku\w*|onceki\w*|gecen\w*|eski\w*)\b(?: \w+){0,3} (?:gor|bak|kiyas|karsilastir|goster)\w*/
+/** "hedefime ne kadar kaldı", "hedefim kaç". */
+const HEDEF_SORUSU = /\bhedef\w*\b(?: \w+){0,2} (?:kaldi|kac|ne kadar|tamam m[iu])\b/
+/** "deneme türünü değiştirebilir miyim". */
+const TUR_SORUSU = /\b(?:tur|turu|turunu|sablon\w*)\b(?: \w+)? degis\w*/
+/** "boşları da söylemem gerekiyor mu". */
+const BOS_SORUSU = /\bbos\w*\b(?: \w+){0,2} (?:soyle|gerek|yaz|gir)\w*(?: \w+)? m[iu]\b/
+/** "karneyi okutup girebilir miyim", "kâğıdı tarasam olur mu". */
+const OKUT_SORUSU = /\b(?:karne\w*|kagid\w*|kagit\w*|optig\w*|optik\w*|sonuc belges\w*)\b(?: \w+){0,2} (?:okut|tara|fotograf)\w*|\bokut\w* (?:\w+ )?m[iu]\b/
+
+/** Sayısız istek/soru mesajının niyeti; sıra önemlidir (kapatma sorusu "silinir" de içerir). */
+function istekNiyeti(sade: string): SohbetNiyeti | null {
+  if (/\d/.test(sade)) return null
+  if (KAPATMA_SORUSU.test(sade)) return 'kapatma'
+  if (TUR_SORUSU.test(sade)) return 'tur'
+  if (OKUT_SORUSU.test(sade)) return 'okut'
+  if (DUZELT_SORUSU.test(sade)) return 'duzelt'
+  if (SIL_ISTEGI.test(sade)) return 'sil'
+  if (BOS_SORUSU.test(sade)) return 'bos'
+  if (HEDEF_SORUSU.test(sade)) return 'hedef'
+  if (GECMIS_SORUSU.test(sade)) return 'gecmis'
+  if (SITEM_SOZU.test(sade)) return 'sitem'
+  if (OZET_SORUSU.test(sade)) return 'ozet'
+  return null
+}
 
 /**
  * Baştaki ve sondaki hitabı ("rabi kaydettin mi", "kaydettin mi rabi") atar: başa/sona
@@ -202,6 +275,8 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
   }
   const sade = hitapsiz(sohbetSade(metin))
   if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || SORU_YOK.test(sade) || OLUMSUZ_CALISMA.test(sade) || adListesiYokMu(sade)) return 'cozmedim'
+  const istek = istekNiyeti(sade)
+  if (istek) return istek
   if (MORAL_SOZU.test(sade)) return 'moral'
   if (YARDIM_SOZU.test(sade)) return 'yardim'
   if (KAYIT_SORUSU.test(sade)) return 'kayit'
@@ -236,6 +311,7 @@ function gelecekZamanMi(metin: string): boolean {
 /** Yalnız sohbet edilen (veri taşımayan) cümlede kalan niyetler; veri özetinin başına gelmez. */
 const YALNIZ_VERISIZ_NIYETLER: ReadonlySet<SohbetNiyeti> = new Set([
   'cozmedim', 'moral', 'yardim', 'onay', 'bitti', 'plan', 'bilmiyorum', 'gec', 'bekle', 'kayit', 'net',
+  'sil', 'kapatma', 'ozet', 'sitem', 'duzelt', 'gecmis', 'hedef', 'tur', 'bos', 'okut',
 ])
 
 /**
@@ -293,6 +369,8 @@ function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, k
     }
   }
   if (niyet === 'bekle' && /\bbuldum\b/.test(sade)) aile = 'bekleBuldum'
+  // "Sesimi neden kesiyorsun": dinlemeyi telefon keser; kısa parça ya da yazı önerilir.
+  if (niyet === 'sitem' && /\b(?:ses\w*|kes\w*|duy\w*)\b/.test(sade)) aile = 'sitemSes'
   if (niyet === 'plan' && kip !== 'deneme' && denemeSozu) aile = 'denemePlaniSoruKipinde'
   // Birikimi bilen cevaplar: boş özette ‘Kaydet’ten söz edilmez, kaydedilmemiş sayı varken
   // vedada hatırlatılır, denemede net söylenen derslerden hesaplanır.
@@ -593,7 +671,14 @@ function cevapBalonlari(cozum: SesliCozum, secenek: RabiCevabiSecenegi): string[
 
   if (!anlasilanVar) {
     if (denemedeYokUyarisi || fazlaSoruUyarisi) return [[denemedeYokUyarisi, fazlaSoruUyarisi].filter(Boolean).join(' ')]
-    const niyetMetni = niyet ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip, niyetEki) : ''
+    // "Hedefime ne kadar kaldı": kalan sayı Soru Takibi'nden geliyorsa söylenir, yoksa uydurulmaz.
+    const hedefKalani = niyet === 'hedef' && typeof secenek.hedefeKalan === 'number' ? secenek.hedefeKalan : null
+    const niyetMetni =
+      hedefKalani !== null
+        ? hedefKalani > 0
+          ? cevapUret('hedefKalan', sira, tohum, { kalan: hedefKalani })
+          : cevapUret('hedefBitti', sira, tohum)
+        : niyet ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip, niyetEki) : ''
     const planMetni = plan && !YALNIZ_VERISIZ_NIYETLER.has(niyet!) ? niyetCevabi('plan', secenek.mesajSirasi, secenek.metin, secenek.kip) : ''
     const eksik = secenek.metin
       ? eksikBilgiSorusu(secenek.metin, secenek.kip, secenek.sablonlar, cozum.deneme?.sablonId, sira, secenek.baglam)

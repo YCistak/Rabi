@@ -153,7 +153,7 @@ for (const ekAd of EK_ADLAR) for (const ad of ekAd.adlar) ekle(ad, ekAd)
  * anlama gelmeyen bozulmalar buraya girer ("fiziksel" gibi gerçek sözcükler girmez).
  */
 const YANLIS_DUYULAN_ADLAR: readonly { adlar: readonly string[]; soruDersi: string; dersKimlikleri: readonly string[] }[] = [
-  { adlar: ['biyolojik', 'biyolji', 'biyaloji', 'bioloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
+  { adlar: ['biyolojik', 'biyolji', 'biyolij', 'biyaloji', 'bioloji'], soruDersi: 'Biyoloji', dersKimlikleri: ['biyoloji'] },
   // "proplem", "problen", "jeometri": yazarken ve dikte ederken ünsüzü kayan biçimler; hiçbiri Türkçe sözcük değildir.
   {
     adlar: ['geometrik', 'geomatri', 'matamatik', 'matemetik', 'matematk', 'matametik', 'matemitik', 'jeometri', 'geometi', 'proplem', 'problen'],

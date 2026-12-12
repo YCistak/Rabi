@@ -237,3 +237,22 @@ describe('akış — düzeltme', () => {
     ])
   })
 })
+
+describe('akış — istek cevapları (12. tur)', () => {
+  it('"hedefime ne kadar kaldı": kalan bu sohbetteki sorular düşülerek söylenir, bilinmiyorsa uydurulmaz', () => {
+    const secenek = { sablonlar, varsayilanSablonId: 'tyt', kip: 'soru' as const, gunlukHedefeKalan: 50 }
+    const ilk = sohbetAdimi(BOS_SOHBET, 'matematik 30 soru', { ...secenek, mesajSirasi: 0 })
+    const soru = sohbetAdimi(ilk.durum, 'bugünkü hedefime ne kadar kaldı', { ...secenek, mesajSirasi: 1 }).cevap
+    expect(ailedenMi(soru[0]!, 'hedefKalan', { kalan: 20 }), soru[0]).toBe(true)
+    const tamam = sohbetAdimi(ilk.durum, 'bugünkü hedefime ne kadar kaldı', { ...secenek, gunlukHedefeKalan: 30, mesajSirasi: 1 }).cevap
+    expect(ailedenMi(tamam[0]!, 'hedefBitti'), tamam[0]).toBe(true)
+    const bilinmiyor = sohbet(['bugünkü hedefime ne kadar kaldı']).cevaplar[0]!
+    expect(ailedenMi(bilinmiyor[0]!, 'hedef'), bilinmiyor[0]).toBe(true)
+  })
+
+  it('istekler denemede deneme söyleyişini alır, sesle ilgili sitem telefonu anlatır', () => {
+    expect(ailedenMi(sohbet(['son eklediğimi silebilir misin'], 'deneme').cevaplar[0]![0]!, 'denemeSil')).toBe(true)
+    expect(ailedenMi(sohbet(['kaydetmeden kapatırsam hepsi gider mi']).cevaplar[0]![0]!, 'kapatma')).toBe(true)
+    expect(ailedenMi(sohbet(['sesimi neden yarım kesiyorsun']).cevaplar[0]![0]!, 'sitemSes')).toBe(true)
+  })
+})
