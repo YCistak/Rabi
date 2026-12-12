@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { sesliMetniCoz, type SesliCozum, type SesliKip } from './sesli-giris'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
 import { BOS_BIRIKIM, birikimeEkle, denemeTuruSecildi, rabiCevabi } from './sesli-sohbet'
+import { aileSoyleyisleri } from './sesli-cevap-havuzu'
 import type { Sablon } from './types'
 
 const SABLONLAR: Sablon[] = secilebilirSablonlar(HAZIR_SABLONLAR, 12, null)
@@ -89,9 +90,13 @@ describe('iki kip — deneme (Denemeler)', () => {
 
   it('deneme cevabı tür ön eki taşımaz ve yanlış yerde uygun yönlendirmeyi verir', () => {
     const deneme = coz('türkçe 30 doğru 5 yanlış', 'deneme', 'tyt')
-    expect(rabiCevabi(deneme, { sablonlar: SABLONLAR, mesajSirasi: 0, metin: 'türkçe 30 doğru 5 yanlış', kip: 'deneme' })[0]).toBe('Türkçe 30 doğru 5 yanlış.')
+    // Özet havuzdan gelir (lib/sesli-cevap-havuzu.ts); tür ön eki ("TYT denemesi:") taşımaz.
+    expect(rabiCevabi(deneme, { sablonlar: SABLONLAR, mesajSirasi: 0, metin: 'türkçe 30 doğru 5 yanlış', kip: 'deneme' })[0]).toSatisfy(
+      (balon: string) => aileSoyleyisleri('denemeDersOzeti', { ozet: 'Türkçe 30 doğru 5 yanlış.' }).includes(balon),
+    )
     expect(rabiCevabi(coz('50 matematik sorusu çözdüm', 'deneme'), { sablonlar: SABLONLAR, mesajSirasi: 0, metin: '50 matematik sorusu çözdüm', kip: 'deneme' }).join(' ')).toMatch(/Soru Takibi/)
-    expect(denemeTuruSecildi('TYT')).toBe('TYT, tamam. Ders ders doğru ve yanlışlarını anlat.')
+    expect(aileSoyleyisleri('denemeTuruSecildi', { sablon: 'TYT' })).toContain(denemeTuruSecildi('TYT'))
+    expect(denemeTuruSecildi('TYT')).toBe(denemeTuruSecildi('TYT'))
   })
 
   it('Emre’nin kuralı: deneme kipinde TYT’de edebiyat turkce’ye, AYT EA’da türkçe edebiyat’a yazılır', () => {

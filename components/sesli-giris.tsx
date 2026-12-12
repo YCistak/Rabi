@@ -15,7 +15,8 @@ import {
   type SeviyeSinifi,
 } from '@/lib/seviye-tespit'
 import { dinle, sesIzniIste, sesTanimaDurumu } from '@/lib/ses-tanima'
-import { sesliMetniCoz, type SesliDeneme, type SesliKip } from '@/lib/sesli-giris'
+import type { SesliDeneme, SesliKip } from '@/lib/sesli-giris'
+import { OTURUM_HAFIZASI } from '@/lib/sesli-cevap-havuzu'
 import { TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import {
   ACILIS_SORUSU,
@@ -23,11 +24,9 @@ import {
   DENEME_ACILIS_SORUSU,
   SEVIYE_ALAN_SORUSU,
   SEVIYE_SINIF_SORUSU,
-  birikimeEkle,
+  denemeTuruDegisti,
   denemeTuruSecildi,
-  rabiCevabi,
-  sonrakiBaglam,
-  takipMesajiniBagla,
+  sohbetAdimi,
   type SohbetBaglami,
   type SohbetBirikimi,
 } from '@/lib/sesli-sohbet'
@@ -161,7 +160,7 @@ function RabiAvatari({ gizli = false }: { gizli?: boolean }) {
 /**
  * Soru Takibi'nin "Rabi'ye anlat" alt sayfası: Rabi ile kısa bir sohbet.
  *
- * Kullanıcı yazarak ya da dikte ederek anlatır; her mesaj `sesliMetniCoz` ile
+ * Kullanıcı yazarak ya da dikte ederek anlatır; her mesaj `sohbetAdimi` (`sesliMetniCoz`) ile
  * çözülüp birikime eklenir, Rabi kurallı kısa cevaplar verir (`lib/sesli-sohbet.ts`,
  * yapay zekâ ve ağ yok). Kullanıcı özet kartından "Kaydet" demeden yerel depoya
  * hiçbir şey yazılmaz (`docs/kurallar/sesli-giris.md`).
@@ -235,12 +234,16 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const oturumRef = useRef<{ durdur: () => void } | null>(null)
   const sonAraMetinRef = useRef('')
   const mesajKimligiRef = useRef(1)
-  /** Kullanıcının kaçıncı mesajı (0'dan); `rabiCevabi` cevabı buna göre çeşitlendirir. */
+  /** Kullanıcının kaçıncı mesajı (0'dan); `sohbetAdimi` cevabı buna göre çeşitlendirir. */
   const kullaniciSirasiRef = useRef(0)
   /** Birikimin anlık kopyası: cevap hesabı aynı tıklamada güncel birikimi okumalı. */
   const birikimRef = useRef<SohbetBirikimi>(BOS_BIRIKIM)
   /** Önceki mesajdan kalan bağlam: "matematik" → "40" gibi kısa takip mesajı buna bağlanır. */
   const baglamRef = useRef<SohbetBaglami>(null)
+  /** Rabi'nin son cevabı: bir sonraki cevap aynı açılışla ya da aynı cümleyle başlamaz. */
+  const sonRabiCevabiRef = useRef<readonly string[]>([])
+  /** Rabi'nin bu oturumdaki son cevapları (oturum hafızası): uzun sohbette de aynı cümle yeniden gelmez. */
+  const rabiGecmisiRef = useRef<readonly (readonly string[])[]>([])
   const zamanlayicilarRef = useRef<number[]>([])
   const listeRef = useRef<HTMLDivElement | null>(null)
   const sonaYakinRef = useRef(true)
@@ -351,6 +354,12 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     })
   }, [])
 
+  /** Bileşende üretilen Rabi cevabı (tür çipi) da oturum hafızasına girer. */
+  const rabiCevabiniHatirla = (cevap: readonly string[]) => {
+    sonRabiCevabiRef.current = cevap
+    rabiGecmisiRef.current = [...rabiGecmisiRef.current, cevap].slice(-OTURUM_HAFIZASI)
+  }
+
   const turSec = (yeniId: string, yeniAd: string) => {
     const oncekiId = oncekiTurKimligiRef.current ?? seciliSablonIdRef.current
     oncekiTurKimligiRef.current = yeniId
@@ -380,12 +389,12 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       // Tür değişti: birikmiş deneme sonuçları sıfırlanır
       birikimiYaz({ ...birikimRef.current, deneme: null })
       baglamRef.current = null
-      rabiMetni = oncekiSonucVar
-        ? `Deneme türünü ${yeniAd} olarak değiştirdin, önceki deneme sonuçlarını sıfırladım. Ders ders doğru ve yanlışlarını anlat.`
-        : `Deneme türünü ${yeniAd} olarak değiştirdin. Ders ders doğru ve yanlışlarını anlat.`
+      rabiMetni = denemeTuruDegisti(yeniAd, oncekiSonucVar, kullaniciSirasiRef.current, rabiGecmisiRef.current)
     } else {
-      rabiMetni = denemeTuruSecildi(yeniAd)
+      // Sıra günden gelir: her oturumda aynı tür için hep aynı cümle çıkmasın.
+      rabiMetni = denemeTuruSecildi(yeniAd, new Date().getDate(), rabiGecmisiRef.current)
     }
+    rabiCevabiniHatirla([rabiMetni])
 
     const zamanlayici = window.setTimeout(() => {
       zamanlayicilarRef.current = zamanlayicilarRef.current.filter((z) => z !== zamanlayici)
@@ -433,12 +442,11 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     if (oncekiId !== null && oncekiId !== yeniId) {
       birikimiYaz({ ...birikimRef.current, deneme: null })
       baglamRef.current = null
-      rabiMetni = oncekiSonucVar
-        ? `Deneme türünü ${turAdi} olarak değiştirdin, önceki deneme sonuçlarını sıfırladım. Ders ders doğru ve yanlışlarını anlat.`
-        : `Deneme türünü ${turAdi} olarak değiştirdin. Ders ders doğru ve yanlışlarını anlat.`
+      rabiMetni = denemeTuruDegisti(turAdi, oncekiSonucVar, kullaniciSirasiRef.current, rabiGecmisiRef.current)
     } else {
-      rabiMetni = denemeTuruSecildi(turAdi)
+      rabiMetni = denemeTuruSecildi(turAdi, new Date().getDate(), rabiGecmisiRef.current)
     }
+    rabiCevabiniHatirla([rabiMetni])
 
     const zamanlayici = window.setTimeout(() => {
       zamanlayicilarRef.current = zamanlayicilarRef.current.filter((z) => z !== zamanlayici)
@@ -553,42 +561,24 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       if (!metin) return
       if (kip === 'deneme' && seciliSablonIdRef.current === null) return
       const sira = kullaniciSirasiRef.current++
-      const hamCozum = sesliMetniCoz(metin, {
-        sablonlar: cozucuRef.current.sablonlar,
-        varsayilanSablonId: seciliSablonIdRef.current ?? cozucuRef.current.varsayilanSablonId,
-        kip,
-      })
-      const takip = takipMesajiniBagla({
+      // Akışın tamamı saf `sohbetAdimi`nda (lib/sesli-sohbet.ts); burada yalnız durum taşınır.
+      const adim = sohbetAdimi(
+        { birikim: birikimRef.current, baglam: baglamRef.current, oncekiCevap: sonRabiCevabiRef.current, gecmis: rabiGecmisiRef.current },
         metin,
-        cozum: hamCozum,
-        birikim: birikimRef.current,
-        baglam: baglamRef.current,
-        kip,
-        sablonlar: cozucuRef.current.sablonlar,
-      })
-      const cozum = takip?.cozum ?? hamCozum
-      baglamRef.current = sonrakiBaglam({
-        onceki: baglamRef.current,
-        metin,
-        cozum,
-        kip,
-        sablonlar: cozucuRef.current.sablonlar,
-      })
+        {
+          sablonlar: cozucuRef.current.sablonlar,
+          varsayilanSablonId: seciliSablonIdRef.current ?? cozucuRef.current.varsayilanSablonId,
+          kip,
+          mesajSirasi: sira,
+          gunlukHedefeKalan: hedefeKalanRef.current,
+        },
+      )
+      const cevap = adim.cevap
+      baglamRef.current = adim.durum.baglam
+      sonRabiCevabiRef.current = cevap
+      rabiGecmisiRef.current = adim.durum.gecmis ?? []
 
-      // Kalan, bu mesajdan önceki birikim düşülerek verilir; bu mesajın payını `rabiCevabi` bilir.
-      const oncekiToplam = birikimRef.current.sorular.reduce((t, s) => t + s.toplam, 0)
-      const kalan =
-        hedefeKalanRef.current == null ? null : Math.max(0, hedefeKalanRef.current - oncekiToplam)
-      const cevap = rabiCevabi(cozum, {
-        sablonlar: cozucuRef.current.sablonlar,
-        mesajSirasi: sira,
-        // Takip mesajı önceki kaydı değiştirir; payı zaten sayıldığı için hedef yeniden kutlanmaz.
-        hedefeKalan: kip === 'soru' && !takip ? kalan : null,
-        metin,
-        kip,
-      })
-
-      const yeniBirikim = takip?.birikim ?? birikimeEkle(birikimRef.current, cozum)
+      const yeniBirikim = adim.durum.birikim
       birikimRef.current = yeniBirikim
       sonaYakinRef.current = true
       setDurum((onceki) => ({
