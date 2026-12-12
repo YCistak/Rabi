@@ -166,6 +166,9 @@ const VARSAYIM = /\b(?:coz|calis|bak|gir|yap|oku|bitir|ugras|otur)s[ea](?:m|k)\b
 // "Bugün soru yok, konu çalıştım": soru çözülmediğini söyler; tek başına "soru yok"
 // ise "Başka?" sorusuna kapanış olabileceğinden zaman/hiç sözü aranır.
 const SORU_YOK = /\b(?:bugun|hic)(?: de)? (?:soru|test) yok\b/
+// "çoğu doğru geldi ama kaç yanlışım var bakmadım": sonuç sözüyle gelen olumsuz yüklem
+// çalışmadım demek değildir; sonuç sayısının eksik olduğunu söyler (16. tur).
+const SONUC_SOZU = /\b(?:dogru|yanlis)\w*/
 
 // Veri taşımayan kısa cevaplar (sesli-konusma-kaliplari.md → SOHBET). Klavye
 // kısaltmaları (`slm`, `tşk`, `tmm`, `eyv`) aynı niyetin yazımıdır.
@@ -282,6 +285,9 @@ function hitapsiz(sade: string): string {
   const sozcukler = sade.split(' ')
   while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler[0]!)) sozcukler.shift()
   while (sozcukler.length > 1 && RABI_ADLARI.has(sozcukler.at(-1)!)) sozcukler.pop()
+  // Hitap kısa bir açılış sözünden sonra da gelir ("tamam rabi bu kadar", "iyi akşamlar rabi
+  // görüşürüz"); ilk iki sözcükten sonraki hitap niyet kalıplarını bölmesin diye düşer (16. tur).
+  for (const i of [2, 1]) if (sozcukler.length > i + 1 && RABI_ADLARI.has(sozcukler[i]!)) sozcukler.splice(i, 1)
   return sozcukler.join(' ')
 }
 
@@ -295,7 +301,7 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
     return 'onay'
   }
   const sade = hitapsiz(sohbetSade(metin))
-  if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || SORU_YOK.test(sade) || OLUMSUZ_CALISMA.test(sade) || adListesiYokMu(sade)) return 'cozmedim'
+  if (/(?:hic soru cozmedim|bir sey yapmadim|bos gecti)/.test(sade) || SORU_YOK.test(sade) || (OLUMSUZ_CALISMA.test(sade) && !SONUC_SOZU.test(sade)) || adListesiYokMu(sade)) return 'cozmedim'
   const istek = istekNiyeti(sade)
   if (istek) return istek
   if (MORAL_SOZU.test(sade)) return 'moral'
@@ -755,7 +761,8 @@ function cevapBalonlari(cozum: SesliCozum, secenek: RabiCevabiSecenegi): string[
         const grup = /sosyal/i.test(anlasilmayan) ? 'Sosyal' : 'Fen'
         return [cevapUret('grupSoruSayisiniAsiyor', sira, tohum, { grup })]
       }
-      if (/(?:sosyal|fen)/i.test(anlasilmayan)) {
+      // "fende neredeyse hepsi doğru": grup adı belli, eksik olan sayıdır; hangi ders diye sorulmaz (16. tur).
+      if (/(?:sosyal|fen)/i.test(anlasilmayan) && !/(?:neredeyse|nerdeyse|hemen hemen|çoğu|cogu|birkaç|birkac|bayağı|bayagi|yarısı|yarisi)/i.test(anlasilmayan)) {
         return [cevapUret('grupHangiDers', sira, tohum, { grup: /(?:sosyal)/i.test(anlasilmayan) ? 'Sosyal' : 'Fen' })]
       }
       return [anlasilmayanMetni(anlasilmayan, sira, tohum)]
