@@ -685,7 +685,10 @@ function adBaglamiUygunMu(satir: string, bas: number, son: number, anahtar: Anah
     // Tireli ya da bitişik numara ("coğrafya-2", "cog2") adın kendisidir; ardında sonuç olmasa da
     // ("coğrafya-2 biraz zordu") numaralı derstir. Numarasız kalınca Sözel'de sorulurdu (19. tur).
     const bitisikNumara = /[a-z]-?\d$/.test(anahtar.metin)
-    if (!ekVar && !bitisikNumara && !sonucArdindaKapanan && !/\d/.test(ardi) && !HEPSI_DOGRU_DESENI.test(ardi) && !BOS_TEST_DESENI.test(ardi)) return false
+    // Ardından olumsuz yüklem gelen numara da adındır: "tarih 1 coğrafya 1 yapmadım" iki testi
+    // anlatır; "1" sonuç sayısı sanılınca "coğrafya 1" soruluyordu (20. tur).
+    const olumsuzYuklemOnu = /^\s*(?:(?:,|ve|ile|d[ae]|bugun|hic)\s*)*(?:yap|coz|bak|gir|calis|dokun)[a-z]*?(?:m[ae]d|[ae]m[ae]d|m[ae]z|m[iu]yor)/.test(ardi)
+    if (!ekVar && !bitisikNumara && !sonucArdindaKapanan && !olumsuzYuklemOnu && !/\d/.test(ardi) && !HEPSI_DOGRU_DESENI.test(ardi) && !BOS_TEST_DESENI.test(ardi)) return false
   }
   return true
 }
@@ -1065,7 +1068,21 @@ function dersGruplariniKur(bulgular: DersBulgu<string>[], kesit: string): DersGr
       ara.includes(',') &&
       i >= 2 &&
       araliktakiSayilar(kesit, bulgular[i - 2]!.son, onceki.bas).filter((s) => s.tur === 'toplam').length >= 2
-    if (onceki && ((/^[\s,]*$/.test(ara) && !oncekiKendiSayisiniAldi) || baglacli)) {
+    // "kimya kitabından çözeltiler 22 soru": aynı dersin adı ve konusu arada yalnız kaynak sözüyle
+    // (en çok iki söz, sayısız) ardışıksa tek anılıştır. Ayrı grup olunca öndeki sahipsiz sonuç ("… 14 soru
+    // 1 yanlış bir de kimya kitabından çözeltiler 22 soru") birinciye yazılıp ikinciyle toplanıyordu
+    // (20. tur, sessiz yanlış veri); tek grupta iki yandaki sayılar çakışır ve sorulur.
+    const araSozleri = ara.trim().split(/\s+/).filter(Boolean)
+    const ayniDersinKonusu =
+      onceki !== undefined &&
+      onceki.dersler.every((d) => d === b.hedef) &&
+      !/[\d,.;:]/.test(ara) &&
+      araSozleri.length <= 2 &&
+      araSozleri.length > 0 &&
+      // Yalnız kaynak sözü ("kitabından", "fasikülünden", "soru bankasından"); fiil ya da "bütün"
+      // ("matematik çözdüm bütün matematikten toplam 6 yanlış") ayrı anılıştır.
+      araSozleri.every((k) => /^(?:kitab|kitap|fasikul|foy|odev|kaynag|kaynak|soru|bankas|yayin|konu|unite)\w*$/.test(k))
+    if (onceki && ((/^[\s,]*$/.test(ara) && !oncekiKendiSayisiniAldi) || baglacli || ayniDersinKonusu)) {
       onceki.dersler.push(b.hedef)
       onceki.son = b.son
     } else gruplar.push({ dersler: [b.hedef], bas: b.bas, son: b.son })
@@ -1158,7 +1175,8 @@ function sinavDenemeCapasiMi(norm: string, sBas: number, sSon: number, ustSinir:
   // sonucudur; toplam neti derslere dağıtmadan deneme kartına taşır. Ekin ayrı
   // yazıldığı "TYT de toplam 78,5 net"te ekle sayı arasına "toplam/genel" girer;
   // dikte küsuratı yazıyla söyler ("78 buçuk", "58 virgül 75").
-  if (/^\s*(?:'?\s*[a-z]+)?(?:\s+(?:toplam\w*|genel(?:de)?))?\s+\d+(?:(?:[.,]|\s*(?:virgul|nokta)\s*)\d+|\s+bucuk)?\s+net\w*(?![a-z0-9])/.test(sag)) return true
+  // Alan adı iki sözcük olabilir: "ayt eşit ağırlıkta toplam 58 buçuk net" (20. tur).
+  if (/^\s*(?:'?\s*[a-z]+|\s+esit\s+agirlik\w*)?(?:\s+(?:toplam\w*|genel(?:de)?))?\s+\d+(?:(?:[.,]|\s*(?:virgul|nokta)\s*)\d+|\s+bucuk)?\s+net\w*(?![a-z0-9])/.test(sag)) return true
   const gecis = denemeKuyrugundaSoruGecisi(sag)
   const adayDilim = sag.slice(0, gecis.denemeUzunluk)
   if (!adayDilim.trim()) return false
@@ -4209,7 +4227,7 @@ export function enIyiAdayiSec(adaylar: string[]): string {
 const GUNLUK_SORU_DERS_ADI = `(?:${SESLI_SORU_ADLARI
   .map((ad) => ad.ad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+'))
   .sort((a, b) => b.length - a.length)
-  .join('|')})(?:[a-z0-9]+)?`
+  .join('|')})(?:'?[a-z0-9]+)?` // kesmeli ek de ektir: "grammar'dan 30 soru" (20. tur)
 
 /**
  * Soru kipinde önişlemenin doğru/yanlışa açmadığı "DERS N/M" ("mat 40/32": toplam/doğru
@@ -4228,12 +4246,18 @@ const BELIRSIZ_AYRAC_DESENI = new RegExp(
 const GUNLUK_KAYNAK_SOZU = `(?:\\s+(?:odev|kitab|kitap|fasikul|foy|kaynag|kaynak|yazili|soru\\s+bankas|calisma\\s+kagid)[a-z]*)?`
 /** "sabah 20 soru geometri akşam 30 soru problem": iki günlük parçayı zaman sözü de ayırır. */
 const GUNLUK_ZAMAN_AYRACI = `(?:(?:sabah|ogle\\w*|aksam|gece|sonra|ondan\\s+sonra)\\s+)?`
+/**
+ * Olumsuz yüklem günlük çalışma değildir (20. tur): "tarih 1 coğrafya 1 yapmadım" içindeki
+ * "1 coğrafya … yap-" günlük "N DERS yaptım" sanılıp Soru Takibi'ne yönlendiriyordu.
+ * Ad-fiil ("çalışmamı kaydeder misin") olumludur, girmez.
+ */
+const GUNLUK_OLUMSUZ_DEGIL = '(?!m[ae]d|m[ae]z|m[iu]yor|[ae]m[ae]d|[ae]m[ae]z|[ae]m[iu]yor)'
 const GUNLUK_SORU_MASKE_DESENI = new RegExp(
   // "tarihten 20 soru coğrafyadan 20 soru çözdüm", "40 soru matematik ve 30 soru paragraf
   // çalışmamı": fiili paylaşan önceki "DERS N soru" / "N soru DERS" parçaları da günlüktür.
   // "matematiği 30 yaptım" (soru/tane sözü olmadan yap-) denemede sonuç anlatımıdır, etiketi
   // eksik olduğu için sorulur; günlük değildir (16. tur).
-  `\\b(?:${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+\\s+(?:tane\\s+)?soru(?:lar)?(?![a-z])\\s*(?:(?:,|ve|ile)\\s*)?|\\d+\\s+(?:tane\\s+)?soru\\s+${GUNLUK_SORU_DERS_ADI}(?:(?![a-z]*[\\s']*\\d)\\s*(?:,|ve|ile)\\s*|\\s+${GUNLUK_ZAMAN_AYRACI}(?=\\d+\\s+(?:tane\\s+)?soru(?![a-z]))))*(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+daha)?(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+(?:\\s+tane|(?!\\s+yap)))\\s+(?:soru\\w*\\s+)?(?:daha\\s+)?(?:coz|yap|bitir|hallet|bak|calis)\\w*` +
+  `\\b(?:${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+\\s+(?:tane\\s+)?soru(?:lar)?(?![a-z])\\s*(?:(?:,|ve|ile)\\s*)?|\\d+\\s+(?:tane\\s+)?soru\\s+${GUNLUK_SORU_DERS_ADI}(?:(?![a-z]*[\\s']*\\d)\\s*(?:,|ve|ile)\\s*|\\s+${GUNLUK_ZAMAN_AYRACI}(?=\\d+\\s+(?:tane\\s+)?soru(?![a-z]))))*(?:\\d+\\s+(?:tane\\s+)?soru\\w*(?:\\s+daha)?(?:\\s+${GUNLUK_SORU_DERS_ADI}(?![a-z]*[\\s']*\\d))?|\\d+\\s+(?:tane\\s+)?${GUNLUK_SORU_DERS_ADI}|${GUNLUK_SORU_DERS_ADI}${GUNLUK_KAYNAK_SOZU}\\s+\\d+(?:\\s+tane|(?!\\s+yap)))\\s+(?:soru\\w*\\s+)?(?:daha\\s+)?(?:coz|yap|bitir|hallet|bak|calis)${GUNLUK_OLUMSUZ_DEGIL}\\w*` +
     // Fiilden sonra gelen ders adı ("…çözdüm bugün paragraftan") ve o çalışmanın
     // sonucu ("…çözdüm 25 doğru") da günlük anlatıma aittir; ardından sayı gelen ad
     // ise deneme dersi olabileceği için alınmaz.
@@ -4576,6 +4600,9 @@ function sosyalBilimlerTestiniAc(metin: string, sablon: Sablon): string {
     '$1$2 bilimler$3',
   )
   if (!/sosyal\s+bilimler/i.test(metin)) return metin
+  // Tireli başlık ("sosyal-1 bölümünde", "sosyal bilimler-2 testinde") boşlukluyla aynıdır;
+  // tire kalınca ad tablosundaki "sosyal bilimler 1" tanınmıyor, başlık soruluyordu (20. tur).
+  metin = metin.replace(/(sosyal\s+bilimler)\s*-\s*(?=(?:1|2|bir|iki|birinci|ikinci)(?![a-zçğıöşü0-9]))/gi, '$1 ')
   const golge = tabloGolgesi(metin)
   const basliklar = [...golge.matchAll(SOSYAL_BILIMLER_TESTI_DESENI)]
   if (basliklar.length === 0) return metin
@@ -4586,7 +4613,9 @@ function sosyalBilimlerTestiniAc(metin: string, sablon: Sablon): string {
     const son = basliklar[i + 1]?.index ?? golge.length
     for (const es of golge.slice(bas, son).matchAll(NUMARASIZ_TARIH_COG_DESENI)) {
       const adBas = bas + (es.index ?? 0)
-      if (/(?:[12]\.?|birinci|ikinci)\s+$/.test(golge.slice(Math.max(0, adBas - 10), adBas))) continue
+      // Önündeki "1." / "birinci" adı zaten numaralar; "8/1 coğrafya"daki 1 ise önceki sonucun
+      // parçasıdır, numara değildir (20. tur; coğrafya numarasız kalıp soruluyordu).
+      if (/(?:(?<![0-9/,.:-])[12]\.?|birinci|ikinci)\s+$/.test(golge.slice(Math.max(0, adBas - 10), adBas))) continue
       ekler.push({ konum: adBas + es[0].length, no })
     }
   })

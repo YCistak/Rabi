@@ -24,6 +24,15 @@ Sınav adından sonraki `prova` (`tyt provasına girdik`, `ayt provasında`) ve 
 `denemesinin` / `denememin` / `denememizin` (`ayt sayısal denemesinin sonuçları`) de deneme
 sözüdür; soru kipinde Denemeler'e yönlendirilir (15. tur).
 
+Sınav adı ile toplam net arasındaki alan adı iki sözcük olabilir: `özdebir ayt eşit ağırlıkta toplam
+elli sekiz buçuk net yaptım` da Denemeler'e yönlendirilir (20. tur; önce yalnız tek sözcüklü
+`sayısalda`/`sözelde` tanınıyor, yayın adı yüzünden mesaj soruluyordu).
+
+Deneme kipindeki günlük `N DERS yaptım` kalıbı olumlu yüklem ister: `yapmadım`, `çözmedim`,
+`yapamadım` günlük çalışma değildir (20. tur). Kesmeli ek de ektir: `grammar'dan 30 soru çözdüm`,
+`matematik'ten 50 soru çözdüm` günlüktür, Soru Takibi'ne yönlendirilir; önce parça sorulup
+yönlendirmenin yanında "anlayamadım" da deniyordu.
+
 Sınav adı ile ilk ders sonucu arasına `sonucum`, `netlerim`, `karnem` girebilir (`3D tyt
 sonucum türkçe 33d 5y …`); bu da deneme sonucudur, soru kipinde Denemeler'e yönlendirilir (17. tur).
 
@@ -107,6 +116,26 @@ soru 2 yanlış bir de basınç 15 soru` → Türkçe 30/28/2, yalnız `basınç
 toplanır (`limit 20 türev 15 soru` → Matematik 35). Denemede konu adı ders
 sonucu değildir; sınır ya da anlaşılmayan parça da üretmez.
 
+AYT konuları da aynı listededir (20. tur): `diziler` (tekili `dizi` gündelik), `katı cisimler`,
+`kimyasal denge`, `elektroliz`, `hidrokarbonlar`, `çembersel hareket`, `basit harmonik hareket`,
+`atışlar`, `elektromanyetik indüksiyon`, `alternatif akım`, `fotoelektrik olay`, `hücresel solunum`,
+`endokrin sistem`, `duyu organları`, `bağışıklık sistemi`, `milli mücadele`, `türkiye ekonomisi`,
+`şehirlerin fonksiyonları`, `doğal afetler`; İngilizce yazılan dil bilgisi konuları (`phrasal verbs`,
+`relative clauses`, `tenses`, `modals`, `cloze test`) Yabancı Dil'dir. Türkçe `gramer` iki dile de
+açıldığı için girmez. `dalga`, `hareket` yalın gündeliktir; nitelenmiş biçimleri tek anlamlıdır.
+Belirsizler (`denge`, `hız`, `radyoaktivite`, `enerji`) hiçbir derse yazılmaz, sorulur.
+
+**Nitelikli ders adları** (20. tur) tek addır: `modern fizik`, `bitki biyolojisi`, `divan edebiyatı`,
+`cumhuriyet dönemi edebiyatı`, `fiziki/beşeri coğrafya`, `bilgi/ahlak/din felsefesi`. Niteleyici ayrı
+okununca ad ile önündeki sonuç arasına girip "sonuç önce, ders sonda" düzenini bozuyordu: `18 doğru 2
+yanlış modern fizik, 22 doğru 3 yanlış organik kimya, 19 doğru 1 yanlış sinir sistemi` → Fizik 20/18/2,
+Kimya 25/22/3, Biyoloji 20/19/1 (önce Kimya'ya 19/1 yazılıyordu: sessiz yanlış veri). `fiziki coğrafya`
+Fizik'in dikte bozulması `fiziki` ile, `din felsefesi` Din Kültürü ile çakışıp soruluyordu; ikisi de konusunun dersidir.
+Ders adı ile aynı dersin konusu arada yalnız kaynak sözüyle (`kitabından`, `fasikülünden`, `soru
+bankasından`) ardışıksa tek anılıştır: `… 14 soru 1 yanlış bir de kimya kitabından çözeltiler 22 soru 2
+yanlış` içinde öndeki sahipsiz `14 soru 1 yanlış` Kimya'ya eklenmez, sorulur (20. tur; önce sayısız
+`kimya` öndeki sonucu alıp `çözeltiler 22`yle toplanıyor, Kimya 36 yazılıyordu: sessiz yanlış veri).
+
 **Numaralı AYT dersleri:** `tarih 1`, `tarih bir`, `tarih1`, `tarih-1`,
 `birinci tarih`, `tarih ikide`, `coğrafya ikiden`, `ikinci coğrafya`, `coğ 2`
 → `tarih1`/`tarih2`/`cografya1`/`cografya2`. Ad tablosundaki bozuk biçimler de numara
@@ -115,6 +144,9 @@ gelirse (`tarih 1 yanlış`, `tarih 1 de 3 ye`) ya da ardında hiç sayı yoksa
 numara sonuç sayısıdır, ad değil. Sözel'de yalın `tarih`/`coğrafya` iki teste
 gidebildiği için belirsizdir (anlaşılmayan); EA'da tek teste gider. TYT gibi
 numarasız şablonda numaralı ad ders adı olmaz (`tarih 1 3` = 1 doğru 3 yanlış).
+Ardından olumsuz yüklem gelen numara da addır (20. tur): `tarih 1 coğrafya 1 yapmadım` iki testi
+anlatır, veri ve soru yoktur (önce `1` sonuç sayısı sanılıp `coğrafya 1` soruluyor, `1 coğrafya …
+yap-` de günlük `N DERS yaptım` sanılıp Soru Takibi'ne yönlendiriliyordu).
 
 ### SAYI
 
@@ -335,6 +367,7 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | yayın adı | `345 matematikten 40 soru`, `3 4 5 ten`, `akşam 9da 3 4 5 türkçeden 40 soru`, `10 aralık 2026 tarihinde 3 4 5 türkçeden`, `3D matematik`, `ydt 3D: 63 d 11 y`, `ydt 3D 6. deneme: 71 d`, `3Dden 30 soru integral` (ayrılma/tamlayan ekli 3D ardından soru adedi; 18. tur), `3D TG-5 tyt puanım…`, `7 iklim coğrafya`, `kimya 1001 soru kitabından`, `limit yayınlarından kimya`, `karekök fizik` | ad sayılmaz; `3D` "3 doğru" olmaz. `TG` (Türkiye geneli) `deneme` gibi güçlü yayın ardıdır (13. tur) |
 | sıra numarası | `12. föy`, `2. deneme`, `3. fasikül`, `11. sınıf`, `on birinci sınıf`, `10 numaralı test`, `test 7`, `sayfa 45 46 47`, `12. sayfadan 30. sayfaya`, `45-60 arası`, `föy 5 ten`, `sayfa 45 ile 52 arası` | kayda girmez (`fasikülünden 40 soru` adettir). Ayrılma ekli test sözünden sonraki sayı numara değil adettir: `12. föy 4. testten 20 felsefe sorusu 2 yanlış` → Felsefe 20/18/2 (19. tur; önce 20 test numarası sanılıp Felsefe 2/0/2 yazılıyordu) |
 | yayın + sınıf | `eis 12 mat`, `palme 11 kimya` | yayın adının ardındaki 9–12 sınıftır |
+| öğrencinin sınıfı (20. tur) | `selam rabi nasılsın bugün 12. sınıf çok yorucu geçti`, `ben 11. sınıfım`, `on ikinci sınıf çok zor` | durum sözüdür: kayıt dışı ve sorulmaz (`345'i bitirdim` gibi adlandırıcı tuzak değildir). Önce verisiz sohbet mesajı bütünüyle soruluyordu. `12. föy`, `3. ünite` sıra numarası olarak kalır |
 | saat / tarih / yıl | `saat 9dan 11e kadar`, `dokuzdan on bire kadar`, `akşam 8'de`, `akşam 8 gibi`, `8den beri`, `3te başladım 6ya kadar`, `2de biyolojiye geçtim`, `7 buçukta`, `8.30 da oturdum`, `10.30 a kadar`, `10:15`, `09:00-10:30`, `akşam 6 ile 9 arası`, satır/ayraç başında `10-12 mat 50 soru / 13-15 fizik`, `10 aralık`, `12/05/2026`, `2026 baskısı` | kayda girmez; ders adı yerinde kalır. Hâl eki ya da saat sözü olmayan `31.25` ondalıktır (sorulur); `fizik 20-4` sonuçtur; ardından soru/sonuç gelen `30 ile 40 arası soru` miktardır |
 | sıralama / hedef / geçmiş | `sıralamam 50 bin`, `puanım 380`, `hedefim 100 soruydu`, `geçen sefer 62ydi`, `geçen hafta 300 soru`, `geçen haftaki 120 soruluk`, `geçen tyt/ydt 62,5 netti`, `dün 34 tü`, `dün 8 yanlıştı`, `dün 7 yanlış yapmıştım`, `rekorum 120 soruydu` | kayda girmez, sorulmaz (`rekoru kırdım bugün 130` → 130 bugünündür). Ondalık geçmiş sayı bütün alınır: yalnız `62` maskelenince `,5 netti` toplam net 5 oluyordu (19. tur, sessiz yanlış veri) |
 | yaş / sınav / kıyas / varsayım | `5 yaşında`, `3 sınav var`, `arkadaşım 80 soru çözmüş`, `hocam 50 soru verdi`, `2. oldum denemede`, `deneme sınavına 3 gün kaldı`, `yarın 50 fizik çözsem yeter mi`, `20 mi yapsaydım` | kayda girmez, deneme yönlendirmesi yapmaz |
@@ -350,7 +383,7 @@ Yanlış veri yazmak anlaşılmayandan kötüdür: emin olunamayan tuzak sorulur
 | tarih sözü | `14 kasım 2026 tarihinde`, `12.05.2026 tarihli` | `tarihinde/tarihli` Tarih dersi değildir |
 | deneme adı numarası | `limit 2. ayt denemesi`, `töder 6. tyt denemesinde`, `bilgi sarmal 5. ayt sayısal denemesinde`, `özdebir tg-9` | sınav adından önceki sıra sayısı ve önündeki yayın adı (konu adı `limit` dahil) kayda girmez; soru kipinde yalnız Denemeler'e yönlendirilir |
 | yalnız kayıt dışı sayı | `geçen denemeye göre 7 net arttım`, `ortalamam 75 net`, `tyt puanım 412,5 geldi`, `yüzde 1,2 dilimdeyim`, `dün 50 soru çözmüştüm hedefim 80 soruydu`, `hedefim 80 soruydu ama olmadı`, `son 10 soruya yetişemedim` | anlaşılmayan değil; Rabi "anlayamadım" demez, sayıyı kayda geçirmediğini söyleyip asıl sonucu sorar. Geride başka söz kalsa da böyledir: yalnız yayın/sıra/saat gibi adlandırıcı tuzak (`345'i bitirdim`) mesajı sorulur kılar; kıyas, hedef, geçmiş, puan, yüzdelik ve durum sözü kılmaz (10. tur) |
-| durum sözü | `son 10 soruya yetişemedim`, `son 6 soruya hiç bakamadım`, `son beş soruya vaktim kalmadı`, `matematikte son dört soruya hiç bakamadım bile` | testin son N sorusu çözülen adet değildir: ardından (en çok iki söz içinde) `yetiş-`, `bakama-`, `vakit`, `zaman`, `süre … kalmadı/yetmedi/bitti` gelirse iki kipte kayıt dışıdır, sorulmaz; yanındaki ders sonucu kalır. Aradaki `hiç` yoruma aittir: önündeki dersi `hiç bakmadım` (0/0) yapmaz (13. tur; önce matematik 0/0 ile sonraki gerçek sonucu çakışıp ikisi de soruluyordu) |
+| durum sözü | `son 10 soruya yetişemedim`, `son 6 soruya hiç bakamadım`, `son beş soruya vaktim kalmadı`, `matematikte son dört soruya hiç bakamadım bile` | testin son N sorusu çözülen adet değildir: ardından (en çok iki söz içinde) `yetiş-`, `bakama-`, `vakit`, `zaman`, `süre … kalmadı/yetmedi/bitti` gelirse iki kipte kayıt dışıdır, sorulmaz; yanındaki ders sonucu kalır. `son 10 dakika biraz acele ettim` (`acele`, `telaş`) de böyledir (20. tur). Aradaki `hiç` yoruma aittir: önündeki dersi `hiç bakmadım` (0/0) yapmaz (13. tur; önce matematik 0/0 ile sonraki gerçek sonucu çakışıp ikisi de soruluyordu) |
 | dersi söylenmemiş dünkü adet | `dün 50 soru çözmüştüm`, `dün 30 tane çözmüştüm bugün fizikten 20` | `-mıştı` kipindeki dünkü adet arka plandır, kayıt dışı. Ders adı arada ya da hemen ardındaysa (`dün 50 fizik çözmüştüm`, `dün 50 soru çözmüştüm matematikten`) kayıttır: `dün` kayıt gününü değiştirmez |
 | adet sözü | `3 sayfa paragraf`, `bir deste matematik`, `iki fasikül fizik`, `yarım düzine test`, `limit testi 2 tane`, `paragraf testinden 3 tane` | test adedi gibi: başka soru sayısı yoksa sorulur (`bir düzine` = `12`); ardda söylenen test adedi (`testi N tane`) `N test`tir, soru sayısı değil |
 | çalışma adedi | `şu iki çalışmamı ekler misin: paragraftan 32 soru…` | ders adedi gibi kayda da anlaşılmayana da girmez |
@@ -444,7 +477,7 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 | harf önde D/Y/B | `türkçe d 33 y 5 b 2` | 33/5 (boş kaydedilmez) |
 | noktalı sıra ve ekli numaralı | `1. tarih 9 doğru 1 yanlış 2. tarih 10 doğru`, `tarih 2nin hepsi doğru` | `tarih1` / `tarih2` (`cografya1` / `cografya2`) |
 | hepsi doğru sayısı | `türkçe:30 mat:25 sos:15 fen:10 hepsi doğru sayısı` | hepsi `N` doğru / `0` yanlış |
-| sırayla liste | `türkçe 32 doğru matematik 24 doğru … yanlışlar sırayla 5 8 2 4`, `doğrular 34 26 15 11 yanlışlar 4 7 3 5 türkçe mat sosyal fen sırasıyla`, `yanlışlarım türkçe 4 mat 9 … doğrularım da 33 24 11 16`, `biyo 13te 12 kimya 13te 9 fizik 14te 10 yanlışlarım biyo 1 kimya 3 fizik 2` | adsız listenin sayıları mesajdaki adlara söylenme sırasıyla dağıtılır; adlı liste önceki sonuçlarla birleşir. Sayı adedi ad adedini tutmazsa ya da bir ad aynı etiketi iki kez alırsa **hiçbiri yazılmaz**, mesaj sorulur |
+| sırayla liste | `türkçe 32 doğru matematik 24 doğru … yanlışlar sırayla 5 8 2 4`, `doğrular 34 26 15 11 yanlışlar 4 7 3 5 türkçe mat sosyal fen sırasıyla`, `yanlışlarım türkçe 4 mat 9 … doğrularım da 33 24 11 16`, `biyo 13te 12 kimya 13te 9 fizik 14te 10 yanlışlarım biyo 1 kimya 3 fizik 2` | adsız listenin sayıları mesajdaki adlara söylenme sırasıyla dağıtılır; adlı liste önceki sonuçlarla birleşir. Sayı adedi ad adedini tutmazsa ya da bir ad aynı etiketi iki kez alırsa **hiçbiri yazılmaz**, mesaj sorulur. Çoğul başlığın (`yanlışlar`) önündeki `10 11` dikte yeniden başlaması (`30 32 doğru`) sayılmaz: `doğrular 31 12 10 11 yanlışlar 5 1 2 2 matematik fizik kimya biyoloji sırasıyla` (20. tur; önce 10 silinip liste tutmuyor, mesaj soruluyordu) |
 | iki deneme | `sabahki 74 net öğleden sonraki 79 net`, `ilkinde türkçe 30 doğru ikincisinde 33 doğru`, `ilk denemede 70 net ikinci denemede 75 net`, `sabahki denemede 72 net akşamkinde 78 net`, `1. denemede 61 net 2. denemede 66,5 net`, `öğleden önceki denemede … öğleden sonraki denemede …`, `sabah ayt sözel girdim 54 net akşam tyt girdim 81 net`, `sabah tyt öğlen ayt girdim tytde türkçe 32 doğru … aytde matematik 28 doğru` | ardında sayı olan en az iki ayırıcı söz (ilkinde/ikincisinde, sabahki/akşamki ve ekli `akşamkinde`, `öğleden önceki`, `N. denemede/denemesinde`, ardından sınav adı ya da `deneme` gelen yalın `sabah/öğlen/akşam`) ya da ardında sayı olan iki ayrı sınav türü adı (`tytde … aytde …`) → hiçbiri yazılmaz, sorulur (14. tur genişletmesi). Yalın `3. deneme` adıdır, ayırıcı değildir |
 | liste başlığı anlatışı | `doğruları ayrı yanlışları ayrı saydım …`, `doğruları ve yanlışları sırayla söyleyeyim …` | ardında sayı ya da etiket olmayan sözcük gelen `doğruları/yanlışları` başlığı liste başlığı değil, anlatımdır; yok sayılır, sonraki sonuçlar okunur (15. tur) |
 | hedef + ama | `hedefim matematikte 32 doğruydu 26 doğru 6 yanlışta kaldım ama diğer dersler kurtardı` | `ama` gibi sıfırlayıcıdan önce de geçmiş zamanlı hedef/kıyas (`doğruydu`) ayıklanır: Matematik 26/6 (15. tur) |
@@ -458,7 +491,7 @@ eşit `20/20` "20'de 20" sayılır. `N soru 32/6` ve deneme kipi bu sınırın d
 | alt kırılım | `matematik 22 doğru 6 yanlış bunun 5 doğrusu geometriden`, `fen 21 doğru 7 yanlış bunun 6 doğrusu fizik`, `Türkçe 33 doğru 4 yanlış (paragraf 20/2)` | alt bölüm aynı dersin, alt ders aynı grubun parçasıysa ve sayılar üst sonucu aşmıyorsa sonucun içindedir, eklenmez. Toplam nete bağlı (`toplam netim 64 bunun 30u türkçeden`), başka derse ait ya da aşan kırılım sorulur; ayrı ders kaydı olmaz |
 | YDT bölüm adları | `cümle tamamlama 6 doğru 2 yanlış`, `vocabulary 17 3 grammar 9 1 reading 18 5`, `çeviri … 6sı doğru 4ü yanlış diğer bölümler 50 doğru 8 yanlış`, `kelime bilgisinde 2 yanlış dil bilgisinde 3 yanlış okumada 5 yanlış gerisi doğru` | tek dersli YDT'de bölümler toplanır; `dil bilgisi` YDT'de gramerdir. Bölüm yanlışlarının ardındaki `gerisi doğru` testin tamamının kalanıdır (80 − yanlış − boş) |
 | sınav numarası | `limit ydt 3 deneme 58 12` | sınav adı ile `deneme` arasındaki sayı deneme numarasıdır |
-| Roma rakamlı / test bağlamlı numaralı ad | `Tarih-II 10D 1Y`, `sosyal bilimler 2 testinde tarih 9 doğru 2 yanlış`, `sosyal bilimler 1 de tarih 8 doğru coğrafya 4 doğru`, `sosyal 2 kısmında tarih 2'den 10 doğru` | `-I/-II` rakama çevrilir; `sosyal bilimler N` başlığı sonraki başlığa kadar numarasız tarih/coğrafyayı N. teste bağlar; ardından `kısım/test/bölüm/oturum/taraf` gelen `sosyal N` aynı başlıktır, sonuçsuz grup ya da sayı değil (`sosyal iki tarafına geçtim`, 13. tur) |
+| Roma rakamlı / test bağlamlı numaralı ad | `Tarih-II 10D 1Y`, `sosyal bilimler 2 testinde tarih 9 doğru 2 yanlış`, `sosyal bilimler 1 de tarih 8 doğru coğrafya 4 doğru`, `sosyal 2 kısmında tarih 2'den 10 doğru`, `sosyal-1 bölümünde tarih 8/1 coğrafya 5/1 sosyal-2 bölümünde …` | `-I/-II` rakama çevrilir; tireli başlık (`sosyal-1`, `sosyal bilimler-2`) boşlukluyla aynıdır (20. tur; önce başlık soruluyordu); ayraçlı sonucun `/1`i (`tarih 8/1 coğrafya`) sonraki adın numarası sayılmaz, coğrafya başlığın testine bağlanır; `sosyal bilimler N` başlığı sonraki başlığa kadar numarasız tarih/coğrafyayı N. teste bağlar; ardından `kısım/test/bölüm/oturum/taraf` gelen `sosyal N` aynı başlıktır, sonuçsuz grup ya da sayı değil (`sosyal iki tarafına geçtim`, 13. tur) |
 | sınav süresi / saat | `165 dakikalık sınavda`, `180 dakikalık ayt de`, `matematiğe 95 dakika kaldı`, `12.55te bitti`, `sınav 3 saat sürdü`, `2 saat 45 dakika başında oturdum`, `2 saat 45 dakika sürdü` | sınavın süresi (`-lık` + sınav/deneme/TYT…), sürdüğü süre (`sürdü`, `başında`), kalan süre (`kala`, `kaldı`) ve hâl ekli noktalı saat + başlama/bitme yüklemi kayıt dışıdır, sorulmaz. Bileşik süre (`2 saat 45 dakika`) tek süredir: yüklem son parçadan sonra gelse de ilk parça da sınav süresidir (10. tur; 10-sinav-gercekci #128 beklentisi buna göre düzeltildi). `2 saat çalıştım` çalışma süresidir, sorulur |
 
 - Geçmiş kipli kıyas sayısı (`doğruydu`, `netti`, `62ydi`) sıfırlayıcı söz olmasa da kıyası
@@ -822,6 +855,7 @@ Sınırlar:
   (`kimya 15. neyse kimya 19 soru daha`) bilinçli eklemedir, toplanır.
 - Rakamla yeniden başlama yalnız yuvarlak sayı + aynı onluktan etiketli sayıdır
   (`30 32 doğru`); `40 30 doğru` toplam + doğru olabilir, dokunulmaz.
+  Etiket çoğulsa (`10 11 yanlışlar 5 1 …`) sonraki listenin başlığıdır, yeniden başlama değildir (20. tur).
   Soru adedine genişletilmez: `türkçe 30 34 soru` yeniden başlama da olabilir `20 25 soru (civarı)`
   gibi aralık da; öğrenciler ikiye bölündüğü için sorulur (13. tur).
 - Büyük `II` Romen rakamıdır (`Tarih II`), dolgu sayılmaz.

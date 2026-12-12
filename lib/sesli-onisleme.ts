@@ -1615,6 +1615,9 @@ function rakamYenidenBaslama(metin: string): string {
     const b = birimler[i + 1]!
     if (a.tur !== 'sayi' || b.tur !== 'sayi' || !a.rakam || !b.rakam || a.etiket !== null) continue
     if (b.etiket !== 'dogru' && b.etiket !== 'yanlis' && b.etiket !== 'bos') continue
+    // Çoğul etiket ("doğrular 31 12 10 11 yanlışlar 5 …") sayının etiketi değil, sonraki
+    // listenin başlığıdır; 10 yarım kalmış sayı sayılıp siliniyordu (20. tur).
+    if (/^\d+\s*'?\s*(?:dogru|yanlis|bos)l[ae]r/.test(golge.slice(b.bas))) continue
     // Dikte duraksamayı nokta yazabilir: "20. 24 doğru".
     if (!/^[ \t,.]*$/.test(metin.slice(a.son, b.bas))) continue
     const n = Number(a.deger)
@@ -1786,11 +1789,17 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // Yıl ("2026 YKS", "2026 baskısı"): soru adedi olamayacak kadar büyük, sorulmaz da.
   ekle(`${SOL}(?:19|20)\\d{2}(?:'?[a-z]+)?${SAG}(?!\\s+(?:tane|soru|dogru|yanlis|bos|net)${SAG})`, 'tarih')
 
-  // Sıra numarası: "12. föy", "2. deneme", "11. sınıf", "on birinci sınıf", "10 numaralı test".
-  ekle(`${SOL}\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|unci|uncu|ncu))\\s*(?=${SIRA_ADLARI})`, 'sira')
+  // Öğrencinin sınıfı ("12. sınıf çok yorucu geçti", "on birinci sınıfım") bir durum sözüdür:
+  // kayıt dışıdır ama "345'i bitirdim" gibi kaç soru çözüldüğünü sordurmaz (20. tur; önce
+  // verisiz sohbet mesajı bütünüyle soruluyordu). Okunuşu: 9–12 ya da dokuzuncu…on ikinci.
+  const SINIF_SEVIYESI = `(?:(?:9|10|11|12)\\s*(?:\\.|'?\\s*(?:uncu|ncu|inci|nci|unci))|dokuzuncu|onuncu|(?:on|10)\\s+(?:birinci|ikinci))\\s*(?=sinif\\w*${SAG})`
+  ekle(`${SOL}${SINIF_SEVIYESI}`, 'yorum')
+  const sinifSeviyesiMi = (es: RegExpExecArray) => derle(`^${SINIF_SEVIYESI}`).test(golge.slice(es.index))
+  // Sıra numarası: "12. föy", "2. deneme", "10 numaralı test".
+  ekle(`${SOL}\\d+\\s*(?:\\.|'?\\s*(?:inci|nci|unci|uncu|ncu))\\s*(?=${SIRA_ADLARI})`, 'sira', (es) => !sinifSeviyesiMi(es))
   // Sıra sözünün önündeki sayı yalnız onluk olabilir ("on birinci" = 11.); "32 4 ikinci
   // test"teki 4 önceki dersin yanlış sayısıdır, sıra numarasına katılmaz.
-  ekle(`${SOL}(?:(?:\\d*0|${KUCUK_SAYI_SOZLERI})\\s+)?(?:${SIRA_SOZLERI})\\s+(?=${SIRA_ADLARI})`, 'sira')
+  ekle(`${SOL}(?:(?:\\d*0|${KUCUK_SAYI_SOZLERI})\\s+)?(?:${SIRA_SOZLERI})\\s+(?=${SIRA_ADLARI})`, 'sira', (es) => !sinifSeviyesiMi(es))
   ekle(`${SOL}\\d+\\s+numara\\w*`, 'sira')
   // "föy 5ten", "fasikül 3 te": numara addan sonra söylenmiş; ardından soru/sonuç gelirse adettir.
   ekle(`${SOL}(?:foy|fasikul)u?\\s+\\d+(?:\\s*'?\\s*(?:ten|den|tan|dan|te|de|ta|da|i|u|e|a))?${SAG}(?!\\s+(?:tane|soru|test|dogru|yanlis|bos|net)\\w*)`, 'sira')
@@ -1860,7 +1869,7 @@ export function tuzakSayiAraliklari(golge: string): TuzakAraligi[] {
   // "son 10 soruya yetişemedim", "son 6 soruya (hiç) bakamadım": testin son N sorusu çözülen adet
   // değildir; ardından yetişme/vakit sözü gelince kayıt dışıdır (sorulmaz). Sınavın son
   // N dakikası da öyle ("son 15 dakika zor yetiştirdim"): süre sorusu değil, yorum.
-  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?:\\s+hic(?=\\s))?(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
+  ekle(`${SOL}son\\s+(?:\\d+|${KUCUK_SAYI_SOZLERI}|on\\s+[a-z]+|[a-z]+)\\s+(?:soru|dakika|dk|saniye)\\w*(?:\\s+hic(?=\\s))?(?=(?:\\s+[a-z]+){0,2}\\s+(?:yetis\\w*|yetistir\\w*|bakama\\w*|vakit\\w*|vakt\\w*|zaman\\w*|acele\\w*|telas\\w*|sure(?:m|yi|si)?\\w*\\s+(?:kalmadi|yetmedi|bitti)))`, 'yorum')
   // "bir de 25 soru çözdüm ama hangi dersti hatırlamıyorum", "20 soru daha yaptım dersini
   // unuttum": öğrenci dersi bilmediğini söylüyor; sayı önceki derse eklenmez, sorulur (15. tur).
   ekle(
