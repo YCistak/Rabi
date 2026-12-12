@@ -646,7 +646,8 @@ describe('çok mesajlı sohbet senaryoları', () => {
         if (/anlayamadım/i.test(cevap)) hatalar.push(`${etiket}: kip dışı içerik "anlayamadım" aldı`)
         if (JSON.stringify(ozet(onceki)) !== JSON.stringify(ozet(sonraki))) hatalar.push(`${etiket}: kip dışı içerik kayda girdi`)
       } else if ('sorar' in adim && adim.sorar) {
-        if (!/anlayamadım|\?/.test(cevap)) hatalar.push(`${etiket}: anlamadığını söylemedi / sormadı`)
+        // Silme isteğinde Rabi silemez; soru sormadan işin yapıldığı yeri (✕) söyler.
+        if (!/anlayamadım|\?|✕/.test(cevap)) hatalar.push(`${etiket}: anlamadığını söylemedi / sormadı / yeri söylemedi`)
         if (JSON.stringify(ozet(onceki)) !== JSON.stringify(ozet(sonraki))) hatalar.push(`${etiket}: belirsiz mesaj kaydı değiştirdi`)
       } else {
         if (/anlayamadım/i.test(cevap)) hatalar.push(`${etiket}: gereksiz "anlayamadım"`)

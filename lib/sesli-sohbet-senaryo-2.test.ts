@@ -624,7 +624,8 @@ describe('çok mesajlı sohbet senaryoları, 2. tur', () => {
         if (/anlayamadım/i.test(cevap)) hatalar.push(`${etiket}: kip dışı içerik "anlayamadım" aldı`)
         if (!degismedi) hatalar.push(`${etiket}: kip dışı içerik kayda girdi`)
       } else if ('sorar' in adim && adim.sorar) {
-        if (!/anlayamadım|\?/.test(cevap)) hatalar.push(`${etiket}: anlamadığını söylemedi / sormadı`)
+        // Silme isteğinde Rabi silemez; soru sormadan işin yapıldığı yeri (✕) söyler.
+        if (!/anlayamadım|\?|✕/.test(cevap)) hatalar.push(`${etiket}: anlamadığını söylemedi / sormadı / yeri söylemedi`)
         if (!degismedi) hatalar.push(`${etiket}: belirsiz mesaj kaydı değiştirdi`)
       } else {
         if (/anlayamadım/i.test(cevap)) hatalar.push(`${etiket}: gereksiz "anlayamadım"`)

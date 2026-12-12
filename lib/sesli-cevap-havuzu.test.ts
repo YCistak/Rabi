@@ -1,14 +1,23 @@
 /**
  * Rabi'nin cevap havuzu (kullanıcı istedi, 2026-12-11): her sabit cevap ailesinde en
  * az 12 söyleyiş, yinelenen cümle yok, yer tutucu açıkta kalmaz, seçim deterministik
- * ve art arda iki mesaj aynı cevabı almaz.
+ * ve oturum hafızasıyla son cevaplardaki cümle yeniden seçilmez.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { HAZIR_SABLONLAR, secilebilirSablonlar } from './sablonlar'
 import { sesliMetniCoz, type SesliKip } from './sesli-giris'
-import { aileSoyleyisleri, CEVAP_HAVUZU, cevapSec, doldur, type CevapAilesi } from './sesli-cevap-havuzu'
+import {
+  aileSoyleyisleri,
+  CEVAP_HAVUZU,
+  cevapSec,
+  cevapUret,
+  doldur,
+  OTURUM_HAFIZASI,
+  oturumdaKacinarak,
+  type CevapAilesi,
+} from './sesli-cevap-havuzu'
 import { adaEkle, rabiCevabi } from './sesli-sohbet'
 
 const AILELER = Object.keys(CEVAP_HAVUZU) as CevapAilesi[]
@@ -34,6 +43,7 @@ const ORNEK_DEGERLER = {
   dersDe: "Kimya'da",
   sayi: 25,
   ornekYanlis: 3,
+  ornekDers: 'Fizik',
 }
 
 describe('cevap havuzu — biçim', () => {
@@ -143,15 +153,56 @@ describe('cevap havuzu — seçim', () => {
     }
   })
 
-  it('30 ardışık mesajda aynı aileden aynı cümle üst üste gelmez (mesaj metni değişse de)', () => {
+  it('30 ardışık mesajda aynı aileden aynı cümle üst üste gelmez (mesaj metni değişse de, oturum hafızasıyla)', () => {
     const tohumlar = ['', 'teşekkürler', 'sağ ol', 'matematik 40', 'tamam', 'evet', 'görüşürüz', 'türkçe 30 5']
     for (const aile of AILELER) {
-      for (const [i, tohum] of tohumlar.entries()) {
+      for (const [i, tohum0] of tohumlar.entries()) {
+        let gecmis: string[][] = []
+        let onceki = ''
         for (let sira = 0; sira < 30; sira++) {
-          const sonraki = tohumlar[(i + sira + 1) % tohumlar.length]!
-          expect(cevapSec(aile, sira + 1, sonraki), `${aile} ${sira}`).not.toBe(cevapSec(aile, sira, tohum))
+          const tohum = sira === 0 ? tohum0 : tohumlar[(i + sira) % tohumlar.length]!
+          const c = oturumdaKacinarak(gecmis, () => cevapUret(aile, sira, tohum, ORNEK_DEGERLER))
+          expect(c, `${aile} ${sira}`).not.toBe(onceki)
+          onceki = c
+          gecmis = [...gecmis, [c]].slice(-OTURUM_HAFIZASI)
         }
       }
+    }
+  })
+
+  it('oturum hafızası: mesaj metni her seferinde değişse de son cevaplardaki cümle yeniden seçilmez', () => {
+    // Eskiden yalnız bir önceki cevaba bakılıyordu; araya bir mesaj girince "Ne demek!" geri geliyordu.
+    const metinler = ['teşekkürler', 'çok sağ ol', 'eyvallah', 'tşk', 'sağ ol', 'teşekkür ederim', 'saol', 'eyv', 'tşkler']
+    for (const aile of ['tesekkur', 'kapanis', 'denemeKapanis', 'sitem', 'onay', 'bekle', 'denemeMoral', 'anlasilmayanOrnek'] as const) {
+      let gecmis: string[][] = []
+      const secilen: string[] = []
+      for (const [sira, metin] of metinler.entries()) {
+        const c = oturumdaKacinarak(gecmis, () => cevapUret(aile, sira, metin))
+        secilen.push(c)
+        gecmis = [...gecmis, [c]].slice(-OTURUM_HAFIZASI)
+      }
+      expect(new Set(secilen).size, `${aile}: ${secilen.join(' | ')}`).toBe(secilen.length)
+    }
+  })
+
+  it('veriyle başlayan özet kalıplarında da kapanış sözü oturumda tekrarlanmaz', () => {
+    let gecmis: string[][] = []
+    const sonlar: string[] = []
+    for (const [sira, ders] of ['Matematik', 'Türkçe', 'Fizik', 'Kimya', 'Biyoloji', 'Tarih', 'Coğrafya', 'Felsefe'].entries()) {
+      const c = oturumdaKacinarak(gecmis, () => cevapUret('soruTekDers', sira, `${ders} 20`, { ders, toplam: 20 }))
+      sonlar.push(c.slice(`${ders} 20 soru. `.length))
+      gecmis = [...gecmis, [c]].slice(-OTURUM_HAFIZASI)
+    }
+    expect(new Set(sonlar).size, sonlar.join(' | ')).toBe(sonlar.length)
+  })
+
+  it('aynı cevapta övgü ve düğme sözü yığılmaz (eline sağlık … emeğine sağlık)', () => {
+    for (const tohum of ['matematik 40', 'fizik 30', 'kimya 20', 'tarih 10', 'türkçe 25']) {
+      oturumdaKacinarak([], () => {
+        const ozet = cevapUret('soruTekDers', 0, tohum, { ders: 'Matematik', toplam: 40 })
+        const hedef = cevapUret('hedefTamam', 0, tohum)
+        if (/sağlık/.test(ozet)) expect(hedef, `${ozet} ${hedef}`).not.toMatch(/sağlık/)
+      })
     }
   })
 

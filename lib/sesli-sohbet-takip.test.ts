@@ -279,7 +279,7 @@ describe('çok mesajlı takip', () => {
 
   it('veri + sayısız ders durumunda eksik dersi sorar ve sonraki sayıyı ona bağlar', () => {
     const { birikim, cevaplar } = sohbet(['matematik 40 fizik', '25'])
-    expect(cevaplar[0]).toMatch(/Fizik'ten kaç soru/)
+    expect(cevaplar[0]).toMatch(/Fizik'ten .*kaç soru/)
     expect(cevaplar[0]).not.toMatch(/anlayamadım/i)
     expect(birikim.sorular).toEqual([
       { ders: 'Matematik', toplam: 40, dogru: 0, yanlis: 0 },
@@ -399,7 +399,9 @@ describe('işaretli tek sayı son kaydı düzeltir', () => {
     // Son söylenen alan yanlış; 35 yanlış 30 soruya sığmaz.
     const sigmayan = sohbet(['fizik 30 soru 5 yanlış', '35 olacak'])
     expect(sigmayan.birikim.sorular).toEqual([{ ders: 'Fizik', toplam: 30, dogru: 25, yanlis: 5 }])
-    havuzdan(sigmayan.cevaplar[1]!, 'duzeltmeHangiDersSoru', { sayi: 35 })
+    // Örnek ders mesajdan mesaja değişir (hep "matematik" tek düzeydi); örnekteki ders alınıp aileye bakılır.
+    const ornekDers = sigmayan.cevaplar[1]!.match(/“(\S+) 35”/)?.[1] ?? ''
+    havuzdan(sigmayan.cevaplar[1]!, 'duzeltmeHangiDersSoru', { sayi: 35, ornekDers })
     // Son söylenen boş: hangi alanın düzeltildiği bilinmez.
     const bosSonra = sohbet(['matematik 30 doğru 5 yanlış 2 boş', 'pardon 6'], 'deneme')
     expect(bosSonra.birikim.deneme?.dersler).toEqual([{ dersId: 'matematik', dogru: 30, yanlis: 5 }])
