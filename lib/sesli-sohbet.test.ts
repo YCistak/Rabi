@@ -533,7 +533,7 @@ describe('rabiCevabi', () => {
     })
   })
 
-  it('anlaşılmayan parça ile anlaşılan ders birlikte geldiğinde uyarıyı özetin sonuna ekler', () => {
+  it('anlaşılmayan parça ile anlaşılan ders birlikte geldiğinde uyarı kapanış sorusunun yerine ikinci balondur', () => {
     const cozum: SesliCozum = {
       sorular: [{ ders: 'Matematik', toplam: 80, dogru: 0, yanlis: 0 }],
       deneme: null,
@@ -546,7 +546,8 @@ describe('rabiCevabi', () => {
     })
 
     // Kısa parça tırnaksız, olduğu gibi anılır.
-    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 80 }], ['anlasilmayanKisa', { parca: 'sosyal 15 doğru' }]], ['kapanis'])
+    // "Bir daha söyler misin?" ile "Başka var mı?" art arda iki soru olmasın.
+    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 80 }]], [['anlasilmayanKisa', { parca: 'sosyal 15 doğru' }]])
   })
 
   it('uzun anlaşılmayan parçanın yalnız ilk sözcükleri … ile anılır', () => {
@@ -564,11 +565,7 @@ describe('rabiCevabi', () => {
       mesajSirasi: 0,
     })
 
-    balonlar(
-      cevap,
-      [['soruTekDers', { ders: 'Matematik', toplam: 40 }], ['anlasilmayanUzun', { bas: 'kimyadan çözdüğüm soruların…' }]],
-      ['kapanis'],
-    )
+    balonlar(cevap, [['soruTekDers', { ders: 'Matematik', toplam: 40 }]], [['anlasilmayanUzun', { bas: 'kimyadan çözdüğüm soruların…' }]])
   })
 
   it('hiçbir şey anlaşılmadığında tek balon ve örnekli yönlendirme döner', () => {

@@ -41,14 +41,35 @@ const OZET_SONLARI = [
   'Tamamdır, yazdım.',
   'Eline sağlık, not aldım.',
   'Peki, listeye ekledim.',
-  'Tamam, not ettim.',
+  'Not ettim, listede.',
   'Emeğine sağlık, özete ekledim.',
   'Yazdım, özette görebilirsin.',
   'Oldu, özete geçti.',
-  'Eline sağlık.',
-  'Tamam, özette duruyor.',
+  'Güzel, özete aldım.',
+  'Özette yerini aldı.',
   'Aşağıdaki özete yazdım.',
   'Anladım, yazdım.',
+] as const
+
+/**
+ * Düzeltmeden sonraki özet sonu (sesli-giris.md → "Doğal akış"): öğrenci kaydı
+ * düzeltti, yeni ders eklemedi; "eline sağlık, özete ekledim" iki kayıt açılmış
+ * gibi duruyordu.
+ */
+const DUZELTME_SONLARI = [
+  'Düzelttim.',
+  'Tamam, düzelttim.',
+  'Değiştirdim.',
+  'Peki, yeni hâli bu.',
+  'Düzelttim, özette de değişti.',
+  'Oldu, değiştirdim.',
+  'Haklısın, düzelttim.',
+  'Özette de yeni hâli duruyor.',
+  'Tamamdır, değişti.',
+  'Düzeltme tamam.',
+  'İyi ki söyledin, düzelttim.',
+  'Yeni hâliyle özette.',
+  'Hallettim, özet güncel.',
 ] as const
 
 export const CEVAP_HAVUZU = {
@@ -132,15 +153,15 @@ export const CEVAP_HAVUZU = {
     'Rica ederim!',
     'Ne demek!',
     'Sen sağ ol!',
-    'Ne demek, her zaman.',
+    'Önemli değil, her zaman.',
     'Lafı mı olur!',
     'Asıl emek senin.',
-    'Rica ederim, işine yaradıysa ne mutlu.',
+    'İşine yaradıysa ne mutlu!',
     'Teşekküre gerek yok, birlikte çalışıyoruz.',
-    'Rica ederim, sen de az çalışmıyorsun.',
+    'Asıl sen az çalışmıyorsun!',
     'Bir şey değil.',
-    'Ne demek, seninle çalışmak keyifli.',
-    'Rica ederim, her zaman yanındayım.',
+    'Seninle çalışmak keyifli!',
+    'Her zaman yanındayım.',
   ],
   /** "İyi geceler", "yatıyorum" da vedadır: "iyi çalışmalar", "kolay gelsin" denmez. */
   veda: [
@@ -179,7 +200,7 @@ export const CEVAP_HAVUZU = {
     'Zorlanman normal. Kolay bir soruyla ısınıp devam edebilirsin.',
     'Bugün her şey dört dörtlük olmak zorunda değil. Biraz nefes al.',
     'Yalnız değilsin, bu yolda herkes yoruluyor.',
-    'Yorulman çok normal, biraz ara ver.',
+    'Böyle hissetmen çok normal, biraz ara ver.',
     'Sıkma canını, bu his geçer.',
     'Su içip beş dakika nefes al, sonra bakarsın.',
     'Bugün çok üstüne gitme; sevdiğin bir dersten hafifçe bakabilirsin.',
@@ -210,29 +231,29 @@ export const CEVAP_HAVUZU = {
     'Anlaştık! Ders adıyla soru sayısını söylemen yeter.',
     'Güzel, dinliyorum. Hangi dersle başlayalım?',
     'Olur, dersleri sırayla sayabilirsin.',
-    'Tamam, kulağım sende.',
+    'Kulağım sende, anlat bakalım.',
     'Hadi bakalım, hangi dersler vardı?',
     'Anladım. Hangi dersler, kaçar soru?',
-    'Tamamdır, sayıları ders ders anlat.',
+    'Hazırım, sayıları ders ders anlat.',
     'Oldu. Hangi dersin sorularını çözdün, kaç tane?',
     'Süper, hazırım. Mesela matematikle başlayabilirsin.',
-    'Tamam, sıradaki dersi söyle.',
-    'Peki, ne çözdüğünü anlat bakalım.',
+    'Dinliyorum, ders ders söyle.',
+    'Harika, ne çözdüğünü anlat bakalım.',
   ],
   /** Öğrenci zaten bitirdiğini söyledi: "bitince", "bu kadarsa" denmez. */
   bitti: [
     'Tamam. Özetteki ‘Kaydet’e basabilirsin.',
     'Peki. Özeti kontrol edip ‘Kaydet’e basabilirsin.',
     'Eline sağlık! Sayılar doğruysa ‘Kaydet’e dokun.',
-    'Tamam, eline sağlık. Bitirmek için ‘Kaydet’e bas.',
+    'Harika, bitirmek için ‘Kaydet’e basman yeter.',
     'Anlaşıldı. Bir göz atıp ‘Kaydet’e basman yeter.',
-    'Peki, eksik yoksa ‘Kaydet’e basabilirsin.',
+    'Eksik yoksa ‘Kaydet’e basabilirsin.',
     'Güzel iş! Yanlış bir sayı görürsen dokunup düzelt, sonra ‘Kaydet’.',
-    'Tamamdır. ‘Kaydet’e basınca hepsi güne yazılır.',
+    'Hepsi özette; ‘Kaydet’e basınca güne yazılır.',
     'Oldu. Son bir kez bakıp ‘Kaydet’e basman yeterli.',
     'Emeğine sağlık! Aşağıdaki ‘Kaydet’ ile bitiriyoruz.',
-    'Peki! Kaydetmeden kapatırsan bunlar gider; ‘Kaydet’e basmayı unutma.',
-    'Tamam, o zaman sıra ‘Kaydet’te.',
+    'Kaydetmeden kapatırsan bunlar gider; ‘Kaydet’e basmayı unutma.',
+    'Şimdi sıra ‘Kaydet’te.',
     'Süper, ‘Kaydet’e basarsan iş tamam.',
   ],
   plan: [
@@ -247,7 +268,7 @@ export const CEVAP_HAVUZU = {
     'Bakalım ne kadar çözeceksin, merak ediyorum.',
     'Unutma, bitince sayıları bana söyle.',
     'Planın güzel. Çözerken takıldığın soruları da işaretle.',
-    'Kolay gelsin! Akşam olunca nasıl geçtiğini anlatırsın.',
+    'Bitirince nasıl geçtiğini anlatırsın, kolay gelsin!',
     'Süper! Yaptıkça gel, ekleyelim.',
   ],
   /** Sayıyı hatırlamıyor ya da sonraya bırakıyor: kayıt değişmez, uydurulmaz. İki kipte de kullanılır. */
@@ -268,17 +289,17 @@ export const CEVAP_HAVUZU = {
   gec: [
     'Tamam, geçiyorum. Başka ne çözdün?',
     'Peki, onu geçelim. Sıradaki ne?',
-    'Tamam, geçtim. Başka ne var?',
+    'Geçtik bile. Başka ne var?',
     'Olur, onu bırakalım. Başka ders var mı?',
     'Geçiyorum. Başka hangi derse baktın?',
-    'Tamamdır, onu geçtik. Devam edelim.',
-    'Peki, onu yazmıyorum. Başka çözdüğün var mı?',
+    'Onu geçtik, devam edelim.',
+    'Yazmıyorum onu. Başka çözdüğün var mı?',
     'Anlaşıldı, atlıyorum. Sıradakini söyleyebilirsin.',
     'Olur, o kalsın. Başka neler çözdün?',
-    'Tamam, onu saymıyoruz. Diğerlerine bakalım.',
+    'Saymıyoruz onu, diğerlerine bakalım.',
     'Geçtim. Ekleyeceğin başka bir ders var mı?',
     'Boş ver onu. Başka ne vardı?',
-    'Peki, atladık. Kaldığımız yerden devam.',
+    'Atladım bile, kaldığımız yerden devam.',
   ],
   /** "Hmm", "bi dakika", "dur bakayım": öğrencinin ne yaptığı varsayılmaz. İki kipte de kullanılır. */
   bekle: [
@@ -308,7 +329,7 @@ export const CEVAP_HAVUZU = {
     'Oh, iyi oldu. Anlat bakalım.',
     'Bulmana sevindim! Neler var?',
     'Harika, şimdi sırayla say.',
-    'Tamamdır, ilk dersten başla.',
+    'Buldun demek, haydi söyle.',
   ],
   /** "Test çözmedim konu çalıştım" boş gün değildir; teselli değil takdir ister. */
   konuCalistim: [
@@ -333,12 +354,12 @@ export const CEVAP_HAVUZU = {
     "Bol şans! Deneme bitince Denemeler'deki ‘Rabi'ye anlat’ seni bekliyor.",
     "Güzel plan. Sonuçlarını Denemeler'deki ‘Rabi'ye anlat’ sohbetinde konuşuruz.",
     "Umarım güzel geçer; doğru ve yanlışlarını Denemeler'deki ‘Rabi'ye anlat’ sohbetine söylersin.",
-    "Kolay gelsin! Deneme sonuçları buraya değil, Denemeler'deki ‘Rabi'ye anlat’ sohbetine.",
+    "Zihnin açık olsun! Deneme sonuçları buraya değil, Denemeler'deki ‘Rabi'ye anlat’ sohbetine.",
     "Başarılar! Çıkınca Denemeler'deki ‘Rabi'ye anlat’ düğmesine dokunman yeter.",
     "Şimdiden kolay gelsin. Denemeyi Denemeler'deki ‘Rabi'ye anlat’ ile ekleriz.",
     "İyi şanslar! Sonuçlar belli olunca Denemeler'deki ‘Rabi'ye anlat’ sohbetinde görüşürüz.",
     "Hadi bakalım! Bitince Denemeler'deki ‘Rabi'ye anlat’ sohbetinde ders ders söylersin.",
-    "Kolay gelsin; deneme sonuçlarını Denemeler'deki ‘Rabi'ye anlat’ sohbetinde topluyoruz.",
+    "Şimdiden iyi denemeler! Sonuçlarını Denemeler'deki ‘Rabi'ye anlat’ sohbetinde topluyoruz.",
   ],
 
   // ── Deneme kipi niyetleri ──────────────────────────────────────────────
@@ -360,38 +381,38 @@ export const CEVAP_HAVUZU = {
   denemeOnay: [
     'Tamam! Hangi derste kaç doğru, kaç yanlış?',
     'Peki. Ders ders doğru ve yanlışlarını söyler misin?',
-    'Peki! Hangi dersten başlıyoruz?',
+    'Hangi ders geliyor?',
     'Güzel, kulağım sende.',
     'Anlaştık. Dersleri doğru ve yanlışlarıyla söyle bakalım.',
-    'Peki, sıradaki dersi söyle.',
+    'Hadi bakalım, hangi ders?',
     'Harika, sırayla gidelim.',
-    'Tamam, hangi dersin sonucunu yazalım?',
+    'Dinliyorum, hangi dersin sonucunu yazalım?',
     'Olur, aklına gelen dersten başla.',
     'Süper, ders adıyla doğru ve yanlışlarını söyle.',
     'Hazırım, sayıları duyalım.',
-    'Tamamdır, sonuçları bekliyorum.',
+    'Sonuçları bekliyorum, söyleyebilirsin.',
     'Oldu, doğrular ve yanlışlarla devam.',
   ],
   /** Öğrenci zaten bitirdiğini söyledi: "bitince", "işin bittiyse" denmez. */
   denemeBitti: [
     'Tamam. ‘Denemeye geç’e basabilirsin.',
     'Peki. Özeti kontrol edip ‘Denemeye geç’e basabilirsin.',
-    'Tamamdır, aşağıdaki ‘Denemeye geç’ ile devam edebilirsin.',
-    'Peki! Hepsi tamamsa ‘Denemeye geç’e dokun.',
+    'Aşağıdaki ‘Denemeye geç’ ile devam edebilirsin.',
+    'Hepsi tamamsa ‘Denemeye geç’e dokun.',
     'Süper, derslere son kez bakıp ‘Denemeye geç’e bas.',
-    'Tamam, eline sağlık. ‘Denemeye geç’e basman yeter.',
+    'Eline sağlık! ‘Denemeye geç’e basman yeter.',
     'Emeğine sağlık! Sırada ‘Denemeye geç’ var.',
     'Oldu. ‘Denemeye geç’e basınca sonuçlar deneme formuna taşınır.',
-    'Tamam, bir sayı yanlışsa dokunup düzelt, sonra ‘Denemeye geç’.',
-    'Peki, kalan ders yoksa ‘Denemeye geç’e basabilirsin.',
-    'Tamamdır, sıra ‘Denemeye geç’te.',
+    'Bir sayı yanlışsa dokunup düzelt, sonra ‘Denemeye geç’.',
+    'Sayılar hazırsa ‘Denemeye geç’ seni bekliyor.',
+    'Şimdi sıra ‘Denemeye geç’te.',
     'Güzel iş! Formu ‘Denemeye geç’le açabilirsin.',
     'Anlaşıldı, son adım ‘Denemeye geç’.',
   ],
   denemePlan: [
     'Kolay gelsin! Bitince sonuçlarını burada anlatırsın.',
     'Şimdiden başarılar, denemeden çıkınca anlatırsın.',
-    'Kolay gelsin, sonuçları alınca bana söylersin.',
+    'Zihnin açık olsun, sonuçları alınca bana söylersin.',
     'İyi geçsin, sonuçların belli olunca konuşuruz.',
     'Başarılar, bitirince ders ders anlatırsın.',
     'Şimdiden kolay gelsin! Çıkınca doğru ve yanlışlarını eklersin.',
@@ -401,20 +422,20 @@ export const CEVAP_HAVUZU = {
     'Bol şans! Sakin kal, zamanı iyi kullan.',
     'Hadi bakalım, optiği dikkatli doldur.',
     'Başarılar! Sonuçlar gelince ilk bana söyle.',
-    'Kolay gelsin, nasıl geçeceğini merak ediyorum.',
+    'Nasıl geçeceğini merak ediyorum; çıkınca anlatırsın.',
   ],
   denemeGec: [
     'Tamam, geçiyorum. Başka ders var mı?',
     'Peki, onu geçelim. Kalan dersler?',
-    'Tamam, geçtim. Sırada hangi ders var?',
+    'Atladım bile. Sırada hangi ders var?',
     'Olur, onu yazmayalım. Diğer derslere bakalım.',
     'Geçiyorum. Başka çözdüğün ders var mı?',
-    'Tamamdır, onu geçtik. Diğer dersleri söyle bakalım.',
-    'Peki, onu bırakalım. Devam edelim.',
+    'Geçtik bile, diğer dersleri söyle bakalım.',
+    'Onu bırakalım, diğerleriyle devam edelim.',
     'Anlaşıldı, geçiyorum. Hangi dersi yazalım?',
-    'Tamam, onu atladım. Sıradaki ders hangisi?',
-    'Olur, onu geçelim. Başka ders kaldı mı?',
-    'Peki, o dersi saymıyoruz. Başka ne var?',
+    'Onu atladım; sıradaki ders hangisi?',
+    'Bıraktık onu. Başka ders kaldı mı?',
+    'O dersi saymıyoruz. Başka ne var?',
     'Geçtim. Başka ders yoksa ‘Denemeye geç’e basabilirsin.',
     'Boş ver onu, sıradaki derse geçelim.',
   ],
@@ -520,14 +541,14 @@ export const CEVAP_HAVUZU = {
   denemedeDersYapilmadi: [
     'Tamam, {liste} yok. Başka ders var mı?',
     'Anlaştık, {liste} boş kalıyor. Sıradaki ders?',
-    'Tamamdır, {liste} yok. Diğer derslere bakalım.',
+    '{liste} boş kaldı, diğer derslere bakalım.',
     'Peki, {liste} boş. Sırada hangi ders var?',
     'Oldu, {liste} yok. Kalan derslerden söyleyeceğin var mı?',
-    'Tamam, demek {liste} boş. Başka ders anlatacak mısın?',
+    'Demek {liste} boş. Başka ders anlatacak mısın?',
     'Anlaşıldı, {liste} için bir şey yazmıyorum. Devam edelim.',
-    'Peki, {liste} boş kalsın. Ekleyeceğin başka ders var mı?',
-    'Tamam, {liste} atlandı. Diğer derslere geçelim.',
-    'Oldu, {liste} olmadan devam ediyoruz.',
+    'Sorun değil, {liste} boş kalsın. Ekleyeceğin başka ders var mı?',
+    'Olsun, {liste} atlandı. Diğer derslere geçelim.',
+    '{liste} olmadan devam ediyoruz.',
     'Not ettim, {liste} yok. Başka dersin varsa dinliyorum.',
     'Anladım, {liste} bu sefer yok. Kalanları söyle bakalım.',
   ],
@@ -535,15 +556,15 @@ export const CEVAP_HAVUZU = {
   soruDersYapilmadi: [
     'Tamam, {liste} başka güne kaldı. Çözdüğün başka ders var mı?',
     'Olur, {liste} yarına kalsın. Başka ne çözdün?',
-    'Tamamdır, {liste} yok. Hangi dersleri çözdün?',
+    '{liste} bugün yok demek. Hangi dersleri çözdün?',
     'Peki, {liste} bu sefer yok. Başka derse baktın mı?',
     'Anlaştık, {liste} bugün yok. Başka neler var?',
-    'Tamam, {liste} başka zamana kaldı. Neler çözdün peki?',
+    'Sorun değil, {liste} başka zamana kaldı. Neler çözdün peki?',
     'Olsun, {liste} sonra hallolur. Diğer derslere geçelim.',
     'Hiç dert etme, {liste} kaçmıyor. Diğerlerini söyle.',
     'Anlaşıldı, {liste} bugünlük yok. Başka dersin var mı?',
-    'Tamam, {liste} başka güne. Çözdüğün dersleri söyle bakalım.',
-    'Peki, {liste} dinlensin biraz. Sırada ne var?',
+    '{liste} başka güne kalsın. Çözdüğün dersleri söyle bakalım.',
+    'Bugünlük {liste} dinlensin biraz. Sırada ne var?',
     'Anladım, {liste} olmadan da gün geçer. Başka hangi ders vardı?',
   ],
 
@@ -554,13 +575,13 @@ export const CEVAP_HAVUZU = {
     'Başka ne çözdün?',
     'Eklemek istediğin başka bir şey var mı?',
     'Sırada başka ders var mı?',
-    'Başka hangi derse baktın?',
+    'Üstüne eklediğin bir ders var mı?',
     'Devamı varsa dinliyorum.',
     'Unuttuğun bir ders kaldı mı?',
-    'Başka bir dersten de soru çözdün mü?',
+    'Farklı bir derse de baktın mı?',
     'Sırada ne var?',
-    'Başka ders yoksa ‘Kaydet’e basabilirsin.',
-    'Başka bir şey çözdüysen onu da söyle.',
+    'Hepsi bu kadarsa ‘Kaydet’e basabilirsin.',
+    'Çözdüğün diğer dersler varsa onları da anlat.',
     'Kalanları da anlatır mısın?',
   ],
   denemeKapanis: [
@@ -576,6 +597,97 @@ export const CEVAP_HAVUZU = {
     'Hepsi bu kadarsa sıra ‘Denemeye geç’te.',
     'Diğer dersleri de alalım mı?',
     'Bir sonraki dersi söyle bakalım.',
+  ],
+  /** Seçili denemenin bütün dersleri (ya da grupları) söylendi: kalan ders sorulmaz (YDT tek derslidir). */
+  denemeTamamKapanis: [
+    'Bütün dersler tamam görünüyor; kontrol edip ‘Denemeye geç’e basabilirsin.',
+    'Hepsi geldi! Bir göz atıp ‘Denemeye geç’e bas.',
+    'Denemenin tüm dersleri özette; sıra ‘Denemeye geç’te.',
+    'Eksik ders kalmadı. Sayılar doğruysa ‘Denemeye geç’e dokun.',
+    'Tüm dersler yerinde, ‘Denemeye geç’le forma taşıyabilirsin.',
+    'Bu denemedeki her ders özette; düzeltecek yer yoksa ‘Denemeye geç’.',
+    'Hepsini söyledin, eline sağlık! ‘Denemeye geç’e basman yeter.',
+    'Dersler tamamlandı; son bir bakış, sonra ‘Denemeye geç’.',
+    'Tamamı özette. Hazırsan ‘Denemeye geç’e basabilirsin.',
+    'Kalan ders yok; ‘Denemeye geç’ seni bekliyor.',
+    'Bütün sonuçlar elimde; ‘Denemeye geç’le devam edebilirsin.',
+    'Her şey tamam gibi; yanlış bir sayı görürsen dokunup düzelt, sonra ‘Denemeye geç’.',
+  ],
+
+  // ── Birikime bağlı niyet cevapları ─────────────────────────────────────
+  /** Veda edildi ama özette kaydedilmemiş sayı var: pencere kapanınca birikim gider. */
+  vedaVeriyle: [
+    '‘Kaydet’e basmayı unutma, görüşürüz!',
+    'Kapatmadan önce ‘Kaydet’e bas, sonra görüşürüz.',
+    'Görüşürüz! Çıkmadan ‘Kaydet’e dokunmayı unutma.',
+    'Hoşça kal! Sayılar kaybolmasın, önce ‘Kaydet’e bas.',
+    'Kendine iyi bak; gitmeden ‘Kaydet’e basarsan hepsi güne yazılır.',
+    'Önce ‘Kaydet’, sonra dinlenme. Görüşürüz!',
+    'Emeğine sağlık! ‘Kaydet’e basıp çıkabilirsin.',
+    'Yarın görüşürüz; ‘Kaydet’e basmadan kapatırsan bunlar gider.',
+    'İyi dinlenmeler! Son iş: ‘Kaydet’.',
+    'Görüşmek üzere! Kapatmadan ‘Kaydet’e bir dokun.',
+    'Hadi sana iyi dinlenmeler; ‘Kaydet’e basmayı unutma.',
+    'Güle güle! Özettekiler ‘Kaydet’le güne yazılır, unutma.',
+  ],
+  denemeVedaVeriyle: [
+    '‘Denemeye geç’e basmayı unutma, görüşürüz!',
+    'Kapatmadan önce ‘Denemeye geç’e bas, sonra görüşürüz.',
+    'Görüşürüz! Çıkmadan ‘Denemeye geç’e dokunmayı unutma.',
+    'Hoşça kal! Sonuçlar kaybolmasın, önce ‘Denemeye geç’e bas.',
+    'Kendine iyi bak; gitmeden ‘Denemeye geç’le sonuçları forma taşı.',
+    'Önce ‘Denemeye geç’, sonra dinlenme. Görüşürüz!',
+    'Emeğine sağlık! ‘Denemeye geç’e basıp devam edebilirsin.',
+    'Yarın görüşürüz; ‘Denemeye geç’e basmadan kapatırsan bunlar gider.',
+    'İyi dinlenmeler! Son iş: ‘Denemeye geç’.',
+    'Görüşmek üzere! Kapatmadan ‘Denemeye geç’e bir dokun.',
+    'Hadi sana iyi dinlenmeler; ‘Denemeye geç’e basmayı unutma.',
+    'Güle güle! Sonuçlar ‘Denemeye geç’le denemene geçer, unutma.',
+  ],
+  /** "Bu kadar" dendi ama özet boş: ekranda ‘Kaydet’ düğmesi yoktur, ondan söz edilmez. İki kipte de. */
+  bittiBos: [
+    'Tamam, bugünlük özete bir şey girmedi; istersen kapatabilirsin.',
+    'Peki. Özette bir şey yok, böyle kapatabilirsin.',
+    'Anlaştık, bu sefer yazacak bir şey çıkmadı.',
+    'Olsun, özet boş kaldı. Anlatmak istediğinde beni açman yeter.',
+    'Sorun değil, bir şey eklemedik. Sonra yine gel.',
+    'Tamamdır, özete bir şey yazmadım. Hazır olunca anlatırsın.',
+    'Hiç dert değil, yazacak bir şey yoksa kapatabilirsin.',
+    'Bugün özet boş; ne zaman istersen anlatırsın.',
+    'Şimdilik yazılacak bir şey yok, kapatabilirsin.',
+    'Anladım, özete bir şey girmedi; pencereyi kapatabilirsin.',
+    'Olur, bir dahakine anlatırsın.',
+    'Sorun yok, özet boş; kapatınca bir şey kaybolmaz.',
+  ],
+  /** "Kaydettin mi?" ama özet boş: kart henüz yoktur. İki kipte de. */
+  kayitBos: [
+    'Henüz özete bir şey girmedi; anlattıkça özet kartı açılır.',
+    'Daha yazılacak bir şey yok. Ne çözdüğünü söylersen özete eklerim.',
+    'Şu an özet boş; bir şey anlatınca kart burada açılır.',
+    'Kaydedecek bir şey yok henüz; önce sayıları anlatman lazım.',
+    'Özet kartı daha açılmadı, çünkü henüz bir sonuç söylemedin.',
+    'Ortada henüz bir şey yok; dersleri ve sayıları anlatınca özete eklenir.',
+    'Henüz değil, çünkü özete bir şey girmedi. Anlatmaya başlayabilirsin.',
+    'Özet boş duruyor; söylediklerin oraya gelince kaydedebilirsin.',
+    'Daha bir şey söylemedin ki; anlatınca özette görürsün.',
+    'Kart henüz boş. İlk dersi söylersen dolmaya başlar.',
+    'Şimdilik özette bir şey yok; anlattıkların orada birikir.',
+    'Boş bir özeti kaydetmeye gerek yok; önce neler yaptığını anlat.',
+  ],
+  /** Denemede "kaç net yaptım?" ve özette sonuç var: net, söylenen derslerin doğru/yanlışından hesaplanır. */
+  denemeNetHesap: [
+    'Söylediğin derslerle {net} net ediyor.',
+    'Şu ana kadar anlattıklarınla toplam {net} net.',
+    'Hesapladım: söylediğin dersler toplam {net} net.',
+    'Doğru ve yanlışlarına göre {net} net yapmışsın.',
+    'Söylediklerin {net} net tutuyor.',
+    'Toplamda {net} net; eksik ders varsa onu da ekleyince değişir.',
+    'Özetteki derslerle {net} net çıkıyor.',
+    'Şimdilik {net} net; başka ders eklersen değişir.',
+    '{net} net! Söylediğin derslerin toplamı bu.',
+    'Anlattığın dersleri topladım: {net} net.',
+    'Doğrulardan yanlışların payını düşünce {net} net kalıyor.',
+    'Bu sonuçlarla {net} net yapıyorsun.',
   ],
 
   // ── Kayıt dışı sayı ve anlaşılmayan ────────────────────────────────────
@@ -614,15 +726,15 @@ export const CEVAP_HAVUZU = {
     'Bunu tam anlayamadım. Mesela “40 matematik” gibi ders ve soru sayısı söyleyebilirsin.',
     'Tam anlayamadım. Örneğin “fizik 25 soru” diyebilirsin.',
     'Kusura bakma, anlayamadım. Mesela “kimya 30 soru 4 yanlış” gibi söyleyebilirsin.',
-    'Bunu anlayamadım. Kısaca “50 matematik” ya da “biyoloji 20 soru” yeter.',
+    'Orayı kaçırdım, anlayamadım. Kısaca “50 matematik” ya da “biyoloji 20 soru” yeter.',
     'Ne demek istediğini anlayamadım. Mesela “tarih 20” diye dener misin?',
-    'Bunu anlayamadım, bir daha dener misin? Mesela “Türkçe 40 soru”.',
-    'Bunu anlayamadım. Ders ve sayıyı söylemen yeter; mesela “coğrafya 25”.',
-    'Tam anlayamadım. Mesela “60 geometri, 5 yanlış” diyebilirsin.',
+    'Söylediğin yeri anlayamadım, bir daha söyler misin? Mesela “Türkçe 40 soru”.',
+    'Dersle sayıyı çıkaramadım, anlayamadım; mesela “coğrafya 25” yeter.',
+    'Ne dediğini tam anlayamadım. Mesela “60 geometri, 5 yanlış” diyebilirsin.',
     'Hmm, anlayamadım. Birkaç dersi de sayabilirsin: “edebiyat 35, felsefe 20”.',
-    'Kusura bakma, bunu anlayamadım. “Matematikten 40 soru çözdüm” gibi anlatabilirsin.',
+    'Pardon, bunu anlayamadım. “Matematikten 40 soru çözdüm” gibi anlatabilirsin.',
     'Burayı anlayamadım. Doğrusu yanlışıyla da olur: “kimya 20 soru 15 doğru 5 yanlış”.',
-    'Bunu anlayamadım. Sayıyı önce de söyleyebilirsin: “25 tarih”.',
+    'Kafam karıştı, anlayamadım. Sayıyı önce de söyleyebilirsin: “25 tarih”.',
   ],
   /** Deneme kipinde hiçbir veri bulunamadı: yalnız deneme kipinde geçerli (doğru/yanlışlı) örnekler. */
   denemeAnlasilmayanOrnek: [
@@ -630,14 +742,14 @@ export const CEVAP_HAVUZU = {
     'Bunu tam anlayamadım. Ders ders söyle; mesela “matematik 25 doğru 6 yanlış”.',
     'Tam anlayamadım. Örneğin “fizik 5 doğru 1 yanlış” diyebilirsin.',
     'Kusura bakma, anlayamadım. İki sayı da olur: “Türkçe 32 5”, önce doğru sonra yanlış.',
-    'Bunu anlayamadım. Mesela “kimya 6 doğru 1 yanlış, biyoloji 4 doğru 2 yanlış”.',
+    'Sonuçları ayıramadım, anlayamadım. Mesela “kimya 6 doğru 1 yanlış, biyoloji 4 doğru 2 yanlış”.',
     'Ne demek istediğini anlayamadım. “tarih 4 doğru 1 yanlış” gibi söyler misin?',
-    'Bunu anlayamadım, bir daha dener misin? Mesela “sosyal 15 doğru 3 yanlış”.',
+    'Orasını anlayamadım, tekrar eder misin? Mesela “sosyal 15 doğru 3 yanlış”.',
     'Hmm, anlayamadım. Yanlışın yoksa “coğrafya 5 doğru” demen yeter.',
-    'Tam anlayamadım. Fen ya da sosyali toplu da söyleyebilirsin: “fen 12 doğru 4 yanlış”.',
+    'Kulaklarım kaçırdı galiba, anlayamadım. Fen ya da sosyali toplu da söyleyebilirsin: “fen 12 doğru 4 yanlış”.',
     'Burayı anlayamadım. Önce dersi, sonra doğru ve yanlışı söyle: “biyoloji 5 doğru 1 yanlış”.',
-    'Kusura bakma, bunu anlayamadım. Mesela “din kültürü 4 doğru 1 yanlış” diyebilirsin.',
-    'Bunu anlayamadım. Kısaca “geometri 10 doğru 2 yanlış” yeter.',
+    'Affedersin, anlayamadım. Mesela “din kültürü 4 doğru 1 yanlış” diyebilirsin.',
+    'Doğru ve yanlışı çıkaramadım, anlayamadım. Kısaca “geometri 10 doğru 2 yanlış” yeter.',
   ],
   /**
    * Kısa anlaşılmayan parça (birkaç sözcük): tırnaksız, iki noktadan sonra anılır
@@ -685,6 +797,10 @@ export const CEVAP_HAVUZU = {
   denemeToplamNetBaslikli: OZET_SONLARI.map((son) => `{baslik}, toplam {net} net. ${son}`),
   denemeDersOzeti: OZET_SONLARI.map((son) => `{ozet} ${son}`),
   denemeDersOzetiBaslikli: OZET_SONLARI.map((son) => `{baslik}: {ozet} ${son}`),
+  soruTekDersSonucluDuzeltme: DUZELTME_SONLARI.map((son) => `{ders} {toplam} soru, {dogru} doğru {yanlis} yanlış. ${son}`),
+  soruTekDersDuzeltme: DUZELTME_SONLARI.map((son) => `{ders} {toplam} soru. ${son}`),
+  denemeDersOzetiDuzeltme: DUZELTME_SONLARI.map((son) => `{ozet} ${son}`),
+  denemeDersOzetiBaslikliDuzeltme: DUZELTME_SONLARI.map((son) => `{baslik}: {ozet} ${son}`),
 
   // ── Yönlendirme ve uyarılar ────────────────────────────────────────────
   /** Soru Takibi'nde deneme anlatıldı: hedef Denemeler'deki ‘Rabi'ye anlat’. */
@@ -711,9 +827,9 @@ export const CEVAP_HAVUZU = {
     "Günlük sorular için ayrı bir sohbet var: Soru Takibi'ndeki ‘Rabi'ye anlat’.",
     "Günlük çözdüklerin için doğru yer Soru Takibi'ndeki ‘Rabi'ye anlat’.",
     "Bu günlük soru gibi; Soru Takibi'ndeki ‘Rabi'ye anlat’ sohbetinde ders ders eklersin.",
-    "Günlük soruları burada tutamıyorum; Soru Takibi'ndeki ‘Rabi'ye anlat’ tam bunun için var.",
+    "Buraya yalnız deneme yazıyorum; Soru Takibi'ndeki ‘Rabi'ye anlat’ tam günlük sorular için var.",
     "Denemeyle günlük soruları karıştırmayalım; onları Soru Takibi'ndeki ‘Rabi'ye anlat’ sohbetine söylersin.",
-    "Günlük sorular için Soru Takibi'ndeki ‘Rabi'ye anlat’ı kullanman yeterli.",
+    "Soru Takibi'ndeki ‘Rabi'ye anlat’ı açarsan günlük sorularını oradan ekleyebilirsin.",
     "Emeğin boşa gitmesin; günlük soruları Soru Takibi'ndeki ‘Rabi'ye anlat’ sohbetinden eklersen orada durur.",
     "Bunu Soru Takibi'ndeki ‘Rabi'ye anlat’ sohbetine söylersen günlük soru olarak eklenir.",
   ],
@@ -723,13 +839,13 @@ export const CEVAP_HAVUZU = {
     'Bu denemede {liste} yok, yazmadım.',
     'Seçili denemede {liste} yok.',
     'Bu denemenin dersleri arasında {liste} yok.',
-    '{liste} bu deneme türünde yok, o yüzden eklemedim.',
+    'Eklemedim, çünkü seçili türde {liste} yok.',
     'Seçtiğin denemede {liste} yok, geçtim.',
-    'Bu denemede {liste} yok, o kısmı atladım.',
+    'O kısmı atladım; bu denemede {liste} yok.',
     'Bu deneme türünde {liste} yok; tür doğruysa o kısmı geçebilirsin.',
     'Seçtiğin türde {liste} yok; farklı bir denemeyse türü yukarıdan değiştirebilirsin.',
     'Seçili türde {liste} yok, o kısım özete girmedi.',
-    '{liste} bu deneme türünde yok.',
+    'Ders listesinde {liste} yok, o yüzden geçtim.',
     'Seçili denemenin listesinde {liste} yok.',
   ],
   /** Dersin soru sayısını aşan sonuç kaydedilmez. {liste} = "Türkçe en fazla 40 soru, Matematik en fazla 40 soru". */
@@ -751,44 +867,44 @@ export const CEVAP_HAVUZU = {
   grupNetYerineDogruYanlis: [
     '{grup} için doğru ve yanlışlarını söyler misin?',
     '{grup} netini değil, doğru ve yanlışını yazıyorum. Kaçar tane?',
-    '{grup} için kaç doğru, kaç yanlış yaptın?',
+    'Net yerine {grup} doğru ve yanlışını söyler misin?',
     '{grup} testinde kaç doğru, kaç yanlış vardı?',
-    '{grup} netini doğrudan yazamıyorum; kaç doğru, kaç yanlış vardı?',
-    '{grup} için doğruyu ve yanlışı ayrı ayrı söyler misin?',
+    'Özete net değil doğru-yanlış yazıyorum; {grup} kaç doğru, kaç yanlış?',
+    'Yalnız net yetmiyor; {grup} doğru ve yanlışlarını ayrı ayrı söyler misin?',
     '{grup} kısmında kaç doğru, kaç yanlış yaptın?',
-    '{grup} için yalnız net yetmiyor; doğru ve yanlış kaç?',
-    '{grup} için doğru ve yanlış kaç? Söylersen özete eklerim.',
-    '{grup} için kaç doğru, kaç yanlış çıktı?',
+    'Burada {grup} netini değil, doğru ve yanlış sayılarını tutuyorum; kaçar tane?',
+    'Söylersen özete eklerim: {grup} testinde kaç doğru, kaç yanlış var?',
+    'Netten geri gidemem; {grup} kısmında kaç doğru, kaç yanlış çıktı?',
     '{grup} sonucunu net yerine doğru ve yanlışla söyler misin?',
     '{grup} kaç doğru, kaç yanlış? Net zaten ondan çıkar.',
   ],
   /** Fen/Sosyal için doğru + yanlış, grubun soru sayısını aşıyor. */
   grupSoruSayisiniAsiyor: [
     '{grup} için doğru ve yanlış toplamı soru sayısını aşıyor.',
-    '{grup} için söylediğin sayılar soru sayısından fazla, tekrar söyler misin?',
+    'Bir sayı karışmış olabilir: {grup} toplamı soru sayısını aşıyor.',
     '{grup} testinde o kadar soru yok; toplam fazla geldi.',
     '{grup} sonuçları denemedeki soru sayısını aşıyor.',
-    '{grup} için toplam biraz fazla, bir kontrol eder misin?',
+    'Bir kontrol eder misin? {grup} toplamı biraz fazla görünüyor.',
     '{grup} kısmında sayılar fazla geldi, yanlış mı duydum?',
-    '{grup} için sayılar soru sayısını aşıyor, o yüzden yazmadım.',
+    'Yazamadım, {grup} doğru ve yanlış toplamı soru sayısından fazla.',
     '{grup} toplamı soruları geçiyor; bir sayı karışmış olabilir.',
-    '{grup} için bu sonuç soru sayısını aşıyor; yanlış duymuş olabilirim.',
-    '{grup} için doğru artı yanlış fazla çıktı, bir daha bakalım.',
-    '{grup} için söylediklerin toplam soruyu aşıyor.',
+    'Yanlış duymuş olabilirim; {grup} sonuçları soru sayısını aşıyor.',
+    'Sayılara bir daha bakalım: {grup} doğru artı yanlış fazla çıktı.',
+    'Bu kadar soru yok; {grup} için söylediklerin sınırı geçiyor.',
     '{grup} sonucu bu hâliyle fazla; doğru ve yanlışı tekrar söyler misin?',
   ],
   /** Soru kipinde ya da belirsiz yerde yalnız "Fen"/"Sosyal": hangi ders olduğu sorulur. {grup} hep cümle başında. */
   grupHangiDers: [
     '{grup} derslerinden hangisi olduğunu söyler misin?',
-    '{grup} derslerinden hangisiydi?',
+    'Hangi dersti, {grup} içinden hangisi?',
     '{grup} derken hangi dersi kastettin?',
-    '{grup} derslerinden hangisini çözdün?',
+    'Her dersi ayrı tutuyorum; {grup} derslerinden hangisini çözdün?',
     '{grup} sorularını hangi derse yazayım?',
     '{grup} yerine dersin adını söyleyebilir misin?',
     '{grup} içinde birkaç ders var; hangisiydi?',
     '{grup} biraz geniş kaldı, hangi ders olduğunu söyler misin?',
     '{grup} dersleri ayrı ayrı yazılıyor; hangisiydi?',
-    '{grup} derslerinden hangisi? Söylersen özete eklerim.',
+    'Söylersen özete eklerim: {grup} derslerinden hangisi?',
     '{grup} dediğin ders tam olarak hangisi?',
     '{grup} demişsin; hangi ders olduğunu da söyler misin?',
   ],
@@ -865,7 +981,7 @@ export const CEVAP_HAVUZU = {
     'Süre güzel ama bana soru sayısı lazım. Hangi dersten kaç soru?',
     'Ben saatleri değil soruları sayıyorum; hangi dersten kaç tane?',
     'Helal olsun! Şimdi sayılara geçelim: hangi dersten kaç soru?',
-    'Emeğine sağlık! Süre yerine soru sayısını söyler misin? Hangi dersten kaç tane?',
+    'Emeğine sağlık! Süre yerine soru sayısını söyle: hangi dersten kaç tane?',
     'Çalışma süren güzel. Özete ise soru sayısı giriyor; hangi dersten kaç soru?',
     'Süreyi geçiyorum; hangi dersten kaç soru çözdün?',
     'Bu kadar sürede kaç soru çözdün, hangi derslerden?',
@@ -892,10 +1008,10 @@ export const CEVAP_HAVUZU = {
     'Peki, {dersDen} kaç soru oldu?',
     '{dersDen} toplam kaç soru yaptın?',
     'Güzel! {dersDen} kaç soru çözdüğünü söyler misin?',
-    '{dersDen} kaç soruya baktın?',
-    '{dersDen} kaç soru hallettin?',
-    '{dersDen} kaç soru çözdün? Yanlışların varsa onları da söyle.',
-    '{dersDen} kaç soru yazayım?',
+    'Bugün {dersDen} kaç soruya baktın?',
+    'Söyle bakalım, {dersDen} kaç soru hallettin?',
+    'Yanlışların varsa onları da ekle; {dersDen} kaç soru çözdün?',
+    'Özete {dersDen} kaç soru yazayım?',
     'Tamam, {dersDen} kaç tane soru?',
     'Harika! {dersDen} kaç soruyla uğraştın?',
     'Süper, {dersDen} kaç soru topladın?',
@@ -904,17 +1020,17 @@ export const CEVAP_HAVUZU = {
   /** Deneme kipinde yalnız ders/grup söylendi. {dersDe} = "Kimya'da". */
   dersDogruYanlis: [
     '{dersDe} kaç doğru, kaç yanlış yaptın?',
-    '{dersDe} kaç doğru, kaç yanlış çıktı?',
+    'Sonuçlar nasıl geldi, {dersDe} kaç doğru kaç yanlış çıktı?',
     'Peki, {dersDe} doğru ve yanlışların kaç?',
     '{dersDe} durum nasıl, kaç doğru kaç yanlış?',
-    '{dersDe} kaç doğrun, kaç yanlışın var?',
+    'Dinliyorum, {dersDe} kaç doğrun, kaç yanlışın var?',
     'Güzel, {dersDe} kaç doğru ve kaç yanlış yaptığını söyler misin?',
-    '{dersDe} nasıl geçti? Kaç doğru, kaç yanlış?',
+    '{dersDe} nasıl geçti, kaç doğru kaç yanlış?',
     'Hadi {dersDe} sayıları alalım: kaç doğru, kaç yanlış?',
     'Tamam, {dersDe} sonuç ne: kaç doğru, kaç yanlış?',
-    '{dersDe} kaçta kaç? Kaç doğru, kaç yanlış?',
+    '{dersDe} kaçta kaç, yani kaç doğru kaç yanlış?',
     '{dersDe} doğru ve yanlışını söylersen özete eklerim: kaç doğru, kaç yanlış?',
-    '{dersDe} kaç doğru vardı, kaç yanlış?',
+    'Söyle bakalım, {dersDe} kaç doğru vardı, kaç yanlış?',
   ],
   /**
    * Denemede ders + tek çıplak sayı: doğru mu diye sorulur ("evet" cevabı doğru sayılır).
@@ -923,16 +1039,16 @@ export const CEVAP_HAVUZU = {
   dersTekSayiDogruMu: [
     '{ders} {sayi} doğru mu? Yanlışla birlikte söyler misin, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
     '{ders} için {sayi} doğru mu? Mesela “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
-    '{ders} {sayi} derken doğru sayısını mı kastettin? Öyleyse “{ders} {sayi} doğru {ornekYanlis} yanlış” gibi söyle.',
-    '{ders} için {sayi} doğru mu? Yanlışını da ekler misin, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
+    'Söylediğin {sayi}, {ders} doğru sayısı mı? Öyleyse “{ders} {sayi} doğru {ornekYanlis} yanlış” gibi söyle.',
+    'Tek sayı geldi: {ders} {sayi} doğru mu? Yanlışını da ekle, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
     'Bu {sayi}, {ders} doğrusu mu? Yanlışını da söyler misin, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
     'Emin olmak için soruyorum: {ders} {sayi} doğru mu? Mesela “{ders} {sayi} doğru {ornekYanlis} yanlış” de.',
-    '{ders} için {sayi} doğruysa yanlış kaç? Mesela “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
-    '{ders} {sayi}, doğru sayısı mı? Yanlışla birlikte söyler misin, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
-    '{ders} için tek sayı geldi: {sayi} doğru mu? Öyleyse yanlışını da söyle, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
-    '{ders} {sayi} doğru mu? Yanlışın varsa “{ders} {sayi} doğru {ornekYanlis} yanlış” gibi söyle.',
-    '{ders} {sayi} doğru mu? İkisini birlikte söylersen karışmaz, mesela “{ders} {sayi} doğru {ornekYanlis} yanlış”.',
-    '{ders} {sayi}, bu doğrusu mu? Yanlışla beraber “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
+    'Eğer {ders} {sayi} doğruysa yanlış kaç? Mesela “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
+    'Yanlış anlamayayım, {ders} {sayi} doğru mu? Mesela “{ders} {sayi} doğru {ornekYanlis} yanlış” diye anlatabilirsin.',
+    'Bir sorayım: {ders} {sayi} doğru mu? Yanlışın da varsa “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
+    'Karışmasın diye soruyorum, {ders} {sayi} doğru mu? “{ders} {sayi} doğru {ornekYanlis} yanlış” gibi söylersen özete eklerim.',
+    'Acaba {ders} {sayi} doğru sayısını mı kastettin? İkisini birlikte “{ders} {sayi} doğru {ornekYanlis} yanlış” diye söyle.',
+    'Buradaki {sayi}, {ders} doğrusu mu? Yanlışla beraber “{ders} {sayi} doğru {ornekYanlis} yanlış” diyebilirsin.',
   ],
   /** Denemede bağlanamayan sayı düzeltmesi. {ornekYanlis} örnek 40 soruluk matematiği aşmasın diye hesaplanır. */
   duzeltmeHangiDersDeneme: [
@@ -964,48 +1080,81 @@ export const CEVAP_HAVUZU = {
     'Hangi ders olduğunu bilmeden dokunmayayım; mesela “matematik {sayi}” der misin?',
     'Doğru dersi düzelteyim: hangisiydi? Mesela “matematik {sayi}”.',
   ],
+  /**
+   * Bağlanamayan tek sayılık düzeltme ama son kaydın dersi belli ("Matematik 25 doğru
+   * 5 yanlış" → "35 olacak"): "hangi ders?" diye sorulmaz, sayının hangi alana ait
+   * olduğu sorulur. {dersDe} = "Matematik'te".
+   */
+  duzeltmeHangiAlanSoru: [
+    '{dersDe} {sayi} neyin sayısı: toplam soru mu, doğru mu, yanlış mı?',
+    '{dersDe} hangisini {sayi} yapayım: toplamı mı, doğruyu mu, yanlışı mı?',
+    'Karışmasın: {dersDe} {sayi} toplam mı, doğru mu, yoksa yanlış mı?',
+    '{dersDe} {sayi} olan ne, toplam soru mu, doğru mu, yanlış mı?',
+    'Bu {sayi}, {dersDe} toplam soru mu, doğru sayısı mı, yanlış sayısı mı?',
+    'Hangisi {sayi} olacak, {dersDe} toplam mı, doğru mu, yanlış mı?',
+    '{dersDe} {sayi} olacak olan hangisi: toplam, doğru, yanlış?',
+    'Tam anlayayım: {dersDe} {sayi} toplam soru mu, doğru mu, yanlış mı?',
+    'Yanlış yere yazmayayım; {dersDe} {sayi} toplam mı, doğru mu, yanlış mı?',
+    '{sayi} sayısını {dersDe} nereye yazayım: toplama mı, doğruya mı, yanlışa mı?',
+    'Bir sorayım, {dersDe} {sayi} toplam soru mu, doğru mu, yanlış mı?',
+    '{dersDe} {sayi} derken toplamı mı, doğruyu mu, yanlışı mı kastettin?',
+  ],
+  duzeltmeHangiAlanDeneme: [
+    '{dersDe} {sayi} doğru mu, yanlış mı?',
+    '{dersDe} hangisini {sayi} yapayım, doğruyu mu yanlışı mı?',
+    'Karışmasın: {dersDe} {sayi} doğru mu, yoksa yanlış mı?',
+    'Bu {sayi}, {dersDe} doğru sayısı mı, yanlış sayısı mı?',
+    'Hangisi {sayi} olacak, {dersDe} doğru mu yanlış mı?',
+    '{dersDe} {sayi} olan ne, doğrular mı yanlışlar mı?',
+    'Tam anlayayım: {dersDe} {sayi} doğru mu, yanlış mı?',
+    'Yanlış yere yazmayayım; {dersDe} {sayi} doğru mu, yanlış mı?',
+    '{sayi} sayısını {dersDe} nereye yazayım, doğruya mı yanlışa mı?',
+    'Bir sorayım, {dersDe} {sayi} doğru mu yoksa yanlış mı?',
+    '{dersDe} {sayi} derken doğruyu mu, yanlışı mı kastettin?',
+    '{dersDe} {sayi} hangisi için: doğru mu, yanlış mı?',
+  ],
   /** Soru kipinde yalnız sayı ("40", "40 soru"). Az sayıda da yerinde kalsın diye "güzel" denmez. */
   derssizSayi: [
     '{sayi} soru hangi dersten?',
     'Eline sağlık! {sayi} soru hangi dersten?',
     'Hangi dersten {sayi} soru çözdün?',
-    '{sayi} soru tamam, hangi dersti?',
+    'Anladım, bu {sayi} soru hangi dersten?',
     '{sayi} soruyu hangi derse yazayım?',
-    '{sayi} soru çözdüğün ders hangisi?',
-    'Ders adını da söyler misin? {sayi} soru hangi dersten?',
+    'Sayı tamam da, {sayi} soru hangi dersin?',
+    'Ders adı eksik kaldı: {sayi} soru hangi dersten?',
     'Hangi dersti bu {sayi} soru?',
-    '{sayi} soru tamam da dersini söylemedin, hangisi?',
-    '{sayi} soru hangi dersin?',
+    'Dersini söylemedin: {sayi} soru hangi derstendi?',
+    'Hangi derse yazayım bu {sayi} soruyu?',
     'Peki {sayi} soru hangi derstendi?',
-    '{sayi} soru, peki ders?',
+    'Bu {sayi} soruyu hangi dersten çözdün?',
   ],
   /** Denemede ders adı olmadan sonuç. */
   denemeDerssizSonuc: [
     'Hangi dersin sonucu bu? Dersiyle söyler misin, mesela “matematik 30 doğru 5 yanlış”.',
     'Bu sonuç hangi dersin? Dersiyle söyle, mesela “matematik 30 doğru 5 yanlış”.',
     'Ders adını kaçırdım; hangi dersti? Mesela “matematik 30 doğru 5 yanlış” diyebilirsin.',
-    'Hangi dersin doğru ve yanlışı bu? Mesela “matematik 30 doğru 5 yanlış”.',
-    'Sayılar tamam ama ders yok. Hangi ders? Mesela “matematik 30 doğru 5 yanlış”.',
+    'Doğru ve yanlış tamam ama hangi ders? Mesela “Türkçe 32 doğru 4 yanlış”.',
+    'Sayılar tamam ama ders yok. Hangi ders? Mesela “fizik 5 doğru 1 yanlış”.',
     'Bunu hangi derse yazayım? Dersiyle söyler misin, mesela “matematik 30 doğru 5 yanlış”.',
-    'Hangi dersten bu sonuç? Şöyle söyleyebilirsin: “matematik 30 doğru 5 yanlış”.',
-    'Ders adını da ekler misin? Mesela “matematik 30 doğru 5 yanlış”.',
-    'Bu doğru ve yanlışlar hangi dersin? “Matematik 30 doğru 5 yanlış” gibi söyler misin?',
+    'Hangi dersten bu sonuç? Şöyle söyleyebilirsin: “sosyal 15 doğru 3 yanlış”.',
+    'Önce dersin adı lazım; mesela “kimya 6 doğru 1 yanlış” gibi söyler misin?',
+    'Bu doğru ve yanlışlar hangi dersin? “Matematik 30 doğru 5 yanlış” gibi söyleyebilirsin.',
     'Ders olmadan yazamıyorum. Hangi ders? Mesela “matematik 30 doğru 5 yanlış”.',
-    'Hangi derste bu sonucu aldın? Dersiyle söyle: “matematik 30 doğru 5 yanlış”.',
+    'Hangi derste bu sonucu aldın? Dersiyle söyle: “tarih 4 doğru 1 yanlış”.',
     'Dersin adı eksik kaldı; “matematik 30 doğru 5 yanlış” gibi söyler misin?',
   ],
   /** Soru kipinde ders adı olmadan sonuç. */
   soruDerssizSonuc: [
     'Hangi dersten? Dersiyle söyler misin, mesela “matematik 40 soru 5 yanlış”.',
     'Hangi dersin soruları bunlar? Dersiyle söyle, mesela “matematik 40 soru 5 yanlış”.',
-    'Ders adını da ekler misin? Mesela “matematik 40 soru 5 yanlış” diyebilirsin.',
+    'Ders adını da ekler misin? Mesela “fizik 20 soru 3 yanlış” diyebilirsin.',
     'Bunu hangi derse yazayım? Mesela “matematik 40 soru 5 yanlış”.',
     'Sayılar tamam ama ders yok. Hangi ders? Mesela “matematik 40 soru 5 yanlış”.',
-    'Hangi dersten çözdün bunları? Mesela “matematik 40 soru 5 yanlış”.',
+    'Hangi dersten çözdün bunları? Mesela “Türkçe 30 soru 4 yanlış”.',
     'Ders adı eksik kaldı. Hangi ders? Mesela “matematik 40 soru 5 yanlış”.',
-    'Bu sonuç hangi dersin? Şöyle söyleyebilirsin: “matematik 40 soru 5 yanlış”.',
+    'Bu sonuç hangi dersin? Şöyle söyleyebilirsin: “kimya 25 soru 2 yanlış”.',
     'Hangi dersti bu? Dersiyle söylersen hemen özete eklerim: “matematik 40 soru 5 yanlış”.',
-    'Dersini söylemedin; hangisiydi? Mesela “matematik 40 soru 5 yanlış”.',
+    'Dersini söylemedin; hangisiydi? Mesela “tarih 15 soru 1 yanlış”.',
     'Ders olmadan bir yere yazamıyorum; mesela “matematik 40 soru 5 yanlış” der misin?',
     'Bir ders adı lazım; “matematik 40 soru 5 yanlış” gibi söyler misin?',
   ],
@@ -1032,12 +1181,17 @@ function karma(metin: string): number {
  * böylece her sohbetin ilk cevabı da hep aynı olmaz.
  */
 export function cevapSec(aile: CevapAilesi, sira: number, tohum = ''): string {
+  const { tek, j } = secimKonumu(aile, sira, tohum)
+  return CEVAP_HAVUZU[aile][2 * j + tek]!
+}
+
+/** Sıranın tek/çift konum kümesi, kümenin boyu ve kümedeki ilk aday. */
+function secimKonumu(aile: CevapAilesi, sira: number, tohum: string): { tek: number; adet: number; j: number } {
   const havuz: readonly string[] = CEVAP_HAVUZU[aile]
   const s = Math.floor(Math.abs(sira)) || 0
   const tek = s % 2
   const adet = tek ? Math.floor(havuz.length / 2) : Math.ceil(havuz.length / 2)
-  const j = (karma(`${aile}|${tohum}`) + Math.floor(s / 2)) % adet
-  return havuz[2 * j + tek]!
+  return { tek, adet, j: (karma(`${aile}|${tohum}`) + Math.floor(s / 2)) % adet }
 }
 
 export type YerTutucular = Readonly<Record<string, string | number>>
@@ -1047,9 +1201,66 @@ export function doldur(kalip: string, degerler: YerTutucular = {}): string {
   return kalip.replace(/\{(\w+)\}/g, (tum, ad: string) => (ad in degerler ? String(degerler[ad]) : tum))
 }
 
-/** Seç ve doldur. */
-export function cevapUret(aile: CevapAilesi, sira: number, tohum = '', degerler: YerTutucular = {}): string {
-  return doldur(cevapSec(aile, sira, tohum), degerler)
+/** Art arda gelince aynı duyulan onay açılışları tek açılış sayılır. */
+const ONAY_ACILISLARI = new Set(['tamam', 'tamamdır', 'peki', 'oldu', 'olur', 'anlaştık', 'anlaşıldı', 'anladım'])
+
+/** Cümlenin ilk sözcüğü (küçük harf); "Tamam/Tamamdır/Peki/Oldu…" hepsi `tamam`. */
+export function acilisSozcugu(metin: string): string {
+  const ilk = (metin.trim().split(/[\s,.!?;:…]+/)[0] ?? '').toLocaleLowerCase('tr-TR')
+  return ONAY_ACILISLARI.has(ilk) ? 'tamam' : ilk
+}
+
+/** Rabi'nin bir önceki cevabı; yalnız `oncekiCevaptanKacinarak` çalışırken doludur. */
+let oncekiCevap: { acilislar: ReadonlySet<string>; balonlar: readonly string[] } | null = null
+
+/**
+ * `uret` içindeki her seçim, Rabi'nin bir önceki cevabıyla aynı açılışı ("Tamam…"
+ * → "Tamam…", "Başka…" → "Başka…") ve aynı cümleyi (tür çipinin cümlesi →
+ * "tyt'ye girdim" cevabı) seçmez (kullanıcı istedi, 2026-12-12). Eşzamanlı ve
+ * deterministik: aynı girdi aynı cevabı verir; bittiğinde eski durum geri gelir.
+ */
+export function oncekiCevaptanKacinarak<T>(onceki: readonly string[] | undefined, uret: () => T): T {
+  if (!onceki?.length) return uret()
+  const eski = oncekiCevap
+  oncekiCevap = { acilislar: new Set(onceki.map(acilisSozcugu).filter(Boolean)), balonlar: onceki }
+  try {
+    return uret()
+  } finally {
+    oncekiCevap = eski
+  }
+}
+
+/** Yer tutucuyla başlayan kalıbın açılışı veridir (ders adı, sayı): açılış denetimine girmez. */
+function oncekiyleCakisir(kalip: string, metin: string): boolean {
+  if (!oncekiCevap) return false
+  if (oncekiCevap.balonlar.some((balon) => balon.includes(metin))) return true
+  return !kalip.startsWith('{') && oncekiCevap.acilislar.has(acilisSozcugu(metin))
+}
+
+/**
+ * Seç ve doldur. Aday, sıranın tek/çift kümesinden sırayla denenir: art arda iki
+ * mesajın aynı aileden aynı cümleyi almaması (küme ayrımı) korunur. `uygun`
+ * verilirse yalnız ona uyan söyleyiş seçilir (ör. veri yanındaki karşılamada
+ * "dinliyorum" yok); hiçbiri uymazsa ilk aday kalır.
+ */
+export function cevapUret(
+  aile: CevapAilesi,
+  sira: number,
+  tohum = '',
+  degerler: YerTutucular = {},
+  uygun?: (soyleyis: string) => boolean,
+): string {
+  const havuz: readonly string[] = CEVAP_HAVUZU[aile]
+  const { tek, adet, j } = secimKonumu(aile, sira, tohum)
+  let yedek: string | undefined
+  for (let k = 0; k < adet; k++) {
+    const kalip = havuz[2 * ((j + k) % adet) + tek]!
+    const metin = doldur(kalip, degerler)
+    if (uygun && !uygun(metin)) continue
+    yedek ??= metin
+    if (!oncekiyleCakisir(kalip, metin)) return metin
+  }
+  return yedek ?? doldur(havuz[2 * j + tek]!, degerler)
 }
 
 /** Ailenin doldurulmuş tüm söyleyişleri (testler "havuzdan biri mi" diye bakar). */

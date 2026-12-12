@@ -57,6 +57,12 @@ describe('cevap havuzu — biçim', () => {
     }
   })
 
+  it('her söyleyişte en çok bir soru var (bir balonda iki soru olmaz)', () => {
+    for (const aile of AILELER) {
+      expect(aileSoyleyisleri(aile, ORNEK_DEGERLER).filter((c) => (c.match(/\?/g) ?? []).length > 1), aile).toEqual([])
+    }
+  })
+
   it('her aile kodda kullanılır (öksüz aile yok)', () => {
     const kod = readFileSync(join(__dirname, 'sesli-sohbet.ts'), 'utf8')
     for (const aile of AILELER) expect(kod.includes(`'${aile}'`), aile).toBe(true)

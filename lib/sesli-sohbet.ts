@@ -20,7 +20,8 @@ import {
 import { SESLI_AD_TABLOSU, type SesliAd } from './sesli-adlar'
 import { sadelestir } from './metin'
 import { dersinGrubu, TOPLU_GRUP_ADI } from './toplu-grup'
-import { cevapUret, type CevapAilesi } from './sesli-cevap-havuzu'
+import { aileSoyleyisleri, cevapUret, oncekiCevaptanKacinarak, type CevapAilesi } from './sesli-cevap-havuzu'
+import { net as netHesapla } from './hesap'
 
 export type SohbetBirikimi = { sorular: SesliSoru[]; deneme: SesliDeneme | null }
 
@@ -136,6 +137,9 @@ const YARDIM_SOZU =
 const BILMIYORUM_SOZU =
   /\b(?:bilmiyorum|bilemiyorum|bilmiyom|hatirlamiyorum|hatirlayamiyorum|hatirlamiyom|hatirlamadim|unuttum|saymadim|sayamadim|emin degilim)\b|\bsonra (?:soylerim|soyleyecegim|soylicem|soyleyeyim|derim|bakarim|eklerim|yazarim)\b/
 const TESEKKUR_SOZU = /(?:sag ?ol|saol|tesekkur|eyvallah|\beyv\w*|\beyw\b|\btsk\w*|\bthx\b|\bthanks\b)/
+/** Teşekkür sözünün tamamı (ekleriyle); "yok teşekkürler"den geriye "yok" kalsın diye. */
+const TESEKKUR_SOZCUKLERI =
+  /(?:\bcok )?(?:\bsag ?ol\w*|\bsaol\w*|\btesekkur\w*(?: ederim| ederiz)?|\beyvallah\b|\beyv\w*|\beyw\b|\btsk\w*|\bthx\b|\bthanks\b)/g
 const VEDA_SOZU =
   /(?:gorusuruz|iyi geceler|bay bay|hosca kal|\bkactim\b|\bkaciyorum\b|\bkacayim\b|\bgidiyorum\b|\bgitmem lazim\b|\byatiyorum\b|\bbye\b)/
 const SELAM_SOZU = /(?:merhaba|selam|naber|\bhey\b|gunaydin|iyi aksamlar|\babi\b|\bkanka\b|\bhocam\b|\bslm\b|\bmrb\b|\bmrhb\b)/
@@ -203,7 +207,14 @@ export function sohbetNiyeti(metin: string): SohbetNiyeti | null {
   if (KAYIT_SORUSU.test(sade)) return 'kayit'
   if (NET_SORUSU.test(sade)) return 'net'
   if (BILMIYORUM_SOZU.test(sade)) return 'bilmiyorum'
-  if (TESEKKUR_SOZU.test(sade)) return 'tesekkur'
+  if (TESEKKUR_SOZU.test(sade)) {
+    // "yok teşekkürler", "sağ ol tamam bu kadar", "teşekkürler görüşürüz": teşekkür kapanışı
+    // ya da vedayı yutmaz (‘Kaydet’ hatırlatması kaçıyordu); cevap teşekkürle başlar (niyetCevabi).
+    const kalan = sade.replace(TESEKKUR_SOZCUKLERI, ' ').replace(/\s+/g, ' ').trim()
+    if (kalan && VEDA_SOZU.test(kalan)) return 'veda'
+    if (kalan && BITTI_SOZU.test(kalan)) return 'bitti'
+    return 'tesekkur'
+  }
   if (VEDA_SOZU.test(sade)) return 'veda'
   if (/(?:or(?:a)?da misin|bur(?:a)?da misin|(?:duyuyor|dinliyor) musun)/.test(sade)) return 'orada'
   if (/(?:nasilsin|ne haber|iyi misin)/.test(sade)) return 'hal'
@@ -227,12 +238,42 @@ const YALNIZ_VERISIZ_NIYETLER: ReadonlySet<SohbetNiyeti> = new Set([
   'cozmedim', 'moral', 'yardim', 'onay', 'bitti', 'plan', 'bilmiyorum', 'gec', 'bekle', 'kayit', 'net',
 ])
 
-function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, kip?: SesliKip): string {
+/**
+ * Veri özetinin başındaki karşılamada olmayacak sözler: öğrenci zaten anlattı
+ * ("Merhaba, dinliyorum. Matematik 40 soru." tuhaf), ilk balonda soru da sorulmaz.
+ */
+const VERIYLE_UYMAYAN_KARSILAMA = /\?|dinliyorum|kulağım sende|hazır|başla|bakalım|devam edebilirsin/i
+
+type NiyetEki = {
+  /** Bu mesaj işlendikten sonraki birikim; verilmezse birikime bağlı cevaplar seçilmez. */
+  birikim?: SohbetBirikimi
+  sablonlar?: readonly Sablon[]
+  /** Cevap veri özetinin başına (karşılama) ya da sonuna (veda) geliyor. */
+  veriyle?: boolean
+}
+
+function birikimDolu(birikim: SohbetBirikimi): boolean {
+  const d = birikim.deneme
+  return birikim.sorular.length > 0 || (d !== null && (d.dersler.length > 0 || (d.toplu?.length ?? 0) > 0 || d.toplamNet !== null))
+}
+
+/** Özetteki deneme derslerinin neti (doğru − yanlış / katsayı); sonuç yoksa `null`. */
+function birikimNeti(birikim: SohbetBirikimi | undefined, sablonlar: readonly Sablon[] | undefined): number | null {
+  const d = birikim?.deneme
+  const sablon = d && sablonlar?.find((s) => s.id === d.sablonId)
+  if (!d || !sablon || d.dersler.length + (d.toplu?.length ?? 0) === 0) return null
+  let toplam = 0
+  for (const s of [...d.dersler, ...(d.toplu ?? [])]) toplam += netHesapla(s.dogru, s.yanlis, sablon.yanlisKatsayi)
+  return Math.round(toplam * 100) / 100
+}
+
+function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, kip?: SesliKip, ek: NiyetEki = {}): string {
   const tohum = metin ?? ''
+  const uygun = ek.veriyle ? (s: string) => !VERIYLE_UYMAYAN_KARSILAMA.test(s) : undefined
   const baslangic = tohum.trim().toLocaleLowerCase('tr-TR')
   // "merhaba"/"selam" ile başlayan mesajın karşılığı aynı sözle başlar (sesli-giris.md).
-  if (niyet === 'selam' && /^(?:merhaba)(?:\s|$)/.test(baslangic)) return cevapUret('selamMerhaba', mesajSirasi, tohum)
-  if (niyet === 'selam' && /^(?:selam)(?:\s|$)/.test(baslangic)) return cevapUret('selamSelam', mesajSirasi, tohum)
+  if (niyet === 'selam' && /^(?:merhaba)(?:\s|$)/.test(baslangic)) return cevapUret('selamMerhaba', mesajSirasi, tohum, {}, uygun)
+  if (niyet === 'selam' && /^(?:selam)(?:\s|$)/.test(baslangic)) return cevapUret('selamSelam', mesajSirasi, tohum, {}, uygun)
   const sade = sohbetSade(tohum)
   const denemeSozu = /\bdeneme/.test(sade)
   let aile: CevapAilesi = (kip === 'deneme' ? DENEME_SOHBET_AILESI[niyet] : undefined) ?? SOHBET_AILESI[niyet]
@@ -253,7 +294,23 @@ function niyetCevabi(niyet: SohbetNiyeti, mesajSirasi: number, metin?: string, k
   }
   if (niyet === 'bekle' && /\bbuldum\b/.test(sade)) aile = 'bekleBuldum'
   if (niyet === 'plan' && kip !== 'deneme' && denemeSozu) aile = 'denemePlaniSoruKipinde'
-  return cevapUret(aile, mesajSirasi, tohum)
+  // Birikimi bilen cevaplar: boş özette ‘Kaydet’ten söz edilmez, kaydedilmemiş sayı varken
+  // vedada hatırlatılır, denemede net söylenen derslerden hesaplanır.
+  const dolu = ek.birikim ? birikimDolu(ek.birikim) : undefined
+  if (niyet === 'veda' && (ek.veriyle || dolu)) {
+    const sorularVar = ek.birikim ? ek.birikim.sorular.length > 0 : kip !== 'deneme'
+    aile = kip === 'deneme' || (kip === undefined && !sorularVar) ? 'denemeVedaVeriyle' : 'vedaVeriyle'
+  }
+  if (niyet === 'bitti' && dolu === false) aile = 'bittiBos'
+  if (niyet === 'kayit' && dolu === false) aile = 'kayitBos'
+  if (niyet === 'net' && kip === 'deneme') {
+    const net = birikimNeti(ek.birikim, ek.sablonlar)
+    if (net !== null) return cevapUret('denemeNetHesap', mesajSirasi, tohum, { net: netMetni(net) })
+  }
+  const cevap = cevapUret(aile, mesajSirasi, tohum, {}, uygun)
+  // "Teşekkürler görüşürüz", "yok sağ ol": teşekküre de karşılık verilir.
+  if ((niyet === 'veda' || niyet === 'bitti') && TESEKKUR_SOZU.test(sade)) return `${cevapUret('tesekkur', mesajSirasi, tohum)} ${cevap}`
+  return cevap
 }
 
 /** Bundan uzun anlaşılmayan parça tamamıyla anılmaz; ilk sözcükleri söylenir. */
@@ -292,16 +349,24 @@ function netMetni(net: number): string {
   return String(net).replace('.', ',')
 }
 
-/** Çözülen soru listesini tek veya çok ders kurallarına göre metne döker; veri başta, kapanış sözü havuzdan. */
-function soruOzetiUret(sorular: readonly SesliSoru[], sira: number, tohum: string): string {
+/**
+ * Çözülen soru listesini tek veya çok ders kurallarına göre metne döker; veri başta, kapanış sözü havuzdan.
+ * `duzeltme`: takip mesajı tek kaydı düzeltti; sonu "düzelttim" olur, "özete ekledim" denmez.
+ */
+function soruOzetiUret(sorular: readonly SesliSoru[], sira: number, tohum: string, duzeltme = false): string {
   if (sorular.length === 0) return ''
 
   if (sorular.length === 1) {
     const s = sorular[0]!
     if (s.dogru > 0 || s.yanlis > 0) {
-      return cevapUret('soruTekDersSonuclu', sira, tohum, { ders: s.ders, toplam: s.toplam, dogru: s.dogru, yanlis: s.yanlis })
+      return cevapUret(duzeltme ? 'soruTekDersSonucluDuzeltme' : 'soruTekDersSonuclu', sira, tohum, {
+        ders: s.ders,
+        toplam: s.toplam,
+        dogru: s.dogru,
+        yanlis: s.yanlis,
+      })
     }
-    return cevapUret('soruTekDers', sira, tohum, { ders: s.ders, toplam: s.toplam })
+    return cevapUret(duzeltme ? 'soruTekDersDuzeltme' : 'soruTekDers', sira, tohum, { ders: s.ders, toplam: s.toplam })
   }
 
   const ilkDersler = sorular.slice(0, 4)
@@ -315,8 +380,19 @@ function soruOzetiUret(sorular: readonly SesliSoru[], sira: number, tohum: strin
   return cevapUret('soruCokDers', sira, tohum, { dersler: dersMetinleri })
 }
 
-/** Deneme çözümünü ders doğru/yanlışları veya toplam nete göre özetler. */
-function denemeOzetiUret(deneme: SesliDeneme, sablonlar: readonly Sablon[], sira: number, tohum: string, kip?: SesliKip): string {
+/**
+ * Deneme çözümünü ders doğru/yanlışları veya toplam nete göre özetler. `son`:
+ * `duzeltme` → "düzelttim"; `yok` → kapanış sözü yok (ardından gelen
+ * `topluVeAyriDers` zaten "ikisini de özete ekledim" der, iki kez söylenmesin).
+ */
+function denemeOzetiUret(
+  deneme: SesliDeneme,
+  sablonlar: readonly Sablon[],
+  sira: number,
+  tohum: string,
+  kip?: SesliKip,
+  son: 'ozet' | 'duzeltme' | 'yok' = 'ozet',
+): string {
   const baslik = sablonBasligiBul(sablonlar, deneme.sablonId)
 
   if (deneme.dersler.length === 0 && (deneme.toplu?.length ?? 0) === 0) {
@@ -342,6 +418,12 @@ function denemeOzetiUret(deneme: SesliDeneme, sablonlar: readonly Sablon[], sira
   }
   const toplamEk = deneme.toplamNet !== null ? `, toplam ${netMetni(deneme.toplamNet)} net` : ''
   const ozet = `${parcalar.join(', ')}${toplamEk}.`
+  if (son === 'yok') return kip === 'deneme' ? ozet : `${baslik}: ${ozet}`
+  if (son === 'duzeltme') {
+    return kip === 'deneme'
+      ? cevapUret('denemeDersOzetiDuzeltme', sira, tohum, { ozet })
+      : cevapUret('denemeDersOzetiBaslikliDuzeltme', sira, tohum, { baslik, ozet })
+  }
   return kip === 'deneme'
     ? cevapUret('denemeDersOzeti', sira, tohum, { ozet })
     : cevapUret('denemeDersOzetiBaslikli', sira, tohum, { baslik, ozet })
@@ -439,15 +521,61 @@ export function birikimeEkle(birikim: SohbetBirikimi, cozum: SesliCozum): Sohbet
   }
 }
 
+export type RabiCevabiSecenegi = {
+  sablonlar: Sablon[]
+  mesajSirasi: number
+  hedefeKalan?: number | null
+  metin?: string
+  kip?: SesliKip
+  /** Bu mesaj işlendikten sonraki birikim: boş özette ‘Kaydet’ denmez, tamamlanan denemede kalan ders sorulmaz. */
+  birikim?: SohbetBirikimi
+  /** Bu mesajdan önceki bağlam: bağlanamayan düzeltmede son kaydın dersi anılır. */
+  baglam?: SohbetBaglami
+  /** Rabi'nin bir önceki cevabının balonları: açılışı ve cümlesi bu cevapta tekrarlanmaz. */
+  oncekiCevap?: readonly string[]
+  /** Takip mesajı var olan kaydı düzeltti (yeni kayıt değil): tek balon, "düzelttim". */
+  duzeltme?: boolean
+}
+
+/** Bir soru balonunda tek soru kalır: soru taşıyan son parçanın öncesindeki soru cümleleri atılır. */
+function tekSoruylaBirlestir(parcalar: readonly string[]): string {
+  const sirali = [...parcalar.filter((p) => !p.includes('?')), ...parcalar.filter((p) => p.includes('?'))]
+  const sonSoru = sirali.length - 1
+  return sirali
+    .map((p, i) => (i < sonSoru && p.includes('?') ? (p.match(/[^.!?…]+(?:[.!?…]+|$)/g) ?? []).filter((c) => !c.includes('?')).join('').trim() : p))
+    .filter(Boolean)
+    .join(' ')
+}
+
+/** Seçili denemenin her dersi ya ayrı ya da toplu grubuyla söylendi mi? */
+function denemeTamamMi(birikim: SohbetBirikimi | undefined, sablonlar: readonly Sablon[]): boolean {
+  const d = birikim?.deneme
+  const sablon = d ? sablonlar.find((s) => s.id === d.sablonId) : undefined
+  if (!d || !sablon || sablon.dersler.length === 0) return false
+  const gruplar = new Set((d.toplu ?? []).map((t) => t.grup))
+  return sablon.dersler.every((sd) => {
+    const grup = dersinGrubu(sd.id)
+    return d.dersler.some((x) => x.dersId === sd.id) || (grup !== null && gruplar.has(grup))
+  })
+}
+
 /** Bu mesaja Rabi'nin cevabı: 1–2 kısa balon döner. */
-export function rabiCevabi(
-  cozum: SesliCozum,
-  secenek: { sablonlar: Sablon[]; mesajSirasi: number; hedefeKalan?: number | null; metin?: string; kip?: SesliKip },
-): string[] {
+export function rabiCevabi(cozum: SesliCozum, secenek: RabiCevabiSecenegi): string[] {
+  return oncekiCevaptanKacinarak(secenek.oncekiCevap, () => cevapBalonlari(cozum, secenek))
+}
+
+function cevapBalonlari(cozum: SesliCozum, secenek: RabiCevabiSecenegi): string[] {
   const sira = secenek.mesajSirasi
   const tohum = secenek.metin ?? ''
-  const soruOzeti = soruOzetiUret(cozum.sorular, sira, tohum)
-  const denemeOzeti = cozum.deneme ? denemeOzetiUret(cozum.deneme, secenek.sablonlar, sira, tohum, secenek.kip) : ''
+  const niyetEki: NiyetEki = { birikim: secenek.birikim, sablonlar: secenek.sablonlar }
+  const tekKayit = cozum.sorular.length + (cozum.deneme?.dersler.length ?? 0) + (cozum.deneme?.toplu?.length ?? 0) === 1
+  const duzeltme = secenek.duzeltme === true && tekKayit
+  const topluVeAyri =
+    cozum.deneme?.toplu?.some((toplu) => cozum.deneme!.dersler.some((ders) => dersinGrubu(ders.dersId) === toplu.grup)) ?? false
+  const soruOzeti = soruOzetiUret(cozum.sorular, sira, tohum, duzeltme)
+  const denemeOzeti = cozum.deneme
+    ? denemeOzetiUret(cozum.deneme, secenek.sablonlar, sira, tohum, secenek.kip, duzeltme ? 'duzeltme' : topluVeAyri ? 'yok' : 'ozet')
+    : ''
   const anlasilanVar = soruOzeti.length > 0 || denemeOzeti.length > 0
   const niyet = secenek.metin ? sohbetNiyeti(secenek.metin) : null
   // "Yarın denemeye gireceğim" bir plandır: sonuç anlatılmadığı için yanlış yere yönlendirme gereksiz.
@@ -465,9 +593,11 @@ export function rabiCevabi(
 
   if (!anlasilanVar) {
     if (denemedeYokUyarisi || fazlaSoruUyarisi) return [[denemedeYokUyarisi, fazlaSoruUyarisi].filter(Boolean).join(' ')]
-    const niyetMetni = niyet ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip) : ''
+    const niyetMetni = niyet ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip, niyetEki) : ''
     const planMetni = plan && !YALNIZ_VERISIZ_NIYETLER.has(niyet!) ? niyetCevabi('plan', secenek.mesajSirasi, secenek.metin, secenek.kip) : ''
-    const eksik = secenek.metin ? eksikBilgiSorusu(secenek.metin, secenek.kip, secenek.sablonlar, cozum.deneme?.sablonId, sira) : null
+    const eksik = secenek.metin
+      ? eksikBilgiSorusu(secenek.metin, secenek.kip, secenek.sablonlar, cozum.deneme?.sablonId, sira, secenek.baglam)
+      : null
     const turOnayi =
       !eksik && secenek.kip === 'deneme' && secenek.metin && cozum.anlasilmayan.length === 0 && !yonlendirme
         ? denemeTurOnayi(secenek.metin, secenek.sablonlar, cozum.deneme?.sablonId, sira)
@@ -502,10 +632,15 @@ export function rabiCevabi(
     return [cevapUret(secenek.kip === 'deneme' ? 'denemeAnlasilmayanOrnek' : 'anlasilmayanOrnek', sira, tohum)]
   }
 
-  const karsilama = niyet && !YALNIZ_VERISIZ_NIYETLER.has(niyet) ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip) : ''
+  // Veda veriyle birlikteyse ("fizik 15 çözdüm iyi geceler") veriden sonra gelir ve
+  // "Başka var mı?" yerine geçer: önce vedalaşıp sonra sayı okumak, giden öğrenciye soru sormak tuhaftı.
+  const veda = niyet === 'veda'
+  const karsilama =
+    niyet && !veda && !YALNIZ_VERISIZ_NIYETLER.has(niyet)
+      ? niyetCevabi(niyet, secenek.mesajSirasi, secenek.metin, secenek.kip, { ...niyetEki, veriyle: true })
+      : ''
   let ilkBalon = [karsilama, soruOzeti, denemeOzeti].filter(Boolean).join(' ')
   if (denemedeYokUyarisi) ilkBalon += ` ${denemedeYokUyarisi}`
-  if (fazlaSoruUyarisi) ilkBalon += ` ${fazlaSoruUyarisi}`
 
   const buMesajdakiToplamSoru = cozum.sorular.reduce((toplam, s) => toplam + s.toplam, 0)
   if (
@@ -515,8 +650,13 @@ export function rabiCevabi(
   ) {
     ilkBalon += ` ${cevapUret('hedefTamam', sira, tohum)}`
   }
+  if (yonlendirme) ilkBalon += ` ${yonlendirme}`
+  if (topluVeAyri) ilkBalon += ` ${cevapUret('topluVeAyriDers', sira, tohum)}`
 
-  let eksikDersSorusu: string | null = null
+  // Eksik ya da hatalı parçanın sorusu ikinci balondur ve kapanış sorusunun yerine geçer:
+  // "Fen için kaç doğru?" ile "Başka ders var mı?" art arda iki soruydu.
+  const takipSorulari: string[] = []
+  if (fazlaSoruUyarisi) takipSorulari.push(fazlaSoruUyarisi)
   if (cozum.anlasilmayan.length > 0) {
     const anlasilmayan = cozum.anlasilmayan[0]!
     const sablon = cozum.deneme?.sablonId ? secenek.sablonlar.find((s) => s.id === cozum.deneme!.sablonId) : undefined
@@ -528,31 +668,33 @@ export function rabiCevabi(
 
     if (/(?:sosyal|fen)\w*\s+\d+(?:[.,]\d+)?\s+net/i.test(secenek.metin ?? '')) {
       const grup = /sosyal/i.test(secenek.metin ?? '') ? 'Sosyal' : 'Fen'
-      ilkBalon += ` ${cevapUret('grupNetYerineDogruYanlis', sira, tohum, { grup })}`
+      takipSorulari.push(cevapUret('grupNetYerineDogruYanlis', sira, tohum, { grup }))
     } else if (/(?:sosyal|fen)/i.test(anlasilmayan) && /(?:20|30|40|50|60|70|80|90)/.test(anlasilmayan)) {
       const grup = /sosyal/i.test(anlasilmayan) ? 'Sosyal' : 'Fen'
-      ilkBalon += ` ${cevapUret('grupSoruSayisiniAsiyor', sira, tohum, { grup })}`
+      takipSorulari.push(cevapUret('grupSoruSayisiniAsiyor', sira, tohum, { grup }))
     } else if (eksikAd && eksikDersKimlik) {
       const ad = gorunenAd(eksikAd, secenek.kip, sablon)
-      eksikDersSorusu = eksikDersCevabi(ad, secenek.kip === 'deneme', sira, tohum)
+      takipSorulari.push(eksikDersCevabi(ad, secenek.kip === 'deneme', sira, tohum))
     } else {
-      ilkBalon += ` ${anlasilmayanMetni(anlasilmayan, sira, tohum)}`
+      takipSorulari.push(anlasilmayanMetni(anlasilmayan, sira, tohum))
     }
   }
+  if (takipSorulari.length > 0) return [ilkBalon, tekSoruylaBirlestir(takipSorulari)]
 
-  if (yonlendirme) ilkBalon += ` ${yonlendirme}`
-
-  if (cozum.deneme?.toplu?.some((toplu) => cozum.deneme!.dersler.some((ders) => {
-    return dersinGrubu(ders.dersId) === toplu.grup
-  }))) {
-    ilkBalon += ` ${cevapUret('topluVeAyriDers', sira, tohum)}`
+  // Düzeltmeye "Başka var mı?" eklenmez: öğrenci aynı kaydın üstünde, yeni ders anlatmıyor.
+  if (duzeltme) return [ilkBalon]
+  if (veda) return [ilkBalon, niyetCevabi('veda', secenek.mesajSirasi, secenek.metin, secenek.kip, { ...niyetEki, veriyle: true })]
+  if (secenek.kip === 'deneme' && denemeTamamMi(secenek.birikim, secenek.sablonlar)) {
+    return [ilkBalon, cevapUret('denemeTamamKapanis', sira, tohum)]
   }
-
-  if (eksikDersSorusu) return [ilkBalon, eksikDersSorusu]
-
-  const kapanisSorusu = cevapUret(secenek.kip === 'deneme' ? 'denemeKapanis' : 'kapanis', sira, tohum)
-
-  return [ilkBalon, kapanisSorusu]
+  // Her veri mesajına ikinci balonda "Başka …?" sorulunca sohbet metronom gibi işliyordu:
+  // bir önceki cevap zaten kapanış sorusuyla bittiyse bu kez sorulmaz.
+  const sonBalon = secenek.oncekiCevap?.at(-1)
+  const kapanisAilesi: CevapAilesi = secenek.kip === 'deneme' ? 'denemeKapanis' : 'kapanis'
+  if (sonBalon && (aileSoyleyisleri('kapanis').includes(sonBalon) || aileSoyleyisleri('denemeKapanis').includes(sonBalon))) {
+    return [ilkBalon]
+  }
+  return [ilkBalon, cevapUret(kapanisAilesi, sira, tohum)]
 }
 
 // --- Eksik bilgi ve çok mesajlı takip ---
@@ -1023,7 +1165,8 @@ function denemeTurOnayi(
           ? 'okul'
           : null
   if (istenenTur === null || istenenTur === sablon.tur) {
-    return denemeTuruSecildi(sablon.ad, sira)
+    // Tohum mesaj metnidir: tür çipinin cümlesi (tohum = tür adı) burada birebir tekrarlanıyordu.
+    return cevapUret('denemeTuruSecildi', sira, metin, { sablon: sablon.ad })
   }
   return cevapUret('denemeTuruFarkli', sira, metin, { sablon: sablon.ad })
 }
@@ -1055,6 +1198,7 @@ function eksikBilgiSorusu(
   sablonlar: readonly Sablon[],
   sablonId: string | undefined,
   sira = 0,
+  baglam: SohbetBaglami = null,
 ): string | null {
   const sozcukler = takipSozcukleri(metin)
   if (sozcukler.length === 0) return null
@@ -1119,6 +1263,17 @@ function eksikBilgiSorusu(
   // Bağlanamayan tek sayılık düzeltme ("45 olacak"): neyin düzeltileceği bilinmiyor, sorulur.
   const duzeltme = sayiDuzeltmesi(metin)
   if (duzeltme) {
+    // Son kaydın dersi belliyse "hangi ders?" diye sorulmaz (öğrenci az önce söyledi):
+    // sayının hangi alana gideceği sorulur, cevap `bekleyenSayi` ile bağlanır.
+    if (baglam?.tur === 'kayit' && duzeltme.alan === undefined) {
+      const ad = deneme ? sablon?.dersler.find((d) => d.id === baglam.ders)?.ad : baglam.ders
+      if (ad) {
+        return cevapUret(deneme ? 'duzeltmeHangiAlanDeneme' : 'duzeltmeHangiAlanSoru', sira, metin, {
+          dersDe: adaEkle(ad, 'de'),
+          sayi: duzeltme.sayi,
+        })
+      }
+    }
     return duzeltmeHangiDers(deneme, sira, metin, duzeltme.sayi)
   }
   return null
@@ -1138,7 +1293,8 @@ function yalnizGrup(sozcukler: readonly string[]): TopluGrup | null {
  * - `sayi`: (soru kipi) yalnız sayı söylendi, Rabi dersini sordu.
  * - `sonuc`: (deneme kipi) dersi söylenmemiş doğru/yanlış.
  * - `kayit`: son mesaj tam olarak tek derse kayıt yazdı; `sonAlan` en son
- *   söylenen alandır (alan sözsüz "pardon 45" ona uygulanır).
+ *   söylenen alandır (alan sözsüz "pardon 45" ona uygulanır). `bekleyenSayi`:
+ *   alanı belirsiz düzeltme ("35 olacak") için Rabi "doğru mu, yanlış mı?" diye sordu.
  * - `yarim`: veri çıkmayan yarım cümle (etiketsiz sayıyla biten dikte ya da
  *   yalın grup adı); sonraki mesajla birleşince tam çözülürse kaydedilir.
  * Soru kipinde `ders` kanonik ders adı, deneme kipinde şablondaki ders kimliğidir.
@@ -1147,7 +1303,7 @@ export type SohbetBaglami =
   | { tur: 'ders'; ders: string; askida?: number }
   | { tur: 'sayi'; sayi: number }
   | { tur: 'sonuc'; dogru: number; yanlis: number }
-  | { tur: 'kayit'; ders: string; sonAlan?: SayiAlani }
+  | { tur: 'kayit'; ders: string; sonAlan?: SayiAlani; bekleyenSayi?: number }
   | { tur: 'yarim'; metin: string; kismi?: SesliSoru }
   | null
 
@@ -1230,7 +1386,14 @@ function askidaSonucu(askida: number, sozcukler: readonly string[]): { dogru: nu
  * döner ve mesaj olduğu gibi `birikimeEkle` ile işlenir. Dönen `cozum` Rabi'nin
  * cevabı içindir (yalnız bu mesajla değişen ders), `birikim` yeni birikimdir.
  */
-export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; birikim: SohbetBirikimi } | null {
+export type TakipSonucu = {
+  cozum: SesliCozum
+  birikim: SohbetBirikimi
+  /** Var olan kaydı değiştirdi (sayı/ders düzeltmesi); yeni ders ya da eksik bilgi eklemedi. */
+  duzeltme: boolean
+}
+
+export function takipMesajiniBagla(girdi: TakipGirdisi): TakipSonucu | null {
   const { metin, cozum, birikim, baglam, kip, sablonlar } = girdi
   const deneme = kip === 'deneme'
   const sablonId = cozum.deneme?.sablonId ?? birikim.deneme?.sablonId
@@ -1248,7 +1411,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
     const kayit: SesliSoru = sonucVar
       ? { ...yeni }
       : { ders: yeni.ders, toplam: yeni.toplam, dogru: eskiSigar ? eski.dogru : 0, yanlis: eskiSigar ? eski.yanlis : 0 }
-    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, yeni.ders, kayit) }
+    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, yeni.ders, kayit), duzeltme: true }
   }
 
   if (veriVar(cozum) || sozcukler.length === 0) return null
@@ -1265,12 +1428,12 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
       if (!eski || !sablonId || !yeniDersBilgisi || birikim.deneme!.dersler.some((d) => d.dersId === yeniDers)) return null
       if (eski.dogru + eski.yanlis > yeniDersBilgisi.soruSayisi) return null
       const kayit = { ...eski, dersId: yeniDers }
-      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eskiDers, kayit) }
+      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eskiDers, kayit), duzeltme: true }
     }
     const eski = birikim.sorular.find((s) => s.ders === eskiDers)
     if (!eski || birikim.sorular.some((s) => s.ders === yeniDers)) return null
     const kayit = { ...eski, ders: yeniDers }
-    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eskiDers, kayit) }
+    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eskiDers, kayit), duzeltme: true }
   }
 
   // "yok 30 değil 35": son kayıttaki tek eşleşen sayıyı düzeltir.
@@ -1288,7 +1451,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
       if (dogruEsit === yanlisEsit) return null
       const kayit = denemeKaydiniDuzelt(eski, dogruEsit ? 'dogru' : 'yanlis', yeniSayi, ders.soruSayisi)
       if (!kayit) return null
-      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eski.dersId, kayit) }
+      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eski.dersId, kayit), duzeltme: true }
     }
     const eski = birikim.sorular.find((s) => s.ders === baglam.ders)
     if (!eski) return null
@@ -1296,7 +1459,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
     if (esitler.length !== 1) return null
     const kayit = soruKaydiniDuzelt(eski, esitler[0]!, yeniSayi)
     if (!kayit) return null
-    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit) }
+    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit), duzeltme: true }
   }
 
   // Yarım kalan cümlenin devamı ("matematik kırk soru beşi" → "yanlış", "Fen." → "11 doğru 6 yanlış"):
@@ -1322,10 +1485,10 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
           dogru: eski.dogru - kismi.dogru + yeni.dogru,
           yanlis: eski.yanlis - kismi.yanlis + yeni.yanlis,
         }
-        return { cozum: birlesik, birikim: soruyuDegistir(birikim, kismi.ders, kayit) }
+        return { cozum: birlesik, birikim: soruyuDegistir(birikim, kismi.ders, kayit), duzeltme: false }
       }
     }
-    return { cozum: birlesik, birikim: birikimeEkle(birikim, birlesik) }
+    return { cozum: birlesik, birikim: birikimeEkle(birikim, birlesik), duzeltme: false }
   }
 
   // Ders sorulmuştu, şimdi sayı/sonuç geldi ("matematik" → "40", "kimya" → "8 doğru 2 yanlış").
@@ -1344,7 +1507,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
       }
       if (!ds || ds.dogru + ds.yanlis > ders.soruSayisi) return null
       const kayit = { dersId: ders.id, ...ds }
-      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: birikimeEkle(birikim, denemeCozumu(cozum, sablonId, kayit)) }
+      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: birikimeEkle(birikim, denemeCozumu(cozum, sablonId, kayit)), duzeltme: false }
     }
     const sonuc = sonucParcala(sozcukler)
     if (!sonuc) return null
@@ -1354,7 +1517,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
     const ds = soruSonucu(toplam, sonuc)
     if (!ds) return null
     const yeni = soruCozumu(cozum, { ders: baglam.ders, toplam, ...ds })
-    return { cozum: yeni, birikim: birikimeEkle(birikim, yeni) }
+    return { cozum: yeni, birikim: birikimeEkle(birikim, yeni), duzeltme: false }
   }
 
   // Sayı ya da sonuç söylenmişti, şimdi dersi geldi ("40" → "matematik").
@@ -1365,18 +1528,40 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
     if (!ders) return null
     if (baglam.tur === 'sayi' && !deneme) {
       const yeni = soruCozumu(cozum, { ders, toplam: baglam.sayi, dogru: 0, yanlis: 0 })
-      return { cozum: yeni, birikim: birikimeEkle(birikim, yeni) }
+      return { cozum: yeni, birikim: birikimeEkle(birikim, yeni), duzeltme: false }
     }
     if (baglam.tur === 'sonuc' && deneme && sablonId) {
       const bilgi = sablon?.dersler.find((d) => d.id === ders)
       if (!bilgi || baglam.dogru + baglam.yanlis > bilgi.soruSayisi) return null
       const yeni = denemeCozumu(cozum, sablonId, { dersId: ders, dogru: baglam.dogru, yanlis: baglam.yanlis })
-      return { cozum: yeni, birikim: birikimeEkle(birikim, yeni) }
+      return { cozum: yeni, birikim: birikimeEkle(birikim, yeni), duzeltme: false }
     }
     return null
   }
 
   if (baglam?.tur !== 'kayit') return null
+
+  // Son kaydın bir alanını değiştirir; kayda sığmazsa bağlanmaz.
+  const alaniDuzelt = (alan: SayiAlani, sayi: number): TakipSonucu | null => {
+    if (deneme) {
+      const eski = birikim.deneme?.dersler.find((d) => d.dersId === baglam.ders)
+      const ders = sablon?.dersler.find((d) => d.id === baglam.ders)
+      if (!eski || !ders || !sablonId) return null
+      const kayit = denemeKaydiniDuzelt(eski, alan, sayi, ders.soruSayisi)
+      if (!kayit) return null
+      return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eski.dersId, kayit), duzeltme: true }
+    }
+    const eski = birikim.sorular.find((s) => s.ders === baglam.ders)
+    const kayit = eski ? soruKaydiniDuzelt(eski, alan, sayi) : null
+    if (!eski || !kayit) return null
+    return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit), duzeltme: true }
+  }
+
+  // Rabi "Matematik'te 35 doğru mu, yanlış mı?" diye sordu: "doğru", "35 yanlış", "toplam soru".
+  if (baglam.bekleyenSayi !== undefined) {
+    const alan = bekleyenAlan(sozcukler, baglam.bekleyenSayi)
+    if (alan) return alaniDuzelt(alan, baglam.bekleyenSayi)
+  }
 
   // Son kayıttaki derse sonradan sonuç ("matematik 40" → "5 yanlış"). Yalnız soru
   // kipinde ve ders henüz sonuçsuzken: sonuç zaten varsa bu bir düzeltme mi yeni
@@ -1388,7 +1573,7 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
       const ds = soruSonucu(eski.toplam, sonuc)
       if (ds && (ds.dogru > 0 || ds.yanlis > 0)) {
         const kayit = { ...eski, ...ds }
-        return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit) }
+        return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit), duzeltme: false }
       }
     }
   }
@@ -1398,18 +1583,29 @@ export function takipMesajiniBagla(girdi: TakipGirdisi): { cozum: SesliCozum; bi
   const duzeltme = sayiDuzeltmesi(metin)
   const alan = duzeltme?.alan ?? baglam.sonAlan
   if (!duzeltme || !alan) return null
-  if (deneme) {
-    const eski = birikim.deneme?.dersler.find((d) => d.dersId === baglam.ders)
-    const ders = sablon?.dersler.find((d) => d.id === baglam.ders)
-    if (!eski || !ders || !sablonId) return null
-    const kayit = denemeKaydiniDuzelt(eski, alan, duzeltme.sayi, ders.soruSayisi)
-    if (!kayit) return null
-    return { cozum: denemeCozumu(cozum, sablonId, kayit), birikim: denemeDersiniDegistir(birikim, eski.dersId, kayit) }
+  return alaniDuzelt(alan, duzeltme.sayi)
+}
+
+/**
+ * "Doğru mu, yanlış mı?" sorusunun cevabındaki tek alan ("doğru", "35 yanlış",
+ * "doğru olacak", "toplam soru"). Başka bir sayı ya da sözcük varsa `undefined`.
+ */
+function bekleyenAlan(sozcukler: readonly string[], bekleyen: number): SayiAlani | undefined {
+  let alan: SayiAlani | undefined
+  for (const s of sozcukler) {
+    if (DUZELTME_ISARETI.has(s) || DUZELTME_DOLGUSU.has(s)) continue
+    const sayi = DUZELTME_SAYISI.exec(s)
+    if (sayi) {
+      if (Number(sayi[1]) !== bekleyen) return undefined
+      continue
+    }
+    const es = ALAN_SOZCUGU.exec(s)
+    if (!es) return undefined
+    const yeni: SayiAlani = es[1] === 'dogru' ? 'dogru' : es[1] === 'yanlis' ? 'yanlis' : 'toplam'
+    if (alan !== undefined && alan !== yeni) return undefined
+    alan = yeni
   }
-  const eski = birikim.sorular.find((s) => s.ders === baglam.ders)
-  const kayit = eski ? soruKaydiniDuzelt(eski, alan, duzeltme.sayi) : null
-  if (!eski || !kayit) return null
-  return { cozum: soruCozumu(cozum, kayit), birikim: soruyuDegistir(birikim, eski.ders, kayit) }
+  return alan
 }
 
 /** Bu mesajdan sonra bir sonraki mesajın bağlanabileceği bağlam. */
@@ -1452,6 +1648,11 @@ export function sonrakiBaglam(girdi: {
     }
     return cozum.sorular.length === 1 ? { tur: 'kayit', ders: cozum.sorular[0]!.ders, sonAlan } : null
   }
+  // "35 olacak" son kayda sığmadı ve alanı söylenmedi: Rabi alanı soruyor, cevap o kayda bağlanır.
+  if (onceki?.tur === 'kayit') {
+    const duzeltme = sayiDuzeltmesi(metin)
+    if (duzeltme && duzeltme.alan === undefined) return { ...onceki, bekleyenSayi: duzeltme.sayi }
+  }
   const niyet = sohbetNiyeti(metin)
   // "geç": sorulan ders atlandı, sonraki sayı ona bağlanmaz.
   if (niyet === 'gec') return null
@@ -1490,4 +1691,55 @@ export function sonrakiBaglam(girdi: {
   }
   // Selam, teşekkür gibi sohbet sözleri bağlamı koparmaz.
   return niyet ? onceki : null
+}
+
+/** Sohbetin bir mesajdan ötekine taşınan durumu. */
+export type SohbetDurumu = {
+  birikim: SohbetBirikimi
+  baglam: SohbetBaglami
+  /** Rabi'nin son cevabının balonları (açılış ve cümle tekrarına karşı). */
+  oncekiCevap: readonly string[]
+}
+
+export const BOS_SOHBET: SohbetDurumu = { birikim: BOS_BIRIKIM, baglam: null, oncekiCevap: [] }
+
+/**
+ * Bir kullanıcı mesajının bütün akışı (bileşendeki `mesajGonder` bunu çağırır):
+ * çöz → önceki mesaja bağla → sonraki bağlam → yeni birikim → Rabi'nin cevabı.
+ * `gunlukHedefeKalan`: sohbet açılmadan önce günlük hedefe kalan soru (soru kipi).
+ */
+export function sohbetAdimi(
+  durum: SohbetDurumu,
+  metin: string,
+  secenek: {
+    sablonlar: Sablon[]
+    varsayilanSablonId: string
+    kip?: SesliKip
+    mesajSirasi: number
+    gunlukHedefeKalan?: number | null
+  },
+): { cevap: string[]; durum: SohbetDurumu } {
+  const { sablonlar, kip } = secenek
+  const ham = sesliMetniCoz(metin, { sablonlar, varsayilanSablonId: secenek.varsayilanSablonId, kip })
+  const takip = takipMesajiniBagla({ metin, cozum: ham, birikim: durum.birikim, baglam: durum.baglam, kip, sablonlar })
+  const cozum = takip?.cozum ?? ham
+  const baglam = sonrakiBaglam({ onceki: durum.baglam, metin, cozum, kip, sablonlar })
+  const birikim = takip?.birikim ?? birikimeEkle(durum.birikim, cozum)
+  // Kalan, bu mesajdan önceki birikim düşülerek verilir; bu mesajın payını `rabiCevabi` bilir.
+  // Takip mesajı önceki kaydı değiştirir; payı zaten sayıldığı için hedef yeniden kutlanmaz.
+  const oncekiToplam = durum.birikim.sorular.reduce((t, s) => t + s.toplam, 0)
+  const hedefeKalan =
+    kip === 'soru' && !takip && secenek.gunlukHedefeKalan != null ? Math.max(0, secenek.gunlukHedefeKalan - oncekiToplam) : null
+  const cevap = rabiCevabi(cozum, {
+    sablonlar,
+    mesajSirasi: secenek.mesajSirasi,
+    hedefeKalan,
+    metin,
+    kip,
+    birikim,
+    baglam: durum.baglam,
+    oncekiCevap: durum.oncekiCevap,
+    duzeltme: takip?.duzeltme ?? false,
+  })
+  return { cevap, durum: { birikim, baglam, oncekiCevap: cevap } }
 }
