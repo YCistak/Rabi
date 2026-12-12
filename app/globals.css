@@ -3328,26 +3328,10 @@ body {
 }
 
 /*
-  Rabi sohbeti (`components/sesli-giris.tsx`): canlı dikte balonunun sonundaki
-  yanıp sönen imleç, alt çubuktaki ses dalgası ve Rabi'nin "yazıyor" noktaları.
-  Hareket bilgi taşımıyor (metin ve süre zaten görünüyor); `prefers-reduced-motion`
-  altında hepsi durur, imleç ve çubuklar sabit kalır.
+  Rabi sohbeti (`components/sesli-giris.tsx`): alt çubuktaki ses dalgası ve
+  Rabi'nin "yazıyor" noktaları. Hareket bilgi taşımıyor (süre zaten görünüyor);
+  `prefers-reduced-motion` altında hepsi durur, çubuklar sabit kalır.
 */
-@keyframes sohbetImlec {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.sohbet-imlec {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -2px;
-  border-radius: 1px;
-  background: currentColor;
-  animation: sohbetImlec 0.85s steps(1, end) infinite;
-}
 
 @keyframes sohbetDalga {
   from { transform: scaleY(0.4); }
@@ -3393,11 +3377,12 @@ body {
   background-size: 22px 22px;
 }
 
+/* Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. */
 /*
-  Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. Önce düz
-  kart rengi: eski WebView `color-mix`i tanımıyor, bildirim düşünce yüzey
-  tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de kaydırırken
-  yeniden bulanıklaştırma takıltıyor (alt menüdeki aynı karar).
+  Önce düz `--card`: eski WebView `color-mix`i tanımıyor, kural düşünce başlık
+  ve alt çubuk tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de
+  kaydırırken ve canlı kart değişirken her karede yeniden bulanıklaştırma
+  takıltıyor (alt menüdeki kuralın aynısı, hareket-ve-gecisler.md).
 */
 .sohbet-yuzey {
   background: var(--card);
@@ -3426,10 +3411,60 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sohbet-imlec,
   .ses-dalga,
   .sohbet-nokta {
     animation: none;
+  }
+}
+
+/*
+  Rabi sohbeti — canlı anlama kartı (`components/canli-anlama-karti.tsx`).
+  Yalnız giriş hareketleri: yeni ders çipi aşağıdan kayıp solarak girer,
+  değişen sayı alttan çevrilir (anahtarları sayıyı taşıdığı için yalnız değişen
+  yeniden doğar). Rabi'nin pozları aynı kutuda üst üste, yalnız opaklıkla geçer:
+  konum oynamaz, zıplama yok. Dolgu `backwards`. Hareket azaltılmışsa hepsi
+  anlık (JS tarafı pozu da sabitler).
+*/
+@keyframes canliCipGiris {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.canli-cip-giris {
+  animation: canliCipGiris 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes canliSayiCevir {
+  from { opacity: 0; transform: translateY(60%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.canli-sayi-cevir {
+  animation: canliSayiCevir 260ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+/*
+  Rabi'nin canlı pozları: "önce sol, sonra gel". Giden 160 ms'de söner, gelen
+  100 ms sonra başlayıp 220 ms'de belirir; ikisi yalnız çok soluk anda üst üste
+  biner. 700 ms çapraz solmada iki pozun başı uzun süre birlikte görünüyordu.
+*/
+.canli-poz {
+  opacity: 0;
+  transition: opacity 160ms ease-in;
+}
+.canli-poz[data-gorunur] {
+  opacity: 1;
+  transition: opacity 220ms ease-out 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canli-cip-giris,
+  .canli-sayi-cevir {
+    animation: none;
+  }
+  .canli-poz,
+  .canli-poz[data-gorunur] {
+    transition: none;
   }
 }
 

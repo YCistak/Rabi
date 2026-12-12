@@ -1,11 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Check, ChevronDown, FileSpreadsheet, Mic, Palette, X } from 'lucide-react'
+import { ArrowUp, ChevronDown, FileSpreadsheet, Mic, Palette, Pause, X } from 'lucide-react'
 import type { Ayarlar, PuanTuru, Sablon, SoruKaydi, TopluGrup } from '@/lib/types'
-import { dersRengi } from '@/lib/banka'
-import { sadelestir } from '@/lib/dersler'
-import type { KonuDersId } from '@/lib/konu/tip'
 import { ALAN_KISA_ADI, secilebilirSablonlar } from '@/lib/sablonlar'
 import {
   alanGerekir,
@@ -18,11 +15,19 @@ import { dinle, sesIzniIste, sesTanimaDurumu } from '@/lib/ses-tanima'
 import { sesliMetniCoz, type SesliDeneme, type SesliKip } from '@/lib/sesli-giris'
 import { TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import {
-  ACILIS_SORUSU,
+  CANLI_COZUM_ARALIGI_MS,
+  canliAnlamaCikar,
+  canliCozumSec,
+  canliSirayiKoru,
+  eksikIpucu,
+  siraAyniMi,
+  taslakBirlestir,
+  yanlisYerIpucu,
+} from '@/lib/canli-anlama'
+import { titret } from '@/lib/titresim'
+import { soyleyisSec, yeniTohum } from '@/lib/sesli-acilis-havuzu'
+import {
   BOS_BIRIKIM,
-  DENEME_ACILIS_SORUSU,
-  SEVIYE_ALAN_SORUSU,
-  SEVIYE_SINIF_SORUSU,
   birikimeEkle,
   denemeTuruSecildi,
   rabiCevabi,
@@ -40,6 +45,7 @@ import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { cn } from '@/lib/utils'
 import { Buton, useKapatmaOnayi } from '@/components/ui'
 import { BosKutusu, HataNotu, SayiKutusu, sayiya } from '@/components/ekranlar/soru-takibi'
+import { CanliAnlamaKarti, canliPozlariYukle, dersTonlari } from '@/components/canli-anlama-karti'
 import {
   KULLANICI_BALON_SINIFI,
   RabiBalonu,
@@ -62,7 +68,11 @@ type Durum = {
   /** Sohbet boyunca anlatılanların toplamı; özet kartı bunu çizer, "Kaydet" bunu yazar. */
   birikim: SohbetBirikimi
   dinleme: DinlemeDurumu
-  /** Dinlerken akan ara metin; sağda canlı kullanıcı balonu olarak görünür. */
+  /**
+   * Bu dinlemede şimdiye kadar söylenen (ara metin). Ekranda gösterilmez: yazı
+   * kutusundaki taslakla birlikte çözülüp canlı anlama kartını besler, dinleme
+   * durunca taslağa eklenir (kullanıcı kararı, 2026-12-11).
+   */
   araMetin: string
   /** Henüz düşmemiş Rabi cevabı sayısı; sıfırdan büyükken "yazıyor" noktaları görünür. */
   bekleyenCevap: number
@@ -77,10 +87,19 @@ const YAZIYOR_SURESI_MS = 450
 /** Listenin sonuna bu kadar yakınsa yeni mesajda aşağı kaydırılır; daha yukarıdaysa kullanıcı okuyordur. */
 const SONA_YAKIN_PX = 96
 
-/** Yazı kutusu 1–4 satır büyür: 4 × 22px satır + 16px iç boşluk. */
-const YAZI_KUTUSU_EN_YUKSEK_PX = 104
+/** Yazı kutusu 1–4 satır büyür: 4 × 22px satır + 22px iç boşluk (tek satırda 44px düğmelerle hizalı). */
+const YAZI_KUTUSU_EN_YUKSEK_PX = 110
 
 const DALGA_BOYLARI = [8, 16, 24, 14, 28, 19, 26, 12, 22, 17, 25, 15, 20, 11, 18, 9]
+
+/**
+ * Dinlerken anlaşılamayan parça ipucu, konuşma bu kadar durulunca görünür:
+ * cümle yarımken ("Türkçe 20…") ipucu her ara metinde yanıp sönüyordu.
+ */
+const IPUCU_BEKLEMESI_MS = 1200
+
+/** İzin reddinde: Android iki retten sonra istemi bir daha göstermiyor, yolu söylenir. */
+const IZIN_YOK_MESAJI = "Mikrofon izni yok. Telefonun ayarlarından açabilirsin; şimdilik yazarak anlat."
 
 const SEVIYE_ALAN_SECENEKLERI: readonly { id: PuanTuru; ad: string }[] = [
   { id: 'say', ad: 'Sayısal' },
@@ -88,31 +107,6 @@ const SEVIYE_ALAN_SECENEKLERI: readonly { id: PuanTuru; ad: string }[] = [
   { id: 'soz', ad: 'Sözel' },
   { id: 'dil', ad: 'Dil' },
 ]
-
-function soruDersAilesi(ders: string): KonuDersId | null {
-  const bankaAilesi = dersRengi(ders)
-  if (bankaAilesi) return bankaAilesi
-  const sade = sadelestir(ders)
-  if (sade === 'yabanci dil' || sade === 'ingilizce') return 'ingilizce'
-  return null
-}
-
-/** Ders rozeti tonları (`--konu-<ders>`); haritada rengi olmayan dersler nötr kalır. */
-function dersTonlari(ders: string) {
-  const aile = soruDersAilesi(ders)
-  if (!aile) {
-    return {
-      zemin: 'var(--muted)',
-      kenar: 'var(--border)',
-      koyu: 'var(--foreground)',
-    }
-  }
-  return {
-    zemin: `var(--konu-${aile})`,
-    kenar: `var(--konu-${aile}-kenar)`,
-    koyu: `var(--konu-${aile}-koyu)`,
-  }
-}
 
 function netMetniYaz(deger: number): string {
   return String(deger).replace('.', ',')
@@ -223,12 +217,19 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     onDenemeAc,
   } = props
 
+  /*
+    Açılış/davet söyleyişleri için tohum: pencere açılırken bir kez seçilir,
+    sohbet boyunca sabit kalır (Rabi her sohbette başka söylesin ama render'da
+    metin titremesin). Seçim `lib/sesli-acilis-havuzu.ts`te saf ve testli.
+  */
+  const [tohum] = useState(yeniTohum)
+
   const [durum, setDurum] = useState<Durum>(() => ({
     mesajlar: [
       {
         id: 0,
         kim: 'rabi',
-        metin: kip === 'deneme' ? DENEME_ACILIS_SORUSU : ACILIS_SORUSU,
+        metin: soyleyisSec(kip === 'deneme' ? 'denemeAcilis' : 'soruAcilis', tohum),
       },
     ],
     birikim: BOS_BIRIKIM,
@@ -255,6 +256,10 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const oturumSurumuRef = useRef(0)
   const oturumRef = useRef<{ durdur: () => void } | null>(null)
   const sonAraMetinRef = useRef('')
+  /** Dinleme "Duraklat"la mı bitti (yazı kutusuna odaklanılır) yoksa sessizlikte kendiliğinden mi. */
+  const kullaniciDuraklattiRef = useRef(false)
+  /** Uygulama arka plana geçince dinleme sessizce kapatıldı: titreşim ve odak yok. */
+  const arkaPlandaDurduRef = useRef(false)
   const mesajKimligiRef = useRef(1)
   /** Kullanıcının kaçıncı mesajı (0'dan); `rabiCevabi` cevabı buna göre çeşitlendirir. */
   const kullaniciSirasiRef = useRef(0)
@@ -485,6 +490,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   }
 
   const seviyeSeciminiBaslat = () => {
+    // Tür boşalıyor: mikrofon türsüz açık kalmasın. Dinleniyorsa Duraklat gibi
+    // biter (söylenen kutuya düşer); hazırlanıyorsa `dinlemeyiBaslat` türü yeniden denetler.
+    if (durum.dinleme === 'dinliyor') dinlemeyiDuraklat()
     oncekiTurKimligiRef.current = seciliSablonIdRef.current
     seciliSablonIdRef.current = null
     setSeciliSablonId(null)
@@ -509,7 +517,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
         ...onceki,
         mesajlar: [
           ...onceki.mesajlar,
-          { id: mesajKimligiRef.current++, kim: 'rabi', metin: SEVIYE_SINIF_SORUSU },
+          { id: mesajKimligiRef.current++, kim: 'rabi', metin: soyleyisSec('seviyeSinif', tohum) },
         ],
         bekleyenCevap: Math.max(0, onceki.bekleyenCevap - 1),
       }))
@@ -542,7 +550,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
           ...onceki,
           mesajlar: [
             ...onceki.mesajlar,
-            { id: mesajKimligiRef.current++, kim: 'rabi', metin: SEVIYE_ALAN_SORUSU },
+            { id: mesajKimligiRef.current++, kim: 'rabi', metin: soyleyisSec('seviyeAlan', tohum) },
           ],
           bekleyenCevap: Math.max(0, onceki.bekleyenCevap - 1),
         }))
@@ -627,9 +635,21 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     [kip],
   )
 
+  /** Dinlemede söyleneni yazı kutusundaki taslağın sonuna ekler; gönderilmez. */
+  const taslagaEkle = useCallback((soylenen: string) => {
+    if (!soylenen.trim()) return
+    setYazi((o) => taslakBirlestir(o, soylenen))
+  }, [])
+
   const dinlemeyiBaslat = useCallback(async () => {
     if (kip === 'deneme' && seciliSablonIdRef.current === null) return
+    // Önceki oturum hâlâ açıksa söyledikleri kaybolmasın: sürüm artınca onun sonucu yok sayılır.
+    if (oturumRef.current) taslagaEkle(sonAraMetinRef.current)
     oturumuTemizle()
+    // Kutu çubuktan sökülmeden klavye kapansın (açık klavyeyle sökülünce bazı Android klavyeleri asılı kalıyor).
+    yaziKutusuRef.current?.blur()
+    kullaniciDuraklattiRef.current = false
+    arkaPlandaDurduRef.current = false
     const buSurum = oturumSurumuRef.current
     const gecerli = () => etkinRef.current && oturumSurumuRef.current === buSurum
     const bosaDon = () => setDurum((o) => ({ ...o, dinleme: 'bos', araMetin: '' }))
@@ -653,14 +673,26 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       if (!verildi) {
         setSesDurumu('yok')
         bosaDon()
-        rabiSoylesin(['Mikrofon izni yok. Yazarak anlatabilirsin.'])
+        rabiSoylesin([IZIN_YOK_MESAJI])
         window.requestAnimationFrame(() => yaziKutusuRef.current?.focus())
         return
       }
     }
 
+    // İzin/durum beklenirken başlıktan Seviye Tespit'e geçilmiş olabilir: türsüz dinleme açılmaz.
+    if (kip === 'deneme' && seciliSablonIdRef.current === null) {
+      bosaDon()
+      return
+    }
+
     setSesDurumu('var')
+    // İzin/durum beklenirken uygulama arka plana geçtiyse mikrofon orada açılmaz.
+    if (typeof document !== 'undefined' && document.hidden) {
+      bosaDon()
+      return
+    }
     setDurum((o) => ({ ...o, dinleme: 'dinliyor', araMetin: '' }))
+    titret()
 
     const oturum = dinle({
       onKismi: (metin) => {
@@ -675,18 +707,26 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       const bitenMetin = await oturum.bitti
       if (!gecerli()) return
       oturumRef.current = null
-      const birlesik = bitenMetin.trim() || sonAraMetinRef.current.trim()
+      // Durdurunca ya da sessizlikte kapanınca söylenen kutuya düşer, gitmez:
+      // kullanıcı düzeltir, mikrofonla devam eder ya da gönderir.
+      const soylenen = bitenMetin.trim() || sonAraMetinRef.current.trim()
+      sonAraMetinRef.current = ''
+      // Duraklat'ta titreşim dokunuşta verildi; sessizlikte kendiliğinden kapanınca burada.
+      if (!kullaniciDuraklattiRef.current && !arkaPlandaDurduRef.current) titret()
+      taslagaEkle(soylenen)
       bosaDon()
-      mesajGonder(birlesik)
     } catch (yakalanan) {
       if (!gecerli()) return
       oturumRef.current = null
+      taslagaEkle(sonAraMetinRef.current)
+      sonAraMetinRef.current = ''
       bosaDon()
       const mesaj = yakalanan instanceof Error ? yakalanan.message : ''
       const kucuk = mesaj.toLocaleLowerCase('tr-TR')
-      if (kucuk.includes('izin')) {
+      // Yalnız gerçek ret ("Mikrofon izni verilmedi."): geçici başlatma hatası mikrofonu gizlemesin.
+      if (kucuk.includes('izni')) {
         setSesDurumu('yok')
-        rabiSoylesin(['Mikrofon izni yok. Yazarak anlatabilirsin.'])
+        rabiSoylesin([IZIN_YOK_MESAJI])
         window.requestAnimationFrame(() => yaziKutusuRef.current?.focus())
         return
       }
@@ -706,7 +746,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       }
       rabiSoylesin([mesaj])
     }
-  }, [oturumuTemizle, mesajGonder, rabiSoylesin])
+  }, [kip, oturumuTemizle, taslagaEkle, rabiSoylesin])
 
   // Açılışta dinleme kendiliğinden başlamaz; ses tanıma desteği sessizce sorgulanır.
   useEffect(() => {
@@ -747,7 +787,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     // Yumuşak kayma ara karelerde sondan uzak görünür; bayrağı düşürmesin (`listeKaydirildi`).
     kullaniciKaydirdiRef.current = false
     liste.scrollTo({ top: liste.scrollHeight, behavior: hareketAzaltilmisMi() ? 'auto' : 'smooth' })
-  }, [durum.mesajlar.length, durum.araMetin, durum.bekleyenCevap, durum.birikim, ciplerAcik])
+  }, [durum.mesajlar.length, durum.bekleyenCevap, durum.birikim, ciplerAcik])
 
   // Özet kartında açılan ders satırı (sayı kutuları) görünür alana gelsin.
   useEffect(() => {
@@ -805,18 +845,185 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     kutu.style.height = `${Math.min(kutu.scrollHeight, YAZI_KUTUSU_EN_YUKSEK_PX)}px`
   }, [yazi, durum.dinleme])
 
+  /*
+    Canlı anlama: yazı kutusundaki taslak + o anki ara metin, gönderimdeki aynı
+    seçeneklerle çözülür. Ara metin saniyede birkaç kez aktığı için çözüm en çok
+    `CANLI_COZUM_ARALIGI_MS`'de bir yapılır (seyreltme: konuşma sürse de kart
+    güncellenir, bekletme gibi sonsuza ertelenmez). Yalnız önizleme; birikime
+    gönderilmeden hiçbir şey yazılmaz.
+  */
+  const dinlemedeMi = durum.dinleme !== 'bos'
+  const canliKaynak = dinlemedeMi ? taslakBirlestir(yazi, durum.araMetin) : yazi.trim()
+  const canliKaynakRef = useRef(canliKaynak)
+  canliKaynakRef.current = canliKaynak
+  const [cozulenMetin, setCozulenMetin] = useState('')
+  const canliZamanlayiciRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (!canliKaynak) {
+      // Gönderildi ya da silindi: kart hemen boşalır, bir sonraki açılışta eski çözüm görünmez.
+      if (canliZamanlayiciRef.current !== null) window.clearTimeout(canliZamanlayiciRef.current)
+      canliZamanlayiciRef.current = null
+      setCozulenMetin('')
+      return
+    }
+    if (canliZamanlayiciRef.current !== null) return
+    canliZamanlayiciRef.current = window.setTimeout(() => {
+      canliZamanlayiciRef.current = null
+      setCozulenMetin(canliKaynakRef.current)
+    }, CANLI_COZUM_ARALIGI_MS)
+  }, [canliKaynak])
+
+  useEffect(
+    () => () => {
+      if (canliZamanlayiciRef.current !== null) window.clearTimeout(canliZamanlayiciRef.current)
+    },
+    [],
+  )
+
+  /*
+    Kartta çiplerin ilk görülme sırası; kart boşalınca (gönderildi, silindi)
+    sıfırlanır. State, ref değil: render sırasında ref değiştirmek React'in
+    kuralına aykırı (eşzamanlı render'da sıra kayabiliyordu). Yeni sıra
+    çizimden sonra yazılır; bir sonraki çözüm onu kullanır.
+  */
+  const [canliSira, setCanliSira] = useState<string[]>([])
+  const { anlama: canliAnlama, sira: yeniCanliSira } = useMemo(() => {
+    const coz = (metin: string) =>
+      canliAnlamaCikar(
+        sesliMetniCoz(metin, {
+          sablonlar: cozucuSablonlari,
+          varsayilanSablonId: seciliSablonId ?? ayarlar.varsayilanSablonId,
+          kip,
+        }),
+        { kip, sablonlar: cozucuSablonlari },
+      )
+    // Dinlerken cümle yarım: etiketi gelmemiş son sayı çipi bir an düşürmesin.
+    const gosterilecek = dinlemedeMi ? canliCozumSec(cozulenMetin, coz) : coz(cozulenMetin)
+    // Dinlemiyorken silinen ders sıradan düşer: yeniden yazılınca öne zıplamasın.
+    return canliSirayiKoru(cozulenMetin ? canliSira : [], gosterilecek, !dinlemedeMi)
+  }, [
+    cozulenMetin,
+    cozucuSablonlari,
+    seciliSablonId,
+    ayarlar.varsayilanSablonId,
+    kip,
+    dinlemedeMi,
+    canliSira,
+  ])
+  useEffect(() => {
+    setCanliSira((onceki) => (siraAyniMi(onceki, yeniCanliSira) ? onceki : yeniCanliSira))
+  }, [yeniCanliSira])
+
+  /*
+    İpucu (anlaşılmayan parça ya da yanlış ekran) dinlerken ancak konuşma
+    `IPUCU_BEKLEMESI_MS` durulunca görünür; yazarken ve duraklatınca hemen.
+  */
+  const ipucuAdayi =
+    yanlisYerIpucu(canliAnlama.yanlisYer, tohum) ?? (canliAnlama.eksikVar ? eksikIpucu(tohum) : null)
+  const [gosterilenIpucu, setGosterilenIpucu] = useState<string | null>(null)
+  useEffect(() => {
+    if (ipucuAdayi === null || durum.dinleme !== 'dinliyor') {
+      setGosterilenIpucu(ipucuAdayi)
+      return
+    }
+    const zamanlayici = window.setTimeout(() => setGosterilenIpucu(ipucuAdayi), IPUCU_BEKLEMESI_MS)
+    return () => window.clearTimeout(zamanlayici)
+  }, [ipucuAdayi, durum.dinleme, cozulenMetin])
+
+  // Dinlerken dönen pozlar ilk geçişte boş kalmasın: ses tanıma varsa önden yüklenir.
+  useEffect(() => {
+    if (sesDurumu === 'var') canliPozlariYukle()
+  }, [sesDurumu])
+
   const yaziyiGonder = () => {
     if (kip === 'deneme' && seciliSablonIdRef.current === null) return
     if (!yazi.trim()) return
+    titret('orta')
     mesajGonder(yazi)
     setYazi('')
   }
 
-  const dinlemeyiBitir = () => {
+  const dinlemeyiDuraklat = () => {
     if (durum.dinleme !== 'dinliyor') return
+    kullaniciDuraklattiRef.current = true
+    titret()
     setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
     oturumRef.current?.durdur()
   }
+
+  /*
+    Onay penceresi açılırken mikrofon kapanır: pencere dururken telefon arkada
+    dinlemeyi sürdürüyordu, Vazgeç'te de hâlâ açıktı. Söylenen kutuya düşer
+    (onaydaki "kutudaki yazı" metni böylece doğru olur); klavye açılmasın diye
+    odaklanılmaz, titreşim de olmaz (dokunuşun kendisi Kaydet/✕).
+  */
+  const dinlemeyiOnayIcinBitir = () => {
+    if (durum.dinleme === 'hazirlaniyor') {
+      oturumuTemizle()
+      setDurum((o) => ({ ...o, dinleme: 'bos', araMetin: '' }))
+      return
+    }
+    if (durum.dinleme !== 'dinliyor') return
+    arkaPlandaDurduRef.current = true
+    setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
+    oturumRef.current?.durdur()
+  }
+
+  /*
+    Uygulama arka plana geçince (ana ekran, bildirim, gelen arama) dinleme
+    Duraklat gibi biter, söylenen kutuya düşer. Yoksa arayüz dönüşte hâlâ
+    "dinliyor" görünüyor, sayaç sıçrıyor; Android arka planda mikrofonu
+    yeniden açamayınca oturum sessizce düşüyordu. Dönüşte klavye kendiliğinden
+    açılmasın diye odaklanılmaz.
+  */
+  const dinlemeRef = useRef(durum.dinleme)
+  dinlemeRef.current = durum.dinleme
+  const sesDurumuRef = useRef(sesDurumu)
+  sesDurumuRef.current = sesDurumu
+  useEffect(() => {
+    const gorunurluk = () => {
+      if (!document.hidden) {
+        /*
+          Öne dönüş: izin reddedildikten sonra telefonun Ayarlar'ından verildiyse
+          mikrofon düğmesi geri gelsin. Yalnız izin gerçekten verildiyse ('hazir'):
+          'izin-yok' dönerse düğme yine sorup hemen reddedilirdi.
+        */
+        if (sesDurumuRef.current === 'yok') {
+          void sesTanimaDurumu().then((sonuc) => {
+            if (etkinRef.current && sonuc === 'hazir') setSesDurumu('var')
+          })
+        }
+        return
+      }
+      /*
+        'hazirlaniyor' burada kesilmez: Android izin penceresi de bu sırada
+        açılıyor. Başlatma, mikrofonu açmadan hemen önce `document.hidden`a
+        kendisi bakar (`dinlemeyiBaslat`).
+      */
+      if (dinlemeRef.current !== 'dinliyor') return
+      arkaPlandaDurduRef.current = true
+      setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
+      oturumRef.current?.durdur()
+    }
+    document.addEventListener('visibilitychange', gorunurluk)
+    return () => document.removeEventListener('visibilitychange', gorunurluk)
+  }, [])
+
+  /*
+    Duraklatınca söylenen kutuya düşer ve kutuya odaklanılır, imleç sona gider:
+    kullanıcı hemen düzeltebilsin. Sessizlikte kendiliğinden kapanınca klavye
+    kendi kendine açılmasın diye odaklanılmaz.
+  */
+  useEffect(() => {
+    if (durum.dinleme !== 'bos' || !kullaniciDuraklattiRef.current) return
+    kullaniciDuraklattiRef.current = false
+    const kutu = yaziKutusuRef.current
+    if (!kutu) return
+    kutu.focus()
+    const son = kutu.value.length
+    kutu.setSelectionRange(son, son)
+  }, [durum.dinleme])
 
   const soruKaldir = (ders: string) => {
     const b = birikimRef.current
@@ -853,16 +1060,45 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   const soruHatasiVar =
     kip === 'soru' && sorular.some((s) => s.toplam <= 0 || s.dogru + s.yanlis > s.toplam)
 
-  // Birikimde okunan satır varken ✕ ile çıkmak emeği sileceği için sorar.
+  /*
+    Birikimde okunan satır varken ✕ ile çıkmak emeği sileceği için sorar. Dikte
+    artık kutuya düştüğü için gönderilmemiş uzun bir anlatım da kaybolacak emek
+    sayılır; dinlerken söylenmiş bir şey varsa da sorar.
+  */
+  const taslakVar = yazi.trim() !== '' || durum.araMetin.trim() !== ''
   const kapatmaOnayi = useKapatmaOnayi({
+    aciklama: kaydedilecekVar
+      ? kip === 'deneme'
+        ? 'Anlatılan deneme bilgileri kaydedilmeden pencere kapanır.'
+        : 'Anlatılan sorular kaydedilmeden pencere kapanır.'
+      : 'Yazdıkların gönderilmeden pencere kapanır.',
+  })
+
+  /*
+    Kutuda gönderilmemiş yazı ya da dinlenen söz varken Kaydet yalnız birikimi
+    yazar; kutudaki (canlı kartta görünen) kısım sessizce kayboluyordu. Önce sorar.
+  */
+  const taslakOnayi = useKapatmaOnayi({
+    baslik: 'Kutudaki yazı gönderilmedi',
     aciklama:
       kip === 'deneme'
-        ? 'Anlatılan deneme bilgileri kaydedilmeden pencere kapanır.'
-        : 'Anlatılan sorular kaydedilmeden pencere kapanır.',
+        ? 'Gönderilmemiş kısım denemeye eklenmez. Önce ok ile gönderebilirsin.'
+        : 'Gönderilmemiş kısım kayda eklenmez. Önce ok ile gönderebilirsin.',
+    onayMetni: kip === 'deneme' ? 'Yine de geç' : 'Yine de kaydet',
   })
 
   const onaylaVeIlerle = () => {
     if (!kaydedilecekVar || soruHatasiVar) return
+    // Dinlerken hiçbir şey söylenmediyse sorulacak bir şey yok: mikrofon kapanır, kaydedilir.
+    dinlemeyiOnayIcinBitir()
+    if (taslakVar) {
+      taslakOnayi.sor(kaydetVeIlerle)
+      return
+    }
+    kaydetVeIlerle()
+  }
+
+  const kaydetVeIlerle = () => {
     if (kip === 'soru') {
       if (sorular.length > 0 && onSorulariKaydet) {
         if (onSorulariKaydet(sorular) === false) return
@@ -884,8 +1120,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
   const anaButonMetni = kip === 'deneme' ? 'Denemeye geç' : 'Kaydet'
 
-  const dinleniyor = durum.dinleme !== 'bos'
-  const canliBalon = dinleniyor && durum.araMetin.trim() !== ''
+  const dinleniyor = dinlemedeMi
+  // Kart dinlerken hep, yazarken kutu doluyken görünür; gönderilince kapanır.
+  const canliKartGorunur = dinleniyor || yazi.trim() !== ''
   const yaziyor = durum.bekleyenCevap > 0
   const yaziVar = yazi.trim() !== ''
   const klavyeAcik = gorunurAlan.klavyeAcik
@@ -912,6 +1149,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
       onClick={kapat}
     >
       {kapatmaOnayi.pencere}
+      {taslakOnayi.pencere}
       <div
         ref={kaydir}
         role="dialog"
@@ -950,7 +1188,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                       setSeviyeSecimAsamasi(null)
                       setCiplerAcik((o) => !o)
                     }}
-                    className="relative mt-0.5 inline-flex max-w-full items-center gap-1 rounded-lg border after:absolute after:-inset-x-1 after:-inset-y-3 border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary transition active:scale-95"
+                    className="relative mt-0.5 inline-flex max-w-full items-center gap-1 rounded-lg border border-primary/30 bg-primary-soft px-2 py-0.5 text-xs font-extrabold text-primary transition before:absolute before:inset-x-0 before:-inset-y-3 before:content-[''] active:scale-95"
                     aria-label={`Deneme türü: ${seciliSablonAd}. Değiştirmek için dokun.`}
                   >
                     <span className="truncate">{seciliSablonAd}</span>
@@ -976,15 +1214,22 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 setSeciciAcik(true)
               }}
               aria-label="Sohbet görünümü"
-              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition after:absolute after:-inset-[3px] active:scale-95 active:bg-muted"
+              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition before:absolute before:-inset-[3px] before:content-[''] active:scale-95 active:bg-muted"
             >
               <Palette size={17} strokeWidth={2.3} aria-hidden />
             </button>
             <button
               type="button"
-              onClick={() => (kaydedilecekVar ? kapatmaOnayi.sor(kapat) : kapat())}
+              onClick={() => {
+                if (!kaydedilecekVar && !taslakVar) {
+                  kapat()
+                  return
+                }
+                dinlemeyiOnayIcinBitir()
+                kapatmaOnayi.sor(kapat)
+              }}
               aria-label="Kapat"
-              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition after:absolute after:-inset-[3px] active:scale-95 active:bg-muted"
+              className="relative inline-flex size-[38px] shrink-0 items-center justify-center rounded-full bg-muted/80 text-muted-foreground transition before:absolute before:-inset-[3px] before:content-[''] active:scale-95 active:bg-muted"
             >
               <X size={17} strokeWidth={2.4} aria-hidden />
             </button>
@@ -1061,30 +1306,15 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
               )
             })}
 
-            {canliBalon && (
-              <div className="flex justify-end pt-1">
-                <p
-                  // Canlı dikte her kelimede değişir; ekran okuyucuyu boğmasın.
-                  aria-live="off"
-                  className={cn(
-                    'min-w-0 max-w-[80%] whitespace-pre-wrap rounded-[18px] [overflow-wrap:anywhere] rounded-br-[4px] px-3.5 py-2.5 text-[14.5px] font-semibold leading-snug text-white',
-                    kullaniciBalonSinifi,
-                  )}
-                >
-                  {durum.araMetin}
-                  {durum.dinleme === 'dinliyor' && <span aria-hidden className="sohbet-imlec" />}
-                </p>
-              </div>
-            )}
-
             {yaziyor && (
               <div
                 className={cn(
                   'flex items-end gap-2',
+                  // Ardışık Rabi balonlarında yaprak/bant süsü bir öncekine binmesin.
                   gorunum.rabiBalonu !== 'sade' && durum.mesajlar.at(-1)?.kim === 'rabi' && 'pt-1',
                 )}
-                aria-label="Rabi yazıyor"
               >
+                <span className="sr-only">Rabi yazıyor</span>
                 <RabiAvatari />
                 <RabiBalonu bicim={gorunum.rabiBalonu} className="inline-flex items-center gap-1 !py-3.5">
                   {[0, 1, 2].map((n) => (
@@ -1191,7 +1421,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                               type="button"
                               aria-expanded={acik}
                               onClick={() => setAcikDers(acik ? null : satir.ders)}
-                              className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                              className="-my-2 flex min-w-0 flex-1 items-center gap-2 py-2 text-left"
                             >
                               <span
                                 className="truncate rounded-[10px] border px-2.5 py-1 font-display text-[13px] font-extrabold tracking-tight"
@@ -1230,7 +1460,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                               type="button"
                               aria-label={`${satir.ders} satırını kaldır`}
                               onClick={() => soruKaldir(satir.ders)}
-                              className="relative relative inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 after:absolute after:-inset-[7px] after:absolute after:-inset-[7px] active:bg-danger-soft active:text-danger"
+                              className="-my-[7px] -mr-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] text-muted-foreground/70 active:bg-danger-soft active:text-danger"
                             >
                               <X size={15} aria-hidden />
                             </button>
@@ -1291,7 +1521,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                           type="button"
                           aria-label="Denemeyi kaldır"
                           onClick={denemeKaldir}
-                          className="-mr-1 relative relative inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[10px] text-muted-foreground/70 after:absolute after:-inset-[7px] after:absolute after:-inset-[7px] active:bg-danger-soft active:text-danger"
+                          className="-my-[7px] -mr-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-[12px] text-muted-foreground/70 active:bg-danger-soft active:text-danger"
                         >
                           <X size={15} aria-hidden />
                         </button>
@@ -1356,7 +1586,10 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
           </div>
         </div>
 
-        {/* Alt çubuk: dinlerken ses dalgası + süre + Bitir; değilken yazı kutusu + mikrofon/gönder. */}
+        {/*
+          Alt çubuk: üstte canlı anlama kartı (dinlerken ya da kutu doluyken);
+          dinlerken ses dalgası + süre + Duraklat, değilken yazı kutusu + mikrofon + gönder.
+        */}
         <div
           data-surukleme-yok
           className={cn(
@@ -1364,6 +1597,16 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
             klavyeAcik ? 'pb-2' : 'pb-[calc(0.75rem+var(--guvenli-alt))] tablet:pb-4',
           )}
         >
+          {canliKartGorunur && (
+            <CanliAnlamaKarti
+              anlama={canliAnlama}
+              kip={kip}
+              dinliyor={dinleniyor}
+              pozDonsun={durum.dinleme === 'dinliyor'}
+              ipucu={gosterilenIpucu}
+              tohum={tohum}
+            />
+          )}
           {dinleniyor ? (
             <div className="flex items-center gap-2.5 rounded-3xl border border-border bg-background py-1.5 pr-1.5 pl-2.5">
               <span
@@ -1405,19 +1648,20 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
               >
                 {sureMetni(saniye)}
               </span>
+              {/* Duraklat göndermez: söylenen kutuya düşer, düzeltilip devam edilir. */}
               <button
                 type="button"
-                onClick={dinlemeyiBitir}
+                onClick={dinlemeyiDuraklat}
                 disabled={durum.dinleme !== 'dinliyor'}
                 className={cn(
-                  'relative inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-full px-4 after:absolute after:inset-x-0 after:-inset-y-px text-sm font-extrabold transition-colors disabled:opacity-60',
+                  'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-extrabold transition-colors disabled:opacity-60',
                   durum.araMetin.trim() !== ''
                     ? 'bg-primary-parlak text-white'
                     : 'bg-primary-soft text-primary',
                 )}
               >
-                <Check size={16} strokeWidth={2.6} aria-hidden />
-                Bitir
+                <Pause size={15} strokeWidth={2.6} fill="currentColor" aria-hidden />
+                Duraklat
               </button>
             </div>
           ) : (
@@ -1438,37 +1682,40 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 placeholder={turSecilmedi ? 'Önce deneme türünü seç' : 'Yaz ya da konuş'}
                 aria-label="Mesaj"
                 className={cn(
-                  'min-w-0 flex-1 resize-none bg-transparent py-2 text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground',
+                  'min-w-0 flex-1 resize-none bg-transparent py-[11px] text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground',
                   turSecilmedi && 'cursor-not-allowed opacity-50',
                 )}
               />
-              {yaziVar || sesDurumu !== 'var' ? (
-                <button
-                  type="button"
-                  onClick={yaziyiGonder}
-                  disabled={!yaziVar || turSecilmedi}
-                  aria-label="Gönder"
-                  className={cn(
-                    'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition after:absolute after:-inset-0.5 active:scale-95 disabled:opacity-40',
-                    turSecilmedi && 'cursor-not-allowed opacity-40',
-                  )}
-                >
-                  <ArrowUp size={19} strokeWidth={2.6} aria-hidden />
-                </button>
-              ) : (
+              {/* Kutu doluyken de mikrofon durur: yeni söylenen taslağın sonuna eklenir. */}
+              {sesDurumu === 'var' && (
                 <button
                   type="button"
                   disabled={turSecilmedi}
                   onClick={() => {
                     if (!turSecilmedi) void dinlemeyiBaslat()
                   }}
-                  aria-label="Konuşarak anlat"
+                  aria-label={yaziVar ? 'Konuşarak devam et' : 'Konuşarak anlat'}
                   className={cn(
-                    'relative inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition after:absolute after:-inset-0.5 active:scale-95',
+                    'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition active:scale-95',
+                    yaziVar ? 'bg-primary-soft text-primary' : 'bg-primary-parlak text-white',
                     turSecilmedi && 'cursor-not-allowed opacity-40',
                   )}
                 >
                   <Mic size={18} strokeWidth={2.3} aria-hidden />
+                </button>
+              )}
+              {(yaziVar || sesDurumu !== 'var') && (
+                <button
+                  type="button"
+                  onClick={yaziyiGonder}
+                  disabled={!yaziVar || turSecilmedi}
+                  aria-label="Gönder"
+                  className={cn(
+                    'inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-parlak text-white transition active:scale-95 disabled:opacity-40',
+                    turSecilmedi && 'cursor-not-allowed opacity-40',
+                  )}
+                >
+                  <ArrowUp size={19} strokeWidth={2.6} aria-hidden />
                 </button>
               )}
             </div>
