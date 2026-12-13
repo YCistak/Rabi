@@ -27,3 +27,13 @@ da ilgili geliştirme projesine ait olduğunu kontrol edin ve depoya eklemeyin.
   uygulamasını Firebase Console'da yayın öncesi ayrı doğrulayın.
   App Check'i, mevcut REST geri bildirim yolunun etkisini doğrulamadan
   zorunlu kılmayın; token eklenmediyse gönderimler durabilir.
+
+## Proje kararı (2026-12-13)
+
+Çevrimiçi hesap/yedek/oda ve geri bildirim şu an **aynı Firebase projesini**
+kullanır: `rabi-fbd8e`. Bu yüzden `RABI_YAYIN_FIREBASE_PROJE_KIMLIGI` ile
+`RABI_YAYIN_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI` aynı değerdedir. Eski web API
+anahtarı çevrilmez, Google Cloud'da yalnız kullanılan API'lere kısıtlanır
+(paket/bundle kısıtı konmaz; WebView REST çağrılarını bozar). Etiketsiz iOS
+TestFlight için `GOOGLE_SERVICE_INFO_PLIST_TEST` de aynı projenin plist'idir.
+
