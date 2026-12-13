@@ -89,7 +89,7 @@ function karakterGenisligi(k: string): number {
   return 0.62
 }
 
-const metinGenisligi = (metin: string, boy: number) =>
+export const metinGenisligi = (metin: string, boy: number) =>
   [...metin].reduce((t, k) => t + karakterGenisligi(k), 0) * boy
 
 export type YaziParcasi =
@@ -1425,7 +1425,25 @@ export function grafikMi(g: KoordinatGorseli): boolean {
 }
 
 export function koordinatSahnesi(g: KoordinatGorseli, secenek: SahneSecenegi = {}): Sahne {
-  return grafikMi(g) ? grafikSahnesi(g) : geometriSahnesi(g, secenek)
+  const duz = etiketKonumuDuzelt(g)
+  return grafikMi(duz) ? grafikSahnesi(duz) : geometriSahnesi(duz, secenek)
+}
+
+/**
+ * Birkaç fizik sorusunda etiket, fizik şemasının `Yazi` biçiminde
+ * (`{ konum: [x, y], ad }`) yazılmış; çizim `x`, `y` bekliyor ve bütün şekil
+ * NaN olup boş çıkıyordu. Veri değişmeden burada çevrilir.
+ */
+function etiketKonumuDuzelt(g: KoordinatGorseli): KoordinatGorseli {
+  type HamEtiket = NonNullable<KoordinatGorseli['etiketler']>[number] & { konum?: [number, number] }
+  const etiketler = g.etiketler as HamEtiket[] | undefined
+  if (!etiketler?.some((e) => !Number.isFinite(e.x) || !Number.isFinite(e.y))) return g
+  return {
+    ...g,
+    etiketler: etiketler
+      .map((e) => (e.konum && !Number.isFinite(e.x) ? { ...e, x: e.konum[0], y: e.konum[1] } : e))
+      .filter((e) => Number.isFinite(e.x) && Number.isFinite(e.y)),
+  }
 }
 
 // ── Sayı doğrusu ─────────────────────────────────────────────────────────────

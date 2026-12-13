@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="600" height="340" fill="#ffffff"/>
+  <text x="300" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#222222">Rumeli'de Bir Bölgenin İskân ve Ulaşım Şeması</text>
+  <rect x="20" y="42" width="385" height="222" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="34" y="64" font-size="14" font-weight="bold" fill="#1f5fa8">Rumeli Bölgesi</text>
+  <line x1="168" y1="107" x2="236" y2="107" stroke="#6b7480" stroke-width="2.2"/>
+  <line x1="102" y1="132" x2="102" y2="178" stroke="#6b7480" stroke-width="2.2"/>
+  <line x1="312" y1="132" x2="312" y2="186" stroke="#6b7480" stroke-width="2.2"/>
+  <line x1="186" y1="212" x2="242" y2="212" stroke="#6b7480" stroke-width="2.2"/>
+  <text x="202" y="99" text-anchor="middle" font-size="13" fill="#6b7480">Ana Yol</text>
+  <rect x="36" y="82" width="132" height="50" rx="6" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <text x="102" y="103" text-anchor="middle" font-size="13" font-weight="bold" fill="#222222">Eski Şehir</text>
+  <text x="102" y="121" text-anchor="middle" font-size="13" fill="#6b7480">Külliye ve Pazar</text>
+  <rect x="236" y="80" width="152" height="52" rx="8" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <circle cx="250" cy="106" r="5" fill="#c8642a"/>
+  <text x="322" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#c8642a">Dağ Geçidi</text>
+  <text x="322" y="120" text-anchor="middle" font-size="13" fill="#222222">Derbentçi Köyü</text>
+  <ellipse cx="110" cy="212" rx="76" ry="34" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="110" y="208" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f5fa8">Ova</text>
+  <text x="110" y="226" text-anchor="middle" font-size="13" fill="#222222">Boş Araziler</text>
+  <rect x="242" y="186" width="146" height="52" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="315" y="208" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f5fa8">Yeni Köy</text>
+  <text x="315" y="226" text-anchor="middle" font-size="13" fill="#222222">Zaviye ve Han</text>
+  <rect x="445" y="96" width="135" height="114" rx="10" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="512" y="130" text-anchor="middle" font-size="14" font-weight="bold" fill="#222222">Anadolu</text>
+  <text x="512" y="152" text-anchor="middle" font-size="13" fill="#6b7480">Yörük ve</text>
+  <text x="512" y="170" text-anchor="middle" font-size="13" fill="#6b7480">Köylü Aileler</text>
+  <text x="512" y="193" text-anchor="middle" font-size="13" fill="#1f5fa8">(Göç Kaynağı)</text>
+  <path d="M 445 128 L 392 108" fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ok)"/>
+  <path d="M 445 156 L 392 204" fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ok)"/>
+  <path d="M 445 186 C 425 254 395 254 315 254 L 180 254 Q 158 254 150 244" fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ok)"/>
+  <rect x="20" y="278" width="560" height="46" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="36" y1="301" x2="74" y2="301" stroke="#1f5fa8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#ok)"/>
+  <text x="84" y="306" font-size="13" fill="#222222">İskân (yerleşim) yönü</text>
+  <line x1="236" y1="301" x2="270" y2="301" stroke="#6b7480" stroke-width="2.2"/>
+  <text x="278" y="306" font-size="13" fill="#222222">Ana ulaşım yolu</text>
+  <circle cx="415" cy="301" r="5" fill="#c8642a"/>
+  <text x="428" y="306" font-size="13" fill="#222222">Derbent noktası</text>
+</svg>

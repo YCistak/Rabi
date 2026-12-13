@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" font-family="Nunito, sans-serif">
+<rect width="520" height="300" fill="#ffffff"/>
+<text x="486" y="22" font-size="15" fill="#222222">K</text><path d="M492 50V29l-5 8m5-8 5 8" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="180" y="95" width="140" height="100" fill="#d9e4f2"/>
+<path d="M56 146L145 59H370L439 146 M56 146H439 M56 146L157 219H353L439 146" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="56" cy="146" r="4" fill="#222222"/><text x="64" y="138" font-size="15" fill="#222222">Okul</text>
+<circle cx="439" cy="146" r="4" fill="#222222"/><text x="447" y="138" font-size="15" fill="#222222">Park</text>
+<text x="232" y="53" font-size="15" fill="#222222">I</text>
+<text x="228" y="138" font-size="15" fill="#222222">II</text>
+<text x="230" y="214" font-size="15" fill="#222222">III</text>
+<path d="M240 212l12 14m0-14-12 14" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="28" y="244" width="20" height="12" fill="#d9e4f2"/>
+<text x="57" y="256" font-size="15" fill="#222222">Taşkın alanı</text>
+<path d="M205 243l12 14m0-14-12 14" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="227" y="256" font-size="15" fill="#222222">Kapalı geçiş</text>
+<text x="22" y="285" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

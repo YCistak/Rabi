@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 228" width="460" height="228" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="460" height="228" fill="#ffffff"/>
+  <text x="16" y="24" font-size="15" font-weight="700" fill="#222222">I. Dünya Savaşı yıllarında örnek göç şeması</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="24" y="49" width="78" height="42" rx="6"/>
+    <rect x="24" y="137" width="78" height="42" rx="6"/>
+    <rect x="191" y="93" width="78" height="42" rx="6"/>
+    <rect x="358" y="49" width="78" height="42" rx="6"/>
+    <rect x="358" y="137" width="78" height="42" rx="6"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)">
+    <line x1="108" y1="70" x2="184" y2="103"/>
+    <line x1="108" y1="158" x2="184" y2="125"/>
+    <line x1="276" y1="103" x2="352" y2="70"/>
+    <line x1="276" y1="125" x2="352" y2="158"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="75" y="76">K</text>
+    <text x="75" y="164">L</text>
+    <text x="242" y="120">M</text>
+    <text x="409" y="76">N</text>
+    <text x="409" y="164">P</text>
+  </g>
+  <g fill="none" stroke="#222222" stroke-width="1.5">
+    <circle cx="51" cy="70" r="5"/>
+    <circle cx="51" cy="158" r="5"/>
+    <polygon points="218,108 212,119 224,119"/>
+    <rect x="380" y="65" width="10" height="10"/>
+    <rect x="380" y="153" width="10" height="10"/>
+    <circle cx="30" cy="205" r="5"/>
+    <polygon points="171,199 165,210 177,210"/>
+    <rect x="310" y="200" width="10" height="10"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <text x="43" y="210">Ayrılış</text>
+    <text x="183" y="210">Geçiş noktası</text>
+    <text x="327" y="210">Kalıcı yerleşim</text>
+  </g>
+</svg>

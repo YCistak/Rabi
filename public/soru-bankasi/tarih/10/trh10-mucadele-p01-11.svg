@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 356" width="600" height="356" font-family="Nunito, sans-serif">
+  <rect width="600" height="356" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+    <marker id="yon" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <text x="300" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Türkiye Selçuklularının Denizlere Açılması (XIII. Yüzyıl Başları)</text>
+  <rect x="220" y="42" width="160" height="36" rx="8" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="300" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Suğdak (Kırım)</text>
+  <rect x="40" y="88" width="520" height="42" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="120" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Karadeniz</text>
+  <rect x="40" y="138" width="520" height="160" rx="12" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="74" y1="186" x2="74" y2="164" stroke="#6b7480" stroke-width="1.5" marker-end="url(#yon)"/>
+  <text x="74" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">K</text>
+  <text x="108" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="#6b7480">ANADOLU</text>
+  <rect x="245" y="144" width="110" height="32" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="300" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Sinop</text>
+  <rect x="225" y="202" width="150" height="34" rx="8" fill="#1f5fa8"/>
+  <text x="300" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Konya (Başkent)</text>
+  <rect x="95" y="258" width="110" height="32" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="150" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Antalya</text>
+  <rect x="230" y="258" width="110" height="32" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="285" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Alanya</text>
+  <line x1="300" y1="202" x2="300" y2="180" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="300" y1="144" x2="300" y2="82" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="250" y1="236" x2="178" y2="255" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="292" y1="236" x2="288" y2="255" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+  <line x1="418" y1="219" x2="448" y2="219" stroke="#c8642a" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="458" y="224" font-size="13" fill="#222222">Fetih yönü</text>
+  <rect x="40" y="306" width="520" height="34" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="300" y="328" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Akdeniz</text>
+</svg>

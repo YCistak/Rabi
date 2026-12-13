@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="Nunito, sans-serif">
+<rect width="480" height="250" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker></defs>
+<line x1="450" y1="60" x2="450" y2="34" stroke="#222222" stroke-width="1.8"/>
+<path d="M445 39 L450 29 L455 39 Z" fill="#222222"/>
+<text x="444" y="23" font-size="16" fill="#222222">K</text>
+<line x1="61" y1="66" x2="161" y2="101" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+<line x1="133" y1="174" x2="165" y2="116" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+<line x1="219" y1="89" x2="325" y2="106" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+<line x1="407" y1="155" x2="345" y2="116" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+<circle cx="55" cy="64" r="4" fill="#222222"/>
+<text x="33" y="51" font-size="16" fill="#222222">Çam</text>
+<circle cx="130" cy="180" r="4" fill="#222222"/>
+<text x="108" y="199" font-size="16" fill="#222222">Koz</text>
+<circle cx="213" cy="88" r="4" fill="#222222"/>
+<text x="201" y="75" font-size="16" fill="#222222">Nar</text>
+<circle cx="412" cy="158" r="4" fill="#222222"/>
+<text x="399" y="178" font-size="16" fill="#222222">Dut</text>
+<rect x="165" y="100" width="12" height="12" fill="#c8642a"/>
+<text x="162" y="89" font-size="16" fill="#222222">P</text>
+<rect x="329" y="103" width="12" height="12" fill="#c8642a"/>
+<text x="329" y="91" font-size="16" fill="#222222">R</text>
+<circle cx="22" cy="216" r="4" fill="#222222"/>
+<text x="33" y="221" font-size="14" fill="#222222">Köy</text>
+<rect x="85" y="210" width="12" height="12" fill="#c8642a"/>
+<text x="102" y="221" font-size="14" fill="#222222">Pazar</text>
+<line x1="175" y1="216" x2="204" y2="216" stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)"/>
+<text x="214" y="221" font-size="14" fill="#222222">Alışveriş yolculuğu</text>
+<text x="18" y="239" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

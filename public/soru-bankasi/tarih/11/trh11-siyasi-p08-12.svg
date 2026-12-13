@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 174" width="600" height="174" font-family="Nunito, sans-serif">
+  <rect width="600" height="174" fill="#ffffff"/>
+  <text x="23" y="27" font-size="17" font-weight="700" fill="#222222">1918 sonbaharında Osmanlı Devleti</text>
+  <line x1="72" y1="82" x2="559" y2="82" stroke="#6b7480" stroke-width="1.6"/>
+  <path d="M552 77 L560 82 L552 87" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="78" cy="82" r="4"/>
+    <circle cx="222" cy="82" r="4"/>
+    <circle cx="366" cy="82" r="4"/>
+    <circle cx="510" cy="82" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="78" y="64">Eylül</text>
+    <text x="222" y="64">Ekim</text>
+    <text x="366" y="64">Ekim</text>
+    <text x="510" y="64">Ekim</text>
+    <text x="78" y="110">Bulgaristan</text>
+    <text x="78" y="130">savaştan çekildi</text>
+    <text x="222" y="110">Talat Paşa hükûmeti</text>
+    <text x="222" y="130">istifa etti</text>
+    <text x="366" y="110">Ahmet İzzet Paşa</text>
+    <text x="366" y="130">hükûmeti kuruldu</text>
+    <text x="510" y="110">Mondros Ateşkesi</text>
+    <text x="510" y="130">imzalandı</text>
+  </g>
+  <text x="23" y="157" font-size="14" fill="#6b7480">Olaylar arasındaki süreler ölçekli değildir.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 258" width="470" height="258" font-family="Nunito, sans-serif">
+  <rect width="470" height="258" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <line x1="32" y1="22" x2="32" y2="218" stroke="#1f5fa8" stroke-width="1.7" marker-end="url(#ok)"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="1.7">
+    <circle cx="32" cy="38" r="5"/>
+    <circle cx="32" cy="90" r="5"/>
+    <circle cx="32" cy="142" r="5"/>
+    <circle cx="32" cy="194" r="5"/>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="700">
+    <text x="53" y="44">1875</text>
+    <text x="53" y="96">1876</text>
+    <text x="53" y="148">1877</text>
+    <text x="53" y="200">1878</text>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="108" y="44">Hersek’te ayaklanma başladı.</text>
+    <text x="108" y="87">İstanbul Konferansı’nda</text>
+    <text x="108" y="106">Balkanlardaki sorunlar görüşüldü.</text>
+    <text x="108" y="148">Osmanlı-Rus Savaşı başladı.</text>
+    <text x="108" y="191">Berlin Kongresi’nde</text>
+    <text x="108" y="210">savaş sonrasının koşulları görüşüldü.</text>
+  </g>
+  <text x="108" y="242" fill="#6b7480" font-size="13">Olaylar eskiden yeniye sıralanmıştır.</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" width="600" height="350" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="okMavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="600" height="350" fill="#ffffff"/>
+  <text x="300" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">Eski Çağ'da Bir Bölgenin Şematik Yerleşim Haritası</text>
+  <rect x="20" y="42" width="560" height="240" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+
+  <rect x="24" y="154" width="552" height="68" fill="#eef5fb"/>
+
+  <text x="44" y="74" font-size="13" fill="#6b7480">Plato</text>
+  <text x="166" y="102" text-anchor="middle" font-size="13" fill="#6b7480">Yüksek Dağ Sırası</text>
+  <text x="332" y="100" font-size="13" fill="#c8642a">Dar Geçit</text>
+
+  <polygon points="36,142 56,114 76,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="76,142 96,114 116,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="116,142 136,114 156,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="156,142 176,114 196,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="196,142 216,114 236,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="236,142 256,114 276,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+
+  <polygon points="344,142 364,114 384,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="384,142 404,114 424,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="424,142 444,114 464,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="464,142 484,114 504,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="504,142 524,114 544,142" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+
+  <line x1="310" y1="88" x2="310" y2="176" stroke="#c8642a" stroke-width="2" stroke-dasharray="6,4"/>
+  <polyline points="296,118 302,128 296,138" fill="none" stroke="#c8642a" stroke-width="1.8"/>
+  <polyline points="324,118 318,128 324,138" fill="none" stroke="#c8642a" stroke-width="1.8"/>
+
+  <path d="M 32 190 Q 170 182 310 190 T 564 190" fill="none" stroke="#1f5fa8" stroke-width="3" marker-end="url(#okMavi)"/>
+  <text x="402" y="172" text-anchor="middle" font-size="13" fill="#1f5fa8">Akarsu Vadisi</text>
+
+  <circle cx="310" cy="74" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="310" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">H</text>
+
+  <circle cx="130" cy="187" r="14" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="130" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">E</text>
+
+  <circle cx="310" cy="190" r="14" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="310" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">F</text>
+
+  <circle cx="485" cy="190" r="14" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="485" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">G</text>
+
+  <line x1="24" y1="230" x2="576" y2="230" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <circle cx="70" cy="248" r="1.6" fill="#6b7480"/>
+  <circle cx="110" cy="264" r="1.6" fill="#6b7480"/>
+  <circle cx="165" cy="246" r="1.6" fill="#6b7480"/>
+  <circle cx="215" cy="266" r="1.6" fill="#6b7480"/>
+  <circle cx="395" cy="246" r="1.6" fill="#6b7480"/>
+  <circle cx="445" cy="264" r="1.6" fill="#6b7480"/>
+  <circle cx="505" cy="248" r="1.6" fill="#6b7480"/>
+  <circle cx="545" cy="266" r="1.6" fill="#6b7480"/>
+  <text x="300" y="261" text-anchor="middle" font-size="14" fill="#6b7480">Çöl Alanı</text>
+
+  <rect x="20" y="292" width="560" height="46" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <circle cx="42" cy="315" r="7" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="56" y="320" font-size="13" fill="#222222">Yerleşim</text>
+
+  <line x1="130" y1="315" x2="158" y2="315" stroke="#1f5fa8" stroke-width="2.5" marker-end="url(#okMavi)"/>
+  <text x="166" y="320" font-size="13" fill="#222222">Akarsu hattı</text>
+
+  <polygon points="262,322 271,308 280,322" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="288" y="320" font-size="13" fill="#222222">Dağ sırası</text>
+
+  <line x1="372" y1="315" x2="400" y2="315" stroke="#c8642a" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="408" y="320" font-size="13" fill="#222222">Dar geçit</text>
+
+  <circle cx="486" cy="312" r="1.8" fill="#6b7480"/>
+  <circle cx="494" cy="318" r="1.8" fill="#6b7480"/>
+  <circle cx="502" cy="312" r="1.8" fill="#6b7480"/>
+  <text x="512" y="320" font-size="13" fill="#222222">Çöl alanı</text>
+</svg>

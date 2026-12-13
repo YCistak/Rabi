@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 190" width="540" height="190" font-family="Nunito, sans-serif">
+  <rect width="540" height="190" fill="#ffffff"/>
+  <text x="270" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">İngiliz kuvvetlerinin ilerleyişi, 1916–1917</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.5">
+    <rect x="25" y="108" width="84" height="40" rx="5"/>
+    <rect x="153" y="108" width="137" height="40" rx="5"/>
+    <ellipse cx="363" cy="105" rx="27" ry="20"/>
+    <rect x="431" y="61" width="84" height="40" rx="5"/>
+  </g>
+  <g fill="none" stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="112" y1="128" x2="149" y2="128"/>
+    <polyline points="143,123 149,128 143,133"/>
+    <line x1="293" y1="128" x2="333" y2="112"/>
+    <polyline points="326,109 333,112 330,119"/>
+    <line x1="391" y1="99" x2="428" y2="83"/>
+    <polyline points="421,80 428,83 425,90"/>
+    <line x1="43" y1="169" x2="71" y2="169"/>
+    <polyline points="65,164 71,169 65,174"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <text x="67" y="134">Mısır</text>
+    <text x="221" y="134">El-Ariş</text>
+    <text x="363" y="111" font-weight="700">K</text>
+    <text x="473" y="87">Kudüs</text>
+  </g>
+  <text x="80" y="174" fill="#222222" font-size="13">İlerleyiş yönü</text>
+  <text x="514" y="174" fill="#6b7480" text-anchor="end" font-size="13">Şematik gösterim, ölçekli değildir.</text>
+</svg>

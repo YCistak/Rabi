@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 188" width="400" height="188" font-family="Nunito, sans-serif">
+  <rect width="400" height="188" fill="#ffffff"/>
+  <rect x="22" y="103" width="77" height="42" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <rect x="99" y="92" width="104" height="64" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <rect x="272" y="78" width="106" height="92" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="60" y="129" text-anchor="middle" font-size="16" fill="#222222">Tunus</text>
+  <text x="151" y="129" text-anchor="middle" font-size="16" fill="#222222">Tunus Gölü</text>
+  <text x="325" y="129" text-anchor="middle" font-size="16" fill="#222222">Tunus Körfezi</text>
+  <line x1="203" y1="124" x2="272" y2="124" stroke="#1f5fa8" stroke-width="1.6"/>
+  <line x1="237" y1="72" x2="237" y2="115" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="237" cy="120" r="5" fill="#c8642a"/>
+  <text x="237" y="63" text-anchor="middle" font-size="16" fill="#222222">Halkulvad Kalesi</text>
+  <text x="237" y="146" text-anchor="middle" font-size="14" fill="#222222">Geçit</text>
+</svg>

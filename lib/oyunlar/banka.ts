@@ -787,6 +787,14 @@ export function bankaDagilimi(banka: readonly BankaKaydi[]): Record<OyunId, numb
 }
 
 /** Belirli bir oyunun kayıtları, en son yanlış bilinen en üstte. */
+/** Son soru kaldırılınca görünmeyen bir filtrede takılı kalma. */
+export function etkinBankaSuzgeci(
+  secilen: OyunId | 'tumu',
+  dagilim: Partial<Record<OyunId, number>>,
+): OyunId | 'tumu' {
+  return secilen === 'tumu' || (dagilim[secilen] ?? 0) > 0 ? secilen : 'tumu'
+}
+
 export function bankaSuz(banka: readonly BankaKaydi[], oyun: OyunId | 'tumu'): BankaKaydi[] {
   const secilen = oyun === 'tumu' ? [...banka] : banka.filter((k) => k.soru.oyun === oyun)
   return secilen.sort((a, b) => b.sonYanlis.localeCompare(a.sonYanlis) || b.kacKez - a.kacKez)

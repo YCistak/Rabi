@@ -7,10 +7,13 @@ import {
   gorunumOlcekle,
   hizOlc,
   icerikNoktasi,
+  kaymaSinirlari,
   kistirmaGorunumu,
   tekerlekFarki,
   tekerlekOlcegi,
   lastikPayi,
+  yakinlikAdimi,
+  gorunumSinirla,
   yatayEksenMi,
   yatayGecis,
 } from './gorunum'
@@ -119,5 +122,71 @@ describe('yatay kaydırmayla soru geçişi', () => {
     expect(lastikPayi(-100, true)).toBe(-100)
     expect(lastikPayi(-100, false)).toBe(-25)
     expect(lastikPayi(-1000, false)).toBe(-64)
+  })
+})
+
+describe('küçülebilen görünüm (bölünmüş ekran)', () => {
+  const kucuk = { ...olcu, enAzOlcek: 0.5 }
+
+  it('%50e kadar uzaklaşır; ortadan küçültünce dar içerik ortada kalır', () => {
+    const g = gorunumOlcekle(GORUNUM_BASI, 0.2, [200, 160], kucuk)
+    expect(g.olcek).toBe(0.5)
+    expect(g.x).toBe(100)
+    // Dar içerik görüş alanından taşmaz: sol kenar 0, sağ kenar 400.
+    expect(gorunumSinirla({ olcek: 0.8, x: -40, y: 0 }, kucuk).x).toBe(0)
+    expect(gorunumSinirla({ olcek: 0.8, x: 500, y: 0 }, kucuk).x).toBeCloseTo(80)
+  })
+
+  // Görüş alanı 400×600, içerik 1500 (%100'de).
+  const sinirlar: [number, { x: [number, number]; y: [number, number] }][] = [
+    [0.5, { x: [0, 200], y: [-300, 150] }],
+    [0.75, { x: [0, 100], y: [-600, 75] }],
+    [1, { x: [0, 0], y: [-900, 0] }],
+    [2, { x: [-400, 0], y: [-2400, 0] }],
+  ]
+  for (const [olcek, beklenen] of sinirlar) {
+    it(`%${olcek * 100}: kayma sınırları`, () => {
+      const s = kaymaSinirlari(olcek, kucuk)
+      expect(s.x[0]).toBeCloseTo(beklenen.x[0])
+      expect(s.x[1]).toBeCloseTo(beklenen.x[1])
+      expect(s.y[0]).toBeCloseTo(beklenen.y[0])
+      expect(s.y[1]).toBeCloseTo(beklenen.y[1])
+    })
+
+    it(`%${olcek * 100}: aşağı da yukarı da kayar, sınırda durur`, () => {
+      const bas = gorunumSinirla({ olcek, x: 0, y: -100 }, kucuk)
+      const asagi = gorunumKaydir(bas, 0, -50, kucuk)
+      expect(asagi.y).toBeCloseTo(-150)
+      // Yukarı kaydırma (içerik aşağı iner) aşağı kaydırmayı geri alır.
+      expect(gorunumKaydir(asagi, 0, 50, kucuk).y).toBeCloseTo(-100)
+      expect(gorunumKaydir(bas, 0, 10_000, kucuk).y).toBeCloseTo(beklenen.y[1])
+      expect(gorunumKaydir(bas, 0, -10_000, kucuk).y).toBeCloseTo(beklenen.y[0])
+    })
+  }
+
+  it('%100ün altında içerik yukarıda boşluk payı kadar aşağı çekilir, %100de çekilmez', () => {
+    expect(gorunumKaydir({ olcek: 0.75, x: 50, y: 0 }, 0, 40, kucuk).y).toBe(40)
+    expect(gorunumKaydir(GORUNUM_BASI, 0, 40, kucuk).y).toBe(0)
+  })
+
+  it('%100ün altında yana da kayar', () => {
+    const g = { olcek: 0.75, x: 50, y: 0 }
+    expect(gorunumKaydir(g, 30, 0, kucuk).x).toBe(80)
+    expect(gorunumKaydir(g, -30, 0, kucuk).x).toBe(20)
+  })
+
+  it('kısa içerik üstte durur, boşluk payı kadar oynar', () => {
+    const kisa = { genislik: 400, yukseklik: 600, icerikYukseklik: 300, enAzOlcek: 0.5 }
+    expect(kaymaSinirlari(1, kisa).y).toEqual([0, 0])
+    expect(kaymaSinirlari(0.5, kisa).y).toEqual([-150, 150])
+  })
+
+  it('− / + %25in katlarında gider, sınırda durur', () => {
+    expect(yakinlikAdimi(1, 1, 0.5)).toBe(1.25)
+    expect(yakinlikAdimi(1, -1, 0.5)).toBe(0.75)
+    expect(yakinlikAdimi(1.13, 1, 0.5)).toBe(1.25)
+    expect(yakinlikAdimi(1.13, -1, 0.5)).toBe(1)
+    expect(yakinlikAdimi(0.5, -1, 0.5)).toBe(0.5)
+    expect(yakinlikAdimi(4, 1, 0.5)).toBe(4)
   })
 })

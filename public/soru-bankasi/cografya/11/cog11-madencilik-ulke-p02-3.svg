@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 260" width="540" height="260" font-family="Nunito, sans-serif">
+<rect width="540" height="260" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f5fa8"/></marker></defs>
+<rect x="431" y="17" width="96" height="188" fill="#d9e4f2"/>
+<path d="M 505 55 V 23 M 499 33 L 505 23 L 511 33" fill="none" stroke="#222222" stroke-width="1.8"/><text x="505" y="74" text-anchor="middle" font-size="15" fill="#222222">Kuzey</text>
+<g stroke="#1f5fa8" stroke-width="2" fill="none" marker-end="url(#ok)"><path d="M 85 66 H 422"/><path d="M 83 71 L 226 147"/><path d="M 242 148 L 423 72"/><path d="M 242 155 L 361 190"/></g>
+<circle cx="78" cy="66" r="4" fill="#222222"/><circle cx="235" cy="152" r="4" fill="#222222"/><circle cx="431" cy="66" r="4" fill="#222222"/><circle cx="370" cy="193" r="4" fill="#222222"/>
+<text x="78" y="52" text-anchor="middle" font-size="15" fill="#222222">Bakır ocağı</text><text x="221" y="178" text-anchor="middle" font-size="15" fill="#222222">Rafineri</text><text x="430" y="49" text-anchor="middle" font-size="15" fill="#222222">Liman</text><text x="371" y="215" text-anchor="middle" font-size="15" fill="#222222">Tel fabrikası</text><text x="20" y="239" text-anchor="start" font-size="15" fill="#222222">Oklar yükün taşınma yönünü gösterir.</text><text x="520" y="239" text-anchor="end" font-size="15" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

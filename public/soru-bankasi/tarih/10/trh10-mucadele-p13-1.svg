@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 228" width="600" height="228" font-family="Nunito, sans-serif">
+  <rect width="600" height="228" fill="#ffffff"/>
+  <text x="24" y="30" font-size="17" fill="#222222">Anadolu’da Haçlı kuvvetlerinin ulaştığı iki merkez</text>
+  <path d="M552 73V49M547 56L552 49L557 56" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="552" y="43" text-anchor="middle" font-size="14" fill="#222222">K</text>
+  <rect x="30" y="58" width="242" height="75" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <rect x="316" y="125" width="244" height="75" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.6"/>
+  <g font-size="17" fill="#222222">
+    <text x="48" y="87">İznik · 1097</text>
+    <text x="334" y="154">Konya · 1190</text>
+  </g>
+  <g font-size="15" fill="#222222">
+    <text x="48" y="112">Şehrin yönetimi el değiştirdi.</text>
+    <text x="334" y="179">Haçlı ordusu kısa süre kaldı.</text>
+  </g>
+</svg>

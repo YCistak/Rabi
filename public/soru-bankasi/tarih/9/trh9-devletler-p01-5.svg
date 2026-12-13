@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="400" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">VI. Yüzyıl Sonlarında Yakın Doğu ve Çevresi (Şematik Harita)</text>
+  <rect x="20" y="42" width="600" height="252" rx="8" fill="#fafcfe" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="32" y="56" width="276" height="224" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="170" y="77" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Doğu Roma (Bizans)</text>
+  <rect x="44" y="90" width="118" height="42" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="103" y="116" text-anchor="middle" font-size="13" fill="#222222">Balkanlar</text>
+  <rect x="178" y="90" width="118" height="42" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="237" y="116" text-anchor="middle" font-size="13" fill="#222222">Anadolu</text>
+  <rect x="165" y="142" width="10" height="10" fill="#1f5fa8"/>
+  <text x="170" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">Konstantinopolis</text>
+  <rect x="44" y="188" width="118" height="42" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="103" y="214" text-anchor="middle" font-size="13" fill="#222222">Mısır</text>
+  <rect x="178" y="188" width="118" height="42" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="237" y="214" text-anchor="middle" font-size="13" fill="#222222">Suriye</text>
+  <line x1="324" y1="60" x2="324" y2="214" stroke="#222222" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="340" y="56" width="246" height="158" rx="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="463" y="77" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">Sasani İmparatorluğu</text>
+  <rect x="352" y="90" width="112" height="42" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.3"/>
+  <text x="408" y="107" text-anchor="middle" font-size="13" fill="#222222">Aşağı</text>
+  <text x="408" y="124" text-anchor="middle" font-size="13" fill="#222222">Mezopotamya</text>
+  <rect x="474" y="90" width="100" height="42" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.3"/>
+  <text x="524" y="116" text-anchor="middle" font-size="13" fill="#222222">İran Yaylası</text>
+  <rect x="403" y="150" width="10" height="10" fill="#c8642a"/>
+  <text x="421" y="160" text-anchor="start" font-size="13" font-weight="700" fill="#c8642a">Medain (Tizpon)</text>
+  <rect x="340" y="226" width="160" height="54" rx="10" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="420" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Arap Yarımadası</text>
+  <text x="420" y="268" text-anchor="middle" font-size="13" fill="#222222">(iç ve batı kesimler)</text>
+  <rect x="508" y="226" width="78" height="54" rx="10" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="547" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Yemen</text>
+  <line x1="603" y1="100" x2="603" y2="70" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+  <text x="600" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Kuzey</text>
+  <rect x="20" y="304" width="600" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="34" y="324" font-size="13" font-weight="700" fill="#222222">Lejant</text>
+  <rect x="34" y="335" width="16" height="14" rx="2" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="58" y="347" font-size="13" fill="#222222">Doğu Roma Egemenlik Sahası</text>
+  <rect x="262" y="335" width="16" height="14" rx="2" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="286" y="347" font-size="13" fill="#222222">Sasani Egemenlik Sahası</text>
+  <rect x="468" y="337" width="10" height="10" fill="#222222"/>
+  <text x="486" y="347" font-size="13" fill="#222222">Başkent</text>
+  <rect x="34" y="361" width="16" height="14" rx="2" fill="#f3f4f6" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="58" y="373" font-size="13" fill="#222222">İmparatorluk Sınırları Dışındaki Bölge</text>
+  <line x1="330" y1="368" x2="362" y2="368" stroke="#222222" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="370" y="373" font-size="13" fill="#222222">Ortak Sınır Hattı</text>
+</svg>

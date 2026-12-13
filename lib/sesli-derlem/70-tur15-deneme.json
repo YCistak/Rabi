@@ -1,0 +1,4744 @@
+[
+  {
+    "metin": "ya rabi bugün dershanede 3D 4. tyt denemesine girdim valla 165 dakikalık sınavda resmen ter döktüm açıkçası son 5 soruya yetişemedim biraz canım sıkıldı neyse işte türkçeden 34 doğru 4 yanlış 2 boş matematikten 26 doğru 7 yanlış sosyalden 16 doğru 2 yanlış fenden 13 doğru 4 yanlış çıktı geçen denemem 76 netti bu sefer baya yükselmişim sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu TYT anlatımı: 3D 4. deneme, 165 dakika, son 5 soru ve geçen deneme tuzağı; ders + toplu"
+  },
+  {
+    "metin": "ee rabi bugün özdebir tg-7 denememiz açıklandı valla bakarken elim titredi heyecandan işte sabah saat 9da girmiştik baya zor sormuşlar açıkçası neyse türkçe 35 doğru 3 yanlış 2 boş matematik 29 doğru 5 yanlış tarih 4 doğru 1 yanlış coğrafya 5 doğru felsefe 4 doğru 1 yanlış din 5 doğru fizik 6 doğru 1 yanlış kimya 5 doğru 2 yanlış biyoloji 5 doğru 1 yanlış geldi çok mutluyum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu TYT anlatımı: özdebir tg-7 ve saat 9da tuzağı; 9 ders tek tek"
+  },
+  {
+    "metin": "of rabi bugün limit 5. tyt denemesi resmen moralimi bozdu ya paragraflar çok uzundu kafam şişti açıkçası neyse saat 12:45te bitti sınav işte türkçeden 30 doğru 7 yanlış 3 boş matematikten 22 doğru 9 yanlış sosyalden 15 doğru 3 yanlış fenden 11 doğru 5 yanlış yaptım hedefim 90 netti ama bugün hiç beklediğim gibi geçmedi üzüldüm",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 30,
+        "yanlis": 7
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 22,
+        "yanlis": 9
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 11,
+        "yanlis": 5
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu TYT anlatımı: limit 5., 12:45te bitti ve hedefim 90 netti tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 3. tyt denemesinde baya iyi toparladım şükür geçen sefer 71 netti bu hafta çok çalıştım emeğime değdi işte türkçede 36 doğru 3 yanlış matematikte 24 doğru 5 yanlış geometride 7 doğru 1 yanlış sosyalde 17 doğru 2 yanlış fende 14 doğru 3 yanlış çıkardım sıralamam 12 bin gelir mi acaba çok heyecanlıyım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu TYT: geometri matematiğe eklenir (24+7=31, 5+1=6); bilgi sarmal 3., geçen sefer ve 12 bin sıralama tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün apotemi tyt denemesi vardı gerçekten çok kazıktı ya 2 saat 45 dakika başında oturdum belim koptu resmen neyse sonuçlarımı söyleyeyim işte türkçe 33 doğru 5 yanlış matematik 28 doğru 6 yanlış bunun 6 doğrusu geometriden sosyal 16 doğru 3 yanlış fen 12 doğru 4 yanlış puanım 415 gelir diye tahmin ediyorum ama çok yoruldum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "alt kırılım (bunun 6 doğrusu geometriden eklenmez); 2 saat 45 dakika ve 415 puan tuzağı"
+  },
+  {
+    "metin": "vallahi rabi bugün 345 2. tyt denemesinde acayip rahat çözdüm ya hiç panik olmadım çok şükür işte türkçede 2 boş bıraktım gerisi doğru matematikte 30 doğru 4 yanlış tarihte 5 doğru coğrafyada 4 doğru 1 yanlış felsefe full din full fizikte 6 doğru 1 yanlış kimyada 6 doğru biyolojide 5 doğru 1 yanlış çıktı kendimle gerçekten gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 38,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "2 boş gerisi doğru (Türkçe 38/0) + full (Felsefe 5/0, Din 5/0); 345 2. deneme tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün kursta yapılan tyt denemesi çok sıcaktı nefes alamadım açıkçası biraz başım döndü ama sonuna kadar dayandım işte fende 3 boş 2 yanlış gerisi doğru sosyalde 1 boş 2 yanlış gerisi doğru türkçede 32 doğru 5 yanlış matematikte 25 doğru 6 yanlış geldi sınav 150 dakika sürdü baya bunaldım ama netlerim iyi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 15,
+        "yanlis": 2
+      },
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "boş + yanlış + gerisi doğru toplu grupta (Fen 20-3-2=15/2, Sosyal 20-1-2=17/2); 150 dakika tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün okulda yapılan 6. tyt denemesinin optiği geldi vallahi kalbim küt küt attı bakarken işte türkçe 34 doğru 4 yanlış matematik 28 doğru 4 yanlış sosyal 16 doğru 4 yanlış fen 14 doğru 4 yanlış toplam 88 net çıktı geçen denemeden 6 net fazla yapmışım yüzde 1,2 dilimdeyim herhalde çok sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": 88,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dersler + tutarlı toplamNet (33+27+15+13=88); 6. deneme, geçen deneme ve yüzde 1,2 dilim tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün akşam 7de özdebir tg-10 tyt sonuçları açıklandı valla bütün gün bunu bekledim heyecanlıydım biraz işte ders ders bakmadım daha kitapçık evde kaldı sadece genel sonuç geldi toplam 83,75 net yapmışım ortalamam 75 net civarıydı bu sefer baya aşmışım kendimi açıkçası çok mutlu oldum yarın detayına bakarım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 83.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "yalnız toplamNet (83.75); saat 7, özdebir tg-10 ve ortalamam 75 net tuzağı"
+  },
+  {
+    "metin": "of rabi bugün 3D tyt denemesinde matematikte sürem yetmedi son 8 soruya hiç bakamadım resmen ağlayacaktım sinirden neyse işte türkçe 33 doğru 5 yanlış 31,75 net matematik 20 doğru 4 yanlış 19 net sosyal 15 doğru 4 yanlış 14 net fen 12 doğru 4 yanlış 11 net çıktı puanım 395 geldi moralim biraz düştü",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 20,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ders D/Y + tutarlı ders neti (sessizce yutulur, toplamNet null); son 8 soru ve 395 puan tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün denemede önce fenden başladım farklı taktik denedim açıkçası baya işime yaradı sevindim işte 10 aralık 2026 tarihinde girdiğimiz deneme bu fizik 5 doğru 2 yanlış kimya 6 doğru 1 yanlış biyoloji 5 doğru 1 yanlış sonra sosyalde tarih 4 doğru 1 yanlış coğrafya 4 doğru 1 yanlış felsefe 5 doğru din 4 doğru 1 yanlış en son türkçe 34 doğru 4 yanlış matematik 26 doğru 6 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "karışık ders sırası + 10 aralık 2026 tarihinde (Tarih dersi değil!) tuzağı"
+  },
+  {
+    "metin": "neyse rabi bugün hız ve renk 3. tyt denemesine girdim valla ortam çok gürültülüydü konsantre olmakta zorlandım biraz sinir oldum işte türkçe 32 doğru 6 yanlış (paragraf 22/3) matematik 24 doğru 8 yanlış sosyal 16 doğru 2 yanlış fen 10 doğru 5 yanlış geldi sınavda 15 dk kala bitti ama yoruldum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 6
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 24,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 10,
+        "yanlis": 5
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "parantezli alt kırılım (paragraf 22/3 eklenmez); hız ve renk 3. ve 15 dk kala bitti tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün arkadaşım 92 net yapmış deyince biraz gerildim ama kendi sonucumu görünce rahatladım açıkçası işte karekök 2. tyt denemesinde türkçeden 35 doğru 3 yanlış matematikten 27 doğru 5 yanlış tarihten 4 doğru 1 yanlış coğrafyadan 5 doğru felsefeden 3 doğru 2 yanlış dinden 5 doğru fizikten 6 doğru 1 yanlış kimyadan 5 doğru 1 yanlış biyolojiden 4 doğru 2 yanlış yaptım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 3,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 4,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "arkadaşım 92 net yapmış ve karekök 2. deneme tuzağı; 9 ders tek tek"
+  },
+  {
+    "metin": "şey rabi bugün akşam 8de deneme karnemi aldım elime baya şaşırdım çünkü fen beklediğimden yüksek gelmiş çok sevindim işte 345 5. tyt denemesi türkçe 40ta 36 3 yanlış matematik 40ta 30 6 yanlış sosyal 20de 17 2 yanlış fen 20de 15 3 yanlış çıktı geçen hafta 74 netti bugün baya sıçradım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 15,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "N'ta M K yanlış biçimi (40ta 36 3 yanlış); saat 8, 345 5. ve geçen hafta tuzağı"
+  },
+  {
+    "metin": "rabi valla bugün acayip yorucu bir gündü sabah 9.30 da sınava girdik öğlene kadar çıktım başım çatlıyordu işte orijinal 4. tyt denemesinde türkçede 33 doğru 4 yanlış matematikte 29 doğru 5 yanlış fizikten 5 doğru 2 yanlış kimyadan 6 doğru 1 yanlış biyolojiden 6 doğru sosyalden 16 doğru 3 yanlış yaptım binde 5e girmek için çalışıyorum bakalım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ayrı fen dersleri + toplu sosyal karışık; 9.30 saati, orijinal 4. ve binde 5e tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün sınıf ortalaması 62 net çıkmış ben kendi sonucumu görünce derin bir nefes aldım şükür işte bilgi sarmal tg-3 tyt denemesi türkçede 34 doğru 5 yanlış matematikte 23 doğru 6 yanlış sosyalde 15 doğru 4 yanlış fende 13 doğru 2 yanlış çıktı 12. sınıf oldum hâlâ zaman yetiştirmekte biraz zorlanıyorum açıkçası",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 23,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sınıf ortalaması 62 net, tg-3 ve 12. sınıf tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün optik okutuldu sonunda merakla bekliyordum açıkçası fena da gelmemiş biraz moralim düzeldi işte 7 iklim 2. tyt denemesinde türkçede doğrum 35 yanlışım 4 matematikte doğrum 26 yanlışım 7 sosyalde doğrum 17 yanlışım 2 fende doğrum 12 yanlışım 3 çıktı geçen denemede 79 netti bu sefer geçmişim oh be",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "önden iyelikli etiket (doğrum 35 yanlışım 4); 7 iklim 2. ve geçen deneme tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün tyt denemesinde geometri çok güzeldi ama problemler beni yedi bitirdi resmen sinir oldum neyse işte palme 4. tyt denemesi normal matematik 15 doğru 4 yanlış problemde 8 doğru 3 yanlış geometride 6 doğru 1 yanlış türkçede 33 doğru 5 yanlış sosyalde 14 doğru 4 yanlış fende 11 doğru 3 yanlış geldi akşam 6da anca toparladım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 8
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 14,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 11,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "matematik+problem+geometri üç alt bölüm birleşir (29/8); palme 4. ve akşam 6da tuzağı"
+  },
+  {
+    "metin": "of rabi bugün çok stresliydim ya sınavda kalemimin ucu sürekli kırıldı dikkatim dağıldı neyse yine de bitirdim işte acil 3. tyt denemesi türkçede 12. 18. ve 33. sorular yanlış gerisi doğru dinde 4. soruyu yanlış yaptım gerisi doğru matematikte 27 doğru 6 yanlış fende 13 doğru 4 yanlış çıktı felsefe 4 doğru 1 yanlış tarih 5 doğru coğrafya 4 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 37,
+        "yanlis": 3
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "numaralı soru listesi + gerisi doğru (Türkçe 37/3, Din 4/1); acil 3. deneme tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün kütüphanede kendi başıma 3D 6. tyt denemesini çözdüm süre tuttum 155 dakikada bitirdim baya yorucu oldu ama harika hissettim işte türkçe 36 doğru 3 yanlış 1 boş mat 31 doğru 5 yanlış 4 boş sosyal 18 doğru 1 yanlış 1 boş fen 15 doğru 3 yanlış 2 boş toplam 97 net geldi kendimle çok gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 18,
+        "yanlis": 1
+      },
+      {
+        "grup": "fen",
+        "dogru": 15,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": 97,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "D/Y/B + tutarlı toplamNet (35.25+29.75+17.75+14.25=97); 3D 6. ve 155 dakikada bitirdim tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün tyt denemesinde son kısma hiç vaktim kalmadı valla matematikte çok takıldım sinirlerim bozuldu biraz neyse işte limit 4. tyt denemesi türkçede 34 doğru 4 yanlış matematikte 28 doğru 6 yanlış sosyalde 16 doğru 2 yanlış feni hiç yapmadım geçen sefer 82 netti bugün biraz düştü moralim bozuk",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "feni hiç yapmadım → toplu Fen 0/0; limit 4. ve geçen sefer 82 netti tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün sınıf birincisi 104 net yaptı ben 86,25 yaptım açıkçası yine de çok memnunum çünkü geçen ay 74 netti baya ilerledim işte özdebir tg-11 tyt denemesiydi akşam 8 buçukta açıklandı sonucu görünce çok sevindim yarın da ders ders analizini yapıp hatalarıma bakacağım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 86.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "başkasının sonucu + ben (sınıf birincisi 104 net yaptı ben 86,25 → toplamNet 86.25); tg-11 ve saat tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün 10. sınıf okul tyt denemesine girdik valla daha yeni alışıyorum bu tempoya biraz yoruldum açıkçası işte türkçe 31 doğru 6 yanlış matematik 19 doğru 5 yanlış tarih 4 doğru 1 yanlış coğrafya 3 doğru 1 yanlış felsefe 4 doğru din 5 doğru fizik 4 doğru 2 yanlış kimya 5 doğru 1 yanlış biyoloji 4 doğru 1 yanlış çıktı fena değil bence",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 31,
+        "yanlis": 6
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 19,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 3,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 4,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "10. sınıf okul TYT denemesi: 9 ders tek tek; yalnız doğru söylenenlerde yanlış 0"
+  },
+  {
+    "metin": "ya rabi bugün hedefim 95 netti ama 84,5 net geldi açıkçası biraz buruk hissediyorum çünkü birkaç dikkatsizlik hatası yaptım neyse işte 345 6. tyt denemesinde türkçeden 35 doğru 4 yanlış matematikten 25 doğru 6 yanlış sosyalden 16 doğru 2 yanlış fenden 12 doğru 2 yanlış çıktı yine de pes etmek yok devam edeceğim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": 84.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "hedefim 95 netti ama 84,5 net (tutarlı: 34+23.5+15.5+11.5=84.5); 345 6. deneme tuzağı"
+  },
+  {
+    "metin": "of rabi bugün 2026 baskısı yeni deneme setinin 3. tyt denemesini çözdüm valla çok kaliteliydi ama kafam yandı resmen işte tarih 4 coğrafya 5 felsefe 4 din 4 doğru yanlışım yok sonra türkçe 34 doğru 4 yanlış matematik 27 doğru 5 yanlış fen 13 doğru 3 yanlış geldi akşam saat 9da bitti artık dinleniyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ortak etiket (tarih 4 coğrafya 5 felsefe 4 din 4 doğru yanlışım yok); 2026 baskısı, 3. deneme ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün geçen deneme türkçe 28 doğruydu bu sefer 34 doğru 4 yanlış geldi o kadar sevindim ki anlatamam işte bilgi sarmal 5. tyt denemesi matematikte 26 doğru 6 yanlış sosyalde 17 doğru 2 yanlış fende 14 doğru 3 yanlış çıkardım sıralamam 18 bin falan gelir diye umuyorum çok heyecanlıyım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "geçen deneme türkçe 28 doğruydu bu sefer 34 doğru 4 yanlış kıyası; bilgi sarmal 5. ve sıralama tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün kankam türkçe 37 yaptı ben 33 doğru 5 yanlış yaptım açıkçası biraz kıskandım ama benim matematiğim daha iyi geldi şükür işte apotemi 2. tyt denemesinde matematik 30 doğru 4 yanlış sosyal 15 doğru 3 yanlış fen 13 doğru 2 yanlış çıktı 430 puan civarı bekliyorum bakalım hayırlısı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kişi kıyasında ders adı (kankam türkçe 37 yaptı ben 33 doğru 5 yanlış → Türkçe 33/5); apotemi 2. ve 430 puan tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün hedefim matematikte 32 doğruydu 26 doğru 6 yanlışta kaldım biraz moralim bozuldu açıkçası ama diğer dersler kurtardı şükür işte özdebir tg-9 tyt denemesinde türkçe 36 doğru 3 yanlış tarih 5 doğru coğrafya 4 doğru 1 yanlış felsefe 4 doğru din 5 doğru fen 14 doğru 3 yanlış geldi sınav 160 dakika sürdü yoruldum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "geçmiş kipli hedef kıyası (hedefim matematikte 32 doğruydu 26 doğru 6 yanlış); tg-9 ve 160 dakika tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün fenden sadece fizik ve kimyaya bakabildim biyoloji yapmadım valla sürem yetmedi çok üzüldüm işte 3D 5. tyt denemesi saat 10da başlamıştı türkçede 33 doğru 5 yanlış matematikte 25 doğru 7 yanlış sosyalde 16 doğru 3 yanlış fizikte 5 doğru 2 yanlış kimyada 6 doğru 1 yanlış çıktı artık biraz dinleneceğim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "olumsuz ders (biyoloji yapmadım kayıt dışı, anlaşılmayan değil); 3D 5. ve saat 10da tuzağı"
+  },
+  {
+    "metin": "vallahi rabi bugün çok garip bir gündü karnede sonuçlarım baya dengeli gelmiş sevindim açıkçası işte akşam 7 buçukta açıklandı limit 6. tyt denemesi tr 34/4/2 mat 28/6/6 sos 17/2/1 fen 14/3/3 toplam 89,25 net çıktı geçen haftaki 81 netten sonra bu sonuç bana çok iyi moral verdi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": 89.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ayraçlı D/Y/B + tutarlı toplamNet (33+26.5+16.5+13.25=89.25); 7 buçuk, limit 6. ve geçen hafta tuzağı"
+  },
+  {
+    "metin": "rabia bugün okulda te ye te denemesine girdim valla 165 dakika boyunca kafam şişti açıkçası çok yoruldum neyse işte 345 4. deneme türkçe otuz üç doğru beş yanlış matematik yirmi beş doğru altı yanlış sosyal on altı doğru iki yanlış fen on iki doğru dört yanlış çıktı geçen sefer 74 netti bugün baya iyiyim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (TYT): Rabia, te ye te, yazılı sayılar; 165 dakika, 345 4. ve geçen sefer tuzağı"
+  },
+  {
+    "metin": "ruby bugün 3D 3. tete denemesinde acayip terledim ya sınıf çok havasızdı sinirlerim gerildi açıkçası neyse sonuçlar geldi işte türçe 35 doğru dürt yalnız matamatik 27 doğru beş yalnız sosyel 17 doğru 2 yanlış fen 14 doğru 3 yanlış akşam saat 7de baktım optiğe vallahi çok sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (TYT): Ruby, tete, türçe, matamatik, sosyel, dürt/meş yalnız; 3D 3. ve saat tuzağı"
+  },
+  {
+    "metin": "rabbi bugün tiyete denemesinde fen kısmı çok hoşuma gitti ya uzun zamandır böyle rahat çözmemiştim işte bilgi sarmal tg-5 denemesi fiziki 6 doğru 1 yanlış kimi ya 5 doğru 2 yanlış bi oloji 5 doğru 1 yanlış coğrafi 4 doğru 1 yanlış tarihten 4 doğru 1 yanlış türkçe 34 doğru 4 yanlış matematik 26 doğru 6 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (TYT): Rabbi, tiyete, fiziki, kimi ya, bi oloji, coğrafi; tg-5 tuzağı"
+  },
+  {
+    "metin": "ya robi bugün özdebir tg-6 denemesinde kafam çok dağınıktı biraz zorlandım açıkçası neyse saat 12:30da çıktık sınavdan işte Türkçe 32. Doğru. 5 yanlış. Matematik 24. Doğru. 7 yanlış. Sosyal 16. Doğru. 2 yanlış. Fen 11. Doğru. 4 yanlış. hedefim 85 netti ama bugün biraz altında kaldım yine de üzülmüyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 24,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 11,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte nokta bölünmesi (32. Doğru.), Robi; tg-6, 12:30 ve hedef tuzağı"
+  },
+  {
+    "metin": "rabiya bugün limit 2. tyt denemesinden çıkınca başım çok ağrıdı valla hemen eve gelip uzandım sonra kontrol ettim işte türkçeden otuz 4 doğru 4 yanlış matematikten yirmi 8 doğru 6 yanlış sosyalden on 7 doğru 2 yanlış fenden on 3 doğru 3 yanlış çıktı 425 puan gelir herhalde çok mutluyum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte karışık sayı (otuz 4, yirmi 8, on 7, on 3) + Rabiya; limit 2. ve 425 puan tuzağı"
+  },
+  {
+    "metin": "ee robbie bugün apotemi 3. tyt denemesinde baya zorlandım ya özellikle geometri soruları çok uğraştırdı neyse işte türkçe 33 doğum 5 yanlış matematik 26 dolu 7 yanlış vizik 5 doğru 2 yanlış kimya 6 doğru 1 yanlış biyolojik 5 doğru 1 yanlış sosyal 15 doğru 3 yanlış çıktı akşam 8de anca dinlenebildim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması: Robbie, doğum/dolu → doğru, vizik, biyolojik; apotemi 3. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün yorgunluktan sayıları hep şaşırıyorum kusura bakma düzelterek söyleyeyim hemen işte 345 7. tyt denemesinde türkçeden 32 yok yok 34 doğru 4 yanlış matematikten 25 pardon 27 doğru 6 yanlış sosyalden 16 doğru 3 yanlış değil 2 yanlış fenden 13 doğru 4 yanlış geldi valla çok yoruldum ama güzel sonuç",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (TYT): 32 yok yok 34, 25 pardon 27, 3 yanlış değil 2 yanlış; 345 7. tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün 3D 5. tyt denemesi çok stresliydi ya elim ayağım karıştı karnede bile zor okudum neyse işte türkçe 35 doğru 3 yanlış değil 34 doğru 4 yanlış 2 boş matematik 28 doğru 6 yanlış sosyal 14 doğru 4 yanlış dedim ama aslında 16 doğru 2 yanlış fen 12 doğru 3 yanlış çıktı oh be sonunda düzgün söyledim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dizi düzeltmesi (35d 3y değil 34d 4y 2b, 14d 4y dedim ama aslında 16d 2y); 3D 5. tuzağı"
+  },
+  {
+    "metin": "of rabi bugün optiğe bakarken satır kaydırdım sandım ödüm koptu valla neyse ki sorun yokmuş işte bilgi sarmal 4. tyt denemesinde coğrafya 4 doğru 1 yanlış, pardon fizik değil biyoloji 5 doğru 1 yanlış tarih 5 doğru felsefe 4 doğru din 5 doğru hepsi doğru muydu yok 4 doğru 1 yanlış türkçe 33 doğru 5 yanlış geldi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "cografya",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "pardon fizik değil biyoloji + din 5 doğru hepsi doğru muydu yok 4 doğru 1 yanlış; bilgi sarmal 4. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün özdebir tg-12 tyt sonuçlarım geldi valla akşam 9da öğrendim heyecandan yerimde duramıyorum işte toplam netim 79,5 yok yok 82,25 net çıktı geçen denemem 74 netti bu sefer baya artırmışım sıralamam 20 bin altına iner diye umuyorum yarın ders ders girerim artık",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 82.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ondalık düzeltme (79,5 yok yok 82,25 net); tg-12, saat 9, geçen deneme ve 20 bin sıralama tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün net ve yanlış üzerinden söyleyeyim kitapçık yanımda değil karneden okuyorum valla çok yorgunum işte limit 3. tyt denemesinde türkçe 30 net 4 yanlış matematik 26,75 net 5 yanlış sosyal 15,5 net 2 yanlış fen 13,5 net 2 yanlış çıktı geçen haftadan çok daha iyi geldi moralim düzeldi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 31,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "ders neti + yanlış hesabı (30+1=31/4, 26.75+1.25=28/5, 15.5+0.5=16/2, 13.5+0.5=14/2); limit 3. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 345 8. tyt denemesini evde süre tutarak çözdüm 160 dakikada bitirdim kafam çok yoruldu açıkçası işte karneme yazdım türkçe 4 yanlış 32 net matematik 25 buçuk net 6 yanlış sosyal 14 net 4 yanlış fen 11,25 net 3 yanlış geldi hedefim 90 netti biraz yaklaştım diye sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "net+yanlış karışık sıra ve buçuklu (4y 32net=33/4, 25.5net 6y=27/6, 14net 4y=15/4, 11.25net 3y=12/3)"
+  },
+  {
+    "metin": "şey rabi bugün apotemi 4. tyt denemesinde baya ter döktüm ya sorular gerçekten sağlamdı ama beğendim işte türkçe 33/5 pardon 34/4 matematik 26/7 değil 28/5 sosyal 16/3 fen 12/4 çıktı akşam saat 8de kontrol ettim hepsini baya mutlu oldum kendimle gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "düzeltmeden sonra ayraç (33/5 pardon 34/4, 26/7 değil 28/5); apotemi 4. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün biraz tersten okuyorum karneden kusura bakma ya gözlerim yoruldu artık işte karekök 5. tyt denemesi 35 doğru 3 yanlış türkçe, 27 doğru 5 yanlış matematik, 16 doğru 2 yanlış sosyal, 13 doğru 4 yanlış fen çıktı valla 165 dakika boyunca aralıksız uğraştım ama değdi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sonuç önce ders sonda (ders + toplu gruplar sonda); karekök 5. ve 165 dakika tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün bütün doğruları ayrı yanlışları ayrı saydım kafam biraz dağınık çünkü çok uykusuzum işte 3D 7. tyt denemesinde türkçe 34 doğru matematik 26 doğru sosyal 17 doğru fen 13 doğru yanlışlar sırayla 4 7 2 3 çıktı akşam 9 buçukta bitti artık yatmak istiyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sırayla yanlışlar listesi (4, 7, 2, 3); 3D 7. ve 9 buçuk saati tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün karne elime geçince hemen sana yazayım dedim vallahi baya heyecanlıydım çünkü çok çalıştım işte bilgi sarmal 6. tyt denemesi doğrularım türkçe 36 mat 29 sosyal 16 fen 14 yanlışlarım türkçe 2 mat 6 sosyal 3 fen 2 çıktı geçen sefer 84 netti bu sefer baya geçmişim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "doğrularım ... yanlışlarım ... birleştirme; bilgi sarmal 6. ve geçen sefer tuzağı"
+  },
+  {
+    "metin": "of rabi bugün dün türkçe 27 doğruydu bugün 34 doğru 4 yanlış geldi resmen çağ atladım çok sevindim açıkçası işte özdebir tg-8 tyt denemesi dün fenden 10 doğru yapmıştım bugün 15 doğru 2 yanlış matematikte 28 doğru 6 yanlış sosyalde 17 doğru 2 yanlış çıktı saat 10da girmiştik bütün yorgunluğuma değdi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 15,
+        "yanlis": 2
+      },
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dün/bugün kıyası (dünkü 27 ve 10 düşer, bugünkü Türkçe 34/4 ve Fen 15/2 yazılır); tg-8 ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün birinci testte 35 doğru 3 yanlış yaptım açıkçası çok akıcı geçti hiç sıkılmadım işte 2026 baskısı palme 3. tyt denemesiydi sonra matematikte 27 doğru 5 yanlış sosyalde 16 doğru 3 yanlış fende 12 doğru 4 yanlış çıktı puanım 410 civarı olur herhalde fena değil",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "TYT ilk test kuralı (birinci testte → Türkçe 35/3); 2026 baskısı, palme 3. ve 410 puan tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün hızlıca karne satırlarını yazıyorum valla konuşacak halim kalmadı çok yorgunum işte 345 9. tyt denemesi türkçe d 35 y 3 b 2 mat d 29 y 5 b 6 sosyal d 17 y 2 b 1 fen d 14 y 3 b 3 akşam 10da anca eve geldim artık uyuyacağım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "harf önde D/Y/B (d 35 y 3 b 2); 345 9. ve akşam 10da tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 11. sınıf okul tyt provasında baya heyecanlandım açıkçası ilk kez bu kadar yüksek yaptım çok şükür işte 1) türkçe 33-5 2) matematik 24-7 3) sosyal 15-3 4) fen 12-4 sınav 165 dakika sürdü ama 150 dakikada bitirdim kontrol bile ettim akşam eve gelince çok mutlu oldum ya",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 24,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "madde imleri + tire ayracı (1) türkçe 33-5); 11. sınıf ve 165 dakika tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün emojiyle atayım dedim klavyeden hızlı oldu valla çok yoruldum çünkü bütün gün dershanede sınava girdik kafam şişti resmen işte limit 7. tyt denemesi türkçe ✅34 ❌4 matematik ✅27 ❌6 sosyal ✅16 ❌3 fen ✅13 ❌2 sıralamam 14 bin gelir mi acaba diye düşünüp duruyorum açıkçası baya heyecanlıyım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "önde bitişik emoji (✅34 ❌4); limit 7. ve 14 bin sıralama tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün çıplak sayılarla yazdım kusura bakma ya gözlerim kapanıyor artık gerçekten konuşacak halim kalmadı bütün gün ayaktaydım işte apotemi 5. tyt denemesi türkçe 35 4 matematik 26 7 sosyal 17 2 fen 12 4 akşam 9 buçukta bitti valla pestilim çıktı yarın yanlışlarımın hepsini tek tek çözeceğim iyi geceler",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "deneme kipinde iki çıplak sayı (türkçe 35 4); apotemi 5. ve 9 buçuk saati tuzağı"
+  },
+  {
+    "metin": "rabia bugün çok gergindim ya denemede kalemim düştü kırıldı dikkatim dağıldı neyse işte orijinal 3. tyt denemesi türkçe 34 de 4 ye matematik 25 de 8 ye sosyal 16 de 3 ye fen 13 de 3 ye çıktı 12.55te bitti sınav ama eve gelene kadar çok yoruldum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "harf okunuşu (34 de 4 ye) + Rabia; orijinal 3. ve 12.55te bitti tuzağı"
+  },
+  {
+    "metin": "ya ruby bugün sesli harfleri yutarak yazdım telefon kasıyor biraz kusura bakma valla çok sinir oldum telefona neyse işte 3D 8. tyt denemesi trkce 33 doğru 5 yanlış mtmtk 28 doğru 4 yanlış tarh 4 doğru 1 yanlış cgrf 5 doğru felsfe 4 doğru 1 yanlış din 5 doğru fen 14 doğru 2 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sesli harfsiz yazım (trkce, mtmtk, tarh, cgrf, felsfe) + Ruby; 3D 8. tuzağı"
+  },
+  {
+    "metin": "of rabi bugün karnede sadece doğrular yazılıymış eksik yazılmış diye başta şaşırmıştım sonra baktım ki sadece doğruları çıkarmışım neyse işte hız ve renk 4. tyt denemesi türkçe:34 mat:27 sos:16 fen:13 hepsi doğru sayısı valla çok yoruldum ama güzel geçti hedefim 95 netti baya yaklaştım açıkçası",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 0
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 0
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "hepsi doğru sayısı (türkçe:34 mat:27 sos:16 fen:13 → her biri N/0); hız ve renk 4. ve hedef tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün iç konuşma gibi oldu ama kontrol ederken böyle çıkıyor işte kusura bakma çok yorgunum sabah 9da girdik sınava bilgi sarmal 7. tyt denemesi türkçe 35 doğru kaç yanlış vardı 3 matematik 27 doğru kaç yanlış vardı 6 sosyal 16 doğru kaç yanlış vardı 2 fen 13 doğru kaç yanlış vardı 4 çıktı",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "iç konuşma (kaç yanlış vardı N); sabah 9da ve bilgi sarmal 7. tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün optikten kopyaladım direkt valla tek tek yazmaya halim yoktu çok başım ağrıyor açıkçası akşam oldu bittim işte özdebir tg-4 tyt denemesi\nTürkçe 40 34 4 2 33\nMatematik 40 28 6 6 26,5\nFizik 7 5 1 1 4,75\nKimya 7 6 1 0 5,75\nBiyoloji 6 5 1 0 4,75\nçok şükür güzel gelmiş gerçekten çok sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "karne tablo satırları satır satır (S D Y B Net tutarlı); tg-4 tuzağı"
+  },
+  {
+    "metin": "ya rabbi bugün 345 10. tyt denemesinde baya iyi konsantre oldum açıkçası hiç sıkılmadım işte türkçe 36 doğru 3 yanlış 1 boş matematik 30 doğru 4 yanlış 6 boş sosyal 17 doğru 2 yanlış 1 boş fen 14 doğru 3 yanlış 3 boş toplam 97 12 11 net 94 çıktı puanım 465 falan olur diye çok sevindim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 36,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": 94,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "toplam satırı denetimi (97=36+30+17+14, 12=3+4+2+3, net 94=97-3); Rabbi, 345 10. ve 465 puan tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün tyt denemesinde matematikte çok zorlandım valla kafam şişti ama diğer dersler kurtardı şükür işte palme 5. tyt denemesi 6. 19. ve 33. sorular yanlış türkçede gerisi doğru, dinde 2. soru yanlış gerisi doğru, matematikte 24 doğru 7 yanlış, fende 13 doğru 4 yanlış geldi akşam 8de anca rahatladım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 37,
+        "yanlis": 3
+      },
+      {
+        "dersId": "din",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 24,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "numaralı liste ders adından önce + gerisi doğru (Türkçe 37/3, Din 4/1); palme 5. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün çok garip bir sınav oldu 9. sınıfım ilk defa böyle büyük tyt denemesine girdim biraz gerildim açıkçası işte akşam 7de açıklandı türkçe 30 doğru 6 yanlış matematik 17 doğru 6 yanlış sosyal 14 doğru 3 yanlış fen 10 doğru 4 yanlış çıktı ortalamam 60 net civarıydı baya geçmişim çok mutluyum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 30,
+        "yanlis": 6
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 17,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 14,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 10,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "9. sınıf okul TYT denemesi; saat 7de ve ortalamam 60 net tuzağı"
+  },
+  {
+    "metin": "selam rabi nasılsın iyi akşamlar ya bugün okulda yapılan 4. tyt denemesinin sonucu geldi heyecandan hemen sana yazayım dedim işte türkçeden 35 doğru 3 yanlış matematikten 29 doğru 5 yanlış sosyalden 17 doğru 2 yanlış fenden 14 doğru 2 yanlış yaptım geçen denemeden çok daha iyi geldi kaydettin mi hepsini sağ ol şimdiden",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + veri (TYT): selam, nasılsın, kaydettin mi, sağ ol; 4. deneme tuzağı"
+  },
+  {
+    "metin": "merhaba ruby iyi geceler ya bugün 3D 9. tyt denemesinde baya ter döktüm vallahi başım ağrıyor hâlâ işte edebiyattan 33 doğru 4 yanlış matematikten 25 doğru 7 yanlış sosyalden 16 doğru 3 yanlış fenden 12 doğru 3 yanlış çıktı kaç net yaptım sence rabi akşam 10 oldu artık yatacağım çok teşekkür ederim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 33,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "TYT'de edebiyat → turkce (Emre kuralı) + sohbet (Ruby, iyi geceler, kaç net yaptım); 3D 9. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün sözel öğrenciyim diye fene hiç dokunmadım açıkçası süre yetmiyor yoksa strese giriyorum işte bilgi sarmal 8. tyt denemesi saat 10da başladık türkçe 37 doğru 2 yanlış matematik 18 doğru 4 yanlış tarih 5 doğru coğrafya 5 doğru felsefe 4 doğru 1 yanlış din 5 doğru fenin hepsini boş bıraktım bence fena değil",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 37,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 18,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 4,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 0,
+        "yanlis": 0
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "fenin hepsini boş bıraktım → toplu Fen 0/0; bilgi sarmal 8. ve saat 10da tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün özdebir tg-5 tyt denemesinde baya sakin çözdüm ya hiç acele etmedim çok keyifliydi işte türkçe 34 doğru 5 yanlış matematik 27 doğru 5 yanlış bunun 5 doğrusu geometriden sosyal 16 doğru 2 yanlış fizik 6 doğru 1 yanlış kimya 5 doğru 1 yanlış biyoloji 5 doğru 1 yanlış geldi yüzde 2,5 dilimdeyim galiba",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 6,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "geometri alt kırılımı eklenmez + ayrı fen + toplu sosyal; tg-5 ve yüzde 2,5 dilim tuzağı"
+  },
+  {
+    "metin": "slm rabi ya bugün acayip yoruldum ama sonuçlarımı girmeden yatmayayım dedim işte 10. sınıf okul tyt provasında türkçe 32 doğru 5 yanlış matematik 21 doğru 6 yanlış sosyal 15 doğru 3 yanlış fen 11 doğru 4 yanlış çıktı geçen haftaki 69 netten sonra bu beni çok mutlu etti iyi geceler sağ ol",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 21,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 11,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "sohbet + 10. sınıf okul TYT provası; geçen haftaki 69 net tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün limit 8. tyt denemesinin sonucunu aldım ama türkçenin doğru yanlışını unuttum sadece neti aklımda kaldı sinir oldum kendime işte türkçe 31,5 net matematik 26 doğru 6 yanlış sosyal 16 doğru 2 yanlış fen 13 doğru 3 yanlış çıktı akşam 8 buçukta eve geldim çok yorgunum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (TYT): türkçe 31,5 net (doğru/yanlış yok) sorulur, diğer 3 ders/grup kalır"
+  },
+  {
+    "metin": "ee rabi bugün 345 11. tyt denemesinde baya bunaldım ya sıcaktan kafam durdu resmen işte türkçeden 34 doğru 4 yanlış matematikten 25 sosyalden 17 doğru 2 yanlış fenden 12 doğru 4 yanlış geldi sınav 165 dakika sürdü valla eve zor attım kendimi",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 17,
+        "yanlis": 2
+      },
+      {
+        "grup": "fen",
+        "dogru": 12,
+        "yanlis": 4
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (TYT): matematikten 25 (tek çıplak sayı belirsiz) sorulur, diğerleri kalır"
+  },
+  {
+    "metin": "of rabi bugün karnede yazılar çok küçüktü yanlış baktım galiba kafam çok dağınık işte bilgi sarmal 9. tyt denemesinde türkçe 33 doğru 4 yanlış 29 net matematik 27 doğru 5 yanlış sosyal 16 doğru 3 yanlış fen 13 doğru 2 yanlış çıktı akşam saat 9 oldu artık uyuyacağım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 16,
+        "yanlis": 3
+      },
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (TYT): türkçe 33d 4y = 32 net ama 29 net tutarsız → Türkçe düşer, diğerleri kalır"
+  },
+  {
+    "metin": "ya rabi bugün 3D 10. tyt denemesinde aceleyle söyledim biraz galiba çok yorgunum kusura bakma işte türkçeden 35 doğru 3 yanlış matematikten 28 doğru 5 sosyalden 15 doğru 4 yanlış fenden 14 doğru 2 yanlış çıktı sıralamam 15 bin olur mu acaba diye düşünüp duruyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 35,
+        "yanlis": 3
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "sosyal",
+        "dogru": 15,
+        "yanlis": 4
+      },
+      {
+        "grup": "fen",
+        "dogru": 14,
+        "yanlis": 2
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (TYT): matematikten 28 doğru 5 (etiketsiz ikinci sayı belirsiz) sorulur"
+  },
+  {
+    "metin": "şey rabi bugün apotemi 6. tyt denemesinde birinci testte 34 doğru 4 yanlış yaptım ikinci testte 25 doğru 6 yanlış yaptım fenden de 13 doğru 3 yanlış geldi valla 2 saat 45 dakika sürdü başım çok ağrıyor artık biraz dinlenip sonra tekrar bakacağım",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [
+      {
+        "dersId": "turkce",
+        "dogru": 34,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 13,
+        "yanlis": 3
+      }
+    ],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (TYT): birinci test Türkçe olur ama ikinci test belirsiz → anlaşılmayan"
+  },
+  {
+    "metin": "ya rabi bugün evde sabahtan beri normal soru bankasından çalıştım baya yoruldum ama güzeldi işte sabah 9dan 11e kadar 345 kitabından 45 soru matematik çözdüm 7 yanlış sonra 30 soru fizik çözdüm 4 yanlış bir de 25 soru kimya çözdüm 2 yanlış hedefim 120 soruydu ama gözlerim kapandı artık",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT deneme kipinde günlük soru çözümü): yanlisYer soru"
+  },
+  {
+    "metin": "ee rabi bugün okulda yazılıya hazırlandım hep açıkçası kafam şişti vallahi işte sayfa 40 ile 65 arası soruları bitirdim önce türkçeden 40 soru çözdüm 4 yanlış sonra tarihten 28 soru çözdüm 3 yanlış ondan sonra coğrafyadan 24 soru çözdüm 2 yanlış akşam saat 9da bitti artık dinleniyorum",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): günlük soru çözümü zinciri deneme kipinde → yanlisYer soru"
+  },
+  {
+    "metin": "şey rabi bugün kütüphanede çok iyi odaklandım telefonumu hiç açmadım işte 4. föyden 50 tane paragraf sorusu çözdüm 5 yanlış sonra 35 tane problem sorusu çözdüm 6 yanlış bir de 20 tane biyoloji sorusu çözdüm 1 yanlış akşam 8 buçukta çıktım eve geldim çok mutluyum bugün",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): N tane ders sorusu çözdüm kalıbı deneme kipinde → yanlisYer soru"
+  },
+  {
+    "metin": "ya ruby bugün biraz üşendim ama yine de masadan kalkmadım işte palme 11 kitabından 30 soru kimya 25 soru fizik 20 soru biyoloji çözdüm valla baya zor sorulardı kafam yandı resmen ama 2026 baskısı yeni kitaptan çözdüğüm için çok memnunum yarın da devam edeceğim",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): ayraçsız günlük soru zinciri (30 soru kimya 25 soru fizik 20 soru biyoloji çözdüm)"
+  },
+  {
+    "metin": "of rabi bugün 3D kitabından baya soru erittim açıkçası ellerim ağrıdı yazmaktan işte sabah 10da başladım 40 soru matematik ve 35 soru türkçe çalışmamı kaydeder misin bir de akşam 20 soru daha geometri çözdüm gerçekten çok yoruldum ama harika bir gün oldu benim için",
+    "kip": "deneme",
+    "sablon": "tyt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (TYT): N soru DERS çalışmamı kaydeder misin + N soru daha çözdüm → yanlisYer soru"
+  },
+  {
+    "metin": "ya rabi bugün 3D 4. ayt sayısal denemesine girdim valla 180 dakikalık sınavda resmen eridim bittim açıkçası çok zordu işte matematikten 31 doğru 5 yanlış 4 boş fizikten 11 doğru 2 yanlış kimyadan 10 doğru 2 yanlış biyolojiden 11 doğru 1 yanlış çıktı hedefim 65 netti biraz yaklaştım diye çok sevindim",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu AYT-SAY: 3D 4. deneme, 180 dakika ve hedef tuzağı; 4 ders"
+  },
+  {
+    "metin": "ee rabia bugün dershanede bilgi sarmal 3. ayte sayısal denemesi olduk açıkçası fizik soruları baya kazıktı kafam şişti neyse işte matematikten otuz iki doğru dört yanlış fizikten dokuz doğru üç yanlış kimyadan on bir doğru bir yanlış biyolojiden on iki doğru bir yanlış çıktı akşam 6da çıktık çok yoruldum",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 9,
+        "yanlis": 3
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-SAY): Rabia, ayte, yazılı sayılar; bilgi sarmal 3. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün özdebir tg-7 ayt sayısal sonuçlarım geldi valla bakarken çok heyecanlandım çünkü geçen denemem 54 netti bu sefer baya artırmışım işte matematik 25 doğru 4 yanlış geometri 8 doğru 1 yanlış fen 32 doğru 5 yanlış çıktı toplam 62,5 net yapmışım sıralamam 10 bin gelir mi acaba çok mutluyum",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [
+      {
+        "grup": "fen",
+        "dogru": 32,
+        "yanlis": 5
+      }
+    ],
+    "toplamNet": 62.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: mat+geo (33/5=31.75) + toplu fen (32/5=30.75) = 62.5 tutarlı toplamNet; tg-7, geçen deneme ve 10 bin tuzağı"
+  },
+  {
+    "metin": "of ruby bugün apotemi 2. eyete sayısal denemesinde beynim yandı resmen ya integral soruları çok uzundu son 3 soruya yetişemedim sinir oldum işte matematikten 28 doğru 6 yanlış fiziki 10 doğru 3 yanlış kimi ya 11 doğru 2 yanlış bi oloji 10 doğru 2 yanlış geldi akşam 8de anca kendime geldim",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 10,
+        "yanlis": 3
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 10,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-SAY): Ruby, eyete, fiziki, kimi ya, bi oloji; apotemi 2., son 3 soru ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 345 5. ayt sayısal denemesinde yorgunluktan karıştırarak söyledim galiba hemen düzelteyim işte matematikten 30 yok yok 34 doğru 4 yanlış fizikten 12 doğru 2 yanlış pardon 11 doğru 2 yanlış kimyadan 12 doğru 1 yanlış biyolojiden 10 doğru 2 yanlış çıktı puanım 470 falan gelir diye çok sevindim",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 10,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SAY): 30 yok yok 34 ve 12d 2y pardon 11d 2y; 345 5. ve 470 puan tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün limit 3. ayt sayısal denemesi acayip keyifli geçti ya özellikle biyoloji ve kimya su gibi aktı işte matematikten 29 net 4 yanlış fizikten 10,5 net 2 yanlış kimya full biyoloji full çıktı sınav 170 dakikada bitti kendimle gerçekten çok gurur duyuyorum bugün",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 13,
+        "yanlis": 0
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 13,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: net+yanlış (29net 4y=30/4, 10.5net 2y=11/2) + full (Kimya 13/0, Biyoloji 13/0); limit 3. ve 170 dk tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 11. sınıf sayısal alan denemesine girdik valla daha bütün konular bitmediği için biraz gerildim ama güzel sonuç geldi şükür işte saat 10da başlamıştı matematik 26 doğru 5 yanlış fizik 9 doğru 2 yanlış kimya 10 doğru 1 yanlış biyoloji 11 doğru 1 yanlış yaptım arkadaşım 48 net yapmış ben geçmişim",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "11. sınıf sayısal alan denemesi (AYT-SAY); saat 10da ve arkadaşım 48 net yapmış tuzağı"
+  },
+  {
+    "metin": "ee rabbi bugün orijinal 2. a ye te sayısal denemesi beni fena zorladı ya kafam ağrıdı resmen işte akşam 7 buçukta kontrol ettim kitapçığı matematikte 32 doğru 4 yanlış bunun 7 doğrusu geometriden fizikte 12 doğru 1 yanlış kimyada 11 doğru 2 yanlış biyolojide 12 doğru 1 yanlış çıktı yine de çok iyi gelmiş oh be",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: Rabbi, a ye te, geometri alt kırılımı eklenmez; orijinal 2. ve 7 buçuk saati tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün palme 6. ayt sayısal denemesinde kimyada 1 boş bıraktım gerisi doğru biyolojide 2 boş bıraktım gerisi doğru fizikte 11 doğru 2 yanlış matematikte 35 doğru 3 yanlış çıktı geçen sefer 63 netti bu sefer baya yükselmişim kendimle gurur duyuyorum açıkçası akşam 9da anca bitti kontrolü",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 0
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 0
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 35,
+        "yanlis": 3
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: boş + gerisi doğru (Kimya 13-1=12/0, Biyoloji 13-2=11/0); palme 6., geçen sefer ve saat tuzağı"
+  },
+  {
+    "metin": "of rabi bugün özdebir tg-9 ayt sayısal denememiz açıklandı valla ders ders göremedim henüz sistem açılmadı sinir oldum biraz ama genel netim gelmiş işte toplam 64,25 net yapmışım hedefim 68 netti çok az kalmış akşam saat 8de tekrar girip dersleri de kontrol edeceğim umarım iyi sıralama gelir",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 64.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: yalnız toplamNet (64.25); tg-9, hedefim 68 netti ve saat 8de tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün aydın 3. ayt sayısal denemesinde baya hızlı çözdüm ya hiç takılmadım şaşırdım kendime işte 2026 baskısı yeni deneme mat 34/4 fiz 12/2 kim 11/1 biyo 12/1 çıktı toplam 67 net geldi geçen haftaki 61 netten sonra bu sonuç bana acayip moral verdi çok mutluyum",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 34,
+        "yanlis": 4
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 67,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: ayraçlı + tutarlı toplamNet (33+11.5+10.75+11.75=67); aydın 3., 2026 baskısı ve geçen hafta tuzağı"
+  },
+  {
+    "metin": "ee robi bugün karekök 4. ayt sayısal denemesi biraz zordu açıkçası fizikte baya uğraştım zamanım gitti ama neyse işte doğrularım matematik 30 fizik 10 kimya 12 biyoloji 11 yanlışlarım matematik 6 fizik 3 kimya 1 biyoloji 2 çıktı 455 puan falan tutar diye tahmin ediyorum çok yoruldum bugün",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 6
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 10,
+        "yanlis": 3
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 11,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: doğrularım ... yanlışlarım ... + Robi; karekök 4. ve 455 puan tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün endemik 2. ayt sayısal denemesinde tersten giderek çözdüm biyolojiyle başladım baya rahatlattı beni açıkçası işte 12 doğru 1 yanlış biyoloji, 11 doğru 2 yanlış kimya, 10 doğru 2 yanlış fizik, 33 doğru 4 yanlış matematik geldi akşam 9da eve geldim valla pestilim çıktı ama çok memnunum",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: sonuç önce ders sonda; endemik 2. ve akşam 9da tuzağı"
+  },
+  {
+    "metin": "selam rabi nasılsın ya bugün 3D 6. ayt sayısal denemesinde baya iyi yaptım şükür sana anlatmadan uyumayayım dedim işte matematikten 36 doğru 2 yanlış fizikten 13 doğru 1 yanlış kimyadan 12 doğru 1 yanlış biyolojiden 13 doğru çıktı sıralamam 3 bin gelir mi sence kaydettin mi hepsini çok sağ ol",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 36,
+        "yanlis": 2
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 13,
+        "yanlis": 1
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 13,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY + sohbet (selam, nasılsın, kaydettin mi, sağ ol); 3D 6. ve 3 bin sıralama tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün acil 5. ayt sayısal denemesinde fizikte çok oyalandım biyoloji yapmadım valla vaktim yetmedi biraz sinir oldum kendime işte saat 13:00te bitmişti sınav matematik 31 doğru 5 yanlış fizik 11 doğru 2 yanlış kimya 12 doğru 1 yanlış çıktı yarın da biyoloji eksiklerimi kapatacağım artık",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 31,
+        "yanlis": 5
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: biyoloji yapmadım kayıt dışı; acil 5. ve 13:00te tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 5. ayt sayısal denemesinde dün fizik 8 doğruydu bugün 12 doğru 1 yanlış geldi resmen uçtum çok sevindim açıkçası işte matematikte 33 doğru 5 yanlış kimyada 12 doğru 1 yanlış biyolojide hepsi doğru çıktı akşam 8 buçukta kontrol ettim hepsini yorgunluğum bir anda geçti",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "fizik",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 33,
+        "yanlis": 5
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 12,
+        "yanlis": 1
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 13,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SAY: dün/bugün kıyası (dünkü 8 düşer, bugünkü 12/1) + Biyoloji hepsi doğru (13/0); bilgi sarmal 5. ve saat tuzağı"
+  },
+  {
+    "metin": "of rabi bugün 345 6. ayt sayısal denemesinde fiziğin doğrusunu yanlışını not almamışım sadece neti kalmış aklımda çok sinir oldum kendime işte matematik 32 doğru 5 yanlış fizik 10,5 net kimya 11 doğru 2 yanlış biyoloji 12 doğru 1 yanlış çıktı akşam saat 9da eve geldim başım ağrıyor",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 32,
+        "yanlis": 5
+      },
+      {
+        "dersId": "kimya",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (AYT-SAY): fizik 10,5 net (doğru/yanlış yok) sorulur, diğer 3 ders kalır"
+  },
+  {
+    "metin": "ya rabi bugün apotemi 4. ayt sayısal denemesinde yorgunluktan eksik söyledim galiba valla kafam çok dolu kusura bakma işte matematikten 30 doğru 6 yanlış fizikten 11 doğru 2 yanlış kimyadan 11 biyolojiden 12 doğru 1 yanlış geldi sınav 180 dakika sürdü resmen pestilim çıktı artık yatacağım",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 6
+      },
+      {
+        "dersId": "fizik",
+        "dogru": 11,
+        "yanlis": 2
+      },
+      {
+        "dersId": "biyoloji",
+        "dogru": 12,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (AYT-SAY): kimyadan 11 (tek çıplak sayı belirsiz) sorulur, diğer 3 ders kalır"
+  },
+  {
+    "metin": "ya rabi bugün kütüphanede bol bol soru çözdüm kafam şişti ama çok verimli geçti işte sabah 9dan 12ye kadar 3D kitabından 35 soru türev çözdüm 5 yanlış sonra 25 soru fizik çözdüm 4 yanlış bir de 20 soru kimya çözdüm 2 yanlış akşam olunca gerçekten çok yoruldum ama değdi",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SAY deneme kipinde günlük soru çözümü): yanlisYer soru"
+  },
+  {
+    "metin": "ee rabi bugün evde 5. föyden baya soru bitirdim açıkçası ellerim ağrıdı yazmaktan işte fizikten 24 soru kimyadan 26 soru biyolojiden 28 soru çözdüm bir de matematikten 30 soru daha çözdüm 6 yanlış çıktı 2026 baskısı yeni kitaptı çok beğendim yarın da kalanları hallederim artık",
+    "kip": "deneme",
+    "sablon": "ayt-say",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SAY): çoklu günlük soru zinciri + N soru daha çözdüm → yanlisYer soru"
+  },
+  {
+    "metin": "ya rabi bugün limit 3. ayt eşit ağırlık denemesine girdim valla 180 dakikalık sınavda baya yoruldum ama beklediğimden çok iyi geçti sevindim işte edebiyattan 20 doğru 3 yanlış matematikten 28 doğru 6 yanlış tarih 1 8 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış çıktı hedefim 62 netti çok yaklaştım",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 6
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu AYT-EA: limit 3., 180 dakika ve hedefim 62 netti tuzağı; 4 ders"
+  },
+  {
+    "metin": "ee rabia bugün 345 4. ayte eşit ağırlık denemesi açıklandı valla kalbim küt küt attı bakarken açıkçası edebiyat çok iyi gelmiş şaşırdım işte türkçeden yirmi bir doğru iki yanlış matematikten yirmi altı doğru beş yanlış tarihten dokuz doğru bir yanlış coğrafyadan beş doğru çıktı akşam 7de baktım çok mutlu oldum",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: Rabia, ayte, yazılı sayılar; EA'da türkçe→edebiyat, yalın tarih→tarih1, coğrafya→cografya1"
+  },
+  {
+    "metin": "of ruby bugün özdebir tg-8 ayt eşit ağırlık denemesi beni fena zorladı ya özellikle matematikte son 4 soruya yetişemedim moralim bozuldu biraz neyse işte edebi 19 doğru 4 yanlış matamatik 23 doğru 7 yanlış birinci tarih 8 doğru 2 yanlış birinci coğrafya 4 doğru 1 yanlış geldi geçen sefer 57 netti bugün düştüm",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 19,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 23,
+        "yanlis": 7
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 4,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-EA): Ruby, edebi, matamatik, birinci tarih/coğrafya; tg-8, son 4 soru ve geçen sefer tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 5. ayt eşit ağırlık denemesinde geometri çok kurtardı beni şükür işte matematik 22 doğru 5 yanlış geometri 7 doğru 1 yanlış edebiyat 21 doğru 2 yanlış tarih 1 9 doğru 1 yanlış coğrafya 1 full çıktı sıralamam 4 bin gelir mi acaba diye heyecanlandım baya",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 6
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: mat+geo birleşir (29/6), coğrafya 1 full (6/0); bilgi sarmal 5. ve 4 bin sıralama tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün 3D 3. ayt eşit ağırlık denemesinde sayıları karıştırarak okudum başta hemen düzelteyim kusura bakma çok yorgunum işte edebiyat 18 yok yok 21 doğru 2 yanlış matematik 26 doğru 5 yanlış pardon 28 doğru 4 yanlış tarih 1 8 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış geldi akşam 8de bitti",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-EA): 18 yok yok 21 ve 26d 5y pardon 28d 4y; 3D 3. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün apotemi 2. ayt eşit ağırlık denemesinde karneden net ve yanlış olarak okuyorum kusura bakma kafam çok dolu işte matematik 27 net 4 yanlış edebiyat 19,5 net 2 yanlış tarih 1 7,5 net 2 yanlış coğrafya 1 4,75 net 1 yanlış çıktı valla çok yoruldum ama harika gelmiş",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA net+yanlış (27net 4y=28/4, 19.5net 2y=20/2, 7.5net 2y=8/2, 4.75net 1y=5/1); apotemi 2. tuzağı"
+  },
+  {
+    "metin": "ee rabbi bugün 11. sınıf eşit ağırlık alan denemesine girdik valla 165 dakikada bitirdim biraz heyecanlıydım ama güzel geçti işte tde 20 doğru 3 yanlış matematik 24 doğru 6 yanlış tarih 1 8 doğru 2 yanlış coğrafya 1 5 doğru çıktı toplam 54,25 net geldi kendimle gerçekten gurur duyuyorum bugün",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 24,
+        "yanlis": 6
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 54.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: tde→edebiyat + tutarlı toplamNet (19.25+22.5+7.5+5=54.25); Rabbi, 11. sınıf ve 165 dk tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün özdebir tg-10 ayt eşit ağırlık denemesi açıklandı ama ders ders kırılımı yarın dağıtacaklarmış biraz sinir oldum beklemekten neyse toplamda 61,75 net yapmışım ortalamam 54 net civarıydı bu sefer baya aşmışım açıkçası çok sevindim akşam saat 9da öğrendim haberi keyfim yerine geldi",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 61.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: yalnız toplamNet (61.75); tg-10, ortalamam 54 net ve saat 9da tuzağı"
+  },
+  {
+    "metin": "of rabi bugün karekök 3. ayt eşit ağırlık denemesinde edebiyatta 2 boş bıraktım gerisi doğru tarih 1de 1 boş bıraktım gerisi doğru coğrafya 1 hepsi doğru matematikte 29 doğru 5 yanlış çıktı puanım 440 civarı tutar diye tahmin ediyorum açıkçası bütün yorgunluğuma değdi harika hissediyorum",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: boş+gerisi doğru (Edebiyat 24-2=22/0, Tarih1 10-1=9/0) + hepsi doğru (Coğ1 6/0); karekök 3. ve 440 puan tuzağı"
+  },
+  {
+    "metin": "ya robi bugün 7 iklim 4. ayt eşit ağırlık denemesi çok akıcıydı hiç bunalmadım şükür işte ede biyat 21 doğru 3 yanlış mat 30 doğru 4 yanlış tarih-1 9 doğru 1 yanlış cografiya bir 5 doğru 1 yanlış çıktı akşam 8 buçukta baktım sonuçlara valla çok mutlu oldum yarın da tyt var bakalım",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 30,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-EA): Robi, ede biyat, tarih-1, cografiya bir; 7 iklim 4. ve 8 buçuk saati tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün hızlıca yazayım dedim valla gözlerim kapanıyor çok uykum var işte palme 2. ayt eşit ağırlık denemesi edb 19/4 mat 27/6 tar 1 8/2 cog 1 5/1 çıktı geçen haftaki 51 netten sonra baya toparlamışım açıkçası içim çok rahatladı iyi geceler şimdiden",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 19,
+        "yanlis": 4
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 6
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA kısa ayraçlı (edb 19/4, tar 1 8/2, cog 1 5/1); palme 2. ve geçen hafta tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün arkadaşım 65 net yapmış deyince biraz stres oldum ama benimki de gayet güzel gelmiş şükür işte limit 5. ayt eşit ağırlık denemesi edebiyat 22 doğru 2 yanlış matematik 28 doğru 4 yanlış tarih 1 9 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış toplam 62 net geldi çok sevindim",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 28,
+        "yanlis": 4
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 62,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: tutarlı toplamNet (21.5+27+8.75+4.75=62); arkadaşım 65 net ve limit 5. tuzağı"
+  },
+  {
+    "metin": "selam rabi nasılsın ya bugün 345 6. ayt eşit ağırlık denememiz açıklandı heyecandan hemen sana söyledim işte edebiyat 20 doğru 2 yanlış matematik 25 doğru 5 yanlış tarih 1 8 doğru 1 yanlış coğrafya 1 6 doğru çıktı kaydettin mi hepsini sence iyi mi teşekkür ederim şimdiden",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 25,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA + sohbet (selam, nasılsın, kaydettin mi, teşekkür); 345 6. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 7. ayt eşit ağırlık denemesinde tersten giderek çözdüm baya iyi geldi açıkçası işte 5 doğru 1 yanlış coğrafya 1, 9 doğru 1 yanlış tarih 1, 21 doğru 3 yanlış edebiyat, 27 doğru 5 yanlış matematik geldi sınav 170 dakika sürdü kafam şişti ama çok memnunum",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: sonuç önce numaralı ders sonda (coğrafya 1, tarih 1); bilgi sarmal 7. ve 170 dakika tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün orijinal 4. ayt eşit ağırlık denemesi vardı doğruları ve yanlışları sırayla söyleyeyim kafam çok dağınık çünkü işte edebiyat 21 doğru matematik 29 doğru tarih 1 8 doğru coğrafya 1 5 doğru yanlışlar sırayla 2 5 2 1 çıktı akşam 9da eve geldim pestilim çıktı valla",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 29,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: sırayla yanlışlar listesi (2, 5, 2, 1); orijinal 4. ve akşam 9da tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 3D 4. ayt eşit ağırlık denemesinde dün edebiyat 16 doğruydu bugün 21 doğru 2 yanlış geldi çok sevindim açıkçası işte matematikte 27 doğru 5 yanlış tarih 1 9 doğru 1 yanlış coğrafya 1 5 doğru çıktı 2026 baskısı yeni deneme setinden çözdüm soruları şahaneydi",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: dün edebiyat 16 doğruydu bugün 21/2 kıyası; 3D 4. ve 2026 baskısı tuzağı"
+  },
+  {
+    "metin": "ee rabiya bugün hız ve renk 2. ayt eşit ağırlık denemesi çok güzel geçti ya hiç strese girmedim şükür işte edebiyattan 20 doğru 3 yanlış matematikten 26 doğru 5 yanlış bunun 6 doğrusu geometriden tarih 1 8 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış çıktı yüzde 1,5 dilimdeyim herhalde çok mutluyum",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "matematik",
+        "dogru": 26,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-EA: Rabiya + geometri alt kırılımı eklenmez; hız ve renk 2. ve yüzde 1,5 dilim tuzağı"
+  },
+  {
+    "metin": "of rabi bugün limit 6. ayt eşit ağırlık denemesinde edebiyatın doğrusunu yanlışını yazmayı unutmuşum sadece neti duruyor kafamda sinir oldum kendime işte edebiyat 18,5 net matematik 27 doğru 5 yanlış tarih 1 8 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış geldi akşam saat 8 oldu çok yorgunum",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "matematik",
+        "dogru": 27,
+        "yanlis": 5
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (AYT-EA): edebiyat 18,5 net (doğru/yanlış yok) sorulur, diğer 3 ders kalır"
+  },
+  {
+    "metin": "ya rabi bugün 345 7. ayt eşit ağırlık denemesi açıklandı ama aceleyle eksik yazdım galiba gözlerim çok ağrıyor çünkü işte edebiyat 21 doğru 2 yanlış matematik 29 doğru 4 tarih 1 9 doğru 1 yanlış coğrafya 1 5 doğru çıktı yarın sabah bakıp düzeltirim artık çok uykum geldi",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (AYT-EA): matematik 29 doğru 4 (etiketsiz ikinci sayı belirsiz) sorulur"
+  },
+  {
+    "metin": "ya rabi bugün evde baya soru bankasından çalıştım ya açıkçası kafam şişti ama çok verimliydi işte sabah 10dan 12ye kadar limit yayınlarından edebiyattan 36 soru çözdüm 4 yanlış sonra matematikten 40 soru çözdüm 7 yanlış bir de tarihten 24 soru çözdüm 2 yanlış gerçekten çok yoruldum bugün",
+    "kip": "deneme",
+    "sablon": "ayt-ea",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-EA deneme kipinde günlük soru çözümü): yanlisYer soru"
+  },
+  {
+    "metin": "ya rabi bugün limit 4. ayt sözel denemesine girdim valla 180 dakikalık sınavda gözlerim yoruldu ama çok iyi geçti sevindim işte edebiyat 21 doğru 2 yanlış tarih 1 8 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış tarih 2 9 doğru 2 yanlış coğrafya 2 9 doğru 1 yanlış felsefe 10 doğru 2 yanlış din 5 doğru 1 yanlış çıktı",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu AYT-SOZ: tüm 7 sözel dersi (tarih 1/2, coğrafya 1/2); limit 4. ve 180 dakika tuzağı"
+  },
+  {
+    "metin": "ee rabia bugün dershanede 7 iklim 3. ayte sözel denemesi olduk valla çok uzun sürdü sırtım ağrıdı ama keyifliydi işte edebiyattan yirmi doğru üç yanlış birinci tarih dokuz doğru bir yanlış birinci coğrafya beş doğru ikinci tarih sekiz doğru iki yanlış ikinci coğrafya dokuz doğru iki yanlış felsefeden on doğru bir yanlış dinden beş doğru çıktı",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-SOZ): Rabia, ayte, yazılı sayılar, birinci/ikinci tarih ve coğrafya; 7 iklim 3. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 5. ayt sözel denemesinde felsefe grubu alt dallarını ayrı ayrı saydım söyleyeyim hemen valla kafam şişti biraz işte edebiyat 22 doğru 1 yanlış tarih 1 9 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış psikoloji 3 doğru 1 yanlış sosyoloji 3 doğru 1 yanlış mantık 2 doğru felsefe 2 doğru din full çıktı akşam 7de bitti",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: psikoloji+sosyoloji+mantık+felsefe felsefe altında toplanır (10/2), din full (6/0); bilgi sarmal 5. ve saat tuzağı"
+  },
+  {
+    "metin": "of ruby bugün özdebir tg-7 ayt sözel denemesinde tarih 2 baya kazıktı sinir oldum biraz ama öbürleri çok iyi geldi şükür işte edebiyat 20 doğru 3 yanlış tarih-1 9 doğru 1 yanlış coğ 1 5 doğru tarih-2 7 doğru 3 yanlış coğ 2 10 doğru 1 yanlış felsefe 10 doğru 2 yanlış din 5 doğru 1 yanlış hedefim 65 netti yaklaştım",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 7,
+        "yanlis": 3
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: Ruby, tarih-1/2, coğ 1/2 kısaltmaları; tg-7 ve hedefim 65 netti tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 345 3. ayt sözel denemesi çok rahat geçti açıkçası hiç panik olmadım işte sosyal bilimler 1 testinde edebiyat 21 doğru 2 yanlış tarih 9 doğru 1 yanlış coğrafya 5 doğru 1 yanlış sosyal bilimler 2 testinde tarih 10 doğru 1 yanlış coğrafya 9 doğru 2 yanlış felsefe 11 doğru 1 yanlış din 6 doğru çıktı çok mutluyum",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: sosyal bilimler 1/2 test başlıkları numarasız tarih/coğrafyayı 1/2ye bağlar; 345 3. tuzağı"
+  },
+  {
+    "metin": "ya rabbi bugün 3D 4. ayt sözel denemesinde optiğe bakarken çok heyecanlandım açıkçası beklediğimden yüksek gelmiş işte Tarih-I 9 doğru 1 yanlış Tarih-II 10 doğru 1 yanlış Coğrafya-I 5 doğru 1 yanlış Coğrafya-II 9 doğru 2 yanlış edebiyat 22 doğru 2 yanlış felsefe 11 doğru 1 yanlış din 6 doğru çıktı çok sevindim",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: Roma rakamlı Tarih-I/II ve Coğrafya-I/II + Rabbi; 3D 4. tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün apotemi 3. ayt sözel denemesinde çok yoruldum vallahi başım çatlıyor işte karneden net ve yanlış olarak söylüyorum edebiyat 19,5 net 2 yanlış tarih 1 7,5 net 2 yanlış coğrafya 1 4,75 net 1 yanlış tarih 2 8,5 net 2 yanlış coğrafya 2 8,5 net 2 yanlış felsefe 9,5 net 2 yanlış din 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: net+yanlış hesabı 6 derste (20/2, 8/2, 5/1, 9/2, 9/2, 10/2); apotemi 3. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün limit 5. ayt sözel denemesinde kendimi baya kaptırdım hiç sıkılmadım şükür işte 1. tarih 9 doğru 1 yanlış 2. tarih 10 doğru 1 yanlış 1. coğrafya 5 doğru 2. coğrafya 9 doğru 1 yanlış edebiyat 21 doğru 2 yanlış felsefe 10 doğru 2 yanlış din 6 doğru akşam saat 8de baktım harika geldi",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: noktalı sıra (1. tarih, 2. tarih, 1. coğrafya, 2. coğrafya); limit 5. ve saat tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün karekök 2. ayt sözel denemesinde tarih 2nin hepsi doğru çıktı vallahi çok sevindim açıkçası beklemiyordum işte edebiyat 20 doğru 3 yanlış tarih 1 8 doğru 2 yanlış coğrafya 1 5 doğru 1 yanlış coğrafya 2 10 doğru 1 yanlış felsefe 11 doğru 1 yanlış din 5 doğru 1 yanlış sıralamam 2 bin gelir herhalde",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "tarih2",
+        "dogru": 11,
+        "yanlis": 0
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: tarih 2nin hepsi doğru (11/0); karekök 2. ve 2 bin sıralama tuzağı"
+  },
+  {
+    "metin": "ya robi bugün palme 4. ayt sözel denemesinde biraz karıştırdım başta hemen düzelteyim kusura bakma çok yorgunum çünkü işte edebiyat 19 yok yok 21 doğru 2 yanlış tarih 1 9 doğru 1 yanlış tarih 2 8 doğru 2 yanlış değil 9 doğru 1 yanlış coğrafya 1 5 doğru coğrafya 2 9 doğru 2 yanlış felsefe 10 doğru 1 yanlış din 5 doğru 1 yanlış",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "kendini düzeltme (AYT-SOZ): 19 yok yok 21 ve 8d 2y değil 9d 1y + Robi; palme 4. tuzağı"
+  },
+  {
+    "metin": "of rabiya bugün 7 iklim 5. ayt sözel denemesi çok yorucu geçti valla gözlerim acıdı okumaktan işte edebiyet 20 doğru 3 yanlış tarih 1 8 doğru 2 yanlış cografiya bir 5 doğru 1 yanlış tarih 2 9 doğru 2 yanlış cografiya iki 9 doğru 1 yanlış felsafe 10 doğru 2 yanlış dinkültürü 5 doğru 1 yanlış akşam 9da bitti",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 3
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (AYT-SOZ): Rabiya, edebiyet, cografiya bir/iki, felsafe, dinkültürü; 7 iklim 5. ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün özdebir tg-11 ayt sözel sonuçlarım açıklandı valla daha ders dağılımına bakamadım karnemi yarın vereceklermiş biraz meraklandım açıkçası ama genel toplamı gördüm sistemde işte sözel toplam 63,25 net yapmışım geçen denemem 58 netti baya yükselmişim akşam saat 8de öğrendim çok sevindim gerçekten",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 63.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: yalnız toplamNet (63.25); tg-11, geçen denemem 58 netti ve saat 8de tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün bilgi sarmal 6. ayt sözel denemesinde tersten giderek çözdüm dinle başladım çok iyi geldi açıkçası işte 5 doğru 1 yanlış din, 10 doğru 1 yanlış felsefe, 9 doğru 2 yanlış coğrafya 2, 9 doğru 1 yanlış tarih 2, 5 doğru 1 yanlış coğrafya 1, 8 doğru 2 yanlış tarih 1, 21 doğru 2 yanlış edebiyat çıktı",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: sonuç önce numaralı ders sonda (din, felsefe, coğ2, tarih2, coğ1, tarih1, edebiyat); bilgi sarmal 6. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 11. sınıf sözel sınıfı denemesine girdik valla daha yeni başlıyoruz ama çok keyif aldım açıkçası işte 150 dakikada bitirdim edebiyat 20 doğru 2 yanlış tarih 1 8 doğru 2 yanlış coğrafya 1 5 doğru 1 yanlış tarih 2 9 doğru 1 yanlış coğrafya 2 8 doğru 2 yanlış felsefe 9 doğru 2 yanlış din 5 doğru 1 yanlış geldi",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 20,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 8,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "11. sınıf sözel okul denemesi (AYT-SOZ); 11. sınıf ve 150 dakikada bitirdim tuzağı"
+  },
+  {
+    "metin": "selam rabi nasılsın ya bugün 345 5. ayt sözel denemesinde harika yaptım kendimle çok gurur duyuyorum sana hemen anlatayım dedim işte edebiyat 22 doğru 2 yanlış tarih 1 9 doğru 1 yanlış coğrafya 1 6 doğru tarih 2 10 doğru 1 yanlış coğrafya 2 10 doğru 1 yanlış felsefe 11 doğru 1 yanlış din 6 doğru toplam 72,5 net kaydettin mi sağ ol",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 72.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ + sohbet + tutarlı toplamNet (21.5+8.75+6+9.75+9.75+10.75+6=72.5); 345 5. tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün limit 6. ayt sözel denemesi çok hızlı geçti açıkçası saat 10da başladık öğlene kadar bitti işte edebiyat 21/2 tarih 1 8/1 coğ 1 5/1 tarih 2 9/2 coğ 2 9/1 felsefe 10/1 din 5/0 çıktı puanım 460 falan tutar diye tahmin ediyorum gerçekten çok mutlu oldum",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 8,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 0
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ ayraçlı kısa yazım; limit 6., saat 10da ve 460 puan tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün hız ve renk 3. ayt sözel denemesinde edebiyatta 2 boş bıraktım gerisi doğru coğrafya 1 full din full tarih 1 9 doğru 1 yanlış tarih 2 9 doğru 2 yanlış coğrafya 2 10 doğru 1 yanlış felsefe 10 doğru 2 yanlış çıktı 2026 baskısı setten çözdüm baya kaliteliydi",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 0
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "din",
+        "dogru": 6,
+        "yanlis": 0
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 9,
+        "yanlis": 2
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: edebiyat 2 boş gerisi doğru (22/0), coğrafya 1 full (6/0), din full (6/0); hız ve renk 3. ve 2026 tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 3D 5. ayt sözel denemesinde geçen deneme edebiyat 17 doğruydu bu sefer 22 doğru 2 yanlış geldi resmen havalara uçtum işte tarih 1 9 doğru 1 yanlış coğrafya 1 5 doğru 1 yanlış tarih 2 10 doğru 1 yanlış coğrafya 2 9 doğru 1 yanlış felsefe 11 doğru 1 yanlış din 5 doğru 1 yanlış çıktı akşam 8de anca bitti",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 22,
+        "yanlis": 2
+      },
+      {
+        "dersId": "tarih1",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya1",
+        "dogru": 5,
+        "yanlis": 1
+      },
+      {
+        "dersId": "tarih2",
+        "dogru": 10,
+        "yanlis": 1
+      },
+      {
+        "dersId": "cografya2",
+        "dogru": 9,
+        "yanlis": 1
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 11,
+        "yanlis": 1
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "AYT-SOZ: geçen deneme edebiyat 17 doğruydu bu sefer 22/2 kıyası; 3D 5. ve akşam 8de tuzağı"
+  },
+  {
+    "metin": "of rabi bugün bilgi sarmal 7. ayt sözel denemesinde yorgunluktan numarasını söylemeyi unuttum galiba valla başım çok ağrıyor işte edebiyat 21 doğru 2 yanlış tarih 8 doğru 1 yanlış felsefe 10 doğru 2 yanlış din 5 doğru 1 yanlış çıktı akşam saat 9 oldu artık dinleneceğim yarın bakarım tekrar",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [
+      {
+        "dersId": "edebiyat",
+        "dogru": 21,
+        "yanlis": 2
+      },
+      {
+        "dersId": "felsefe",
+        "dogru": 10,
+        "yanlis": 2
+      },
+      {
+        "dersId": "din",
+        "dogru": 5,
+        "yanlis": 1
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": true,
+    "yanlisYer": null,
+    "not": "kısmi anlaşılmayan (AYT-SOZ): yalın tarih iki teste (tarih1/tarih2) gidebildiği için belirsiz, diğer 3 ders kalır"
+  },
+  {
+    "metin": "ya rabi bugün kütüphanede baya soru çözdüm ya gözlerim ağrıdı okumaktan ama çok verimli oldu işte 7 iklim kitabından tarihten 35 soru çözdüm 4 yanlış sonra coğrafyadan 28 soru çözdüm 2 yanlış bir de felsefeden 22 soru çözdüm 1 yanlış akşam 8 buçukta çıktım eve geldim çok yoruldum",
+    "kip": "deneme",
+    "sablon": "ayt-soz",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (AYT-SOZ deneme kipinde günlük soru çözümü): yanlisYer soru"
+  },
+  {
+    "metin": "ya rabi bugün 3D 4. ydt denemesine girdim valla 120 dakikalık sınavda okuma parçaları baya uzundu gözlerim yoruldu açıkçası ama sonuna kadar dayandım işte ingilizceden 68 doğru 8 yanlış 4 boş çıktı geçen denemem 61 netti bu sefer baya yükselmişim kendimle gerçekten çok gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "gün sonu YDT: 3D 4., 120 dakika ve geçen denemem 61 netti tuzağı; ingilizce → ydt 68/8"
+  },
+  {
+    "metin": "ee rabia bugün dershanede limit 3. yede te denemesine girdik açıkçası paragraf soruları baya düşündürücüydü biraz gerildim ama güzel çıktı işte yabancı dilden altmış dokuz doğru yedi yanlış yaptım akşam 6 buçukta açıklandı sonucu görünce bütün yorgunluğum bir anda uçup gitti çok sevindim",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 69,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması (YDT): Rabia, yede te, yazılı sayılar; limit 3. ve 6 buçuk saati tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 345 5. ydt denemesini bölüm bölüm analiz ettim söyleyeyim hemen valla kafam şişti ama çok faydalı oldu işte kelime kısmında 3 yanlış gramerde 2 yanlış paragrafta 4 yanlış toplam 68 doğru çıktı hedefim 70 netti baya yaklaştım açıkçası kendimi çok iyi hissediyorum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 9
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT alt bölüm yanlışları toplanır (3+2+4=9 yanlış, 68 doğru); 345 5. ve hedef tuzağı"
+  },
+  {
+    "metin": "of ruby bugün özdebir tg-6 yedete denemesi beni biraz zorladı ya özellikle çeviri sorularında şıkları seçerken çok zorlandım sinir oldum neyse işte vocabulary 16 doğru 2 yanlış grammar 14 doğru 2 yanlış reading 19 doğru 3 yanlış çeviri 11 doğru 1 yanlış diyalog 9 doğru 1 yanlış çıktı akşam 8de bitti",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 69,
+        "yanlis": 9
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT alt bölümleri (vocabulary+grammar+reading+çeviri+diyalog = 69/9); Ruby, yedete, tg-6 ve saat tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün bilgi sarmal 2. ydt denemesinde kelime bilgisinde 2 yanlış dil bilgisinde 3 yanlış okumada 4 yanlış gerisi doğru çıktı valla 110 dakikada bitirdim son derece akıcıydı çok sevindim açıkçası sıralamam 3 bin gelir mi acaba diye heyecanlanıp duruyorum bütün akşam",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 71,
+        "yanlis": 9
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT bölüm yanlışları + gerisi doğru (80-2-3-4=71 doğru, 9 yanlış); bilgi sarmal 2., 110 dk ve 3 bin tuzağı"
+  },
+  {
+    "metin": "ee rabi bugün 3D 6. ydt denemesinin karnesinden net ve yanlış olarak okuyorum kusura bakma gözlerim çok yoruldu işte ydt 65,5 net 6 yanlış çıktı geçen hafta 61 netti bu sefer baya iyi gelmiş açıkçası bütün stresim azaldı yarın yanlışlarımı tek tek inceleyeceğim",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 67,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 65.5,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT net+yanlış (65.5 + 6/4 = 67 doğru, 6 yanlış); 3D 6. ve geçen hafta 61 netti tuzağı; tek dersli YDT'de söylenen net toplam nettir (62 #13)"
+  },
+  {
+    "metin": "ya rabbi bugün 11. sınıf dil denememiz açıklandı valla dershanede hoca tebrik edince çok utandım ama aşırı mutlu oldum işte ydt netim 71,25 net çıktı ortalamam 65 net civarıydı bu sefer baya aşmışım akşam 7 buçukta eve gelip hemen sana haber vereyim dedim",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 71.25,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT yalnız toplamNet (71.25); Rabbi, 11. sınıf, ortalamam 65 net ve 7 buçuk saati tuzağı"
+  },
+  {
+    "metin": "şey rabi bugün limit 4. ydt denemesinde başta karıştırarak okudum karneden hemen düzelteyim valla çok uykusuzum kusura bakma bütün gün dershanede kaldım yoruldum işte ydt 64/10 değil 68/7 çıktı puanım 475 falan olur diye tahmin ediyorum çok sevindim açıkçası akşam saat 9da bitti artık dinlenmeye geçiyorum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 68,
+        "yanlis": 7
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT düzeltmeden sonra ayraç (64/10 değil 68/7); limit 4., 475 puan ve saat tuzağı"
+  },
+  {
+    "metin": "ya robi bugün apotemi 3. yedet denemesinde baya zorlandım ya özellikle cümle tamamlama soruları çok oyaladı son 3 soruya yetişemedim biraz üzüldüm neyse işte inglizce 66 yok yok 70 doğru 6 yanlış geldi yine de çok iyi sonuç açıkçası biraz rahatladım oh be",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 70,
+        "yanlis": 6
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "dikte bozulması + düzeltme (YDT): Robi, yedet, inglizce, 66 yok yok 70; apotemi 3. ve son 3 soru tuzağı"
+  },
+  {
+    "metin": "of rabi bugün özdebir tg-9 ydt denemesinin sonucu geldi akşam saat 8de baktım telefonda valla ellerim titredi heyecandan işte ydt netim 64,5 yok pardon 68,75 net çıktı arkadaşım 66 net yapmış ben geçmişim çok keyifli bir akşam oldu gerçekten kendimle gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": 68.75,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT ondalık düzeltme (64,5 yok pardon 68,75 net); tg-9, saat 8 ve arkadaşım 66 net tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün 345 7. ydt denemesinde acayip akıcı çözdüm ya hiç takılmadım gerçekten çok şaşırdım kendime akşam eve gelince de hemen kontrol ettim işte 2026 baskısı yeni denemeydi ingilizce 72 doğru 4 yanlış toplam 71 net çıktı yüzde 0,5e girerim herhalde bu gidişle vallahi çok mutluyum bütün emeklerime değiyor",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 72,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [],
+    "toplamNet": 71,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT: D/Y + tutarlı toplamNet (72 - 4/4 = 71); 345 7., 2026 baskısı ve yüzde 0,5e tuzağı"
+  },
+  {
+    "metin": "ee rabiya bugün 3D 5. ydt denemesi çok güzel geçti açıkçası hiç stres yapmadım işte cümle tamamlama 8 doğru 2 yanlış çeviri 11 doğru 1 yanlış okuma 14 doğru 2 yanlış diğer bölümler 38 doğru 3 yanlış çıktı akşam 7de eve geldim kafam çok rahat bugün",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 71,
+        "yanlis": 8
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT bölüm adları + diğer bölümler toplamı (8+11+14+38=71, 2+1+2+3=8); Rabiya, 3D 5. ve saat tuzağı"
+  },
+  {
+    "metin": "selam rabi nasılsın iyi akşamlar ya bugün bilgi sarmal 4. ydt denemesinde ingilisce 70 doğru 5 yanlış yaptım geçen denemeden çok daha iyi geldi açıkçası havalara uçtum sevinçten kaydettin mi hepsini sence sıralamam 4 bin gelir mi çok teşekkür ederim iyi geceler",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 70,
+        "yanlis": 5
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT + sohbet (selam, nasılsın, kaydettin mi, teşekkür, iyi geceler) + ingilisce; bilgi sarmal 4. ve 4 bin tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün limit ydt 6 deneme 73 4 çıktı valla o kadar şaşırdım ki iki kere kontrol ettim optiği hatalı mı okudum diye neyse ki aynen öyleymiş işte hedefim 70 netti baya geçmişim akşam 9 buçukta anca sakinleştim kendimle gerçekten çok gurur duyuyorum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [
+      {
+        "dersId": "ydt",
+        "dogru": 73,
+        "yanlis": 4
+      }
+    ],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": null,
+    "not": "YDT sınav numarası (limit ydt 6 deneme 73 4 → 73/4); iki kere, hedefim 70 netti ve 9 buçuk tuzağı"
+  },
+  {
+    "metin": "ya rabi bugün evde baya soru bankasından çalıştım valla gözlerim yoruldu okumaktan ama çok faydalı oldu işte sabah 10dan 12ye kadar ingilizceden 60 soru çözdüm 6 yanlış sonra 30 soru kelime çözdüm 2 yanlış bir de 25 soru gramer çözdüm 3 yanlış akşam olunca gerçekten çok yoruldum",
+    "kip": "deneme",
+    "sablon": "ydt",
+    "deneme": [],
+    "toplu": [],
+    "toplamNet": null,
+    "anlasilmayanVar": false,
+    "yanlisYer": "soru",
+    "not": "kip dışı (YDT deneme kipinde günlük soru çözümü): yanlisYer soru"
+  }
+]

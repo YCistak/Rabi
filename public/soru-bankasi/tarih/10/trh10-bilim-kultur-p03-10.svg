@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 262" width="560" height="262" font-family="Nunito, sans-serif">
+  <rect width="560" height="262" fill="#ffffff"/>
+  <line x1="32" y1="129" x2="529" y2="129" stroke="#222222" stroke-width="1.6"/>
+  <polygon points="529,125 537,129 529,133" fill="#222222"/>
+  <g stroke="#6b7480" stroke-width="1.4">
+    <line x1="78" y1="129" x2="78" y2="108"/>
+    <line x1="159" y1="129" x2="159" y2="154"/>
+    <line x1="469.5" y1="129" x2="469.5" y2="108"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="78" cy="129" r="4"/>
+    <circle cx="159" cy="129" r="4"/>
+    <circle cx="469.5" cy="129" r="4"/>
+  </g>
+  <g fill="#eef5fb">
+    <rect x="23" y="16" width="224" height="92" rx="4"/>
+    <rect x="64" y="154" width="224" height="92" rx="4"/>
+    <rect x="313" y="16" width="224" height="92" rx="4"/>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="39" y="41" font-weight="700">1470 · İstanbul</text>
+    <text x="39" y="64">Fatih Külliyesi</text>
+    <text x="39" y="87">Medrese ve darüşşifa</text>
+    <text x="80" y="179" font-weight="700">1488 · Edirne</text>
+    <text x="80" y="202">II. Bayezid Külliyesi</text>
+    <text x="80" y="225">Medrese ve darüşşifa</text>
+    <text x="329" y="41" font-weight="700">1557 · İstanbul</text>
+    <text x="329" y="64">Süleymaniye Külliyesi</text>
+    <text x="329" y="87">Medrese ve darüşşifa</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 268" width="560" height="268" font-family="Nunito, sans-serif">
+  <rect width="560" height="268" fill="#ffffff"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="280" y="25" font-weight="700">Seçilmiş bölgelerin siyasi yönetimi</text>
+    <text x="141" y="56" font-weight="700">1683 öncesi</text>
+    <text x="419" y="56" font-weight="700">1699 Karlofça sonrası</text>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.2">
+    <rect x="16" y="68" width="250" height="156" rx="8"/>
+    <rect x="294" y="68" width="250" height="156" rx="8"/>
+  </g>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4">
+    <rect x="150" y="83" width="103" height="34" rx="7"/>
+    <rect x="84" y="126" width="105" height="34" rx="7"/>
+    <rect x="36" y="176" width="103" height="34" rx="7"/>
+  </g>
+  <g fill="#ffffff" stroke="#c8642a" stroke-width="1.4">
+    <rect x="428" y="83" width="103" height="43" rx="7"/>
+    <rect x="362" y="129" width="105" height="43" rx="7"/>
+    <rect x="314" y="175" width="103" height="43" rx="7"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="15" font-weight="700">
+    <text x="201" y="105">Podolya</text>
+    <text x="136" y="148">Erdel</text>
+    <text x="87" y="198">Mora</text>
+    <text x="479" y="100">Podolya</text>
+    <text x="414" y="146">Erdel</text>
+    <text x="365" y="192">Mora</text>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="13">
+    <text x="479" y="117">Lehistan</text>
+    <text x="414" y="163">Avusturya</text>
+    <text x="365" y="209">Venedik</text>
+  </g>
+  <rect x="30" y="238" width="15" height="15" rx="3" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="54" y="250" fill="#222222" font-size="13">Osmanlı egemenlik alanı</text>
+  <text x="533" y="250" fill="#222222" font-size="13" text-anchor="end">Şematik gösterim</text>
+</svg>

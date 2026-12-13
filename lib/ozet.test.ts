@@ -370,3 +370,12 @@ describe('yazı yardımcıları', () => {
     expect(ondalikYuzdeYaz(0.07)).toBe("%7'si")
   })
 })
+
+
+it('uzun geçmişte ilk değil son 24 tamamlanmış ayı alır', () => {
+  const aylar = arsivdeEksikAylar({}, '2024-08-20', '2026-12-01')
+  expect(aylar).toHaveLength(24)
+  expect(aylar[0]).toBe('2024-12')
+  expect(aylar.at(-1)).toBe('2026-11')
+  expect(aylar).not.toContain('2026-12')
+})

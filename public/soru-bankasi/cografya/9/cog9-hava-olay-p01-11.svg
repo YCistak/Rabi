@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 370" width="560" height="370" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#222222"/></marker>
+</defs>
+<rect width="560" height="370" fill="#ffffff"/>
+<text x="20" y="28" font-size="15" font-weight="700" fill="#222222">Yarın sabah için hava tahmini (şematik)</text>
+<rect x="20" y="45" width="380" height="290" rx="28" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<line x1="370" y1="112" x2="370" y2="76" stroke="#222222" stroke-width="1.8" marker-end="url(#ok)"/>
+<text x="370" y="128" font-size="13" fill="#222222" text-anchor="middle">Kuzey</text>
+<g stroke="#6b7480" stroke-width="2" stroke-linecap="round">
+<line x1="84" y1="97" x2="116" y2="97"/>
+<line x1="84" y1="105" x2="116" y2="105"/>
+<line x1="84" y1="113" x2="116" y2="113"/>
+</g>
+<text x="100" y="147" font-size="15" fill="#222222" text-anchor="middle">K   −1 °C</text>
+<path d="M282 113 L318 113 A7.5 7.5 0 0 0 314 99 A10 10 0 0 0 296 93 A12.5 12.5 0 0 0 282 113 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<g stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round">
+<line x1="291" y1="118" x2="288" y2="128"/>
+<line x1="301" y1="118" x2="298" y2="128"/>
+<line x1="311" y1="118" x2="308" y2="128"/>
+</g>
+<text x="300" y="147" font-size="15" fill="#222222" text-anchor="middle">L   5 °C</text>
+<circle cx="200" cy="190" r="9" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+<g stroke="#c8642a" stroke-width="1.6" stroke-linecap="round">
+<line x1="212" y1="190" x2="217" y2="190"/>
+<line x1="188" y1="190" x2="183" y2="190"/>
+<line x1="200" y1="178" x2="200" y2="173"/>
+<line x1="200" y1="202" x2="200" y2="207"/>
+<line x1="208.5" y1="181.5" x2="212" y2="178"/>
+<line x1="191.5" y1="181.5" x2="188" y2="178"/>
+<line x1="208.5" y1="198.5" x2="212" y2="202"/>
+<line x1="191.5" y1="198.5" x2="188" y2="202"/>
+</g>
+<text x="200" y="232" font-size="15" fill="#222222" text-anchor="middle">M   −6 °C</text>
+<path d="M82 268 L118 268 A7.5 7.5 0 0 0 114 254 A10 10 0 0 0 96 248 A12.5 12.5 0 0 0 82 268 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<g stroke="#1f5fa8" stroke-width="1.6" stroke-linecap="round">
+<line x1="88" y1="274" x2="94" y2="280"/>
+<line x1="94" y1="274" x2="88" y2="280"/>
+<line x1="98" y1="281" x2="104" y2="287"/>
+<line x1="104" y1="281" x2="98" y2="287"/>
+<line x1="108" y1="274" x2="114" y2="280"/>
+<line x1="114" y1="274" x2="108" y2="280"/>
+</g>
+<text x="100" y="312" font-size="15" fill="#222222" text-anchor="middle">N   −3 °C</text>
+<path d="M282 268 L318 268 A7.5 7.5 0 0 0 314 254 A10 10 0 0 0 296 248 A12.5 12.5 0 0 0 282 268 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<g stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round">
+<line x1="291" y1="273" x2="288" y2="283"/>
+<line x1="301" y1="273" x2="298" y2="283"/>
+<line x1="311" y1="273" x2="308" y2="283"/>
+</g>
+<text x="300" y="312" font-size="15" fill="#222222" text-anchor="middle">P   1 °C</text>
+<text x="420" y="70" font-size="15" font-weight="700" fill="#222222">Lejant</text>
+<circle cx="445" cy="100" r="9" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+<g stroke="#c8642a" stroke-width="1.6" stroke-linecap="round">
+<line x1="457" y1="100" x2="462" y2="100"/>
+<line x1="433" y1="100" x2="428" y2="100"/>
+<line x1="445" y1="88" x2="445" y2="83"/>
+<line x1="445" y1="112" x2="445" y2="117"/>
+<line x1="453.5" y1="91.5" x2="457" y2="88"/>
+<line x1="436.5" y1="91.5" x2="433" y2="88"/>
+<line x1="453.5" y1="108.5" x2="457" y2="112"/>
+<line x1="436.5" y1="108.5" x2="433" y2="112"/>
+</g>
+<text x="475" y="105" font-size="14" fill="#222222">Güneşli</text>
+<path d="M427 158 L463 158 A7.5 7.5 0 0 0 459 144 A10 10 0 0 0 441 138 A12.5 12.5 0 0 0 427 158 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<g stroke="#1f5fa8" stroke-width="1.8" stroke-linecap="round">
+<line x1="436" y1="163" x2="433" y2="173"/>
+<line x1="446" y1="163" x2="443" y2="173"/>
+<line x1="456" y1="163" x2="453" y2="173"/>
+</g>
+<text x="475" y="160" font-size="14" fill="#222222">Yağmurlu</text>
+<path d="M427 213 L463 213 A7.5 7.5 0 0 0 459 199 A10 10 0 0 0 441 193 A12.5 12.5 0 0 0 427 213 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+<g stroke="#1f5fa8" stroke-width="1.6" stroke-linecap="round">
+<line x1="433" y1="219" x2="439" y2="225"/>
+<line x1="439" y1="219" x2="433" y2="225"/>
+<line x1="443" y1="226" x2="449" y2="232"/>
+<line x1="449" y1="226" x2="443" y2="232"/>
+<line x1="453" y1="219" x2="459" y2="225"/>
+<line x1="459" y1="219" x2="453" y2="225"/>
+</g>
+<text x="475" y="215" font-size="14" fill="#222222">Karlı</text>
+<g stroke="#6b7480" stroke-width="2" stroke-linecap="round">
+<line x1="429" y1="257" x2="461" y2="257"/>
+<line x1="429" y1="265" x2="461" y2="265"/>
+<line x1="429" y1="273" x2="461" y2="273"/>
+</g>
+<text x="475" y="270" font-size="14" fill="#222222">Sisli</text>
+<text x="20" y="358" font-size="14" fill="#222222">Sayılar, o yerde beklenen en düşük sıcaklığı gösterir.</text>
+</svg>

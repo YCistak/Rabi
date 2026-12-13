@@ -201,3 +201,11 @@ it('aynı gün eklenen iki denemeden son kaydı seçer, daha eski tarih üstün 
   expect(enYeni(kayitlar)).toBe(son)
   expect(kayitlar.map(({ id }) => id)).toEqual(['tyt1', 'tyt2', 'tyt3'])
 })
+
+it('yeni ama hiç ortak testi olmayan AYT denemesi alan tahminini ele geçirmez', () => {
+  const say = { ...aytDenemesi, id: 'say', sablonId: 'ayt-say', tarih: '2026-08-12' }
+  const soz = { ...aytDenemesi, id: 'soz', sablonId: 'ayt-soz', tarih: '2026-08-13' }
+  expect(enYeni(aytAdaylari([say, soz], sablonlar, 'say'))?.id).toBe('say')
+  expect(aytAdaylari([say], sablonlar, 'soz')).toEqual([])
+  expect(aytAdaylari([say, soz], sablonlar).map((s) => s.id)).toEqual(['say', 'soz'])
+})

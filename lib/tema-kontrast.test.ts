@@ -66,6 +66,14 @@ const CIFTLER: [string, string, number][] = [
   [BEYAZ, '--success-dolu', 4.5],
   [BEYAZ, '--danger-dolu', 4.5],
   [BEYAZ, '--warning-dolu', 3],
+  // "Rabi'ye anlat" sohbet görünümü: Rabi balonlarında yazı ve saat.
+  ...['--muted', '--sohbet-havuc-balon', '--sohbet-yaprak-balon', '--sohbet-not-balon'].flatMap(
+    (balon): [string, string, number][] => [
+      ['--foreground', balon, 4.5],
+      ['--muted-foreground', balon, 4.5],
+    ],
+  ),
+  [BEYAZ, '--sohbet-turuncu-balon', 4.5],
   ...DERSLER.flatMap((d): [string, string, number][] => [
     [`--konu-${d}-koyu`, `--konu-${d}`, 4.5],
     [`--konu-${d}-koyu`, '--card', 4.5],

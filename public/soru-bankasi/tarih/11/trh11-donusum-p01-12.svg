@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 194" width="444" height="194" font-family="Nunito, sans-serif">
+  <rect width="444" height="194" fill="#ffffff"/>
+  <text x="222" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#222222">Berlin Antlaşması sonrası, 1878</text>
+  <rect x="18" y="58" width="162" height="73" rx="4" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <rect x="264" y="58" width="162" height="73" rx="4" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#222222">
+    <text x="99" y="89" font-size="20" font-weight="700">Erzurum</text>
+    <text x="99" y="113" font-size="16">Osmanlı yönetiminde</text>
+    <text x="345" y="89" font-size="20" font-weight="700">Kars</text>
+    <text x="345" y="113" font-size="16">Rusya’ya bırakıldı</text>
+  </g>
+  <path d="M251 94 H193 M201 88 L193 94 L201 100" fill="none" stroke="#c8642a" stroke-width="2"/>
+  <path d="M185 160 H158 M165 155 L158 160 L165 165" fill="none" stroke="#c8642a" stroke-width="2"/>
+  <text x="196" y="166" font-size="16" fill="#222222">Göç yönü</text>
+</svg>

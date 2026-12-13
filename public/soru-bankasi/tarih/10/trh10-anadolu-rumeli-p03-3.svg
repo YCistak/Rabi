@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" width="560" height="230" font-family="Nunito, sans-serif">
+  <rect width="560" height="230" fill="#ffffff"/>
+  <rect x="43" y="40" width="174" height="150" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <rect x="343" y="40" width="174" height="150" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <g fill="#222222" text-anchor="middle" font-size="17">
+    <text x="130" y="73">Rumeli kıyısı</text>
+    <text x="430" y="73">Anadolu kıyısı</text>
+    <text x="280" y="105">İstanbul</text>
+    <text x="280" y="125">Boğazı</text>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="206" cy="138" r="5"/>
+    <circle cx="354" cy="138" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="128" y="143">Rumeli Hisarı</text>
+    <text x="430" y="143">Anadolu Hisarı</text>
+    <text x="280" y="214" font-size="13">Şematik gösterim</text>
+  </g>
+</svg>

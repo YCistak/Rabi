@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 216" width="600" height="216" font-family="Nunito, sans-serif">
+  <rect width="600" height="216" fill="#ffffff"/>
+  <rect x="24" y="30" width="548" height="160" rx="8" fill="#eef5fb"/>
+  <line x1="45" y1="94" x2="552" y2="94" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="544,89 552,94 544,99" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="97" cy="94" r="5"/>
+    <circle cx="230" cy="94" r="5"/>
+    <circle cx="365" cy="94" r="5"/>
+    <circle cx="499" cy="94" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="17" font-weight="700">
+    <text x="97" y="75">1638</text>
+    <text x="230" y="75">1639</text>
+    <text x="365" y="75">1645</text>
+    <text x="499" y="75">1669</text>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="97" y="122">Bağdat’ın<tspan x="97" dy="20">alınması</tspan></text>
+    <text x="230" y="122">Kasr-ı Şirin<tspan x="230" dy="20">Antlaşması</tspan><tspan x="230" dy="20">(Osmanlı–Safevi)</tspan></text>
+    <text x="365" y="122">Girit Seferi’nin<tspan x="365" dy="20">başlaması</tspan></text>
+    <text x="499" y="122">Kandiye’nin<tspan x="499" dy="20">alınması</tspan></text>
+  </g>
+</svg>

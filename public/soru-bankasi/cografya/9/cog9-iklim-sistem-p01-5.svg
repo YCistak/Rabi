@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#222222"/></marker>
+</defs>
+<rect width="560" height="330" fill="#ffffff"/>
+<text x="20" y="24" font-size="15" font-weight="700" fill="#222222">Eş basınç eğrileri (izobar) şeması</text>
+<g fill="none" stroke="#1f5fa8" stroke-width="1.8">
+<path d="M190 40 C190 140 40 190 40 290"/>
+<path d="M226 40 C226 140 140 190 140 290"/>
+<path d="M262 40 C262 140 240 190 240 290"/>
+<path d="M298 40 C298 140 340 190 340 290"/>
+<path d="M334 40 C334 140 440 190 440 290"/>
+</g>
+<g font-size="14" fill="#222222" text-anchor="middle">
+<text x="40" y="312">1020 mb</text>
+<text x="140" y="312">1016 mb</text>
+<text x="240" y="312">1012 mb</text>
+<text x="340" y="312">1008 mb</text>
+<text x="440" y="312">1004 mb</text>
+</g>
+<circle cx="279" cy="85" r="4.5" fill="#c8642a"/>
+<text x="285" y="80" font-size="15" font-weight="700" fill="#222222">P</text>
+<circle cx="290" cy="255" r="4.5" fill="#c8642a"/>
+<text x="297" y="250" font-size="15" font-weight="700" fill="#222222">R</text>
+<line x1="520" y1="95" x2="520" y2="55" stroke="#222222" stroke-width="1.8" marker-end="url(#ok)"/>
+<text x="520" y="114" font-size="14" fill="#222222" text-anchor="middle">Kuzey</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 330" width="620" height="330" font-family="Nunito, sans-serif">
+<rect width="620" height="330" fill="#ffffff"/>
+<text x="15" y="30" font-size="15" font-weight="700" fill="#222222">2000 yılı</text>
+<text x="325" y="30" font-size="15" font-weight="700" fill="#222222">2020 yılı</text>
+<rect x="15" y="40" width="280" height="230" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+<rect x="325" y="40" width="280" height="230" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+<polygon points="35,60 200,50 275,90 270,240 150,258 35,230" fill="none" stroke="#222222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<polygon points="50,110 85,110 85,190 50,190" fill="#dff0dc" stroke="#3b8f4a" stroke-width="1.4"/>
+<ellipse cx="160" cy="150" rx="70" ry="45" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="210" y="85" width="28" height="18" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<polygon points="345,60 510,50 585,90 580,240 460,258 345,230" fill="none" stroke="#222222" stroke-width="1.6" stroke-dasharray="7 5"/>
+<polygon points="360,100 450,95 450,118 422,126 422,174 450,182 450,205 360,205" fill="#dff0dc" stroke="#3b8f4a" stroke-width="1.4"/>
+<ellipse cx="470" cy="150" rx="45" ry="28" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="490" y="80" width="60" height="38" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<line x1="200" y1="285" x2="250" y2="285" stroke="#222222" stroke-width="1.6"/>
+<line x1="200" y1="280" x2="200" y2="290" stroke="#222222" stroke-width="1.4"/>
+<line x1="250" y1="280" x2="250" y2="290" stroke="#222222" stroke-width="1.4"/>
+<text x="186" y="290" font-size="13" fill="#222222">0</text>
+<text x="256" y="290" font-size="13" fill="#222222">2 km</text>
+<line x1="510" y1="285" x2="560" y2="285" stroke="#222222" stroke-width="1.6"/>
+<line x1="510" y1="280" x2="510" y2="290" stroke="#222222" stroke-width="1.4"/>
+<line x1="560" y1="280" x2="560" y2="290" stroke="#222222" stroke-width="1.4"/>
+<text x="496" y="290" font-size="13" fill="#222222">0</text>
+<text x="566" y="290" font-size="13" fill="#222222">2 km</text>
+<rect x="20" y="308" width="20" height="14" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.2"/><text x="46" y="320" font-size="13" fill="#222222">Göl</text>
+<rect x="110" y="308" width="20" height="14" fill="#dff0dc" stroke="#3b8f4a" stroke-width="1.2"/><text x="136" y="320" font-size="13" fill="#222222">Sulu tarım alanı</text>
+<rect x="270" y="308" width="20" height="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.2"/><text x="296" y="320" font-size="13" fill="#222222">Yerleşme</text>
+<line x1="390" y1="315" x2="420" y2="315" stroke="#222222" stroke-width="1.6" stroke-dasharray="7 5"/><text x="428" y="320" font-size="13" fill="#222222">İlçe sınırı</text>
+</svg>

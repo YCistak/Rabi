@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 276" width="520" height="276" font-family="Nunito, sans-serif">
+  <rect width="520" height="276" fill="#ffffff"/>
+  <rect x="14" y="14" width="492" height="178" rx="6" fill="#eef5fb"/>
+  <path d="M 36,69 H 484 M 478,64 L 484,69 L 478,74" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="95" cy="69" r="5"/>
+    <circle cx="260" cy="69" r="5"/>
+    <circle cx="425" cy="69" r="5"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="16">
+    <g font-weight="bold">
+      <text x="95" y="51">1207</text>
+      <text x="260" y="51">1214</text>
+      <text x="425" y="51">1221</text>
+    </g>
+    <text x="95" y="104"><tspan x="95">Antalya’nın</tspan><tspan x="95" dy="21">alınışı</tspan></text>
+    <text x="260" y="104"><tspan x="260">Sinop’un</tspan><tspan x="260" dy="21">alınışı</tspan></text>
+    <text x="425" y="104"><tspan x="425">Alanya’nın</tspan><tspan x="425" dy="21">alınışı</tspan></text>
+    <g font-size="14">
+      <text x="95" y="154">Akdeniz</text>
+      <text x="260" y="154"><tspan x="260">Karadeniz</tspan><tspan x="260" dy="19">Anadolu kıyısı</tspan></text>
+      <text x="425" y="154">Akdeniz</text>
+    </g>
+  </g>
+  <rect x="14" y="204" width="492" height="58" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.6"/>
+  <g text-anchor="middle" fill="#222222">
+    <text x="260" y="227" font-size="16" font-weight="bold">I. Alaaddin Keykubat dönemi</text>
+    <text x="260" y="249" font-size="14">Suğdak Seferi (Karadeniz’in Kırım kıyısı)</text>
+  </g>
+</svg>

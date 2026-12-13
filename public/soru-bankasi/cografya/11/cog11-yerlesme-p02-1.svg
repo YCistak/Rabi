@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 250" width="510" height="250" font-family="Nunito, sans-serif">
+<rect width="510" height="250" fill="#ffffff"/>
+<text x="475" y="24" font-size="16" fill="#222222">K</text><line x1="481" y1="32" x2="481" y2="61" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="475" y2="43" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="487" y2="43" stroke="#6b7480" stroke-width="2"/>
+<line x1="90" y1="110" x2="360" y2="110" stroke="#6b7480" stroke-width="2"/>
+<line x1="90" y1="110" x2="225" y2="194" stroke="#6b7480" stroke-width="2"/>
+<line x1="225" y1="194" x2="360" y2="110" stroke="#6b7480" stroke-width="2"/>
+<rect x="25" y="65" width="130" height="32" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="41" y="87" font-size="16" fill="#222222">Apartmanlar</text>
+<rect x="77" y="97" width="26" height="26" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="84" y="116" font-size="16" fill="#222222">P</text>
+<rect x="295" y="65" width="130" height="32" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="311" y="87" font-size="16" fill="#222222">Dükkânlar</text>
+<rect x="347" y="97" width="26" height="26" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="354" y="116" font-size="16" fill="#222222">R</text>
+<rect x="160" y="149" width="130" height="32" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="176" y="171" font-size="16" fill="#222222">İmalathaneler</text>
+<rect x="212" y="181" width="26" height="26" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="219" y="200" font-size="16" fill="#222222">S</text>
+<line x1="28" y1="230" x2="64" y2="230" stroke="#6b7480" stroke-width="2"/>
+<text x="74" y="236" font-size="14" fill="#222222">Sokak</text>
+<text x="322" y="237" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

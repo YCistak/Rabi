@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240" width="540" height="240" font-family="Nunito, sans-serif">
+<rect x="0" y="0" width="540" height="240" fill="#ffffff"/>
+<rect x="15" y="20" width="510" height="151" fill="#d9e4f2"/><rect x="15" y="20" width="100" height="151" fill="#dff0dc"/><text x="65" y="99" text-anchor="middle" font-size="15" fill="#222222">Türkiye</text><rect x="156" y="49" width="174" height="96" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/><path d="M130 93 H457" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4"/><circle cx="192" cy="117" r="4" fill="#222222"/><text x="201" y="109" text-anchor="start" font-size="15" fill="#222222">L</text><circle cx="395" cy="116" r="4" fill="#222222"/><text x="404" y="108" text-anchor="start" font-size="15" fill="#222222">M</text>
+<path d="M510 61 V35 l-5 8 M510 35 l5 8" fill="none" stroke="#222222" stroke-width="2"/><text x="510" y="27" text-anchor="middle" font-size="15" fill="#222222">K</text>
+<rect x="36" y="188" width="20" height="15" fill="#eef5fb"/><text x="63" y="201" text-anchor="start" font-size="15" fill="#222222">Türkiye’ye ayrılan av sahası</text><path d="M300 196 h36" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4"/><text x="345" y="201" text-anchor="start" font-size="15" fill="#222222">Gemi rotası</text>
+<text x="270" y="229" text-anchor="middle" font-size="15" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

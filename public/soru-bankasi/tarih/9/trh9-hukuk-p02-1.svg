@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 280" width="600" height="280" font-family="Nunito, sans-serif">
+  <rect width="600" height="280" fill="#ffffff"/>
+  <text x="300" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">Bir Ödünç Tahıl Belgesinin Tipik Bölümleri (Örnek)</text>
+  <line x1="24" y1="44" x2="576" y2="44" stroke="#6b7480" stroke-width="1.2"/>
+  <g>
+    <rect x="24" y="60" width="266" height="94" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="38" y="84" font-size="14" font-weight="700" fill="#1f5fa8">1. Taraflar ve Konu</text>
+    <line x1="38" y1="92" x2="276" y2="92" stroke="#6b7480" stroke-width="1.2"/>
+    <text x="38" y="114" font-size="13" fill="#222222">Alacaklı ile borçlunun adları,</text>
+    <text x="38" y="135" font-size="13" fill="#222222">ödünç verilen arpa miktarı</text>
+  </g>
+  <g>
+    <rect x="310" y="60" width="266" height="94" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="324" y="84" font-size="14" font-weight="700" fill="#1f5fa8">2. Ödeme Koşulu</text>
+    <line x1="324" y1="92" x2="562" y2="92" stroke="#6b7480" stroke-width="1.2"/>
+    <text x="324" y="114" font-size="13" fill="#222222">Hasat vaktinde geri ödeme</text>
+    <text x="324" y="135" font-size="13" fill="#222222">zamanı ve eklenecek pay oranı</text>
+  </g>
+  <g>
+    <rect x="24" y="170" width="266" height="94" rx="8" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+    <text x="38" y="194" font-size="14" font-weight="700" fill="#c8642a">3. Tanıklar</text>
+    <line x1="38" y1="202" x2="276" y2="202" stroke="#6b7480" stroke-width="1.2"/>
+    <text x="38" y="224" font-size="13" fill="#222222">İşleme şahitlik eden üç</text>
+    <text x="38" y="245" font-size="13" fill="#222222">kişinin adları ve görevleri</text>
+  </g>
+  <g>
+    <rect x="310" y="170" width="266" height="94" rx="8" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+    <text x="324" y="194" font-size="14" font-weight="700" fill="#c8642a">4. Onay ve Tarih</text>
+    <line x1="324" y1="202" x2="562" y2="202" stroke="#6b7480" stroke-width="1.2"/>
+    <text x="324" y="224" font-size="13" fill="#222222">Kâtibin adı, silindir mühür</text>
+    <text x="324" y="245" font-size="13" fill="#222222">izleri ve kralın taht yılı</text>
+  </g>
+</svg>

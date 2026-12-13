@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 270" width="400" height="270" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="400" height="270" fill="#ffffff"/>
+  <text x="200" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#222222">Kanun tasarısının izlediği yol</text>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="44" y="50" width="312" height="48" rx="6"/>
+    <rect x="44" y="125" width="312" height="48" rx="6"/>
+    <rect x="44" y="200" width="312" height="48" rx="6"/>
+  </g>
+  <g stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)">
+    <line x1="200" y1="99" x2="200" y2="123"/>
+    <line x1="200" y1="174" x2="200" y2="198"/>
+  </g>
+  <g text-anchor="middle" font-size="18" fill="#222222">
+    <text x="200" y="80">Meclis-i Mebusanın kabulü</text>
+    <text x="200" y="155">Meclis-i Ayanın kabulü</text>
+    <text x="200" y="230">Padişahın onayı</text>
+  </g>
+</svg>

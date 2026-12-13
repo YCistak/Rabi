@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" width="480" height="246" font-family="Nunito, sans-serif">
+  <rect width="480" height="246" fill="#ffffff"/>
+  <rect x="24" y="24" width="432" height="75" rx="7" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="24" y="103" width="337" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <rect x="362" y="103" width="94" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <rect x="24" y="159" width="432" height="64" rx="7" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <polyline points="73,98 330,98 382,67 431,57"/>
+    <line x1="287" y1="190" x2="397" y2="190"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="111" y="45">Gelibolu Yarımadası</text>
+    <text x="395" y="45">Rumeli içleri</text>
+    <text x="73" y="86">K · Eceabat</text>
+    <text x="310" y="85">N · Gelibolu</text>
+    <text x="411" y="87">L · Bolayır</text>
+    <text x="192" y="134">Çanakkale Boğazı</text>
+    <text x="409" y="123"><tspan x="409">Marmara</tspan><tspan x="409" dy="18">Denizi</tspan></text>
+    <text x="85" y="199">Anadolu yakası</text>
+    <text x="287" y="213">M · Lapseki</text>
+    <text x="397" y="213">P · Biga</text>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="73" cy="98" r="4"/>
+    <circle cx="330" cy="98" r="4"/>
+    <circle cx="382" cy="67" r="4"/>
+    <circle cx="287" cy="190" r="4"/>
+    <circle cx="397" cy="190" r="4"/>
+  </g>
+</svg>

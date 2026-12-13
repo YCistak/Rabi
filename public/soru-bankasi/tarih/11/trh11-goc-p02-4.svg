@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 184" width="460" height="184" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="460" height="184" fill="#ffffff"/>
+  <text x="20" y="24" fill="#222222" font-size="15" font-weight="700">Balkan Savaşları yıllarında örnek güzergâh</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="20" y="40" width="174" height="91" rx="6"/>
+    <rect x="266" y="40" width="174" height="91" rx="6"/>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="107" y="64">Rumeli</text>
+    <text x="353" y="64">Anadolu</text>
+  </g>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.5">
+    <circle cx="56" cy="100" r="15"/>
+    <circle cx="158" cy="100" r="15"/>
+    <circle cx="302" cy="100" r="15"/>
+    <circle cx="404" cy="100" r="15"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)">
+    <line x1="75" y1="100" x2="138" y2="100"/>
+    <line x1="178" y1="100" x2="282" y2="100" stroke-dasharray="6 4"/>
+    <line x1="322" y1="100" x2="384" y2="100"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="56" y="105">K</text>
+    <text x="158" y="105">L</text>
+    <text x="302" y="105">M</text>
+    <text x="404" y="105">N</text>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)">
+    <line x1="73" y1="156" x2="117" y2="156"/>
+    <line x1="241" y1="156" x2="285" y2="156" stroke-dasharray="6 4"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <text x="126" y="161">Kara yolu</text>
+    <text x="294" y="161">Deniz yolu</text>
+  </g>
+</svg>

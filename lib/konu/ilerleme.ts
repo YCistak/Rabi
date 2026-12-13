@@ -99,7 +99,8 @@ export const GECME_ORANI = 50
 
 /** Bir konunun destesi sonuna kadar okundu mu. */
 export function konuBitti(ilerlemeler: KonuIlerlemeleri, konuId: string): boolean {
-  return ilerlemeler[konuId]?.bitti === true
+  const kayit = ilerlemeler[konuId]
+  return kayit?.bitti === true || Boolean(kayit?.bitisTarihi)
 }
 
 /**
@@ -199,7 +200,7 @@ export function dersOrani(
 }
 
 /**
- * Deste bitince yazılan kayıt. Aynı konu yeniden okunursa son okuma kazanır.
+ * Deste ilerlemesini kaydeder. Tekrar çalışmak önceki tamamlanmayı geri almaz.
  *
  * Kayıt **üzerine yazılmıyor, birleşiyor**: destenin bitmesi soru sonucunu
  * (`dogru`) ve elle açılmış kilidi (`acildi`) taşımıyor. Değiştirmeden
@@ -217,7 +218,14 @@ export function ilerlemeyiYaz(
   const bitisTarihi = onceki?.bitisTarihi ?? (sonuc.bitti ? bugun : undefined)
   return {
     ...ilerlemeler,
-    [konuId]: { ...onceki, ...sonuc, tarih: bugun, ...(bitisTarihi ? { bitisTarihi } : {}) },
+    [konuId]: {
+      ...onceki,
+      ...sonuc,
+      bitti: konuBitti(ilerlemeler, konuId) || sonuc.bitti,
+      okunan: Math.max(onceki?.okunan ?? 0, sonuc.okunan),
+      tarih: bugun,
+      ...(bitisTarihi ? { bitisTarihi } : {}),
+    },
   }
 }
 

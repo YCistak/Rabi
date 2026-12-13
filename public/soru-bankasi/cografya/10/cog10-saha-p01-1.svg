@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 205" width="540" height="205" font-family="Nunito, sans-serif">
+<rect width="540" height="205" fill="white"/>
+<rect x="15" y="14" width="510" height="140" fill="#dff0dc"/>
+<path d="M15 14 H263 L254 51 L268 95 L257 154 H15 Z" stroke="#6b7480" stroke-width="1.6" fill="#fbe6d6"/>
+<text x="120" y="49" text-anchor="middle" font-size="15" fill="#222222">Dağlık alan</text>
+<text x="390" y="49" text-anchor="middle" font-size="15" fill="#222222">Ova</text>
+<path d="M15 88 Q75 72 132 89 T247 93 T370 87 T525 88" stroke="#1f5fa8" stroke-width="1.6" fill="none"/>
+<path d="M465 78 l10 7 -12 5" stroke="#1f5fa8" stroke-width="1.6" fill="none"/>
+<circle cx="70" cy="94" r="4" fill="#222222"/><text x="70" y="118" text-anchor="middle" font-size="15" fill="#222222">K</text>
+<circle cx="231" cy="105" r="4" fill="#222222"/><text x="231" y="129" text-anchor="middle" font-size="15" fill="#222222">L</text>
+<circle cx="293" cy="100" r="4" fill="#222222"/><text x="293" y="124" text-anchor="middle" font-size="15" fill="#222222">M</text>
+<circle cx="427" cy="104" r="4" fill="#222222"/><text x="427" y="128" text-anchor="middle" font-size="15" fill="#222222">N</text>
+<path d="M503 62 V37 l-5 9 M503 37 l5 9" stroke="#222222" stroke-width="1.6" fill="none"/>
+<text x="498" y="30" text-anchor="middle" font-size="15" fill="#222222">Kuzey</text>
+<circle cx="42" cy="180" r="4" fill="#222222"/>
+<text x="55" y="185" text-anchor="start" font-size="15" fill="#222222">Durak</text>
+<path d="M155 180 h38 m-8 -5 8 5 -8 5" stroke="#1f5fa8" stroke-width="1.6" fill="none"/>
+<text x="204" y="185" text-anchor="start" font-size="15" fill="#222222">Dere ve akış yönü</text>
+<text x="513" y="185" text-anchor="end" font-size="15" fill="#222222">Ölçeksizdir</text>
+</svg>

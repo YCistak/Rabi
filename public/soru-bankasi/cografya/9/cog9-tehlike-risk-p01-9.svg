@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" font-family="Nunito, sans-serif">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#222222"/></marker></defs>
+<rect width="560" height="360" fill="#ffffff"/>
+<text x="16" y="24" font-size="14" fill="#222222">Şematik harita (ölçeksiz)</text>
+<line x1="530" y1="76" x2="530" y2="38" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<text x="530" y="28" font-size="14" fill="#222222" text-anchor="middle">K</text>
+<polygon points="40,60 250,50 290,140 200,190 60,170" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<polygon points="0,235 560,240 560,315 0,312" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<polygon points="0,262 140,268 280,262 420,272 560,268 560,284 420,288 280,278 140,284 0,278" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.2"/>
+<circle cx="150" cy="120" r="11" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="150" y="125" font-size="13" fill="#222222" text-anchor="middle">1</text>
+<circle cx="200" cy="300" r="11" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="200" y="305" font-size="13" fill="#222222" text-anchor="middle">2</text>
+<circle cx="420" cy="150" r="11" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="420" y="155" font-size="13" fill="#222222" text-anchor="middle">3</text>
+<circle cx="250" cy="95" r="11" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="250" y="100" font-size="13" fill="#222222" text-anchor="middle">4</text>
+<circle cx="430" cy="253" r="11" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="430" y="258" font-size="13" fill="#222222" text-anchor="middle">5</text>
+<rect x="16" y="333" width="22" height="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<text x="46" y="345" font-size="13" fill="#222222">Heyelan tehlike alanı</text>
+<rect x="230" y="333" width="22" height="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="260" y="345" font-size="13" fill="#222222">Taşkın tehlike alanı</text>
+<rect x="420" y="333" width="22" height="14" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.2"/>
+<text x="450" y="345" font-size="13" fill="#222222">Akarsu</text>
+</svg>

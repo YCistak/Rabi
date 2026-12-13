@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="640" height="270" font-family="Nunito, sans-serif">
+  <rect width="640" height="270" fill="#ffffff"/>
+  <text x="24" y="29" font-size="19" font-weight="700" fill="#222222">Osmanlı’da sanat ve ulaşım, 1873–1890</text>
+  <text x="24" y="53" font-size="14" fill="#222222">Zaman soldan sağa ilerler. Aralıklar ölçekli değildir.</text>
+  <rect x="24" y="69" width="592" height="81" rx="6" fill="#eef5fb"/>
+  <rect x="24" y="163" width="592" height="85" rx="6" fill="#eef5fb"/>
+  <g stroke="#6b7480" stroke-width="1.5">
+    <line x1="120" y1="103" x2="595" y2="103"/>
+    <polyline points="589,98 595,103 589,108" fill="none"/>
+    <line x1="120" y1="200" x2="595" y2="200"/>
+    <polyline points="589,195 595,200 589,205" fill="none"/>
+  </g>
+  <g font-size="16" font-weight="700" fill="#222222">
+    <text x="38" y="109">Sanat</text>
+    <text x="38" y="205">Ulaşım</text>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="215" cy="103" r="4"/>
+    <circle cx="380" cy="103" r="4"/>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="215" cy="200" r="4"/>
+    <circle cx="528" cy="200" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="215" y="92" font-weight="700">1873</text>
+    <text x="380" y="92" font-weight="700">1883</text>
+    <text x="215" y="124">Vatan yahut Silistre</text>
+    <text x="215" y="142">adlı oyun sahnelendi</text>
+    <text x="380" y="124">Sanayi-i Nefise Mektebi</text>
+    <text x="380" y="142">eğitime başladı</text>
+    <text x="215" y="188" font-weight="700">1873</text>
+    <text x="528" y="188" font-weight="700">1890</text>
+    <text x="215" y="222">Haydarpaşa-İzmit</text>
+    <text x="215" y="240">demiryolu açıldı</text>
+    <text x="528" y="222">Sirkeci Garı açıldı</text>
+  </g>
+</svg>

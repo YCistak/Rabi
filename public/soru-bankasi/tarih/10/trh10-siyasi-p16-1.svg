@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 200" width="540" height="200" font-family="Nunito, sans-serif">
+  <rect width="540" height="200" fill="#ffffff"/>
+  <rect x="25" y="23" width="490" height="93" rx="8" fill="#eef5fb"/>
+  <text x="270" y="65" fill="#1f5fa8" font-size="20" text-anchor="middle">Karadeniz</text>
+  <line x1="25" y1="116" x2="515" y2="116" stroke="#6b7480" stroke-width="1.8"/>
+  <g fill="#222222" font-size="18" text-anchor="middle">
+    <circle cx="102" cy="116" r="4" fill="#1f5fa8"/>
+    <circle cx="253" cy="116" r="4" fill="#1f5fa8"/>
+    <circle cx="436" cy="116" r="4" fill="#1f5fa8"/>
+    <text x="102" y="146">Amasra</text>
+    <text x="253" y="146">Sinop</text>
+    <text x="436" y="146">Trabzon</text>
+  </g>
+  <text x="270" y="181" fill="#6b7480" font-size="15" text-anchor="middle">Anadolu'nun Karadeniz kıyısı</text>
+</svg>

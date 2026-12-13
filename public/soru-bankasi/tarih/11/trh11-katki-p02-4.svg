@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" width="520" height="210" font-family="Nunito, sans-serif">
+  <rect width="520" height="210" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.4">
+    <rect x="24" y="54" width="222" height="128" rx="4"/>
+    <rect x="274" y="54" width="222" height="128" rx="4"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="135" y="35">K · Osmanlı musiki defteri</text>
+    <text x="385" y="35">L · İtalya’daki musiki defteri</text>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.4">
+    <path d="M47 83H223 M47 92H223 M47 101H223 M47 110H223 M47 119H223"/>
+    <path d="M297 83H473 M297 92H473 M297 101H473 M297 110H473 M297 119H473"/>
+  </g>
+  <g fill="#1f5fa8">
+    <ellipse cx="86" cy="110" rx="5" ry="3.8"/>
+    <ellipse cx="133" cy="96" rx="5" ry="3.8"/>
+    <ellipse cx="181" cy="101" rx="5" ry="3.8"/>
+    <ellipse cx="335" cy="101" rx="5" ry="3.8"/>
+    <ellipse cx="382" cy="110" rx="5" ry="3.8"/>
+    <ellipse cx="430" cy="114" rx="5" ry="3.8"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.6">
+    <path d="M90 110V87 M137 96V74 M185 101V78"/>
+    <path d="M339 101V78 M386 110V87 M434 114V91"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="135" y="155">Türkçe güfte</text>
+    <text x="385" y="155">İtalyanca güfte</text>
+  </g>
+</svg>

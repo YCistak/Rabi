@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" width="640" height="270" font-family="Nunito, sans-serif">
+  <rect width="640" height="270" fill="#ffffff"/>
+  <text x="24" y="29" font-size="19" font-weight="700" fill="#222222">Osmanlı basını ve eğitimi, 1831–1848</text>
+  <text x="24" y="53" font-size="14" fill="#222222">Zaman soldan sağa ilerler. Aralıklar ölçekli değildir.</text>
+  <rect x="24" y="69" width="592" height="81" rx="6" fill="#eef5fb"/>
+  <rect x="24" y="163" width="592" height="85" rx="6" fill="#eef5fb"/>
+  <g stroke="#6b7480" stroke-width="1.5">
+    <line x1="114" y1="108" x2="595" y2="108"/>
+    <polyline points="589,103 595,108 589,113" fill="none"/>
+    <line x1="114" y1="200" x2="595" y2="200"/>
+    <polyline points="589,195 595,200 589,205" fill="none"/>
+  </g>
+  <g font-size="16" font-weight="700" fill="#222222">
+    <text x="38" y="113">Basın</text>
+    <text x="38" y="205">Eğitim</text>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="169" cy="108" r="4"/>
+    <circle cx="414" cy="108" r="4"/>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="291" cy="200" r="4"/>
+    <circle cx="530" cy="200" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="169" y="97" font-weight="700">1831</text>
+    <text x="414" y="97" font-weight="700">1840</text>
+    <text x="169" y="127">Takvim-i Vekayi</text>
+    <text x="169" y="144">yayımlanmaya başladı</text>
+    <text x="414" y="127">Ceride-i Havadis</text>
+    <text x="414" y="144">yayımlanmaya başladı</text>
+    <text x="291" y="188" font-weight="700">1839</text>
+    <text x="530" y="188" font-weight="700">1848</text>
+    <text x="291" y="222">Mekteb-i Tıbbiye-i Adliye-i Şahane</text>
+    <text x="291" y="240">açıldı</text>
+    <text x="530" y="222">Darülmuallimin</text>
+    <text x="530" y="240">açıldı</text>
+  </g>
+</svg>

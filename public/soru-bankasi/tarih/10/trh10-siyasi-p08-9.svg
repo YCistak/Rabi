@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 204" width="600" height="204" font-family="Nunito, sans-serif">
+  <rect width="600" height="204" fill="#ffffff"/>
+  <rect x="24" y="25" width="548" height="154" rx="8" fill="#eef5fb"/>
+  <line x1="45" y1="89" x2="552" y2="89" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="544,84 552,89 544,94" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="97" cy="89" r="5"/>
+    <circle cx="230" cy="89" r="5"/>
+    <circle cx="365" cy="89" r="5"/>
+    <circle cx="499" cy="89" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="17" font-weight="700">
+    <text x="97" y="70">K · 1517</text>
+    <text x="230" y="70">L · 1522</text>
+    <text x="365" y="70">M · 1565</text>
+    <text x="499" y="70">N · 1574</text>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="97" y="117">Ridaniye<tspan x="97" dy="20">zaferi</tspan></text>
+    <text x="230" y="117">Rodos’un<tspan x="230" dy="20">alınması</tspan></text>
+    <text x="365" y="117">Malta Kuşatması’nın<tspan x="365" dy="20">kaldırılması</tspan></text>
+    <text x="499" y="117">Tunus’un<tspan x="499" dy="20">alınması</tspan></text>
+  </g>
+</svg>

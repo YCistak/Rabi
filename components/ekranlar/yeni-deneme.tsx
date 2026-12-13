@@ -26,6 +26,7 @@ import {
   sablonGruplari,
   TOPLU_GRUP_ADI,
   topluGecerliMi,
+  topluGirisleriTasi,
   type SablonGrubu,
 } from '@/lib/toplu-grup'
 import { DenemeOkut } from '@/components/deneme-okut'
@@ -543,8 +544,9 @@ export function YeniDenemeEkrani({
     tespitte sınıf değişince ya da dersler düzenlenince ortak derslere yazılan
     sayılar kalıyor: 9'dan 10'a geçen kullanıcı ötekileri baştan yazmasın.
   */
+  const [topluUyarisi, setTopluUyarisi] = useState<TopluGrup[]>([])
   const oncekiSablon = useRef(sablon)
-  useEffect(() => {
+  useYerlesimEtkisi(() => {
     if (duzenlenen) return
     const onceki = oncekiSablon.current
     oncekiSablon.current = sablon
@@ -556,16 +558,15 @@ export function YeniDenemeEkrani({
         ...bosGirisler(sablon),
         ...Object.fromEntries(sablon.dersler.flatMap((d) => (g[d.id] ? [[d.id, g[d.id]]] : []))),
       }))
-      // Yeni şablonda da olan toplu grup yerinde kalıyor.
-      const yeniGruplar = new Set(sablonGruplari(sablon).map((g) => g.grup))
-      setToplu((t) =>
-        Object.fromEntries(Object.entries(t).filter(([grup]) => yeniGruplar.has(grup as TopluGrup))),
-      )
+      const aktarim = topluGirisleriTasi(onceki, sablon, toplu)
+      setToplu(aktarim.toplu)
+      setTopluUyarisi(aktarim.yenidenGirilecek)
       return
     }
     setGirisler(bosGirisler(sablon))
     setToplu({})
-  }, [sablon, duzenlenen])
+    setTopluUyarisi([])
+  }, [sablon, duzenlenen, toplu])
 
   const grupBilgileri = useMemo<GrupBilgisi[]>(() => {
     return gruplar.map((grup) => {
@@ -824,6 +825,15 @@ export function YeniDenemeEkrani({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {seviyeSecili && topluUyarisi.length > 0 && (
+        <div role="status" className="mb-3">
+          <Not tur="uyari">
+            {topluUyarisi.map((g) => TOPLU_GRUP_ADI[g]).join(', ')} grubunda dersler veya soru sayıları değişti.
+            Eski toplam aktarılmadı; gerekiyorsa yeni sonucu gir.
+          </Not>
         </div>
       )}
 

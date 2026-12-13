@@ -63,25 +63,24 @@ export function gorevBildirimKimligi(gorevId: string): number {
 /**
  * Bildirimin düşeceği an: görev gününde, saatten beş dakika önce, yerel saat.
  *
- * Gece yarısına yakın görevde (00:00–00:04) an **önceki güne** düşüyor;
- * dakika eksiye gidince `Date` günü kendisi geri sarıyor — gün metnini elle
- * kaydırmak gerekmiyor. Saatsiz, bitmiş ya da bozuk tarihli görevde `null`.
+ * Önce görevin yerel saati gerçek ana çevrilir, sonra beş dakika çıkarılır.
+ * Böylece fark gece yarısında ve yaz saati geçişinde de beş dakikadır.
+ * Saatsiz, bitmiş ya da bozuk tarihli görevde `null`.
  */
 export function gorevBildirimZamani(gorev: Pick<Gorev, 'gun' | 'saat' | 'bitti'>): Date | null {
   if (gorev.bitti || gorev.saat === null) return null
   const gun = gorev.gun.match(/^(\d{4})-(\d{2})-(\d{2})$/)
   const saat = gorev.saat.match(/^(\d{2}):(\d{2})$/)
   if (!gun || !saat) return null
-  const an = new Date(
-    Number(gun[1]),
-    Number(gun[2]) - 1,
-    Number(gun[3]),
-    Number(saat[1]),
-    Number(saat[2]) - GOREV_ONCE_DAKIKA,
-    0,
-    0,
-  )
-  return Number.isNaN(an.getTime()) ? null : an
+  const [yil, ay, tarih] = gun.slice(1).map(Number)
+  const [yerelSaat, dakika] = saat.slice(1).map(Number)
+  if (yerelSaat > 23 || dakika > 59) return null
+
+  const gorevAni = new Date(yil, ay - 1, tarih, yerelSaat, dakika)
+  if (gorevAni.getFullYear() !== yil || gorevAni.getMonth() !== ay - 1 || gorevAni.getDate() !== tarih) {
+    return null
+  }
+  return new Date(gorevAni.getTime() - GOREV_ONCE_DAKIKA * 60_000)
 }
 
 export type GorevBildirimPlani = {

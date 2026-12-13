@@ -40,7 +40,7 @@ import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
 import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
-import { egitimYili, gunlukToplam, sinifYiliGuncelle } from '@/lib/hesap'
+import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
 import { ekranGoruntusuKaydet, geriGecisi, useGeriKaydirma } from '@/lib/geri-kaydirma'
 import { bildirilecekler, rozetDurumu, yeniRozetler, type Rozet } from '@/lib/rozetler'
@@ -48,10 +48,9 @@ import {
   bildirimDokunusunuDinle,
   gorevBildirimleriniEsitle,
   gorevIzniIste,
-  hatirlatmaIptal,
-  hatirlatmaPlanla,
   pomodoroIptal,
 } from '@/lib/bildirim'
+import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
@@ -64,6 +63,9 @@ import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
+import { YeniliklerPenceresi } from '@/components/yenilikler-penceresi'
+import { YENILIKLER_SURUMU, YENILIKLER_YAYINDA } from '@/lib/yenilikler'
+import { surumYeniMi } from '@/lib/surum-karsilastir'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import { useSoruSayaci } from '@/lib/soru-sayaci-kolu'
 import { ustEkran, type Ekran, type Sekme } from '@/lib/gezinme'
@@ -666,9 +668,13 @@ function RabiUygulamasi() {
   }, [bekleyenAy, setOzetGorulen])
 
   // Hedef kartı ve ana sayfa, en yeni denemelerden çıkan tahmini gösteriyor.
-  const tahmin = guncelTahmin(denemeler, sablonlar, okulYillari, ayarlar.puanTuru, ayarlar.elleObp)
+  const obpYillari = useMemo(
+    () => okunanSiniflarinNotlari(okulYillari, ayarlar.buYilSinif),
+    [okulYillari, ayarlar.buYilSinif],
+  )
+  const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
-  const diplomaNotu = obpHesapla(okulYillari, ayarlar.elleObp)?.diplomaNotu ?? null
+  const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
 
   // ---- Açılış ekranı ----
   const acilisiKapat = useCallback(() => setAcilisBitti(true), [])
@@ -689,6 +695,19 @@ function RabiUygulamasi() {
   // sayfaya geçiyordu ve ekran kalkınca ana sayfa ortasından başlıyordu.
   // Ekran görünürken gövde kilitleniyor, kalkarken sayfa başa alınıyor.
   const acilisGorunur = !acilisBitti
+  const [yeniliklerAcik, setYeniliklerAcik] = useState(false)
+  const [okunanYeniliklerSurumu, setOkunanYeniliklerSurumu, yeniliklerHazir] = useYerelDepo(
+    ANAHTARLAR.okunanYeniliklerSurumu, '',
+  )
+  const yeniliklerOkundu = () => {
+    setOkunanYeniliklerSurumu((onceki) =>
+      typeof onceki !== 'string' || surumYeniMi(YENILIKLER_SURUMU, onceki) ? YENILIKLER_SURUMU : onceki,
+    )
+  }
+  const yeniliklerKapat = () => {
+    setYeniliklerAcik(false)
+    yeniliklerOkundu()
+  }
   const tanitimAcikti = useRef(false)
   // Çökme penceresi açıkken tur başlamıyor; pencere cevaplanınca
   // (`turBaslayabilir` döner) etki yeniden çalışıp turu başlatıyor.
@@ -716,6 +735,19 @@ function RabiUygulamasi() {
     turu yeniden açmıyor.
   */
   const pomodoroIsliyor = pomodoroDurumu?.canli === true
+  // Ana tur veya bir çalışma ekranı açıkken sürüm notu araya girmesin.
+  const anaSayfaHazir = acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi &&
+    gecis === 'yok' && sekme === 'ana' && ekran === null && denemeFormu === null &&
+    genelTest === null && !ozetAcik && !pomodoroIsliyor
+  const yeniliklerOtomatikAcilsin = YENILIKLER_YAYINDA && yeniliklerHazir &&
+    (typeof okunanYeniliklerSurumu !== 'string' || surumYeniMi(YENILIKLER_SURUMU, okunanYeniliklerSurumu)) &&
+    anaSayfaHazir &&
+    turBaslayabilir && !tanitim.tanitimdaMi && !tanitim.kapanisSuruyor &&
+    (tanitim.baslangic === 'bitti' || tanitim.baslangic === 'kapali')
+  useEffect(() => {
+    if (yeniliklerOtomatikAcilsin && !katmanVarMi()) setYeniliklerAcik(true)
+  }, [yeniliklerOtomatikAcilsin])
+
   useEffect(() => {
     if (!ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok' || !turBaslayabilir || tanitim.tanitimdaMi || tanitim.tamamlandi !== true) return
     const tur = miniTurSec({
@@ -889,33 +921,16 @@ function RabiUygulamasi() {
     return () => clearTimeout(zamanlayici)
   }, [ilerlemeHazir, ilerleme, rozetler, setRozetler])
 
-  // ---- Günlük hatırlatma ----
-  // Her açılışta ve veri değiştikçe yeniden planlanır: bugün soru girildiyse
-  // bekleyen bildirim silinip yarına kayar. "Günde en fazla bir bildirim"
-  // kuralı, tek bir bildirimin sürekli yeniden planlanmasından geliyor.
-  useEffect(() => {
-    if (!ayarlarHazir || !gunlukHazir || !ayarlar.kurulumTamamlandi) return
-    if (!ayarlar.bildirimAcik) {
-      void hatirlatmaIptal()
-      return
-    }
-    void hatirlatmaPlanla({
-      saat: ayarlar.hatirlatmaSaati,
-      dakika: ayarlar.hatirlatmaDakikasi,
-      bugunGirdiVar: gunlukToplam(gunlukKayitlar, bugunIso) > 0,
-    })
-  }, [
-    ayarlarHazir,
-    gunlukHazir,
-    ayarlar.kurulumTamamlandi,
-    ayarlar.bildirimAcik,
-    ayarlar.hatirlatmaSaati,
-    ayarlar.hatirlatmaDakikasi,
-    gunlukKayitlar,
-    // Gün dönünce plan yeniden kuruluyor: "bugün girdi var" dünkü günü
-    // gösteriyor olabilir.
+  const uygulamaGorunur = useUygulamaGorunur()
+  useGunlukHatirlatma({
+    hazir: ayarlarHazir && gunlukHazir && ayarlar.kurulumTamamlandi,
+    acik: ayarlar.bildirimAcik,
+    gorunur: uygulamaGorunur,
+    saat: ayarlar.hatirlatmaSaati,
+    dakika: ayarlar.hatirlatmaDakikasi,
     bugunIso,
-  ])
+    gunlukKayitlar,
+  })
 
   // ---- Görev hatırlatmaları (saatten 5 dk önce) ----
   /*
@@ -931,7 +946,6 @@ function RabiUygulamasi() {
     gelişte de eşitleniyor — izni telefonun ayarlarından verip dönen
     kullanıcının bildirimleri o an kuruluyor.
   */
-  const uygulamaGorunur = useUygulamaGorunur()
   const gorevBildirimImzasi = JSON.stringify(
     gorevler.map((g) => [g.id, g.gun, g.saat, g.bitti, g.metin, g.pomodoro === true]),
   )
@@ -1148,6 +1162,8 @@ function RabiUygulamasi() {
   ) : !ayarlar.kurulumTamamlandi ? (
     <Kurulum
       onBitir={({ ayarlar: secimler, okulYillari: girilenler, hedef: secilenHedef }) => {
+        // İlk kurulum bu sürümle yapıldıysa özellikler kullanıcıya güncelleme olarak sunulmaz.
+        if (YENILIKLER_YAYINDA) yeniliklerOkundu()
         setAyarlar((o) => ({
           ...ayarlariNormalize(o),
           ...secimler,
@@ -1275,7 +1291,7 @@ function RabiUygulamasi() {
 
             {ekran === 'okul' && (
               <OkulEkrani
-                yillar={okulYillari}
+                yillar={obpYillari}
                 setYillar={setOkulYillari}
                 setAyarlar={setAyarlar}
                 ayarlar={ayarlar}
@@ -1286,7 +1302,7 @@ function RabiUygulamasi() {
               <SiralamaEkrani
                 denemeler={denemeler}
                 sablonlar={sablonlar}
-                okulYillari={okulYillari}
+                okulYillari={obpYillari}
                 ayarlar={ayarlar}
               />
             )}
@@ -1434,6 +1450,7 @@ function RabiUygulamasi() {
                 bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
                 onYasalAc={() => setEkran('yasal')}
                 onGeriBildirimAc={() => setEkran('geri-bildirim')}
+                onYeniliklerAc={() => setYeniliklerAcik(true)}
                 onTanitimiBaslat={() => {
                   // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
                   tanitim.tanitimiSifirla()
@@ -1685,6 +1702,7 @@ function RabiUygulamasi() {
         />
       )}
       {acilisKatmani}
+      {yeniliklerAcik && !cokme.soruAcik && <YeniliklerPenceresi onKapat={yeniliklerKapat} />}
       <CokmeSorusu kol={cokme} />
       {/* Şerit açılış bitip kurulum tamamlanınca: kurulumun ortasına inen bir
           "güncelle" şeridi, ilk açılışta kullanıcıya iki iş birden verirdi. */}
@@ -1738,6 +1756,8 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'soru',
   'devamsizlik',
   'notlar',
+  // Girişte iki sütun, konuda test ızgarası (`components/soru-bankasi/`).
+  'soru-bankasi',
 ])
 
 /**

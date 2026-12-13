@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 260" width="390" height="260" font-family="Nunito, sans-serif">
+  <rect width="390" height="260" fill="#ffffff"/>
+  <line x1="105" y1="25" x2="105" y2="234" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="100,228 105,235 110,228" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="105" cy="44" r="5" fill="#1f5fa8"/>
+  <text x="82" y="50" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1514</text>
+  <text x="125" y="50" font-size="17" fill="#222222">Çaldıran Savaşı</text>
+  <circle cx="105" cy="86" r="5" fill="#1f5fa8"/>
+  <text x="82" y="92" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1522</text>
+  <text x="125" y="92" font-size="17" fill="#222222">Rodos’un fethi</text>
+  <circle cx="105" cy="128" r="5" fill="#1f5fa8"/>
+  <text x="82" y="134" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1526</text>
+  <text x="125" y="134" font-size="17" fill="#222222">Mohaç Savaşı</text>
+  <circle cx="105" cy="170" r="5" fill="#1f5fa8"/>
+  <text x="82" y="176" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1538</text>
+  <text x="125" y="176" font-size="17" fill="#222222">Preveze Deniz Savaşı</text>
+  <circle cx="105" cy="212" r="5" fill="#1f5fa8"/>
+  <text x="82" y="218" text-anchor="end" font-size="17" font-weight="700" fill="#222222">1555</text>
+  <text x="125" y="218" font-size="17" fill="#222222">Amasya Antlaşması</text>
+</svg>

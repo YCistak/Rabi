@@ -3,6 +3,7 @@ import { obpSonucu, osymNetleri, type ObpSonucu } from './hesap'
 import { sablonBul } from './sablonlar'
 import {
   SON_VERI_YILI,
+  TUR_AGIRLIK,
   olcekliNetler,
   sinavPuani,
   yerlestirmePuani,
@@ -40,12 +41,14 @@ function testleriniKapsiyorMu(
   deneme: Deneme,
   sablonlar: Sablon[],
   kapsam: 'tyt' | 'ayt' | 'ydt',
+  tur: PuanTuru | null = null,
 ): boolean {
   return sablonBul(sablonlar, deneme.sablonId).dersler.some((ders) => {
     if (!ders.osymTesti) return false
     if (kapsam === 'tyt') return ders.osymTesti.startsWith('tyt-')
     if (kapsam === 'ydt') return ders.osymTesti === 'ydt'
     return ders.osymTesti.startsWith('ayt-')
+      && (tur === null || Object.prototype.hasOwnProperty.call(TUR_AGIRLIK[tur], ders.osymTesti))
   })
 }
 
@@ -71,7 +74,7 @@ export function aytAdaylari(
     tur === 'dil'
       ? testleriniKapsiyorMu(d, sablonlar, 'ydt')
       : tur !== null
-        ? testleriniKapsiyorMu(d, sablonlar, 'ayt')
+        ? testleriniKapsiyorMu(d, sablonlar, 'ayt', tur)
         : testleriniKapsiyorMu(d, sablonlar, 'ayt') || testleriniKapsiyorMu(d, sablonlar, 'ydt'),
   )
 }

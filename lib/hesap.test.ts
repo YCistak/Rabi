@@ -15,6 +15,7 @@ import {
   obpSonucu,
   yilNotuSonrasiElleObp,
   obpTahmini,
+  okunanSiniflarinNotlari,
   osymNetleri,
   sinifAdi,
 } from './hesap'
@@ -440,4 +441,12 @@ describe('okul yılı geçişi', () => {
     expect(eskiTarih).toEqual({ buYilSinif: 10, sinifYili: 2026 })
     expect(sinifYiliGuncelle(eskiTarih.buYilSinif, eskiTarih.sinifYili, new Date(2026, 9, 1))).toEqual(eskiTarih)
   })
+})
+
+it('gizlenen üst sınıf notunu OBP hesabına katmaz ama kaydı korur', () => {
+  const yillar = [90, 90, 90, 50].map((ortalama, i) => ({ id: String(i), sinif: i + 9, ortalama }))
+  expect(obpTahmini(okunanSiniflarinNotlari(yillar, 11))).toMatchObject({ obp: 450, girilenYil: 3, tamMi: false })
+  expect(obpTahmini(okunanSiniflarinNotlari(yillar, 12))).toMatchObject({ obp: 400, girilenYil: 4, tamMi: true })
+  expect(obpTahmini(okunanSiniflarinNotlari(yillar, MEZUN))?.obp).toBe(400)
+  expect(yillar).toHaveLength(4)
 })

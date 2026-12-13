@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 625 270" width="625" height="270" font-family="Nunito, sans-serif">
+<rect width="625" height="270" fill="#ffffff"/>
+<text x="80" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Parseller</text>
+<rect x="20" y="60" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="50" y="95" text-anchor="middle" font-size="16" fill="#222222">1</text>
+<rect x="80" y="60" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="110" y="95" text-anchor="middle" font-size="16" fill="#222222">2</text>
+<rect x="20" y="120" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="50" y="155" text-anchor="middle" font-size="16" fill="#222222">3</text>
+<rect x="80" y="120" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="110" y="155" text-anchor="middle" font-size="16" fill="#222222">4</text>
+<rect x="20" y="180" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="50" y="215" text-anchor="middle" font-size="16" fill="#222222">5</text>
+<rect x="80" y="180" width="60" height="60" fill="#eef5fb" stroke="#222222" stroke-width="1.4"/>
+<text x="110" y="215" text-anchor="middle" font-size="16" fill="#222222">6</text>
+<text x="235" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Taşkın tehlikesi</text>
+<rect x="175" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="205" y="95" text-anchor="middle" font-size="14" fill="#222222">Düşük</text>
+<rect x="235" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="265" y="95" text-anchor="middle" font-size="14" fill="#222222">Düşük</text>
+<rect x="175" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="205" y="155" text-anchor="middle" font-size="14" fill="#222222">Yüksek</text>
+<rect x="235" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="265" y="155" text-anchor="middle" font-size="14" fill="#222222">Düşük</text>
+<rect x="175" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="205" y="215" text-anchor="middle" font-size="14" fill="#222222">Düşük</text>
+<rect x="235" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="265" y="215" text-anchor="middle" font-size="14" fill="#222222">Yüksek</text>
+<text x="390" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Eğim (%)</text>
+<rect x="330" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="360" y="95" text-anchor="middle" font-size="14" fill="#222222">4</text>
+<rect x="390" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="420" y="95" text-anchor="middle" font-size="14" fill="#222222">15</text>
+<rect x="330" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="360" y="155" text-anchor="middle" font-size="14" fill="#222222">3</text>
+<rect x="390" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="420" y="155" text-anchor="middle" font-size="14" fill="#222222">6</text>
+<rect x="330" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="360" y="215" text-anchor="middle" font-size="14" fill="#222222">18</text>
+<rect x="390" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="420" y="215" text-anchor="middle" font-size="14" fill="#222222">5</text>
+<text x="545" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Yola uzaklık (km)</text>
+<rect x="485" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="515" y="95" text-anchor="middle" font-size="14" fill="#222222">2,5</text>
+<rect x="545" y="60" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="575" y="95" text-anchor="middle" font-size="14" fill="#222222">0,4</text>
+<rect x="485" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="515" y="155" text-anchor="middle" font-size="14" fill="#222222">0,6</text>
+<rect x="545" y="120" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="575" y="155" text-anchor="middle" font-size="14" fill="#222222">0,8</text>
+<rect x="485" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="515" y="215" text-anchor="middle" font-size="14" fill="#222222">0,3</text>
+<rect x="545" y="180" width="60" height="60" fill="#ffffff" stroke="#222222" stroke-width="1.4"/>
+<text x="575" y="215" text-anchor="middle" font-size="14" fill="#222222">0,5</text>
+<text x="312" y="262" text-anchor="middle" font-size="13" fill="#6b7480">Dört çizimde de parseller aynı yerde ve aynı sıradadır.</text>
+</svg>

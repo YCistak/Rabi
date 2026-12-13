@@ -118,6 +118,10 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   soruBankasiTestleri: { bulutaGider: true, semaSurumu: 1, bicim: 'harita', geriYuklemedeBirlestir: testleriBirlestir },
   soruBankasiTercihi: gitmez(CIHAZA_OZGU),
   soruBankasiOturumlari: gitmez('Yarım test kaydı; test bitince silinen geçici kayıt.'),
+  // Yıldızlar yedeğe de henüz girmiyor (depo.ts yorumu); bulut eşlemesi yedek biçimiyle birlikte ayrı bir işte.
+  soruBankasiYildizlari: gitmez('Henüz yedeğe de girmiyor; yedek biçimi genişletilince bulut eşlemesi ayrıca kararlaştırılacak.'),
+  sohbetGorunumu: gitmez(CIHAZA_OZGU),
+  okunanYeniliklerSurumu: gitmez('Bu cihazda hangi "Yenilikler" sürümünün okunduğu.'),
   konuSecimi: gitmez(CIHAZA_OZGU),
   ozetGorulen: gitmez('Hangi ay özetinin bu cihazda gösterildiği.'),
   aylikOzetler: {

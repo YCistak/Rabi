@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 285" width="550" height="285" font-family="Nunito, sans-serif">
+<rect width="550" height="285" fill="#ffffff"/>
+<path d="M197 40 L260 30 L309 66 L292 90 L213 88 Z" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M210 102 H324 V143 H210 Z" fill="#eef5fb" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M156 155 Q230 142 334 155 L357 213 H153 Z" fill="#dff0dc" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M52 121 L157 65 H356 L466 121" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M52 121 H466" fill="none" stroke="#6b7480" stroke-width="2"/>
+<path d="M52 121 L154 186 H357 L466 121" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="52" cy="121" r="3.5" fill="#222222"/><text x="59" y="116" font-size="16" fill="#222222">A</text>
+<circle cx="466" cy="121" r="3.5" fill="#222222"/><text x="473" y="116" font-size="16" fill="#222222">B</text>
+<text x="239" y="59" font-size="16" fill="#222222">Sırt</text>
+<text x="137" y="59" font-size="16" fill="#222222">I</text>
+<text x="84" y="143" font-size="14" fill="#222222">Eski yol</text>
+<text x="220" y="115" font-size="14" fill="#222222">Çığ kesimi</text>
+<text x="138" y="204" font-size="16" fill="#222222">II</text>
+<text x="190" y="179" font-size="16" fill="#222222">Meyve bahçesi</text>
+<text x="512" y="45" font-size="16" fill="#222222">K</text>
+<path d="M518 83 V53 M512 62 L518 53 L524 62" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="30" y="271" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>
