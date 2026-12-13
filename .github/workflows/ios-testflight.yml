@@ -59,14 +59,28 @@ jobs:
         run: npm test
 
       - name: Web'i statik olarak derle
-        run: npm run build
+        env:
+          NEXT_PUBLIC_BULUT_ACIK: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_BULUT_ACIK || '' }}
+          NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_API_ANAHTARI || '' }}
+          NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_UYGULAMA_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_YETKILI_ALAN: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_YETKILI_ALAN || '' }}
+          NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_VERITABANI_ADRESI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_API_ANAHTARI || '' }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ] && { [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI" ] || [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI" ]; }; then
+            echo '::error::Yayın için geri bildirim Firebase değişkenlerini ayarlayın.'
+            exit 1
+          fi
+          npm run build
 
       # Firebase iOS yapılandırması depoda yok (.gitignore'da); secret'tan
       # yazılıyor. Ham XML beklenir, base64 değil. TestFlight'a yüklenen bu iş akışında
       # eksikse (tag ve elle tetikleme dahil) hata verilir, aksi halde çökme raporlaması sessizce kaybolurdu.
       - name: Firebase iOS yapılandırmasını yaz
         env:
-          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+          GOOGLE_SERVICE_INFO_PLIST: ${{ (github.ref_type == 'tag' && secrets.GOOGLE_SERVICE_INFO_PLIST) || (github.ref_type != 'tag' && secrets.GOOGLE_SERVICE_INFO_PLIST_TEST) || '' }}
         run: |
           if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
             printf '%s' "$GOOGLE_SERVICE_INFO_PLIST" > ios/App/App/GoogleService-Info.plist

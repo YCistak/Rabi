@@ -1,5 +1,4 @@
 import { getDatabase, goOffline, type Database } from 'firebase/database'
-import { PROJE_KIMLIGI } from '../../veri/firestore-adresi'
 import { uygulamaAl, yapilandirma } from './baslat'
 
 /**
@@ -12,8 +11,8 @@ import { uygulamaAl, yapilandirma } from './baslat'
  * Doğrulanmadı: gerçek projede RTDB henüz oluşturulmadı (açık iş).
  */
 export function veritabaniAdresi(): string {
-  const proje = yapilandirma().projectId || PROJE_KIMLIGI
-  return process.env.NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI || `https://${proje}-default-rtdb.firebaseio.com`
+  const proje = yapilandirma().projectId
+  return process.env.NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI?.trim() || `https://${proje}-default-rtdb.firebaseio.com`
 }
 
 let ornek: Database | null = null
