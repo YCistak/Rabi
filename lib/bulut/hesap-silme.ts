@@ -3,8 +3,8 @@ import type { RizaDeposu } from './arayuzler/riza'
 import { basarisiz, type Sonuc } from './hata'
 
 /**
- * Hesabı siler, ardından yalnız yerel çevrimiçi durumunu (rıza) temizler.
- * Sıra önemli: silme başarısızsa rıza yerinde kalır (hesap hâlâ var). Kullanıcının
+ * Hesabı siler, ardından yalnız yerel çevrimiçi durumunu (yasal kabul kaydı) temizler.
+ * Sıra önemli: silme başarısızsa kayıt yerinde kalır (hesap hâlâ var). Kullanıcının
  * uygulama verileri (denemeler, görevler…) bu işlevin kapsamında DEĞİLDİR.
  *
  * `yenidenGiris`: Apple'da `girisYap('apple')` olmalı (token iptali için taze
@@ -14,10 +14,12 @@ export async function hesabiSilVeTemizle(
   kimlik: KimlikSaglayici,
   depo: RizaDeposu,
   yenidenGiris: () => Promise<void>,
+  /** Bulut yedeğini silen işlev; taze girişten sonra, hesaptan önce çalışır. */
+  bulutuSil?: () => Promise<Sonuc<void>>,
 ): Promise<Sonuc<void>> {
   const kullanici = kimlik.mevcut()
   if (!kullanici) return basarisiz('yetki', 'Önce giriş yapmalısın.')
-  const sonuc = await kimlik.hesabiSil(yenidenGiris)
+  const sonuc = await kimlik.hesabiSil(yenidenGiris, bulutuSil)
   if (sonuc.tamam) depo.temizle(kullanici.uid)
   return sonuc
 }

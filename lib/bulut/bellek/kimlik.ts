@@ -1,7 +1,7 @@
 import { BulutHatasi, basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 
-type Hesap = { uid: string; eposta: string; parola: string | null; saglayici: Saglayici; dogrulandi: boolean }
+type Hesap = { uid: string; eposta: string; parola: string | null; saglayici: Saglayici; dogrulandi: boolean; olusturma: number }
 
 /**
  * Bellek içi sahte kimlik sağlayıcı — testler ve ön izleme için.
@@ -29,8 +29,11 @@ export class BellekKimlik implements KimlikSaglayici {
   private dinleyiciler = new Set<(k: Kullanici | null) => void>()
   private sayac = 0
 
+  /** Hesap açılış zamanı için saat; testler ileri sarabilir. */
+  saat: () => number = () => Date.now()
+
   private kullanici(h: Hesap | null): Kullanici | null {
-    return h ? { uid: h.uid, saglayici: h.saglayici, eposta: h.eposta } : null
+    return h ? { uid: h.uid, saglayici: h.saglayici, eposta: h.eposta, olusturma: h.olusturma } : null
   }
 
   private bildir() {
@@ -65,7 +68,8 @@ export class BellekKimlik implements KimlikSaglayici {
     const hata = this.basla()
     if (hata) return hata
     const bilgi = this.sosyalHesaplar[s]
-    const hesap: Hesap = { ...bilgi, parola: null, saglayici: s, dogrulandi: true }
+    const onceki = this.hesaplar.get(bilgi.uid)
+    const hesap: Hesap = { ...bilgi, parola: null, saglayici: s, dogrulandi: true, olusturma: onceki?.olusturma ?? this.saat() }
     this.hesaplar.set(hesap.uid, hesap)
     this.oturum = hesap
     this.bildir()
@@ -80,7 +84,7 @@ export class BellekKimlik implements KimlikSaglayici {
     if (parola.length < 8) return basarisiz('gecersiz', 'Parola en az 8 karakter olmalı.')
     if (this.eposta(e)) return basarisiz('cakisma', 'Bu e-posta ile hesap var.')
     this.sayac += 1
-    const hesap: Hesap = { uid: `eposta-${this.sayac}`, eposta: e, parola, saglayici: 'eposta', dogrulandi: false }
+    const hesap: Hesap = { uid: `eposta-${this.sayac}`, eposta: e, parola, saglayici: 'eposta', dogrulandi: false, olusturma: this.saat() }
     this.hesaplar.set(hesap.uid, hesap)
     this.oturum = hesap
     this.bildir()
@@ -135,7 +139,7 @@ export class BellekKimlik implements KimlikSaglayici {
     return tamamBos()
   }
 
-  async hesabiSil(yenidenGiris: () => Promise<void>): Promise<Sonuc<void>> {
+  async hesabiSil(yenidenGiris: () => Promise<void>, onceSil?: () => Promise<Sonuc<void>>): Promise<Sonuc<void>> {
     const hata = this.basla()
     if (hata) return hata
     if (!this.oturum) return basarisiz('yetki', 'Oturum yok.')
@@ -148,6 +152,10 @@ export class BellekKimlik implements KimlikSaglayici {
     }
     // Yeniden giriş başka hesaba geçtiyse silme durur: yanlış hesap silinmez.
     if (this.oturum?.uid !== silinecek) return basarisiz('yetki', 'Yeniden giriş aynı hesapla yapılmadı.')
+    if (onceSil) {
+      const temizlik = await onceSil()
+      if (!temizlik.tamam) return temizlik
+    }
     this.hesaplar.delete(silinecek)
     this.oturum = null
     this.bildir()

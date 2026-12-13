@@ -19,6 +19,14 @@ export type BulutHataKodu =
   | 'iptal'
   /** Hassas işlem (hesap silme) için taze girişle yeniden doğrulama gerekiyor. */
   | 'yenidenGirisGerek'
+  /** Arkadaş özellikleri e-postası doğrulanmamış hesaba kapalı (Rules `dogrulanmis()`). */
+  | 'dogrulanmamis'
+  /** Kullanıcı adı başkasında. */
+  | 'adAlinmis'
+  /** Kullanıcı adı çok sık değiştirilmek isteniyor. */
+  | 'adBeklemede'
+  /** Zaten arkadaş ya da istek bekliyor. */
+  | 'zatenVar'
   | 'bilinmeyen'
 
 export class BulutHatasi extends Error {

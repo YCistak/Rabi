@@ -81,6 +81,30 @@
                 android:value="pomodoro_odak_kilidi" />
         </service>
 
+        <!--
+          Ortak tur anlık haberi (`oda/OdaBildirimServisi.kt`). Firebase
+          Messaging eklentisinin servisi bununla değiştirildi: ileti önce ona
+          (`super`) gider, sonra oda haberi eski zili düzeltir. İkisi birden
+          kayıtlı olsaydı FCM yalnız birini çağırırdı.
+        -->
+        <service
+            android:name="io.capawesome.capacitorjs.plugins.firebase.messaging.MessagingService"
+            tools:node="remove" />
+        <service
+            android:name=".oda.OdaBildirimServisi"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!--
+          FCM jetonu kendiliğinden üretilmesin: yalnız anlık bildirim açık bir
+          derlemede, odaya girerken istenir (`lib/bulut/firebase/anlik.ts`).
+        -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
