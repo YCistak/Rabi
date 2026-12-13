@@ -128,3 +128,51 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   politikası yüzünden kullanılmıyor).
 - `com.android.vending` ve Play Games manifest `<queries>`de adıyla; `ONERILENLER`de
   işaretli gelir ama zorunlu değil.
+
+## Birlikte çalış (bulut bayrağı açıkken)
+
+- Giriş yalnız Pomodoro'dan, Başlat'ın solunda (kullanıcı istedi, 2026-12-10); tur
+  döngüsü başlamışken ve provada yok. Basınca oda doğrudan kurulur; hesabı olmayan
+  giriş akışını görür. Ekran `components/birlikte/ekran.tsx`, durum kabukta
+  (`components/birlikte/saglayici.tsx`): oda başka ekrana geçince sürer, sağ altta saat durur.
+- **Oda ekranı yörünge düzeninde** (5. tur tasarımı): saat ortada, altı yer çevresinde (Sen
+  altta). Başlamadan yerler saatten uzak ve dikeye yakın, saat küçük; "Birlikte başlat"la 1 sn
+  içinde yay çizerek halkaya sarılırlar (kullanıcı istedi, 2026-12-10; yalnız `transform`,
+  azaltılmış harekette animasyonsuz). Duraklatınca ve tur bitince halkada kalır, yalnız
+  "Yeni tur" kurulumu açar. Halkadaki yerin adı ilerleme çizgisine değmez (`HALKA_R`).
+  Boş "+" yer sayaç işlerken de davet penceresini açar; bekleyen davet kesik harfle.
+- **İki sayaç birden işlemez.** Odadayken Pomodoro'ya giden her yol odaya çıkar, görevden
+  başlatma isteği yutulur; yoksa aynı süre iki kez yazılırdı. Bitiş kararı `TurTakibi`.
+- Geri oku odadan çıkarmaz; "Ayrıl" çıkarır (süren çalışma turunda sorar). Tek başına,
+  davetlisiz ve sayacı işlemeyen oda geri okuyla kapanır (`odaSurmeliMi`).
+- Davet her ekranda üstten iner; odak çalmaz. Süren tur, açık deneme kaydı ya da test
+  varsa Katıl önce sorar (`katilmaSorusu`). Odadayken gelen davet çıkınca gösterilir.
+- Arkadaşlık isteği de aynı kartla iner (`UstKart`), oda davetinden sonra. Acelesi yok: süren
+  tur, form, test, oyun ya da pencere varken bekler (`istekInebilirMi`), cihazda bir kez iner,
+  15 sn sonra kalkar; istek Arkadaşlar'da durur. Dinleyici Sayfam ve Arkadaşlar'ı da tazeler.
+- **Kilitli telefonda tur kaybolmaz.** İşleyen turda arka plan sınırı yok; duraklatılmışta
+  10 dk sonra yalnız bağlantı kapanır, tur yokken odadan çıkılır (`arkaPlanKarari`). Öne
+  dönünce `OdaServisi.tazele` bağlantıyı doğrular ve üyeliği geri yazar (`onDisconnect`
+  siler, SDK geri yazmaz). Süre dolunca önce tazelenir, sonra yazılır: eldeki sayaç eski
+  olabilir. Bağlantı yoksa zil çalar ama tur yazılmaz; bağlanınca (en geç bir gün sonra
+  bilinen bitişe göre) yazılır.
+- **Uygulama öldürülse de ortak tur sürer** (kullanıcı istedi, 2026-12-10; tek başına
+  Pomodoro'da tur gider). Tur `rabi-oda-turu` kaydında; açılınca `bekleyenleriCoz` odaya
+  döner ya da biteni yazar. Seans kimliği turdan türer (`odaSeansKimligi`), geçmişe eklerken
+  bakılır: aynı tur iki kez yazılmaz. Süren kayıt varken açılış temizliği yerli sayaca dokunmaz.
+- **Kopuk üyesi olan odayı son çıkan silmez** (`sonCikanSilerMi`): dönen üye turun
+  duraklatılıp duraklatılmadığını oradan okur, odayı çıkarken o siler.
+- Sahiplik kopana geri dönmez; sahip, üyeye dokunup devreder ("Sayacı @… yönetsin"). Tek
+  alan yazılır, `sayac`a dokunulmaz. Kural yayında (2026-12-10).
+- Kilit ekranı, ada ve Android bildirimi tek başına turunkiyle **aynı görünüm ve bileşenler**;
+  üstüne yalnız odadakiler eklenir (kullanıcı istedi, 2026-12-10): iOS'ta harfler ve kişi
+  sayısı, küçük adada maskotun yanında sayı, Android'de dersin yerinde "@mert07 ve 1 kişiyle".
+  Telefonu kilitli arkadaş bağlantısı kopsa da sayılır (`turdakiler`); kişi kişi durum
+  yazılmaz. **Düğmeler uygulamayı açar** (`rabi://oda/…`, `odaKomutuCoz`): askıdaki uygulama
+  odaya ulaşamaz, arkada duraklatmak yalnız bu telefonu durdururdu.
+- Android'de ön plan servisi sürerken WebView'ın soketi Doze'da açık kalıyor (emülatörde
+  ölçüldü, 2026-12-10; servissiz kopuyor): duraklatma zili iptal eder. Görev silinirse ve
+  iOS'ta askıdayken etmez, zil eski saatte çalar.
+- Bitiş zili ve bildirimi tek başına Pomodoro'nunkiyle aynı (`pomodoroPlanla`, aynı kimlik).
+  Odadayken `PomodoroEkrani` kurulmamalı: sökülürken o bildirimi iptal eder. Öndeyken zil,
+  arkadayken bildirim (`TurBildirimi`, `zilCalsinMi`).

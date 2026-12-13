@@ -52,6 +52,7 @@ import {
 } from '@/lib/bildirim'
 import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
+import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
 import { useHataBildirimi } from '@/lib/hata-kuyrugu'
@@ -66,7 +67,8 @@ import { YeniliklerPenceresi } from '@/components/yenilikler-penceresi'
 import { YENILIKLER_SURUMU, YENILIKLER_YAYINDA } from '@/lib/yenilikler'
 import { surumYeniMi } from '@/lib/surum-karsilastir'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
-import type { Ekran, Sekme } from '@/lib/gezinme'
+import { useSoruSayaci } from '@/lib/soru-sayaci-kolu'
+import { ustEkran, type Ekran, type Sekme } from '@/lib/gezinme'
 import { haritaSinifiBul, programBul, type HaritaSinifi, type KonuDersId } from '@/lib/konu'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
 import { kullanildi } from '@/lib/son-kullanilan'
@@ -86,6 +88,12 @@ import { YasalEkrani } from '@/components/ekranlar/yasal'
 import { GeriBildirimEkrani } from '@/components/ekranlar/geri-bildirim'
 import { OkulEkrani } from '@/components/ekranlar/okul'
 import { AyarlarEkrani } from '@/components/ekranlar/ayarlar'
+import { CevrimiciSayfasi, HesapEkrani } from '@/components/ekranlar/cevrimici'
+import { BirlikteEkrani } from '@/components/birlikte/ekran'
+import { OdaSaglayici } from '@/components/birlikte/saglayici'
+import { SayfamEkrani } from '@/components/ekranlar/sayfam'
+import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
+import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
@@ -186,10 +194,19 @@ function RabiUygulamasi() {
     yuvayı söktüğünde kap yalnızca DOM'dan düşüyor, bileşen yaşıyor.
   */
   const [pomodoroDurumu, setPomodoroDurumu] = useState<PomodoroDurumu | null>(null)
+  /** Birlikte çalışma odasında mı (`OdaSaglayici` bildiriyor); odadayken tek başına sayaç açılmaz. */
+  const [odada, setOdada] = useState(false)
+  /** Arkadaş kartında "Birlikte çalış": oda kurulunca davet edilecek arkadaş. */
+  const [odaDaveti, setOdaDaveti] = useState<string | null>(null)
   const [pomodoroKalici, setPomodoroKalici] = useState<HTMLDivElement | null>(null)
   const [pomodoroYuvasi, setPomodoroYuvasi] = useState<HTMLDivElement | null>(null)
   // Sunucuda `document` yok; kap ilk çizimden sonra kuruluyor.
   useEffect(() => setPomodoroKalici(document.createElement('div')), [])
+  // Odadayken Pomodoro'ya giden her yol (Araçlar, görev, bildirim) odaya çıkar:
+  // iki sayaç birden işleseydi aynı süre iki kez yazılırdı.
+  useYerlesimEtkisi(() => {
+    if (odada && ekran === 'pomodoro') setEkran('birlikte')
+  }, [odada, ekran])
   useLayoutEffect(() => {
     if (pomodoroYuvasi && pomodoroKalici && pomodoroKalici.parentElement !== pomodoroYuvasi) {
       pomodoroYuvasi.appendChild(pomodoroKalici)
@@ -319,6 +336,8 @@ function RabiUygulamasi() {
     const tasinan = eskiNoktalamayiTasi(oyunBankasi)
     if (tasinan !== oyunBankasi) setOyunBankasi(tasinan)
   }, [oyunBankasi, oyunBankasiHazir, setOyunBankasi])
+  // Kendi profil resmim harf dairelerinde (`ben`) görünsün: Ayarlar'dan önbelleğe.
+  useEffect(() => resmimiAyarla(ayarlar.profilResmi), [ayarlar.profilResmi])
   /**
    * Bankadan düşen toplam soru. Düşen kayıt silindiği için sonradan
    * sayılamıyor; rozet buna baktığından ayrı bir sayaç olarak birikiyor.
@@ -353,8 +372,9 @@ function RabiUygulamasi() {
     (guncelle: (onceki: Kaynak[]) => Kaynak[]) => setKaynaklarHam((onceki) => guncelle(kaynaklariCoz(onceki))),
     [setKaynaklarHam],
   )
-  const [soruBankasiHam, setSoruBankasiHam] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
+  const [soruBankasiHam, setSoruBankasiHam, soruBankasiHazir] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
   const soruBankasi = useMemo(() => kaydiCoz(soruBankasiHam), [soruBankasiHam])
+  useSoruSayaci(soruBankasiHam, soruBankasiHazir)
   const setSoruBankasi = useCallback((guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => setSoruBankasiHam((onceki) => guncelle(kaydiCoz(onceki))), [setSoruBankasiHam])
   const [soruBankasiTestleriHam, setSoruBankasiTestleriHam] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
   const soruBankasiTestleri = useMemo(() => testleriCoz(soruBankasiTestleriHam), [soruBankasiTestleriHam])
@@ -1006,7 +1026,7 @@ function RabiUygulamasi() {
       return true
     }
     if (ekran !== null) {
-      setEkran(null)
+      setEkran(ustEkran(ekran))
       return true
     }
     if (sekme !== 'ana') {
@@ -1027,6 +1047,8 @@ function RabiUygulamasi() {
    * göre ortada çalışan bir tur yoktur.
    */
   useEffect(() => {
+    // Ortak tur uygulama kapanınca da sürer; sayacı ve zili ona ait (`bekleyenleriCoz` çözer).
+    if (process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && turKayitlari.surenVarMi()) return
     void pomodoroIptal()
     void odakKilidiniBitir()
   }, [])
@@ -1083,7 +1105,7 @@ function RabiUygulamasi() {
     },
     // Geri gidince açılacak ekranın `SayfaGecisi` anahtarı (`geriGit` ile
     // aynı sıra): alt ekrandan sekmeye, sekmeden ana sayfaya.
-    () => (ekran !== null ? `sekme:${sekme}` : sekme !== 'ana' ? 'sekme:ana' : null),
+    () => (ekran !== null ? (ustEkran(ekran) ?? `sekme:${sekme}`) : sekme !== 'ana' ? 'sekme:ana' : null),
   )
 
   const denemeKaydet = useCallback(
@@ -1124,7 +1146,7 @@ function RabiUygulamasi() {
   const geriBaglami = useMemo(
     () => ({
       geri: () => {
-        if (!ustKatmaniKapat()) setEkran(null)
+        if (!ustKatmaniKapat()) setEkran(ustEkran)
       },
       sahiplen: () => {
         setGeriSahibi((n) => n + 1)
@@ -1420,6 +1442,75 @@ function RabiUygulamasi() {
             )}
             {ekran === 'yasal' && <YasalEkrani />}
             {ekran === 'geri-bildirim' && <GeriBildirimEkrani kol={geriBildirim} />}
+            {ekran === 'ayarlar' && (
+              <AyarlarEkrani
+                kayitliSablonlar={kayitliSablonlar}
+                ayarlar={ayarlar}
+                setAyarlar={setAyarlar}
+                bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
+                onYasalAc={() => setEkran('yasal')}
+                onGeriBildirimAc={() => setEkran('geri-bildirim')}
+                onYeniliklerAc={() => setYeniliklerAcik(true)}
+                onTanitimiBaslat={() => {
+                  // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
+                  tanitim.tanitimiSifirla()
+                  setEkran(null)
+                  setSekme('ana')
+                }}
+                bekleyenGeriBildirim={geriBildirim.bekleyen}
+                yedeklenecek={{
+                  denemeler,
+                  okulYillari,
+                  gunlukKayitlar,
+                  devamsizlik,
+                  yanlisSorular,
+                  rozetler,
+                  oyunlar,
+                  oyunGecmisi,
+                  oyunBankasi,
+                  bankaDusen,
+                  notlar: gorevler,
+                  eskiNotlar,
+                  konuIlerleme,
+                  bilinmeyenKartlar,
+                  kaynakTakibi: kaynaklar,
+                  soruBankasi,
+                  soruBankasiTestleri,
+                  aylikOzetler,
+                  okumaGecmisi,
+                  pomodoroGecmis,
+                  pomodoroAyar,
+                  hedef,
+                }}
+              />
+            )}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'birlikte' && (
+              <BirlikteEkrani
+                ad={ayarlar.ad}
+                onCik={() => setEkran(null)}
+                onPomodoro={() => {
+                  // Aynı karede: sağlayıcının bildirimi bir kare geç geliyor, o arada
+                  // "odada" sanılıp oda ekranına geri dönülüyor ve yeni oda kuruluyordu.
+                  setOdada(false)
+                  setEkran('pomodoro')
+                }}
+                onArkadasEkle={() => setEkran('arkadaslar')}
+                davetEdilecek={odaDaveti}
+                onDavetEdildi={() => setOdaDaveti(null)}
+              />
+            )}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && ekran === 'hesap' && <HesapEkrani ad={ayarlar.ad} />}
+            {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (ekran === 'arkadaslar' || ekran === 'haftalik-siralama') && (
+              <CevrimiciSayfasi
+                sayfa={ekran}
+                ad={ayarlar.ad}
+                onBirlikteCalis={(uid) => {
+                  setOdaDaveti(uid)
+                  setEkran('birlikte')
+                }}
+                denemePaylas={{ acik: ayarlar.denemePaylas, degistir: (acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik })) }}
+              />
+            )}
           </GeriBaglami.Provider>
         ) : (
           <>
@@ -1500,46 +1591,20 @@ function RabiUygulamasi() {
               />
             )}
             {sekme === 'daha' && <KartMenusu onKartAc={aracAc} />}
-            {sekme === 'ayarlar' && (
-              <AyarlarEkrani
-                kayitliSablonlar={kayitliSablonlar}
-                ayarlar={ayarlar}
-                setAyarlar={setAyarlar}
-                bekleyenBildirim={bekleyenSayisi(hataBildirimi.bildirimler)}
-                onYasalAc={() => setEkran('yasal')}
-                onGeriBildirimAc={() => setEkran('geri-bildirim')}
-                onYeniliklerAc={() => setYeniliklerAcik(true)}
-                onTanitimiBaslat={() => {
-                  // Kayıtlar sıfırlanır, ana sayfaya dönülür; ana tur `baslangic === 'ana-tur'` etkisiyle başlar.
-                  tanitim.tanitimiSifirla()
-                  setEkran(null)
-                  setSekme('ana')
-                }}
-                bekleyenGeriBildirim={geriBildirim.bekleyen}
-                yedeklenecek={{
-                  denemeler,
-                  okulYillari,
-                  gunlukKayitlar,
-                  devamsizlik,
-                  yanlisSorular,
-                  rozetler,
-                  oyunlar,
-                  oyunGecmisi,
-                  oyunBankasi,
-                  bankaDusen,
-                  notlar: gorevler,
-                  eskiNotlar,
-                  konuIlerleme,
-                  bilinmeyenKartlar,
-                  kaynakTakibi: kaynaklar,
-                  soruBankasi,
-                  soruBankasiTestleri,
-                  aylikOzetler,
-                  okumaGecmisi,
-                  pomodoroGecmis,
-                  pomodoroAyar,
-                  hedef,
-                }}
+            {sekme === 'sayfam' && (
+              <SayfamEkrani
+                ad={ayarlar.ad}
+                profilResmi={ayarlar.profilResmi}
+                onProfilResmi={(r) => setAyarlar((o) => ({ ...o, profilResmi: r }))}
+                bugunIso={bugunIso}
+                denemeler={denemeler}
+                sablonlar={sablonlar}
+                onDenemeler={() => setEkran('deneme')}
+                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
+                onAyarlar={() => setEkran('ayarlar')}
+                onHesap={() => setEkran('hesap')}
+                onArkadaslar={() => setEkran('arkadaslar')}
+                onSiralama={() => setEkran('haftalik-siralama')}
               />
             )}
           </>
@@ -1585,11 +1650,13 @@ function RabiUygulamasi() {
     </div>
   )
 
-  return (
+  const govde = (
     <>
       {icerik}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
       {pomodoroKalici &&
-        (ekran === 'pomodoro' || pomodoroDurumu?.canli === true) &&
+        // Odadayken bir an bile kurulmasın: sökülürken ortak turun bildirimini iptal ederdi.
+        ((ekran === 'pomodoro' && !odada) || pomodoroDurumu?.canli === true) &&
         createPortal(
           // Geri yalnız ekran görünürken; arka planda süren Pomodoro'nun
           // başlığı başka ekranın yedek düğmesini de susturmasın.
@@ -1605,7 +1672,8 @@ function RabiUygulamasi() {
             // `geriGit` değil: o önce üstteki katmanı kapatıyor ve o katman
             // tam da bu çağrıyı yapan sahne — kendini yeniden çağırırdı.
             onArkaPlan={() => setEkran(null)}
-            baslatIstegi={pomodoroIstegi}
+            onBirlikte={process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && !tanitim.tanitimdaMi ? () => setEkran('birlikte') : undefined}
+            baslatIstegi={odada ? null : pomodoroIstegi}
           />
           </GeriBaglami.Provider>,
           pomodoroKalici,
@@ -1642,6 +1710,34 @@ function RabiUygulamasi() {
       {gecis !== 'yok' && <KurulumGecisi soluyor={gecis === 'soluyor'} />}
     </>
   )
+
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return govde
+  return (
+    <OdaSaglayici
+      acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi}
+      ekranda={ekran === 'birlikte' && denemeFormu === null}
+      saatGizli={genelTest !== null}
+      mesguliyet={{ turCanli: pomodoroDurumu?.canli === true, formAcik: denemeFormu !== null, testAcik: genelTest !== null }}
+      arkadaslarda={ekran === 'arkadaslar' && denemeFormu === null}
+      onOdada={setOdada}
+      onAc={() => {
+        setDenemeFormu(null)
+        setEkran('birlikte')
+      }}
+      onKatil={() => {
+        // Onay alındı (`katilmaSorusu`). Süren tur: bileşen sökülünce sayacı, bildirimi ve odak kilidini kendisi bırakıyor.
+        tumKatmanlariKapat()
+        if (genelTest !== null) genelTestiBitir(genelTest)
+        setPomodoroDurumu(null)
+        setDenemeFormu(null)
+        setEkran('birlikte')
+      }}
+      // Ortak turun kimliği turdan türer: aynı tur ikinci kez gelirse eklenmez.
+      onSeansBitti={(seans) => setPomodoroGecmis((o) => (o.some((s) => s.id === seans.id) ? o : [...o, seans]))}
+    >
+      {govde}
+    </OdaSaglayici>
+  )
 }
 
 /**
@@ -1656,7 +1752,7 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'sekme:ana',
   'sekme:daha',
   'sekme:oyunlar',
-  'sekme:ayarlar',
+  'ayarlar',
   'soru',
   'devamsizlik',
   'notlar',

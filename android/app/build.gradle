@@ -200,6 +200,9 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.18.0')
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-crashlytics-ndk'
+    // Ortak tur anlık haberi (`oda/OdaBildirimServisi.kt`); eklenti de
+    // getiriyor ama uygulama kodu `RemoteMessage`i doğrudan kullanıyor.
+    implementation 'com.google.firebase:firebase-messaging'
     // Play In-App Updates: uygulamanın içinden "yeni sürüm var" şeridi
     // (`guncelleme/GuncellemeEklentisi.kt`). Play Store'un kendi kütüphanesi;
     // ağa çıkan kod bu değil, telefondaki Play uygulaması.

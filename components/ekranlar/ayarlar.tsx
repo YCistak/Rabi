@@ -23,7 +23,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
-import { Alan, Anahtar, Buton, Cip, Etiket, Not, Onay } from '@/components/ui'
+import { Alan, Anahtar, Buton, Cip, Etiket, GeriDugmesi, Not, Onay, useGeriEylemi } from '@/components/ui'
 import { SaatSecici, SayiTekerlegi } from '@/components/secici'
 import { TaniPaneli, useTaniKapisi } from '@/components/tanitim/tani-paneli'
 import { SINIF_SECENEKLERI, egitimYili, mezunMu, sinifAdi } from '@/lib/hesap'
@@ -187,6 +187,7 @@ export function AyarlarEkrani({
    * satıra dokununca açılıyor.
    */
   const tani = useTaniKapisi()
+  const geri = useGeriEylemi()
   const [acikAyar, setAcikAyar] = useState<AyarId | null>(null)
   /**
    * Ad alanının taslağı: kayda geçmemiş yazım.
@@ -354,12 +355,12 @@ export function AyarlarEkrani({
 
   return (
     <div>
-      {/* Ayarlar artık alt menüde kendi sekmesi; diğer sekmelerle aynı başlık deseni. */}
-      <header className="flex items-start gap-3 px-0.5 pt-1">
+      {/* Sayfam'ın altından açılıyor: geri düğmeli alt ekran başlığı (`BaslikSatiri` ile aynı ölçü). */}
+      <header className="flex items-start gap-3">
+        {geri && <GeriDugmesi onClick={geri} />}
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
           {/* Başlığa beş dokunuş tanıtım rehberinin gizli tanı kaydını açar (geliştirici aracı). */}
-          <h1 className="mt-1 font-display text-[27px] font-extrabold tracking-tight" onClick={tani.dokun}>Ayarlar</h1>
+          <h1 className="font-display text-[26px] leading-11 font-extrabold tracking-tight" onClick={tani.dokun}>Ayarlar</h1>
           {tani.acik && <TaniPaneli onKapat={tani.kapat} />}
         </div>
 

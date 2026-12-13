@@ -6,6 +6,7 @@ import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { TANITIM_TERCIH_ANAHTARI } from './tanitim-tercih'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
+import { profilResmiBicimiGecerli } from './profil-resmi'
 import type {
   Ayarlar,
   Deneme,
@@ -46,6 +47,7 @@ import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
 import { kaydiCoz } from './soru-bankasi/mantik'
 import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
+import { depoDegisti } from './bulut/senkron/olay'
 
 export const ANAHTARLAR = {
   okunanYeniliklerSurumu: 'rabi-okunan-yenilikler-surumu',
@@ -230,6 +232,21 @@ export const ANAHTARLAR = {
   oyunModu: 'rabi-oyun-modu',
   ayarlar: 'rabi-ayarlar',
   sonBildirim: 'rabi-son-bildirim',
+  /**
+   * Çevrimiçi yedeğin senkron durumu: hangi belge hangi sürümde gönderildi,
+   * günlük yazma sayacı, kota duraklaması (`lib/bulut/senkron/durum.ts`).
+   * Yedeğe **girmiyor**: bu cihazın kuyruğu, veri değil. Yalnız bulut bayrağı
+   * açık derlemede ve giriş + rıza sonrasında yazılır.
+   */
+  bulutSenkron: 'rabi-bulut-senkron',
+  /**
+   * Soru Bankası günlük sayacı: tarih → o gün ilk kez cevaplanan soru
+   * (`lib/bulut/arkadas/soru-sayaci.ts`). Soru Bankası kaydı tarih tutmadığı
+   * için yalnız arkadaş özeti bunu okur. Yalnız bulut bayrağı açık derlemede
+   * yazılır. Yedeğe ve buluta **girmiyor**: cihaza özgü, özet belgesi
+   * başka cihazın sayısıyla `max` alınarak birleşir.
+   */
+  soruSayaci: 'rabi-soru-sayaci',
 } as const
 
 /**
@@ -375,6 +392,8 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   hatirlatmaDakikasi: 0,
   bildirimAcik: false,
   gorevHatirlatma: true,
+  denemePaylas: true,
+  profilResmi: null,
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -483,6 +502,11 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Alan gelmeden önceki kurulumlarda yok: varsayılan açık, yalnızca açıkça
     // kapatılmışsa kapalı.
     gorevHatirlatma: birlesik.gorevHatirlatma !== false,
+    // Alan Sayfam'la geldi: eski kurulumda yok, yalnız açıkça kapatılmışsa kapalı.
+    denemePaylas: birlesik.denemePaylas !== false,
+    // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
+    // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
+    profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,
@@ -510,7 +534,11 @@ function yaz<T>(anahtar: string, deger: T) {
     localStorage.setItem(anahtar, JSON.stringify(deger))
   } catch {
     // kota dolu / gizli sekme — sessizce geç, uygulama çalışmaya devam etsin
+    return
   }
+  // Bulut yedeğine tek temas noktası (plan §8.4). Bayrak kapalı derlemede
+  // gövdesi boş; açıkken yalnız "bu anahtar değişti" der, bulutu beklemez.
+  depoDegisti(anahtar)
 }
 
 /**
@@ -589,6 +617,7 @@ export function paylasilanDepoyuGuncelle<T>(
   if (deger === onceki) return { deger, degisti: false }
   try {
     localStorage.setItem(anahtar, JSON.stringify(deger))
+    depoDegisti(anahtar)
     return { deger, degisti: true }
   } catch {
     return { deger: onceki, degisti: false }
@@ -1126,7 +1155,7 @@ export function veriSilmeIsleminiHazirla(
     içinde tanımlı; burada
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
-  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI]
+  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis']
   const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)
