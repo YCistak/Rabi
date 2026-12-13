@@ -2,6 +2,17 @@ import { depoDinleyicisiKur } from './olay'
 import type { GeriYuklemeSonucu, GeriYuklemeUygulayici, GonderimSonucu, SenkronMotoru } from './motor'
 
 /**
+ * Buluttaki yedeğin kendiliğinden birleştirilmesi (elle "geri yükle" düğmesi
+ * yok). Verilmezse yönetici eski davranışta kalır: bekler (testler).
+ */
+export type OtomatikBirlestirme = {
+  /** Birleşmiş değerleri yerel depoya yazan işlev (üretimde `varsayilanYerelUygulayici`). */
+  uygulayici: () => Promise<GeriYuklemeUygulayici>
+  /** Birleştirme yerel depoya yazıldı: ekranlar yeni veriyi okusun (üretimde sayfa yenilenir). */
+  birlesti: (r: Extract<GeriYuklemeSonucu, { tur: 'tamam' }>) => void
+}
+
+/**
  * Senkron zamanlayıcısı: motoru ne zaman çalıştıracağına karar verir
  * (plan §5.3). Tek örnek (`senkronYoneticisi`); React bilmez.
  *
@@ -11,6 +22,11 @@ import type { GeriYuklemeSonucu, GeriYuklemeUygulayici, GonderimSonucu, SenkronM
  *  - Çevrimdışı/hata: üstel geri çekilme 1 sn → 5 dk.
  *  - Kota ya da günlük tavan: saatte bir yalnız yerel denetim (motor aynı gün
  *    ağa çıkmaz), gün dönünce kaldığı yerden.
+ *  - Otomatik birleştirme (verildiyse): bu hesabın bulutuyla ilk karşılaşmada
+ *    (yeni cihaz) ve oturumun ilk başarılı gönderiminde bulut bazı belgelerde
+ *    daha yeniyse buluttaki yedek bu cihazdakiyle birleştirilir (kayıp yok,
+ *    motorun `geriYukle` yolu). Oturum ortasında bulunan "bulut daha yeni"
+ *    bir sonraki açılışa kalır: kullanıcı bir şey yazarken sayfa yenilenmesin.
  */
 
 export type YedekDurumTuru =
@@ -55,8 +71,7 @@ export const DURUM_METINLERI = {
   tavan: 'Bugünkü yedekleme sınırına ulaşıldı; kalan değişiklikler yarın gönderilir.',
   kota: 'Bulutun günlük sınırı doldu. Uygulama normal çalışıyor; yedek yarın kaldığı yerden sürer.',
   cevrimdisi: 'Bağlantı yok. Değişiklikler telefonda güvende; bağlantı gelince yedeklenir.',
-  geriYuklemeBekliyor:
-    'Bu hesapta bulut yedeği var. Önce “Buluttan geri yükle” ile birleştir ya da “Şimdi yedekle” ile bu telefondakini gönder.',
+  geriYuklemeBekliyor: 'Buluttaki yedek bu telefondakilerle birleştiriliyor…',
 } as const
 
 export class SenkronYoneticisi {
@@ -67,6 +82,9 @@ export class SenkronYoneticisi {
   private geriCekilme = 0
   private dinleyiciler = new Set<(d: YedekDurumu) => void>()
   private birakilacaklar: Array<() => void> = []
+  private oto: OtomatikBirlestirme | null = null
+  /** Oturumun ilk başarılı gönderimi henüz olmadı ("bulut daha yeni" yalnız o an birleştirilir). */
+  private ilkCalisma = false
   private son: YedekDurumu = { tur: 'kapali', sonSenkron: null, bulutDahaYeni: false, buyukBelgeSayisi: 0 }
 
   constructor(
@@ -79,11 +97,13 @@ export class SenkronYoneticisi {
   }
 
   /** Aynı hesap için ikinci çağrı etkisiz. */
-  baslat(motor: SenkronMotoru, uid: string): void {
+  baslat(motor: SenkronMotoru, uid: string, oto: OtomatikBirlestirme | null = null): void {
     if (this.motor && this.uid === uid) return
     this.durdur()
     this.motor = motor
     this.uid = uid
+    this.oto = oto
+    this.ilkCalisma = true
     this.birakilacaklar.push(
       depoDinleyicisiKur((anahtar) => {
         if (motor.degisti(anahtar)) this.planla(DEGISIKLIK_GECIKMESI)
@@ -108,6 +128,7 @@ export class SenkronYoneticisi {
     for (const b of this.birakilacaklar.splice(0)) b()
     this.motor = null
     this.uid = null
+    this.oto = null
     this.geriCekilme = 0
     this.guncelle({ tur: 'kapali' })
   }
@@ -142,13 +163,13 @@ export class SenkronYoneticisi {
     this.zaman = null
   }
 
-  /** Şimdi gönder; `zorla` = kullanıcı "Şimdi yedekle"ye bastı. */
-  async calistir(zorla = false): Promise<GonderimSonucu | null> {
+  /** Şimdi gönder (zamanlayıcıdan, arka plana geçişte, bağlantı gelince). */
+  async calistir(): Promise<GonderimSonucu | null> {
     const motor = this.motor
     if (!motor) return null
     this.zamaniIptal()
     this.guncelle({ tur: 'gonderiliyor' })
-    const r = await motor.gonder({ zorla })
+    const r = await motor.gonder()
     if (this.motor !== motor) return r
     switch (r.tur) {
       case 'tamam':
@@ -186,7 +207,32 @@ export class SenkronYoneticisi {
         this.geriCek()
         break
     }
+    if (this.oto && this.motor === motor) {
+      const basarili = r.tur === 'tamam' || r.tur === 'degisiklikYok'
+      // Tavana takılıp bekleyen belge varken birleştirilmez: "bulut kazanır"
+      // anahtarlarda gönderilmemiş yerel değişiklik ezilirdi.
+      const bulutYeni = basarili && this.ilkCalisma && r.bekleyen === 0 && this.son.bulutDahaYeni
+      if (basarili) this.ilkCalisma = false
+      if (r.tur === 'geriYuklemeBekliyor' || bulutYeni) await this.otomatikBirlestir()
+    }
     return r
+  }
+
+  private async otomatikBirlestir(): Promise<void> {
+    const oto = this.oto
+    if (!oto) return
+    let uygula: GeriYuklemeUygulayici
+    try {
+      uygula = await oto.uygulayici()
+    } catch {
+      return
+    }
+    const r = await this.geriYukle(uygula)
+    if (!r) return
+    if (r.tur === 'tamam') oto.birlesti(r)
+    else if (r.tur === 'bos') this.planla(ACILIS_GECIKMESI)
+    // Yalnız bağlantı sorununda yeniden denenir; şema/izin hatası bir sonraki açılışa kalır (okuma bütçesi).
+    else if (r.tur === 'hata' && r.kod === 'cevrimdisi') this.geriCek()
   }
 
   async geriYukle(uygula: GeriYuklemeUygulayici): Promise<GeriYuklemeSonucu | null> {

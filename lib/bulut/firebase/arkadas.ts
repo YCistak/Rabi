@@ -2,12 +2,15 @@ import {
   Timestamp,
   addDoc,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore'
@@ -21,7 +24,6 @@ import type {
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
-import type { YasGrubu } from '../arayuzler/riza'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
 import { kodNormallestir, kodUret } from '../arkadas/kod'
@@ -40,10 +42,11 @@ import {
   SIKAYET_SEBEPLERI,
   type SikayetSebebi,
 } from '../sozlesme/arkadas-yollar'
-import { gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
+import { denemelerOku, denemelerYaz, gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
 import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
 /**
  * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
@@ -84,6 +87,10 @@ export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string
     seri: o.seri,
     rekorlar: o.rekorlar.map((r) => ({ o: r.oyun, d: r.dogru })),
     gunler: gunlerYaz(o.gunler),
+    // Anahtar kapalıysa ya da deneme yoksa alan hiç yazılmaz; belge bütün
+    // olarak değiştiği için eski netler de düşer.
+    ...(o.denemeler && o.denemeler.length > 0 ? { denemeler: denemelerYaz(o.denemeler) } : {}),
+    ...(profilResmiBicimiGecerli(o.resim) ? { resim: o.resim } : {}),
   }
 }
 
@@ -96,6 +103,7 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
       if (typeof r?.o === 'string' && typeof r?.d === 'number') rekorlar.push({ oyun: r.o, dogru: r.d })
     }
   }
+  const denemeler = denemelerOku(d.denemeler)
   return {
     uid,
     kullaniciAdi: d.kullanici_adi,
@@ -105,8 +113,51 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
     rozetSayisi: typeof d.rozet_sayisi === 'number' ? d.rozet_sayisi : 0,
     seri: typeof d.seri === 'number' ? d.seri : 0,
     rekorlar,
+    ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}),
     guncelleme: guncellemeMs,
   }
+}
+
+/** Bu oturumda yayındaki kuralın reddettiği isteğe bağlı özet alanları. */
+export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
+
+/**
+ * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
+ * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Reddedilen alan
+ * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
+ * yazılmaya devam eder, seçim yalnız bu cihazda kalır. Önce en yeni alan
+ * (resim) düşer. Alan kalmadıysa hata olduğu gibi döner.
+ */
+export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
+  let gonderilen = o
+  if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
+  if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
+  for (;;) {
+    try {
+      await yaz(gonderilen)
+      return
+    } catch (hata) {
+      if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+      if (gonderilen.resim !== undefined) {
+        reddedilen.resim = true
+        gonderilen = resimsiz(gonderilen)
+      } else if (gonderilen.denemeler !== undefined) {
+        reddedilen.denemeler = true
+        gonderilen = netsiz(gonderilen)
+      } else {
+        throw hata
+      }
+    }
+  }
+}
+
+function resimsiz({ resim: _r, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
+}
+
+function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
 }
 
 function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
@@ -118,7 +169,6 @@ function profilDto(uid: string, d: DocumentData): Profil | null {
   return {
     uid,
     kullaniciAdi: d.kullanici_adi,
-    yasGrubu: d.yas_grubu === '13-17' ? '13-17' : '18+',
     kod: d.kod,
     adDegisim: ms(d.ad_degisim),
   }
@@ -128,6 +178,12 @@ function profilDto(uid: string, d: DocumentData): Profil | null {
 
 class FirestoreArkadas implements ArkadasServisi {
   private profilOnbellegi: Profil | null = null
+  /**
+   * Yayındaki kurallar `denemeler` alanını henüz tanımıyorsa (eski kural) bütün
+   * özet yazımı reddedilir. Bir kez reddedilince bu oturumda alan gönderilmez:
+   * haftalık özet eskisi gibi yazılmaya devam eder.
+   */
+  private readonly reddedilen: ReddedilenAlanlar = { denemeler: false, resim: false }
 
   constructor(
     private readonly uid: string,
@@ -168,7 +224,7 @@ class FirestoreArkadas implements ArkadasServisi {
     return this.kendiProfil()
   }
 
-  async kullaniciAdiKoy(adHam: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
     const kapi = this.kapi()
     if (kapi) return kapi
     const k = kullaniciAdiniDogrula(adHam)
@@ -202,7 +258,6 @@ class FirestoreArkadas implements ArkadasServisi {
       else b.set(doc(this.db(), KODLAR_KOLEKSIYONU, kod), { uid: this.uid, olusturma: serverTimestamp() })
       b.set(this.profilRef(), {
         kullanici_adi: k.ad,
-        yas_grubu: mevcut?.yasGrubu ?? yasGrubu,
         kod,
         ad_degisim: serverTimestamp(),
         sema_surumu: 1,
@@ -380,11 +435,13 @@ class FirestoreArkadas implements ArkadasServisi {
         if (e) eski = { uid: e.uid, haftaKodu: e.haftaKodu, baslangic: e.baslangic, gunler: e.gunler, rozetSayisi: e.rozetSayisi, seri: e.seri, rekorlar: e.rekorlar }
       }
       const birlesik = ozetleriBirlestir(eski, o)
-      await setDoc(ref, {
-        ...ozetBelgesi(birlesik, ad),
-        baslangic: Timestamp.fromMillis(o.baslangic),
-        guncelleme: serverTimestamp(),
-      })
+      const yaz = (x: OzetGirdisi) =>
+        setDoc(ref, {
+          ...ozetBelgesi(x, ad),
+          baslangic: Timestamp.fromMillis(o.baslangic),
+          guncelleme: serverTimestamp(),
+        })
+      await alanDurerekYaz(birlesik, yaz, this.reddedilen)
     })
   }
 
@@ -430,6 +487,17 @@ class FirestoreArkadas implements ArkadasServisi {
       await sil(gelen.docs.map((d) => d.ref))
       if (profil.exists()) {
         const p = profilDto(this.uid, profil.data())
+        // Giden (başkalarına gönderilmiş, bekleyen) istekler: istekler/{hedef}/gelen/{ben}.
+        // Hedefler bilinmediği için koleksiyon grubu sorgusu; kural ve dizin konsolda
+        // yayımlanmamışsa bu adım sessizce atlanır (hesap silme engellenmez).
+        if (p) {
+          try {
+            const giden = await getDocs(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi)))
+            await sil(giden.docs.filter((d) => d.id === this.uid).map((d) => d.ref))
+          } catch {
+            // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
+          }
+        }
         const refler = [this.profilRef()]
         if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), doc(db, KODLAR_KOLEKSIYONU, p.kod))
         await sil(refler)

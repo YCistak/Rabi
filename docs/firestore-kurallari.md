@@ -81,7 +81,7 @@ sınar (`npm run test:kurallar`).
 
 | Yol | Ne |
 | --- | --- |
-| `kullanicilar/{uid}` | profil: kullanıcı adı, yaş grubu, kod, `ad_degisim`; yalnız sahibi okur |
+| `kullanicilar/{uid}` | profil: kullanıcı adı, kod, `ad_degisim`; yalnız sahibi okur |
 | `kullanici_adlari/{ad}` | benzersizlik = belge kimliği; **okuma kapalı** (ad → uid araması yok) |
 | `kodlar/{kod}` | arkadaş kodu → uid; tek belge `get`, liste yok |
 | `istekler/{hedef}/gelen/{gonderen}` | arkadaşlık isteği; engel ve zaten-arkadaş denetli |

@@ -101,17 +101,29 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
   `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
   (eklentinin peer aralığı 13'ü dışlıyor).
+- **E-posta alan adı denetimi (DNS-over-HTTPS):** "Hesap aç"ta `createUser`dan önce
+  `lib/bulut/eposta-alan-adi.ts` Cloudflare'e (`cloudflare-dns.com/dns-query`) alan adının
+  MX, yoksa A kaydını sorar. **Yalnız `@` sonrası alan adı** gider, e-posta asla; 4 sn zaman
+  aşımı. Kesin "yok" (NXDOMAIN, kayıt yok, null MX) kaydı reddeder; ağ hatası/zaman aşımı
+  engellemez (son kapı doğrulama e-postası). Giriş yap ve şifre sıfırlamada çağrılmaz.
 - Giriş (Google, Apple yalnız iOS, e-posta/şifre) tek başına veri göndermez. **Faz 1
-  bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yaş/rıza kaydıyla başlar;
+  bulut yedeği** (`lib/bulut/senkron/`) yalnız giriş + geçerli yasal kabul kaydıyla (girişte yazılır, `lib/bulut/riza.ts`) başlar;
   izin her gönderimde yeniden sorulur. Neyin gittiğini **yalnız**
   `lib/bulut/sozlesme/kayit-defteri.ts` söyler (yeni yerel anahtar oraya yazılmazsa
-  derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, rıza kaydı, cihaz anahtarları,
+  derleme kırılır; varsayılan gitmez). Fotoğraf/çizim, kabul kaydı, cihaz anahtarları,
   bildirim kuyrukları buluta çıkmaz. Yerel depo tek doğru kaynak; `lib/depo.ts` `yaz()`
   yalnız `depoDegisti` olayını çağırır (bayrak kapalıyken boş).
+- **Yedek tamamen otomatik** (kullanıcı istedi, 2026-12-09): elle "Şimdi yedekle" /
+  "Buluttan geri yükle" yok, ekranda yalnız "Son yedek" satırı. Yeni cihazda (bulutta yedek
+  var, ilk eşleşme yok) ve oturumun ilk başarılı gönderiminde bulut bazı belgelerde daha
+  yeniyse yönetici `geriYukle` ile birleştirir (listeler kayıpsız, tekiller bulut kazanır),
+  sonra sayfa yenilenir. Oturum ortasındaki "bulut daha yeni" bir sonraki açılışa kalır.
+  Kurulumda giriş yapılırsa senkron yalnız işaretlenir (`senkronuIsaretle`), kurulum bitince
+  başlar (yenileme kurulumu kesmesin).
 - Yalnız Spark: kota dolunca (`resource-exhausted`) o gün otomatik gönderim durur,
   kullanıcıya sakin not, ertesi gün kaldığı yerden; ücretli plana geçilmez. Günlük
   belge yazma tavanı istemcide (`GUNLUK_TAVAN`).
-- `firestore.rules` → `kullanicilar/{uid}/belgeler`: sahiplik, rıza alanı, sürüm kilidi,
+- `firestore.rules` → `kullanicilar/{uid}/belgeler`: sahiplik, `riza_surumu` alanı, sürüm kilidi,
   boyut. Kural testleri `npm run test:kurallar` (Firebase Emulator, Java 21, global
   `firebase` CLI; proje `demo-rabi`, gerçek projeye bağlanmaz). Konsola dağıtım
   kullanıcı elinden.
@@ -125,10 +137,23 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   kayıtlara bakamaz, yalnız tavan koyar (hile tamamen engellenmez). Arka plan özet
   yayını (`arkadas-arka-plan.ts`) yalnız profili olan cihazda çalışır. Yeni yerel
   anahtarlar: `rabi-soru-sayaci` (ANAHTARLAR, gitmez), `rabi-cevrimici-profil` (ipucu).
-  Oda (Faz 4) hâlâ bekliyor. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
+  **Oda daveti dinleyicisi** (`oda-davet-kolu.ts`): tek canlı Firestore aboneliği; yalnız
+  profili olan, doğrulanmış hesapta, uygulama öndeyken ve odada değilken açık, en çok 3
+  belge. Realtime Database bağlantısı açmaz. Bunlar bitmeden bayrak yayında açılmaz: gizlilik sayfaları
   (kullanıcı adı, arkadaş listesi, haftalık istatistik, şikâyet/engel kayıtları), Data
   Safety, App Privacy ve `PrivacyInfo.xcprivacy` bayrak açılmadan önce birlikte
+  (profil resmi kimliği ve paylaşılan deneme netleri de arkadaşlara giden veriye eklenir)
   güncellenir (bu dal onlara dokunmadı).
+  **Ortak tur anlık bildirimi** (ikinci bayrak `NEXT_PUBLIC_ODA_BILDIRIM_ADRESI`, boşsa
+  kapalı; `lib/bulut/oda/anlik.ts`): üye odaya girince FCM jetonu (iPhone'da ayrıca canlı
+  etkinlik jetonu) `odaJetonlari/{kod}/{uid}`e yazılır; istemciler okuyamaz, oda bitince
+  silinir. Sahip duraklat/sürdür/yeni turda Cloudflare Worker'a (`sunucu/oda-bildirim`)
+  oda kodu + kimlik jetonu gider; Worker odayı kendisi okur, Google (FCM) ve Apple (APNs)
+  üzerinden "@ad sayacı duraklattı" iletir. FCM jetonu kendiliğinden üretilmez
+  (`firebase_messaging_auto_init_enabled`, `FirebaseMessagingAutoInitEnabled` kapalı);
+  izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
+  metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
+  Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
 
 ## Yasal metinler
 

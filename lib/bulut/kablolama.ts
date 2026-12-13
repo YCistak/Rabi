@@ -1,6 +1,8 @@
+import { odaBildirimAdresi } from './oda/anlik'
 import type { BulutDepo } from './arayuzler/depo'
-import type { ArkadasServisi } from './arayuzler/arkadas'
+import type { ArkadasServisi, GelenIstek } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
+import type { OdaDavetiKaydi, OdaServisi } from './arayuzler/oda'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
 import { RIZA_SURUMU } from './riza'
 
@@ -13,6 +15,7 @@ import { RIZA_SURUMU } from './riza'
  * buradaki `import()` değişir.
  */
 let kimlikSozu: Promise<KimlikSaglayici | null> | null = null
+let arkadasServisi: { uid: string; servis: ArkadasOnbellegi } | null = null
 
 export function kimlikSaglayiciAl(): Promise<KimlikSaglayici | null> {
   // Koşul derleme anında sabite dönsün diye bayrak ifadesi burada satır içi
@@ -39,5 +42,49 @@ export function bulutDepoAl(uid: string): Promise<BulutDepo | null> {
 export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean): Promise<ArkadasOnbellegi | null> {
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/arkadas')
-  return new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis))
+  // Hesap başına tek önbellek: Sayfam, Arkadaşlar ve Sıralama ayrı ekranlar;
+  // her biri kendi önbelleğini kursaydı aralarında gezmek aynı belgeleri yeniden okuturdu.
+  if (arkadasServisi?.uid !== uid) arkadasServisi = { uid, servis: new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis)) }
+  return arkadasServisi.servis
+}
+
+/**
+ * Bir hesabın Çalışma Odası servisi (Faz 3): Firebase RTDB adapter'ı tembel
+ * yüklenir; `firebase/database` yalnız bu `import()`ın parçasında olur. Bağlantı
+ * `baglan()` çağrılana kadar KAPALI (Spark 100 eşzamanlı bağlantı sınırı).
+ * Bayrak kapalıyken `null`.
+ */
+export async function odaServisiAl(uid: string, kullaniciAdi: string, dogrulanmis: () => boolean): Promise<OdaServisi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/oda')
+  return m.firebaseOdaOlustur(uid, kullaniciAdi, dogrulanmis)
+}
+
+/** Ortak tur anlık bildirimi; bayrak ya da Worker adresi yoksa `null` (Firebase Messaging yüklenmez). */
+export async function anlikServisiAl(): Promise<{
+  adres: string
+  fcmJetonuAl: () => Promise<string | null>
+  odaDegistiBildir: (kod: string) => Promise<boolean>
+} | null> {
+  const adres = odaBildirimAdresi()
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1' || !adres) return null
+  const m = await import('./firebase/anlik')
+  return { adres, fcmJetonuAl: m.fcmJetonuAl, odaDegistiBildir: (kod) => m.odaDegistiBildir(adres, kod) }
+}
+
+/**
+ * Gelen oda davetlerinin canlı dinleyicisi (yalnız Firestore; oda bağlantısı
+ * açmaz). Dönen işlev aboneliği keser. Bayrak kapalıyken hiçbir şey yüklenmez.
+ */
+export async function odaDavetleriniDinle(uid: string, fn: (davetler: OdaDavetiKaydi[]) => void): Promise<() => void> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
+  const m = await import('./firebase/oda-davet')
+  return m.firebaseOdaDavetleriniDinle(uid, fn)
+}
+
+/** Gelen arkadaşlık isteklerinin canlı dinleyicisi; `null`: dinlenemedi. Bayrak kapalıyken hiçbir şey yüklenmez. */
+export async function istekleriDinle(uid: string, fn: (istekler: GelenIstek[] | null) => void): Promise<() => void> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
+  const m = await import('./firebase/istek-dinle')
+  return m.firebaseIstekleriDinle(uid, fn)
 }

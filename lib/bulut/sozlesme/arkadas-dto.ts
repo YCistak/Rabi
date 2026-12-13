@@ -1,5 +1,5 @@
-import type { GunOzeti } from '../arayuzler/arkadas'
-import { GUN_ALANLARI, GUN_TAVANLARI } from './arkadas-yollar'
+import type { GunOzeti, PaylasilanDeneme } from '../arayuzler/arkadas'
+import { DENEME_NET_EN_COK, DENEME_NOKTA_EN_COK, DENEMELER_EN_UZUN, GUN_ALANLARI, GUN_TAVANLARI } from './arkadas-yollar'
 
 /**
  * Özet belgesinde yedi günün sayıları TEK dizgidir: "st,sb,oy,pdk,pad,tur,osn"
@@ -55,4 +55,42 @@ export function gunlerOku(ham: unknown): GunOzeti[] {
     })
     return g
   })
+}
+
+// --- Paylaşılan deneme netleri ----------------------------------------------
+/**
+ * `denemeler` dizgisi: tür başına bir parça, aralarında `;`. Parça: tür harfi
+ * (`T`/`A`), sonra en çok 6 kez `,YYYYAAGG:net` (eskiden yeniye). Net en çok
+ * iki ondalık, eksi olabilir. Örnek: `T,20261115:52.5,20261206:56.5;A,20261206:28.25`.
+ * Rules aynı düzenli ifadeyi taşır (`arkadas-sozlesme.test.ts` denetler).
+ */
+export function denemelerDeseni(): string {
+  const net = `-?(?:${sayiDeseni(DENEME_NET_EN_COK)})(?:[.][0-9]{1,2})?`
+  const nokta = `,20[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01]):${net}`
+  const parca = `[TA](?:${nokta}){1,${DENEME_NOKTA_EN_COK}}`
+  return `^${parca}(?:;${parca})?$`
+}
+
+const netYazi = (n: number): string => String(Math.round(n * 100) / 100)
+
+export function denemelerYaz(liste: readonly PaylasilanDeneme[]): string {
+  const harf = (tur: PaylasilanDeneme['tur']) => (tur === 'tyt' ? 'T' : 'A')
+  return liste
+    .map((d) => harf(d.tur) + d.noktalar.map((n) => `,${n.iso.replaceAll('-', '')}:${netYazi(n.net)}`).join(''))
+    .join(';')
+}
+
+/** Bozuk ya da desene uymayan dizgide boş liste (kartta bölüm görünmez). */
+export function denemelerOku(ham: unknown): PaylasilanDeneme[] {
+  if (typeof ham !== 'string' || ham.length > DENEMELER_EN_UZUN || !new RegExp(denemelerDeseni()).test(ham)) return []
+  return ham.split(';').map((parca) => ({
+    tur: parca[0] === 'T' ? 'tyt' : 'ayt',
+    noktalar: parca
+      .slice(2)
+      .split(',')
+      .map((n) => {
+        const [g, net] = n.split(':') as [string, string]
+        return { iso: `${g.slice(0, 4)}-${g.slice(4, 6)}-${g.slice(6, 8)}`, net: Number(net) }
+      }),
+  }))
 }

@@ -1,0 +1,13 @@
+# Cloudflare Worker yapılandırması. Kullanım: `cp -n wrangler.toml.ornek wrangler.toml`
+# (wrangler.toml depoya girmez; sır içermez ama hesaba özel ayar eklenebilir).
+# Sır burada DEĞİL: `npx wrangler@4 secret put FIREBASE_HIZMET_HESABI < hizmet-hesabi.json`
+name = "rabi-oda-bildirim"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJE = "rabi-fbd8e"
+VERITABANI_ADRESI = "https://rabi-fbd8e-default-rtdb.firebaseio.com"
+# Uygulamanın WebView kökenleri: iOS `capacitor://localhost`, Android `https://localhost`.
+IZINLI_KOKENLER = "capacitor://localhost,https://localhost"

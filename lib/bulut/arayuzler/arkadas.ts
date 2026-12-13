@@ -1,5 +1,4 @@
 import type { Sonuc } from '../hata'
-import type { YasGrubu } from './riza'
 import type { GunAlani, SikayetSebebi } from '../sozlesme/arkadas-yollar'
 
 /**
@@ -12,7 +11,6 @@ import type { GunAlani, SikayetSebebi } from '../sozlesme/arkadas-yollar'
 export interface Profil {
   uid: string
   kullaniciAdi: string
-  yasGrubu: YasGrubu
   /** Saklanan biçim (`XXXXXXXX`); gösterimde `kodGoster`. */
   kod: string
   /** Adın en son konduğu/değiştiği an (epoch ms). */
@@ -47,6 +45,12 @@ export interface OyunRekoru {
   dogru: number
 }
 
+/** Arkadaşla paylaşılan tek tür (TYT/AYT): yalnız toplam net ve tarih, eskiden yeniye. */
+export interface PaylasilanDeneme {
+  tur: 'tyt' | 'ayt'
+  noktalar: { iso: string; net: number }[]
+}
+
 /** Pazartesiden Pazara 7 gün. */
 export interface HaftalikOzet {
   uid: string
@@ -61,6 +65,16 @@ export interface HaftalikOzet {
   seri: number
   /** En iyi en çok 3 oyun rekoru (tek turda doğru sayısı), büyükten küçüğe. */
   rekorlar: OyunRekoru[]
+  /**
+   * Deneme netleri; sahibi "Deneme netlerim" anahtarını kapattıysa ya da hiç
+   * TYT/AYT denemesi yoksa alan yok (kartta bölüm görünmez).
+   */
+  denemeler?: PaylasilanDeneme[]
+  /**
+   * Profil resmi kimliği (`rabi-07`; `lib/profil-resmi.ts`). Seçilmediyse alan
+   * yok, harf dairesi görünür.
+   */
+  resim?: string
   /** Epoch ms (sunucu saati). */
   guncelleme: number
 }
@@ -77,7 +91,7 @@ export interface ProfilServisi {
    * kodları: `gecersiz` (biçim/filtre), `adAlinmis`, `adBeklemede`,
    * `dogrulanmamis`, `cevrimdisi`…
    */
-  kullaniciAdiKoy(ad: string, yasGrubu: YasGrubu): Promise<Sonuc<Profil>>
+  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>>
 }
 
 export interface ArkadasServisi extends ProfilServisi {

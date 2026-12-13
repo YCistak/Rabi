@@ -11,10 +11,7 @@ export interface Kullanici {
    */
   eposta?: string
   kullaniciAdi?: string
-  /**
-   * Hesabın açıldığı an (epoch ms), sağlayıcı biliyorsa. 13 yaş altı beyanında
-   * "az önce açılmış hesap" silinir (`hesap-silme.ts` → `yasReddiniUygula`).
-   */
+  /** Hesabın açıldığı an (epoch ms), sağlayıcı biliyorsa. */
   olusturma?: number
 }
 
@@ -30,7 +27,10 @@ export interface KimlikSaglayici {
   epostaIleKayit(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
   epostaIleGiris(eposta: string, parola: string): Promise<Sonuc<Kullanici>>
   dogrulamaGonder(): Promise<Sonuc<void>>
-  /** Sunucudan hesabı yeniler; e-posta doğrulandı mı bilgisini döner. */
+  /**
+   * Sunucudan hesabı yeniler ve kimlik jetonunu tazeler (kurallar `email_verified`
+   * iddiasını jetondan okur); e-posta doğrulandı mı bilgisini döner.
+   */
   dogrulamayiYenile(): Promise<Sonuc<boolean>>
   sifreSifirla(eposta: string): Promise<Sonuc<void>>
   epostaDogrulandiMi(): boolean

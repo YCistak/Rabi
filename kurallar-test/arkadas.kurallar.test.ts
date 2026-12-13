@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -42,7 +42,7 @@ const GUN = 86_400_000
 async function tohumla(uid: string, ad: string, kod: string, adDegisim = Timestamp.fromMillis(Date.now() - 30 * GUN)) {
   await ortam.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore()
-    await setDoc(doc(db, 'kullanicilar', uid), { kullanici_adi: ad, yas_grubu: '18+', kod, ad_degisim: adDegisim, sema_surumu: 1 })
+    await setDoc(doc(db, 'kullanicilar', uid), { kullanici_adi: ad, kod, ad_degisim: adDegisim, sema_surumu: 1 })
     await setDoc(doc(db, 'kullanici_adlari', ad), { uid, olusturma: Timestamp.now() })
     await setDoc(doc(db, 'kodlar', kod), { uid, olusturma: Timestamp.now() })
   })
@@ -58,7 +58,7 @@ function profilKur(c: RulesTestContext, uid: string, ad: string, kod: string, ek
   const b = writeBatch(db)
   b.set(doc(db, 'kullanici_adlari', ad), { uid, olusturma: serverTimestamp() })
   b.set(doc(db, 'kodlar', kod), { uid, olusturma: serverTimestamp() })
-  b.set(doc(db, 'kullanicilar', uid), { kullanici_adi: ad, yas_grubu: '18+', kod, ad_degisim: serverTimestamp(), sema_surumu: 1, ...ek })
+  b.set(doc(db, 'kullanicilar', uid), { kullanici_adi: ad, kod, ad_degisim: serverTimestamp(), sema_surumu: 1, ...ek })
   return b.commit()
 }
 
@@ -95,13 +95,13 @@ describe('kullanıcı adı: benzersizlik ve biçim', () => {
     b.set(doc(db, 'kullanici_adlari', 'ayse'), { uid: 'A', olusturma: serverTimestamp() })
     b.set(doc(db, 'kullanici_adlari', 'ayse2'), { uid: 'A', olusturma: serverTimestamp() })
     b.set(doc(db, 'kodlar', KOD_A), { uid: 'A', olusturma: serverTimestamp() })
-    b.set(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', yas_grubu: '18+', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+    b.set(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 })
     await assertFails(b.commit())
   })
 
   it('başkası adına ad ya da profil yazılamaz', async () => {
     const db = hesap('B').firestore()
-    await assertFails(setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', yas_grubu: '18+', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 }))
+    await assertFails(setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 }))
     await assertFails(setDoc(doc(db, 'kullanici_adlari', 'ayse'), { uid: 'A', olusturma: serverTimestamp() }))
   })
 
@@ -125,9 +125,9 @@ describe('kullanıcı adı: benzersizlik ve biçim', () => {
     await assertSucceeds(profilKur(hesap('C'), 'C', 'a_b.c_9', KOD_C))
   })
 
-  it('alanlar sayılı: fazla alan, geçersiz yaş grubu ya da kod biçimi reddedilir', async () => {
+  it('alanlar sayılı: fazla alan (eski yas_grubu dahil) ya da geçersiz kod biçimi reddedilir', async () => {
     await assertFails(profilKur(hesap('A'), 'A', 'ayse', KOD_A, { fazla: 'x' }))
-    await assertFails(profilKur(hesap('A'), 'A', 'ayse', KOD_A, { yas_grubu: '12' }))
+    await assertFails(profilKur(hesap('A'), 'A', 'ayse', KOD_A, { yas_grubu: '18+' }))
     await assertFails(profilKur(hesap('A'), 'A', 'ayse', 'ABC0O1I2')) // alfabede olmayan karakterler
     await assertFails(profilKur(hesap('A'), 'A', 'ayse', 'abcd2222')) // küçük harf
   })
@@ -181,10 +181,10 @@ describe('kullanıcı adı değiştirme', () => {
     await assertFails(degistir(hesap('A'), 'A', 'berk', 'ayse'))
   })
 
-  it('kod ve yaş grubu değiştirilemez', async () => {
+  it('kod değiştirilemez', async () => {
     await tohumla('A', 'ayse', KOD_A)
     const db = hesap('A').firestore()
-    await assertFails(setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', yas_grubu: '13-17', kod: KOD_A, ad_degisim: Timestamp.now(), sema_surumu: 1 }))
+    await assertFails(setDoc(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse', kod: KOD_B, ad_degisim: Timestamp.now(), sema_surumu: 1 }))
   })
 
   it('sahibi başkasının adını silemez; kendi adını silebilir (hesap silme)', async () => {
@@ -230,6 +230,14 @@ describe('arkadaş isteği', () => {
     await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
     await assertSucceeds(getDocs(collection(hesap('B').firestore(), 'istekler', 'B', 'gelen')))
     await assertSucceeds(getDoc(istekRef(hesap('A'), 'B', 'A'))) // gönderen kendi isteğine bakabilir
+  })
+
+  it('canlı istek dinleyicisinin sorgusu (zamana göre, sınırlı) yalnız hedefe açık', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+    const sorgu = (c: RulesTestContext) => query(collection(c.firestore(), 'istekler', 'B', 'gelen'), orderBy('olusturma', 'desc'), limit(10))
+    await assertSucceeds(getDocs(sorgu(hesap('B'))))
+    await assertFails(getDocs(sorgu(hesap('C'))))
   })
 
   it('gönderen başkası adına istek yazamaz; adı profildekiyle aynı olmalı', async () => {
@@ -466,6 +474,38 @@ describe('haftalık özet', () => {
     await assertSucceeds(deleteDoc(ozetRef(hesap('A'), 'A')))
   })
 
+  it('deneme netleri isteğe bağlı: yalnız tarih ve toplam net, biçim ve uzunluk denetli', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261115:52.5,20261206:56.5;A,20261206:28.25' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'A,20261206:-2.75' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // anahtar kapandı: alan düşer
+    // Deneme adı, ders neti, tavan üstü net, bozuk tarih, 7. nokta, dizgi olmayan değer.
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:56.5,Limit' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:161' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261306:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T' + ',20261201:50'.repeat(7) })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'T,20261206:50;A,20261206:30;T,20261206:50' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: [{ tur: 'tyt', net: 50 }] })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ denemeler: 'Y,20261206:50' })))
+  })
+
+  it('profil resmi isteğe bağlı: yalnız Rabi resmi kimliği, URL ya da veri değil', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-07' })))
+    await assertSucceeds(getDoc(ozetRef(hesap('B'), 'A')))
+    // Bu sürümün bilmediği ama biçimi doğru kimlik (yeni resim kural yayını istemesin).
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-42', denemeler: 'T,20261206:56.5' })))
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet())) // resim kaldırıldı: alan düşer
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'https://ornek.com/a.png' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'data:image/png;base64,AAAA' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-7' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 'rabi-007' })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ resim: 7 })))
+  })
+
   it('doğrulanmamış hesap özet yazamaz', async () => {
     await ikiProfil()
     await assertFails(setDoc(ozetRef(hesap('A', false), 'A'), ozet()))
@@ -530,5 +570,22 @@ describe('mevcut kurallar bozulmadı', () => {
     await assertFails(getDoc(doc(c.firestore(), 'hatali-sorular', 'x')))
     await assertFails(setDoc(doc(c.firestore(), 'baska-koleksiyon', 'x'), { a: 1 }))
     await assertFails(setDoc(doc(c.firestore(), 'arkadaslar', 'A'), { a: 1 }))
+  })
+})
+
+describe('hesap silme: giden bekleyen istekler', () => {
+  it('gönderen, kendi adıyla koleksiyon grubunu sorgulayıp giden isteğini siler; başkası listeleyemez', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+    const a = hesap('A').firestore()
+    const s = await assertSucceeds(getDocs(query(collectionGroup(a, 'gelen'), where('gonderen_adi', '==', 'ayse'))))
+    if (s.size !== 1) throw new Error(`1 istek beklenirdi, ${s.size} bulundu`)
+    // Başkasının adıyla sorgu ve sorgusuz grup okuması kapalı.
+    await assertFails(getDocs(query(collectionGroup(hesap('B').firestore(), 'gelen'), where('gonderen_adi', '==', 'ayse'))))
+    await assertFails(getDocs(query(collectionGroup(a, 'gelen'), where('gonderen_adi', '==', 'berk'))))
+    await assertFails(getDocs(collectionGroup(a, 'gelen')))
+    // Silme yalnız gönderende (ve hedefte); üçüncü kişide değil.
+    await assertFails(deleteDoc(istekRef(hesap('C'), 'B', 'A')))
+    await assertSucceeds(deleteDoc(s.docs[0].ref))
   })
 })

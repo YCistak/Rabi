@@ -1,34 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import { BellekKimlik } from './bellek/kimlik'
 import { BellekRizaDeposu } from './bellek/riza'
-import { hesabiSilVeTemizle, yasReddiniUygula, yenidenGirisIslevi } from './hesap-silme'
+import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
 import { silmeHataMetni } from './kimlik-kolu'
-import { rizaVer } from './riza'
+import { kabulKaydet } from './riza'
 
 async function hazirla() {
   const kimlik = new BellekKimlik()
   const depo = new BellekRizaDeposu()
   const giris = await kimlik.girisYap('apple')
   if (!giris.tamam) throw giris.hata
-  rizaVer(depo, giris.deger.uid, { yas: '18+', veliOnayi: false, kvkkOnayi: true })
+  kabulKaydet(depo, giris.deger.uid)
   return { kimlik, depo, uid: giris.deger.uid }
 }
 
 describe('hesap silme sırası', () => {
-  it('Apple: önce yeniden giriş, sonra silme, en son yerel rıza temizliği', async () => {
+  it('Apple: önce yeniden giriş, sonra silme, en son yerel kabul kaydı temizliği', async () => {
     const { kimlik, depo, uid } = await hazirla()
     const sira: string[] = []
     const sonuc = await hesabiSilVeTemizle(kimlik, depo, async () => {
-      sira.push(`giris:${depo.oku(uid) ? 'riza-var' : 'riza-yok'}`)
+      sira.push(`giris:${depo.oku(uid) ? 'kayit-var' : 'kayit-yok'}`)
       await yenidenGirisIslevi(kimlik, 'apple')!()
     })
     expect(sonuc.tamam).toBe(true)
-    expect(sira).toEqual(['giris:riza-var']) // silme anında rıza daha duruyordu
+    expect(sira).toEqual(['giris:kayit-var']) // silme anında kayıt daha duruyordu
     expect(kimlik.mevcut()).toBeNull()
     expect(depo.oku(uid)).toBeNull()
   })
 
-  it('silme başarısızsa rıza yerinde kalır; yenidenGirisGerek koduyla döner', async () => {
+  it('silme başarısızsa kayıt yerinde kalır; yenidenGirisGerek koduyla döner', async () => {
     const { kimlik, depo, uid } = await hazirla()
     kimlik.siradakiHata = 'yenidenGirisGerek'
     const sonuc = await hesabiSilVeTemizle(kimlik, depo, async () => {})
@@ -97,46 +97,5 @@ describe('hesap silmede bulut yedeği', () => {
     expect(sonuc.tamam).toBe(false)
     expect(kimlik.mevcut()?.uid).toBe(uid)
     expect(depo.oku(uid)).not.toBeNull()
-  })
-})
-
-describe('13 yaş altı beyanı', () => {
-  it('az önce açılmış e-posta hesabı silinir', async () => {
-    const kimlik = new BellekKimlik()
-    const depo = new BellekRizaDeposu()
-    await kimlik.epostaIleKayit('genc@ornek.test', 'parola123')
-    expect(await yasReddiniUygula(kimlik, depo)).toBe('silindi')
-    expect(kimlik.mevcut()).toBeNull()
-    // Aynı e-postayla yeniden giriş yapılamaz: hesap gerçekten silindi.
-    expect((await kimlik.epostaIleGiris('genc@ornek.test', 'parola123')).tamam).toBe(false)
-  })
-
-  it('silinemezse çıkış yapılır ve "silinemedi" döner', async () => {
-    const kimlik = new BellekKimlik()
-    const depo = new BellekRizaDeposu()
-    await kimlik.epostaIleKayit('genc@ornek.test', 'parola123')
-    kimlik.siradakiHata = 'cevrimdisi'
-    expect(await yasReddiniUygula(kimlik, depo)).toBe('silinemedi')
-    expect(kimlik.mevcut()).toBeNull()
-  })
-
-  it('eskiden açılmış hesapta yalnız çıkış (başka cihazdaki yedeği silinmez)', async () => {
-    const kimlik = new BellekKimlik()
-    const depo = new BellekRizaDeposu()
-    kimlik.saat = () => Date.parse('2026-01-01T00:00:00Z')
-    await kimlik.girisYap('google')
-    expect(await yasReddiniUygula(kimlik, depo, Date.parse('2026-06-01T00:00:00Z'))).toBe('cikis')
-    expect(kimlik.mevcut()).toBeNull()
-    expect((await kimlik.girisYap('google')).tamam).toBe(true)
-  })
-
-  it('Apple’da yeni hesap için taze Apple girişiyle silinir', async () => {
-    const kimlik = new BellekKimlik()
-    const depo = new BellekRizaDeposu()
-    await kimlik.girisYap('apple')
-    const once = kimlik.cagriSayisi
-    expect(await yasReddiniUygula(kimlik, depo)).toBe('silindi')
-    // hesabiSil + yeniden girisYap('apple')
-    expect(kimlik.cagriSayisi - once).toBe(2)
   })
 })

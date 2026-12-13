@@ -13,6 +13,7 @@ import {
   SkipForward,
   Sun,
   X,
+  Users,
 } from 'lucide-react'
 import type { PomodoroAyar, PomodoroSeans } from '@/lib/types'
 import {
@@ -64,6 +65,7 @@ export function PomodoroEkrani({
   gorunur = true,
   onDurum,
   onArkaPlan,
+  onBirlikte,
   baslatIstegi = null,
 }: {
   ayar: PomodoroAyar
@@ -86,6 +88,8 @@ export function PomodoroEkrani({
    * çıkılıyor, tur sürüyor. Verilmezse eski davranış (duraklat).
    */
   onArkaPlan?: () => void
+  /** "Birlikte çalış": arkadaşlarla ortak sayaç. Bulut bayrağı kapalıyken verilmez, düğme çıkmaz. */
+  onBirlikte?: () => void
   /**
    * Yapılacaklar'dan "Pomodoro ile başlat": ekran açılınca çalışma turu
    * kendiliğinden başlıyor. `dakika` görevin süresi; `null` ise ayardaki
@@ -866,10 +870,19 @@ export function PomodoroEkrani({
         data-yuzen
         className="sticky bottom-[calc(4.5rem+var(--guvenli-alt))] -mx-4 bg-background/95 px-4 pt-2 pb-3 tablet:bottom-[calc(0.5rem+var(--guvenli-alt))] tablet:@min-[42rem]:col-start-1 tablet:@min-[42rem]:row-start-8 tablet:@min-[42rem]:mx-0 tablet:@min-[42rem]:px-0"
       >
-        <Buton className="h-[52px] w-full rounded-2xl text-[17px]" onClick={baslat}>
-          <Play size={20} fill="currentColor" aria-hidden />
-          {turIcinde ? 'Devam et' : 'Başlat'}
-        </Buton>
+        <div className="flex gap-2.5">
+          {/* Yalnız tur döngüsü başlamadan: odaya girmek süren turu silerdi. Provada da yok, ortak sayaç kitapçık saymıyor. */}
+          {onBirlikte && !canli && prova === null && (
+            <Buton bicim="ikincil" className="h-[52px] shrink-0 rounded-2xl px-4" onClick={onBirlikte}>
+              <Users size={18} aria-hidden />
+              Birlikte çalış
+            </Buton>
+          )}
+          <Buton className="h-[52px] min-w-0 flex-1 rounded-2xl text-[17px]" onClick={baslat}>
+            <Play size={20} fill="currentColor" aria-hidden />
+            {turIcinde ? 'Devam et' : 'Başlat'}
+          </Buton>
+        </div>
       </div>
     </div>
 
@@ -1114,7 +1127,7 @@ function SahneDugmesi({
 }
 
 /** Bitiş saati "19.42" biçiminde — tasarımın yazımı, `toLocaleTimeString` değil. */
-function saatYaz(zaman: number): string {
+export function saatYaz(zaman: number): string {
   const t = new Date(zaman)
   return `${String(t.getHours()).padStart(2, '0')}.${String(t.getMinutes()).padStart(2, '0')}`
 }
@@ -1225,7 +1238,7 @@ function Cekmece({
   )
 }
 
-function Sayac({
+export function Sayac({
   kalan,
   oran,
   mola,

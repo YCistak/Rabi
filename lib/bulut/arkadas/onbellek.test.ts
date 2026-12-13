@@ -9,11 +9,11 @@ async function kur() {
   const dunya = new BellekDunya(() => t)
   const a = dunya.servis('A')
   const b = dunya.servis('B')
-  await a.kullaniciAdiKoy('ayse', '18+')
-  const pb = await b.kullaniciAdiKoy('berk', '18+')
+  await a.kullaniciAdiKoy('ayse')
+  const pb = await b.kullaniciAdiKoy('berk')
   await a.kodlaIstekGonder(pb.tamam ? pb.deger.kod : '')
   await b.istegiYanitla('A', true)
-  await b.ozetYaz(haftalikOzetHesapla({ gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 0, gunlukHedef: 0 }, '2026-12-09', 'B'))
+  await b.ozetYaz(haftalikOzetHesapla({ gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 0, gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false }, '2026-12-09', 'B'))
   const onbellek = new ArkadasOnbellegi(a, () => t)
   return { dunya, onbellek, ilerle: (ms: number) => (t += ms) }
 }

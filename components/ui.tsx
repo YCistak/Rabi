@@ -257,8 +257,11 @@ export function BaslikSatiri({
   sag,
   ortala,
   arac,
+  gizli,
 }: {
   baslik: string
+  /** Başlık yalnız ekran okuyucuya: sayfanın kendi büyük başlığı var (arkadaş kartı). */
+  gizli?: boolean
   /**
    * Araç ekranıysa sağa o aracın emojisi konur (`sag` verilmemişse). Araç
    * başlığında `ortala` yok sayılıyor — bkz. aşağıdaki not.
@@ -325,9 +328,47 @@ export function BaslikSatiri({
     <div className={cn('mb-4 flex justify-between gap-3', geri ? 'items-center' : 'items-end')}>
       <div className="flex min-w-0 items-center gap-2.5">
         {geriDugmesi}
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">{baslik}</h1>
+        <h1 className={cn('font-display text-2xl font-extrabold tracking-tight', gizli && 'sr-only')}>{baslik}</h1>
       </div>
       {sag}
+    </div>
+  )
+}
+
+/**
+ * Yan yana seçenekler, biri seçili (Sayfam, sıralama, oda süresi). Seçili
+ * parça `bg-secili`: koyu temada kart rengi izden ayrılmıyor.
+ */
+export function Segment<T extends string | number>({
+  etiket,
+  secenekler,
+  secili,
+  onSec,
+  className,
+}: {
+  /** Ekran okuyucu için grubun adı. */
+  etiket: string
+  secenekler: readonly { deger: T; ad: string }[]
+  secili: T
+  onSec: (deger: T) => void
+  className?: string
+}) {
+  return (
+    <div role="group" aria-label={etiket} className={cn('flex gap-1 rounded-2xl bg-muted p-1', className)}>
+      {secenekler.map((s) => (
+        <button
+          key={s.deger}
+          type="button"
+          aria-pressed={s.deger === secili}
+          onClick={() => onSec(s.deger)}
+          className={cn(
+            'h-11 min-w-0 flex-1 rounded-[13px] px-1 text-sm font-extrabold whitespace-nowrap transition',
+            s.deger === secili ? 'bg-secili text-foreground shadow-sm ring-1 ring-secili-kenar' : 'text-muted-foreground',
+          )}
+        >
+          {s.ad}
+        </button>
+      ))}
     </div>
   )
 }

@@ -35,7 +35,8 @@ beforeEach(async () => {
   await ortam.clearFirestore()
 })
 
-function kullanici(uid: string, saglayici = 'password', dogrulandi = false): RulesTestContext {
+/** Varsayılan: doğrulanmış e-posta/şifre hesabı. */
+function kullanici(uid: string, saglayici = 'password', dogrulandi = true): RulesTestContext {
   return ortam.authenticatedContext(uid, { email_verified: dogrulandi, firebase: { sign_in_provider: saglayici } } as never)
 }
 
@@ -56,11 +57,35 @@ function zarf(ek: Record<string, unknown> = {}) {
 const yol = (c: RulesTestContext, uid: string, belge: string) => doc(c.firestore(), 'kullanicilar', uid, 'belgeler', belge)
 
 describe('kullanıcı yedek belgeleri', () => {
-  it('sahibi doğrulanmamış e-posta hesabıyla da yedek yazabilir ve okuyabilir', async () => {
-    const u = kullanici('u1', 'password', false)
+  it('doğrulanmış e-posta hesabı yedek yazar ve okur', async () => {
+    const u = kullanici('u1', 'password', true)
     await assertSucceeds(setDoc(yol(u, 'u1', 'ayarlar'), zarf()))
     await assertSucceeds(getDoc(yol(u, 'u1', 'ayarlar')))
     await assertSucceeds(getDocs(collection(u.firestore(), 'kullanicilar', 'u1', 'belgeler')))
+  })
+
+  it('doğrulanmamış e-posta hesabı yedek yazamaz (create ve update)', async () => {
+    const u = kullanici('u1', 'password', false)
+    await assertFails(setDoc(yol(u, 'u1', 'ayarlar'), zarf()))
+    // Doğrulanmışken yazılmış belge, doğrulama düşünce (ör. başka hesap) güncellenemez.
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'kullanicilar', 'u1', 'belgeler', 'ayarlar'), zarf({ guncelleme: Timestamp.now() }))
+    })
+    await assertFails(setDoc(yol(u, 'u1', 'ayarlar'), zarf({ surum: 2 })))
+  })
+
+  it('doğrulanmamış hesap yine de kendi yedeğini listeleyip silebilir (hesap silme istisnası)', async () => {
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'kullanicilar', 'u1', 'belgeler', 'ayarlar'), zarf({ guncelleme: Timestamp.now() }))
+    })
+    const u = kullanici('u1', 'password', false)
+    await assertSucceeds(getDocs(collection(u.firestore(), 'kullanicilar', 'u1', 'belgeler')))
+    await assertSucceeds(deleteDoc(yol(u, 'u1', 'ayarlar')))
+  })
+
+  it('Google ve Apple girişi email_verified olmadan da yazar', async () => {
+    await assertSucceeds(setDoc(yol(kullanici('g2', 'google.com', false), 'g2', 'ayarlar'), zarf()))
+    await assertSucceeds(setDoc(yol(kullanici('a2', 'apple.com', false), 'a2', 'ayarlar'), zarf()))
   })
 
   it('Google ve Apple ile girenler de yazar', async () => {

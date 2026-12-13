@@ -100,3 +100,20 @@ export function adDegisimiKalanMs(sonDegisim: number | null, simdi: number): num
   const bekleme = AD_DEGISIM_BEKLEME_GUN * 24 * 60 * 60 * 1000
   return Math.max(0, sonDegisim + bekleme - simdi)
 }
+
+/**
+ * Kayıtlı addan (kurulumdaki "adın ne?") kullanıcı adı önerisi: Türkçe
+ * harfler katlanır, boşluklar alt çizgi olur, izinsiz işaretler atılır.
+ * Kurallara uymayan öneri verilmez (boş dizgi): öğrenci boş alana kendisi yazar.
+ */
+export function adOnerisi(kayitliAd: string): string {
+  const aday = adiKatla(kayitliAd)
+    .replace(/\s+/g, '_')
+    .replace(/[^a-z0-9_.]/g, '')
+    .replace(/[_.]{2,}/g, '_')
+    .replace(/^[_.]+|[_.]+$/g, '')
+    .slice(0, AD_EN_COK)
+    .replace(/[_.]+$/, '')
+  const sonuc = kullaniciAdiniDogrula(aday)
+  return sonuc.tamam ? sonuc.ad : ''
+}
