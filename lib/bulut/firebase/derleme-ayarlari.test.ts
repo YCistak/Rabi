@@ -37,7 +37,7 @@ describe('Firebase yapılandırması', () => {
       const { veritabaniAdresi } = await import('./veritabani')
       const { firestoreHazirMi } = await import('../../veri/firestore-adresi')
       expect(yapilandirma().projectId).toBe('rabi-test-bulut')
-      expect(veritabaniAdresi()).toBe('https://rabi-test-bulut-default-rtdb.firebaseio.com')
+      expect(veritabaniAdresi()).toBe('https://rabi-test-bulut-default-rtdb.europe-west1.firebasedatabase.app')
       expect(firestoreHazirMi()).toBe(false)
       for (const [ad, deger] of Object.entries(geri)) vi.stubEnv(ad, deger)
       vi.resetModules()
