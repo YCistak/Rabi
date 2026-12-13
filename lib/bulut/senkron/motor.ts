@@ -8,7 +8,7 @@ import { bosDurum, gunAnahtari, type DurumDeposu, type KaliciDurum } from './dur
 import { karma } from './karma'
 
 /**
- * Senkron motoru: yerel → bulut yansıtma ve onaylı bulut → yerel geri yükleme
+ * Senkron motoru: yerel → bulut yansıtma ve birleştiren bulut → yerel geri yükleme
  * (plan §5). Saf mantık; zamanlayıcı, React ve Firebase bilmez. Bağımlılıklar
  * (bulut deposu, yerel erişim, durum deposu, saat) dışarıdan verilir; testler
  * bellek adapter'ıyla koşar.
@@ -21,8 +21,8 @@ import { karma } from './karma'
  *    kota hatası o gün otomatik gönderimi durdurur.
  *  - Çakışma (plan §5.2): yalnız eklenen listeler birleşir; öbürlerinde
  *    "yeni olan kazanır" (bu cihazdaki değişim zamanı ↔ buluttaki güncelleme).
- *    Bulut daha yeniyse üzerine yazılmaz, kullanıcıya "buluttan geri yükle"
- *    önerilir; veri hiçbir yönde sessizce silinmez.
+ *    Bulut daha yeniyse üzerine yazılmaz; yönetici bir sonraki açılışta
+ *    `geriYukle` ile kendiliğinden birleştirir; veri hiçbir yönde sessizce silinmez.
  */
 
 /** Günlük belge yazma tavanı (plan §5.3, kullanıcı başına ≈ 30). */
@@ -130,38 +130,34 @@ export class SenkronMotoru {
   }
 
   /**
-   * Kirli belgeleri gönderir. `zorla`: kullanıcı "Şimdi yedekle"ye bastı;
-   * kota gününü bir kez yeniden dener ve bulutta yedek varken ilk eşleşmeyi
-   * "bu cihazdakini gönder" diye çözer (yalnız eklenen listeler yine birleşir).
+   * Kirli belgeleri gönderir. Bulutta yedek varken ilk eşleşme yapılmamışsa
+   * göndermez (`geriYuklemeBekliyor`): önce `geriYukle` ile birleştirilir.
    */
-  async gonder(secenek: { zorla?: boolean } = {}): Promise<GonderimSonucu> {
+  async gonder(): Promise<GonderimSonucu> {
     if (!this.b.izinVar()) return { tur: 'izinYok', yazilan: 0, bekleyen: 0 }
     if (this.calisiyor) return { tur: 'mesgul', yazilan: 0, bekleyen: 0 }
     this.calisiyor = true
     try {
-      return await this.gonderIc(secenek.zorla === true)
+      return await this.gonderIc()
     } finally {
       this.calisiyor = false
     }
   }
 
-  private async gonderIc(zorla: boolean): Promise<GonderimSonucu> {
+  private async gonderIc(): Promise<GonderimSonucu> {
     const d = this.durum()
     const bugun = d.gun
-    if (d.kotaGunu === bugun && !zorla) return { tur: 'kota', yazilan: 0, bekleyen: 0 }
+    if (d.kotaGunu === bugun) return { tur: 'kota', yazilan: 0, bekleyen: 0 }
 
     if (!d.ilkEslesme) {
       const liste = await this.b.depo.listele()
       if (!liste.tamam) return this.hatayiIsle(d, liste.hata)
-      if (liste.deger.length > 0 && !zorla) {
+      if (liste.deger.length > 0) {
         this.kaydet(d)
         return { tur: 'geriYuklemeBekliyor', yazilan: 0, bekleyen: 0 }
       }
       d.ilkEslesme = true
       d.ilkYedekGunu = bugun
-      // Bulutta yedek varken bilinçli "bu cihazdakini gönder": bu cihazdaki
-      // hâl daha yeni sayılır (birleşen listeler yine birleşir).
-      if (liste.deger.length > 0) for (const g of giderAnahtarlar()) d.degisim[g.anahtar] = this.saat()
       this.kaydet(d)
     }
 
@@ -269,8 +265,8 @@ export class SenkronMotoru {
         const yerelZaman = d.degisim[aday.anahtar] ?? 0
         if (yerelZaman < bulut.guncelleme) {
           // Bulut daha yeni: üzerine yazma. Bu cihazda yeni bir değişiklik
-          // olana kadar bekler (karma eşitlendi sayılır), kullanıcıya
-          // "buluttan geri yükle" önerilir.
+          // olana kadar bekler (karma eşitlendi sayılır); yönetici açılışta
+          // buluttakini birleştirir.
           d.belgeler[id] = { surum: bulut.surum, karma: aday.karma }
           d.bulutYeni[id] = bulut.guncelleme
           return 'atla'
@@ -382,7 +378,7 @@ export class SenkronMotoru {
   }
 
   /**
-   * Buluttan geri yükleme (kullanıcı onayıyla; plan §5.3). Bütün belgeler
+   * Buluttan geri yükleme (yönetici kendiliğinden çağırır; plan §5.3). Bütün belgeler
    * okunur, göç edilir, yerel veriyle **birleştirilir** (kayıp yok) ve
    * `uygula` ile yazılır. Sonra birleşmiş hâl bir sonraki gönderimde buluta
    * da çıkar (bu cihazdaki fazlalık bulutta da olsun).

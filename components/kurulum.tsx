@@ -30,6 +30,7 @@ import {
 } from '@/lib/hedef-katalog'
 import { SaatSecici, SayiTekerlegi } from '@/components/secici'
 import { Rabi, type MaskotPozu } from '@/components/maskot/rabi'
+import { KurulumHesabi } from '@/components/kurulum-hesabi'
 import { KurulumHazir } from '@/components/kurulum-hazir'
 import { AD_EN_AZ, adBiciminde, adGecerliMi } from '@/lib/ad'
 import { izinIste } from '@/lib/bildirim'
@@ -559,6 +560,19 @@ export function Kurulum({
     aynı görsel olsaydı ekran ileri gitmiş gibi durmazdı.
   */
   if (suanki === 'tanisma') {
+    if (process.env.NEXT_PUBLIC_BULUT_ACIK === '1') {
+      return (
+        <KurulumHesabi ad={ad.trim()} onDevam={devamEt}>
+          <KurulumMaskotu
+            oncekiKutu={maskotKutusu}
+            adimAnahtari={suanki}
+            durum="mutlu"
+            poz="el-sallayan"
+            boyut={BUYUK_MASKOT}
+          />
+        </KurulumHesabi>
+      )
+    }
     return (
       <TanismaEkrani
         ad={ad}

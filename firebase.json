@@ -11,6 +11,13 @@
     "ui": {
       "enabled": false
     },
-    "singleProjectMode": true
+    "singleProjectMode": true,
+    "database": {
+      "host": "127.0.0.1",
+      "port": 8086
+    }
+  },
+  "database": {
+    "rules": "database.rules.json"
   }
 }

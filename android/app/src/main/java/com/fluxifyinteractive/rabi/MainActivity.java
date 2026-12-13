@@ -1,6 +1,7 @@
 package com.fluxifyinteractive.rabi;
 
 import android.app.ActivityManager;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -20,6 +21,7 @@ import com.fluxifyinteractive.rabi.cokme.RaporlayanWebViewClient;
 import com.fluxifyinteractive.rabi.degerlendirme.DegerlendirmeEklentisi;
 import com.fluxifyinteractive.rabi.guncelleme.GuncellemeEklentisi;
 import com.fluxifyinteractive.rabi.odak.OdakKilidiEklentisi;
+import com.fluxifyinteractive.rabi.odak.OdakServisi;
 import com.fluxifyinteractive.rabi.tema.TemaEklentisi;
 import android.content.res.Configuration;
 
@@ -43,6 +45,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GuncellemeEklentisi.class);
         registerPlugin(DegerlendirmeEklentisi.class);
         registerPlugin(TemaEklentisi.class);
+        // Son uygulamalardan açılınca sistem eski niyeti yeniden veriyor: bildirimdeki
+        // "Ayrıl" ya da "Duraklat" ikinci kez uygulanmasın.
+        if ((getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+            && getIntent().getData() != null && "rabi".equals(getIntent().getData().getScheme())) {
+            getIntent().setData(null);
+        }
         SplashScreen.installSplashScreen(this);
         // Android 15'te zorunlu olan uçtan uca görünümü eski sürümlerde de
         // aynı davranacak şekilde aç. WebView'ın sistem çubuklarının altında
@@ -231,6 +239,7 @@ public class MainActivity extends BridgeActivity {
      * Uygulama kapatılınca — geri tuşuyla çıkma ya da görev listesinden silme —
      * pomodoro turu biter: bekleyen seans bildirimi ve odak kilidi kaldırılır.
      * Aşağıya alma bu yoldan geçmiyor, orada sayaç çalışmaya devam ediyor.
+     * İşleyen ortak tur (birlikte çalışma) da sürer: `OdakServisi.onTaskRemoved`.
      *
      * Ekran döndürme, tema ve dil değişimi manifest'teki `configChanges`
      * sayesinde etkinliği yeniden kurmuyor; yine de o listeden bir gün bir şey
@@ -238,7 +247,7 @@ public class MainActivity extends BridgeActivity {
      */
     @Override
     public void onDestroy() {
-        if (!isChangingConfigurations()) {
+        if (!isChangingConfigurations() && !OdakServisi.getOdaSuruyor()) {
             PomodoroKapanis.temizle(this);
         }
         super.onDestroy();
