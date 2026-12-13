@@ -28,6 +28,9 @@ function yaz(harita: Harita): void {
   }
 }
 
+/** Bu cihazda hiç giriş yapılmış mı (kabul kaydı girişte yazılır). Ağa çıkmadan cevaplar. */
+export const girisIziVar = (): boolean => Object.keys(oku()).length > 0
+
 export const yerelRizaDeposu: RizaDeposu = {
   oku: (uid) => oku()[uid] ?? null,
   yaz: (uid, kayit) => yaz({ ...oku(), [uid]: kayit }),

@@ -345,8 +345,26 @@ service cloud.firestore {
       return r is list && r.size() <= 3 && rekorGecerli(r, 0) && rekorGecerli(r, 1) && rekorGecerli(r, 2);
     }
 
+    // İsteğe bağlı deneme netleri ("Deneme netlerim" anahtarı): tür başına son en
+    // çok 6 deneme, yalnız tarih ve toplam net; ad ya da ders neti yok. Düzenli
+    // ifade lib/bulut/sozlesme/arkadas-dto.ts `denemelerDeseni()` ile üretilir;
+    // arkadas-sozlesme.test.ts birebir aynı olduğunu denetler.
+    function denemelerGecerli(v) {
+      return !('denemeler' in v)
+        || (v.denemeler is string && v.denemeler.size() <= 220
+            && v.denemeler.matches('^[TA](?:,20[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01]):-?(?:0|[1-9][0-9]{0,1}|1[0-5][0-9]{1}|160)(?:[.][0-9]{1,2})?){1,6}(?:;[TA](?:,20[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01]):-?(?:0|[1-9][0-9]{0,1}|1[0-5][0-9]{1}|160)(?:[.][0-9]{1,2})?){1,6})?$'));
+    }
+
+    // İsteğe bağlı profil resmi: Rabi pozlarından birinin kimliği, fotoğraf
+    // değil. Liste değil biçim denetlenir (yeni resim kural yayını istemesin);
+    // ifade lib/profil-resmi.ts `PROFIL_RESMI_DESENI` ile birebir aynı
+    // (arkadas-sozlesme.test.ts denetler).
+    function resimGecerli(v) {
+      return !('resim' in v) || (v.resim is string && v.resim.matches('^rabi-[0-9]{2}$'));
+    }
+
     function ozetGecerli(v, uid) {
-      return v.keys().hasOnly(['kullanici_adi', 'baslangic', 'gunler', 'rozet_sayisi', 'seri', 'rekorlar', 'guncelleme'])
+      return v.keys().hasOnly(['kullanici_adi', 'baslangic', 'gunler', 'rozet_sayisi', 'seri', 'rekorlar', 'denemeler', 'resim', 'guncelleme'])
         && v.kullanici_adi == get(profilYolu(uid)).data.kullanici_adi
         && v.baslangic is timestamp
         // Geçmişe/geleceğe belge uydurmayı engeller: hafta başı şimdiden en çok
@@ -357,7 +375,9 @@ service cloud.firestore {
         && v.rozet_sayisi is int && v.rozet_sayisi >= 0 && v.rozet_sayisi <= 500
         && v.seri is int && v.seri >= 0 && v.seri <= 3650
         && gunlerGecerli(v.gunler)
-        && rekorlarGecerli(v.rekorlar);
+        && rekorlarGecerli(v.rekorlar)
+        && denemelerGecerli(v)
+        && resimGecerli(v);
     }
 
     match /ozetler/{uid}/haftalar/{hafta} {

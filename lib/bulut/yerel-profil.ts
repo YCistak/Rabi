@@ -31,6 +31,9 @@ export const yerelProfilIpucu = {
   var: (uid: string): boolean => Boolean(oku()[uid]),
   /** Bu cihazda herhangi bir hesabın profili var mı (arka plan yayıncısı hiçbir şey yüklemesin diye). */
   herhangiVar: (): boolean => Object.keys(oku()).length > 0,
+  ad: (uid: string): string | null => oku()[uid]?.kullaniciAdi ?? null,
+  /** En son eklenen hesabın adı: oturum okunana kadar Sayfam'da gösterilir. */
+  sonAd: (): string | null => Object.values(oku()).at(-1)?.kullaniciAdi ?? null,
   yaz: (uid: string, kullaniciAdi: string): void => yaz({ ...oku(), [uid]: { kullaniciAdi } }),
   sil: (uid: string): void => {
     const { [uid]: _silinen, ...kalan } = oku()

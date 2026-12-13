@@ -52,10 +52,10 @@ const SIMGELER: Record<Sekme, React.ReactNode> = {
       <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
     </>
   ),
-  ayarlar: (
+  sayfam: (
     <>
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.3a2 2 0 1 1-4 0v-.2a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7h-.3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1v-.3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.8 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.3a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4.9Z" />
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20.5c.6-4 3.6-6 7.5-6s6.9 2 7.5 6" />
     </>
   ),
 }
@@ -65,12 +65,12 @@ const SEKME_ADI: Record<Sekme, string> = {
   daha: 'Araçlar',
   harita: 'Harita',
   oyunlar: 'Oyunlar',
-  ayarlar: 'Ayarlar',
+  sayfam: 'Sayfam',
 }
 
 // Araçlar Oyunlar'dan önce (deneme girişi, sıralama, hedef gibi asıl
 // işler orada), Harita ikisinin arasında, menünün ortasında.
-const SEKME_SIRASI: readonly Sekme[] = ['ana', 'daha', 'harita', 'oyunlar', 'ayarlar']
+const SEKME_SIRASI: readonly Sekme[] = ['ana', 'daha', 'harita', 'oyunlar', 'sayfam']
 const SEKMELER = SEKME_SIRASI.map((id) => ({ id, ad: SEKME_ADI[id] }))
 
 /** Parmak bu kadar kaymadan sürükleme sayılmıyor; altı dokunuş. */

@@ -9,6 +9,23 @@ import { KOD_ALFABESI } from './arkadas-yollar'
 // --- Realtime Database yolları ---------------------------------------------
 /** `odalar/{kod}`: sahip, olusturma, izinli, uyeler, sayac. */
 export const ODALAR_YOLU = 'odalar'
+/** `odalar/{kod}/resim/{uid}` = üyenin profil resmi kimliği (biçim `PROFIL_RESMI_DESENI`). */
+export const ODA_RESIM = 'resim'
+/**
+ * `odalar/{kod}/kopuk/{uid}` = bağlantının koptuğu an (sunucu saati). Üye
+ * girerken `onDisconnect` ile kurar, geri gelince ya da çıkınca siler.
+ */
+export const ODA_KOPUK = 'kopuk'
+/**
+ * `odalar/{kod}/kapanis` = bağlı kimse kalmadan çıkan son kişinin yazdığı an:
+ * o andan sonra oda hâlâ boşsa kodu bilen biri (o kişinin cihazı) siler.
+ */
+export const ODA_KAPANIS = 'kapanis'
+/**
+ * `odaJetonlari/{kod}/{uid}` = platform, fcm, etkinlik?, ad, zaman: anlık
+ * bildirim jetonları. İstemciler okuyamaz; yalnız Worker (hizmet hesabı).
+ */
+export const ODA_JETONLARI_YOLU = 'odaJetonlari'
 /** `sahipOda/{uid}` = o kullanıcının sahibi olduğu odanın kodu (tek oda). */
 export const SAHIP_ODA_YOLU = 'sahipOda'
 
@@ -46,6 +63,16 @@ export const UYE_DURUMLARI = ['calisiyor', 'mola'] as const
 /** Hazır süre seçenekleri (dakika); serbest girdi yok. */
 export const CALISMA_SECENEKLERI = [25, 30, 45, 50] as const
 export const MOLA_SECENEKLERI = [5, 10, 15] as const
+
+/**
+ * Bağlantısı kopan üye bu kadar içinde dönmezse odadan çıkarılır (kullanıcı
+ * istedi, 2026-12-11). Tur işliyorsa süre turun bitişinden sayılır: telefonu
+ * kilitli çalışan da sunucuya kopuk görünür, tur ortasında atılmasın.
+ * `database.rules.json`da `600000` olarak tekrar eder.
+ */
+export const KOPUK_BEKLEME_MS = 10 * 60 * 1000
+/** `kapanis` en çok bu kadar ileri yazılabilir (en uzun tur + bekleme). */
+export const KAPANIS_EN_COK_MS = 4 * 60 * 60 * 1000
 
 /** Arka planda bu kadar kalınca oda bağlantısı kapatılır (Spark: 100 eşzamanlı bağlantı). */
 export const ARKA_PLAN_BEKLEME_MS = 10 * 60 * 1000

@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { OYUNLAR } from '../../oyunlar/tanim'
 import { AD_DESENI } from '../arkadas/kullanici-adi'
-import { gunlerDeseni } from './arkadas-dto'
+import { denemelerDeseni, gunlerDeseni } from './arkadas-dto'
+import { PROFIL_RESIMLERI, PROFIL_RESMI_DESENI } from '../../profil-resmi'
 import {
   AD_DEGISIM_BEKLEME_GUN,
+  DENEMELER_EN_UZUN,
   AD_EN_AZ,
   AD_EN_COK,
   ARKADASLAR_KOLEKSIYONU,
@@ -76,6 +78,17 @@ describe('arkadaş kuralları sabitlerle uyumlu', () => {
   it('gün dizgesi düzenli ifadesi sabitlerden üretilenle birebir aynı (tavanlar dahil)', () => {
     expect(kurallar).toContain(`g.matches('${gunlerDeseni()}')`)
     expect(Object.values(GUN_TAVANLARI)).toEqual([1500, 1500, 5000, 720, 48, 400, 14_400])
+  })
+
+  it('deneme netleri düzenli ifadesi ve uzunluk sınırı sabitlerden üretilenle aynı', () => {
+    expect(kurallar).toContain(`v.denemeler.matches('${denemelerDeseni()}')`)
+    expect(kurallar).toContain(`v.denemeler.size() <= ${DENEMELER_EN_UZUN}`)
+    expect(kurallar).toContain("'rekorlar', 'denemeler', 'resim', 'guncelleme'")
+  })
+
+  it('profil resmi düzenli ifadesi lib/profil-resmi.ts ile aynı ve bütün resimler ona uyuyor', () => {
+    expect(kurallar).toContain(`v.resim.matches('${PROFIL_RESMI_DESENI}')`)
+    for (const r of PROFIL_RESIMLERI) expect(new RegExp(PROFIL_RESMI_DESENI).test(r.kimlik), r.kimlik).toBe(true)
   })
 
   it('rozet, seri ve rekor tavanları kuralda aynı sayılar', () => {

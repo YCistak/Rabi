@@ -68,6 +68,18 @@ export const OYUN_KIMLIKLERI_KURAL = [
   'siniflandirma', 'hucre', 'sirala', 'tuzak', 'periyodik', 'formul', 'tepkime', 'trigonometri',
 ] as const
 
+// --- Paylaşılan deneme netleri (isteğe bağlı, "Deneme netlerim" anahtarı) -----
+/**
+ * Yalnız TYT ve AYT, yalnız toplam net ve tarih: ders netleri, deneme adı,
+ * yayınevi paylaşılmaz. Tür başına son en çok `DENEME_NOKTA_EN_COK` deneme.
+ */
+export const DENEME_TURLERI = { T: 'tyt', A: 'ayt' } as const
+export const DENEME_NOKTA_EN_COK = 6
+/** Net tavanı (TYT 120 soru); altı da `-DENEME_NET_EN_COK`, net eksi olabilir. */
+export const DENEME_NET_EN_COK = 160
+/** `denemeler` dizgisinin en uzun hâli (2 tür × 6 × ~16 karakter, payıyla). */
+export const DENEMELER_EN_UZUN = 220
+
 /** Özet belgesi `baslangic`ı sunucu saatinden en çok bu kadar ileride/geride olabilir. */
 export const HAFTA_PENCERESI_GUN = 8
 

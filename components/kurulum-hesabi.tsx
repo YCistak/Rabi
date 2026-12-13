@@ -172,7 +172,7 @@ function HesapTamam({ kimlik, ad, baslik, onDevam }: {
     )
   }
   if (kol.profil === null) {
-    return <KullaniciAdiAdimi kayitliAd={ad} mesgul={kol.mesgul} adKoy={kol.adKoy} onTamam={onDevam} onAtla={onDevam} baslikRef={baslik} />
+    return <KullaniciAdiAdimi kayitliAd={ad} mesgul={kol.mesgul} adKoy={kol.adKoy} onTamam={onDevam} baslikRef={baslik} />
   }
   return (
     <div className="space-y-4">

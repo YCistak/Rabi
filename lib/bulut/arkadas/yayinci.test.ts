@@ -10,7 +10,7 @@ const veri = (sb = 0): YerelOzetVerisi => ({
   pomodoroGecmis: [],
   oyunlar: {},
   rozetSayisi: 1,
-  gunlukHedef: 0,
+  gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false,
 })
 
 let t = 0

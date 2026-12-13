@@ -34,7 +34,6 @@ export function KullaniciAdiAdimi({
   mesgul,
   adKoy,
   onTamam,
-  onAtla,
   baslikRef,
 }: {
   /** Kurulumda/ayarlarda kayıtlı ad ("Ben sana … diyorum"); boşsa adsız selam. */
@@ -42,9 +41,12 @@ export function KullaniciAdiAdimi({
   mesgul: boolean
   /** Hata varsa Türkçe metin, tamamsa `null`. */
   adKoy: (ad: string) => Promise<string | null>
+  /**
+   * Ad kaydedilince. Atlama yolu yok (kullanıcı istedi, 2026-12-11): üye olan
+   * kullanıcı adını seçmeden ilerleyemez. Hesabı açmayan kurulum bu adımı hiç
+   * görmez; ağ yokken profil yüklenemezse `HesapTamam`'ın "Şimdilik geç"i kalır.
+   */
   onTamam?: () => void
-  /** Kurulum öğrenciyi kapana kısmasın (ağ yoksa): ad Ayarlar → Çevrimiçi'de yeniden sorulur. */
-  onAtla?: () => void
   /** Kurulum sayfa değişince odağı soruya taşır. */
   baslikRef?: Ref<HTMLHeadingElement>
 }) {
@@ -121,11 +123,6 @@ export function KullaniciAdiAdimi({
       <Buton type="submit" className="w-full" disabled={!sonuc?.tamam || mesgul}>
         {mesgul ? 'Bekle…' : 'Devam'}
       </Buton>
-      {onAtla && (
-        <Buton type="button" bicim="hayalet" className="-mt-2 w-full" disabled={mesgul} onClick={onAtla}>
-          Sonra seçerim
-        </Buton>
-      )}
     </form>
   )
 }

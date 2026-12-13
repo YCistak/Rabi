@@ -15,12 +15,14 @@ import type { KimlikKolu } from './kimlik-kolu'
 import { arkadasServisiAl } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { haftaKodu, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
+import { canliIstekleriIzle } from './arkadas/istek-bildirimi'
 import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
+import { resimleriIsle } from '../profil-resmi-onbellek'
 
 export type HaftaSecimi = 'bu' | 'gecen'
 export type ArkadasBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -168,7 +170,11 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       if (hata(l)) return
       setArkadaslar(l.deger)
       const o = await s.siralamaOku(haftaKodunuAl(h), [uid, ...l.deger.map((a) => a.uid)], zorla)
-      if (!hata(o)) setOzetListesi(o.deger)
+      if (hata(o)) return
+      setOzetListesi(o.deger)
+      // Arkadaşların resimleri: bildirim kartı, oda halkası gibi özeti
+      // okumayan yerler de bilsin. Geçen haftanın özeti eski resmi taşıyabilir.
+      if (h === 'bu') resimleriIsle(o.deger.filter((x) => x.uid !== uid).map((x) => [x.uid, x.resim] as const))
     },
     [uid, hata, haftaKodunuAl],
   )
@@ -228,6 +234,20 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     ilkYukleme.current = `${uid}:${profil.kullaniciAdi}`
     void yukle()
   }, [kullanilabilir, profil, uid, yukle])
+
+  // Kabuktaki canlı istek listesi (`useGelenIstekler`). Biten istek karttan kabul
+  // edilmiş olabilir: arkadaş listesi de tazelenir (değişmediyse önbellekten).
+  const istekSayisi = useRef(0)
+  istekSayisi.current = istekler.length
+  useEffect(() => {
+    if (!kullanilabilir || !profil || !uid) return
+    return canliIstekleriIzle((c) => {
+      if (c.uid !== uid || !c.tam) return
+      const azaldi = c.istekler.length < istekSayisi.current
+      setIstekler(c.istekler)
+      if (azaldi) void siralamayiYukle(hafta)
+    })
+  }, [kullanilabilir, profil, uid, hafta, siralamayiYukle])
 
   const haftayiSec = useCallback(
     (h: HaftaSecimi) => {
