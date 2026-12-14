@@ -54,5 +54,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     gösterir; "Başka üniversite seç" listeyi geri getirir (kullanıcı istedi).
   - Kaydedince seçim bölümü kapanır, yerinde "Hedefi değiştir" düğmesi kalır;
     ekran kapanmaz, "Hedefin kaydedildi." şeridi çıkar (kullanıcı istedi).
+  - Tahmin ve ÖSYM notu sayfanın altında durmaz (kullanıcı kaldırttı); "sıra
+    kaldı" satırındaki ve "Hedef üniversiten" başlığındaki (i) düğmesi bu iki
+    cümleyi alttan açılan pencerede gösterir. Kutulardaki "(tahmini)" kalır.
 - Çıkan sayılar tahmindir (**Doğruluk** kuralı): kutular düzenlenebilir, uyarı
   kaldırılamaz.

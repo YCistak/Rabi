@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { Check, Flag, GraduationCap, Pencil, Trash2, TrendingUp } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Check, Flag, GraduationCap, Info, Pencil, Trash2, TrendingUp } from 'lucide-react'
 import type { Hedef, PuanTuru } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
 import { hedefYolu, type HedefYolu } from '@/lib/hedef-yolu'
@@ -22,9 +22,10 @@ import {
   type BolumAdi,
   type Program,
 } from '@/lib/hedef-katalog'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Onay } from '@/components/ui'
 import { AramaAlani, HedefKontrolu, Liste, SecimSatiri } from '@/components/hedef-secici'
 import { Rabi } from '@/components/maskot/rabi'
+import { useGeriKatmani } from '@/lib/geri'
 
 const PUAN_TURU_ADI: Record<PuanTuru, string> = {
   say: 'Sayısal',
@@ -137,6 +138,7 @@ export function HedefEkrani({
   const seciciGorunur = seciciAcik || hedef === null
 
   const [silmeAcik, setSilmeAcik] = useState(false)
+  const [bilgiAcik, setBilgiAcik] = useState(false)
   /*
     Kayıt bildirimi. Kaydet ekranı kapatmıyor (kullanıcı kaldırttı: araç
     menüsüne atılmak, kaydettiği değeri görmeden ekrandan çıkarıyordu); kaydın
@@ -234,12 +236,20 @@ export function HedefEkrani({
     <div>
       <BaslikSatiri arac="hedef" baslik="Hedefim" />
 
-      <HedefKarti hedef={hedef} program={kayitliProgram} yol={yol} />
+      <HedefKarti
+        hedef={hedef}
+        program={kayitliProgram}
+        yol={yol}
+        onBilgi={() => setBilgiAcik(true)}
+      />
 
       {seciciGorunur ? (
         <Kart className="mt-4">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-[17px] font-extrabold">Hedef üniversiten</h2>
+            <h2 className="flex items-center gap-1 font-display text-[17px] font-extrabold">
+              Hedef üniversiten
+              <BilgiDugmesi onClick={() => setBilgiAcik(true)} />
+            </h2>
             {hedef && (
               <button
                 type="button"
@@ -488,16 +498,11 @@ export function HedefEkrani({
         </Buton>
       )}
 
-      {/* İki cümle kalıyor ve ikisi de süs değil: taban puan ve öğrencinin
-          sırası gerçekten tahmin, ÖSYM ile bağlantısızlık da adı kaynak olarak
-          geçtiği için söylenmesi gereken bir şey. */}
-      <Not className="mt-3">
-        Taban puan ve senin sıran <strong>tahmindir</strong>; sıran denemelerinden hesaplanıyor.
-      </Not>
-      <Not className="mt-2">
-        Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık
-        yayınlarından derlenmiştir.
-      </Not>
+      {/* Tahmin ve ÖSYM notu sayfanın altında duruyordu; kullanıcı kaldırttı
+          (ekranın sonunda iki kutu kötü duruyordu). Cümleler süs değil, o yüzden
+          silinmedi: sayıların yanındaki (i) düğmesi bu pencereyi açıyor. Sayının
+          tahmin olduğunu ekranda "~" ve kutulardaki "(tahmini)" de söylüyor. */}
+      <BilgiPenceresi acik={bilgiAcik} onKapat={() => setBilgiAcik(false)} />
 
       {/* Kayıt bildirimi — Yapılacaklar'daki toast'ın kalıbı, alt menünün üstünde. */}
       {kayitBildirimi > 0 && (
@@ -534,10 +539,12 @@ function HedefKarti({
   hedef,
   program,
   yol,
+  onBilgi,
 }: {
   hedef: Hedef | null
   program: Program | null
   yol: HedefYolu | null
+  onBilgi: () => void
 }) {
   if (!hedef) {
     return (
@@ -593,6 +600,7 @@ function HedefKarti({
                   {siraYaz(yol.kalan)}
                 </span>
                 <span className="text-[15px] font-bold text-muted-foreground">sıra kaldı</span>
+                <BilgiDugmesi onClick={onBilgi} className="ml-auto self-center" />
               </p>
             ) : (
               <p className="text-[17px] font-extrabold text-success">
@@ -759,5 +767,75 @@ function UniversiteSatiri({
         {isaretli && <Check size={12} strokeWidth={3.5} aria-hidden />}
       </span>
     </button>
+  )
+}
+
+/** Sayıların nereden geldiğini anlatan pencereyi açan küçük (i). */
+function BilgiDugmesi({ onClick, className }: { onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Bu sayılar nereden geliyor?"
+      className={cn(
+        'grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition active:opacity-70',
+        className,
+      )}
+    >
+      <Info size={17} aria-hidden />
+    </button>
+  )
+}
+
+/**
+ * Tahmin ve ÖSYM notu. `Onay`ın alttan açılan penceresiyle aynı görünüm, ama
+ * tek düğmeli: burada onaylanacak bir şey yok, yalnızca okunup kapatılıyor.
+ */
+function BilgiPenceresi({ acik, onKapat }: { acik: boolean; onKapat: () => void }) {
+  // Geri tuşu pencereyi kapatsın; yoksa ekrandan tamamen çıkardı.
+  useGeriKatmani(acik, onKapat)
+  const baslikId = useId()
+  const tamamRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (acik) tamamRef.current?.focus({ preventScroll: true })
+  }, [acik])
+
+  if (!acik) return null
+  return (
+    <div
+      className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40 px-4 pt-[calc(1rem+var(--guvenli-ust))] pb-[calc(1rem+var(--guvenli-alt))]"
+      onClick={(olay) => {
+        if (olay.target === olay.currentTarget) onKapat()
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={baslikId}
+        onKeyDown={(olay) => {
+          olay.stopPropagation()
+          if (olay.key === 'Escape') {
+            olay.preventDefault()
+            onKapat()
+          }
+        }}
+        className="alt-pencere-girisi w-full max-w-md rounded-2xl border border-border bg-card p-5"
+      >
+        <p id={baslikId} className="font-display text-lg font-extrabold">
+          Bu sayılar nereden geliyor?
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Taban puan ve senin sıran <strong className="text-foreground">tahmindir</strong>. Sıran
+          denemelerinden hesaplanıyor.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık yayınlarından
+          derlenmiştir.
+        </p>
+        <Buton ref={tamamRef} type="button" className="mt-5 w-full" onClick={onKapat}>
+          Tamam
+        </Buton>
+      </div>
+    </div>
   )
 }
