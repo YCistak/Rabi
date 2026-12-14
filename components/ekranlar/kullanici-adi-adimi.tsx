@@ -35,6 +35,7 @@ export function KullaniciAdiAdimi({
   adKoy,
   onTamam,
   baslikRef,
+  zorunlu = false,
 }: {
   /** Kurulumda/ayarlarda kayıtlı ad ("Ben sana … diyorum"); boşsa adsız selam. */
   kayitliAd: string
@@ -49,9 +50,14 @@ export function KullaniciAdiAdimi({
   onTamam?: () => void
   /** Kurulum sayfa değişince odağı soruya taşır. */
   baslikRef?: Ref<HTMLHeadingElement>
+  /**
+   * Yönetici yeni ad seçtiriyor (moderasyon): soru değişir, öneri verilmez
+   * (önerilen ad eskisiyle aynı olabilir; aynı ad zaten kabul edilmez).
+   */
+  zorunlu?: boolean
 }) {
   const ad = kayitliAd.trim()
-  const [deger, setDeger] = useState(() => adOnerisi(ad))
+  const [deger, setDeger] = useState(() => (zorunlu ? '' : adOnerisi(ad)))
   const [hata, setHata] = useState<string | null>(null)
   const sonuc = deger.trim() === '' ? null : kullaniciAdiniDogrula(deger)
 
@@ -73,7 +79,9 @@ export function KullaniciAdiAdimi({
     >
       <RabiBalonu>
         <h1 ref={baslikRef} tabIndex={-1} className="text-[15px] leading-snug font-extrabold text-foreground focus:outline-none">
-          {ad ? `Ben sana ${ad} diyorum.` : 'Selam!'} Arkadaşların seni hangi adla görsün?
+          {zorunlu
+            ? 'Kullanıcı adını değiştirmen gerekiyor. Yeni adını seç.'
+            : `${ad ? `Ben sana ${ad} diyorum.` : 'Selam!'} Arkadaşların seni hangi adla görsün?`}
         </h1>
       </RabiBalonu>
 
