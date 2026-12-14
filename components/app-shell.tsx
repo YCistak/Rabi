@@ -39,7 +39,7 @@ import {
 import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
-import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
+import { guncelTahmin, obpHesapla, siralamaGecmisi } from '@/lib/tahmin'
 import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
 import { ekranGoruntusuKaydet, geriGecisi, useGeriKaydirma } from '@/lib/geri-kaydirma'
@@ -674,6 +674,16 @@ function RabiUygulamasi() {
   )
   const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
+  // Hedefim'in yol çizgisi: denemeden denemeye tahmini sıra. Her deneme için
+  // tahmin baştan kuruluyor, o yüzden yalnız Hedefim açıkken hesaplanıyor.
+  const hedefEkraniAcik = ekran === 'hedef'
+  const siraGecmisi = useMemo(
+    () =>
+      hedefEkraniAcik
+        ? siralamaGecmisi(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
+        : [],
+    [hedefEkraniAcik, denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp],
+  )
   const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
 
   // ---- Açılış ekranı ----
@@ -1311,7 +1321,7 @@ function RabiUygulamasi() {
                 hedef={hedef}
                 setHedef={setHedef}
                 varsayilanTur={ayarlar.puanTuru}
-                guncelSiralama={guncelSiralama}
+                siraGecmisi={siraGecmisi}
               />
             )}
             {ekran === 'yanlis-banka' && (

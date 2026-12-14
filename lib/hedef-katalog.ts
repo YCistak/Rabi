@@ -32,6 +32,7 @@ import { siralamadanPuan } from './siralama'
 import {
   UNIVERSITELER,
   sadelestir,
+  tumProgramlar,
   universiteninBolumleri,
   type Bolum,
   type Universite,
@@ -147,6 +148,64 @@ export function bolumAra(
   alan: PuanTuru | null = null,
 ): Bolum[] {
   return sirala(bolumleriGetir(universite, alan), sorgu, (b) => b.ad)
+}
+
+/** Bir üniversitedeki bir program; Hedefim'in üniversite listesinin satırı. */
+export type Program = { universite: Universite; bolum: Bolum }
+
+/** Bölüm adı ve puan türü — üniversiteden bağımsız "hangi bölüm" seçimi. */
+export type BolumAdi = { ad: string; puanTuru: PuanTuru }
+
+/**
+ * Bütün katalogda bölüm adı araması: her ad (ve puan türü) bir kez.
+ *
+ * Boş sorgu boş liste veriyor, üniversite aramasıyla aynı gerekçeyle: 9.319
+ * programın binlerce farklı adı var, harf yazılmadan dökülen liste bir duvar.
+ * `alan` verilirse yalnız o puan türündeki adlar (bkz. `bolumleriGetir`).
+ */
+export function bolumAdiAra(sorgu: string, alan: PuanTuru | null = null): BolumAdi[] {
+  if (sadelestir(sorgu.trim()) === '') return []
+  const gorulen = new Set<string>()
+  const adlar: BolumAdi[] = []
+  for (const { bolum } of tumProgramlar()) {
+    if (alan !== null && bolum.puanTuru !== alan) continue
+    const anahtar = `${bolum.puanTuru}|${bolum.ad}`
+    if (gorulen.has(anahtar)) continue
+    gorulen.add(anahtar)
+    adlar.push({ ad: bolum.ad, puanTuru: bolum.puanTuru })
+  }
+  return sirala(adlar, sorgu, (b) => b.ad).slice(0, EN_COK_SONUC)
+}
+
+/**
+ * Bu bölümü açan bütün programlar, başarı sırasına göre (en iyi önde).
+ *
+ * Ad birebir eşleşiyor: "Bilgisayar Mühendisliği (İngilizce)" ayrı bir seçim,
+ * çünkü sırası da ayrı (bkz. `Bolum`). Puan türü de eşleşmeli; aynı adlı
+ * program iki türde açılabiliyor ve ikisinin sırası aynı ölçekte değil.
+ */
+export function bolumuAcanlar(ad: string, puanTuru: PuanTuru): Program[] {
+  const aranan = sadelestir(ad.trim())
+  if (aranan === '') return []
+  return tumProgramlar()
+    .filter((p) => p.bolum.puanTuru === puanTuru && sadelestir(p.bolum.ad) === aranan)
+    .sort((a, b) => a.bolum.basariSirasi - b.bolum.basariSirasi)
+}
+
+/**
+ * Program listesinde üniversite adı ya da şehirle süzme; sıra korunuyor.
+ *
+ * `sirala` burada kullanılmıyor: o eşleşme yerine göre yeniden diziyor, bu
+ * listenin dizisi ise başarı sırası ve öğrenci ona göre göz gezdiriyor.
+ */
+export function programAra(programlar: readonly Program[], sorgu: string): Program[] {
+  const aranan = sadelestir(sorgu.trim())
+  if (aranan === '') return [...programlar]
+  return programlar.filter(({ universite: u }) =>
+    sadelestir(
+      u.tur === 'kktc' ? `${u.ad} ${u.sehir} KKTC Kıbrıs` : `${u.ad} ${u.sehir}`,
+    ).includes(aranan),
+  )
 }
 
 /**

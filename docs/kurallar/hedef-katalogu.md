@@ -38,5 +38,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   - Hedefim'de Kaydet ekranı kapatmaz (kullanıcı istedi): "Hedefin kaydedildi." toast'ı.
   - Üniversite değişip aynı adlı bölüm yenide de varsa kutular yeni programın
     değeriyle dolar.
+- **Hedefim ekranı (Yol tasarımı, kullanıcı seçti):** üstte hedef kartı ve yol
+  çizgisi, altında "Hedef üniversiten". Önce bölüm seçilir (`bolumAdiAra`, boş
+  aramada boş), sonra o bölümü açan programlar başarı sırasına göre listelenir
+  (`bolumuAcanlar`, `programAra`; liste sayfanın içinde akar, 20'şer açılır).
+  Satıra dokunmak kaydetmez: altında `HedefKontrolu` ve "Hedefim yap" açılır.
+  - Devlet/vakıf/şehir süzgeç çipleri **yok** (kullanıcı kaldırttı); arama kutusu
+    şehri de bulur.
+  - Yol çizgisi `siralamaGecmisi` (`lib/tahmin.ts`, son nokta `guncelTahmin` ile
+    aynı) ve `hedefYolu` (`lib/hedef-yolu.ts`): sol uç ilk deneme, sağ uç hedef,
+    ölçek doğrusal. Öğrencinin sırası "~" ile ve tahmin notuyla yazılır.
+  - Çizgideki Rabi `kafa` pozu, kırpılmadan (kullanıcı kare kırpılmış daire
+    avatarı hatalı buldu: kulaklar kesiliyordu).
 - Çıkan sayılar tahmindir (**Doğruluk** kuralı): kutular düzenlenebilir, uyarı
   kaldırılamaz.

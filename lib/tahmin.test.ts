@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aytAdaylari, enYeni, tahminUret, tytAdaylari } from './tahmin'
+import { aytAdaylari, enYeni, guncelTahmin, siralamaGecmisi, tahminUret, tytAdaylari } from './tahmin'
 import { HAZIR_SABLONLAR, sablonBul } from './sablonlar'
 import type { Deneme } from './types'
 
@@ -208,4 +208,33 @@ it('yeni ama hiç ortak testi olmayan AYT denemesi alan tahminini ele geçirmez'
   expect(enYeni(aytAdaylari([say, soz], sablonlar, 'say'))?.id).toBe('say')
   expect(aytAdaylari([say], sablonlar, 'soz')).toEqual([])
   expect(aytAdaylari([say, soz], sablonlar).map((s) => s.id)).toEqual(['say', 'soz'])
+})
+
+describe('sıralama geçmişi (Hedefim yolu)', () => {
+  /** Aynı TYT'nin daha iyi netli ikinci kopyası; tarih sıralamasını sınamak için. */
+  const ikinciTyt: Deneme = {
+    ...tytDenemesi,
+    id: 'tyt2',
+    tarih: '2026-09-01',
+    sonuclar: tytDenemesi.sonuclar.map((s) => ({ ...s, dogru: s.dogru + 1, yanlis: 0 })),
+  }
+
+  it('son nokta ana sayfadaki güncel tahminle aynı', () => {
+    const denemeler = [ikinciTyt, tytDenemesi, aytDenemesi]
+    const gecmis = siralamaGecmisi(denemeler, sablonlar, [], 'ea', 475)
+    const guncel = guncelTahmin(denemeler, sablonlar, [], 'ea', 475)
+    expect(gecmis).toHaveLength(3)
+    expect(gecmis.at(-1)).toBe(guncel?.siralama.enKotu)
+  })
+
+  it('kayıt sırasına değil tarihe bakar', () => {
+    // İkinci TYT listede önde ama tarihi en yeni: ilk nokta eski TYT'den gelmeli.
+    const gecmis = siralamaGecmisi([ikinciTyt, tytDenemesi], sablonlar, [], 'ea', 475)
+    expect(gecmis).toHaveLength(2)
+    expect(gecmis[1]).toBeLessThan(gecmis[0])
+  })
+
+  it('alan seçilmemişse yol yok', () => {
+    expect(siralamaGecmisi([tytDenemesi], sablonlar, [], null)).toEqual([])
+  })
 })

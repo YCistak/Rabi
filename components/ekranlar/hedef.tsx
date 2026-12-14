@@ -1,33 +1,29 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Trash2 } from 'lucide-react'
+import { Check, Flag, GraduationCap, Trash2, TrendingUp } from 'lucide-react'
 import type { Hedef, PuanTuru } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
+import { hedefYolu, type HedefYolu } from '@/lib/hedef-yolu'
+import { cn } from '@/lib/utils'
 import {
   basariSirasiGecerli,
-  bolumAra,
+  bolumAdiAra,
   bolumBul,
+  bolumuAcanlar,
   hedefSayilariGecerli,
+  programAra,
   puanMetni,
   sayiOku,
   tabanPuanGecerli,
   tahminEt,
   turAdi,
-  universiteAra,
   universiteBul,
-  type Bolum,
-  type Universite,
+  type BolumAdi,
+  type Program,
 } from '@/lib/hedef-katalog'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
-import {
-  AramaAlani,
-  HedefKontrolu,
-  Liste,
-  SecilenSatir,
-  SecimSatiri,
-  uniListesiBos,
-} from '@/components/hedef-secici'
+import { AramaAlani, HedefKontrolu, Liste, SecimSatiri } from '@/components/hedef-secici'
 import { Rabi } from '@/components/maskot/rabi'
 
 const PUAN_TURU_ADI: Record<PuanTuru, string> = {
@@ -40,45 +36,97 @@ const PUAN_TURU_ADI: Record<PuanTuru, string> = {
 /** Kayıt bildirimi ekranda ne kadar duruyor — Yapılacaklar'daki toast'la aynı. */
 const BILDIRIM_SURESI = 2400
 
+/**
+ * Üniversite listesinde bir seferde kaç satır. Hemşirelik yüzden fazla
+ * üniversitede açılıyor; hepsini birden dökmek sayfayı bitmeyen bir listeye
+ * çeviriyordu. Liste sayfanın içinde akıyor (iç içe kaydırma yok): telefonda
+ * kutu içinde kutu kaydırmak parmağı sayfadan koparıyordu.
+ */
+const SAYFA_BOYU = 20
+
 /** Elle giriş kipinde kutular boş kalabilir; yazılmışsa geçerli olmalı. */
 function bosVeyaGecerli(metin: string, gecerli: (sayi: number | null) => boolean): boolean {
   return metin.trim() === '' || gecerli(sayiOku(metin))
 }
 
+/** İki program aynı mı: üniversite kimliği ve programın tam adı. */
+function ayniProgram(a: Program | null, b: Program | null): boolean {
+  return a !== null && b !== null && a.universite.id === b.universite.id && a.bolum.ad === b.bolum.ad
+}
+
+/**
+ * Hedefim — üstte yol haritası, altında dokunarak hedef seçimi.
+ *
+ * Eski ekran tek kartta dört adım taşıyordu (üniversite ara, bölüm ara,
+ * kontrol, kaydet) ve hedefin kendisi küçük bir satırda kalıyordu; kullanıcı
+ * "çok karışık" dedi. Yeni düzen kullanıcının seçtiği "Yol" tasarımı: önce
+ * hedefe ne kadar kaldığı, sonra bölümü açan üniversiteler sırasıyla. Bölüm önce
+ * seçiliyor, çünkü öğrencinin kovaladığı bölüm; üniversiteler onun yanında
+ * karşılaştırılıyor ("kaç sıra uzakta"). Devlet/vakıf/şehir süzgeci kullanıcı
+ * isteğiyle yok: arama kutusu şehri de buluyor.
+ */
 export function HedefEkrani({
   hedef,
   setHedef,
   varsayilanTur,
-  /** Sıralama ekranından gelen güncel tahmin; yoksa karşılaştırma gösterilmez. */
-  guncelSiralama,
+  /** Denemeden denemeye tahmini sıra, en eski önde; son eleman güncel tahmin. */
+  siraGecmisi,
 }: {
   hedef: Hedef | null
   setHedef: (hedef: Hedef | null) => void
   /** Öğrencinin kendi alanı; bölüm listesini süzüyor. `null` = karar vermedi. */
   varsayilanTur: PuanTuru | null
-  guncelSiralama: number | null
+  siraGecmisi: number[]
 }) {
-  const [universite, setUniversite] = useState(hedef?.universite ?? '')
-  const [bolum, setBolum] = useState(hedef?.bolum ?? '')
+  // Kayıtlı hedef katalogdaysa onun programı; listede işaretli duruyor.
+  const kayitliProgram = useMemo<Program | null>(() => {
+    if (!hedef) return null
+    const universite = universiteBul(hedef.universite)
+    const bolum = bolumBul(universite, hedef.bolum)
+    return universite && bolum ? { universite, bolum } : null
+  }, [hedef])
+
+  const [bolumSecimi, setBolumSecimi] = useState<BolumAdi | null>(() =>
+    kayitliProgram
+      ? { ad: kayitliProgram.bolum.ad, puanTuru: kayitliProgram.bolum.puanTuru }
+      : null,
+  )
+  const [bolumArama, setBolumArama] = useState('')
+  const [uniArama, setUniArama] = useState('')
+  const [gosterilen, setGosterilen] = useState(SAYFA_BOYU)
   /*
-    Hedefin puan türü. Kayıtlı hedef varsa onunki, yoksa öğrencinin kendi alanı;
-    ikisi de yoksa 'ea' -- yalnızca elle giriş kipindeki çiplerin bir başlangıcı
-    olsun diye. Katalogdan bölüm seçilir seçilmez `yaz` bunu bölümün gerçek
-    türüyle değiştiriyor.
+    Dokunulan program. Kaydetmeden önce sıra ve taban puan kontrol kutusunda
+    gösteriliyor (kullanıcı istedi: ETL bir satırı yanlış okumuş olabilir, puan
+    zaten tahmin); satıra dokunmak bu yüzden doğrudan kaydetmiyor, kutuyu o
+    satırın altında açıyor.
   */
-  const [puanTuru, setPuanTuru] = useState<PuanTuru>(hedef?.puanTuru ?? varsayilanTur ?? 'ea')
+  const [secim, setSecim] = useState<Program | null>(null)
+  const [tabanPuan, setTabanPuan] = useState('')
+  const [basariSirasi, setBasariSirasi] = useState('')
   /*
     Bölüm listesi öğrencinin alanına göre süzülüyor; bu anahtar süzgeci
     kaldırıyor. Süzgeç olmadan sözel öğrenciye Bilgisayar Mühendisliği
-    çıkıyordu -- giremeyeceği bir bölüm hedef olarak kaydedilince "hedefine ne
-    kadar kaldı" cümlesi ölçtüğü şeyi kaybediyor. Anahtar da şart: alan
-    değiştirmeyi düşünen öğrenci aradığını hiç bulamazdı.
+    çıkıyordu; anahtar da şart, alan değiştirmeyi düşünen öğrenci aradığını
+    hiç bulamazdı.
   */
   const [alanDisiniGoster, setAlanDisiniGoster] = useState(false)
-  const [tabanPuan, setTabanPuan] = useState(
-    hedef?.tabanPuan != null ? puanMetni(hedef.tabanPuan) : '',
+  const alanSuzgeci = alanDisiniGoster ? null : varsayilanTur
+
+  // Katalog dışı bir hedef kayıtlıysa ekran elle giriş kipinde açılıyor: eski
+  // sürümde herkes iki adı serbest metin yazıyordu ve o kayıtlar duruyor.
+  const [elleMod, setElleMod] = useState(() => hedef !== null && kayitliProgram === null)
+  const [elleUniversite, setElleUniversite] = useState(hedef?.universite ?? '')
+  const [elleBolum, setElleBolum] = useState(hedef?.bolum ?? '')
+  const [ellePuanTuru, setEllePuanTuru] = useState<PuanTuru>(
+    hedef?.puanTuru ?? varsayilanTur ?? 'ea',
   )
-  const [basariSirasi, setBasariSirasi] = useState(hedef?.basariSirasi?.toString() ?? '')
+  const [elleTaban, setElleTaban] = useState(
+    hedef?.tabanPuan != null && kayitliProgram === null ? puanMetni(hedef.tabanPuan) : '',
+  )
+  const [elleSira, setElleSira] = useState(
+    kayitliProgram === null ? (hedef?.basariSirasi?.toString() ?? '') : '',
+  )
+
   const [silmeAcik, setSilmeAcik] = useState(false)
   /*
     Kayıt bildirimi. Kaydet ekranı kapatmıyor (kullanıcı kaldırttı: araç
@@ -93,280 +141,130 @@ export function HedefEkrani({
     return () => window.clearTimeout(zamanlayici)
   }, [kayitBildirimi])
 
-  // Katalog dışı bir hedef kayıtlıysa ekran elle giriş kipinde açılıyor: eski
-  // sürümde herkes iki adı serbest metin yazıyordu ve o kayıtlar duruyor.
-  const [elleMod, setElleMod] = useState(
-    () => hedef !== null && universiteBul(hedef.universite) === null,
-  )
-  const [uniArama, setUniArama] = useState('')
-  const [bolumArama, setBolumArama] = useState('')
-
-  // Seçim ayrı bir state'te değil, adlardan **türetiliyor**: iki kaynak olsaydı
-  // elle yazılan ad ile seçili kayıt birbiriyle çelişebilirdi.
-  const secilenUni = useMemo(() => universiteBul(universite), [universite])
-  const secilenBolum = useMemo(() => bolumBul(secilenUni, bolum), [secilenUni, bolum])
-  const tahmin = useMemo(
-    () => (secilenUni && secilenBolum ? tahminEt(secilenUni, secilenBolum) : null),
-    [secilenUni, secilenBolum],
-  )
-
-  /*
-    Süzgeç `varsayilanTur`dan geliyor, `puanTuru` state'inden değil: biri
-    öğrencinin **kendi** alanı, öteki seçilen **bölümün** türü. İkincisine
-    bakan bir süzgeç kendi kuyruğunu kovalardı -- seçilen bölüm süzgeci
-    değiştirir, süzgeç de listeyi.
-  */
-  const alanSuzgeci = alanDisiniGoster ? null : varsayilanTur
-  const uniSonuclari = useMemo(() => universiteAra(uniArama, alanSuzgeci), [uniArama, alanSuzgeci])
   const bolumSonuclari = useMemo(
-    () => (secilenUni ? bolumAra(secilenUni, bolumArama, alanSuzgeci) : []),
-    [secilenUni, bolumArama, alanSuzgeci],
+    () => bolumAdiAra(bolumArama, alanSuzgeci),
+    [bolumArama, alanSuzgeci],
   )
+  const acanlar = useMemo(
+    () => (bolumSecimi ? bolumuAcanlar(bolumSecimi.ad, bolumSecimi.puanTuru) : []),
+    [bolumSecimi],
+  )
+  const uniSonuclari = useMemo(() => programAra(acanlar, uniArama), [acanlar, uniArama])
 
-  const universiteSec = (secilen: Universite) => {
-    setUniversite(secilen.ad)
-    setUniArama('')
-    // Yeni üniversitenin açmadığı bir bölüm seçili kalırsa ekran, o
-    // üniversitede olmayan bir hedefi kaydedilebilir gösterirdi.
-    // Denetim süzgeçsiz listeye bakıyor: alan dışındaki bir seçim geçerli,
-    // yalnızca listede gizli.
-    if (secilenBolum) {
-      // Aynı adlı bölüm yeni üniversitede de varsa sırası başka: kutular eski
-      // üniversitenin kaydıyla değil yeni programınkiyle dolmalı.
-      const ayni = bolumBul(secilen, secilenBolum.ad)
-      if (ayni) {
-        yaz(secilen, ayni)
-      } else {
-        setBolum('')
-        setTabanPuan('')
-        setBasariSirasi('')
-      }
-    }
-  }
+  const yol = useMemo(
+    () => hedefYolu(siraGecmisi, hedef?.basariSirasi ?? null),
+    [siraGecmisi, hedef?.basariSirasi],
+  )
+  const guncelSiralama = siraGecmisi.length > 0 ? siraGecmisi[siraGecmisi.length - 1] : null
 
-  const bolumSec = (secilen: Bolum) => {
-    setBolum(secilen.ad)
+  const bolumSec = (secilen: BolumAdi) => {
+    setBolumSecimi(secilen)
     setBolumArama('')
-    if (secilenUni) yaz(secilenUni, secilen)
+    setUniArama('')
+    setGosterilen(SAYFA_BOYU)
+    setSecim(null)
   }
 
-  /** Seçimden çıkan sayıları kontrol kutularına yazar; kullanıcı sonra düzeltebiliyor. */
-  const yaz = (secilenUniversite: Universite, secilenBolumu: Bolum) => {
-    const yeni = tahminEt(secilenUniversite, secilenBolumu)
-    setPuanTuru(secilenBolumu.puanTuru)
-    // Ondalık ayraç virgül: kutuya nokta yazan bir arayüz, sayfanın geri
-    // kalanında virgül gördüğü için kullanıcıya yabancı geliyor.
-    setTabanPuan(puanMetni(yeni.tabanPuan))
-    setBasariSirasi(yeni.siralama.toString())
+  const programSec = (program: Program) => {
+    if (ayniProgram(secim, program)) {
+      setSecim(null)
+      return
+    }
+    setSecim(program)
+    // Kayıtlı hedefin kendisine dokunulduysa kutular kaydedilen sayılarla
+    // açılıyor: kullanıcı onları elle düzeltmiş olabilir.
+    if (hedef && ayniProgram(kayitliProgram, program) && hedef.tabanPuan != null && hedef.basariSirasi != null) {
+      setTabanPuan(puanMetni(hedef.tabanPuan))
+      setBasariSirasi(hedef.basariSirasi.toString())
+      return
+    }
+    const t = tahminEt(program.universite, program.bolum)
+    // Ondalık ayraç virgül: arayüzün geri kalanı puanı virgülle yazıyor.
+    setTabanPuan(puanMetni(t.tabanPuan))
+    setBasariSirasi(t.siralama.toString())
   }
 
-  /*
-    Katalogdan seçilmiş hedefte iki sayı da geçerli olmadan kayıt yok: kontrol
-    adımı onları dolu getiriyor, boşaltılmış ya da saçma bir sayı "hedefine ne
-    kadar kaldı" cümlesini bozardı. Elle giriş kipinde sayılar eskisi gibi
-    isteğe bağlı, ama yazılmışsa geçerli olmalı.
-  */
-  const kaydedilebilir =
-    tahmin && !elleMod
-      ? hedefSayilariGecerli(tabanPuan, basariSirasi)
-      : bolum.trim() !== '' &&
-        bosVeyaGecerli(tabanPuan, tabanPuanGecerli) &&
-        bosVeyaGecerli(basariSirasi, basariSirasiGecerli)
+  const secimKaydedilebilir = secim !== null && hedefSayilariGecerli(tabanPuan, basariSirasi)
 
-  const kaydet = () => {
-    if (!kaydedilebilir) return
+  const secimiKaydet = () => {
+    if (!secim || !secimKaydedilebilir) return
     setHedef({
-      universite: universite.trim(),
-      bolum: bolum.trim(),
-      puanTuru,
+      universite: secim.universite.ad,
+      bolum: secim.bolum.ad,
+      puanTuru: secim.bolum.puanTuru,
       tabanPuan: sayiOku(tabanPuan),
       basariSirasi: sayiOku(basariSirasi),
+    })
+    setSecim(null)
+    setKayitBildirimi((n) => n + 1)
+  }
+
+  const elleKaydedilebilir =
+    elleBolum.trim() !== '' &&
+    bosVeyaGecerli(elleTaban, tabanPuanGecerli) &&
+    bosVeyaGecerli(elleSira, basariSirasiGecerli)
+
+  const elleKaydet = () => {
+    if (!elleKaydedilebilir) return
+    setHedef({
+      universite: elleUniversite.trim(),
+      bolum: elleBolum.trim(),
+      puanTuru: ellePuanTuru,
+      tabanPuan: sayiOku(elleTaban),
+      basariSirasi: sayiOku(elleSira),
     })
     setKayitBildirimi((n) => n + 1)
   }
 
-  const fark =
-    hedef?.basariSirasi != null && guncelSiralama != null
-      ? guncelSiralama - hedef.basariSirasi
-      : null
+  const isaretli = secim ?? kayitliProgram
 
   return (
     <div>
       <BaslikSatiri arac="hedef" baslik="Hedefim" />
 
-      {hedef && (
-        <Kart className="mb-4 flex items-center gap-3">
-          <Rabi durum={fark !== null && fark <= 0 ? 'kutlama' : 'normal'} boyut={64} />
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-lg font-semibold leading-tight">{hedef.bolum}</p>
-            {hedef.universite && (
-              <p className="text-sm text-muted-foreground">{hedef.universite}</p>
-            )}
-            {fark === null ? (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {hedef.basariSirasi == null
-                  ? 'Gereken başarı sırasını girersen ne kadar kaldığını takip ederim.'
-                  : 'Deneme ekleyince buraya ne kadar kaldığını yazarım.'}
-              </p>
-            ) : fark <= 0 ? (
-              <p className="mt-1 text-sm font-medium text-success">
-                Hedefin içindesin — {siraYaz(Math.abs(fark))} sıra fazlan var.
-              </p>
-            ) : (
-              <p className="mt-1 text-sm font-medium text-primary">
-                {siraYaz(fark)} sıra uzaktasın.
-              </p>
-            )}
-          </div>
-        </Kart>
-      )}
+      <HedefKarti hedef={hedef} program={kayitliProgram} yol={yol} />
 
-      <Kart className="space-y-4">
+      <Kart className="mt-4">
+        <h2 className="font-display text-[17px] font-extrabold">Hedef üniversiten</h2>
+
         {elleMod ? (
-          <ElleGiris
-            universite={universite}
-            bolum={bolum}
-            onUniversite={setUniversite}
-            onBolum={setBolum}
-          />
-        ) : (
-          <>
+          <div className="mt-3 space-y-3">
             <div>
-              <Etiket htmlFor="hedef-universite-ara">Üniversite</Etiket>
-              {secilenUni ? (
-                <SecilenSatir
-                  baslik={secilenUni.ad}
-                  alt={`${secilenUni.sehir} · ${turAdi(secilenUni)}`}
-                  onDegistir={() => {
-                    setUniversite('')
-                    setUniArama('')
-                  }}
-                />
-              ) : (
-                <>
-                  <AramaAlani
-                    id="hedef-universite-ara"
-                    deger={uniArama}
-                    onDegis={setUniArama}
-                    ipucu="Üniversite ya da şehir ara"
-                  />
-                  <Liste bos={uniListesiBos(uniArama)}>
-                    {uniSonuclari.map((u) => (
-                      <SecimSatiri
-                        key={u.id}
-                        baslik={u.ad}
-                        alt={`${u.sehir} · ${turAdi(u)}`}
-                        onSec={() => universiteSec(u)}
-                      />
-                    ))}
-                  </Liste>
-                  {/* Üniversite listesi de alana göre süzülü; anahtar burada da
-                      duruyor, yoksa yalnızca alan dışı programı olan üniversiteye
-                      hiç ulaşılamazdı. */}
-                  {varsayilanTur !== null && (
-                    <button
-                      type="button"
-                      onClick={() => setAlanDisiniGoster((a) => !a)}
-                      className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-                    >
-                      {alanDisiniGoster
-                        ? 'Yalnızca alanımdaki üniversiteler'
-                        : 'Alanım dışındaki üniversiteleri de göster'}
-                    </button>
-                  )}
-                </>
-              )}
+              <Etiket htmlFor="hedef-bolum">Bölüm</Etiket>
+              <Alan
+                id="hedef-bolum"
+                value={elleBolum}
+                onChange={(e) => setElleBolum(e.target.value)}
+                placeholder="örn. Hukuk"
+              />
             </div>
-
-            {secilenUni && (
-              <div>
-                <Etiket htmlFor="hedef-bolum-ara">Bölüm</Etiket>
-                {secilenBolum ? (
-                  <SecilenSatir
-                    baslik={secilenBolum.ad}
-                    alt={PUAN_TURU_ADI[secilenBolum.puanTuru]}
-                    onDegistir={() => setBolum('')}
-                  />
-                ) : (
-                  <>
-                    <AramaAlani
-                      id="hedef-bolum-ara"
-                      deger={bolumArama}
-                      onDegis={setBolumArama}
-                      ipucu="Bölüm ara"
-                    />
-                    <Liste
-                      bos={
-                        alanSuzgeci
-                          ? 'Alanına uyan böyle bir bölüm bulamadım.'
-                          : 'Bu üniversitede böyle bir bölüm bulamadım.'
-                      }
-                    >
-                      {bolumSonuclari.map((b) => {
-                        const t = tahminEt(secilenUni, b)
-                        return (
-                          <SecimSatiri
-                            key={b.id}
-                            baslik={b.ad}
-                            alt={PUAN_TURU_ADI[b.puanTuru]}
-                            sag={
-                              <span className="rakam shrink-0 text-right text-[11px] leading-tight font-bold text-muted-foreground">
-                                ~{puanYaz(t.tabanPuan)}
-                                <span className="block font-medium text-muted-foreground/80">
-                                  {siraYaz(t.siralama)}.
-                                </span>
-                              </span>
-                            }
-                            onSec={() => bolumSec(b)}
-                          />
-                        )
-                      })}
-                    </Liste>
-                    {/* Anahtar yalnızca süzgeç varken görünüyor: alanını
-                        seçmemiş öğrenciye zaten bütün liste açık. */}
-                    {varsayilanTur !== null && (
-                      <button
-                        type="button"
-                        onClick={() => setAlanDisiniGoster((a) => !a)}
-                        className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-                      >
-                        {alanDisiniGoster
-                          ? 'Yalnızca alanımdaki bölümler'
-                          : 'Alanım dışındaki bölümleri de göster'}
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </>
-        )}
-
-        {/* Elle giriş kipinin sayı kutuları. Katalog kipinde puan türü
-            bölümden geliyor, iki sayı da aşağıdaki kontrol kutusunda. */}
-        {elleMod && (
-          <div className="space-y-3">
+            <div>
+              <Etiket htmlFor="hedef-universite">Üniversite</Etiket>
+              <Alan
+                id="hedef-universite"
+                value={elleUniversite}
+                onChange={(e) => setElleUniversite(e.target.value)}
+                placeholder="örn. Ankara Üniversitesi"
+              />
+            </div>
             <div>
               <Etiket>Puan türü</Etiket>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(PUAN_TURU_ADI) as PuanTuru[]).map((t) => (
-                  <Cip key={t} secili={puanTuru === t} onClick={() => setPuanTuru(t)}>
+                  <Cip key={t} secili={ellePuanTuru === t} onClick={() => setEllePuanTuru(t)}>
                     {PUAN_TURU_ADI[t]}
                   </Cip>
                 ))}
               </div>
             </div>
-
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Etiket htmlFor="hedef-taban">Taban puan</Etiket>
                 <Alan
                   id="hedef-taban"
                   inputMode="decimal"
-                  value={tabanPuan}
-                  onChange={(e) =>
-                    setTabanPuan(e.target.value.replace(/[^0-9,.]/g, '').slice(0, 7))
-                  }
+                  value={elleTaban}
+                  onChange={(e) => setElleTaban(e.target.value.replace(/[^0-9,.]/g, '').slice(0, 7))}
                   placeholder="örn. 470"
                   className="rakam"
                 />
@@ -376,62 +274,180 @@ export function HedefEkrani({
                 <Alan
                   id="hedef-sira"
                   inputMode="numeric"
-                  value={basariSirasi}
-                  onChange={(e) =>
-                    setBasariSirasi(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))
-                  }
+                  value={elleSira}
+                  onChange={(e) => setElleSira(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
                   placeholder="örn. 25000"
                   className="rakam"
                 />
               </div>
             </div>
-          </div>
-        )}
-
-        {tahmin && !elleMod && (
-          <HedefKontrolu
-            idOneki="hedef-kontrol"
-            tabanPuan={tabanPuan}
-            basariSirasi={basariSirasi}
-            onTabanPuan={setTabanPuan}
-            onBasariSirasi={setBasariSirasi}
-          />
-        )}
-
-        <div className="flex gap-2 pt-1">
-          {hedef && (
-            <Buton
-              bicim="tehlike"
-              boy="simge"
-              onClick={() => setSilmeAcik(true)}
-              aria-label="Hedefi sil"
-            >
-              <Trash2 size={18} aria-hidden />
+            <Buton className="w-full" onClick={elleKaydet} disabled={!elleKaydedilebilir}>
+              <Check size={18} aria-hidden />
+              Kaydet
             </Buton>
-          )}
-          <Buton className="flex-1" onClick={kaydet} disabled={!kaydedilebilir}>
-            <Check size={18} aria-hidden />
-            Kaydet
-          </Buton>
-        </div>
+          </div>
+        ) : (
+          <>
+            {bolumSecimi ? (
+              <div className="mt-3 flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                  <GraduationCap size={20} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold text-muted-foreground">
+                    Bölüm · {PUAN_TURU_ADI[bolumSecimi.puanTuru]}
+                  </span>
+                  <span className="block text-[15px] leading-tight font-extrabold">
+                    {bolumSecimi.ad}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBolumSecimi(null)
+                    setSecim(null)
+                  }}
+                  className="shrink-0 rounded-lg px-2 py-1 text-[13px] font-extrabold text-primary transition active:opacity-70"
+                >
+                  Değiştir
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3">
+                <Etiket htmlFor="hedef-bolum-ara">Önce bölümünü seç</Etiket>
+                <AramaAlani
+                  id="hedef-bolum-ara"
+                  deger={bolumArama}
+                  onDegis={setBolumArama}
+                  ipucu="Bölüm ara"
+                />
+                <Liste
+                  bos={
+                    bolumArama.trim() === ''
+                      ? 'Bölüm adını yazmaya başla.'
+                      : alanSuzgeci
+                        ? 'Alanına uyan böyle bir bölüm bulamadım.'
+                        : 'Bu adla bölüm bulamadım.'
+                  }
+                >
+                  {bolumSonuclari.map((b) => (
+                    <SecimSatiri
+                      key={`${b.puanTuru}|${b.ad}`}
+                      baslik={b.ad}
+                      alt={PUAN_TURU_ADI[b.puanTuru]}
+                      onSec={() => bolumSec(b)}
+                    />
+                  ))}
+                </Liste>
+                {varsayilanTur !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setAlanDisiniGoster((a) => !a)}
+                    className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                  >
+                    {alanDisiniGoster
+                      ? 'Yalnızca alanımdaki bölümler'
+                      : 'Alanım dışındaki bölümleri de göster'}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {bolumSecimi && (
+              <>
+                <div className="mt-3">
+                  <AramaAlani
+                    id="hedef-universite-ara"
+                    deger={uniArama}
+                    onDegis={(deger) => {
+                      setUniArama(deger)
+                      setGosterilen(SAYFA_BOYU)
+                    }}
+                    ipucu="Üniversite ya da şehir ara"
+                  />
+                </div>
+
+                {uniSonuclari.length === 0 ? (
+                  <p className="px-3 py-4 text-center text-sm text-muted-foreground">
+                    Bu bölümü açan böyle bir üniversite bulamadım.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {uniSonuclari.slice(0, gosterilen).map((p) => {
+                      const acik = ayniProgram(secim, p)
+                      return (
+                        <li key={p.universite.id}>
+                          <UniversiteSatiri
+                            program={p}
+                            guncelSiralama={guncelSiralama}
+                            isaretli={ayniProgram(isaretli, p)}
+                            kayitli={ayniProgram(kayitliProgram, p)}
+                            onSec={() => programSec(p)}
+                          />
+                          {acik && (
+                            <div className="mt-2 space-y-3 rounded-xl border border-border px-3 pt-1 pb-3">
+                              <HedefKontrolu
+                                idOneki="hedef-kontrol"
+                                tabanPuan={tabanPuan}
+                                basariSirasi={basariSirasi}
+                                onTabanPuan={setTabanPuan}
+                                onBasariSirasi={setBasariSirasi}
+                              />
+                              <Buton
+                                className="w-full"
+                                onClick={secimiKaydet}
+                                disabled={!secimKaydedilebilir}
+                              >
+                                <Check size={18} aria-hidden />
+                                {ayniProgram(kayitliProgram, p) ? 'Kaydet' : 'Hedefim yap'}
+                              </Buton>
+                            </div>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+
+                {uniSonuclari.length > gosterilen && (
+                  <button
+                    type="button"
+                    onClick={() => setGosterilen((n) => n + SAYFA_BOYU)}
+                    className="mt-2 w-full rounded-lg py-2 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                  >
+                    Daha fazla göster ({uniSonuclari.length - gosterilen} üniversite daha)
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )}
 
         <button
           type="button"
-          onClick={() => setElleMod((a) => !a)}
-          className="w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+          onClick={() => {
+            setElleMod((a) => !a)
+            setSecim(null)
+          }}
+          className="mt-3 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
         >
-          {elleMod ? 'Listeden seçeyim' : 'Bölümüm listede yok, kendim yazayım'}
+          {elleMod ? 'Listeden seçeyim' : 'Listede yok mu? Kendim yazayım'}
         </button>
       </Kart>
 
-      {/* Uzun açıklamalar kısaltıldı; ekranın altı bir paragraf duvarıydı.
-          İki cümle kalıyor ve ikisi de süs değil: taban puan gerçekten bir
-          tahmin, ÖSYM ile bağlantısızlık da adı kaynak olarak geçtiği için
-          söylenmesi gereken bir şey. */}
-      <Not className="mt-4">
-        Taban puan <strong>tahmindir</strong>.
-      </Not>
+      {hedef && (
+        <Buton bicim="tehlike" className="mt-3 w-full" onClick={() => setSilmeAcik(true)}>
+          <Trash2 size={17} aria-hidden />
+          Hedefi sil
+        </Buton>
+      )}
 
+      {/* İki cümle kalıyor ve ikisi de süs değil: taban puan ve öğrencinin
+          sırası gerçekten tahmin, ÖSYM ile bağlantısızlık da adı kaynak olarak
+          geçtiği için söylenmesi gereken bir şey. */}
+      <Not className="mt-3">
+        Taban puan ve senin sıran <strong>tahmindir</strong>; sıran denemelerinden hesaplanıyor.
+      </Not>
       <Not className="mt-2">
         Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık
         yayınlarından derlenmiştir.
@@ -456,51 +472,246 @@ export function HedefEkrani({
         acik={silmeAcik}
         baslik="Hedef silinsin mi?"
         aciklama="Kaydettiğin bölüm ve sıralama bilgisi silinecek."
-        onOnayla={() => setHedef(null)}
+        onOnayla={() => {
+          setHedef(null)
+          setSilmeAcik(false)
+          setSecim(null)
+        }}
         onIptal={() => setSilmeAcik(false)}
       />
     </div>
   )
 }
 
-/** Katalogda olmayan hedefler için serbest metin — eski ekranın iki kutusu. */
-function ElleGiris({
-  universite,
-  bolum,
-  onUniversite,
-  onBolum,
+/** Ekranın başı: hedefin kendisi ve ona giden yol. */
+function HedefKarti({
+  hedef,
+  program,
+  yol,
 }: {
-  universite: string
-  bolum: string
-  onUniversite: (deger: string) => void
-  onBolum: (deger: string) => void
+  hedef: Hedef | null
+  program: Program | null
+  yol: HedefYolu | null
 }) {
+  if (!hedef) {
+    return (
+      <Kart className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg leading-tight font-extrabold">Henüz hedefin yok.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Aşağıdan bölümünü ve üniversiteni seç, yolunu birlikte çizelim.
+          </p>
+        </div>
+        <Rabi poz="haritali" boyut={68} etiket="haritaya bakıyor" />
+      </Kart>
+    )
+  }
+
   return (
-    <div className="space-y-3">
-      <div>
-        <Etiket htmlFor="hedef-bolum">Bölüm</Etiket>
-        <Alan
-          id="hedef-bolum"
-          value={bolum}
-          onChange={(e) => onBolum(e.target.value)}
-          placeholder="örn. Hukuk"
-        />
+    <Kart>
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-[20px] leading-tight font-extrabold">{hedef.bolum}</p>
+          {hedef.universite && (
+            <p className="mt-0.5 text-sm font-medium text-muted-foreground">{hedef.universite}</p>
+          )}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
+              {PUAN_TURU_ADI[hedef.puanTuru]}
+            </span>
+            {program && (
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-bold text-muted-foreground">
+                {program.universite.sehir ? `${program.universite.sehir} · ` : ''}
+                {turAdi(program.universite)}
+              </span>
+            )}
+          </div>
+        </div>
+        <Rabi poz="haritali" boyut={64} etiket="haritadan yol buluyor" className="-mt-1 -mr-1" />
       </div>
-      <div>
-        <Etiket htmlFor="hedef-universite">Üniversite</Etiket>
-        <Alan
-          id="hedef-universite"
-          value={universite}
-          onChange={(e) => onUniversite(e.target.value)}
-          placeholder="örn. Ankara Üniversitesi"
+
+      <div className="mt-3 border-t border-border pt-3">
+        {hedef.basariSirasi == null ? (
+          <p className="text-sm text-muted-foreground">
+            Gereken başarı sırasını girersen yolunu çizerim.
+          </p>
+        ) : yol === null ? (
+          <p className="text-sm text-muted-foreground">
+            Bir deneme ekleyince hedefine ne kadar kaldığını burada çizerim.
+          </p>
+        ) : (
+          <>
+            {yol.kalan > 0 ? (
+              <p className="flex items-baseline gap-2">
+                <span className="rakam font-display text-[34px] leading-none font-extrabold text-primary">
+                  {siraYaz(yol.kalan)}
+                </span>
+                <span className="text-[15px] font-bold text-muted-foreground">sıra kaldı</span>
+              </p>
+            ) : (
+              <p className="text-[17px] font-extrabold text-success">
+                Tahminî sıran hedefine yetiyor
+                {yol.kalan < 0 && (
+                  <span className="rakam"> · {siraYaz(-yol.kalan)} sıra öndesin</span>
+                )}
+                .
+              </p>
+            )}
+
+            {yol.yukselis > 0 ? (
+              <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-bold text-success">
+                <TrendingUp size={15} aria-hidden />
+                <span>
+                  İlk denemenden bu yana <span className="rakam">{siraYaz(yol.yukselis)}</span> sıra
+                  yükseldin.
+                </span>
+              </p>
+            ) : yol.yukselis < 0 ? (
+              <p className="mt-1.5 text-[13px] font-medium text-muted-foreground">
+                İlk denemene göre <span className="rakam">{siraYaz(-yol.yukselis)}</span> sıra
+                gerisindesin.
+              </p>
+            ) : null}
+
+            <YolCizgisi yol={yol} />
+          </>
+        )}
+      </div>
+    </Kart>
+  )
+}
+
+/**
+ * İlk denemeden hedefe giden çizgi: geçilen kısım dolu, kalan kısım kesik,
+ * ucunda bayrak. Rabi öğrencinin durduğu yerde.
+ *
+ * Rabi'nin başı daire içine kırpılmıyor: önceki taslakta tam boy görselden
+ * kare kesilip daireye sokulmuştu, kulaklar kesiliyor ve yüz kutuya
+ * sıkışıyordu (kullanıcı "Rabi profilinde hata var" dedi). Artık uygulamanın
+ * kendi `kafa` pozu olduğu gibi duruyor; oranı `Rabi` bileşeni koruyor.
+ */
+function YolCizgisi({ yol }: { yol: HedefYolu }) {
+  const yuzde = (konum: number) => `${konum * 100}%`
+  // "Sen" etiketi uçlarda kart dışına taşmasın diye ortaya doğru itiliyor;
+  // tavşan ve işaret gerçek yerinde kalıyor.
+  const etiketKonumu = Math.min(0.82, Math.max(0.18, yol.konum))
+
+  return (
+    <div className="mt-3" aria-hidden>
+      <div className="relative mr-6 ml-2 h-[78px]">
+        {/* Geçilen yol */}
+        <div
+          className="absolute top-[48px] left-0 h-[5px] rounded-full bg-primary-dolu"
+          style={{ width: yuzde(yol.konum) }}
         />
+        {/* Kalan yol */}
+        <div
+          className="absolute top-[50px] right-0 border-t-2 border-dashed border-primary/35"
+          style={{ left: yuzde(yol.konum) }}
+        />
+        {/* Önceki denemeler */}
+        {yol.noktalar.map((konum, i) => (
+          <span
+            key={i}
+            className="absolute top-[50.5px] size-2.5 -translate-1/2 rounded-full border-2 border-primary-dolu bg-card"
+            style={{ left: yuzde(konum) }}
+          />
+        ))}
+        {/* Bayrak */}
+        <Flag
+          size={22}
+          className="absolute top-[30px] left-full -ml-1 text-primary"
+          fill="currentColor"
+          fillOpacity={0.18}
+        />
+        {/* Öğrenci */}
+        <span
+          className="absolute top-[50.5px] size-3.5 -translate-1/2 rounded-full bg-primary-dolu ring-[3px] ring-card"
+          style={{ left: yuzde(yol.konum) }}
+        />
+        <span className="absolute top-0 -translate-x-1/2" style={{ left: yuzde(yol.konum) }}>
+          <Rabi poz="kafa" boyut={40} etiket="yoldaki yerin" />
+        </span>
+        <span
+          className="rakam absolute top-[60px] -translate-x-1/2 rounded-full bg-primary-dolu px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap text-white"
+          style={{ left: yuzde(etiketKonumu) }}
+        >
+          Sen ~{siraYaz(yol.simdi)}
+        </span>
+      </div>
+      <div className="mt-1 flex justify-between text-[11.5px] font-bold text-muted-foreground">
+        <span>
+          İlk deneme <span className="rakam">~{siraYaz(yol.ilk)}</span>
+        </span>
+        <span>
+          Hedef <span className="rakam">{siraYaz(yol.hedef)}</span>
+        </span>
       </div>
     </div>
   )
 }
 
-/** "543,9" — ondalık ayraç virgül, sıfır ondalık gösterilmiyor. */
-function puanYaz(puan: number): string {
-  if (!Number.isFinite(puan)) return '—'
-  return puan.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
+/** Üniversite listesinin satırı: ad, uzaklık, programın sırası ve seçim dairesi. */
+function UniversiteSatiri({
+  program,
+  guncelSiralama,
+  isaretli,
+  kayitli,
+  onSec,
+}: {
+  program: Program
+  guncelSiralama: number | null
+  isaretli: boolean
+  kayitli: boolean
+  onSec: () => void
+}) {
+  const { universite, bolum } = program
+  const uzaklik = guncelSiralama === null ? null : guncelSiralama - bolum.basariSirasi
+
+  return (
+    <button
+      type="button"
+      onClick={onSec}
+      aria-pressed={isaretli}
+      className={cn(
+        'flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.99]',
+        isaretli ? 'border-primary bg-primary-soft' : 'border-border bg-card',
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm leading-tight font-extrabold">{universite.ad}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {uzaklik !== null &&
+            (uzaklik <= 0 ? (
+              <span className="rounded-full bg-success-soft px-2 py-px text-[11px] font-bold text-success">
+                Sıran yetiyor
+              </span>
+            ) : (
+              <span className="rakam rounded-full bg-primary-soft px-2 py-px text-[11px] font-bold text-primary">
+                {siraYaz(uzaklik)} sıra uzakta
+              </span>
+            ))}
+          <span className="text-xs font-medium text-muted-foreground">
+            {universite.sehir ? `${universite.sehir} · ` : ''}
+            {turAdi(universite)}
+            {kayitli && ' · Hedefin'}
+          </span>
+        </span>
+      </span>
+      <span className="shrink-0 text-right">
+        <span className="rakam block text-[15px] leading-tight font-extrabold">
+          {siraYaz(bolum.basariSirasi)}
+        </span>
+        <span className="block text-[11px] font-medium text-muted-foreground">sıra</span>
+      </span>
+      <span
+        className={cn(
+          'grid size-5 shrink-0 place-items-center rounded-full border-2',
+          isaretli ? 'border-primary-dolu bg-primary-dolu text-white' : 'border-border',
+        )}
+      >
+        {isaretli && <Check size={12} strokeWidth={3.5} aria-hidden />}
+      </span>
+    </button>
+  )
 }

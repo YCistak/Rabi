@@ -8,8 +8,11 @@ import {
   puanMetni,
   sayiOku,
   tabanPuanGecerli,
+  bolumAdiAra,
   bolumAra,
   bolumBul,
+  bolumuAcanlar,
+  programAra,
   bolumleriGetir,
   tahminEt,
   universiteAra,
@@ -288,5 +291,40 @@ describe('elle kontrol', () => {
         expect(tabanPuanGecerli(t.tabanPuan)).toBe(true)
       }
     }
+  })
+})
+
+describe('bölümden üniversiteye seçim (Hedefim)', () => {
+  it('bölüm adı araması her adı bir kez verir, boş sorguda boş', () => {
+    expect(bolumAdiAra('')).toEqual([])
+    const sonuc = bolumAdiAra('bilgisayar mühendisliği', 'say')
+    expect(sonuc.length).toBeGreaterThan(0)
+    expect(sonuc.every((b) => b.puanTuru === 'say')).toBe(true)
+    const anahtarlar = sonuc.map((b) => `${b.puanTuru}|${b.ad}`)
+    expect(new Set(anahtarlar).size).toBe(anahtarlar.length)
+    expect(sonuc[0].ad.startsWith('Bilgisayar Mühendisliği')).toBe(true)
+  })
+
+  it('bölümü açan programlar başarı sırasına göre ve ad birebir', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği', 'say')
+    expect(liste.length).toBeGreaterThan(10)
+    expect(liste.every((p) => p.bolum.ad === 'Bilgisayar Mühendisliği')).toBe(true)
+    for (let i = 1; i < liste.length; i++) {
+      expect(liste[i].bolum.basariSirasi).toBeGreaterThanOrEqual(liste[i - 1].bolum.basariSirasi)
+    }
+    // Liste satırı kayıtlı hedefe geri dönebilmeli: aynı program `bolumBul` ile bulunuyor.
+    const ilk = liste[0]
+    expect(bolumBul(ilk.universite, ilk.bolum.ad)?.basariSirasi).toBe(ilk.bolum.basariSirasi)
+  })
+
+  it('program araması şehirle de süzer, sırayı bozmaz', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği', 'say')
+    const ankara = programAra(liste, 'ankara')
+    expect(ankara.length).toBeGreaterThan(0)
+    expect(ankara.every((p) => sadelestir(`${p.universite.ad} ${p.universite.sehir}`).includes('ankara'))).toBe(true)
+    expect(ankara.map((p) => p.bolum.basariSirasi)).toEqual(
+      [...ankara.map((p) => p.bolum.basariSirasi)].sort((a, b) => a - b),
+    )
+    expect(programAra(liste, '')).toHaveLength(liste.length)
   })
 })

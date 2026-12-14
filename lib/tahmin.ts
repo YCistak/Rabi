@@ -181,3 +181,37 @@ export function guncelTahmin(
     obp: obpHesapla(okulYillari, elleObp)?.obp ?? null,
   })
 }
+
+/**
+ * Denemeden denemeye tahmini sıralama — Hedefim'deki yol çizgisinin noktaları.
+ *
+ * Her nokta, o denemenin girildiği günde ana sayfanın göstereceği sayı: o güne
+ * kadarki en yeni TYT ve AYT ile `guncelTahmin`in aynı hesabı. Böylece son
+ * nokta ana sayfadaki sayıyla birebir aynı; yolun "Sen" işareti ile ana sayfa
+ * farklı sıra söylemiyor. Sıra bandın kötü ucu (`enKotu`), ana sayfayla aynı.
+ *
+ * Tarihe göre sıralı, en eski önde. Aynı tarihli denemelerde kayıt sırası
+ * korunuyor (`enYeni`nin kuralı). Hesap üretemeyen adımlar (yalnız alan dışı
+ * deneme gibi) noktaya dönmüyor.
+ */
+export function siralamaGecmisi(
+  denemeler: Deneme[],
+  sablonlar: Sablon[],
+  okulYillari: OkulYili[],
+  tur: PuanTuru | null,
+  elleObp: number | null = null,
+): number[] {
+  if (tur === null) return []
+  const sirali = denemeler
+    .map((deneme, kayitSirasi) => ({ deneme, kayitSirasi }))
+    .sort((a, b) => a.deneme.tarih.localeCompare(b.deneme.tarih) || a.kayitSirasi - b.kayitSirasi)
+    .map((k) => k.deneme)
+
+  const gecmis: number[] = []
+  for (let i = 0; i < sirali.length; i++) {
+    const tahmin = guncelTahmin(sirali.slice(0, i + 1), sablonlar, okulYillari, tur, elleObp)
+    const sira = tahmin?.siralama.enKotu
+    if (sira != null) gecmis.push(sira)
+  }
+  return gecmis
+}
