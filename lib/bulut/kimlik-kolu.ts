@@ -64,6 +64,10 @@ export type KimlikKolu = {
   yenidenGirisGerek: boolean
 }
 
+/** Apple token iptali başarısız olduğunda (hesap yine de silinmiştir) gösterilen not. */
+export const APPLE_BAGLANTI_NOTU =
+  'Hesabın silindi. Apple bağlantısını tamamen kaldırmak için: Ayarlar › [adın] › Apple ile Giriş Yap › Rabi › Apple Kimliğini Kullanmayı Durdur.'
+
 /** Doğrulama e-postasını art arda göndermeye karşı bekleme (sn). */
 export const DOGRULAMA_BEKLEME_SN = 60
 
@@ -274,6 +278,7 @@ export function useKimlik(): KimlikKolu {
           yerelProfilIpucu.sil(k.uid)
           yayinDurumunuSifirla(k.uid)
           resimOnbelleginiTemizle()
+          if (sonuc.deger.appleBaglantisiKaldirilamadi) setBilgi({ tur: 'bilgi', metin: APPLE_BAGLANTI_NOTU })
           return true
         }
         if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)
