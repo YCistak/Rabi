@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Firebase Authentication eklentisi Facebook ile giriş kodunu da getiriyor; Rabi Facebook girişi kullanmıyor.
+# Eksik com.facebook.* sınıfları R8'i durdurmasın.
+-dontwarn com.facebook.**
