@@ -14,7 +14,7 @@ import {
   type User,
 } from 'firebase/auth'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
-import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
+import type { GirisSecenegi, HesapSilmeSonucu, KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 import { kimlikAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 
@@ -61,7 +61,7 @@ class FirebaseKimlik implements KimlikSaglayici {
     return onAuthStateChanged(kimlikAl(), (u) => fn(kullaniciyaCevir(u)))
   }
 
-  async girisYap(s: 'google' | 'apple'): Promise<Sonuc<Kullanici>> {
+  async girisYap(s: 'google' | 'apple', secenek?: GirisSecenegi): Promise<Sonuc<Kullanici>> {
     if (!Capacitor.isNativePlatform()) {
       // Popup/redirect çözücüsü bilerek yok (baslat.ts); web'de yalnız e-posta.
       return basarisiz('gecersiz', 'Google ve Apple girişi yalnızca telefon uygulamasında çalışır.')
@@ -71,10 +71,12 @@ class FirebaseKimlik implements KimlikSaglayici {
     }
     return sarmala(async () => {
       // `skipNativeAuth`: yerli SDK yalnız kimlik bilgisini alır, oturumu JS SDK tutar.
+      // Tek istisna hesap silmedeki Apple girişi: token iptali yerli oturum ister
+      // (eklenti 8.7.0'da `signInWithApple` çağrı başına `skipNativeAuth` kabul eder).
       const sonuc =
         s === 'google'
           ? await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true })
-          : await FirebaseAuthentication.signInWithApple({ skipNativeAuth: true })
+          : await FirebaseAuthentication.signInWithApple({ skipNativeAuth: !secenek?.yerliOturumla })
       const c = sonuc.credential
       if (!c?.idToken) throw new BulutHatasi('bilinmeyen', 'Sağlayıcıdan kimlik bilgisi alınamadı.')
 
@@ -139,42 +141,60 @@ class FirebaseKimlik implements KimlikSaglayici {
   }
 
   /**
-   * Hesap silme (plan §6.1), sunucusuz. Sıra: taze giriş → (Apple ise
-   * `authorizationCode` ile token iptali) → `deleteUser`. İptal başarısızsa
-   * ya da kod yoksa hesap SİLİNMEZ.
+   * Hesap silme (plan §6.1), sunucusuz. Sıra: taze giriş (Apple'da yerli oturumla)
+   * → Apple token iptali → bulut yedeğini silme → `deleteUser` → yerli `signOut`.
    *
-   * `yenidenGiris` aynı adapter'ın `girisYap('apple')` çağrısını yapmalıdır;
-   * Apple kodu o girişten alınır (eski kod önce silinir, bayat kod kullanılmaz).
+   * Token iptali başarısız olursa, kod yoksa ya da {@link APPLE_IPTAL_ZAMAN_ASIMI_MS}
+   * dolarsa silme DURMAZ; sonuçta `appleBaglantisiKaldirilamadi` true döner
+   * (Apple TN3194: veriyi sil, kullanıcıyı Apple ayarlarına yönlendir).
+   *
+   * `yenidenGiris` aynı adapter'ın `girisYap('apple', { yerliOturumla: true })`
+   * çağrısını yapmalıdır; Apple kodu o girişten alınır (eski kod önce silinir,
+   * bayat kod kullanılmaz). Eklentinin iOS `revokeAccessToken` işlevi yerli oturumu
+   * (`auth.currentUser`) ister; yerli oturum yoksa tamamlanma çağrısı hiç gelmez.
    *
    * Bulut yedek belgeleri `onceSil` ile `deleteUser`'dan ÖNCE silinir (hesap
    * silinince Rules sahiplik denetimi artık geçmez).
    * TODO(doğrulanmadı): gerçek iPhone'da `revokeAccessToken` için Firebase
    * konsolunda Apple sağlayıcısı (Services ID/Team ID/Key ID/.p8) tanımlı olmalı.
    */
-  async hesabiSil(yenidenGiris: () => Promise<void>, onceSil?: () => Promise<Sonuc<void>>): Promise<Sonuc<void>> {
+  async hesabiSil(
+    yenidenGiris: () => Promise<void>,
+    onceSil?: () => Promise<Sonuc<void>>,
+  ): Promise<Sonuc<HesapSilmeSonucu>> {
     const onceki = kimlikAl().currentUser
     if (!onceki) return basarisiz('yetki', 'Önce giriş yapmalısın.')
     this.appleYetkiKodu = null
     try {
       await yenidenGiris()
     } catch (hata) {
+      await this.yerliOturumuKapat()
       return { tamam: false, hata: firebaseHatasiniEsle(hata) }
     }
     const u = kimlikAl().currentUser
     // Yeniden giriş başka hesaba geçtiyse yanlış hesap silinmesin.
-    if (!u || u.uid !== onceki.uid) return basarisiz('yetki', 'Yeniden giriş aynı hesapla yapılmadı.')
+    if (!u || u.uid !== onceki.uid) {
+      await this.yerliOturumuKapat()
+      return basarisiz('yetki', 'Yeniden giriş aynı hesapla yapılmadı.')
+    }
 
+    let appleBaglantisiKaldirilamadi = false
     const sonuc = await sarmala(async () => {
       if (saglayiciBul(u) === 'apple') {
         const kod = this.appleYetkiKodu
         if (!kod) {
-          throw new BulutHatasi(
-            'gecersiz',
-            'Apple doğrulama kodu alınamadı. Lütfen Apple ile yeniden giriş yapıp tekrar dene.',
-          )
+          appleBaglantisiKaldirilamadi = true
+        } else {
+          try {
+            // Yerli taraf `auth.revokeToken(withAuthorizationCode:)` çağırır.
+            await zamanAsimiylaBekle(
+              FirebaseAuthentication.revokeAccessToken({ token: kod }),
+              APPLE_IPTAL_ZAMAN_ASIMI_MS,
+            )
+          } catch {
+            appleBaglantisiKaldirilamadi = true
+          }
         }
-        // Yerli taraf `auth.revokeToken(withAuthorizationCode:)` çağırır.
-        await FirebaseAuthentication.revokeAccessToken({ token: kod })
       }
       if (onceSil) {
         const temizlik = await onceSil()
@@ -183,13 +203,36 @@ class FirebaseKimlik implements KimlikSaglayici {
       await deleteUser(u)
     })
     this.appleYetkiKodu = null
+    // Yerli oturum kalıntısı hem başarıda hem hatada kapanır. Yerli `signOut` yalnız
+    // yerli Firebase/Google/Facebook oturumunu kapatır; JS SDK oturumuna dokunmaz.
+    await this.yerliOturumuKapat()
     if (!sonuc.tamam) return sonuc
-    if (Capacitor.isNativePlatform()) {
-      // Yerli oturum kalıntısı temizlensin; başarısızlığı silmeyi bozmaz.
-      await FirebaseAuthentication.signOut().catch(() => undefined)
-    }
-    return tamamBos()
+    return tamam({ appleBaglantisiKaldirilamadi })
   }
+
+  /** Yerli oturumu kapatır; başarısızlığı silme sonucunu bozmaz. */
+  private async yerliOturumuKapat(): Promise<void> {
+    if (Capacitor.isNativePlatform()) await FirebaseAuthentication.signOut().catch(() => undefined)
+  }
+}
+
+/** Apple token iptali için en çok beklenecek süre (ms); yerli çağrı asılı kalabilir. */
+export const APPLE_IPTAL_ZAMAN_ASIMI_MS = 15_000
+
+function zamanAsimiylaBekle<T>(islem: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((coz, reddet) => {
+    const zamanlayici = setTimeout(() => reddet(new Error('Zaman aşımı')), ms)
+    islem.then(
+      (d) => {
+        clearTimeout(zamanlayici)
+        coz(d)
+      },
+      (h) => {
+        clearTimeout(zamanlayici)
+        reddet(h)
+      },
+    )
+  })
 }
 
 export function firebaseKimlikOlustur(): KimlikSaglayici {

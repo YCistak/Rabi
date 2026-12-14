@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BellekKimlik } from './bellek/kimlik'
 import { BellekRizaDeposu } from './bellek/riza'
 import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
@@ -54,6 +54,15 @@ describe('hesap silme sırası', () => {
     const kimlik = new BellekKimlik()
     const sonuc = await hesabiSilVeTemizle(kimlik, new BellekRizaDeposu(), async () => {})
     expect(!sonuc.tamam && sonuc.hata.kod).toBe('yetki')
+  })
+
+  it('yeniden giriş yalnız Apple için yerli oturum ister', async () => {
+    const kimlik = new BellekKimlik()
+    const girisYap = vi.spyOn(kimlik, 'girisYap')
+    await yenidenGirisIslevi(kimlik, 'apple')!()
+    await yenidenGirisIslevi(kimlik, 'google')!()
+    expect(girisYap).toHaveBeenNthCalledWith(1, 'apple', { yerliOturumla: true })
+    expect(girisYap).toHaveBeenNthCalledWith(2, 'google', { yerliOturumla: false })
   })
 
   it('e-posta hesabında yeniden giriş işlevi yoktur; Türkçe hata metinleri', () => {

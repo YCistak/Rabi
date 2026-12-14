@@ -1,4 +1,4 @@
-import type { KimlikSaglayici } from './arayuzler/kimlik'
+import type { HesapSilmeSonucu, KimlikSaglayici } from './arayuzler/kimlik'
 import type { RizaDeposu } from './arayuzler/riza'
 import { basarisiz, type Sonuc } from './hata'
 
@@ -7,8 +7,8 @@ import { basarisiz, type Sonuc } from './hata'
  * Sıra önemli: silme başarısızsa kayıt yerinde kalır (hesap hâlâ var). Kullanıcının
  * uygulama verileri (denemeler, görevler…) bu işlevin kapsamında DEĞİLDİR.
  *
- * `yenidenGiris`: Apple'da `girisYap('apple')` olmalı (token iptali için taze
- * yetki kodu gerekir); girişin başarısızlığı fırlatılarak bildirilir.
+ * `yenidenGiris`: Apple'da `girisYap('apple', { yerliOturumla: true })` olmalı (token
+ * iptali için taze yetki kodu ve yerli oturum gerekir); girişin başarısızlığı fırlatılarak bildirilir.
  */
 export async function hesabiSilVeTemizle(
   kimlik: KimlikSaglayici,
@@ -16,7 +16,7 @@ export async function hesabiSilVeTemizle(
   yenidenGiris: () => Promise<void>,
   /** Bulut yedeğini silen işlev; taze girişten sonra, hesaptan önce çalışır. */
   bulutuSil?: () => Promise<Sonuc<void>>,
-): Promise<Sonuc<void>> {
+): Promise<Sonuc<HesapSilmeSonucu>> {
   const kullanici = kimlik.mevcut()
   if (!kullanici) return basarisiz('yetki', 'Önce giriş yapmalısın.')
   const sonuc = await kimlik.hesabiSil(yenidenGiris, bulutuSil)
@@ -31,7 +31,8 @@ export function yenidenGirisIslevi(
 ): (() => Promise<void>) | null {
   if (saglayici === 'eposta') return null
   return async () => {
-    const s = await kimlik.girisYap(saglayici)
+    // Apple'da yerli oturum açılır: token iptali onu kullanır.
+    const s = await kimlik.girisYap(saglayici, { yerliOturumla: saglayici === 'apple' })
     if (!s.tamam) throw s.hata
   }
 }
