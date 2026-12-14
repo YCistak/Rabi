@@ -185,13 +185,16 @@ export function guncelTahmin(
 /**
  * Denemeden denemeye tahmini sıralama — Hedefim'deki yol çizgisinin noktaları.
  *
- * Her nokta, o denemenin girildiği günde ana sayfanın göstereceği sayı: o güne
- * kadarki en yeni TYT ve AYT ile `guncelTahmin`in aynı hesabı. Böylece son
- * nokta ana sayfadaki sayıyla birebir aynı; yolun "Sen" işareti ile ana sayfa
- * farklı sıra söylemiyor. Sıra bandın kötü ucu (`enKotu`), ana sayfayla aynı.
+ * Her nokta bir gün: o güne kadarki en yeni TYT ve AYT ile `guncelTahmin`in
+ * aynı hesabı. Böylece son nokta ana sayfadaki sayıyla birebir aynı; yolun
+ * "Sen" işareti ile ana sayfa farklı sıra söylemiyor. Sıra bandın kötü ucu
+ * (`enKotu`), ana sayfayla aynı.
  *
- * Tarihe göre sıralı, en eski önde. Aynı tarihli denemelerde kayıt sırası
- * korunuyor (`enYeni`nin kuralı). Hesap üretemeyen adımlar (yalnız alan dışı
+ * Nokta deneme başına değil **gün** başına: TYT ile AYT çoğu zaman aynı gün
+ * giriliyor ve ilk giren tek başına hesaplanınca (AYT netleri sıfır) yolun
+ * başına yüz binlerce sıralık sahte bir nokta düşüyordu.
+ *
+ * Tarihe göre sıralı, en eski önde. Hesap üretemeyen günler (yalnız alan dışı
  * deneme gibi) noktaya dönmüyor.
  */
 export function siralamaGecmisi(
@@ -202,15 +205,11 @@ export function siralamaGecmisi(
   elleObp: number | null = null,
 ): number[] {
   if (tur === null) return []
-  const sirali = denemeler
-    .map((deneme, kayitSirasi) => ({ deneme, kayitSirasi }))
-    .sort((a, b) => a.deneme.tarih.localeCompare(b.deneme.tarih) || a.kayitSirasi - b.kayitSirasi)
-    .map((k) => k.deneme)
-
+  const gunler = [...new Set(denemeler.map((d) => d.tarih))].sort()
   const gecmis: number[] = []
-  for (let i = 0; i < sirali.length; i++) {
-    const tahmin = guncelTahmin(sirali.slice(0, i + 1), sablonlar, okulYillari, tur, elleObp)
-    const sira = tahmin?.siralama.enKotu
+  for (const gun of gunler) {
+    const oGuneKadar = denemeler.filter((d) => d.tarih <= gun)
+    const sira = guncelTahmin(oGuneKadar, sablonlar, okulYillari, tur, elleObp)?.siralama.enKotu
     if (sira != null) gecmis.push(sira)
   }
   return gecmis

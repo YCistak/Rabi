@@ -234,6 +234,13 @@ describe('sıralama geçmişi (Hedefim yolu)', () => {
     expect(gecmis[1]).toBeLessThan(gecmis[0])
   })
 
+  it('aynı günün denemeleri tek nokta', () => {
+    // TYT ile AYT aynı gün girilmiş: TYT'nin tek başına (AYT sıfır) noktası olmamalı.
+    const ayniGunAyt = { ...aytDenemesi, tarih: tytDenemesi.tarih }
+    const gecmis = siralamaGecmisi([tytDenemesi, ayniGunAyt], sablonlar, [], 'ea', 475)
+    expect(gecmis).toEqual([guncelTahmin([tytDenemesi, ayniGunAyt], sablonlar, [], 'ea', 475)?.siralama.enKotu])
+  })
+
   it('alan seçilmemişse yol yok', () => {
     expect(siralamaGecmisi([tytDenemesi], sablonlar, [], null)).toEqual([])
   })
