@@ -224,7 +224,7 @@ class FirestoreArkadas implements ArkadasServisi {
     return this.kendiProfil()
   }
 
-  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string, zorunluDegisim = false): Promise<Sonuc<Profil>> {
     const kapi = this.kapi()
     if (kapi) return kapi
     const k = kullaniciAdiniDogrula(adHam)
@@ -232,8 +232,11 @@ class FirestoreArkadas implements ArkadasServisi {
     const m = await this.profilOku()
     if (!m.tamam) return m
     const mevcut = m.deger
-    if (mevcut?.kullaniciAdi === k.ad) return tamam(mevcut)
-    if (mevcut) {
+    if (mevcut?.kullaniciAdi === k.ad) {
+      return zorunluDegisim ? basarisiz('gecersiz', 'Yeni bir kullanıcı adı seçmelisin.') : tamam(mevcut)
+    }
+    // Yönetici ad değişimi istediyse 7 günlük bekleme aranmaz (Rules: zorunluAdDegisimi()).
+    if (mevcut && !zorunluDegisim) {
       const kalan = adDegisimiKalanMs(mevcut.adDegisim, Date.now())
       if (kalan > 0) {
         const gun = Math.ceil(kalan / 86_400_000)

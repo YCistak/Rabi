@@ -3,6 +3,7 @@ import type { BulutDepo } from './arayuzler/depo'
 import type { ArkadasServisi, GelenIstek } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
 import type { OdaDavetiKaydi, OdaServisi } from './arayuzler/oda'
+import type { ModerasyonServisi } from './arayuzler/moderasyon'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
 import { RIZA_SURUMU } from './riza'
 
@@ -87,4 +88,11 @@ export async function istekleriDinle(uid: string, fn: (istekler: GelenIstek[] | 
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
   const m = await import('./firebase/istek-dinle')
   return m.firebaseIstekleriDinle(uid, fn)
+}
+
+/** Kullanıcının kendi moderasyon durumunu okuyan servis (yalnız okur). Bayrak kapalıyken `null`. */
+export async function moderasyonServisiAl(uid: string): Promise<ModerasyonServisi | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/moderasyon')
+  return m.firebaseModerasyonOlustur(uid)
 }

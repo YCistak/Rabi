@@ -20,6 +20,7 @@ import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
+import { adSecildiIsaretle, moderasyonuAl, useModerasyon } from './moderasyon'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
 import { resimleriIsle } from '../profil-resmi-onbellek'
@@ -68,8 +69,12 @@ export function arkadasVerilebilirMi(kimlik: Pick<KimlikKolu, 'kullanici' | 'epo
 
 /** Kullanıcı adını yazar ve yerel profil ipucunu günceller. */
 async function adiKaydet(s: ArkadasOnbellegi, uid: string, ad: string): Promise<Sonuc<Profil>> {
-  const r = await s.kullaniciAdiKoy(ad)
-  if (r.tamam) yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
+  const r = await s.kullaniciAdiKoy(ad, moderasyonuAl().adDegistirmeZorunlu)
+  if (r.tamam) {
+    yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
+    // Zorunlu ad değişimi biter: çevrimiçi özellikler yeniden açılır.
+    adSecildiIsaretle(r.deger.adDegisim)
+  }
   return r
 }
 
@@ -137,7 +142,10 @@ export function useKullaniciAdi(kimlik: KimlikKolu): KullaniciAdiKolu {
 export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const uid = kimlik.kullanici?.uid ?? null
   const dogrulandi = arkadasVerilebilirMi(kimlik)
-  const aktif = Boolean(uid && dogrulandi)
+  // Askıdaki ya da yeni ad seçmesi istenen hesapta arkadaş katmanı hiç kurulmaz
+  // (okuma yok, özet yayını yok); Rules ayrıca engeller.
+  const moderasyon = useModerasyon()
+  const aktif = Boolean(uid && dogrulandi && !moderasyon.cevrimiciEngelli)
 
   const servis = useRef<ArkadasOnbellegi | null>(null)
   const [kullanilabilir, setKullanilabilir] = useState(false)

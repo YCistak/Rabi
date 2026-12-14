@@ -20,6 +20,7 @@ import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from '
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
 import { resimOnbelleginiTemizle } from '../profil-resmi-onbellek'
 import { yerelProfilIpucu } from './yerel-profil'
+import { moderasyonuSifirla, yerelUyariGorulduDeposu } from './moderasyon'
 import { tamamBos } from './hata'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { senkronDurumunuSil, senkronuDurdur } from './senkron/baslatici'
@@ -272,6 +273,8 @@ export function useKimlik(): KimlikKolu {
         if (sonuc.tamam) {
           senkronDurumunuSil()
           yerelProfilIpucu.sil(k.uid)
+          yerelUyariGorulduDeposu.sil(k.uid)
+          moderasyonuSifirla()
           yayinDurumunuSifirla(k.uid)
           resimOnbelleginiTemizle()
           return true

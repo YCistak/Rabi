@@ -13,6 +13,7 @@
 import { useEffect } from 'react'
 import { kimlikSaglayiciAl, arkadasServisiAl } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
+import { moderasyonuAl } from './moderasyon'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import { rizaGecerliMi } from './riza'
@@ -47,6 +48,8 @@ export function useOzetYayini(): void {
         if (!cevrimiciKullanilabilirMi(k, s.epostaDogrulandiMi())) return
         const uid = k.uid
         const yayinla = async () => {
+          // Askıdaki ya da yeni ad seçmesi istenen hesap özet paylaşmaz (Rules ayrıca engeller).
+          if (moderasyonuAl().cevrimiciEngelli) return
           const servis = await arkadasServisiAl(uid, () => true)
           if (!servis || iptal) return
           await ozetiYayinla({ servis, uid, veriOku: yerelOzetVerisiniOku })

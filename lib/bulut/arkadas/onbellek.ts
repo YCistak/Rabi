@@ -50,9 +50,9 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   profilOku(): Promise<Sonuc<Profil | null>> {
     return this.ic.profilOku()
   }
-  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>> {
+  kullaniciAdiKoy(ad: string, zorunluDegisim?: boolean): Promise<Sonuc<Profil>> {
     // Ad değişince önbellekteki özetlerdeki ad eskir.
-    return this.sonra(this.ic.kullaniciAdiKoy(ad))
+    return this.sonra(this.ic.kullaniciAdiKoy(ad, zorunluDegisim))
   }
   kodum(): Promise<Sonuc<string>> {
     return this.ic.kodum()

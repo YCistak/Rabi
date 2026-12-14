@@ -58,6 +58,15 @@ describe('kullanıcı adı seçme', () => {
     }
   })
 
+  it('zorunlu değişimde (moderasyon) bekleme aranmaz ama aynı ad kabul edilmez', async () => {
+    const { a } = await iki()
+    t += 1 * GUN
+    const ayni = await a.kullaniciAdiKoy('ayse', true)
+    expect(!ayni.tamam && ayni.hata.kod).toBe('gecersiz')
+    const p = await a.kullaniciAdiKoy('yeni_ad', true)
+    expect(p.tamam && p.deger.kullaniciAdi).toBe('yeni_ad')
+  })
+
   it('değişiklik yedi gün dolmadan reddedilir, sonra eski ad serbest kalır', async () => {
     const { dunya, a } = await iki()
     t += 2 * GUN
