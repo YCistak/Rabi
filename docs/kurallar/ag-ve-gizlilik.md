@@ -154,6 +154,20 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
   metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
   Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
+  **Moderasyon** (sözleşme §6; `lib/bulut/moderasyon*.ts`, `components/moderasyon-katmani.tsx`):
+  ayrı yönetim paneli yok; yönetici Firebase konsolunda `kullanicilar/{uid}/moderasyon/durum`
+  belgesine alan yazar (`uyari` + `uyari_tarihi`, `ad_degistir_tarihi`, `askida` + `askida_nedeni`).
+  Kullanıcı belgeyi yalnız OKUR (açılışta bir kez, 30 dk üstü aradan dönünce yenilenir); Rules
+  istemciye yazma/silme vermez. İstemci yönetici alanını silemez: zorunlu ad değişimi
+  "profildeki `ad_degisim` < `ad_degistir_tarihi`" ile hesaplanır, yeni ad seçilince kendiliğinden
+  biter; bu durumda Rules 7 günlük ad bekleme süresini aramaz. Askıda ya da ad değişimi
+  beklerken Rules istek, arkadaşlık kabulü, haftalık özet (yazma ve arkadaşça okuma) ve oda
+  daveti yazımını reddeder; istemci arkadaş katmanını kurmaz, özet yayınlamaz, odaya girmez.
+  Çevrimdışı özellikler, kendi bulut yedeği, çıkış ve hesap silme açık kalır. **Sınır:** Realtime
+  Database kuralı Firestore'a bakamaz; askıdaki hesabın RTDB'de kendi odasını kurması kuralla
+  engellenmez (davet yolu kapalı olduğu için odaya kimse çağrılamaz). Yeni moderasyon alanı
+  eklenirse `lib/bulut/sozlesme/moderasyon.ts` ve `firestore.rules` birlikte değişir.
+  Bayrak kapalıyken hiçbiri çalışmaz. Yönetici kılavuzu: `Ai_Output/rabi/belgeler/2026-12-14/moderasyon-kullanimi.md`.
 
 ## Yasal metinler
 

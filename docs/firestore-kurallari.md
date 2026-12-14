@@ -89,12 +89,15 @@ sınar (`npm run test:kurallar`).
 | `engeller/{uid}/liste/{hedef}` | yalnız sahibi |
 | `sikayetler/{id}` | yalnız `create`, sabit sebep, serbest metin yok |
 | `ozetler/{uid}/haftalar/{pazartesi}` | haftalık özet; sahibi yazar, sahibi ve **kabul edilmiş arkadaş** okur |
+| `kullanicilar/{uid}/moderasyon/durum` | yönetici belgesi (konsoldan yazılır): `uyari`, `uyari_tarihi`, `ad_degistir_tarihi`, `askida`, `askida_nedeni`; sahibi yalnız **okur**, istemci yazamaz/silemez |
 
 Bilmen gerekenler:
 - Kural değerlendirmesi istek başına **1000 ifadeyle** sınırlı; yedi günlük özet bu yüzden
   tek dizge + tek düzenli ifade. Özet alanı eklenirse düzenli ifade (`gunlerDeseni`) ve
   `firestore.rules` birlikte güncellenir, yoksa test kırılır.
 - Ad değişimi: en az 7 gün arayla (`ad_degisim`); eski ad aynı yazımda bırakılır.
+  Moderasyon belgesinde `ad_degistir_tarihi` varsa ve `ad_degisim` ondan eskiyse 7 gün aranmaz.
+- Askıdaki (`askida: true`) ya da yeni ad seçmesi istenen hesap istek, kabul, özet ve oda daveti yazamaz. Bu denetim her yazımda 2-3 ek belge okuması (faturalanır) getirir; RTDB (oda) için karşılığı yoktur.
 - Arkadaş özeti okuması `exists()` yüzünden **2 okuma** faturalanır (Spark 50 bin/gün).
   İstemci önbelleği 5 dakika (`ArkadasOnbellegi`); arkadaş sayısı en çok 50 (istemci).
 - Şikâyet kayıtları hesap silinse de kalır (güvenlik kaydı); konsoldan okunur.
