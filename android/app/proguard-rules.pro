@@ -19,3 +19,10 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Facebook girişi kapalı (rgcfaIncludeFacebook=false): facebook-login yalnız compileOnly,
+# çalışma anında yok. @capacitor-firebase/authentication yine de başvuruyor.
+-dontwarn com.facebook.CallbackManager
+-dontwarn com.facebook.CallbackManager$Factory
+-dontwarn com.facebook.FacebookCallback
+-dontwarn com.facebook.login.LoginManager
