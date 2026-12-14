@@ -180,6 +180,41 @@ service cloud.firestore {
       return /databases/$(database)/documents/kullanicilar/$(uid);
     }
 
+    // ------------------------------------------------------------------
+    // Moderasyon (sözleşme §6): `kullanicilar/{uid}/moderasyon/durum`.
+    // Yönetici konsoldan yazar; kullanıcı OKUR ama yazamaz/silemez. Alanlar
+    // lib/bulut/sozlesme/moderasyon.ts ile aynı (moderasyon-sozlesme.test.ts denetler):
+    //   askida (bool), ad_degistir_tarihi (timestamp), uyari, uyari_tarihi, askida_nedeni.
+    // `moderasyonEngeli(uid)`: hesap askıda ya da yönetici yeni ad istemiş ve
+    // kullanıcı o tarihten sonra ad seçmemiş. Arkadaş, oda daveti, istek ve
+    // haftalık özet YAZIMLARI bunu ister; istemciye güvenilmez.
+    // Not: Realtime Database kuralı Firestore'a bakamaz, oda (RTDB) için ayrı
+    // bir engel yok; davet yolu (oda_davetleri) burada kapalıdır.
+    // ------------------------------------------------------------------
+    function moderasyonYolu(uid) {
+      return /databases/$(database)/documents/kullanicilar/$(uid)/moderasyon/durum;
+    }
+
+    function moderasyonVar(uid) {
+      return exists(moderasyonYolu(uid));
+    }
+
+    function askida(uid) {
+      return moderasyonVar(uid) && get(moderasyonYolu(uid)).data.get('askida', false) == true;
+    }
+
+    // Yönetici tarih koymuş ve profildeki son ad değişimi ondan önce.
+    // İstemci bu alanı silemez; yeni ad seçince `ad_degisim` ilerleyerek biter.
+    function adDegisimiZorunlu(uid) {
+      return moderasyonVar(uid)
+        && get(moderasyonYolu(uid)).data.get('ad_degistir_tarihi', null) is timestamp
+        && get(profilYolu(uid)).data.ad_degisim < get(moderasyonYolu(uid)).data.ad_degistir_tarihi;
+    }
+
+    function moderasyonEngeli(uid) {
+      return askida(uid) || adDegisimiZorunlu(uid);
+    }
+
     function adYolu(ad) {
       return /databases/$(database)/documents/kullanici_adlari/$(ad);
     }
@@ -212,10 +247,18 @@ service cloud.firestore {
         && (request.resource.data.kullanici_adi == resource.data.kullanici_adi
             ? request.resource.data.ad_degisim == resource.data.ad_degisim
             : (request.resource.data.ad_degisim == request.time
-               && request.time >= resource.data.ad_degisim + duration.value(7, 'd')
+               // Yönetici yeni ad istediyse 7 günlük bekleme aranmaz.
+               && (request.time >= resource.data.ad_degisim + duration.value(7, 'd') || adDegisimiZorunlu(uid))
                && getAfter(adYolu(request.resource.data.kullanici_adi)).data.uid == uid
                && !existsAfter(adYolu(resource.data.kullanici_adi))));
       allow delete: if sahibi(uid);
+    }
+
+    // Yönetici belgesi: yalnız sahibi okur, istemci yazamaz ya da silemez.
+    // Hesap silinirken de istemci silemez; yetim kalan belge konsoldan temizlenir.
+    match /kullanicilar/{uid}/moderasyon/{belge} {
+      allow get: if sahibi(uid) && belge == 'durum';
+      allow list, create, update, delete: if false;
     }
 
     match /kullanici_adlari/{ad} {
@@ -247,6 +290,7 @@ service cloud.firestore {
       allow get: if sahibi(hedef) || sahibi(gonderen);
       allow list: if sahibi(hedef);
       allow create: if sahibi(gonderen) && dogrulanmis() && girisYontemiGecerli()
+        && !moderasyonEngeli(gonderen)
         && gonderen != hedef
         && request.resource.data.keys().hasOnly(['gonderen_adi', 'olusturma'])
         && request.resource.data.keys().hasAll(['gonderen_adi', 'olusturma'])
@@ -280,6 +324,9 @@ service cloud.firestore {
     match /arkadaslar/{uid}/liste/{diger} {
       allow get, list: if sahibi(uid);
       allow create: if (sahibi(uid) || sahibi(diger)) && dogrulanmis() && girisYontemiGecerli()
+        // Kabul eden engelli olmamalı; isteği gönderen askıdaysa bağ da kurulmaz.
+        && !moderasyonEngeli(request.auth.uid)
+        && !askida(request.auth.uid == uid ? diger : uid)
         && uid != diger
         && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
         && request.resource.data.keys().hasAll(['ad', 'olusturma'])
@@ -382,9 +429,12 @@ service cloud.firestore {
 
     match /ozetler/{uid}/haftalar/{hafta} {
       allow get: if sahibi(uid)
-        || (dogrulanmis() && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(uid)));
+        || (dogrulanmis() && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(uid))
+            // Askıdaki hesap arkadaşlarının özetini okuyamaz, özeti de okunmaz.
+            && !moderasyonEngeli(request.auth.uid) && !askida(uid));
       allow list: if sahibi(uid);
       allow create, update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && !moderasyonEngeli(uid)
         && hafta.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && ozetGecerli(request.resource.data, uid);
       allow delete: if sahibi(uid);
@@ -406,6 +456,7 @@ service cloud.firestore {
     match /oda_davetleri/{alici}/liste/{kod} {
       allow get, list: if sahibi(alici);
       allow create: if dogrulanmis() && girisYontemiGecerli()
+        && !moderasyonEngeli(request.auth.uid)
         && kod.matches('^[A-HJ-NP-Z2-9]{10}$')
         && alici != request.auth.uid
         && request.resource.data.keys().hasOnly(['gonderen', 'gonderen_ad', 'zaman'])
