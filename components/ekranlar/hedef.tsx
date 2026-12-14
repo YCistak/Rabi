@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Flag, GraduationCap, Trash2, TrendingUp } from 'lucide-react'
+import { Check, Flag, GraduationCap, Pencil, Trash2, TrendingUp } from 'lucide-react'
 import type { Hedef, PuanTuru } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
 import { hedefYolu, type HedefYolu } from '@/lib/hedef-yolu'
@@ -127,6 +127,15 @@ export function HedefEkrani({
     kayitliProgram === null ? (hedef?.basariSirasi?.toString() ?? '') : '',
   )
 
+  /*
+    Seçim bölümü açık mı. Hedef kaydedilince kapanıyor (kullanıcı istedi:
+    kaydettikten sonra liste açık kalınca iş bitmemiş gibi duruyordu); hedef
+    üstteki kartta görünüyor, değiştirmek için tek düğme kalıyor. Hedef yoksa
+    seçim her zaman açık.
+  */
+  const [seciciAcik, setSeciciAcik] = useState(false)
+  const seciciGorunur = seciciAcik || hedef === null
+
   const [silmeAcik, setSilmeAcik] = useState(false)
   /*
     Kayıt bildirimi. Kaydet ekranı kapatmıyor (kullanıcı kaldırttı: araç
@@ -196,6 +205,8 @@ export function HedefEkrani({
       basariSirasi: sayiOku(basariSirasi),
     })
     setSecim(null)
+    setUniArama('')
+    setSeciciAcik(false)
     setKayitBildirimi((n) => n + 1)
   }
 
@@ -213,6 +224,7 @@ export function HedefEkrani({
       tabanPuan: sayiOku(elleTaban),
       basariSirasi: sayiOku(elleSira),
     })
+    setSeciciAcik(false)
     setKayitBildirimi((n) => n + 1)
   }
 
@@ -224,216 +236,250 @@ export function HedefEkrani({
 
       <HedefKarti hedef={hedef} program={kayitliProgram} yol={yol} />
 
-      <Kart className="mt-4">
-        <h2 className="font-display text-[17px] font-extrabold">Hedef üniversiten</h2>
-
-        {elleMod ? (
-          <div className="mt-3 space-y-3">
-            <div>
-              <Etiket htmlFor="hedef-bolum">Bölüm</Etiket>
-              <Alan
-                id="hedef-bolum"
-                value={elleBolum}
-                onChange={(e) => setElleBolum(e.target.value)}
-                placeholder="örn. Hukuk"
-              />
-            </div>
-            <div>
-              <Etiket htmlFor="hedef-universite">Üniversite</Etiket>
-              <Alan
-                id="hedef-universite"
-                value={elleUniversite}
-                onChange={(e) => setElleUniversite(e.target.value)}
-                placeholder="örn. Ankara Üniversitesi"
-              />
-            </div>
-            <div>
-              <Etiket>Puan türü</Etiket>
-              <div className="flex flex-wrap gap-2">
-                {(Object.keys(PUAN_TURU_ADI) as PuanTuru[]).map((t) => (
-                  <Cip key={t} secili={ellePuanTuru === t} onClick={() => setEllePuanTuru(t)}>
-                    {PUAN_TURU_ADI[t]}
-                  </Cip>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Etiket htmlFor="hedef-taban">Taban puan</Etiket>
-                <Alan
-                  id="hedef-taban"
-                  inputMode="decimal"
-                  value={elleTaban}
-                  onChange={(e) => setElleTaban(e.target.value.replace(/[^0-9,.]/g, '').slice(0, 7))}
-                  placeholder="örn. 470"
-                  className="rakam"
-                />
-              </div>
-              <div>
-                <Etiket htmlFor="hedef-sira">Başarı sırası</Etiket>
-                <Alan
-                  id="hedef-sira"
-                  inputMode="numeric"
-                  value={elleSira}
-                  onChange={(e) => setElleSira(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
-                  placeholder="örn. 25000"
-                  className="rakam"
-                />
-              </div>
-            </div>
-            <Buton className="w-full" onClick={elleKaydet} disabled={!elleKaydedilebilir}>
-              <Check size={18} aria-hidden />
-              Kaydet
-            </Buton>
-          </div>
-        ) : (
-          <>
-            {bolumSecimi ? (
-              <div className="mt-3 flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                  <GraduationCap size={20} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-muted-foreground">
-                    Bölüm · {PUAN_TURU_ADI[bolumSecimi.puanTuru]}
-                  </span>
-                  <span className="block text-[15px] leading-tight font-extrabold">
-                    {bolumSecimi.ad}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBolumSecimi(null)
-                    setSecim(null)
-                  }}
-                  className="shrink-0 rounded-lg px-2 py-1 text-[13px] font-extrabold text-primary transition active:opacity-70"
-                >
-                  Değiştir
-                </button>
-              </div>
-            ) : (
-              <div className="mt-3">
-                <Etiket htmlFor="hedef-bolum-ara">Önce bölümünü seç</Etiket>
-                <AramaAlani
-                  id="hedef-bolum-ara"
-                  deger={bolumArama}
-                  onDegis={setBolumArama}
-                  ipucu="Bölüm ara"
-                />
-                <Liste
-                  bos={
-                    bolumArama.trim() === ''
-                      ? 'Bölüm adını yazmaya başla.'
-                      : alanSuzgeci
-                        ? 'Alanına uyan böyle bir bölüm bulamadım.'
-                        : 'Bu adla bölüm bulamadım.'
-                  }
-                >
-                  {bolumSonuclari.map((b) => (
-                    <SecimSatiri
-                      key={`${b.puanTuru}|${b.ad}`}
-                      baslik={b.ad}
-                      alt={PUAN_TURU_ADI[b.puanTuru]}
-                      onSec={() => bolumSec(b)}
-                    />
-                  ))}
-                </Liste>
-                {varsayilanTur !== null && (
-                  <button
-                    type="button"
-                    onClick={() => setAlanDisiniGoster((a) => !a)}
-                    className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-                  >
-                    {alanDisiniGoster
-                      ? 'Yalnızca alanımdaki bölümler'
-                      : 'Alanım dışındaki bölümleri de göster'}
-                  </button>
-                )}
-              </div>
+      {seciciGorunur ? (
+        <Kart className="mt-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-[17px] font-extrabold">Hedef üniversiten</h2>
+            {hedef && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSeciciAcik(false)
+                  setSecim(null)
+                }}
+                className="shrink-0 rounded-lg px-2 py-1 text-[13px] font-extrabold text-muted-foreground transition active:opacity-70"
+              >
+                Vazgeç
+              </button>
             )}
+          </div>
 
-            {bolumSecimi && (
-              <>
-                <div className="mt-3">
-                  <AramaAlani
-                    id="hedef-universite-ara"
-                    deger={uniArama}
-                    onDegis={(deger) => {
-                      setUniArama(deger)
-                      setGosterilen(SAYFA_BOYU)
-                    }}
-                    ipucu="Üniversite ya da şehir ara"
+          {elleMod ? (
+            <div className="mt-3 space-y-3">
+              <div>
+                <Etiket htmlFor="hedef-bolum">Bölüm</Etiket>
+                <Alan
+                  id="hedef-bolum"
+                  value={elleBolum}
+                  onChange={(e) => setElleBolum(e.target.value)}
+                  placeholder="örn. Hukuk"
+                />
+              </div>
+              <div>
+                <Etiket htmlFor="hedef-universite">Üniversite</Etiket>
+                <Alan
+                  id="hedef-universite"
+                  value={elleUniversite}
+                  onChange={(e) => setElleUniversite(e.target.value)}
+                  placeholder="örn. Ankara Üniversitesi"
+                />
+              </div>
+              <div>
+                <Etiket>Puan türü</Etiket>
+                <div className="flex flex-wrap gap-2">
+                  {(Object.keys(PUAN_TURU_ADI) as PuanTuru[]).map((t) => (
+                    <Cip key={t} secili={ellePuanTuru === t} onClick={() => setEllePuanTuru(t)}>
+                      {PUAN_TURU_ADI[t]}
+                    </Cip>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Etiket htmlFor="hedef-taban">Taban puan</Etiket>
+                  <Alan
+                    id="hedef-taban"
+                    inputMode="decimal"
+                    value={elleTaban}
+                    onChange={(e) => setElleTaban(e.target.value.replace(/[^0-9,.]/g, '').slice(0, 7))}
+                    placeholder="örn. 470"
+                    className="rakam"
                   />
                 </div>
-
-                {uniSonuclari.length === 0 ? (
-                  <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                    Bu bölümü açan böyle bir üniversite bulamadım.
-                  </p>
-                ) : (
-                  <ul className="mt-3 space-y-2">
-                    {uniSonuclari.slice(0, gosterilen).map((p) => {
-                      const acik = ayniProgram(secim, p)
-                      return (
-                        <li key={p.universite.id}>
-                          <UniversiteSatiri
-                            program={p}
-                            guncelSiralama={guncelSiralama}
-                            isaretli={ayniProgram(isaretli, p)}
-                            kayitli={ayniProgram(kayitliProgram, p)}
-                            onSec={() => programSec(p)}
-                          />
-                          {acik && (
-                            <div className="mt-2 space-y-3 rounded-xl border border-border px-3 pt-1 pb-3">
-                              <HedefKontrolu
-                                idOneki="hedef-kontrol"
-                                tabanPuan={tabanPuan}
-                                basariSirasi={basariSirasi}
-                                onTabanPuan={setTabanPuan}
-                                onBasariSirasi={setBasariSirasi}
-                              />
-                              <Buton
-                                className="w-full"
-                                onClick={secimiKaydet}
-                                disabled={!secimKaydedilebilir}
-                              >
-                                <Check size={18} aria-hidden />
-                                {ayniProgram(kayitliProgram, p) ? 'Kaydet' : 'Hedefim yap'}
-                              </Buton>
-                            </div>
-                          )}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-
-                {uniSonuclari.length > gosterilen && (
+                <div>
+                  <Etiket htmlFor="hedef-sira">Başarı sırası</Etiket>
+                  <Alan
+                    id="hedef-sira"
+                    inputMode="numeric"
+                    value={elleSira}
+                    onChange={(e) => setElleSira(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))}
+                    placeholder="örn. 25000"
+                    className="rakam"
+                  />
+                </div>
+              </div>
+              <Buton className="w-full" onClick={elleKaydet} disabled={!elleKaydedilebilir}>
+                <Check size={18} aria-hidden />
+                Kaydet
+              </Buton>
+            </div>
+          ) : (
+            <>
+              {bolumSecimi ? (
+                <div className="mt-3 flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+                    <GraduationCap size={20} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-bold text-muted-foreground">
+                      Bölüm · {PUAN_TURU_ADI[bolumSecimi.puanTuru]}
+                    </span>
+                    <span className="block text-[15px] leading-tight font-extrabold">
+                      {bolumSecimi.ad}
+                    </span>
+                  </span>
                   <button
                     type="button"
-                    onClick={() => setGosterilen((n) => n + SAYFA_BOYU)}
-                    className="mt-2 w-full rounded-lg py-2 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                    onClick={() => {
+                      setBolumSecimi(null)
+                      setSecim(null)
+                    }}
+                    className="shrink-0 rounded-lg px-2 py-1 text-[13px] font-extrabold text-primary transition active:opacity-70"
                   >
-                    Daha fazla göster ({uniSonuclari.length - gosterilen} üniversite daha)
+                    Değiştir
                   </button>
-                )}
-              </>
-            )}
-          </>
-        )}
+                </div>
+              ) : (
+                <div className="mt-3">
+                  <Etiket htmlFor="hedef-bolum-ara">Önce bölümünü seç</Etiket>
+                  <AramaAlani
+                    id="hedef-bolum-ara"
+                    deger={bolumArama}
+                    onDegis={setBolumArama}
+                    ipucu="Bölüm ara"
+                  />
+                  <Liste
+                    bos={
+                      bolumArama.trim() === ''
+                        ? 'Bölüm adını yazmaya başla.'
+                        : alanSuzgeci
+                          ? 'Alanına uyan böyle bir bölüm bulamadım.'
+                          : 'Bu adla bölüm bulamadım.'
+                    }
+                  >
+                    {bolumSonuclari.map((b) => (
+                      <SecimSatiri
+                        key={`${b.puanTuru}|${b.ad}`}
+                        baslik={b.ad}
+                        alt={PUAN_TURU_ADI[b.puanTuru]}
+                        onSec={() => bolumSec(b)}
+                      />
+                    ))}
+                  </Liste>
+                  {varsayilanTur !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setAlanDisiniGoster((a) => !a)}
+                      className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                    >
+                      {alanDisiniGoster
+                        ? 'Yalnızca alanımdaki bölümler'
+                        : 'Alanım dışındaki bölümleri de göster'}
+                    </button>
+                  )}
+                </div>
+              )}
 
-        <button
-          type="button"
-          onClick={() => {
-            setElleMod((a) => !a)
-            setSecim(null)
-          }}
-          className="mt-3 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-        >
-          {elleMod ? 'Listeden seçeyim' : 'Listede yok mu? Kendim yazayım'}
-        </button>
-      </Kart>
+              {bolumSecimi && (
+                <>
+                  {/* Bir üniversiteye dokununca liste yalnız onu gösteriyor
+                      (kullanıcı istedi: öbürleri altta kalınca kontrol kutusu
+                      kalabalıkta kayboluyordu). Aynı satıra ya da "Başka
+                      üniversite seç"e dokunmak listeyi geri getiriyor. */}
+                  {!secim && (
+                    <div className="mt-3">
+                      <AramaAlani
+                        id="hedef-universite-ara"
+                        deger={uniArama}
+                        onDegis={(deger) => {
+                          setUniArama(deger)
+                          setGosterilen(SAYFA_BOYU)
+                        }}
+                        ipucu="Üniversite ya da şehir ara"
+                      />
+                    </div>
+                  )}
+
+                  {!secim && uniSonuclari.length === 0 ? (
+                    <p className="px-3 py-4 text-center text-sm text-muted-foreground">
+                      Bu bölümü açan böyle bir üniversite bulamadım.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 space-y-2">
+                      {(secim ? [secim] : uniSonuclari.slice(0, gosterilen)).map((p) => {
+                        const acik = ayniProgram(secim, p)
+                        return (
+                          <li key={p.universite.id}>
+                            <UniversiteSatiri
+                              program={p}
+                              guncelSiralama={guncelSiralama}
+                              isaretli={ayniProgram(isaretli, p)}
+                              kayitli={ayniProgram(kayitliProgram, p)}
+                              onSec={() => programSec(p)}
+                            />
+                            {acik && (
+                              <div className="mt-2 space-y-3 rounded-xl border border-border px-3 pt-1 pb-3">
+                                <HedefKontrolu
+                                  idOneki="hedef-kontrol"
+                                  tabanPuan={tabanPuan}
+                                  basariSirasi={basariSirasi}
+                                  onTabanPuan={setTabanPuan}
+                                  onBasariSirasi={setBasariSirasi}
+                                />
+                                <Buton
+                                  className="w-full"
+                                  onClick={secimiKaydet}
+                                  disabled={!secimKaydedilebilir}
+                                >
+                                  <Check size={18} aria-hidden />
+                                  {ayniProgram(kayitliProgram, p) ? 'Kaydet' : 'Hedefim yap'}
+                                </Buton>
+                                <button
+                                  type="button"
+                                  onClick={() => setSecim(null)}
+                                  className="w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                                >
+                                  Başka üniversite seç
+                                </button>
+                              </div>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+
+                  {!secim && uniSonuclari.length > gosterilen && (
+                    <button
+                      type="button"
+                      onClick={() => setGosterilen((n) => n + SAYFA_BOYU)}
+                      className="mt-2 w-full rounded-lg py-2 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+                    >
+                      Daha fazla göster ({uniSonuclari.length - gosterilen} üniversite daha)
+                    </button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setElleMod((a) => !a)
+              setSecim(null)
+            }}
+            className="mt-3 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
+          >
+            {elleMod ? 'Listeden seçeyim' : 'Listede yok mu? Kendim yazayım'}
+          </button>
+        </Kart>
+      ) : (
+        <Buton bicim="ikincil" className="mt-4 w-full" onClick={() => setSeciciAcik(true)}>
+          <Pencil size={17} aria-hidden />
+          Hedefi değiştir
+        </Buton>
+      )}
 
       {hedef && (
         <Buton bicim="tehlike" className="mt-3 w-full" onClick={() => setSilmeAcik(true)}>

@@ -50,5 +50,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     ölçek doğrusal. Öğrencinin sırası "~" ile ve tahmin notuyla yazılır.
   - Çizgideki Rabi `kafa` pozu, kırpılmadan (kullanıcı kare kırpılmış daire
     avatarı hatalı buldu: kulaklar kesiliyordu).
+  - Bir üniversiteye dokununca liste yalnız o satırı ve kontrol kutusunu
+    gösterir; "Başka üniversite seç" listeyi geri getirir (kullanıcı istedi).
+  - Kaydedince seçim bölümü kapanır, yerinde "Hedefi değiştir" düğmesi kalır;
+    ekran kapanmaz, "Hedefin kaydedildi." şeridi çıkar (kullanıcı istedi).
 - Çıkan sayılar tahmindir (**Doğruluk** kuralı): kutular düzenlenebilir, uyarı
   kaldırılamaz.
