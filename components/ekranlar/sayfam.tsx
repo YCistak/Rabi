@@ -11,8 +11,9 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { ChartNoAxesColumn, Check, ChevronRight, Pencil, SlidersHorizontal, Users, type LucideIcon } from 'lucide-react'
-import { AltPencere, SeriRozet } from '@/components/ekranlar/arkadaslar'
+import { ChartNoAxesColumn, Check, ChevronRight, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
+import { AltPencere, KodKarti, SeriRozet } from '@/components/ekranlar/arkadaslar'
+import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
 import { CalismaTakvimi, Denemelerim } from '@/components/calisma-takvimi'
 import { Rabi } from '@/components/maskot/rabi'
 import { Kart } from '@/components/ui'
@@ -22,10 +23,13 @@ import { haftalikOzetHesapla, ozetleriBirlestir } from '@/lib/bulut/arkadas/ozet
 import { yerelOzetVerisiniOku } from '@/lib/bulut/arkadas/yerel-veri'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
 import { yerelProfilIpucu } from '@/lib/bulut/yerel-profil'
+import { useCevrimici } from '@/lib/cevrimici'
+import { dakikaYaz, gunAyYaz, tamYaz } from '@/lib/ozet'
+import { tumZamanlariHesapla } from '@/lib/tum-zamanlar'
 import { girisIziVar } from '@/lib/bulut/yerel-riza'
 import { denemeGidisatlari, denemeGunleri, takvimGunleri } from '@/lib/calisma-takvimi'
 import { haftaGunleriniCikar } from '@/lib/hafta-karti'
-import type { Deneme, Sablon } from '@/lib/types'
+import type { Ayarlar, Deneme, Sablon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { PROFIL_RESIMLERI, profilResmiGecerli, profilResmiYolu, type ProfilResmi } from '@/lib/profil-resmi'
 
@@ -38,8 +42,13 @@ type Girdi = {
   bugunIso: string
   denemeler: Deneme[]
   sablonlar: Sablon[]
+  /** "Rabi'ye anlat" seçeneği (sesli giriş) için. */
+  ayarlar: Ayarlar
   onDenemeler: () => void
-  onDenemeEkle: () => void
+  /** "Elle gir" ya da `okutAc` ile "Okut": deneme formunu açar. */
+  onDenemeEkle: (okutAc?: boolean) => void
+  /** "Rabi'ye anlat"tan çıkan taslakla formu açar. */
+  onDenemeAc: (baslangic: DenemeBaslangici) => void
   onAyarlar: () => void
   onHesap: () => void
   onArkadaslar: () => void
@@ -93,8 +102,9 @@ function HesapliSayfam(p: Girdi) {
       arkadaslar={
         cevrimici && (
           <section>
-            <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Arkadaşlarla</h2>
+            <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Sosyal</h2>
             <Kart className="rounded-[22px] py-0">
+              <KodKarti kod={ark.profil?.kod} />
               <Satir
                 Simge={Users}
                 ad="Arkadaşlar"
@@ -131,8 +141,10 @@ function Govde({
   bugunIso,
   denemeler,
   sablonlar,
+  ayarlar,
   onDenemeler,
   onDenemeEkle,
+  onDenemeAc,
   onAyarlar,
   hesap,
   arkadaslar,
@@ -151,6 +163,9 @@ function Govde({
   const gunler = takvimGunleri(yerel.veri, bugunIso, haftaGunleriniCikar(ozet.gunler))
   const denemeGunu = useMemo(() => denemeGunleri(denemeler, sablonlar), [denemeler, sablonlar])
   const gidisatlar = useMemo(() => denemeGidisatlari(denemeler, sablonlar), [denemeler, sablonlar])
+  const cevrimici = useCevrimici()
+  const [tumZamanlar, setTumZamanlar] = useState(false)
+  const [denemeYolu, setDenemeYolu] = useState<'sec' | 'anlat' | null>(null)
 
   return (
     <ResimBaglami.Provider value={{ resim: profilResmi, degistir: onProfilResmi }}>
@@ -159,17 +174,132 @@ function Govde({
           <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
           <h1 className="mt-1 font-display text-[27px] font-extrabold tracking-tight">Sayfam</h1>
         </header>
+        {/* Çevrimdışı: küçük ve sakin; profil kartının hemen üstünde. */}
+        {!cevrimici && (
+          <p role="status" className="-mb-2 flex items-center gap-1.5 px-1 text-[13px] font-bold text-muted-foreground">
+            <WifiOff size={14} aria-hidden />
+            Çevrimdışı
+          </p>
+        )}
         {hesap(
           <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} />,
         )}
-        <CalismaTakvimi key={bugunIso} gunler={gunler} bugunIso={bugunIso} denemeler={denemeGunu} />
-        <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={onDenemeEkle} />
+        <CalismaTakvimi key={bugunIso} gunler={gunler} bugunIso={bugunIso} denemeler={denemeGunu} onTumZamanlar={() => setTumZamanlar(true)} />
+        <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={() => setDenemeYolu('sec')} />
         {arkadaslar}
         <Kart className="rounded-[22px] py-0">
           <Satir Simge={SlidersHorizontal} ad="Ayarlar" onClick={onAyarlar} />
         </Kart>
       </div>
+      {tumZamanlar && <TumZamanlarPenceresi veri={yerel.veri} bugunIso={bugunIso} onKapat={() => setTumZamanlar(false)} />}
+      {denemeYolu === 'sec' && (
+        <DenemeYoluSecici
+          onSec={(yol) => {
+            if (yol === 'anlat') {
+              setDenemeYolu('anlat')
+              return
+            }
+            setDenemeYolu(null)
+            onDenemeEkle(yol === 'okut')
+          }}
+          onKapat={() => setDenemeYolu(null)}
+        />
+      )}
+      {denemeYolu === 'anlat' && (
+        <SesliGirisSayfasi
+          kip="deneme"
+          sablonlar={sablonlar}
+          ayarlar={ayarlar}
+          onKapat={() => setDenemeYolu(null)}
+          onDenemeAc={(baslangic) => {
+            setDenemeYolu(null)
+            onDenemeAc(baslangic)
+          }}
+        />
+      )}
     </ResimBaglami.Provider>
+  )
+}
+
+/**
+ * "Deneme ekle" üç yol: Rabi'ye anlat (sesli giriş), Okut (kâğıt fotoğrafı),
+ * Elle gir (form). Üçü de uygulamada zaten vardı; burada yalnız bağlandı.
+ */
+function DenemeYoluSecici({ onSec, onKapat }: { onSec: (yol: 'anlat' | 'okut' | 'elle') => void; onKapat: () => void }) {
+  const yollar: { yol: 'anlat' | 'okut' | 'elle'; ad: string; alt: string; Simge: LucideIcon }[] = [
+    { yol: 'anlat', ad: "Rabi'ye anlat", alt: 'Netlerini konuşarak söyle', Simge: MessageCircle },
+    { yol: 'okut', ad: 'Okut', alt: 'Sonuç kâğıdının fotoğrafını çek', Simge: ScanLine },
+    { yol: 'elle', ad: 'Elle gir', alt: 'Doğru ve yanlışları yaz', Simge: PenLine },
+  ]
+  return (
+    <AltPencere etiket="Deneme ekle" onKapat={onKapat}>
+      <h2 className="px-2 pb-3 text-[19px] font-extrabold">Deneme ekle</h2>
+      <ul className="space-y-1">
+        {yollar.map(({ yol, ad, alt, Simge }) => (
+          <li key={yol}>
+            <button
+              type="button"
+              onClick={() => onSec(yol)}
+              className="flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl px-3 text-left transition active:bg-muted"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                <Simge size={21} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-extrabold">{ad}</span>
+                <span className="block text-[13px] font-semibold text-muted-foreground">{alt}</span>
+              </span>
+              <ChevronRight size={18} className="shrink-0 text-muted-foreground" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </AltPencere>
+  )
+}
+
+/** "Son 5 hafta" kartından açılan tüm zamanlar özeti; yerel veriden, yeni okuma yok. */
+function TumZamanlarPenceresi({ veri, bugunIso, onKapat }: { veri: Parameters<typeof tumZamanlariHesapla>[0]; bugunIso: string; onKapat: () => void }) {
+  const t = useMemo(() => tumZamanlariHesapla(veri, bugunIso), [veri, bugunIso])
+  const enCok = Math.max(1, ...t.aylar.map((a) => a.soru))
+  const kutular = [
+    { ad: 'Toplam soru', deger: tamYaz(t.toplamSoru) },
+    { ad: 'Toplam süre', deger: dakikaYaz(t.toplamDakika) },
+    { ad: 'Çalıştığın gün', deger: tamYaz(t.calisilanGun) },
+    { ad: 'Deneme', deger: tamYaz(t.denemeSayisi) },
+  ]
+  return (
+    <AltPencere etiket="Tüm zamanlar" onKapat={onKapat}>
+      <h2 className="px-2 text-[19px] font-extrabold">Tüm zamanlar</h2>
+      <p className="px-2 pb-3 text-[13.5px] font-semibold text-muted-foreground">
+        {t.ilkGun ? `${gunAyYaz(t.ilkGun)} ${t.ilkGun.slice(0, 4)} tarihinden beri` : 'Henüz kayıt yok'}
+      </p>
+      <dl className="grid grid-cols-2 gap-2.5 px-2">
+        {kutular.map((k) => (
+          <div key={k.ad} className="rounded-2xl bg-muted/60 px-3.5 py-3">
+            <dd className="rakam text-[22px] leading-tight font-extrabold">{k.deger}</dd>
+            <dt className="text-[13px] font-bold text-muted-foreground">{k.ad}</dt>
+          </div>
+        ))}
+      </dl>
+      {t.enYogunGun && (
+        <p className="px-2 pt-3 text-[13.5px] font-bold text-muted-foreground">
+          En yoğun gün: <span className="rakam text-foreground">{gunAyYaz(t.enYogunGun.iso)}</span>, {tamYaz(t.enYogunGun.soru)} soru
+        </p>
+      )}
+      <h3 className="px-2 pt-4 pb-2 text-[15px] font-extrabold">Aylık soru</h3>
+      <ul className="space-y-2 px-2 pb-1">
+        {t.aylar.map((a) => (
+          <li key={a.kod} className="flex items-center gap-3">
+            <span className="w-16 shrink-0 text-[13px] font-bold text-muted-foreground">{a.ad}</span>
+            <span aria-hidden className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary-parlak" style={{ width: `${(a.soru / enCok) * 100}%` }} />
+            </span>
+            <span className="rakam w-12 shrink-0 text-right text-[13.5px] font-extrabold">{tamYaz(a.soru)}</span>
+          </li>
+        ))}
+      </ul>
+    </AltPencere>
   )
 }
 

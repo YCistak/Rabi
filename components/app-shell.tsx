@@ -215,6 +215,8 @@ function RabiUygulamasi() {
   const [denemeFormu, setDenemeFormu] = useState<{
     duzenlenen: Deneme | null
     baslangic?: DenemeBaslangici
+    /** Sayfam → Deneme ekle → "Okut": form açılır açılmaz kâğıt okutma penceresi de açılır. */
+    okutAc?: boolean
   } | null>(null)
 
   const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
@@ -1176,6 +1178,7 @@ function RabiUygulamasi() {
         puanTuru={ayarlar.puanTuru}
         duzenlenen={denemeFormu.duzenlenen}
         baslangic={denemeFormu.baslangic}
+        okutAc={denemeFormu.okutAc}
         denemeSayisi={gorunenDenemeler.length}
         setYanlisSorular={setYanlisSorular}
         onKaydet={denemeKaydet}
@@ -1584,7 +1587,9 @@ function RabiUygulamasi() {
                 denemeler={denemeler}
                 sablonlar={sablonlar}
                 onDenemeler={() => setEkran('deneme')}
-                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
+                ayarlar={ayarlar}
+                onDenemeEkle={(okutAc) => setDenemeFormu({ duzenlenen: null, okutAc })}
+                onDenemeAc={(baslangic) => setDenemeFormu({ duzenlenen: null, baslangic })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}
                 onArkadaslar={() => setEkran('arkadaslar')}

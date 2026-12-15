@@ -335,6 +335,7 @@ export function YeniDenemeEkrani({
   puanTuru,
   duzenlenen,
   baslangic,
+  okutAc = false,
   denemeSayisi,
   setYanlisSorular,
   onKaydet,
@@ -348,6 +349,8 @@ export function YeniDenemeEkrani({
   puanTuru: PuanTuru | null
   duzenlenen: Deneme | null
   baslangic?: DenemeBaslangici
+  /** Sayfam'daki "Okut" yolu: ilk çizimde okutma penceresi açık gelir (yalnız bir kez). */
+  okutAc?: boolean
   denemeSayisi: number
   setYanlisSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
   /** "Dersleri düzenle": seçili sınıfın (11-12'de alanın) seviye tespit dersleri. */
@@ -355,6 +358,12 @@ export function YeniDenemeEkrani({
   onKaydet: (deneme: Deneme) => boolean
   onVazgec: () => void
 }) {
+  // Okutma penceresi yalnız ilk çizimde açık gelir; şablon değişip `DenemeOkut`
+  // yeniden kurulunca (key) tekrar açılmasın.
+  const okutIlk = useRef(okutAc)
+  useEffect(() => {
+    okutIlk.current = false
+  }, [])
   /*
     Seçim listesi sınıfa ve alana göre süzülü (`secilebilirSablonlar`);
     düzenlenen deneme ise şablonunu tam listeden buluyor — 10. sınıfta
@@ -857,7 +866,7 @@ export function YeniDenemeEkrani({
         </div>
       </div>
 
-      <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
+      <DenemeOkut key={sablon.id} sablon={sablon} ilkAcik={okutIlk.current} onAktar={(okunanlar) => {
         const form = guncelOkumaFormu.current
         if (form.sablon.id !== sablon.id) return
         const aktarim = denemeOkumaAktariminiHazirla(okunanlar, form.sablon.dersler.map((d) => d.id), form.gruplar, form.toplu, form.girisler)
