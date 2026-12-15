@@ -75,4 +75,14 @@ describe('kablolama — bulut deposu ve olay kancası', () => {
     expect(senkron).toEqual(['rabi-ayarlar', 'rabi-hedef'])
     expect(ek).toEqual(['rabi-ayarlar'])
   })
+
+  it('arkadaşlık isteği bildirimi: bayrak kapalıyken ya da Worker adresi yokken yüklenmez', async () => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '0')
+    const { istekBildirimiAl, istekJetonunuSil } = await import('./kablolama')
+    expect(await istekBildirimiAl()).toBeNull()
+    await expect(istekJetonunuSil('u1')).resolves.toBeUndefined()
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '1')
+    vi.stubEnv('NEXT_PUBLIC_ODA_BILDIRIM_ADRESI', '')
+    expect(await istekBildirimiAl()).toBeNull()
+  })
 })

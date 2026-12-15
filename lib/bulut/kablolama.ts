@@ -44,7 +44,11 @@ export async function arkadasServisiAl(uid: string, dogrulanmis: () => boolean):
   const m = await import('./firebase/arkadas')
   // Hesap başına tek önbellek: Sayfam, Arkadaşlar ve Sıralama ayrı ekranlar;
   // her biri kendi önbelleğini kursaydı aralarında gezmek aynı belgeleri yeniden okuturdu.
-  if (arkadasServisi?.uid !== uid) arkadasServisi = { uid, servis: new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis)) }
+  if (arkadasServisi?.uid !== uid) {
+    // İstek yazılınca alıcıya anlık bildirim (Worker adresi yoksa hiçbir şey olmaz).
+    const istekGonderildi = (hedef: string) => void istekBildirimiAl().then((b) => b?.bildir(uid, hedef)).catch(() => undefined)
+    arkadasServisi = { uid, servis: new ArkadasOnbellegi(m.firebaseArkadasOlustur(uid, dogrulanmis, { istekGonderildi })) }
+  }
   return arkadasServisi.servis
 }
 
@@ -105,4 +109,34 @@ export async function ozetleriDinle(
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
   const m = await import('./firebase/arkadas-dinle')
   return m.firebaseOzetleriDinle(haftaKodu, uidler, fn)
+}
+
+/**
+ * Arkadaşlık isteği anlık bildirimi; bayrak ya da Worker adresi yoksa `null`
+ * (hiçbir şey yüklenmez, istek yine yazılır ve uygulama içinde görünür).
+ */
+export async function istekBildirimiAl(): Promise<{
+  jetonuKaydet: (uid: string) => Promise<boolean>
+  jetonuSil: (uid: string) => Promise<void>
+  bildir: (gonderen: string, hedef: string) => Promise<boolean>
+} | null> {
+  const adres = odaBildirimAdresi()
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1' || !adres) return null
+  const m = await import('./firebase/istek-anlik')
+  return {
+    jetonuKaydet: m.cihazJetonunuKaydet,
+    jetonuSil: m.cihazJetonunuSil,
+    bildir: (gonderen, hedef) => m.arkadasIstegiBildir(adres, gonderen, hedef),
+  }
+}
+
+/** Çıkış/silme öncesi jetonu siler; en çok `ms` bekler (çıkışı geciktirmesin). */
+export async function istekJetonunuSil(uid: string, ms = 3000): Promise<void> {
+  try {
+    const b = await istekBildirimiAl()
+    if (!b) return
+    await Promise.race([b.jetonuSil(uid), new Promise<void>((coz) => setTimeout(coz, ms))])
+  } catch {
+    // Yoksay.
+  }
 }
