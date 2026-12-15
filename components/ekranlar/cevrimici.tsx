@@ -24,6 +24,7 @@ import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-a
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
 import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
+import { yenidenGirisAciklamasi } from '@/lib/bulut/hesap-silme'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
 import { adDegisimiKalanMs } from '@/lib/bulut/arkadas/kullanici-adi'
 import { useCevrimici } from '@/lib/cevrimici'
@@ -442,6 +443,10 @@ function YedekDurumu({ kimlik }: { kimlik: KimlikKolu }) {
 function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
   const [acik, setAcik] = useState(false)
   const [onay, setOnay] = useState(false)
+  // Apple/Google yeniden giriş ekranı açılmadan önce neden çıktığını anlatan pencere.
+  // `zorunlu`: Google'da "Yeniden giriş yap ve sil" yolundan mı geldi.
+  const [girisOnayi, setGirisOnayi] = useState<{ zorunlu: boolean } | null>(null)
+  const girisAciklamasi = yenidenGirisAciklamasi(saglayici)
 
   return (
     <div className="space-y-2">
@@ -457,7 +462,7 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
             verilerin (denemeler, görevler, notlar…) silinmez; onlar yerinde kalır.
           </Not>
           {kimlik.yenidenGirisGerek && saglayici === 'google' && (
-            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
+            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => (girisAciklamasi ? setGirisOnayi({ zorunlu: true }) : void kimlik.hesabiSil(true))}>
               Yeniden giriş yap ve sil
             </Buton>
           )}
@@ -487,8 +492,21 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
             : 'Telefondaki Rabi verilerin silinmez, yalnızca çevrimiçi hesabın silinir.'
         }
         onayMetni="Evet, sil"
-        onOnayla={() => void kimlik.hesabiSil()}
+        onOnayla={() => {
+          // Apple'da silme yeniden girişle başlar: önce açıklama penceresi.
+          if (saglayici === 'apple' && girisAciklamasi) setGirisOnayi({ zorunlu: false })
+          else void kimlik.hesabiSil()
+        }}
         onIptal={() => setOnay(false)}
+      />
+      <Onay
+        acik={girisOnayi !== null && girisAciklamasi !== null}
+        baslik={girisAciklamasi?.baslik ?? ''}
+        aciklama={girisAciklamasi?.aciklama ?? ''}
+        onayMetni={girisAciklamasi?.onayMetni ?? 'Devam'}
+        tehlikeli={false}
+        onOnayla={() => void kimlik.hesabiSil(girisOnayi?.zorunlu ?? false)}
+        onIptal={() => setGirisOnayi(null)}
       />
     </div>
   )

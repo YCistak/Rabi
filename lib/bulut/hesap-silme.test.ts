@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { BellekKimlik } from './bellek/kimlik'
 import { BellekRizaDeposu } from './bellek/riza'
-import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
+import { hesabiSilVeTemizle, yenidenGirisAciklamasi, yenidenGirisIslevi } from './hesap-silme'
 import { silmeHataMetni } from './kimlik-kolu'
 import { kabulKaydet } from './riza'
 
@@ -106,5 +106,19 @@ describe('hesap silmede bulut yedeği', () => {
     expect(sonuc.tamam).toBe(false)
     expect(kimlik.mevcut()?.uid).toBe(uid)
     expect(depo.oku(uid)).not.toBeNull()
+  })
+})
+
+describe('yeniden giriş açıklaması', () => {
+  it('Apple ve Google için aynı metin, sağlayıcı adı farklı', () => {
+    const a = yenidenGirisAciklamasi('apple')
+    const g = yenidenGirisAciklamasi('google')
+    expect(a?.aciklama).toBe('Hesabını silmeden önce bunun sen olduğunu doğrulamamız gerekiyor. Devam edince Apple ile bir kez daha giriş yapacaksın.')
+    expect(g?.aciklama).toBe(a?.aciklama.replace('Apple', 'Google'))
+    expect(a?.onayMetni).toBe('Devam')
+  })
+
+  it('e-posta hesabında pencere yok; mevcut akış bozulmaz', () => {
+    expect(yenidenGirisAciklamasi('eposta')).toBeNull()
   })
 })

@@ -36,3 +36,24 @@ export function yenidenGirisIslevi(
     if (!s.tamam) throw s.hata
   }
 }
+
+export type YenidenGirisAciklamasi = {
+  baslik: string
+  aciklama: string
+  onayMetni: string
+}
+
+/**
+ * Yeniden giriş ekranı açılmadan önce gösterilen açıklama penceresi.
+ * Apple ve Google'da çıkar ("Apple/Google ile bir kez daha giriş"); e-posta
+ * hesabında yeniden giriş ekranı açılmadığı için `null` (mevcut akış sürer).
+ */
+export function yenidenGirisAciklamasi(saglayici: 'google' | 'apple' | 'eposta'): YenidenGirisAciklamasi | null {
+  if (saglayici === 'eposta') return null
+  const ad = saglayici === 'apple' ? 'Apple' : 'Google'
+  return {
+    baslik: 'Kimliğini doğrula',
+    aciklama: `Hesabını silmeden önce bunun sen olduğunu doğrulamamız gerekiyor. Devam edince ${ad} ile bir kez daha giriş yapacaksın.`,
+    onayMetni: 'Devam',
+  }
+}
