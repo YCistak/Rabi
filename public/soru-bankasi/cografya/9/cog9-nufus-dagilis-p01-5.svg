@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+<rect width="600" height="360" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker></defs>
+<line x1="133.0" y1="112.1" x2="276.1" y2="187.4" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="213" y="139" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">30</text>
+<line x1="132.5" y1="297.0" x2="276.6" y2="213.5" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="196" y="244" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">20</text>
+<line x1="467.5" y1="297.0" x2="323.4" y2="213.5" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="404" y="244" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">25</text>
+<line x1="323.0" y1="187.9" x2="466.1" y2="112.6" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="387" y="139" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">45</text>
+<line x1="490.0" y1="284.0" x2="490.0" y2="127.0" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="508" y="210" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">10</text>
+<path d="M 468 88 Q 300 20 132 88" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+<text x="300" y="45" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">5</text>
+<circle cx="110" cy="100" r="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="110" y="106" font-size="17" font-weight="700" text-anchor="middle" fill="#222222">K</text>
+<circle cx="300" cy="200" r="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="300" y="206" font-size="17" font-weight="700" text-anchor="middle" fill="#222222">L</text>
+<circle cx="110" cy="310" r="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="110" y="316" font-size="17" font-weight="700" text-anchor="middle" fill="#222222">M</text>
+<circle cx="490" cy="100" r="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="490" y="106" font-size="17" font-weight="700" text-anchor="middle" fill="#222222">N</text>
+<circle cx="490" cy="310" r="22" fill="#eef5fb" stroke="#222222" stroke-width="1.5"/>
+<text x="490" y="316" font-size="17" font-weight="700" text-anchor="middle" fill="#222222">P</text>
+</svg>

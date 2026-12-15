@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 192" width="560" height="192" font-family="Nunito, sans-serif">
+  <rect width="560" height="192" fill="#ffffff"/>
+  <text x="280" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#222222">Trablusgarp ve Balkanlar’da savaş ve barış</text>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="22" y1="89" x2="538" y2="89"/>
+    <polyline points="532,84 538,89 532,94"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8">
+    <circle cx="79" cy="89" r="5"/>
+    <circle cx="213" cy="89" r="5"/>
+    <circle cx="347" cy="89" r="5"/>
+    <circle cx="481" cy="89" r="5"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="15">
+    <text x="79" y="70">1911</text>
+    <text x="213" y="70">8 Ekim 1912</text>
+    <text x="347" y="70">18 Ekim 1912</text>
+    <text x="481" y="70">Mayıs 1913</text>
+    <text x="79" y="120"><tspan x="79">Trablusgarp</tspan><tspan x="79" dy="20">Savaşı başladı</tspan></text>
+    <text x="213" y="120"><tspan x="213">Birinci Balkan</tspan><tspan x="213" dy="20">Savaşı başladı</tspan></text>
+    <text x="347" y="120"><tspan x="347">Uşi Antlaşması</tspan><tspan x="347" dy="20">imzalandı</tspan></text>
+    <text x="481" y="120"><tspan x="481">Londra Antlaşması</tspan><tspan x="481" dy="20">imzalandı</tspan></text>
+  </g>
+  <text x="280" y="170" fill="#6b7480" text-anchor="middle" font-size="13">Tarih aralıkları ölçekli değildir.</text>
+</svg>

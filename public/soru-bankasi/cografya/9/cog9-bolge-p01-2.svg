@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect width="600" height="360" fill="#ffffff"/>
+<text x="20" y="26" font-size="15" font-weight="700" fill="#222222">Yıllık ortalama yağış (şematik, ölçeksizdir)</text>
+<rect x="20" y="40" width="380" height="305" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.2"/>
+<polygon points="60,80 340,70 370,140 300,150 200,160 80,150" fill="#a9cfa0" stroke="#222222" stroke-width="1.2"/>
+<polygon points="80,150 200,160 300,150 370,140 360,220 250,230 150,235 70,220" fill="#dff0dc" stroke="#222222" stroke-width="1.2"/>
+<polygon points="70,220 150,235 250,230 240,320 200,335 110,300" fill="#fbe6d6" stroke="#222222" stroke-width="1.2"/>
+<polygon points="250,230 360,220 320,310 240,320" fill="#a9cfa0" stroke="#222222" stroke-width="1.2"/>
+<circle cx="150" cy="115" r="5" fill="#222222"/><text x="159" y="110" font-size="15" font-weight="700" fill="#222222">1</text>
+<circle cx="290" cy="190" r="5" fill="#222222"/><text x="299" y="185" font-size="15" font-weight="700" fill="#222222">2</text>
+<circle cx="170" cy="280" r="5" fill="#222222"/><text x="179" y="275" font-size="15" font-weight="700" fill="#222222">3</text>
+<circle cx="295" cy="265" r="5" fill="#222222"/><text x="304" y="260" font-size="15" font-weight="700" fill="#222222">4</text>
+<circle cx="110" cy="190" r="5" fill="#222222"/><text x="119" y="185" font-size="15" font-weight="700" fill="#222222">5</text>
+<text x="420" y="80" font-size="14" font-weight="700" fill="#222222">Lejant</text>
+<rect x="420" y="95" width="22" height="16" fill="#a9cfa0" stroke="#222222" stroke-width="1.2"/><text x="450" y="108" font-size="14" fill="#222222">1000 mm’den fazla</text>
+<rect x="420" y="125" width="22" height="16" fill="#dff0dc" stroke="#222222" stroke-width="1.2"/><text x="450" y="138" font-size="14" fill="#222222">250–1000 mm</text>
+<rect x="420" y="155" width="22" height="16" fill="#fbe6d6" stroke="#222222" stroke-width="1.2"/><text x="450" y="168" font-size="14" fill="#222222">250 mm’den az</text>
+<rect x="420" y="185" width="22" height="16" fill="#d9e4f2" stroke="#222222" stroke-width="1.2"/><text x="450" y="198" font-size="14" fill="#222222">Deniz</text>
+<line x1="560" y1="330" x2="560" y2="292" stroke="#222222" stroke-width="1.8" marker-end="url(#ok)"/>
+<text x="555" y="280" font-size="14" font-weight="700" fill="#222222">K</text>
+</svg>

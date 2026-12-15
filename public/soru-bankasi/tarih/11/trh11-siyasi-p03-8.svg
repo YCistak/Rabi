@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 276" width="480" height="276" font-family="Nunito, sans-serif">
+  <rect width="480" height="276" fill="#ffffff"/>
+  <rect x="20" y="41" width="440" height="181" rx="8" fill="#eef5fb"/>
+  <ellipse cx="244" cy="124" rx="72" ry="80" fill="#ffffff" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="94" y="130">Ege Denizi</text>
+    <text x="244" y="121"><tspan x="244">Gelibolu</tspan><tspan x="244" dy="21">Yarımadası</tspan></text>
+    <text x="385" y="121"><tspan x="385">Çanakkale</tspan><tspan x="385" dy="21">Boğazı</tspan></text>
+  </g>
+  <text x="403" y="28" fill="#222222" font-size="14">Kuzey</text>
+  <line x1="451" y1="32" x2="451" y2="16" stroke="#222222" stroke-width="1.5"/>
+  <polyline points="446,21 451,16 456,21" fill="none" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="183" cy="82" r="6" fill="#c8642a"/>
+  <rect x="167" y="124" width="10" height="10" fill="#1f5fa8"/>
+  <rect x="239" y="199" width="10" height="10" fill="#1f5fa8"/>
+  <rect x="23" y="242" width="10" height="10" fill="#1f5fa8"/>
+  <circle cx="190" cy="247" r="6" fill="#c8642a"/>
+  <g fill="#222222" font-size="14">
+    <text x="42" y="252">Nisan çıkarması</text>
+    <text x="205" y="252">Ağustos çıkarması</text>
+    <text x="460" y="252" text-anchor="end">Ölçeksiz</text>
+  </g>
+</svg>

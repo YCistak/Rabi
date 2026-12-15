@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" font-family="Nunito, sans-serif">
+<rect width="520" height="300" fill="#ffffff"/>
+<text x="18" y="25" font-size="18" fill="#222222">Kentlerde sahnelenen oyunlar</text>
+<rect x="16" y="39" width="488" height="170" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+<text x="471" y="62" font-size="14" fill="#222222">K</text><path d="M476 90 V70 M471 77 L476 69 L481 77" fill="none" stroke="#222222" stroke-width="1.6"/>
+<text x="60" y="85" font-size="17" fill="#222222">P</text><circle cx="84" cy="80" r="6" fill="#1f5fa8"/>
+<text x="211" y="111" font-size="17" fill="#222222">R</text><rect x="229" y="100" width="12" height="12" fill="#c8642a"/>
+<text x="377" y="85" font-size="17" fill="#222222">S</text><polygon points="401,73 394,86 408,86" fill="#6b7480"/>
+<text x="97" y="169" font-size="17" fill="#222222">T</text><circle cx="121" cy="164" r="6" fill="#1f5fa8"/>
+<text x="338" y="173" font-size="17" fill="#222222">U</text><polygon points="362,161 355,174 369,174" fill="#6b7480"/><circle cx="27" cy="228" r="6" fill="#1f5fa8"/><text x="41" y="233" font-size="15" fill="#222222">Türkiye’den konuk oyun</text>
+<rect x="262" y="222" width="12" height="12" fill="#c8642a"/><text x="282" y="233" font-size="15" fill="#222222">İki topluluğun ortak yapımı</text>
+<polygon points="27,246 20,259 34,259" fill="#6b7480"/><text x="41" y="258" font-size="15" fill="#222222">Yerel topluluğun oyunu</text>
+<text x="18" y="285" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

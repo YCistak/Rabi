@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 302" width="580" height="302" font-family="Nunito, sans-serif">
+  <rect width="580" height="302" fill="#ffffff"/>
+  <text x="22" y="28" font-size="16" font-weight="700" fill="#222222">İlk Haçlı Seferi sonrasında seçili merkezler</text>
+  <rect x="29" y="64" width="174" height="128" rx="8" fill="#eef5fb"/>
+  <text x="116" y="152" text-anchor="middle" font-size="15" fill="#222222">Akdeniz</text>
+  <g fill="#1f5fa8">
+    <circle cx="411" cy="74" r="5"/>
+    <circle cx="362" cy="104" r="5"/>
+    <circle cx="316" cy="166" r="5"/>
+    <circle cx="28" cy="265" r="5"/>
+  </g>
+  <g fill="#c8642a">
+    <rect x="152" y="209" width="10" height="10"/>
+    <rect x="201" y="231" width="10" height="10"/>
+    <rect x="239" y="260" width="10" height="10"/>
+  </g>
+  <g font-size="14" fill="#222222">
+    <text x="423" y="79">Urfa</text>
+    <text x="375" y="109">Antakya</text>
+    <text x="329" y="171">Kudüs</text>
+    <text x="144" y="219" text-anchor="end">İskenderiye</text>
+    <text x="219" y="241">Kahire</text>
+    <text x="42" y="270">Haçlı yönetimi</text>
+    <text x="256" y="270">Fatımi yönetimi</text>
+  </g>
+  <text x="534" y="63" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">K</text>
+  <path d="M534 95 V71 M529 77 L534 71 L539 77" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <line x1="22" y1="251" x2="558" y2="251" stroke="#6b7480" stroke-width="1.2"/>
+  <text x="558" y="290" text-anchor="end" font-size="13" fill="#222222">Şematik, ölçekli değildir.</text>
+</svg>

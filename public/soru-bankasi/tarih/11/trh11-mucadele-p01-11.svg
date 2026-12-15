@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" width="480" height="236" font-family="Nunito, sans-serif">
+  <rect width="480" height="236" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <path d="M22 153 Q22 126 54 124 H159 Q183 124 183 101 V93 Q183 75 207 75 H275 Q299 75 299 94 V104 Q299 122 276 122 H222 Q197 122 197 151 V169 Q197 193 166 193 H54 Q22 193 22 167 Z"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="107" y="164">Karadeniz</text>
+    <text x="241" y="106">Azak Denizi</text>
+  </g>
+  <path d="M298 94 L318 58 H334" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <circle cx="298" cy="94" r="5" fill="#222222"/>
+  <g fill="#222222" font-size="17">
+    <text x="339" y="64" font-weight="700">Azak Kalesi</text>
+    <text x="315" y="114">1700 · İstanbul</text>
+    <text x="315" y="137" fill="#c8642a">Rusya</text>
+    <text x="315" y="177">1711 · Prut</text>
+    <text x="315" y="200" fill="#1f5fa8">Osmanlı Devleti</text>
+  </g>
+</svg>

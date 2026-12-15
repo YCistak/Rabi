@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 310" width="520" height="310" font-family="Nunito, sans-serif">
+<rect width="520" height="310" fill="#ffffff"/>
+<text x="486" y="22" font-size="15" fill="#222222">K</text><path d="M492 50V29l-5 8m5-8 5 8" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="282" y="40" width="74" height="45" fill="#dff0dc"/>
+<path d="M55 140H175L290 60H419 M175 140H419 M175 140L287 215H419" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="55" cy="140" r="4" fill="#222222"/><text x="63" y="132" font-size="15" fill="#222222">Köy</text>
+<circle cx="175" cy="140" r="4" fill="#222222"/><text x="183" y="132" font-size="15" fill="#222222">Yol ayrımı</text>
+<circle cx="419" cy="60" r="4" fill="#222222"/><text x="427" y="52" font-size="15" fill="#222222">Çayır</text>
+<circle cx="419" cy="140" r="4" fill="#222222"/><text x="427" y="132" font-size="15" fill="#222222">Avlu</text>
+<circle cx="419" cy="215" r="4" fill="#222222"/><text x="427" y="207" font-size="15" fill="#222222">Meydan</text>
+<text x="270" y="132" font-size="15" fill="#222222">Dar kapı</text>
+<path d="M313 136v-9m0 17v9" fill="none" stroke="#222222" stroke-width="2"/>
+<rect x="26" y="247" width="20" height="13" fill="#dff0dc"/>
+<text x="57" y="259" font-size="15" fill="#222222">Heyelan tehlike alanı</text>
+<text x="22" y="291" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

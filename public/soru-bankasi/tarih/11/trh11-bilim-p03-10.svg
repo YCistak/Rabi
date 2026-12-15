@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" width="520" height="320" font-family="Nunito, sans-serif">
+  <rect width="520" height="320" fill="#ffffff"/>
+  <text x="260" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#222222">Bir saat kulesinin iki cephesi</text>
+  <rect x="32" y="47" width="214" height="227" rx="6" fill="#eef5fb"/>
+  <rect x="274" y="47" width="214" height="227" rx="6" fill="#eef5fb"/>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M106 109 L139 62 L172 109 Z M108 109 H170 V165 H108 Z M115 165 H163 V235 H115 Z M104 235 H174 V252 H104 Z"/>
+    <path d="M348 109 L381 62 L414 109 Z M350 109 H412 V165 H350 Z M357 165 H405 V235 H357 Z M346 235 H416 V252 H346 Z"/>
+    <path d="M127 235 V210 Q139 185 151 210 V235 Z M374 217 V191 Q381 176 388 191 V217 Z" fill="#eef5fb"/>
+  </g>
+  <g stroke="#6b7480" stroke-width="1.5">
+    <path d="M80 252 H198 M322 252 H440" fill="none"/>
+    <path d="M106 165 H172 M348 165 H414 M107 242 H171 M349 242 H413" fill="none"/>
+  </g>
+  <g stroke="#222222" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <circle cx="139" cy="138" r="19"/>
+    <circle cx="381" cy="138" r="19"/>
+    <path d="M139 125 V138 L150 143 M381 125 V138 L392 143"/>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="139" y="298">Birinci cephe</text>
+    <text x="381" y="298">İkinci cephe</text>
+  </g>
+</svg>

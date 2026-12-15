@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 260" width="570" height="260" font-family="Nunito, sans-serif">
+  <rect width="570" height="260" fill="#ffffff"/>
+  <text x="24" y="30" font-size="17" font-weight="700" fill="#222222">1881 sınır düzenlemesi sonrası Teselya ve çevresi</text>
+  <rect x="24" y="49" width="522" height="62" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+  <rect x="24" y="123" width="522" height="47" rx="5" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+  <rect x="24" y="182" width="522" height="47" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+  <g fill="#222222">
+    <text x="40" y="73" font-size="14" font-weight="700">Osmanlı yönetiminde</text>
+    <text x="40" y="151" font-size="14" font-weight="700">1881’de Yunanistan’a bırakılan kesim</text>
+    <text x="40" y="210" font-size="14" font-weight="700">Önceden Yunanistan yönetiminde</text>
+    <text x="375" y="91" font-size="15" text-anchor="middle">Yanya</text>
+    <text x="477" y="78" font-size="15" text-anchor="middle">Selanik</text>
+    <text x="469" y="152" font-size="15" text-anchor="middle">Yenişehir (Teselya)</text>
+    <text x="477" y="211" font-size="15" text-anchor="middle">Atina</text>
+  </g>
+  <g fill="#222222">
+    <circle cx="343" cy="86" r="2.5"/>
+    <circle cx="441" cy="73" r="2.5"/>
+    <circle cx="393" cy="147" r="2.5"/>
+    <circle cx="450" cy="206" r="2.5"/>
+  </g>
+  <text x="24" y="250" font-size="13" fill="#6b7480">Şematik gösterim, ölçekli değildir.</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Nunito, sans-serif">
+<rect width="600" height="400" fill="#ffffff"/>
+<text x="300" y="30" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">Eş yükselti eğrileri (izohips) şeması</text>
+<ellipse cx="300" cy="210" rx="260" ry="150" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<ellipse cx="300" cy="210" rx="200" ry="105" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<ellipse cx="210" cy="210" rx="75" ry="65" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<ellipse cx="410" cy="210" rx="60" ry="55" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<ellipse cx="210" cy="210" rx="35" ry="30" fill="none" stroke="#c8642a" stroke-width="1.6"/>
+<text x="300" y="82" font-size="13" fill="#222222" text-anchor="middle">100 m</text>
+<text x="300" y="128" font-size="13" fill="#222222" text-anchor="middle">200 m</text>
+<text x="210" y="166" font-size="13" fill="#222222" text-anchor="middle">300 m</text>
+<text x="410" y="185" font-size="13" fill="#222222" text-anchor="middle">300 m</text>
+<text x="210" y="200" font-size="13" fill="#222222" text-anchor="middle">400 m</text>
+<line x1="24" y1="210" x2="576" y2="210" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="7 4"/>
+<circle cx="24" cy="210" r="4" fill="#1f5fa8"/>
+<circle cx="576" cy="210" r="4" fill="#1f5fa8"/>
+<text x="10" y="215" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">A</text>
+<text x="590" y="215" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">B</text>
+</svg>

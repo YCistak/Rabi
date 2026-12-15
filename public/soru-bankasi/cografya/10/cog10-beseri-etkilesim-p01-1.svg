@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 285" width="550" height="285" font-family="Nunito, sans-serif">
+<rect width="550" height="285" fill="#ffffff"/>
+<path d="M24 38 H480 V205 H24 Z" fill="#dff0dc" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M24 38 H205 Q164 88 185 133 T154 205 H24 Z" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.3"/>
+<text x="39" y="65" font-size="16" fill="#222222">Dik yamaç</text>
+<text x="320" y="65" font-size="16" fill="#222222">Geniş ova tabanı</text>
+<path d="M74 87 L120 105 L231 125 L295 147 L456 160" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<circle cx="120" cy="105" r="3.5" fill="#222222"/><text x="127" y="100" font-size="16" fill="#222222">R</text>
+<circle cx="295" cy="147" r="3.5" fill="#222222"/><text x="302" y="142" font-size="16" fill="#222222">S</text>
+<circle cx="90" cy="171" r="3.5" fill="#222222"/><text x="97" y="166" font-size="16" fill="#222222">T</text>
+<circle cx="370" cy="104" r="3.5" fill="#222222"/><text x="377" y="99" font-size="16" fill="#222222">P</text>
+<circle cx="407" cy="192" r="3.5" fill="#222222"/><text x="414" y="187" font-size="16" fill="#222222">U</text>
+<path d="M32 235 H65" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<text x="75" y="240" font-size="16" fill="#222222">Sulama kanalı</text>
+<text x="512" y="45" font-size="16" fill="#222222">K</text>
+<path d="M518 83 V53 M512 62 L518 53 L524 62" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="30" y="271" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

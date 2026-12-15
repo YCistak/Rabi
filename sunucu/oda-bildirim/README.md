@@ -55,7 +55,7 @@ Worker hiçbir şey saklamaz, kayıt tutmaz.
 | Ad | Tür | Değer |
 | --- | --- | --- |
 | `FIREBASE_PROJE` | değişken | `rabi-fbd8e` |
-| `VERITABANI_ADRESI` | değişken | `https://rabi-fbd8e-default-rtdb.firebaseio.com` |
+| `VERITABANI_ADRESI` | değişken | `https://rabi-fbd8e-default-rtdb.europe-west1.firebasedatabase.app` |
 | `IZINLI_KOKENLER` | değişken | `capacitor://localhost,https://localhost` |
 | `FIREBASE_HIZMET_HESABI` | **sır** | Hizmet hesabı JSON'u; roller: *Firebase Cloud Messaging API Admin*, *Firebase Realtime Database Admin* |
 

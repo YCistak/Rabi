@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 206" width="540" height="206" font-family="Nunito, sans-serif">
+  <rect width="540" height="206" fill="#ffffff"/>
+  <text x="26" y="29" fill="#222222" font-size="18" font-weight="700">1912–1918 arasında Osmanlı Devleti</text>
+  <line x1="62" y1="95" x2="510" y2="95" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="504,89 510,95 504,101" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="62" cy="95" r="5"/>
+    <circle cx="196" cy="95" r="5"/>
+    <circle cx="330" cy="95" r="5"/>
+    <circle cx="464" cy="95" r="5"/>
+  </g>
+  <g fill="#eef5fb" stroke="#c8642a" stroke-width="1.4">
+    <rect x="114" y="53" width="30" height="27" rx="4"/>
+    <rect x="248" y="53" width="30" height="27" rx="4"/>
+    <rect x="382" y="53" width="30" height="27" rx="4"/>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="700" text-anchor="middle">
+    <text x="129" y="72">K</text>
+    <text x="263" y="72">L</text>
+    <text x="397" y="72">M</text>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="62" y="125">Uşi<tspan x="62" dy="20">Antlaşması</tspan></text>
+    <text x="196" y="125">Edirne’nin geri<tspan x="196" dy="20">alınması</tspan></text>
+    <text x="330" y="125">Osmanlı’nın<tspan x="330" dy="20">I. Dünya Savaşı’na</tspan><tspan x="330" dy="20">girişi</tspan></text>
+    <text x="464" y="125">Mondros<tspan x="464" dy="20">Ateşkesi</tspan></text>
+  </g>
+  <text x="26" y="189" fill="#6b7480" font-size="14">Zaman aralıkları ölçekli değildir.</text>
+</svg>

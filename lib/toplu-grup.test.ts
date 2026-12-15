@@ -4,6 +4,7 @@ import {
   gecerliToplu,
   sablonGruplari,
   topluDersIdleri,
+  topluGirisleriTasi,
   topluTestDagilimi,
 } from './toplu-grup'
 import { HAZIR_SABLONLAR } from './sablonlar'
@@ -87,5 +88,50 @@ describe('topluTestDagilimi', () => {
     expect(d['ayt-fizik']).toBeCloseTo(7)
     expect(d['ayt-kimya']).toBeCloseTo(6.5)
     expect(d['ayt-biyoloji']).toBeCloseTo(6.5)
+  })
+})
+
+describe('topluGirisleriTasi', () => {
+  const sosyal = { dogru: '12', yanlis: '2' }
+  const fen = { dogru: '18', yanlis: '3' }
+
+  it('9 → 10 geçişinde 30 soruluk Sosyal değişirken aynı Fen sonucunu taşır', () => {
+    const dokuz = sablon('okul')
+    const on = sablon('okul-10-b')
+    const sosyalSoruSayisi = (s: Sablon) => sablonGruplari(s).find((g) => g.grup === 'sosyal')?.soruSayisi
+    expect(sosyalSoruSayisi(dokuz)).toBe(30)
+    expect(sosyalSoruSayisi(on)).toBe(30)
+    expect(topluGirisleriTasi(dokuz, on, { sosyal, fen })).toEqual({
+      toplu: { fen },
+      yenidenGirilecek: ['sosyal'],
+    })
+  })
+
+  it('ders başına sayılar değiştiğinde toplam eşit olsa da sonucu taşımaz', () => {
+    const onceki = sablon('okul')
+    const yeni = {
+      ...onceki,
+      dersler: onceki.dersler.map((d) =>
+        d.id === 'tarih' ? { ...d, soruSayisi: d.soruSayisi + 1 }
+          : d.id === 'din' ? { ...d, soruSayisi: d.soruSayisi - 1 }
+            : d,
+      ),
+    }
+    expect(topluGirisleriTasi(onceki, yeni, { sosyal })).toEqual({
+      toplu: {},
+      yenidenGirilecek: ['sosyal'],
+    })
+  })
+
+  it('ders sırası değişirse sonucu korur, kaybolan boş grubu uyarmaz', () => {
+    const onceki = sablon('okul')
+    const yeni = {
+      ...onceki,
+      dersler: [...onceki.dersler].reverse().filter((d) => !['kimya', 'biyoloji'].includes(d.id)),
+    }
+    expect(topluGirisleriTasi(onceki, yeni, { sosyal, fen: { dogru: '', yanlis: '' } })).toEqual({
+      toplu: { sosyal },
+      yenidenGirilecek: [],
+    })
   })
 })

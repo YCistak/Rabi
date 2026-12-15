@@ -51,6 +51,7 @@ import type { SoruBankasiKaydi } from './soru-bankasi/tip'
 import { depoDegisti } from './bulut/senkron/olay'
 
 export const ANAHTARLAR = {
+  okunanYeniliklerSurumu: 'rabi-okunan-yenilikler-surumu',
   denemeler: 'rabi-denemeler',
   sablonlar: 'rabi-sablonlar',
   okulYillari: 'rabi-okul-yillari',
@@ -98,6 +99,12 @@ export const ANAHTARLAR = {
    */
   soruBankasiTercihi: 'rabi-soru-bankasi-tercih',
   /**
+   * "Rabi'ye anlat" sohbetinin arka planı ve balon biçimleri
+   * (`lib/sohbet-gorunumu.ts`, okurken `sohbetGorunumunuCoz`). Yedeğe
+   * **girmiyor**: veri değil, bu cihazdaki görünüm.
+   */
+  sohbetGorunumu: 'rabi-sohbet-gorunumu',
+  /**
    * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
    * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
    * okurken `oturumlariCoz`). Çizimler burada değil, IndexedDB'de
@@ -105,6 +112,13 @@ export const ANAHTARLAR = {
    * geçici bir kaldığın yer kaydı.
    */
   soruBankasiOturumlari: 'rabi-soru-bankasi-oturumlar',
+  /**
+   * Soru Bankası'nda yıldızlanan sorular: konu → kaynak sıraları
+   * (`lib/soru-bankasi/yildiz.ts`, okurken `yildizlariCoz`). Yedeğe henüz
+   * **girmiyor** (yedek biçimi ayrı bir işte genişletilecek); "Tüm verileri sil"
+   * siler.
+   */
+  soruBankasiYildizlari: 'rabi-soru-bankasi-yildizlar',
   /**
    * Konu haritasında en son seçili ders ve sınıf.
    *
@@ -443,6 +457,31 @@ export function pomodoroAyariniNormalize(
     kilitTanitimiGoruldu: birlesik.kilitTanitimiGoruldu === true,
     provaSuresi: ozelProvaSuresi(birlesik.provaSuresi),
   }
+}
+
+/** Eski yedekte olmayan tercihleri varsayılanla doldurup cihazdan silme. */
+function yedekPomodoroAyariniCoz(ham: unknown): Partial<PomodoroAyar> | undefined {
+  if (typeof ham !== 'object' || ham === null || Array.isArray(ham)) return undefined
+  const veri = ham as Record<string, unknown>
+  const ayar: Partial<PomodoroAyar> = {}
+  for (const alan of ['calisma', 'kisaMola', 'uzunMola', 'turSayisi', 'provaSuresi'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'number' && Number.isInteger(deger) && deger > 0) ayar[alan] = deger
+  }
+  const sesSeviyesi = veri.sesSeviyesi
+  if (typeof sesSeviyesi === 'number' && sesSeviyesi >= 0 && sesSeviyesi <= 1) ayar.sesSeviyesi = sesSeviyesi
+  for (const alan of ['ekraniAcikTut', 'odakKilidi', 'rahatsizEtme', 'kilitTanitimiGoruldu'] as const) {
+    const deger = veri[alan]
+    if (typeof deger === 'boolean') ayar[alan] = deger
+  }
+  const ses = veri.ses
+  if (ses === 'yok') ayar.ses = ses
+  else if (typeof ses === 'string' && ses.startsWith('lofi:')) ayar.ses = `lofi:${ses.slice(5)}`
+  const uygulamalar = veri.kilitliUygulamalar
+  if (Array.isArray(uygulamalar) && uygulamalar.every((v): v is string => typeof v === 'string' && v.length > 0)) {
+    ayar.kilitliUygulamalar = uygulamalar
+  }
+  return Object.keys(ayar).length ? ayar : undefined
 }
 
 /**
@@ -802,9 +841,7 @@ export function yedegiDogrula(ham: string): { yedek: Yedek } | { hata: string } 
       pomodoroGecmis: dizi<PomodoroSeans>(nesne.pomodoroGecmis),
       // Eski yedeklerde alan yok; undefined kalıyor ve geri yüklemede
       // kullanıcının mevcut pomodoro ayarına dokunulmuyor.
-      pomodoroAyar: nesne.pomodoroAyar
-        ? pomodoroAyariniNormalize(nesne.pomodoroAyar as Partial<PomodoroAyar>)
-        : undefined,
+      pomodoroAyar: yedekPomodoroAyariniCoz(nesne.pomodoroAyar),
       hedef: (nesne.hedef as Hedef | null) ?? null,
       // Yedek yükleyen kullanıcı uygulamayı zaten kurmuş demektir; kurulum tekrar sorulmaz
       ayarlar: { ...ayarlariNormalize(nesne.ayarlar as Ayarlar), kurulumTamamlandi: true },
@@ -1049,7 +1086,17 @@ export function yedegiUygula(
   }
   yazim(ANAHTARLAR.pomodoroGecmis, yedek.pomodoroGecmis)
   // Eski yedeklerde alan yok; o zaman kullanıcının mevcut ayarı korunuyor.
-  if (yedek.pomodoroAyar) yazim(ANAHTARLAR.pomodoroAyar, yedek.pomodoroAyar)
+  if (yedek.pomodoroAyar) {
+    const ham = okuHam(ANAHTARLAR.pomodoroAyar)
+    const mevcut: unknown = ham === null ? {} : JSON.parse(ham)
+    if (typeof mevcut !== 'object' || mevcut === null || Array.isArray(mevcut)) {
+      throw new Error('Mevcut Pomodoro ayarları okunamadı.')
+    }
+    yazim(
+      ANAHTARLAR.pomodoroAyar,
+      pomodoroAyariniNormalize({ ...mevcut, ...yedek.pomodoroAyar }),
+    )
+  }
   yazim(ANAHTARLAR.hedef, yedek.hedef)
   yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
   yazim(

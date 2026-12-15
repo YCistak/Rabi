@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 233" width="560" height="233" font-family="Nunito, sans-serif">
+  <rect width="560" height="233" fill="#ffffff"/>
+  <g fill="#222222" text-anchor="middle" font-weight="700">
+    <text x="280" y="26" font-size="16">Karadeniz’in kuzeyinde askerî denetim</text>
+    <text x="141" y="55" font-size="15">1783</text>
+    <text x="419" y="55" font-size="15">1788 sonu</text>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.2">
+    <rect x="16" y="66" width="250" height="128" rx="8"/>
+    <rect x="294" y="66" width="250" height="128" rx="8"/>
+  </g>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="29" y="144" width="224" height="35" rx="8"/>
+    <rect x="307" y="144" width="224" height="35" rx="8"/>
+  </g>
+  <g fill="#ffffff" stroke-width="1.8">
+    <rect x="37" y="93" width="95" height="33" rx="7" stroke="#1f5fa8"/>
+    <rect x="156" y="104" width="86" height="33" rx="7" stroke="#c8642a"/>
+    <rect x="315" y="93" width="95" height="33" rx="7" stroke="#c8642a"/>
+    <rect x="434" y="104" width="86" height="33" rx="7" stroke="#c8642a"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="84" y="115">Özi Kalesi</text>
+    <text x="199" y="126">Kırım</text>
+    <text x="362" y="115">Özi Kalesi</text>
+    <text x="477" y="126">Kırım</text>
+    <text x="141" y="167">Karadeniz</text>
+    <text x="419" y="167">Karadeniz</text>
+  </g>
+  <rect x="21" y="207" width="14" height="14" rx="3" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <rect x="173" y="207" width="14" height="14" rx="3" fill="#ffffff" stroke="#c8642a" stroke-width="1.8"/>
+  <g fill="#222222" font-size="13">
+    <text x="43" y="218">Osmanlı denetimi</text>
+    <text x="195" y="218">Rusya denetimi</text>
+    <text x="539" y="218" text-anchor="end">Şematik gösterim</text>
+  </g>
+</svg>

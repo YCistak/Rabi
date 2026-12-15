@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Nunito, sans-serif">
+<rect width="560" height="300" fill="#ffffff"/>
+<rect x="18" y="18" width="524" height="219" fill="#d9e4f2"/>
+<path d="M18 158 H542 V237 H18 Z" fill="#dff0dc" stroke="#6b7480" stroke-width="2" />
+<path d="M276 236 L280 205 L265 185 L266 158 M276 236 L280 205 L265 185 L266 158" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="289" y="211" text-anchor="start" font-size="15" fill="#222222">Akarsu</text>
+<path d="M147 158 V100 M392 158 V100" fill="none" stroke="#222222" stroke-width="2" />
+<text x="21" y="45" text-anchor="start" font-size="15" fill="#222222">Deniz</text>
+<text x="26" y="211" text-anchor="start" font-size="15" fill="#222222">Kara</text>
+<path d="M224 72 H346 M334 66 L346 72 L334 78" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="209" y="56" text-anchor="start" font-size="15" fill="#222222">Kıyı boyunca taşınma</text>
+<text x="518" y="33" text-anchor="middle" font-size="15" fill="#222222">K</text>
+<path d="M518 68 V40 M512 49 L518 40 L524 49" fill="none" stroke="#222222" stroke-width="2" />
+<circle cx="119" cy="149" r="3" fill="#222222"/><text x="119" y="141" text-anchor="middle" font-size="15" fill="#222222">P</text>
+<circle cx="171" cy="149" r="3" fill="#222222"/><text x="171" y="141" text-anchor="middle" font-size="15" fill="#222222">R</text>
+<circle cx="368" cy="149" r="3" fill="#222222"/><text x="368" y="141" text-anchor="middle" font-size="15" fill="#222222">S</text>
+<circle cx="416" cy="149" r="3" fill="#222222"/><text x="416" y="141" text-anchor="middle" font-size="15" fill="#222222">T</text>
+<circle cx="481" cy="149" r="3" fill="#222222"/><text x="481" y="141" text-anchor="middle" font-size="15" fill="#222222">U</text>
+<path d="M37 263 H65" fill="none" stroke="#222222" stroke-width="2" />
+<text x="73" y="268" text-anchor="start" font-size="15" fill="#222222">Taş set</text>
+<text x="522" y="268" text-anchor="end" font-size="15" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

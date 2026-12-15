@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 327" width="400" height="327" font-family="Nunito, sans-serif">
+  <rect width="400" height="327" fill="#ffffff"/>
+  <path d="M96 21 V312 M91 306 L96 312 L101 306" stroke="#6b7480" stroke-width="1.5" fill="none"/>
+  <g fill="#1f5fa8">
+    <circle cx="96" cy="33" r="3.5"/>
+    <circle cx="96" cy="61" r="3.5"/>
+    <circle cx="96" cy="82" r="3.5"/>
+    <circle cx="96" cy="145" r="3.5"/>
+    <circle cx="96" cy="166" r="3.5"/>
+    <circle cx="96" cy="299" r="3.5"/>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="700" text-anchor="end">
+    <text x="79" y="38">1522</text>
+    <text x="79" y="66">1526</text>
+    <text x="79" y="87">1529</text>
+    <text x="79" y="150">1538</text>
+    <text x="79" y="171">1541</text>
+    <text x="79" y="304">1560</text>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="113" y="38">Rodos’un fethi</text>
+    <text x="113" y="66">Mohaç Savaşı</text>
+    <text x="113" y="87">I. Viyana Kuşatması</text>
+    <text x="113" y="150">Preveze Deniz Savaşı</text>
+    <text x="113" y="171">Budin’in alınması</text>
+    <text x="113" y="304">Cerbe Deniz Savaşı</text>
+  </g>
+</svg>

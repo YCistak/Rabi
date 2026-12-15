@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="600" height="240" font-family="Nunito, sans-serif">
+  <rect width="600" height="240" fill="#ffffff"/>
+  <g fill="#eef5fb">
+    <rect x="16" y="16" width="568" height="64" rx="6"/>
+    <rect x="16" y="88" width="568" height="64" rx="6"/>
+    <rect x="16" y="160" width="568" height="64" rx="6"/>
+  </g>
+  <g stroke="#6b7480" stroke-width="1.4">
+    <line x1="142" y1="62" x2="568" y2="62"/>
+    <line x1="142" y1="134" x2="568" y2="134"/>
+    <line x1="142" y1="206" x2="568" y2="206"/>
+  </g>
+  <g fill="#222222" font-size="17" font-weight="700">
+    <text x="30" y="55">Basın</text>
+    <text x="30" y="127">Ulaşım</text>
+    <text x="30" y="199">Haberleşme</text>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="170" y="35">1831 · Takvim-i Vekayi</text>
+    <text x="319" y="54">1840 · Ceride-i Havadis</text>
+    <text x="466" y="119" text-anchor="end">1851 · Şirket-i Hayriye kuruldu</text>
+    <text x="524" y="191" text-anchor="end">1855 · İstanbul–Edirne telgraf bağlantısı</text>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="170" cy="62" r="4.5"/>
+    <circle cx="302.75" cy="62" r="4.5"/>
+    <circle cx="465" cy="134" r="4.5"/>
+    <circle cx="524" cy="206" r="4.5"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.4">
+    <line x1="170" y1="42" x2="170" y2="59"/>
+    <line x1="303" y1="49" x2="313" y2="49"/>
+    <line x1="303" y1="49" x2="303" y2="58"/>
+    <line x1="465" y1="123" x2="465" y2="130"/>
+    <line x1="524" y1="195" x2="524" y2="202"/>
+  </g>
+</svg>

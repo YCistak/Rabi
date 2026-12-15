@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" width="560" height="380" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0,0 L6,3 L0,6 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="560" height="380" fill="#ffffff"/>
+<text x="200" y="26" font-size="16" font-weight="700" fill="#222222" text-anchor="middle">Bir köyün şematik haritası</text>
+<rect x="20" y="40" width="360" height="320" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<polygon points="40,60 250,60 270,140 40,150" fill="#dff0dc" stroke="#6b7480" stroke-width="1.2"/>
+<polygon points="40,240 360,240 360,340 40,340" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.2"/>
+<path d="M300,41 C290,100 320,150 305,200 C292,250 330,300 318,359" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<line x1="21" y1="200" x2="379" y2="192" stroke="#c8642a" stroke-width="2"/>
+<circle cx="150" cy="180" r="6" fill="#222222"/>
+<polygon points="345,168 337,182 353,182" fill="#222222"/>
+<line x1="360" y1="100" x2="360" y2="64" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<text x="360" y="56" font-size="14" font-weight="700" fill="#222222" text-anchor="middle">K</text>
+<rect x="395" y="40" width="150" height="230" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+<text x="470" y="62" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">Lejant</text>
+<circle cx="415" cy="88" r="6" fill="#222222"/>
+<text x="432" y="93" font-size="14" fill="#222222">Okul</text>
+<polygon points="415,112 407,126 423,126" fill="#222222"/>
+<text x="432" y="124" font-size="14" fill="#222222">Sağlık ocağı</text>
+<line x1="405" y1="150" x2="425" y2="150" stroke="#c8642a" stroke-width="2"/>
+<text x="432" y="155" font-size="14" fill="#222222">Köy yolu</text>
+<line x1="405" y1="181" x2="425" y2="181" stroke="#1f5fa8" stroke-width="2"/>
+<text x="432" y="186" font-size="14" fill="#222222">Dere</text>
+<rect x="405" y="203" width="20" height="14" fill="#dff0dc" stroke="#6b7480" stroke-width="1.2"/>
+<text x="432" y="215" font-size="14" fill="#222222">Orman</text>
+<rect x="405" y="233" width="20" height="14" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.2"/>
+<text x="432" y="245" font-size="14" fill="#222222">Tarım alanı</text>
+</svg>

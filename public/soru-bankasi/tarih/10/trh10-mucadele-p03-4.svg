@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 210" width="600" height="210" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="600" height="210" fill="#ffffff"/>
+  <rect x="20" y="19" width="560" height="172" rx="8" fill="#eef5fb"/>
+  <line x1="53" y1="76" x2="557" y2="76" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+  <g fill="#1f5fa8">
+    <circle cx="104" cy="76" r="5"/>
+    <circle cx="339" cy="76" r="5"/>
+    <circle cx="419" cy="76" r="5"/>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.2">
+    <path d="M104 82 V104"/>
+    <path d="M339 82 V147"/>
+    <path d="M419 82 V98 H464 V104"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="16">
+    <g font-weight="700">
+      <text x="104" y="60">1097</text>
+      <text x="339" y="60">1176</text>
+      <text x="419" y="60">1204</text>
+    </g>
+    <text x="104" y="128">Bizans İznik’i</text>
+    <text x="104" y="150">geri aldı</text>
+    <text x="339" y="171">Miryokefalon Savaşı</text>
+    <text x="464" y="128">Haçlılar Bizans başkentini</text>
+    <text x="464" y="150">ele geçirdi</text>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 176" width="520" height="176" font-family="Nunito, sans-serif">
+  <rect width="520" height="176" fill="#ffffff"/>
+  <rect x="16" y="16" width="488" height="144" rx="6" fill="#eef5fb"/>
+  <path d="M 42,69 H 475 M 469,64 L 475,69 L 469,74" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="96" cy="69" r="5"/>
+    <circle cx="260" cy="69" r="5"/>
+    <circle cx="423" cy="69" r="5"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="16">
+    <g font-weight="bold">
+      <text x="96" y="51">1097</text>
+      <text x="260" y="51">1204</text>
+      <text x="423" y="51">1261</text>
+    </g>
+    <text x="96" y="104"><tspan x="96">İznik’in Bizans’a</tspan><tspan x="96" dy="21">geçmesi</tspan></text>
+    <text x="260" y="104"><tspan x="260">Haçlıların İstanbul’u</tspan><tspan x="260" dy="21">alması</tspan></text>
+    <text x="423" y="104"><tspan x="423">Bizans’ın İstanbul’u</tspan><tspan x="423" dy="21">geri alması</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" font-family="Nunito, sans-serif">
+<rect width="560" height="330" fill="#ffffff"/>
+<text x="156.0" y="40.0" font-size="13" font-weight="bold" fill="#1f5fa8" text-anchor="middle">Erkek</text>
+<text x="404.0" y="40.0" font-size="13" font-weight="bold" fill="#c8642a" text-anchor="middle">Kadın</text>
+<rect x="108.0" y="241.0" width="138.0" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="241.0" width="128.8" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="259.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">0–14</text>
+<text x="102.0" y="259.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">30</text>
+<text x="448.8" y="259.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">28</text>
+<rect x="62.0" y="205.0" width="184.0" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="205.0" width="115.0" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="223.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">15–29</text>
+<text x="56.0" y="223.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">40</text>
+<text x="435.0" y="223.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">25</text>
+<rect x="85.0" y="169.0" width="161.0" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="169.0" width="147.2" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="187.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">30–44</text>
+<text x="79.0" y="187.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">35</text>
+<text x="467.2" y="187.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">32</text>
+<rect x="108.0" y="133.0" width="138.0" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="133.0" width="138.0" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="151.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">45–59</text>
+<text x="102.0" y="151.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">30</text>
+<text x="458.0" y="151.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">30</text>
+<rect x="154.0" y="97.0" width="92.0" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="97.0" width="115.0" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="115.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">60–74</text>
+<text x="148.0" y="115.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">20</text>
+<text x="435.0" y="115.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">25</text>
+<rect x="209.2" y="61.0" width="36.8" height="26" fill="#d9e4f2" stroke="#1f5fa8" stroke-width="1.4"/>
+<rect x="314.0" y="61.0" width="55.2" height="26" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.4"/>
+<text x="280.0" y="79.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="middle">75+</text>
+<text x="203.2" y="79.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="end">8</text>
+<text x="375.2" y="79.0" font-size="13" font-weight="normal" fill="#222222" text-anchor="start">12</text>
+<line x1="62.0" y1="280" x2="246.0" y2="280" stroke="#6b7480" stroke-width="1.4"/>
+<line x1="314.0" y1="280" x2="498.0" y2="280" stroke="#6b7480" stroke-width="1.4"/>
+<line x1="246.0" y1="280" x2="246.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="246.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">0</text>
+<line x1="314.0" y1="280" x2="314.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="314.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">0</text>
+<line x1="200.0" y1="280" x2="200.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="200.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">10</text>
+<line x1="360.0" y1="280" x2="360.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="360.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">10</text>
+<line x1="154.0" y1="280" x2="154.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="154.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">20</text>
+<line x1="406.0" y1="280" x2="406.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="406.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">20</text>
+<line x1="108.0" y1="280" x2="108.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="108.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">30</text>
+<line x1="452.0" y1="280" x2="452.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="452.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">30</text>
+<line x1="62.0" y1="280" x2="62.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="62.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">40</text>
+<line x1="498.0" y1="280" x2="498.0" y2="285" stroke="#6b7480" stroke-width="1.4"/>
+<text x="498.0" y="300.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">40</text>
+<text x="280.0" y="320.0" font-size="13" font-weight="normal" fill="#6b7480" text-anchor="middle">Kişi sayısı</text>
+</svg>

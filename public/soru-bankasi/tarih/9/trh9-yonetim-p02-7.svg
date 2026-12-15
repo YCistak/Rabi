@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 370" width="600" height="370" font-family="Nunito, sans-serif">
+  <rect width="600" height="370" fill="#ffffff"/>
+  <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">Eski Çağ'da Bir Nehir Havzası ve Çevre Yer Şekilleri (Şematik Harita)</text>
+
+  <rect x="24" y="44" width="552" height="248" rx="10" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+
+  <path d="M 32,96 L 116,96 L 116,232 L 474,232 L 474,284 L 32,284 Z" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="274" y="264" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">Geniş Çöl Kuşağı</text>
+  <text x="74" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">Kurak</text>
+  <text x="74" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">Alan</text>
+
+  <text x="292" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">Yüksek Dağ Sıraları</text>
+  <g fill="none" stroke="#c8642a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="72,90 86,72 100,90"/>
+    <polyline points="122,90 136,72 150,90"/>
+    <polyline points="172,90 186,72 200,90"/>
+    <polyline points="222,90 236,72 250,90"/>
+    <polyline points="272,90 286,72 300,90"/>
+    <polyline points="322,90 336,72 350,90"/>
+    <polyline points="372,90 386,72 400,90"/>
+    <polyline points="422,90 436,72 450,90"/>
+    <polyline points="494,112 508,94 522,112"/>
+    <polyline points="528,136 542,118 556,136"/>
+    <polyline points="494,162 508,144 522,162"/>
+    <polyline points="528,188 542,170 556,188"/>
+    <polyline points="494,214 508,196 522,214"/>
+    <polyline points="528,240 542,222 556,240"/>
+    <polyline points="494,268 508,250 522,268"/>
+  </g>
+
+  <rect x="126" y="100" width="344" height="124" rx="18" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="298" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">Geniş Ova (Nehir Havzası)</text>
+
+  <path d="M 136,168 Q 218,146 298,168 T 460,168" fill="none" stroke="#1f5fa8" stroke-width="4" stroke-linecap="round"/>
+  <text x="244" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">Ana Akarsu</text>
+
+  <g>
+    <circle cx="182" cy="159" r="14" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="182" y="164" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">X</text>
+
+    <circle cx="298" cy="168" r="14" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="298" y="173" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Y</text>
+
+    <circle cx="414" cy="176" r="14" fill="#1f5fa8" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="414" y="181" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Z</text>
+  </g>
+
+  <rect x="24" y="302" width="552" height="52" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <circle cx="46" cy="328" r="8" fill="#1f5fa8"/>
+  <text x="62" y="333" font-size="13" fill="#222222">Yerleşim (X, Y, Z)</text>
+
+  <line x1="196" y1="328" x2="226" y2="328" stroke="#1f5fa8" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="234" y="333" font-size="13" fill="#222222">Ana akarsu</text>
+
+  <polyline points="324,334 332,320 340,334" fill="none" stroke="#c8642a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="348" y="333" font-size="13" fill="#222222">Yüksek dağ</text>
+
+  <rect x="444" y="320" width="18" height="16" rx="2" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="470" y="333" font-size="13" fill="#222222">Çöl kuşağı</text>
+</svg>

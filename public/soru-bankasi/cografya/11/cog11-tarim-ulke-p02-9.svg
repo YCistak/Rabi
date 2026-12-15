@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" font-family="Nunito, sans-serif">
+  <rect width="520" height="300" fill="#ffffff"/>
+<text x="18" y="24" font-size="17" fill="#222222">Süt toplama yolları (şematik, ölçeksizdir)</text>
+<path d="M477 70 L477 45 M471 53 L477 45 L483 53" fill="none" stroke="#222222" stroke-width="2"/><text x="455" y="36" font-size="14" fill="#222222">Kuzey</text>
+<path d="M32 155 H485" stroke="#1f5fa8" stroke-width="2"/>
+<path d="M75 66 L162 111 L162 155 L107 210 M162 111 L287 64" fill="none" stroke="#6b7480" stroke-width="2"/>
+<rect x="70" y="61" width="10" height="10" fill="#c8642a"/>
+<rect x="282" y="59" width="10" height="10" fill="#c8642a"/>
+<rect x="102" y="205" width="10" height="10" fill="#c8642a"/>
+<circle cx="65" cy="155" r="4" fill="#222222"/><text x="72" y="149" font-size="16" fill="#222222">K</text>
+<circle cx="162" cy="155" r="4" fill="#222222"/><text x="169" y="149" font-size="16" fill="#222222">L</text>
+<circle cx="247" cy="155" r="4" fill="#222222"/><text x="254" y="149" font-size="16" fill="#222222">M</text>
+<circle cx="332" cy="155" r="4" fill="#222222"/><text x="339" y="149" font-size="16" fill="#222222">N</text>
+<circle cx="418" cy="155" r="4" fill="#222222"/><text x="425" y="149" font-size="16" fill="#222222">P</text>
+<path d="M30 244 H61" stroke="#1f5fa8" stroke-width="2"/>
+<text x="69" y="249" font-size="16" fill="#222222">Ana yol</text>
+<path d="M192 244 H223" stroke="#6b7480" stroke-width="2"/>
+<text x="231" y="249" font-size="16" fill="#222222">Köy yolu</text>
+<rect x="30" y="269" width="10" height="10" fill="#c8642a"/>
+<text x="49" y="280" font-size="16" fill="#222222">Süt üreten köy</text>
+<circle cx="207" cy="274" r="4" fill="#222222"/>
+<text x="230" y="280" font-size="16" fill="#222222">Aday nokta</text>
+</svg>

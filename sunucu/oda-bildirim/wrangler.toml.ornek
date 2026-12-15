@@ -8,6 +8,6 @@ workers_dev = true
 
 [vars]
 FIREBASE_PROJE = "rabi-fbd8e"
-VERITABANI_ADRESI = "https://rabi-fbd8e-default-rtdb.firebaseio.com"
+VERITABANI_ADRESI = "https://rabi-fbd8e-default-rtdb.europe-west1.firebasedatabase.app"
 # Uygulamanın WebView kökenleri: iOS `capacitor://localhost`, Android `https://localhost`.
 IZINLI_KOKENLER = "capacitor://localhost,https://localhost"

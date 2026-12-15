@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 245" width="520" height="245" font-family="Nunito, sans-serif">
+<rect width="520" height="245" fill="#ffffff"/>
+<g fill="#222222" font-size="16">
+<text x="20" y="24">Türkiye · Şematik harita, ölçeksizdir.</text>
+<rect x="20" y="42" width="480" height="132" rx="20" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+<text x="472" y="67">K</text><path d="M478 99 V74 M472 81 L478 74 L484 81" fill="none" stroke="#222222" stroke-width="1.6"/>
+<path d="M260 43 V173" stroke="#6b7480" stroke-width="1.4" stroke-dasharray="4 4"/><text x="105" y="67">Batı kesimi</text><text x="330" y="67">Doğu kesimi</text><circle cx="99" cy="98" r="7" fill="#1f5fa8"/><circle cx="178" cy="141" r="7" fill="#1f5fa8"/><circle cx="350" cy="138" r="7" fill="#1f5fa8"/><rect x="304" y="87" width="12" height="12" fill="#c8642a"/><rect x="406" y="109" width="12" height="12" fill="#c8642a"/>
+<circle cx="32" cy="205" r="7" fill="#1f5fa8"/><text x="47" y="210">Etkin ocak</text><rect x="195" y="199" width="12" height="12" fill="#c8642a"/><text x="218" y="210">Üretimi sona eren ocak</text>
+</g>
+</svg>

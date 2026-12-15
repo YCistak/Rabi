@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 330" width="620" height="330" font-family="Nunito, sans-serif">
+  <rect width="620" height="330" fill="#ffffff"/>
+  <text x="310" y="27" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Erken Tarım Havzaları ve Doğal Unsurlar (Şematik)</text>
+
+  <rect x="20" y="42" width="580" height="220" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+
+  <g fill="#d9e4f2" stroke="#6b7480" stroke-width="1.4">
+    <polygon points="185,84 200,60 215,84"/>
+    <polygon points="210,84 225,58 240,84"/>
+    <polygon points="235,84 250,62 265,84"/>
+    <polygon points="375,84 390,60 405,84"/>
+    <polygon points="400,84 415,58 430,84"/>
+    <polygon points="425,84 440,62 455,84"/>
+  </g>
+  <text x="225" y="100" text-anchor="middle" font-size="13" fill="#6b7480">Yüksek Dağlık Kuşak</text>
+  <text x="415" y="100" text-anchor="middle" font-size="13" fill="#6b7480">Yüksek Dağlık Kuşak</text>
+
+  <g fill="#fbe6d6" stroke="#c8642a" stroke-width="1.8">
+    <ellipse cx="95" cy="196" rx="52" ry="28"/>
+    <ellipse cx="235" cy="182" rx="64" ry="30"/>
+    <ellipse cx="385" cy="196" rx="54" ry="28"/>
+    <ellipse cx="520" cy="184" rx="58" ry="30"/>
+  </g>
+
+  <g fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linecap="round">
+    <path d="M 95 244 C 88 216 102 182 95 154"/>
+    <path d="M 192 146 C 212 168 232 188 268 218"/>
+    <path d="M 218 140 C 238 160 254 182 268 218"/>
+    <path d="M 405 152 C 392 178 380 206 368 242"/>
+    <path d="M 472 176 C 498 166 524 196 568 182"/>
+  </g>
+
+  <text x="95" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Nil Vadisi</text>
+  <text x="235" y="234" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Bereketli Hilal</text>
+  <text x="385" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">İndus Vadisi</text>
+  <text x="520" y="234" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Sarı Irmak</text>
+  <text x="520" y="252" text-anchor="middle" font-size="13" fill="#222222">Havzası</text>
+
+  <rect x="20" y="274" width="580" height="40" rx="6" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <ellipse cx="52" cy="294" rx="14" ry="8" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="74" y="299" font-size="13" fill="#222222">Erken tarım havzası</text>
+
+  <line x1="215" y1="294" x2="245" y2="294" stroke="#1f5fa8" stroke-width="2" stroke-linecap="round"/>
+  <text x="253" y="299" font-size="13" fill="#222222">Başlıca akarsu</text>
+
+  <polygon points="392,302 402,285 412,302" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.4"/>
+  <text x="420" y="299" font-size="13" fill="#222222">Yüksek dağlık alan</text>
+</svg>

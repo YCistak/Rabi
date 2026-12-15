@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 174" width="640" height="174" font-family="Nunito, sans-serif">
+  <rect width="640" height="174" fill="#ffffff"/>
+  <text x="24" y="29" font-size="16" font-weight="700" fill="#222222">Roma ve Doğu Roma · Seçili gelişmeler</text>
+  <line x1="29" y1="81" x2="610" y2="81" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="602,75 610,81 602,87" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="82" cy="81" r="4"/>
+    <circle cx="366" cy="81" r="4"/>
+    <circle cx="552" cy="81" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" font-weight="700" fill="#222222">
+    <text x="82" y="65">395</text>
+    <text x="366" y="65">476</text>
+    <text x="552" y="65">529</text>
+  </g>
+  <g text-anchor="middle" font-size="14" fill="#222222">
+    <text x="82" y="111">Roma İmparatorluğu</text>
+    <text x="82" y="131">ikiye ayrıldı.</text>
+    <text x="366" y="111">Batı Roma</text>
+    <text x="366" y="131">yıkıldı.</text>
+    <text x="552" y="111">Doğu Roma’da hukuk</text>
+    <text x="552" y="131">derlemesinin ilk bölümü</text>
+    <text x="552" y="151">yayımlandı.</text>
+  </g>
+</svg>

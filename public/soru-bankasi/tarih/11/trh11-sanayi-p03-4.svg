@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 624 204" width="624" height="204" font-family="Nunito, sans-serif">
+  <rect width="624" height="204" fill="#ffffff"/>
+  <text x="20" y="29" font-size="19" font-weight="700" fill="#222222">XIX. yüzyılda bir tuğla sevkiyatı</text>
+  <text x="20" y="51" font-size="14" fill="#6b7480">Temsili sıra. Zaman aralıkları ölçekli değildir.</text>
+  <line x1="22" y1="80" x2="602" y2="80" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="592,74 602,80 592,86" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#eef5fb">
+    <rect x="20" y="104" width="136" height="77" rx="4"/>
+    <rect x="169" y="104" width="136" height="77" rx="4"/>
+    <rect x="318" y="104" width="136" height="77" rx="4"/>
+    <rect x="467" y="104" width="136" height="77" rx="4"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.5">
+    <line x1="88" y1="80" x2="88" y2="104"/>
+    <line x1="237" y1="80" x2="237" y2="104"/>
+    <line x1="386" y1="80" x2="386" y2="104"/>
+    <line x1="535" y1="80" x2="535" y2="104"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="88" cy="80" r="4"/>
+    <circle cx="237" cy="80" r="4"/>
+    <circle cx="386" cy="80" r="4"/>
+    <circle cx="535" cy="80" r="4"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="14">
+    <text x="88" y="126"><tspan x="88">Şantiye taşıma</tspan><tspan x="88" dy="19">bedeli yüzünden</tspan><tspan x="88" dy="19">alımdan vazgeçer.</tspan></text>
+    <text x="237" y="136"><tspan x="237">Yük demiryolu</tspan><tspan x="237" dy="19">açılır.</tspan></text>
+    <text x="386" y="126"><tspan x="386">Tuğla başına</tspan><tspan x="386" dy="19">taşıma bedeli</tspan><tspan x="386" dy="19">düşer.</tspan></text>
+    <text x="535" y="136"><tspan x="535">Şantiye ilk</tspan><tspan x="535" dy="19">siparişini verir.</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="300" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">Eski Çağ'da Yönetim Merkezi ve Çevre Bölgeleri (Şematik)</text>
+  <rect x="20" y="40" width="560" height="252" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+
+  <rect x="21" y="214" width="558" height="77" fill="#eef5fb"/>
+  <path d="M 20 214 Q 160 206 300 214 T 580 212" fill="none" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="86" y="260" text-anchor="middle" font-size="14" fill="#1f5fa8">Deniz</text>
+
+  <text x="330" y="152" text-anchor="middle" font-size="13" fill="#6b7480">Düz Ova</text>
+  <text x="410" y="94" text-anchor="middle" font-size="13" fill="#6b7480">Sarp Dağ Kuşağı</text>
+  <text x="108" y="76" text-anchor="middle" font-size="13" fill="#c8642a">Zorlu Dağ Geçidi</text>
+
+  <polygon points="34,128 54,102 74,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="74,128 94,102 114,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="114,128 134,102 154,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+
+  <polygon points="244,128 264,102 284,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="284,128 304,102 324,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="324,128 344,102 364,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="364,128 384,102 404,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="404,128 424,102 444,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="444,128 464,102 484,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="484,128 504,102 524,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="524,128 544,102 564,128" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+
+  <path d="M 170 158 L 170 132 L 204 118 L 182 96 L 222 75" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="6,4"/>
+
+  <line x1="186" y1="174" x2="441" y2="174" stroke="#1f5fa8" stroke-width="2.5"/>
+  <text x="315" y="194" text-anchor="middle" font-size="13" fill="#1f5fa8">Düzenli Kara Yolu</text>
+
+  <line x1="182" y1="186" x2="204" y2="211" stroke="#1f5fa8" stroke-width="1.8"/>
+  <circle cx="204" cy="211" r="3" fill="#1f5fa8"/>
+  <path d="M 204 211 Q 252 254 316 254" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="244" y="272" text-anchor="middle" font-size="13" fill="#1f5fa8">Deniz Yolu</text>
+
+  <ellipse cx="380" cy="254" rx="64" ry="24" fill="#ffffff" stroke="#6b7480" stroke-width="1.6"/>
+  <circle cx="348" cy="254" r="13" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="348" y="259" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">S</text>
+  <text x="398" y="259" text-anchor="middle" font-size="13" fill="#6b7480">Ada</text>
+
+  <circle cx="170" cy="174" r="16" fill="#1f5fa8" stroke="#222222" stroke-width="1.8"/>
+  <text x="170" y="179" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">T</text>
+  <text x="134" y="179" text-anchor="end" font-size="13" font-weight="700" fill="#222222">Merkez</text>
+
+  <circle cx="455" cy="174" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="455" y="179" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">P</text>
+
+  <circle cx="235" cy="68" r="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="235" y="73" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">R</text>
+
+  <rect x="20" y="302" width="560" height="46" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <circle cx="38" cy="325" r="6" fill="#1f5fa8" stroke="#222222" stroke-width="1.2"/>
+  <text x="50" y="330" font-size="13" fill="#222222">Merkez</text>
+
+  <circle cx="118" cy="325" r="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="130" y="330" font-size="13" fill="#222222">Bölge</text>
+
+  <line x1="184" y1="325" x2="210" y2="325" stroke="#1f5fa8" stroke-width="2.5"/>
+  <text x="218" y="330" font-size="13" fill="#222222">Kara yolu</text>
+
+  <line x1="294" y1="325" x2="320" y2="325" stroke="#c8642a" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="328" y="330" font-size="13" fill="#222222">Dağ geçidi</text>
+
+  <line x1="412" y1="325" x2="438" y2="325" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="446" y="330" font-size="13" fill="#222222">Deniz yolu</text>
+
+  <polygon points="524,331 531,318 538,331" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="544" y="330" font-size="13" fill="#222222">Dağ</text>
+</svg>

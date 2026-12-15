@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 290" width="540" height="290" font-family="Nunito, sans-serif">
+  <rect width="540" height="290" fill="#ffffff"/>
+  <g fill="#222222" text-anchor="middle" font-size="14">
+    <text x="510" y="19">Kuzey</text>
+    <path d="M510 24 L505 36 L510 33 L515 36 Z"/>
+  </g>
+  <text x="24" y="30" font-size="18" fill="#222222">Önceki minibüs hatları</text>
+  <path d="M78 76 L250 142 L424 208" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <path d="M78 208 L250 142 L424 76" fill="none" stroke="#c8642a" stroke-width="2" stroke-dasharray="7 4"/>
+  <g fill="#ffffff" stroke="#222222" stroke-width="1.6">
+    <circle cx="78" cy="76" r="5"/><circle cx="78" cy="208" r="5"/>
+    <circle cx="250" cy="142" r="6"/>
+    <circle cx="424" cy="76" r="5"/><circle cx="424" cy="208" r="5"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="53" y="82">A</text><text x="53" y="214">B</text>
+    <text x="244" y="126">D</text>
+    <text x="438" y="82">P</text><text x="438" y="214">F</text>
+    <text x="250" y="60" text-anchor="middle">A’dan P’ye alışverişe</text>
+    <text x="250" y="228" text-anchor="middle">B’den F’ye fabrikada çalışmaya</text>
+  </g>
+  <g stroke-width="2">
+    <path d="M110 263 h40" stroke="#1f5fa8"/>
+    <path d="M287 263 h40" stroke="#c8642a" stroke-dasharray="7 4"/>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="159" y="268">Birinci hat</text><text x="336" y="268">İkinci hat</text>
+  </g>
+</svg>

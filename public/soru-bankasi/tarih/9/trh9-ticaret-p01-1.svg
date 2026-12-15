@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 360" width="620" height="360" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-gri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="ok-turuncu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+  </defs>
+  <rect width="620" height="360" fill="#ffffff"/>
+  <text x="310" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Orta Çağ Ana Ticaret Yolları (Şematik Harita)</text>
+
+  <g>
+    <rect x="450" y="60" width="148" height="48" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+    <text x="524" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Sibirya ve</text>
+    <text x="524" y="98" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Kuzey Bozkırları</text>
+
+    <rect x="240" y="64" width="144" height="40" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+    <text x="312" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Karadeniz Kuzeyi</text>
+
+    <rect x="28" y="64" width="132" height="40" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+    <text x="94" y="89" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Doğu Avrupa</text>
+
+    <line x1="450" y1="84" x2="388" y2="84" stroke="#6b7480" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ok-gri)"/>
+    <line x1="240" y1="84" x2="164" y2="84" stroke="#6b7480" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ok-gri)"/>
+  </g>
+
+  <g>
+    <rect x="25" y="160" width="92" height="86" rx="10" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.8"/>
+    <text x="71" y="199" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Akdeniz</text>
+    <text x="71" y="217" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Havzası</text>
+
+    <rect x="155" y="152" width="85" height="40" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="197" y="177" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Anadolu</text>
+
+    <rect x="275" y="152" width="70" height="40" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="310" y="177" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">İran</text>
+
+    <rect x="380" y="152" width="98" height="40" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="429" y="177" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Orta Asya</text>
+
+    <rect x="518" y="152" width="80" height="40" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+    <text x="558" y="177" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Çin</text>
+
+    <line x1="518" y1="172" x2="482" y2="172" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+    <line x1="380" y1="172" x2="349" y2="172" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+    <line x1="275" y1="172" x2="244" y2="172" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+    <line x1="155" y1="178" x2="121" y2="178" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  </g>
+
+  <g>
+    <rect x="485" y="240" width="113" height="40" rx="8" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+    <text x="541" y="265" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Hindistan</text>
+
+    <rect x="315" y="240" width="130" height="40" rx="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="380" y="265" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Hint Okyanusu</text>
+
+    <rect x="155" y="236" width="120" height="48" rx="8" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+    <text x="215" y="256" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">Kızıldeniz</text>
+    <text x="215" y="274" text-anchor="middle" font-size="13" font-weight="600" fill="#222222">ve Mısır</text>
+
+    <line x1="485" y1="260" x2="449" y2="260" stroke="#c8642a" stroke-width="2.2" marker-end="url(#ok-turuncu)"/>
+    <line x1="315" y1="260" x2="279" y2="260" stroke="#c8642a" stroke-width="2.2" marker-end="url(#ok-turuncu)"/>
+    <path d="M 155 256 L 136 256 L 136 228 L 121 228" fill="none" stroke="#c8642a" stroke-width="2.2" marker-end="url(#ok-turuncu)"/>
+  </g>
+
+  <g>
+    <rect x="25" y="306" width="573" height="40" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1"/>
+    <line x1="38" y1="326" x2="66" y2="326" stroke="#6b7480" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="73" y="331" font-size="13" fill="#222222">Kürk Yolu (Kara)</text>
+
+    <line x1="196" y1="326" x2="224" y2="326" stroke="#1f5fa8" stroke-width="2.2"/>
+    <text x="231" y="331" font-size="13" fill="#222222">İpek Yolu (Kara)</text>
+
+    <line x1="354" y1="326" x2="382" y2="326" stroke="#c8642a" stroke-width="2.2"/>
+    <text x="389" y="331" font-size="13" fill="#222222">Baharat Yolu (Deniz ağırlıklı)</text>
+  </g>
+</svg>

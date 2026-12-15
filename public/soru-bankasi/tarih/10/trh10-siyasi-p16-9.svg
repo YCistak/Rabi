@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 300" width="530" height="300" font-family="Nunito, sans-serif">
+  <rect width="530" height="300" fill="#ffffff"/>
+  <rect x="24" y="20" width="482" height="260" rx="8" fill="#eef5fb"/>
+  <line x1="130" y1="51" x2="130" y2="250" stroke="#1f5fa8" stroke-width="1.8"/>
+  <polygon points="125,248 135,248 130,257" fill="#1f5fa8"/>
+  <g fill="#1f5fa8">
+    <circle cx="130" cy="56" r="4"/>
+    <circle cx="130" cy="99" r="4"/>
+    <circle cx="130" cy="142" r="4"/>
+    <circle cx="130" cy="185" r="4"/>
+    <circle cx="130" cy="228" r="4"/>
+  </g>
+  <g fill="#222222" font-size="18">
+    <text x="108" y="62" text-anchor="end">1645</text>
+    <text x="108" y="105" text-anchor="end">1663</text>
+    <text x="108" y="148" text-anchor="end">1664</text>
+    <text x="108" y="191" text-anchor="end">1669</text>
+    <text x="108" y="234" text-anchor="end">1672</text>
+    <text x="152" y="62">Girit seferinin başlaması</text>
+    <text x="152" y="105">Uyvar'ın alınması</text>
+    <text x="152" y="148">Vasvar Antlaşması</text>
+    <text x="152" y="191">Kandiye'nin teslimi</text>
+    <text x="152" y="234">Bucaş Antlaşması</text>
+  </g>
+</svg>

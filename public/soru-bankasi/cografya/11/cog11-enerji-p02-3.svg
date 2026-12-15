@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 288" width="600" height="288" font-family="Nunito, sans-serif">
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker></defs>
+<rect width="600" height="288" fill="white"/>
+<text x="300" y="24" text-anchor="middle" font-size="18" fill="#222222">Rüzgâr ölçüm sahaları</text>
+<rect x="32" y="46" width="494" height="174" rx="10" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/><circle cx="105" cy="78" r="4" fill="#222222"/><text x="105" y="100" text-anchor="middle" font-size="15" fill="#222222">K · 5 / 0</text><circle cx="267" cy="78" r="4" fill="#222222"/><text x="267" y="100" text-anchor="middle" font-size="15" fill="#222222">L · 9 / 8</text><circle cx="435" cy="83" r="4" fill="#222222"/><text x="435" y="105" text-anchor="middle" font-size="15" fill="#222222">M · 7 / 0</text><circle cx="180" cy="160" r="4" fill="#222222"/><text x="180" y="182" text-anchor="middle" font-size="15" fill="#222222">N · 8 / 3</text><circle cx="360" cy="166" r="4" fill="#222222"/><text x="360" y="188" text-anchor="middle" font-size="15" fill="#222222">P · 6 / 0</text>
+<line x1="565" y1="83" x2="565" y2="54" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/><text x="565" y="48" text-anchor="middle" font-size="13" fill="#222222">Kuzey</text>
+<text x="300" y="248" text-anchor="middle" font-size="14" fill="#222222">Nokta: ölçüm sahası     Değerler: ortalama hız (m/s) / türbin sayısı</text>
+<text x="300" y="275" text-anchor="middle" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

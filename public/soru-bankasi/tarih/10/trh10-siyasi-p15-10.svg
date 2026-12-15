@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 244" width="420" height="244" font-family="Nunito, sans-serif">
+  <rect width="420" height="244" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6">
+    <rect x="156" y="18" width="108" height="39" rx="5"/>
+    <rect x="156" y="108" width="108" height="42" rx="5"/>
+    <rect x="20" y="108" width="103" height="42" rx="5"/>
+    <rect x="156" y="192" width="108" height="39" rx="5"/>
+  </g>
+  <g fill="none" stroke-width="1.8">
+    <line x1="210" y1="57" x2="210" y2="108" stroke="#1f5fa8"/>
+    <line x1="123" y1="129" x2="156" y2="129" stroke="#1f5fa8"/>
+    <line x1="264" y1="129" x2="388" y2="129" stroke="#1f5fa8"/>
+    <line x1="210" y1="150" x2="210" y2="192" stroke="#c8642a" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="210" y="43" text-anchor="middle">Budin</text>
+    <text x="210" y="135" text-anchor="middle">Belgrad</text>
+    <text x="71" y="135" text-anchor="middle">Sava hattı</text>
+    <text x="210" y="217" text-anchor="middle">Balkanlar</text>
+    <text x="222" y="89">Tuna hattı</text>
+    <text x="289" y="117">Tuna hattı</text>
+    <text x="222" y="177">Kara yolu</text>
+  </g>
+</svg>

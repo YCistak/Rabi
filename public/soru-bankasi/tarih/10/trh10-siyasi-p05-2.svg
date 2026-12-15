@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 190" width="620" height="190" font-family="Nunito, sans-serif">
+  <rect width="620" height="190" fill="#ffffff"/>
+  <g fill="none" stroke="#6b7480" stroke-width="2">
+    <line x1="25" y1="94" x2="595" y2="94"/>
+    <polyline points="587,88 595,94 587,100"/>
+    <line x1="65" y1="94" x2="65" y2="113"/>
+    <line x1="340" y1="75" x2="340" y2="94"/>
+    <line x1="351" y1="94" x2="351" y2="113"/>
+    <line x1="406" y1="75" x2="406" y2="94"/>
+    <line x1="560" y1="94" x2="560" y2="113"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="65" cy="94" r="4"/>
+    <circle cx="340" cy="94" r="4"/>
+    <circle cx="351" cy="94" r="4"/>
+    <circle cx="406" cy="94" r="4"/>
+    <circle cx="560" cy="94" r="4"/>
+  </g>
+  <g fill="#222222" text-anchor="middle" font-size="14">
+    <g font-weight="700">
+      <text x="65" y="132">1638</text>
+      <text x="340" y="31">1663</text>
+      <text x="351" y="132">1664</text>
+      <text x="406" y="31">1669</text>
+      <text x="560" y="132">1683</text>
+    </g>
+    <text x="65" y="151"><tspan x="65">Bağdat’ın</tspan><tspan x="65" dy="18">geri alınması</tspan></text>
+    <text x="340" y="50"><tspan x="340">Uyvar’ın</tspan><tspan x="340" dy="18">alınması</tspan></text>
+    <text x="351" y="151"><tspan x="351">Vasvar</tspan><tspan x="351" dy="18">Antlaşması</tspan></text>
+    <text x="406" y="50"><tspan x="406">Kandiye’nin</tspan><tspan x="406" dy="18">alınması</tspan></text>
+    <text x="560" y="151"><tspan x="560">II. Viyana</tspan><tspan x="560" dy="18">Kuşatması</tspan></text>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+[
+  { "metin": "Türkçe 20D 5Y matematik 20D 10Y", "kip": "deneme", "sablon": "tyt",
+    "deneme": [{ "dersId": "turkce", "dogru": 20, "yanlis": 5 }, { "dersId": "matematik", "dogru": 20, "yanlis": 10 }],
+    "not": "Emre'nin arkadaşı: D/Y kısaltması" },
+  { "metin": "türkçe 20d matematik 20y", "kip": "deneme", "sablon": "tyt",
+    "deneme": [{ "dersId": "turkce", "dogru": 20, "yanlis": 0 }, { "dersId": "matematik", "dogru": 0, "yanlis": 20 }],
+    "not": "tek sonuç söylenen ders: diğeri 0" },
+  { "metin": "matematik 30 soru 25D 5Y", "kip": "soru",
+    "sorular": [{ "ders": "Matematik", "toplam": 30, "dogru": 25, "yanlis": 5 }] }
+]

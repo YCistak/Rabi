@@ -169,7 +169,7 @@ export function YanlisBankaEkrani({
         />
       ) : (
         <>
-          <div className="mb-3 flex gap-1 rounded-[14px] bg-muted p-1" role="tablist">
+          <div className="mb-3 flex gap-1 rounded-[14px] bg-muted p-1" role="group" aria-label="Soru durumu">
             <SegmentDugmesi
               secili={sekme === 'bekleyen'}
               sayi={ozet.bekleyen}
@@ -275,8 +275,7 @@ function SegmentDugmesi({
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={secili}
+      aria-pressed={secili}
       onClick={onClick}
       className={cn(
         'flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-[11px] text-sm font-extrabold transition-[background-color,box-shadow] duration-200',

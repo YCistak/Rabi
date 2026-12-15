@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 240" width="440" height="240" font-family="Nunito, sans-serif">
+  <rect width="440" height="240" fill="#ffffff"/>
+  <rect x="22" y="27" width="288" height="185" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="310" y="27" width="108" height="185" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <line x1="22" y1="63" x2="310" y2="63" stroke="#1f5fa8" stroke-width="2"/>
+  <circle cx="125" cy="63" r="4" fill="#c8642a"/>
+  <circle cx="310" cy="126" r="4" fill="#c8642a"/>
+  <g fill="#222222" font-size="16">
+    <text x="40" y="51">Tuna</text>
+    <text x="125" y="88" text-anchor="middle">Niğbolu</text>
+    <text x="295" y="131" text-anchor="end">Varna</text>
+    <text x="166" y="177" text-anchor="middle">Balkanlar</text>
+    <text x="364" y="131" text-anchor="middle">Karadeniz</text>
+  </g>
+</svg>

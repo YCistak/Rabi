@@ -236,6 +236,35 @@ export function denemeArtir(liste: HataBildirimi[], kimlikler: string[]): HataBi
   return liste.map((b) => (kume.has(b.kimlik) ? { ...b, denemeSayisi: b.denemeSayisi + 1 } : b))
 }
 
+/** Geç dönen sonuç, sonradan düzenlenen aynı kimliğe uygulanmaz. */
+export function gonderimSonucunuIsle(
+  liste: HataBildirimi[],
+  gonderimeCikan: readonly HataBildirimi[],
+  gonderilen: readonly string[],
+  basarisiz: readonly string[],
+): HataBildirimi[] {
+  const cikmis = new Map(gonderimeCikan.map((bildirim) => [bildirim.kimlik, bildirim]))
+  const tamam = new Set(gonderilen)
+  const tekrar = new Set(basarisiz)
+  let degisti = false
+  const sonuc = liste.map((bildirim) => {
+    const eski = cikmis.get(bildirim.kimlik)
+    if (!eski || bildirim.gonderildi || bildirim.tarih !== eski.tarih
+      || bildirim.oyun !== eski.oyun || bildirim.soruMetni !== eski.soruMetni
+      || bildirim.cevapMetni !== eski.cevapMetni || sebepMetni(bildirim) !== sebepMetni(eski)) return bildirim
+    if (tamam.has(bildirim.kimlik)) {
+      degisti = true
+      return { ...bildirim, gonderildi: true }
+    }
+    if (tekrar.has(bildirim.kimlik)) {
+      degisti = true
+      return { ...bildirim, denemeSayisi: bildirim.denemeSayisi + 1 }
+    }
+    return bildirim
+  })
+  return degisti ? sonuc : liste
+}
+
 /** Bekleyen bildirim sayısı — Ayarlar'da gösteriliyor. */
 export function bekleyenSayisi(liste: HataBildirimi[]): number {
   return liste.filter((b) => !b.gonderildi).length

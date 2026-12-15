@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 248" width="480" height="248" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <polygon points="0,0 8,4 0,8" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="480" height="248" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="18" y="38" width="129" height="155" rx="6"/>
+    <rect x="160" y="38" width="302" height="155" rx="6"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="82" y="62">Rumeli</text>
+    <text x="311" y="62">Anadolu</text>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="2" fill="none" marker-end="url(#ok)">
+    <path d="M102 127 H214"/>
+    <path d="M258 121 L357 93"/>
+    <path d="M258 133 L357 158"/>
+  </g>
+  <circle cx="82" cy="127" r="18" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="238" cy="127" r="18" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="362" y="72" width="38" height="36" rx="4" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <rect x="362" y="146" width="38" height="36" rx="4" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <g fill="#222222" font-size="18" text-anchor="middle">
+    <text x="82" y="133">K</text>
+    <text x="238" y="133">L</text>
+    <text x="381" y="96">M</text>
+    <text x="381" y="170">N</text>
+  </g>
+  <circle cx="41" cy="222" r="7" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <circle cx="173" cy="222" r="7" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="307" y="215" width="14" height="14" rx="2" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <g fill="#222222" font-size="15">
+    <text x="54" y="227">Çıkış alanı</text>
+    <text x="186" y="227">Geçiş noktası</text>
+    <text x="328" y="227">İskân alanı</text>
+  </g>
+</svg>

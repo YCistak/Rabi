@@ -7,6 +7,7 @@ import { Rabi } from '@/components/maskot/rabi'
 import { denemeOzeti, netYaz } from '@/lib/hesap'
 import {
   denemeKarsilastir,
+  karsilastirmaSirasi,
   farkYaz,
   ilerleyenDersler,
   istatistikOzeti,
@@ -99,7 +100,7 @@ export function IstatistikEkrani({
 
   const karsilastirma = useMemo(() => {
     if (!sablon || secili.length !== 2) return null
-    const [x, y] = secili.map((id) => sablonDenemeleri.find((d) => d.id === id))
+    const [x, y] = karsilastirmaSirasi(sablonDenemeleri, secili)
     return x && y ? denemeKarsilastir(x, y, sablon) : null
   }, [sablon, sablonDenemeleri, secili])
 
@@ -539,10 +540,7 @@ function SecimSayfasi({
 }) {
   const hazir = secili.length === 2
   // Rozet seçim sırasını değil tarihi söylüyor: karşılaştırmada A hep eski deneme.
-  const seciliSirali = denemeler
-    .filter((d) => secili.includes(d.id))
-    .sort((a, b) => a.tarih.localeCompare(b.tarih))
-    .map((d) => d.id)
+  const seciliSirali = karsilastirmaSirasi(denemeler, secili).map((d) => d.id)
   const liste = [...denemeler].sort((a, b) => b.tarih.localeCompare(a.tarih))
   const netler = useMemo(() => {
     const m = new Map<string, number>()

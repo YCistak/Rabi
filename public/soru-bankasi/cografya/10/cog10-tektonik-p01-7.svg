@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" width="440" height="260" font-family="Nunito, sans-serif">
+  <rect width="440" height="260" fill="#ffffff"/>
+  <rect x="12" y="10" width="416" height="177" fill="#eef5fb"/>
+  <g fill="none" stroke="#222222" stroke-width="2">
+    <path d="M60 177 L98 120 L128 72 L157 19"/>
+    <path d="M221 176 L248 127 L267 87 L300 19"/>
+    <path d="M22 210 H51"/>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="65" cy="152" r="4"/><circle cx="86" cy="151" r="4"/>
+    <circle cx="107" cy="91" r="4"/><circle cx="137" cy="76" r="4"/>
+    <circle cx="135" cy="44" r="4"/><circle cx="220" cy="161" r="4"/>
+    <circle cx="249" cy="141" r="4"/><circle cx="249" cy="108" r="4"/>
+    <circle cx="285" cy="69" r="4"/><circle cx="281" cy="43" r="4"/>
+    <circle cx="114" cy="210" r="4"/>
+  </g>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <polygon points="98,113 105,120 98,127 91,120"/>
+    <polygon points="368,129 375,136 368,143 361,136"/>
+    <polygon points="27,231 34,238 27,245 20,238"/>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="403" y="33" text-anchor="middle">K</text>
+    <path d="M403 60 V38 M398 46 L403 38 L408 46" fill="none" stroke="#222222" stroke-width="1.6"/>
+    <text x="59" y="215">Fay</text>
+    <text x="127" y="215">Deprem merkez üssü</text>
+    <text x="43" y="244">Sıcak su kaynağı</text>
+  </g>
+</svg>

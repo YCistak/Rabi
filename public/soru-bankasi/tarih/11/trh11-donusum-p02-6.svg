@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290" width="400" height="290" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="400" height="290" fill="#ffffff"/>
+  <text x="200" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#222222">Karadeniz’de savaş ve diplomasi</text>
+  <line x1="20" y1="76" x2="380" y2="76" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <g fill="#1f5fa8">
+    <circle cx="70" cy="76" r="4"/>
+    <circle cx="200" cy="76" r="4"/>
+    <circle cx="330" cy="76" r="4"/>
+  </g>
+  <g fill="#eef5fb">
+    <rect x="9" y="93" width="122" height="151" rx="6"/>
+    <rect x="139" y="93" width="122" height="151" rx="6"/>
+    <rect x="269" y="93" width="122" height="151" rx="6"/>
+  </g>
+  <g text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fa8">
+    <text x="70" y="123">1853</text>
+    <text x="200" y="123">1856</text>
+    <text x="330" y="123">1871</text>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="70" y="153"><tspan x="70">Kırım Savaşı</tspan><tspan x="70" dy="22">başladı.</tspan></text>
+    <text x="200" y="153"><tspan x="200">Paris</tspan><tspan x="200" dy="22">Antlaşması</tspan><tspan x="200" dy="22">Karadeniz için</tspan><tspan x="200" dy="22">tarafsızlık kararı</tspan></text>
+    <text x="330" y="153"><tspan x="330">Londra</tspan><tspan x="330" dy="22">Konferansı</tspan><tspan x="330" dy="22">Tarafsızlık hükmü</tspan><tspan x="330" dy="22">kaldırıldı.</tspan></text>
+  </g>
+  <text x="200" y="270" text-anchor="middle" font-size="16" fill="#222222">Aralıklar ölçekli değildir.</text>
+</svg>

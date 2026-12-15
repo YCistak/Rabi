@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 285" width="550" height="285" font-family="Nunito, sans-serif">
+<rect width="550" height="285" fill="#ffffff"/>
+<path d="M42 158 Q110 127 166 130 Q188 93 252 74 L300 49 L321 65 Q306 90 269 113 Q308 119 351 95 L390 93 Q345 130 299 143 Q207 151 136 172 L49 184 Z" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.3"/>
+<circle cx="204" cy="133" r="3.5" fill="#222222"/><text x="211" y="128" font-size="16" fill="#222222">Sera</text>
+<circle cx="66" cy="79" r="3.5" fill="#222222"/><text x="73" y="74" font-size="16" fill="#222222">Arılıklar</text>
+<circle cx="356" cy="60" r="3.5" fill="#222222"/><text x="363" y="55" font-size="16" fill="#222222">Fidanlık</text>
+<circle cx="98" cy="207" r="3.5" fill="#222222"/><text x="105" y="202" font-size="16" fill="#222222">Tahıl tarlası</text>
+<circle cx="358" cy="165" r="3.5" fill="#222222"/><text x="365" y="160" font-size="16" fill="#222222">Meyve bahçesi</text>
+<path d="M32 226 H52 V242 H32 Z" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.3"/>
+<text x="65" y="240" font-size="15" fill="#222222">Göl dolduğunda su altında kalacak alan</text>
+<text x="512" y="45" font-size="16" fill="#222222">K</text>
+<path d="M518 83 V53 M512 62 L518 53 L524 62" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="30" y="271" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

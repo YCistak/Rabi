@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 170" width="600" height="170" font-family="Nunito, sans-serif">
+  <rect width="600" height="170" fill="#ffffff"/>
+  <line x1="30" y1="60" x2="566" y2="60" stroke="#6b7480" stroke-width="2"/>
+  <polygon points="566,55 576,60 566,65" fill="#6b7480"/>
+  <text x="90" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fa8">1789</text>
+  <circle cx="90" cy="60" r="5" fill="#1f5fa8"/>
+  <text x="90" y="88" text-anchor="middle" font-size="17" fill="#222222"><tspan x="90" dy="0">İnsan ve Yurttaş</tspan><tspan x="90" dy="21">Hakları Bildirisi</tspan></text>
+  <text x="232" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fa8">1791</text>
+  <circle cx="232" cy="60" r="5" fill="#1f5fa8"/>
+  <text x="232" y="88" text-anchor="middle" font-size="17" fill="#222222"><tspan x="232" dy="0">Anayasal</tspan><tspan x="232" dy="21">monarşi</tspan></text>
+  <text x="370" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fa8">1792</text>
+  <circle cx="370" cy="60" r="5" fill="#1f5fa8"/>
+  <text x="370" y="88" text-anchor="middle" font-size="17" fill="#222222"><tspan x="370" dy="0">Cumhuriyet</tspan><tspan x="370" dy="21">ilanı</tspan></text>
+  <text x="510" y="38" text-anchor="middle" font-size="19" font-weight="700" fill="#1f5fa8">1804</text>
+  <circle cx="510" cy="60" r="5" fill="#1f5fa8"/>
+  <text x="510" y="88" text-anchor="middle" font-size="17" fill="#222222"><tspan x="510" dy="0">İmparatorluğa</tspan><tspan x="510" dy="21">geçiş</tspan></text>
+  <text x="300" y="153" text-anchor="middle" font-size="14" fill="#6b7480">Yıl aralıkları ölçekli değildir.</text>
+</svg>

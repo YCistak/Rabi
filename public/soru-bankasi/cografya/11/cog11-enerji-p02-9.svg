@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 288" width="600" height="288" font-family="Nunito, sans-serif">
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker></defs>
+<rect width="600" height="288" fill="white"/>
+<text x="300" y="24" text-anchor="middle" font-size="18" fill="#222222">Sera çevresindeki jeotermal kuyular</text>
+<rect x="32" y="46" width="494" height="174" rx="10" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/><circle cx="93" cy="89" r="4" fill="#222222"/><text x="93" y="111" text-anchor="middle" font-size="15" fill="#222222">M · 82 / 7</text><circle cx="207" cy="90" r="4" fill="#222222"/><text x="207" y="112" text-anchor="middle" font-size="15" fill="#222222">N · 61 / 2</text><circle cx="350" cy="88" r="4" fill="#222222"/><text x="350" y="110" text-anchor="middle" font-size="15" fill="#222222">K · 58 / 1</text><circle cx="159" cy="167" r="4" fill="#222222"/><text x="159" y="189" text-anchor="middle" font-size="15" fill="#222222">P · 65 / 5</text><circle cx="410" cy="168" r="4" fill="#222222"/><text x="410" y="190" text-anchor="middle" font-size="15" fill="#222222">L · 68 / 3</text><circle cx="289" cy="136" r="4" fill="#222222"/><text x="289" y="158" text-anchor="middle" font-size="15" fill="#222222">Seralar</text>
+<line x1="565" y1="83" x2="565" y2="54" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/><text x="565" y="48" text-anchor="middle" font-size="13" fill="#222222">Kuzey</text>
+<text x="300" y="248" text-anchor="middle" font-size="14" fill="#222222">Kuyularda verilen değerler: su sıcaklığı (°C) / seralara uzaklık (km)</text>
+<text x="300" y="275" text-anchor="middle" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

@@ -6,6 +6,7 @@ import { oyunBul, type DersId } from '@/lib/oyunlar/tanim'
 import {
   bankaCevabiMetni,
   bankaDagilimi,
+  etkinBankaSuzgeci,
   bankaSorusuMetni,
   bankaSuz,
   OYUN_KIMLIKLERI,
@@ -104,8 +105,12 @@ export function OyunBankasiEkrani({
   bildir: BildirimKolu
   demoVeri?: boolean
 }) {
-  const [suzgec, setSuzgec] = useState<Suzgec>('tumu')
+  const [secilenSuzgec, setSuzgec] = useState<Suzgec>('tumu')
   const dagilim = useMemo(() => bankaDagilimi(banka), [banka])
+  const suzgec = etkinBankaSuzgeci(secilenSuzgec, dagilim)
+  useEffect(() => {
+    if (secilenSuzgec !== suzgec) setSuzgec(suzgec)
+  }, [secilenSuzgec, suzgec])
   const gorunen = useMemo(() => bankaSuz(banka, suzgec), [banka, suzgec])
 
   if (banka.length === 0) {

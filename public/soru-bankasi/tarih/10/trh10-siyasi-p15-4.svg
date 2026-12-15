@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 222" width="420" height="222" font-family="Nunito, sans-serif">
+  <rect width="420" height="222" fill="#ffffff"/>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6">
+    <rect x="18" y="29" width="116" height="48" rx="5"/>
+    <rect x="18" y="145" width="116" height="48" rx="5"/>
+    <rect x="169" y="29" width="96" height="48" rx="5"/>
+    <rect x="169" y="145" width="96" height="48" rx="5"/>
+    <rect x="300" y="80" width="105" height="62" rx="5"/>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.8">
+    <line x1="134" y1="53" x2="169" y2="53"/>
+    <line x1="134" y1="169" x2="169" y2="169"/>
+    <polyline points="265,53 283,53 283,99 300,99"/>
+    <polyline points="265,169 283,169 283,123 300,123"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="76" y="59">Tuna hattı</text>
+    <text x="76" y="175">Dinyester hattı</text>
+    <text x="217" y="59">Kili</text>
+    <text x="217" y="175">Akkerman</text>
+    <text x="352" y="117">Karadeniz</text>
+  </g>
+</svg>

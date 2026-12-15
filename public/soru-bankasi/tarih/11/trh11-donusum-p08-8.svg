@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 624 190" width="624" height="190" font-family="Nunito, sans-serif">
+  <rect width="624" height="190" fill="#ffffff"/>
+  <text x="24" y="30" font-size="17" font-weight="700" fill="#222222">XIX. yüzyılda Osmanlı-Sırp ilişkileri</text>
+  <line x1="35" y1="87" x2="589" y2="87" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="581,82 589,87 581,92" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="88" cy="87" r="4"/>
+    <circle cx="238" cy="87" r="4"/>
+    <circle cx="388" cy="87" r="4"/>
+    <circle cx="538" cy="87" r="4"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="15">
+    <text x="88" y="70" font-weight="700">1804</text>
+    <text x="238" y="70" font-weight="700">1812</text>
+    <text x="388" y="70" font-weight="700">1830</text>
+    <text x="538" y="70" font-weight="700">1878</text>
+    <text x="88" y="115"><tspan x="88">İlk Sırp</tspan><tspan x="88" dy="19">ayaklanması</tspan></text>
+    <text x="238" y="115"><tspan x="238">Bükreş</tspan><tspan x="238" dy="19">Antlaşması</tspan></text>
+    <text x="388" y="115"><tspan x="388">Sırbistan’a özerklik</tspan><tspan x="388" dy="19">tanınması</tspan></text>
+    <text x="538" y="115"><tspan x="538">Berlin Antlaşması</tspan><tspan x="538" dy="19">Sırbistan’ın</tspan><tspan x="538" dy="19">bağımsızlığı</tspan></text>
+  </g>
+  <text x="24" y="173" font-size="13" fill="#6b7480">Zaman aralıkları ölçekli değildir.</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" font-family="Nunito, sans-serif">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <line x1="43" y1="153" x2="524" y2="153" stroke="#222222" stroke-width="1.6"/>
+  <polygon points="524,149 532,153 524,157" fill="#222222"/>
+  <line x1="62" y1="161" x2="62" y2="145" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="202" y1="161" x2="202" y2="145" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="342" y1="161" x2="342" y2="145" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="482" y1="161" x2="482" y2="145" stroke="#6b7480" stroke-width="1.2"/>
+  <g font-size="14" fill="#222222" text-anchor="middle">
+    <text x="62" y="180">1500</text>
+    <text x="202" y="180">1550</text>
+    <text x="342" y="180">1600</text>
+    <text x="482" y="180">1650</text>
+  </g>
+  <rect x="67" y="17" width="223" height="85" rx="4" fill="#eef5fb"/>
+  <rect x="309" y="17" width="232" height="85" rx="4" fill="#eef5fb"/>
+  <g fill="#222222" font-size="15">
+    <text x="81" y="42" font-weight="700">1530’lar</text>
+    <text x="81" y="64">Fuzûlî</text>
+    <text x="81" y="85">Leylâ ile Mecnun’un aşkı</text>
+    <text x="323" y="42" font-weight="700">XVII. yüzyılın ilk yarısı</text>
+    <text x="323" y="64">Nef‘î</text>
+    <text x="323" y="85">Dönemin kişilerine yönelik yergiler</text>
+  </g>
+  <g fill="none" stroke="#1f5fa8" stroke-width="1.6">
+    <path d="M160 102 V132 M146 132 H174 M146 127 V137 M174 127 V137"/>
+    <path d="M412 102 V132 M342 132 H482 M342 127 V137 M482 127 V137"/>
+  </g>
+</svg>

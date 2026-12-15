@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 310" width="460" height="310" font-family="Nunito, sans-serif">
+  <rect width="460" height="310" fill="#ffffff"/>
+  <text x="28" y="29" font-size="16" font-weight="700" fill="#222222">Anadolu ve çevresindeki denizler</text>
+  <rect x="169" y="46" width="124" height="49" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="85" y="167" width="290" height="63" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <g font-size="16" text-anchor="middle" fill="#222222">
+    <text x="231" y="75">Kırım</text>
+    <text x="230" y="140">Karadeniz</text>
+    <text x="230" y="202">Anadolu</text>
+    <text x="230" y="267">Akdeniz</text>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="248" cy="95" r="5"/>
+    <circle cx="210" cy="230" r="5"/>
+  </g>
+  <g font-size="16" font-weight="700" fill="#222222">
+    <text x="261" y="112">L</text>
+    <text x="194" y="249">K</text>
+  </g>
+  <circle cx="28" cy="290" r="4" fill="#1f5fa8"/>
+  <text x="39" y="295" font-size="13" fill="#222222">Liman</text>
+</svg>

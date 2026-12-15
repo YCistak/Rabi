@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 260" width="620" height="260" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="620" height="260" fill="#ffffff"/>
+  <line x1="36" y1="135" x2="594" y2="135" stroke="#222222" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="48" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">MÖ</text>
+  <text x="572" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">MS</text>
+
+  <line x1="70" y1="129" x2="70" y2="141" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="70" y="158" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 800</text>
+  <line x1="190" y1="129" x2="190" y2="141" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="190" y="158" text-anchor="middle" font-size="13" fill="#6b7480">MÖ 400</text>
+  <line x1="310" y1="123" x2="310" y2="147" stroke="#c8642a" stroke-width="2"/>
+  <text x="310" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">Milat</text>
+  <line x1="430" y1="129" x2="430" y2="141" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="430" y="158" text-anchor="middle" font-size="13" fill="#6b7480">MS 400</text>
+  <line x1="550" y1="129" x2="550" y2="141" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="550" y="158" text-anchor="middle" font-size="13" fill="#6b7480">MS 800</text>
+
+  <line x1="145" y1="76" x2="145" y2="135" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="145" cy="135" r="4.5" fill="#1f5fa8"/>
+  <rect x="35" y="22" width="220" height="54" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="145" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">MÖ 550</text>
+  <text x="145" y="63" text-anchor="middle" font-size="13" fill="#222222">Pers Devleti'nin kuruluşu</text>
+
+  <line x1="247" y1="135" x2="247" y2="188" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="247" cy="135" r="4.5" fill="#1f5fa8"/>
+  <rect x="115" y="188" width="210" height="54" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="220" y="209" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">MÖ 209</text>
+  <text x="220" y="229" text-anchor="middle" font-size="13" fill="#222222">Mete Han'ın tahta çıkışı</text>
+
+  <line x1="423" y1="76" x2="423" y2="135" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="423" cy="135" r="4.5" fill="#1f5fa8"/>
+  <rect x="313" y="22" width="230" height="54" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="428" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">MS 375</text>
+  <text x="428" y="63" text-anchor="middle" font-size="13" fill="#222222">Kavimler Göçü'nün başlaması</text>
+
+  <line x1="476" y1="135" x2="476" y2="188" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="476" cy="135" r="4.5" fill="#1f5fa8"/>
+  <rect x="355" y="188" width="245" height="54" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="477" y="209" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">MS 552</text>
+  <text x="477" y="229" text-anchor="middle" font-size="13" fill="#222222">I. Kök Türk Devleti'nin kuruluşu</text>
+</svg>

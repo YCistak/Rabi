@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 250" width="540" height="250" font-family="Nunito, sans-serif">
+<rect width="540" height="250" fill="#ffffff"/>
+<rect x="15" y="18" width="248" height="155" fill="#dff0dc"/>
+<rect x="263" y="18" width="184" height="155" fill="#d9e4f2"/>
+<rect x="447" y="65" width="76" height="108" fill="#fbe6d6"/>
+<text x="496" y="25" font-size="15" fill="#222222">K</text><path d="M501 51V31m-5 7 5-7 5 7" fill="none" stroke="#222222" stroke-width="2" />
+<text x="32" y="47" font-size="15" fill="#222222">K ülkesi</text>
+<text x="329" y="47" font-size="15" fill="#222222">Deniz</text>
+<text x="30" y="95" font-size="15" fill="#222222">Petrol sahası</text>
+<text x="253" y="95" font-size="15" fill="#222222">P</text>
+<text x="450" y="95" font-size="15" fill="#222222">Alıcı</text>
+<text x="450" y="114" font-size="15" fill="#222222">liman</text>
+<path d="M75 124H260m-9-5 9 5-9 5" fill="none" stroke="#222222" stroke-width="2" />
+<path d="M266 124H441" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="7 5"/>
+<path d="M433 119l9 5-9 5" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<circle cx="75" cy="124" r="5" fill="#222222"/>
+<circle cx="263" cy="124" r="5" fill="#222222"/>
+<circle cx="447" cy="124" r="5" fill="#222222"/>
+<path d="M30 200h32" fill="none" stroke="#222222" stroke-width="2" />
+<text x="72" y="205" font-size="15" fill="#222222">Boru hattı</text>
+<path d="M215 200h35" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="260" y="205" font-size="15" fill="#222222">Tanker rotası</text>
+<text x="448" y="236" font-size="15" fill="#222222">Ölçeksizdir.</text></svg>

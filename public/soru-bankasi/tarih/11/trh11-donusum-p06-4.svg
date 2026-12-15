@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 282" width="520" height="282" font-family="Nunito, sans-serif">
+  <rect width="520" height="282" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M1 1 L7 4 L1 7" fill="none" stroke="#1f5fa8" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="28" y="27" fill="#222222" font-size="16" font-weight="bold">Kırım, Kuzey Dobruca ve Anadolu</text>
+  <text x="28" y="49" fill="#222222" font-size="13">Oklar göç yönünü gösterir · Şematiktir</text>
+  <rect x="308" y="66" width="184" height="60" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="28" y="111" width="225" height="86" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <rect x="308" y="203" width="184" height="60" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <g font-size="16" font-weight="bold" fill="#222222">
+    <text x="322" y="90">Kırım</text>
+    <text x="42" y="136">Kuzey Dobruca</text>
+    <text x="322" y="227">Anadolu</text>
+  </g>
+  <g font-size="14" fill="#222222">
+    <text x="322" y="111">Rusya yönetiminde</text>
+    <text x="42" y="157">İlk göçte Osmanlı yönetiminde</text>
+    <text x="42" y="178">1878’de Romanya’ya bırakıldı</text>
+    <text x="322" y="248">Osmanlı yönetiminde</text>
+  </g>
+  <line x1="307" y1="107" x2="254" y2="138" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#ok)"/>
+  <line x1="253" y1="181" x2="308" y2="218" stroke="#1f5fa8" stroke-width="1.6" marker-end="url(#ok)"/>
+  <text x="264" y="110" fill="#1f5fa8" font-size="14" font-weight="bold">1</text>
+  <text x="284" y="192" fill="#1f5fa8" font-size="14" font-weight="bold">2</text>
+</svg>

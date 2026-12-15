@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="ok-turuncu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+    <marker id="ok-gri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="600" height="340" fill="#ffffff"/>
+  <text x="300" y="28" font-size="15" font-weight="700" text-anchor="middle" fill="#222222">Mevsimlik Yer Değiştirme (Şematik Harita)</text>
+  <line x1="556" y1="68" x2="556" y2="38" stroke="#6b7480" stroke-width="1.8" marker-end="url(#ok-gri)"/>
+  <text x="556" y="28" font-size="13" font-weight="700" text-anchor="middle" fill="#6b7480">K</text>
+  <rect x="165" y="48" width="270" height="72" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="300" y="76" font-size="15" font-weight="700" text-anchor="middle" fill="#1f5fa8">Yüksek Dağ Otlakları (Yaylak)</text>
+  <text x="300" y="100" font-size="13" text-anchor="middle" fill="#222222">Yazın serin, su ve otlak bol</text>
+  <rect x="165" y="196" width="270" height="72" rx="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="300" y="224" font-size="15" font-weight="700" text-anchor="middle" fill="#c8642a">Korunaklı Vadiler (Kışlak)</text>
+  <text x="300" y="248" font-size="13" text-anchor="middle" fill="#222222">Kışın daha ılıman, rüzgâra kapalı</text>
+  <path d="M 165 232 Q 95 158 160 84" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="64" y="152" font-size="13" font-weight="700" text-anchor="middle" fill="#1f5fa8">İlkbahar–Yaz</text>
+  <text x="64" y="170" font-size="13" text-anchor="middle" fill="#222222">yüksek kesime</text>
+  <path d="M 435 84 Q 505 158 440 232" fill="none" stroke="#c8642a" stroke-width="2" marker-end="url(#ok-turuncu)"/>
+  <text x="536" y="152" font-size="13" font-weight="700" text-anchor="middle" fill="#c8642a">Sonbahar–Kış</text>
+  <text x="536" y="170" font-size="13" text-anchor="middle" fill="#222222">vadiye dönüş</text>
+  <line x1="30" y1="286" x2="570" y2="286" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="60" y1="312" x2="96" y2="312" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="108" y="317" font-size="13" fill="#222222">Sıcak dönem hareketi</text>
+  <line x1="320" y1="312" x2="356" y2="312" stroke="#c8642a" stroke-width="2" marker-end="url(#ok-turuncu)"/>
+  <text x="368" y="317" font-size="13" fill="#222222">Soğuk dönem hareketi</text>
+</svg>

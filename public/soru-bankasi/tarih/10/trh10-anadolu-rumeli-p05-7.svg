@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 246" width="440" height="246" font-family="Nunito, sans-serif">
+  <rect width="440" height="246" fill="#ffffff"/>
+  <rect x="20" y="20" width="400" height="206" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="383" y1="85" x2="383" y2="55" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="378,62 383,55 388,62" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#1f5fa8">
+    <circle cx="74" cy="73" r="4"/>
+    <circle cx="149" cy="114" r="4"/>
+    <circle cx="270" cy="187" r="4"/>
+    <circle cx="345" cy="163" r="4"/>
+  </g>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="383" y="47">K</text>
+    <text x="74" y="60">Bursa</text>
+    <text x="149" y="101">Tavşanlı</text>
+    <text x="270" y="209">Beyşehir</text>
+    <text x="345" y="150">Konya</text>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" width="620" height="310" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="620" height="310" fill="#ffffff"/>
+  <text x="310" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Türklerin Batıya İlerleyişinde Üç Dönüm Noktası (Şematik)</text>
+
+  <rect x="40" y="48" width="245" height="44" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="162" y="75" text-anchor="middle" font-size="13" fill="#1f5fa8">Karadeniz</text>
+
+  <rect x="385" y="48" width="64" height="126" rx="18" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="417" y="106" text-anchor="middle" font-size="13" fill="#1f5fa8">Hazar</text>
+  <text x="417" y="124" text-anchor="middle" font-size="13" fill="#1f5fa8">Denizi</text>
+
+  <rect x="40" y="228" width="270" height="40" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.3"/>
+  <text x="175" y="253" text-anchor="middle" font-size="13" fill="#1f5fa8">Akdeniz</text>
+
+  <rect x="40" y="104" width="328" height="114" rx="10" fill="#f8fafc" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="54" y="124" font-size="13" fill="#6b7480">Anadolu</text>
+
+  <rect x="464" y="104" width="132" height="114" rx="10" fill="#f8fafc" stroke="#6b7480" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="530" y="124" text-anchor="middle" font-size="13" fill="#6b7480">Horasan</text>
+
+  <ellipse cx="322" cy="186" rx="16" ry="9" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+  <text x="322" y="210" text-anchor="middle" font-size="13" fill="#6b7480">Van Gölü</text>
+
+  <path d="M 508 172 Q 422 224 345 162" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <path d="M 299 156 Q 210 144 144 166" fill="none" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+
+  <circle cx="530" cy="164" r="20" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="530" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">I</text>
+
+  <circle cx="322" cy="154" r="20" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="322" y="160" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">II</text>
+
+  <circle cx="120" cy="168" r="20" fill="#fbe6d6" stroke="#c8642a" stroke-width="2"/>
+  <text x="120" y="174" text-anchor="middle" font-size="16" font-weight="700" fill="#222222">III</text>
+
+  <text x="530" y="204" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1040</text>
+  <text x="322" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1071</text>
+  <text x="120" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1176</text>
+
+  <circle cx="52" cy="290" r="7" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="66" y="295" font-size="13" fill="#222222">Savaş alanı</text>
+
+  <line x1="245" y1="290" x2="205" y2="290" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="255" y="295" font-size="13" fill="#222222">Batıya ilerleyiş yönü</text>
+
+  <text x="530" y="295" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">Batı ← → Doğu</text>
+</svg>

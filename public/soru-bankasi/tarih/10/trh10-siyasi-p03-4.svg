@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" width="640" height="310" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-koyu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="310" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">1571–1683 Arası Osmanlı Kara ve Deniz Gelişmeleri</text>
+
+  <rect x="18" y="42" width="604" height="102" rx="8" fill="#eef5fb"/>
+  <text x="30" y="61" font-size="13" font-weight="700" fill="#1f5fa8">KARA CEPHELERİ</text>
+
+  <rect x="18" y="168" width="604" height="108" rx="8" fill="#fdf3eb"/>
+  <text x="30" y="266" font-size="13" font-weight="700" fill="#c8642a">AKDENİZ MÜCADELELERİ</text>
+
+  <line x1="28" y1="156" x2="612" y2="156" stroke="#222222" stroke-width="2" marker-end="url(#ok-koyu)"/>
+
+  <line x1="84" y1="156" x2="84" y2="178" stroke="#c8642a" stroke-width="1.6"/>
+  <circle cx="84" cy="156" r="5" fill="#c8642a"/>
+  <rect x="24" y="178" width="136" height="64" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="92" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1571</text>
+  <text x="92" y="213" text-anchor="middle" font-size="13" fill="#222222">Kıbrıs'ın fethi ve</text>
+  <text x="92" y="230" text-anchor="middle" font-size="13" fill="#222222">İnebahtı yenilgisi</text>
+
+  <line x1="176" y1="156" x2="176" y2="178" stroke="#c8642a" stroke-width="1.6"/>
+  <circle cx="176" cy="156" r="5" fill="#c8642a"/>
+  <rect x="168" y="178" width="114" height="48" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="225" y="197" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1574</text>
+  <text x="225" y="215" text-anchor="middle" font-size="13" fill="#222222">Tunus'un fethi</text>
+
+  <line x1="200" y1="156" x2="200" y2="132" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="200" cy="156" r="5" fill="#1f5fa8"/>
+  <rect x="128" y="70" width="136" height="62" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="196" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1590 Ferhat Paşa</text>
+  <text x="196" y="105" text-anchor="middle" font-size="13" fill="#222222">Doğu'da en geniş</text>
+  <text x="196" y="122" text-anchor="middle" font-size="13" fill="#222222">sınırlara ulaşıldı</text>
+
+  <line x1="316" y1="156" x2="316" y2="132" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="316" cy="156" r="5" fill="#1f5fa8"/>
+  <rect x="272" y="70" width="118" height="62" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="331" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1593–1606</text>
+  <text x="331" y="105" text-anchor="middle" font-size="13" fill="#222222">Uzun Avusturya</text>
+  <text x="331" y="122" text-anchor="middle" font-size="13" fill="#222222">Savaşları</text>
+
+  <line x1="442" y1="156" x2="442" y2="132" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="442" cy="156" r="5" fill="#1f5fa8"/>
+  <rect x="398" y="70" width="106" height="62" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="451" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1638</text>
+  <text x="451" y="105" text-anchor="middle" font-size="13" fill="#222222">Bağdat'ın</text>
+  <text x="451" y="122" text-anchor="middle" font-size="13" fill="#222222">yeniden fethi</text>
+
+  <line x1="486" y1="156" x2="486" y2="178" stroke="#c8642a" stroke-width="1.6"/>
+  <circle cx="486" cy="156" r="5" fill="#c8642a"/>
+  <rect x="408" y="178" width="160" height="64" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="488" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1645–1669</text>
+  <text x="488" y="213" text-anchor="middle" font-size="13" fill="#222222">Girit Savaşı</text>
+  <text x="488" y="230" text-anchor="middle" font-size="13" fill="#222222">ve adanın fethi</text>
+
+  <line x1="564" y1="156" x2="564" y2="132" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="564" cy="156" r="5" fill="#1f5fa8"/>
+  <rect x="512" y="70" width="104" height="62" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="564" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1683</text>
+  <text x="564" y="105" text-anchor="middle" font-size="13" fill="#222222">II. Viyana</text>
+  <text x="564" y="122" text-anchor="middle" font-size="13" fill="#222222">(başarısız)</text>
+
+  <text x="320" y="296" text-anchor="middle" font-size="13" fill="#6b7480">1571 → 1683 (zaman aralıkları ölçekli değildir)</text>
+</svg>

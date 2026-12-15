@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" width="600" height="375" font-family="Nunito, sans-serif">
+<rect width="600" height="375" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker></defs>
+<rect x="10" y="40" width="80" height="280" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.2"/>
+<rect x="90" y="40" width="110" height="280" fill="#dff0dc" stroke="#6b7480" stroke-width="1.2"/>
+<rect x="200" y="40" width="180" height="280" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.2"/>
+<rect x="380" y="40" width="210" height="280" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+<text x="50" y="64" font-size="14" text-anchor="middle" fill="#222222">Deniz</text>
+<text x="145" y="64" font-size="14" text-anchor="middle" fill="#222222">Kıyı ovası</text>
+<text x="290" y="64" font-size="14" text-anchor="middle" fill="#222222">Dağlık alan</text>
+<text x="485" y="64" font-size="14" text-anchor="middle" fill="#222222">Plato</text>
+<polygon points="210,120 225,98 240,120" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<polygon points="340,120 355,98 370,120" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<polygon points="220,235 235,213 250,235" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<polygon points="335,235 350,213 365,235" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<polyline points="150,170 290,160 490,150 590,145" fill="none" stroke="#222222" stroke-width="2" stroke-dasharray="8 5"/>
+<line x1="560" y1="122" x2="560" y2="88" stroke="#222222" stroke-width="1.5" marker-end="url(#ok)"/>
+<text x="560" y="138" font-size="13" text-anchor="middle" fill="#222222">Kuzey</text>
+<circle cx="150" cy="170" r="6" fill="#1f5fa8"/>
+<text x="150" y="195" font-size="14" text-anchor="middle" fill="#222222"><tspan font-weight="700">K</tspan> (120 bin)</text>
+<circle cx="290" cy="160" r="6" fill="#1f5fa8"/>
+<text x="290" y="140" font-size="14" text-anchor="middle" fill="#222222"><tspan font-weight="700">L</tspan> (45 bin)</text>
+<circle cx="300" cy="270" r="6" fill="#1f5fa8"/>
+<text x="300" y="295" font-size="14" text-anchor="middle" fill="#222222"><tspan font-weight="700">M</tspan> (6 bin)</text>
+<circle cx="490" cy="150" r="6" fill="#1f5fa8"/>
+<text x="490" y="132" font-size="14" text-anchor="middle" fill="#222222"><tspan font-weight="700">N</tspan> (70 bin)</text>
+<circle cx="490" cy="270" r="6" fill="#1f5fa8"/>
+<text x="490" y="295" font-size="14" text-anchor="middle" fill="#222222"><tspan font-weight="700">P</tspan> (18 bin)</text>
+<line x1="20" y1="350" x2="60" y2="350" stroke="#222222" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="68" y="355" font-size="13" text-anchor="start" fill="#222222">Demiryolu</text>
+<circle cx="175" cy="350" r="6" fill="#1f5fa8"/>
+<text x="187" y="355" font-size="13" text-anchor="start" fill="#222222">Yerleşme (nüfus)</text>
+<polygon points="335,357 350,335 365,357" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<text x="373" y="355" font-size="13" text-anchor="start" fill="#222222">Dağ</text>
+<text x="588" y="355" font-size="13" text-anchor="end" fill="#6b7480">Şematik, ölçeksizdir.</text>
+</svg>

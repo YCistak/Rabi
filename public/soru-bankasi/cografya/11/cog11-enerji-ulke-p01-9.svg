@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Nunito, sans-serif">
+<rect width="560" height="300" fill="#ffffff"/>
+<defs>
+<marker id="mavi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1f5fa8"/></marker>
+<marker id="turuncu" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#c8642a"/></marker>
+</defs>
+<text x="228" y="29" font-size="15" fill="#222222" text-anchor="middle">Petrol sevkiyat güzergâhları</text>
+<rect x="18" y="60" width="238" height="129" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="256" y="60" width="284" height="72" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="256" y="132" width="182" height="100" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="18" y="189" width="238" height="43" fill="#d9e4f2" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="438" y="132" width="102" height="100" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<text x="52" y="83" font-size="15" fill="#222222" text-anchor="middle">K ülkesi</text>
+<text x="386" y="88" font-size="15" fill="#222222" text-anchor="middle">L ülkesi</text>
+<text x="489" y="158" font-size="15" fill="#222222" text-anchor="middle">M ülkesi</text>
+<text x="323" y="220" font-size="15" fill="#222222" text-anchor="middle">Deniz</text>
+<line x1="99" y1="96" x2="406" y2="96" stroke="#1f5fa8" stroke-width="2" marker-end="url(#mavi)"/>
+<circle cx="99" cy="96" r="5" fill="#222222"/>
+<text x="95" y="119" font-size="15" fill="#222222" text-anchor="middle">Petrol sahası</text>
+<line x1="104" y1="100" x2="203" y2="184" stroke="#1f5fa8" stroke-width="2" marker-end="url(#mavi)"/>
+<circle cx="207" cy="189" r="5" fill="#222222"/>
+<text x="153" y="177" font-size="15" fill="#222222" text-anchor="middle">K limanı</text>
+<line x1="212" y1="189" x2="432" y2="189" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#turuncu)"/>
+<circle cx="438" cy="189" r="5" fill="#222222"/>
+<text x="487" y="197" font-size="15" fill="#222222" text-anchor="middle">M limanı</text>
+<line x1="25" y1="255" x2="65" y2="255" stroke="#1f5fa8" stroke-width="2" marker-end="url(#mavi)"/>
+<text x="111" y="260" font-size="15" fill="#222222" text-anchor="middle">Boru hattı</text>
+<line x1="182" y1="255" x2="224" y2="255" stroke="#c8642a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#turuncu)"/>
+<text x="302" y="260" font-size="15" fill="#222222" text-anchor="middle">Tanker güzergâhı</text>
+<text x="461" y="287" font-size="13" fill="#222222" text-anchor="middle">Şematik, ölçeksizdir.</text>
+<text x="513" y="25" font-size="13" fill="#222222" text-anchor="middle">Kuzey</text>
+<path d="M513 52 V32 M508 40 L513 32 L518 40" fill="none" stroke="#222222" stroke-width="1.6"/>
+</svg>

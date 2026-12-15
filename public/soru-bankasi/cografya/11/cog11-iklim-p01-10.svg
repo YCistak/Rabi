@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 278" width="590" height="278" font-family="Nunito, sans-serif">
+<rect width="590" height="278" fill="#ffffff"/>
+<text x="276" y="25" font-size="16" text-anchor="middle" fill="#222222">Sıcak hava dalgasında mahalleler arası ulaşım</text>
+<rect x="40" y="44" width="475" height="155" fill="#eef5fb"/>
+<rect x="205" y="112" width="310" height="87" fill="#fbe6d6"/>
+<text x="554" y="42" font-size="14" text-anchor="middle" fill="#222222">Kuzey</text><line x1="554" y1="78" x2="554" y2="50" stroke="#6b7480" stroke-width="1.6"/><path d="M548 57 L554 49 L560 57" fill="none" stroke="#222222" stroke-width="1.6"/>
+<line x1="163" y1="155" x2="463" y2="155" stroke="#6b7480" stroke-width="1.6"/>
+<line x1="163" y1="155" x2="163" y2="55" stroke="#6b7480" stroke-width="1.6"/>
+<circle cx="163" cy="155" r="5" fill="#222222"/>
+<text x="178" y="176" font-size="16" text-anchor="middle" fill="#222222">K</text>
+<circle cx="263" cy="155" r="5" fill="#222222"/>
+<text x="278" y="176" font-size="16" text-anchor="middle" fill="#222222">L</text>
+<circle cx="363" cy="155" r="5" fill="#222222"/>
+<text x="378" y="176" font-size="16" text-anchor="middle" fill="#222222">N</text>
+<circle cx="463" cy="155" r="5" fill="#222222"/>
+<text x="478" y="176" font-size="16" text-anchor="middle" fill="#222222">P</text>
+<circle cx="163" cy="55" r="5" fill="#222222"/>
+<text x="178" y="76" font-size="16" text-anchor="middle" fill="#222222">M</text>
+<text x="98" y="146" font-size="14" text-anchor="middle" fill="#222222">Serinleme</text>
+<text x="98" y="165" font-size="14" text-anchor="middle" fill="#222222">merkezi</text>
+<rect x="40" y="217" width="23" height="16" fill="#fbe6d6"/>
+<text x="154" y="231" font-size="15" text-anchor="middle" fill="#222222">Yüksek sıcaklık kuşağı</text>
+<line x1="259" y1="225" x2="290" y2="225" stroke="#6b7480" stroke-width="1.6"/>
+<text x="339" y="231" font-size="15" text-anchor="middle" fill="#222222">Yol kesimi</text>
+<circle cx="405" cy="225" r="5" fill="#222222"/>
+<text x="453" y="231" font-size="15" text-anchor="middle" fill="#222222">Mahalle</text>
+<text x="280" y="261" font-size="14" text-anchor="middle" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

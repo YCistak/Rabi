@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="230" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Türkiye Selçuklu Devleti'nde Önemli Gelişmeler (1207–1243)</text>
+
+  <line x1="32" y1="126" x2="612" y2="126" stroke="#222222" stroke-width="2" marker-end="url(#ok)"/>
+
+  <line x1="66" y1="120" x2="66" y2="96" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="66" cy="126" r="6" fill="#1f5fa8"/>
+  <rect x="8" y="48" width="116" height="48" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="66" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1207</text>
+  <text x="66" y="86" text-anchor="middle" font-size="13" fill="#222222">Antalya'nın fethi</text>
+
+  <line x1="162" y1="132" x2="162" y2="156" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="162" cy="126" r="6" fill="#1f5fa8"/>
+  <rect x="102" y="156" width="120" height="48" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="162" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1214</text>
+  <text x="162" y="194" text-anchor="middle" font-size="13" fill="#222222">Sinop'un fethi</text>
+
+  <line x1="382" y1="120" x2="382" y2="96" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="382" cy="126" r="6" fill="#1f5fa8"/>
+  <rect x="312" y="48" width="140" height="48" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="382" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1230</text>
+  <text x="382" y="86" text-anchor="middle" font-size="13" fill="#222222">Yassıçemen Savaşı</text>
+
+  <line x1="519" y1="132" x2="519" y2="156" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="519" cy="126" r="6" fill="#1f5fa8"/>
+  <rect x="453" y="156" width="132" height="48" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="519" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1240</text>
+  <text x="519" y="194" text-anchor="middle" font-size="13" fill="#222222">Babailer İsyanı</text>
+
+  <line x1="560" y1="120" x2="560" y2="96" stroke="#6b7480" stroke-width="1.4"/>
+  <circle cx="560" cy="126" r="6" fill="#1f5fa8"/>
+  <rect x="495" y="48" width="130" height="48" rx="8" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="560" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1243</text>
+  <text x="560" y="86" text-anchor="middle" font-size="13" fill="#222222">Kösedağ Savaşı</text>
+</svg>

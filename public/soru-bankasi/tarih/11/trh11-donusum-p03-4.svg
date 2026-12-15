@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 194" width="600" height="194" font-family="Nunito, sans-serif">
+<rect width="600" height="194" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="#222222"/></marker></defs>
+<text x="300" y="25" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">1876 Kanun-i Esasi düzeninde iki organ</tspan></text>
+<rect x="20" y="47" width="262" height="36" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="151" y="70" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="151" dy="0">K · Heyet-i Vükela</tspan></text>
+<line x1="151" y1="83" x2="151" y2="116" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="20" y="119" width="262" height="61" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<text x="151" y="155" text-anchor="middle" font-size="15" fill="#222222"><tspan x="151" dy="0">İdari işlerin yürütülmesi</tspan></text>
+<rect x="318" y="47" width="262" height="36" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="449" y="70" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="449" dy="0">L · Meclis-i Umumi</tspan></text>
+<line x1="449" y1="83" x2="449" y2="116" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="318" y="119" width="262" height="61" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.4"/>
+<text x="449" y="155" text-anchor="middle" font-size="15" fill="#222222"><tspan x="449" dy="0">Yasa önerilerinin görüşülmesi</tspan></text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 258" width="480" height="258" font-family="Nunito, sans-serif">
+  <rect width="480" height="258" fill="#ffffff"/>
+  <g fill="#222222" font-size="19" font-weight="700" text-anchor="middle">
+    <text x="120" y="28">1718 Pasarofça</text>
+    <text x="360" y="28">1739 Belgrad</text>
+  </g>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.5">
+    <rect x="14" y="43" width="212" height="161" rx="6"/>
+    <rect x="254" y="43" width="212" height="161" rx="6"/>
+  </g>
+  <g fill="none" stroke="#6b7480" stroke-width="1.5">
+    <path d="M25 129 Q64 109 97 139 T214 158"/>
+    <path d="M265 129 Q304 109 337 139 T454 158"/>
+  </g>
+  <g fill="#c8642a">
+    <circle cx="164" cy="76" r="6"/>
+    <circle cx="93" cy="136" r="6"/>
+    <circle cx="404" cy="76" r="6"/>
+    <circle cx="274" cy="230" r="6"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="333" cy="136" r="6"/>
+    <circle cx="122" cy="230" r="6"/>
+  </g>
+  <g fill="#222222" font-size="17" text-anchor="middle">
+    <text x="164" y="101">Temeşvar</text>
+    <text x="404" y="101">Temeşvar</text>
+    <text x="93" y="166">Belgrad</text>
+    <text x="333" y="166">Belgrad</text>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="135" y="236">Osmanlı Devleti</text>
+    <text x="287" y="236">Avusturya</text>
+  </g>
+</svg>

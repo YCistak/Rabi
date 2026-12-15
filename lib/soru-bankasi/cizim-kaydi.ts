@@ -32,14 +32,16 @@ const sayi = (deger: unknown): deger is number => typeof deger === 'number' && N
 function cizgiCoz(ham: unknown): SayfaCizgisi | null {
   if (typeof ham !== 'object' || ham === null) return null
   const c = ham as Record<string, unknown>
-  if (c.arac !== 'kalem' && c.arac !== 'vurgu') return null
+  if (c.arac !== 'kalem' && c.arac !== 'vurgu' && c.arac !== 'silgi') return null
   if (typeof c.renk !== 'string' || !RENKLER.has(c.renk) || !sayi(c.kalinlik) || c.kalinlik <= 0) return null
   if (!Array.isArray(c.noktalar)) return null
   const noktalar = c.noktalar.filter(
     (n): n is [number, number] => Array.isArray(n) && n.length === 2 && sayi(n[0]) && sayi(n[1]),
   )
   if (noktalar.length === 0) return null
-  return { arac: c.arac, renk: c.renk as SayfaCizgisi['renk'], kalinlik: c.kalinlik, noktalar }
+  const cizgi: SayfaCizgisi = { arac: c.arac, renk: c.renk as SayfaCizgisi['renk'], kalinlik: c.kalinlik, noktalar }
+  if (c.yuzey === 'karalama') cizgi.yuzey = 'karalama'
+  return cizgi
 }
 
 /** Depodan okunanı süzer; bozuk çizgi atılır. */

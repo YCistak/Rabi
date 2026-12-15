@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220" font-family="Nunito, sans-serif">
+  <rect width="400" height="220" fill="#ffffff"/>
+  <rect x="16" y="12" width="184" height="154" fill="#dff0dc"/>
+  <rect x="200" y="12" width="184" height="154" fill="#fbe6d6"/>
+  <path d="M200 12 V166" stroke="#222222" stroke-width="2"/>
+  <g fill="#222222" font-size="16" text-anchor="middle">
+    <text x="105" y="38">Batı levhası</text>
+    <text x="290" y="38">Doğu levhası</text>
+  </g>
+  <g fill="#1f5fa8">
+    <path d="M122 142 V77 H115 L125 59 L135 77 H128 V142 Z"/>
+    <path d="M272 59 H278 V124 H285 L275 142 L265 124 H272 Z"/>
+    <path d="M202 186 H227 V181 L240 188 L227 195 V190 H202 Z"/>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="363" y="33" text-anchor="middle">K</text>
+    <path d="M363 56 V38 M358 46 L363 38 L368 46" fill="none" stroke="#222222" stroke-width="1.6"/>
+    <path d="M24 188 H54" stroke="#222222" stroke-width="2"/>
+    <text x="63" y="193">Levha sınırı</text>
+    <text x="249" y="193">Hareket yönü</text>
+  </g>
+</svg>

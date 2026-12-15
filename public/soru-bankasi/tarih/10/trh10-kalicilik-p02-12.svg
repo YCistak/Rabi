@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="300" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#222222">Fetih Sonrası Bir Şehir ve Çevresinin Şematik Haritası</text>
+  <rect x="20" y="42" width="560" height="238" rx="8" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+
+  <path d="M 428 43 C 420 120, 436 200, 424 279" fill="none" stroke="#eef5fb" stroke-width="16"/>
+  <path d="M 428 43 C 420 120, 436 200, 424 279" fill="none" stroke="#1f5fa8" stroke-width="1.8"/>
+  <text x="442" y="64" font-size="13" fill="#1f5fa8">Akarsu</text>
+
+  <line x1="156" y1="157" x2="460" y2="157" stroke="#6b7480" stroke-width="2.4" stroke-dasharray="7,5"/>
+  <text x="377" y="148" text-anchor="middle" font-size="13" fill="#6b7480">Ana yol</text>
+
+  <rect x="34" y="100" width="122" height="118" rx="12" fill="#eef5fb" stroke="#6b7480" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="95" y="150" text-anchor="middle" font-size="13" font-weight="bold" fill="#222222">Eski Sur İçi</text>
+  <text x="95" y="169" text-anchor="middle" font-size="13" fill="#222222">(Mevcut</text>
+  <text x="95" y="186" text-anchor="middle" font-size="13" fill="#222222">Mahalleler)</text>
+
+  <rect x="184" y="106" width="156" height="44" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.8"/>
+  <text x="262" y="124" text-anchor="middle" font-size="13" font-weight="bold" fill="#222222">Külliye</text>
+  <text x="262" y="142" text-anchor="middle" font-size="13" fill="#222222">(Cami, İmaret, Hamam)</text>
+
+  <rect x="202" y="166" width="120" height="32" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="262" y="187" text-anchor="middle" font-size="13" font-weight="bold" fill="#222222">Han ve Çarşı</text>
+
+  <rect x="38" y="52" width="126" height="30" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="101" y="72" text-anchor="middle" font-size="13" fill="#222222">Yeni Mahalle</text>
+
+  <rect x="192" y="52" width="140" height="30" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="262" y="72" text-anchor="middle" font-size="13" fill="#222222">Yeni Mahalle</text>
+
+  <rect x="192" y="228" width="140" height="30" rx="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="262" y="248" text-anchor="middle" font-size="13" fill="#222222">Yeni Mahalle</text>
+
+  <line x1="204" y1="106" x2="148" y2="85" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <line x1="262" y1="106" x2="262" y2="87" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <line x1="262" y1="198" x2="262" y2="223" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+
+  <rect x="413" y="148" width="26" height="18" rx="3" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.8"/>
+  <line x1="421" y1="148" x2="421" y2="166" stroke="#1f5fa8" stroke-width="1.2"/>
+  <line x1="431" y1="148" x2="431" y2="166" stroke="#1f5fa8" stroke-width="1.2"/>
+  <rect x="396" y="172" width="60" height="21" rx="4" fill="#ffffff" stroke="#1f5fa8" stroke-width="1"/>
+  <text x="426" y="187" text-anchor="middle" font-size="13" fill="#1f5fa8">Köprü</text>
+
+  <rect x="460" y="122" width="112" height="70" rx="10" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="516" y="152" text-anchor="middle" font-size="13" font-weight="bold" fill="#222222">Çevre Köyler</text>
+  <text x="516" y="171" text-anchor="middle" font-size="13" fill="#222222">(Tarım Alanı)</text>
+
+  <rect x="20" y="292" width="560" height="54" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <rect x="36" y="303" width="18" height="12" rx="2" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="62" y="314" font-size="13" fill="#222222">Eski sur içi</text>
+  <rect x="166" y="303" width="18" height="12" rx="2" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="192" y="314" font-size="13" fill="#222222">Külliye ve ticaret ekseni</text>
+  <rect x="384" y="303" width="18" height="12" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="410" y="314" font-size="13" fill="#222222">Yeni mahalle</text>
+
+  <line x1="36" y1="334" x2="62" y2="334" stroke="#6b7480" stroke-width="2.4" stroke-dasharray="6,4"/>
+  <text x="70" y="338" font-size="13" fill="#222222">Ana yol</text>
+  <line x1="166" y1="334" x2="192" y2="334" stroke="#1f5fa8" stroke-width="2" marker-end="url(#ok-mavi)"/>
+  <text x="200" y="338" font-size="13" fill="#222222">Şehirleşme yönü</text>
+  <rect x="348" y="328" width="18" height="12" rx="2" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="374" y="338" font-size="13" fill="#222222">Çevre köyler (tarım)</text>
+</svg>
