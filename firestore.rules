@@ -188,8 +188,10 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/engeller/$(uid)/liste/$(hedef));
     }
 
+    // `olusturma` (profilin açıldığı an) ve `davet_eden` isteğe bağlı: eski
+    // istemciler yazmaz. Davet kuralları aşağıda (`davetAlanlariGecerli`).
     function profilGecerli(v) {
-      return v.keys().hasOnly(['kullanici_adi', 'kod', 'ad_degisim', 'sema_surumu'])
+      return v.keys().hasOnly(['kullanici_adi', 'kod', 'ad_degisim', 'sema_surumu', 'olusturma', 'davet_eden'])
         && v.keys().hasAll(['kullanici_adi', 'kod', 'ad_degisim', 'sema_surumu'])
         && adGecerli(v.kullanici_adi)
         && v.kod is string && v.kod.matches('^[A-HJ-NP-Z2-9]{8}$')
@@ -197,11 +199,44 @@ service cloud.firestore {
         && tamSayi(v, 'sema_surumu', 1, 1000);
     }
 
+    // ------------------------------------------------------------------
+    // Davet (lib/davet-odulu.ts). Sunucu yok, sayaç yok:
+    //   - yeni hesap profilini açtıktan sonraki 7 gün içinde birinin koduyla
+    //     istek gönderirse AYNI yazımda kendi profiline `davet_eden` yazar
+    //     (bir kez; kendisi olamaz; o kişiye giden istek bu yazımda var olmalı);
+    //   - `olusturma` yalnız profil açılırken sunucu saatiyle yazılır, sonradan
+    //     eklenemez ve değişmez (eski profil davet edilmiş sayılamaz);
+    //   - istek `davet: true` taşıyabilir, yalnız gönderenin `davet_eden`i
+    //     alıcıysa; kabul eden kendi listesindeki bağa `davet: true` koyar,
+    //     yalnız karşı tarafın `davet_eden`i kendisiyse.
+    // Davet sayısı = davet edenin kendi listesinde `davet: true` bağlar; davet
+    // eden kendi sayısını şişiremez (bağı kendisi işaretleyemez).
+    // ------------------------------------------------------------------
+    function davetYeni(v, eski, uid) {
+      return !('davet_eden' in eski)
+        && v.davet_eden is string && v.davet_eden != uid
+        && v.davet_eden.size() >= 1 && v.davet_eden.size() <= 128
+        && 'olusturma' in eski
+        && request.time < eski.olusturma + duration.value(7, 'd')
+        && existsAfter(/databases/$(database)/documents/istekler/$(v.davet_eden)/gelen/$(uid));
+    }
+
+    // Güncellemede: `olusturma` değişmez; `davet_eden` bir kez yazılır. Eski
+    // istemci profili bütün olarak yazarken (ad değişikliği) iki alanı birlikte
+    // düşürebilir; o zaman hesap bir daha davet edilmiş sayılamaz.
+    function davetAlanlariGecerli(v, eski, uid) {
+      return (v.get('olusturma', null) == eski.get('olusturma', null)
+          && (v.get('davet_eden', null) == eski.get('davet_eden', null) || davetYeni(v, eski, uid)))
+        || (!('olusturma' in v) && !('davet_eden' in v));
+    }
+
     match /kullanicilar/{uid} {
       allow get: if sahibi(uid);
       allow create: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && profilGecerli(request.resource.data)
         && request.resource.data.ad_degisim == request.time
+        && (!('olusturma' in request.resource.data) || request.resource.data.olusturma == request.time)
+        && !('davet_eden' in request.resource.data)
         && getAfter(adYolu(request.resource.data.kullanici_adi)).data.uid == uid
         && getAfter(/databases/$(database)/documents/kodlar/$(request.resource.data.kod)).data.uid == uid;
       // Kod değişmez. Ad değişirse: bekleme süresi dolmuş, yeni ad
@@ -209,6 +244,7 @@ service cloud.firestore {
       allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && profilGecerli(request.resource.data)
         && request.resource.data.kod == resource.data.kod
+        && davetAlanlariGecerli(request.resource.data, resource.data, uid)
         && (request.resource.data.kullanici_adi == resource.data.kullanici_adi
             ? request.resource.data.ad_degisim == resource.data.ad_degisim
             : (request.resource.data.ad_degisim == request.time
@@ -248,10 +284,14 @@ service cloud.firestore {
       allow list: if sahibi(hedef);
       allow create: if sahibi(gonderen) && dogrulanmis() && girisYontemiGecerli()
         && gonderen != hedef
-        && request.resource.data.keys().hasOnly(['gonderen_adi', 'olusturma'])
+        && request.resource.data.keys().hasOnly(['gonderen_adi', 'olusturma', 'davet'])
         && request.resource.data.keys().hasAll(['gonderen_adi', 'olusturma'])
         && request.resource.data.olusturma == request.time
         && request.resource.data.gonderen_adi == get(profilYolu(gonderen)).data.kullanici_adi
+        // Davet işareti: gönderenin (bu yazımdan sonraki) `davet_eden`i alıcı.
+        && (!('davet' in request.resource.data)
+            || (request.resource.data.davet == true
+                && getAfter(profilYolu(gonderen)).data.get('davet_eden', null) == hedef))
         && exists(profilYolu(hedef))
         && !engelVarMi(hedef, gonderen)
         && !engelVarMi(gonderen, hedef)
@@ -281,10 +321,14 @@ service cloud.firestore {
       allow get, list: if sahibi(uid);
       allow create: if (sahibi(uid) || sahibi(diger)) && dogrulanmis() && girisYontemiGecerli()
         && uid != diger
-        && request.resource.data.keys().hasOnly(['ad', 'olusturma'])
+        && request.resource.data.keys().hasOnly(['ad', 'olusturma', 'davet'])
         && request.resource.data.keys().hasAll(['ad', 'olusturma'])
         && request.resource.data.olusturma == request.time
         && request.resource.data.ad == get(profilYolu(diger)).data.kullanici_adi
+        // Davet işareti yalnız listenin sahibi `diger`i davet ettiyse (sayım bu bağlardan).
+        && (!('davet' in request.resource.data)
+            || (request.resource.data.davet == true
+                && get(profilYolu(diger)).data.get('davet_eden', null) == uid))
         && exists(/databases/$(database)/documents/istekler/$(kabulEden(uid, diger))/gelen/$(istekGonderen(uid, diger)))
         && !engelVarMi(uid, diger)
         && !engelVarMi(diger, uid)

@@ -589,3 +589,119 @@ describe('hesap silme: giden bekleyen istekler', () => {
     await assertSucceeds(deleteDoc(s.docs[0].ref))
   })
 })
+
+// --- Davet (lib/davet-odulu.ts) ---------------------------------------------------
+
+describe('davet: davet_eden, davetli istek ve işaretli bağ', () => {
+  /** Yeni hesap (N): profil `olusturma` ile, `yasGun` gün önce açılmış. */
+  async function yeniHesap(uid: string, ad: string, kod: string, yasGun = 1, ek: Record<string, unknown> = {}) {
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore()
+      const t = Timestamp.fromMillis(Date.now() - yasGun * GUN)
+      await setDoc(doc(db, 'kullanicilar', uid), { kullanici_adi: ad, kod, ad_degisim: t, sema_surumu: 1, olusturma: t, ...ek })
+      await setDoc(doc(db, 'kullanici_adlari', ad), { uid, olusturma: Timestamp.now() })
+      await setDoc(doc(db, 'kodlar', kod), { uid, olusturma: Timestamp.now() })
+    })
+  }
+
+  /** N, X'e davetli istek gönderir ve profiline X'i yazar (istemcinin yaptığı tek yazım). */
+  function davetliIstek(c: RulesTestContext, hedef: string, gonderen: string, ad: string, davetEden = hedef) {
+    const b = writeBatch(c.firestore())
+    b.set(istekRef(c, hedef, gonderen), { gonderen_adi: ad, olusturma: serverTimestamp(), davet: true })
+    b.update(doc(c.firestore(), 'kullanicilar', gonderen), { davet_eden: davetEden })
+    return b.commit()
+  }
+
+  function davetliKabul(c: RulesTestContext, kabulEden: string, gonderen: string, gonderenAdi: string, kabulEdenAdi: string, isaretTaraf: 'ben' | 'o' = 'ben') {
+    const b = writeBatch(c.firestore())
+    b.set(bagRef(c, kabulEden, gonderen), { ad: gonderenAdi, olusturma: serverTimestamp(), ...(isaretTaraf === 'ben' ? { davet: true } : {}) })
+    b.set(bagRef(c, gonderen, kabulEden), { ad: kabulEdenAdi, olusturma: serverTimestamp(), ...(isaretTaraf === 'o' ? { davet: true } : {}) })
+    b.delete(istekRef(c, kabulEden, gonderen))
+    return b.commit()
+  }
+
+  it('yeni profil olusturma\'yı sunucu saatiyle yazar; uydurma olusturma ve davet_eden ile açılamaz', async () => {
+    await assertSucceeds(profilKur(hesap('A'), 'A', 'ayse', KOD_A, { olusturma: serverTimestamp() }))
+    await assertFails(profilKur(hesap('B'), 'B', 'berk', KOD_B, { olusturma: Timestamp.fromMillis(Date.now() - GUN) }))
+    await assertFails(profilKur(hesap('B'), 'B', 'berk', KOD_B, { olusturma: serverTimestamp(), davet_eden: 'A' }))
+  })
+
+  it('tam akış: 7 gün içinde davetli istek, kabulde davet edenin bağı işaretli', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B)
+    await assertSucceeds(davetliIstek(hesap('N'), 'X', 'N', 'nur'))
+    await assertSucceeds(davetliKabul(hesap('X'), 'X', 'N', 'nur', 'xavi'))
+    const bag = await getDoc(bagRef(hesap('X'), 'X', 'N'))
+    if (bag.data()?.davet !== true) throw new Error('bağ işaretlenmedi')
+  })
+
+  it('7 gün geçmiş ya da olusturma\'sı olmayan (eski) profil davet_eden yazamaz', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B, 8)
+    await assertFails(davetliIstek(hesap('N'), 'X', 'N', 'nur'))
+    await tohumla('E', 'eski', KOD_C)
+    await assertFails(davetliIstek(hesap('E'), 'X', 'E', 'eski'))
+    // Davetsiz istek her zaman gider.
+    await assertSucceeds(istekGonder(hesap('N'), 'X', 'N', 'nur'))
+  })
+
+  it('kendini davet edemez; istek gitmeyen birini davet eden yazamaz', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B)
+    await assertFails(updateProfil(hesap('N'), 'N', { davet_eden: 'N' }))
+    await assertFails(updateProfil(hesap('N'), 'N', { davet_eden: 'X' })) // istek yok
+    await assertFails(davetliIstek(hesap('N'), 'X', 'N', 'nur', 'Z')) // istek X'e, yazılan Z
+  })
+
+  it('davet_eden bir kez yazılır, değiştirilemez ve silinemez (olusturma ile birlikte düşmedikçe)', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await tohumla('Y', 'yusuf', KOD_C)
+    await yeniHesap('N', 'nur', KOD_B)
+    await assertSucceeds(davetliIstek(hesap('N'), 'X', 'N', 'nur'))
+    await assertFails(davetliIstek(hesap('N'), 'Y', 'N', 'nur'))
+    await assertFails(updateProfil(hesap('N'), 'N', { davet_eden: 'Y' }))
+    await assertFails(updateProfil(hesap('N'), 'N', { olusturma: Timestamp.now() }))
+  })
+
+  it('eski istemci ad değişikliğinde olusturma ve davet_eden birlikte düşebilir (geri eklenemez)', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B, 10, { ad_degisim: Timestamp.fromMillis(Date.now() - 10 * GUN) })
+    const db = hesap('N').firestore()
+    const b = writeBatch(db)
+    b.set(doc(db, 'kullanici_adlari', 'nur2'), { uid: 'N', olusturma: serverTimestamp() })
+    b.delete(doc(db, 'kullanici_adlari', 'nur'))
+    b.set(doc(db, 'kullanicilar', 'N'), { kullanici_adi: 'nur2', kod: KOD_B, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+    await assertSucceeds(b.commit())
+  })
+
+  it('davetsiz istekte (ya da başkasını davet edende) kabul eden bağı işaretleyemez', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B)
+    await assertSucceeds(istekGonder(hesap('N'), 'X', 'N', 'nur'))
+    await assertFails(davetliKabul(hesap('X'), 'X', 'N', 'nur', 'xavi'))
+    await assertSucceeds(kabulBatch(hesap('X'), 'X', 'N', 'nur', 'xavi'))
+  })
+
+  it('davet edilen kendi tarafındaki bağı işaretleyemez; istekte sahte davet işareti olmaz', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B)
+    // Profilde davet_eden yokken istek davet: true taşıyamaz.
+    await assertFails(setDoc(istekRef(hesap('N'), 'X', 'N'), { gonderen_adi: 'nur', olusturma: serverTimestamp(), davet: true }))
+    await assertSucceeds(davetliIstek(hesap('N'), 'X', 'N', 'nur'))
+    await assertFails(davetliKabul(hesap('X'), 'X', 'N', 'nur', 'xavi', 'o'))
+  })
+
+  it('bağ sonradan işaretlenemez (güncelleme kapalı)', async () => {
+    await tohumla('X', 'xavi', KOD_A)
+    await yeniHesap('N', 'nur', KOD_B)
+    await assertSucceeds(davetliIstek(hesap('N'), 'X', 'N', 'nur'))
+    await assertSucceeds(kabulBatch(hesap('X'), 'X', 'N', 'nur', 'xavi'))
+    await assertFails(setDoc(bagRef(hesap('X'), 'X', 'N'), { ad: 'nur', olusturma: serverTimestamp(), davet: true }))
+  })
+})
+
+function updateProfil(c: RulesTestContext, uid: string, alanlar: Record<string, unknown>) {
+  const b = writeBatch(c.firestore())
+  b.update(doc(c.firestore(), 'kullanicilar', uid), alanlar as Record<string, never>)
+  return b.commit()
+}
