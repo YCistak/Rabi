@@ -106,6 +106,7 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
+import { useSosyalSayac } from '@/lib/sosyal-sayac'
 import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
@@ -849,6 +850,7 @@ function RabiUygulamasi() {
   ])
 
   // ---- Rozetler ----
+  const sosyalSayac = useSosyalSayac()
   const ilerleme = useMemo(
     () =>
       rozetDurumu({
@@ -864,6 +866,8 @@ function RabiUygulamasi() {
         bankaBoyutu: oyunBankasi.length,
         haritaIlerleme: konuIlerleme,
         okumaGecmisi,
+        kaynaklar,
+        sosyal: sosyalSayac,
       }),
     [
       denemeler,
@@ -878,6 +882,8 @@ function RabiUygulamasi() {
       oyunBankasi.length,
       konuIlerleme,
       okumaGecmisi,
+      kaynaklar,
+      sosyalSayac,
     ],
   )
 
@@ -1433,21 +1439,7 @@ function RabiUygulamasi() {
               />
             )}
             {ekran === 'rozetler' && (
-              <RozetlerEkrani
-                denemeler={denemeler}
-                sablonlar={sablonlar}
-                gunlukKayitlar={gunlukKayitlar}
-                gunlukHedef={ayarlar.gunlukHedef}
-                diplomaNotu={diplomaNotu}
-                pomodoroGecmis={pomodoroGecmis}
-                yanlisSorular={yanlisSorular}
-                oyunlar={oyunlar}
-                bankaDusen={bankaDusen}
-                bankaBoyutu={oyunBankasi.length}
-                haritaIlerleme={konuIlerleme}
-                okumaGecmisi={okumaGecmisi}
-                kazanilmis={rozetler}
-              />
+              <RozetlerEkrani durum={ilerleme} kazanilmis={rozetler} gunlukHedef={ayarlar.gunlukHedef} />
             )}
             {ekran === 'istatistik' && (
               <IstatistikEkrani
@@ -1751,7 +1743,6 @@ function RabiUygulamasi() {
       ekranda={ekran === 'birlikte' && denemeFormu === null}
       saatGizli={genelTest !== null}
       mesguliyet={{ turCanli: pomodoroDurumu?.canli === true, formAcik: denemeFormu !== null, testAcik: genelTest !== null }}
-      arkadaslarda={ekran === 'arkadaslar' && denemeFormu === null}
       onOdada={setOdada}
       onAc={() => {
         setDenemeFormu(null)

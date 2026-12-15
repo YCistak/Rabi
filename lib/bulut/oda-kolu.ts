@@ -143,9 +143,15 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
 
   /** Geçmişe yazılan son tur (`kod:surum`). */
   const yazilan = useRef('')
+  /** Son görülen oda: biten turun kaç kişiyle bittiğini (Birlikte odak başarımı) bilmek için. */
+  const sonOda = useRef<OdaGorunumu | null>(null)
+  sonOda.current = oda
   const seansYaz = useCallback((kod: string, surum: number, seans: SeansTaslagi) => {
     yazilan.current = `${kod}:${surum}`
-    seansIsleyici.current({ id: odaSeansKimligi(kod, surum), ...seans })
+    const o = sonOda.current
+    // Uygulama öldürülüp açılınca oda henüz okunmamış olabilir: kişi sayısı bilinmez, alan yazılmaz.
+    const kisi = o && o.kod === kod ? o.uyeler.length : undefined
+    seansIsleyici.current({ id: odaSeansKimligi(kod, surum), ...seans, ...(kisi ? { kisi } : {}) })
   }, [])
 
   const sureDoldu = async (t: { mola: boolean; bitis: number }) => {

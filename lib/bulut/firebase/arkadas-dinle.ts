@@ -1,7 +1,7 @@
 import { collection, doc, onSnapshot } from 'firebase/firestore'
 import type { ArkadasKaydi, HaftalikOzet } from '../arayuzler/arkadas'
 import { ARKADASLAR_KOLEKSIYONU, HAFTALAR_KOLEKSIYONU, LISTE_KOLEKSIYONU, OZETLER_KOLEKSIYONU } from '../sozlesme/arkadas-yollar'
-import { belgedenOzetTam, ms } from './arkadas'
+import { arkadasDto, belgedenOzetTam } from './arkadas'
 import { firestoreAl } from './baslat'
 
 /**
@@ -21,7 +21,7 @@ export function firebaseArkadaslariDinle(uid: string, fn: (liste: ArkadasKaydi[]
     (s) =>
       fn(
         s.docs
-          .map((d) => ({ uid: d.id, kullaniciAdi: String(d.data().ad ?? ''), zaman: ms(d.data().olusturma) }))
+          .map((d) => arkadasDto(d.id, d.data()))
           .sort((a, b) => a.kullaniciAdi.localeCompare(b.kullaniciAdi, 'tr')),
       ),
     () => fn(null),

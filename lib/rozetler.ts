@@ -9,9 +9,11 @@ import type {
 } from './types'
 import { enUzunSeri, enUzunYukselis, gunOzeti, haftalikToplamlar } from './hesap'
 import { oyunToplami } from './oyunlar/tanim'
-import { tariheYaz } from './utils'
+import { tariheCevir, tariheYaz } from './utils'
 import type { KonuIlerlemeleri } from './konu/ilerleme'
 import type { OkumaSeansi } from './konu/okuma-suresi'
+import { kaynakIlerlemesi, type Kaynak } from './kaynak-takibi/kaynak'
+import { DAVET_ODULU } from './davet-odulu'
 
 /**
  * Rozetler — saf mantık.
@@ -54,6 +56,16 @@ export type RozetTuru =
   | 'konu-bitti'
   | 'harita-konu'
   | 'konu-okuma'
+  | 'davet'
+  | 'birlikte-odak'
+  | 'arkadas'
+  | 'hafta-sonu'
+  | 'geri-donus'
+  | 'sabah'
+  | 'kaynak-bitti'
+  | 'aylik-gun'
+  | 'odak-koruma'
+  | 'aylik-yanlis-cozme'
 
 /**
  * Rozetin nadirliği. Hepsi aynı görünürken 100 saatlik odak ile ilk pomodoro
@@ -181,6 +193,28 @@ export const ROZETLER: Rozet[] = [
   { id: 'harita-50', tur: 'harita-konu', esik: 50, kademe: 'altin', ikon: '🧭', ad: 'Haritada elli konu', aciklama: 'Haritada 50 konunun kartlarını sonuna kadar okudun' },
   { id: 'okuma-10s', tur: 'konu-okuma', esik: 600, kademe: 'gumus', ikon: '📘', ad: '10 saat konu okuma', aciklama: 'Haritada kart okuyarak toplam 10 saat geçirdin' },
 
+  // --- 2026-12-16 eklenenler (Ai_Output/rabi/planlar/2026-12-16/basarim-onerisi.md) ---
+  // Davet: kademeler, metinler ve açılan profil resmi tek yerde (`lib/davet-odulu.ts`).
+  ...DAVET_ODULU.kademeler.map((k): Rozet => ({ ...k, tur: 'davet' })),
+  // Birlikte çalış odasında, en az bir kişiyle birlikte sonuna kadar biten çalışma turu.
+  { id: 'birlikte-1', tur: 'birlikte-odak', esik: 1, kademe: 'gumus', ikon: '🤝', ad: 'Birlikte odak', aciklama: 'Odada bir arkadaşınla bir turu sonuna kadar çalıştın' },
+  { id: 'birlikte-10', tur: 'birlikte-odak', esik: 10, kademe: 'altin', ikon: '👯', ad: 'On ortak tur', aciklama: 'Odada arkadaşlarınla on turu sonuna kadar çalıştın' },
+  { id: 'arkadas-1', tur: 'arkadas', esik: 1, kademe: 'bronz', ikon: '👋', ad: 'İlk arkadaş', aciklama: 'İlk arkadaşını ekledin' },
+  { id: 'arkadas-5', tur: 'arkadas', esik: 5, kademe: 'gumus', ikon: '🫂', ad: 'Arkadaş çevresi', aciklama: 'Beş arkadaşın oldu' },
+  // Cumartesi ve Pazar ikisinde de günlük hedef: seri en çok hafta sonu kırılıyor.
+  { id: 'hafta-sonu-1', tur: 'hafta-sonu', esik: 1, kademe: 'gumus', ikon: '🏖️', ad: 'Hafta sonu savaşçısı', aciklama: 'Bir hafta sonunun iki gününde de hedefini tutturdun' },
+  { id: 'hafta-sonu-4', tur: 'hafta-sonu', esik: 4, kademe: 'altin', ikon: '🛡️', ad: 'Dört hafta sonu', aciklama: 'Dört ayrı hafta sonunun iki gününde de hedefini tutturdun' },
+  { id: 'geri-donus', tur: 'geri-donus', esik: 1, kademe: 'gumus', ikon: '🔁', ad: 'Geri dönüş', aciklama: 'Serin kırıldıktan sonra yeniden yedi gün hedefini tutturdun' },
+  // 05.00-08.00 arası başlayan, en az 25 dakikalık pomodoro olan ayrı gün.
+  { id: 'sabah-5', tur: 'sabah', esik: 5, kademe: 'bronz', ikon: '🌅', ad: 'Gün doğmadan', aciklama: 'Beş ayrı sabah 08.00’den önce pomodoroya oturdun' },
+  { id: 'sabah-20', tur: 'sabah', esik: 20, kademe: 'gumus', ikon: '🐓', ad: 'Erkenci', aciklama: 'Yirmi ayrı sabah 08.00’den önce pomodoroya oturdun' },
+  // Elle işaretlendiği için küçük kitaplar sayılmaz: en az KAYNAK_EN_AZ_KONU konu.
+  { id: 'kaynak-bitir-1', tur: 'kaynak-bitti', esik: 1, kademe: 'gumus', ikon: '📗', ad: 'Kitap bitti', aciklama: 'Kaynak Takibi’nde bir kitabın bütün konularını bitirdin' },
+  { id: 'kaynak-bitir-5', tur: 'kaynak-bitti', esik: 5, kademe: 'altin', ikon: '📕', ad: 'Beş kitap bitti', aciklama: 'Kaynak Takibi’nde beş kitabın bütün konularını bitirdin' },
+  { id: 'aylik-20-gun', tur: 'aylik-gun', esik: 20, kademe: 'altin', ikon: '📆', ad: 'Dönemin çalışkanı', aciklama: 'Bir takvim ayında 20 ayrı gün çalıştın' },
+  { id: 'odak-koruma-10', tur: 'odak-koruma', esik: 10, kademe: 'gumus', ikon: '🔒', ad: 'Odak koruması sadık', aciklama: 'Odak koruması açıkken on turu kilidi kırmadan bitirdin' },
+  { id: 'aylik-yanlis-15', tur: 'aylik-yanlis-cozme', esik: 15, kademe: 'altin', ikon: '🥊', ad: 'Yanlışla yüzleşen', aciklama: 'Bir ayda Yanlış Soru Bankası’ndan 15 soruyu çözdün' },
+
   // Kimlikler eski kayıtlardaki kazanımları görünür tutar; araç kaldırıldığı
   // için yenisi hesaplanmaz ve kazanılmamışsa listelenmez.
   { id: 'konu-bitti-10', tur: 'konu-bitti', esik: 10, kademe: 'bronz', ikon: '📌', ad: 'On konu bitti', aciklama: 'Konu Takibi’nde 10 konuyu bitirdin', gizli: true },
@@ -209,7 +243,27 @@ export const TUR_ADI: Record<RozetTuru, string> = {
   'konu-bitti': 'Konu Takibi — biten konu',
   'harita-konu': 'Konu haritası — okunan deste',
   'konu-okuma': 'Konu haritası — okuma süresi',
+  davet: 'Davet',
+  'birlikte-odak': 'Birlikte çalış — ortak tur',
+  arkadas: 'Arkadaş',
+  'hafta-sonu': 'Hafta sonu',
+  'geri-donus': 'Seri — geri dönüş',
+  sabah: 'Pomodoro — sabah',
+  'kaynak-bitti': 'Kaynak Takibi — biten kitap',
+  'aylik-gun': 'Ay boyu çalışma',
+  'odak-koruma': 'Pomodoro — odak koruması',
+  'aylik-yanlis-cozme': 'Yanlış Soru Bankası — aylık çözüm',
 }
+
+/** Kaynak Bitirici'de sayılan kitabın en az konu sayısı (elle işaretleniyor; küçük kitap ucuz). */
+export const KAYNAK_EN_AZ_KONU = 10
+/** Gün Doğmadan: başlangıç saati aralığı [05, 08) ve en kısa seans (dk). */
+export const SABAH_ARALIGI = { bas: 5, bit: 8, enAzDakika: 25 } as const
+/** Geri dönüş: kırılan seri en az bu kadar sürmüş, ara en az bu kadar, yeni seri en az bu kadar gün. */
+export const GERI_DONUS = { oncekiSeri: 3, ara: 3, yeniSeri: 7 } as const
+
+/** Arkadaş listesinden türeyen sayılar (`lib/sosyal-sayac.ts`; çevrimdışıyken son bilinen). */
+export type SosyalSayac = { arkadas: number; davet: number }
 
 /**
  * Rozet kontrolünün baktığı özet.
@@ -239,6 +293,78 @@ export type RozetDurumu = {
   haritaKonu: number
   /** Konu kartlarında geçen toplam süre, dakika. */
   konuOkumaDakikasi: number
+  /** Kabul edilmiş davet (davet edenin arkadaş listesinde `davet: true`). */
+  davetSayisi: number
+  arkadasSayisi: number
+  /** Odada en az iki kişiyle biten çalışma turu. */
+  birlikteTur: number
+  /** İki gününde de günlük hedefin tutturulduğu hafta sonu sayısı. */
+  haftaSonu: number
+  geriDonus: boolean
+  /** Sabah pomodorosu olan ayrı gün sayısı. */
+  sabahGunu: number
+  /** Bütün konuları bitmiş (en az `KAYNAK_EN_AZ_KONU` konulu) kitap. */
+  kaynakBitti: number
+  /** Bir takvim ayındaki en çok çalışılan gün sayısı (soru ya da pomodoro). */
+  enIyiAyGunu: number
+  /** Odak koruması açıkken biten çalışma turu. */
+  odakKorumaTuru: number
+  /** Bir takvim ayında "çözdüm" işaretlenen en çok yanlış soru. */
+  enIyiAyCozum: number
+}
+
+const GUN_MS = 86_400_000
+const gunFarki = (a: string, b: string) => Math.round((tariheCevir(b).getTime() - tariheCevir(a).getTime()) / GUN_MS)
+
+/** Hedef tutturulan günlerin ardışık dizileri: [ilk gün, uzunluk]. */
+function hedefDizileri(kayitlar: GunlukKayit[], hedef: number): Array<{ bas: string; son: string; uzunluk: number }> {
+  if (hedef <= 0) return []
+  const gunler = [...new Set(kayitlar.filter((k) => gunOzeti(k).toplam >= hedef).map((k) => k.tarih))].sort()
+  const diziler: Array<{ bas: string; son: string; uzunluk: number }> = []
+  for (const g of gunler) {
+    const son = diziler[diziler.length - 1]
+    if (son && gunFarki(son.son, g) === 1) {
+      son.son = g
+      son.uzunluk++
+    } else diziler.push({ bas: g, son: g, uzunluk: 1 })
+  }
+  return diziler
+}
+
+/** Cumartesi + Pazar ikisinde de hedef tutturulan hafta sonu sayısı. */
+export function hedefliHaftaSonlari(kayitlar: GunlukKayit[], hedef: number): number {
+  if (hedef <= 0) return 0
+  const tutan = new Set(kayitlar.filter((k) => gunOzeti(k).toplam >= hedef).map((k) => k.tarih))
+  let sayi = 0
+  for (const g of tutan) {
+    // Cumartesiden başla; ertesi gün (Pazar) de tutmuşsa bir hafta sonu.
+    if (tariheCevir(g).getDay() !== 6) continue
+    const pazar = tariheCevir(g)
+    pazar.setDate(pazar.getDate() + 1)
+    if (tutan.has(tariheYaz(pazar))) sayi++
+  }
+  return sayi
+}
+
+/**
+ * Seri kırılıp (en az `GERI_DONUS.oncekiSeri` günlük bir seriden sonra en az
+ * `GERI_DONUS.ara` gün hedefsiz) yeniden en az `GERI_DONUS.yeniSeri` günlük seri.
+ */
+export function geriDonusVarMi(kayitlar: GunlukKayit[], hedef: number): boolean {
+  const d = hedefDizileri(kayitlar, hedef)
+  let oncekiSeriVar = false
+  for (let i = 0; i < d.length; i++) {
+    if (i > 0 && oncekiSeriVar && gunFarki(d[i - 1].son, d[i].bas) - 1 >= GERI_DONUS.ara && d[i].uzunluk >= GERI_DONUS.yeniSeri) return true
+    if (d[i].uzunluk >= GERI_DONUS.oncekiSeri) oncekiSeriVar = true
+  }
+  return false
+}
+
+/** Değer başına sayım haritasının en büyüğü (boşsa 0). */
+const enBuyuk = (m: Map<string, Set<string>> | Map<string, number>) => {
+  let en = 0
+  for (const v of m.values()) en = Math.max(en, typeof v === 'number' ? v : v.size)
+  return en
 }
 
 export function rozetDurumu({
@@ -254,6 +380,8 @@ export function rozetDurumu({
   bankaBoyutu = 0,
   haritaIlerleme = {},
   okumaGecmisi = [],
+  kaynaklar = [],
+  sosyal = { arkadas: 0, davet: 0 },
 }: {
   denemeler: Deneme[]
   sablonlar?: Sablon[]
@@ -270,6 +398,10 @@ export function rozetDurumu({
   /** Konu haritasının deste kayıtları. */
   haritaIlerleme?: KonuIlerlemeleri
   okumaGecmisi?: OkumaSeansi[]
+  /** Kaynak Takibi kitapları. */
+  kaynaklar?: Kaynak[]
+  /** Arkadaş ve davet sayısı (buluttan, son bilinen). */
+  sosyal?: SosyalSayac
 }): RozetDurumu {
   const oyun = oyunToplami(oyunlar)
 
@@ -283,6 +415,31 @@ export function rozetDurumu({
   for (const seans of pomodoroGecmis) {
     const gun = tariheYaz(new Date(seans.baslangic))
     gunlukSeans.set(gun, (gunlukSeans.get(gun) ?? 0) + 1)
+  }
+
+  // Sabah günleri ve ay ay çalışılan günler (pomodoro + soru). Saat yerel.
+  const sabahlar = new Set<string>()
+  const ayGunleri = new Map<string, Set<string>>()
+  const ayaEkle = (gun: string) => {
+    const ay = gun.slice(0, 7)
+    if (!ayGunleri.has(ay)) ayGunleri.set(ay, new Set())
+    ayGunleri.get(ay)!.add(gun)
+  }
+  for (const seans of pomodoroGecmis) {
+    const t = new Date(seans.baslangic)
+    if (Number.isNaN(t.getTime())) continue
+    const gun = tariheYaz(t)
+    ayaEkle(gun)
+    const saat = t.getHours()
+    if (saat >= SABAH_ARALIGI.bas && saat < SABAH_ARALIGI.bit && seans.dakika >= SABAH_ARALIGI.enAzDakika) sabahlar.add(gun)
+  }
+  for (const k of gunlukKayitlar) if (gunOzeti(k).toplam > 0 && /^\d{4}-\d{2}-\d{2}$/.test(k.tarih)) ayaEkle(k.tarih)
+
+  const ayCozum = new Map<string, number>()
+  for (const s of yanlisSorular) {
+    if (!s.cozuldu || typeof s.cozulmeTarihi !== 'string') continue
+    const ay = s.cozulmeTarihi.slice(0, 7)
+    ayCozum.set(ay, (ayCozum.get(ay) ?? 0) + 1)
   }
 
   return {
@@ -313,6 +470,20 @@ export function rozetDurumu({
     // Geçmiş `OKUMA_GECMIS_SINIRI` kadar seans tutuyor; çok eski seanslar
     // düşünce toplam azalabilir ama kazanılmış rozet geri alınmıyor.
     konuOkumaDakikasi: Math.floor(okumaGecmisi.reduce((t, s) => t + s.saniye, 0) / 60),
+    davetSayisi: sosyal.davet,
+    arkadasSayisi: sosyal.arkadas,
+    // Oda turunun kimliği `oda-` ile başlar (`odaSeansKimligi`); `kisi` tur biterken odadaki kişi sayısı.
+    birlikteTur: pomodoroGecmis.filter((s) => s.id.startsWith('oda-') && (s.kisi ?? 0) >= 2).length,
+    haftaSonu: hedefliHaftaSonlari(gunlukKayitlar, gunlukHedef),
+    geriDonus: geriDonusVarMi(gunlukKayitlar, gunlukHedef),
+    sabahGunu: sabahlar.size,
+    kaynakBitti: kaynaklar.filter((k) => {
+      const { biten, toplam } = kaynakIlerlemesi(k)
+      return toplam >= KAYNAK_EN_AZ_KONU && biten === toplam
+    }).length,
+    enIyiAyGunu: enBuyuk(ayGunleri),
+    odakKorumaTuru: pomodoroGecmis.filter((s) => s.kilitli === true).length,
+    enIyiAyCozum: enBuyuk(ayCozum),
   }
 }
 
@@ -362,6 +533,26 @@ export function rozetDegeri(rozet: Rozet, durum: RozetDurumu): number {
       return durum.haritaKonu
     case 'konu-okuma':
       return durum.konuOkumaDakikasi
+    case 'davet':
+      return durum.davetSayisi
+    case 'birlikte-odak':
+      return durum.birlikteTur
+    case 'arkadas':
+      return durum.arkadasSayisi
+    case 'hafta-sonu':
+      return durum.haftaSonu
+    case 'geri-donus':
+      return durum.geriDonus ? 1 : 0
+    case 'sabah':
+      return durum.sabahGunu
+    case 'kaynak-bitti':
+      return durum.kaynakBitti
+    case 'aylik-gun':
+      return durum.enIyiAyGunu
+    case 'odak-koruma':
+      return durum.odakKorumaTuru
+    case 'aylik-yanlis-cozme':
+      return durum.enIyiAyCozum
   }
 }
 

@@ -199,6 +199,13 @@ export const ANAHTARLAR = {
    */
   bildirimIzni: 'rabi-bildirim-izni',
   /**
+   * Arkadaşlar ekranındaki "bildirimlere izin ver" kartının "Şimdi değil" kaydı
+   * (`{ erteleMs }`: bu zamana kadar gösterilmez).
+   *
+   * Yedeğe **girmiyor**: işletim sisteminin bildirim izni cihaza özgü.
+   */
+  arkadasBildirimKarti: 'rabi-arkadas-bildirim-karti',
+  /**
    * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
    *
    * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına
@@ -248,6 +255,12 @@ export const ANAHTARLAR = {
    * başka cihazın sayısıyla `max` alınarak birleşir.
    */
   soruSayaci: 'rabi-soru-sayaci',
+  /**
+   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
+   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
+   * türer; yedeğe ve buluta **girmiyor**.
+   */
+  sosyalSayac: 'rabi-sosyal-sayac',
 } as const
 
 /**
