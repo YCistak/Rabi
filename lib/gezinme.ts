@@ -22,7 +22,6 @@ export type Ekran =
   | 'deneme'
   | 'siralama'
   | 'yanlis-banka'
-  | 'devamsizlik'
   | 'okul'
   | 'hedef'
   | 'rozetler'
@@ -81,7 +80,7 @@ export type KartTanimi = {
  *
  * İlk dört Pomodoro, Yapılacaklar, Soru Takibi, Denemeler: kullanıcı
  * değerlendirmesinde günlük akışın bu dördü olduğu söylendi (çalış, planla,
- * soruyu gir, denemeyi gir). Yanlış Soru, Devamsızlık ve Sıralama bir süre
+ * soruyu gir, denemeyi gir). Yanlış Soru ve Sıralama bir süre
  * ilk dörtteydi; geri kalanların kendi arasındaki sırası korunuyor.
  */
 export const KARTLAR: KartTanimi[] = [
@@ -119,13 +118,6 @@ export const KARTLAR: KartTanimi[] = [
     aciklama: 'Zorlandığın soruların fotoğrafı',
     ikon: '📸',
     renk: 'pembe',
-  },
-  {
-    id: 'devamsizlik',
-    ad: 'Devamsızlık',
-    aciklama: 'Kalan gün hakkın',
-    ikon: '📅',
-    renk: 'nane',
   },
   {
     id: 'siralama',

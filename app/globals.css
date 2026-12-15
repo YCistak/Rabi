@@ -3102,7 +3102,7 @@ body {
   column-span: all;
 }
 /*
-  `gap`li dikey flex yığınlar (Soru Takibi, Devamsızlık): sütun düzeni flex
+  `gap`li dikey flex yığınlar (Soru Takibi): sütun düzeni flex
   kutusunda çalışmıyor, yatayda blok oluyor; aradaki boşluk `gap` yerine
   üst boşlukla veriliyor (aynı 0,875rem).
 */

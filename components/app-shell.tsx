@@ -95,7 +95,6 @@ import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
-import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
 import { PomodoroEkrani, type PomodoroDurumu } from '@/components/ekranlar/pomodoro'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
 import { SiralamaEkrani } from '@/components/ekranlar/siralama'
@@ -284,7 +283,8 @@ function RabiUygulamasi() {
     ANAHTARLAR.gunlukKayitlar,
     [],
   )
-  const [devamsizlik, setDevamsizlik] = useYerelDepo<Devamsizlik[]>(
+  // Devamsızlık ekranı kaldırıldı; kayıt yalnız yedek ve bulut eşzamanı için okunuyor, silinmez.
+  const [devamsizlik] = useYerelDepo<Devamsizlik[]>(
     ANAHTARLAR.devamsizlik,
     [],
   )
@@ -1402,9 +1402,6 @@ function RabiUygulamasi() {
                 kazanilmis={rozetler}
               />
             )}
-            {ekran === 'devamsizlik' && (
-              <DevamsizlikEkrani kayitlar={devamsizlik} setKayitlar={setDevamsizlik} />
-            )}
             {ekran === 'istatistik' && (
               <IstatistikEkrani
                 denemeler={turIstatistigi ?? gorunenDenemeler}
@@ -1502,7 +1499,6 @@ function RabiUygulamasi() {
               <AnaSayfa
                 ayarlar={ayarlar}
                 gunlukKayitlar={gunlukKayitlar}
-                devamsizlik={devamsizlik}
                 hedef={hedef}
                 guncelSiralama={guncelSiralama}
                 bekleyenYanlis={yanlisSorular.filter((s) => !s.cozuldu).length}
@@ -1738,7 +1734,6 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'sekme:oyunlar',
   'ayarlar',
   'soru',
-  'devamsizlik',
   'notlar',
 ])
 
