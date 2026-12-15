@@ -10,6 +10,7 @@ import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-a
 import { useKullaniciAdi } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { useCevrimici } from '@/lib/cevrimici'
+import { useGeriKatmani } from '@/lib/geri'
 import { senkronuIsaretle } from '@/lib/bulut/senkron/baslatici'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
 
@@ -28,6 +29,8 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   const epostaDugmesi = useRef<HTMLButtonElement>(null)
   const donusOdak = useRef<'misafir' | 'hesap' | null>(null)
   const baslik = useRef<HTMLHeadingElement>(null)
+  // Geri tuşu e-posta formundan hesap seçeneklerine döner (eskiden bir önceki kurulum adımına atlıyordu).
+  useGeriKatmani(epostaAcik && !kimlik.kullanici && !kimlik.mesgul, () => setEpostaAcik(false))
   // Doğrulanmamış e-posta hesabı tamam sayfasına geçmeden önce doğrulama kartını görür.
   const sayfa = kimlik.kullanici
     ? !kimlik.cevrimiciKullanilabilir ? 'dogrula' : 'tamam'
@@ -91,9 +94,14 @@ export function KurulumHesabi({ ad, onDevam, children }: {
               className="h-11 justify-self-center px-3 text-[13px] font-semibold underline decoration-muted-foreground/50 underline-offset-4">
               Üye olmadan devam et
             </Buton>
-            {!kimlik.hazir && <div role="status"><Not>Hesap seçenekleri hazırlanıyor…</Not></div>}
-            {kimlik.kullanilamiyor && <div role="status"><Not tur="uyari">Hesap seçenekleri şu anda kullanılamıyor. Üye olmadan devam edebilirsin.</Not></div>}
-            {kimlik.bilgi && <div role="status"><Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not></div>}
+            {/* Notlar yerleşimi itmesin: görünüp kaybolunca içerik yukarı aşağı zıplıyordu. */}
+            <div className="relative">
+              <div className="absolute inset-x-0 top-0 space-y-2">
+                {!kimlik.hazir && <div role="status"><Not>Hesap seçenekleri hazırlanıyor…</Not></div>}
+                {kimlik.kullanilamiyor && <div role="status"><Not tur="uyari">Hesap seçenekleri şu anda kullanılamıyor. Üye olmadan devam edebilirsin.</Not></div>}
+                {kimlik.bilgi && <div role="status"><Not tur={kimlik.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{kimlik.bilgi.metin}</Not></div>}
+              </div>
+            </div>
           </div>
           <div className="flex-[5]" aria-hidden />
         </>
