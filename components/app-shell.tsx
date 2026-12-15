@@ -54,6 +54,7 @@ import {
 } from '@/lib/bildirim'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
+import { yenilemeKapisi } from '@/lib/bulut/senkron/yenileme-kapisi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
 import { useHataBildirimi } from '@/lib/hata-kuyrugu'
@@ -711,6 +712,14 @@ function RabiUygulamasi() {
   // Yeni kullanıcıya ana turdan önce "Tanıtım ister misin?" (`lib/tanitim-tercih.ts`).
   // Tur ile aynı anda çıkabileceği koşullarda: kurulum ve açılış bitti, çökme sorusu yok.
   const tanitimSorusuAcik = ayarlarHazir && ayarlar.kurulumTamamlandi && acilisBitti && gecis === 'yok' && turBaslayabilir && tanitim.baslangic === 'sor' && !tanitim.tanitimdaMi
+  // Bulut birleştirmesinin sayfa yenilemesi kurulum, açılış ve tanıtım bitene kadar bekler
+  // (`lib/bulut/senkron/yenileme-kapisi.ts`); yoksa tur ortasında açılış yeniden oynuyordu.
+  const yenilemeMesgul = !ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok'
+    || tanitim.tanitimdaMi || tanitim.kapanisSuruyor || tanitim.baslangic === null
+    || tanitim.baslangic === 'ana-tur' || tanitim.baslangic === 'sor'
+  useEffect(() => {
+    yenilemeKapisi.mesguliyet(yenilemeMesgul)
+  }, [yenilemeMesgul])
 
   /* Kurulum sürerken açılış sayılmıyor; ilk iş iki pencereyle karşılamamak için
      mağaza isteği ana ekrana dönüldükten sonra yapılır. */

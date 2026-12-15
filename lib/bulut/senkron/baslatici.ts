@@ -5,6 +5,7 @@ import { rizaGecerliMi } from '../riza'
 import { yerelRizaDeposu } from '../yerel-riza'
 import { bosDurum, gunAnahtari, yerelDurumDeposu } from './durum'
 import { SenkronMotoru, type YerelErisim } from './motor'
+import { yenilemeKapisi } from './yenileme-kapisi'
 import { senkronYoneticisi, type OtomatikBirlestirme } from './yonetici'
 
 /**
@@ -36,11 +37,13 @@ export function izinVarMi(kimlik: KimlikSaglayici, uid: string): boolean {
 
 /**
  * Buluttaki yedek kendiliğinden birleşir; ekranlar veriyi açılışta okuduğu
- * için sonra sayfa yenilenir (dosyadan yedek geri yüklemedeki gibi).
+ * için sonra sayfa yenilenir (dosyadan yedek geri yüklemedeki gibi). Kurulum,
+ * açılış animasyonu ya da tanıtım sürerken yenileme bitene kadar beklenir
+ * (`yenilemeKapisi`); yoksa kullanıcı turun ortasında başa atılıyordu.
  */
 const OTOMATIK_BIRLESTIRME: OtomatikBirlestirme = {
   uygulayici: async () => (await import('./yerel-uygula')).varsayilanYerelUygulayici(),
-  birlesti: () => window.location.reload(),
+  birlesti: () => yenilemeKapisi.iste(() => window.location.reload()),
 }
 
 export async function senkronuBaslat(kimlik: KimlikSaglayici, uid: string): Promise<boolean> {
