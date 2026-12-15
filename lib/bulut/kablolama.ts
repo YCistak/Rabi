@@ -1,6 +1,6 @@
 import { odaBildirimAdresi } from './oda/anlik'
 import type { BulutDepo } from './arayuzler/depo'
-import type { ArkadasServisi, GelenIstek } from './arayuzler/arkadas'
+import type { ArkadasKaydi, ArkadasServisi, GelenIstek, HaftalikOzet } from './arayuzler/arkadas'
 import type { KimlikSaglayici } from './arayuzler/kimlik'
 import type { OdaDavetiKaydi, OdaServisi } from './arayuzler/oda'
 import { ArkadasOnbellegi } from './arkadas/onbellek'
@@ -87,4 +87,22 @@ export async function istekleriDinle(uid: string, fn: (istekler: GelenIstek[] | 
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return () => {}
   const m = await import('./firebase/istek-dinle')
   return m.firebaseIstekleriDinle(uid, fn)
+}
+
+/** Kendi arkadaş listemin canlı dinleyicisi; `null`: dinlenemedi. Bayrak kapalıyken `null` döner (dinleyici yok). */
+export async function arkadaslariDinle(uid: string, fn: (liste: ArkadasKaydi[] | null) => void): Promise<(() => void) | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/arkadas-dinle')
+  return m.firebaseArkadaslariDinle(uid, fn)
+}
+
+/** Haftalık özetlerin canlı dinleyicisi (uid başına bir belge). Bayrak kapalıyken `null`. */
+export async function ozetleriDinle(
+  haftaKodu: string,
+  uidler: readonly string[],
+  fn: (uid: string, ozet: HaftalikOzet | null) => void,
+): Promise<(() => void) | null> {
+  if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return null
+  const m = await import('./firebase/arkadas-dinle')
+  return m.firebaseOzetleriDinle(haftaKodu, uidler, fn)
 }

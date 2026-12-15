@@ -75,7 +75,7 @@ async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
   }
 }
 
-const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
+export const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
 
 // --- DTO (saf, SDK'sız sınanabilir kısımlar) -----------------------------------
 
@@ -160,7 +160,7 @@ function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
   return o
 }
 
-function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
+export function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
   return belgedenOzet(uid, haftaKodu, d, ms(d.baslangic), ms(d.guncelleme))
 }
 
