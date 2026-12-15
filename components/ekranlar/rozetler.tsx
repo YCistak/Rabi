@@ -1,22 +1,12 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import type {
-  Deneme,
-  GunlukKayit,
-  KazanilanRozet,
-  OyunKayitlari,
-  PomodoroSeans,
-  Sablon,
-  YanlisSoru,
-} from '@/lib/types'
-import type { KonuIlerlemeleri } from '@/lib/konu/ilerleme'
-import type { OkumaSeansi } from '@/lib/konu/okuma-suresi'
+import type { KazanilanRozet } from '@/lib/types'
 import {
   KADEME_ADI,
   ROZETLER,
-  rozetDurumu,
   rozetListesi,
+  type RozetDurumu,
   type RozetIlerlemesi,
   type RozetTuru,
 } from '@/lib/rozetler'
@@ -51,6 +41,15 @@ const BIRIM: Partial<Record<RozetTuru, string>> = {
   'konu-bitti': 'konu',
   'harita-konu': 'konu',
   'konu-okuma': 'dk',
+  davet: 'kişi',
+  'birlikte-odak': 'tur',
+  arkadas: 'arkadaş',
+  'hafta-sonu': 'hafta sonu',
+  sabah: 'sabah',
+  'kaynak-bitti': 'kitap',
+  'aylik-gun': 'gün',
+  'odak-koruma': 'tur',
+  'aylik-yanlis-cozme': 'soru',
 }
 
 /**
@@ -119,67 +118,16 @@ type Suzgec = 'tumu' | 'kazanilan' | 'kilitli'
  * kaldırıldı: hiçbiri başarımla ilgili değil, hepsi İstatistik ekranının işi.
  */
 export function RozetlerEkrani({
-  denemeler,
-  sablonlar,
-  gunlukKayitlar,
-  gunlukHedef,
-  diplomaNotu,
-  pomodoroGecmis,
-  yanlisSorular,
-  oyunlar,
-  bankaDusen,
-  bankaBoyutu,
-  haritaIlerleme,
-  okumaGecmisi,
+  durum,
   kazanilmis,
+  gunlukHedef,
 }: {
-  denemeler: Deneme[]
-  sablonlar: Sablon[]
-  gunlukKayitlar: GunlukKayit[]
-  gunlukHedef: number
-  diplomaNotu: number | null
-  pomodoroGecmis: PomodoroSeans[]
-  yanlisSorular: YanlisSoru[]
-  oyunlar: OyunKayitlari
-  bankaDusen: number
-  bankaBoyutu: number
-  haritaIlerleme: KonuIlerlemeleri
-  okumaGecmisi: OkumaSeansi[]
+  /** `AppShell`in kutlama için zaten hesapladığı durum (iki kez hesaplanmasın). */
+  durum: RozetDurumu
   kazanilmis: KazanilanRozet[]
+  gunlukHedef: number
 }) {
   const [suzgec, setSuzgec] = useState<Suzgec>('tumu')
-
-  const durum = useMemo(
-    () =>
-      rozetDurumu({
-        denemeler,
-        sablonlar,
-        gunlukKayitlar,
-        gunlukHedef,
-        diplomaNotu,
-        pomodoroGecmis,
-        yanlisSorular,
-        oyunlar,
-        bankaDusen,
-        bankaBoyutu,
-        haritaIlerleme,
-        okumaGecmisi,
-      }),
-    [
-      denemeler,
-      sablonlar,
-      gunlukKayitlar,
-      gunlukHedef,
-      diplomaNotu,
-      pomodoroGecmis,
-      yanlisSorular,
-      oyunlar,
-      bankaDusen,
-      bankaBoyutu,
-      haritaIlerleme,
-      okumaGecmisi,
-    ],
-  )
 
   /*
     Liste sırası `rozetListesi`den geliyor ve burada yeniden sıralanmıyor:
@@ -243,8 +191,8 @@ export function RozetlerEkrani({
 
       {gunlukHedef <= 0 && (
         <Not className="mt-4">
-          Seri rozetleri günlük soru hedefine göre sayılıyor. Ayarlar’dan bir hedef belirlemeden
-          bu grup ilerlemiyor.
+          Seri, hafta sonu ve geri dönüş rozetleri günlük soru hedefine göre sayılıyor.
+          Ayarlar’dan bir hedef belirlemeden bunlar ilerlemiyor.
         </Not>
       )}
 

@@ -169,6 +169,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
   soruSayaci: gitmez('Arkadaş özeti için bu cihazın günlük Soru Bankası sayacı; özet belgesi max ile birleşir.'),
+  sosyalSayac: gitmez('Buluttaki arkadaş listesinden türer (arkadaş ve davet sayısı); her cihaz kendi okur.'),
   }
 }
 

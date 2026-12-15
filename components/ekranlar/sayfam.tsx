@@ -11,7 +11,7 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { ChartNoAxesColumn, Check, ChevronRight, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesColumn, Check, ChevronRight, Lock, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
 import { AltPencere, KodKarti, SeriRozet } from '@/components/ekranlar/arkadaslar'
 import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
 import { CalismaTakvimi, Denemelerim } from '@/components/calisma-takvimi'
@@ -32,6 +32,8 @@ import { haftaGunleriniCikar } from '@/lib/hafta-karti'
 import type { Ayarlar, Deneme, Sablon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { PROFIL_RESIMLERI, profilResmiGecerli, profilResmiYolu, type ProfilResmi } from '@/lib/profil-resmi'
+import { DAVET_ODULU, davetResmiMi } from '@/lib/davet-odulu'
+import { davetResmiYereldeAcikMi } from '@/lib/sosyal-sayac'
 
 type Girdi = {
   /** Ayarlar'daki ad; hesap yokken kartta bu yazar. */
@@ -394,6 +396,7 @@ export function kaydirmayiKoru(sureMs = 900) {
 
 /** Izgara: dokununca seçilir ve kapanır (Kaydet yok). İlk kutu varsayılana döner. */
 function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | null; onSec: (r: ProfilResmi | null) => void; onKapat: () => void }) {
+  const [davetAcik] = useState(davetResmiYereldeAcikMi)
   const kutu = 'relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-primary-soft transition active:scale-95'
   const isaret = (
     <span className="absolute right-0 bottom-0 grid size-6 place-items-center rounded-full border-2 border-card bg-primary-dolu text-white" aria-hidden>
@@ -417,22 +420,40 @@ function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | n
             {secili === null && isaret}
           </button>
         </li>
-        {PROFIL_RESIMLERI.map((r) => (
-          <li key={r.kimlik}>
-            <button
-              type="button"
-              aria-label={r.ad}
-              aria-pressed={secili === r.kimlik}
-              onClick={() => onSec(r.kimlik)}
-              className={cn(kutu, secili === r.kimlik && 'ring-[3px] ring-primary ring-offset-2 ring-offset-card')}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={profilResmiYolu(r.kimlik)} alt="" draggable={false} loading="lazy" className="size-full object-cover" />
-              {secili === r.kimlik && isaret}
-            </button>
-          </li>
-        ))}
+        {PROFIL_RESIMLERI.map((r) => {
+          // Davet ödülü resmi (`lib/davet-odulu.ts`): rozet kazanılana kadar kilitli.
+          const kilitli = davetResmiMi(r.kimlik) && !davetAcik && secili !== r.kimlik
+          return (
+            <li key={r.kimlik}>
+              <button
+                type="button"
+                aria-label={kilitli ? `${r.ad}, ${DAVET_ODULU.metinler.kilitliEtiket}` : r.ad}
+                aria-pressed={secili === r.kimlik}
+                aria-disabled={kilitli || undefined}
+                onClick={() => !kilitli && onSec(r.kimlik)}
+                className={cn(kutu, secili === r.kimlik && 'ring-[3px] ring-primary ring-offset-2 ring-offset-card', kilitli && 'active:scale-100')}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={profilResmiYolu(r.kimlik)} alt="" draggable={false} loading="lazy" className={cn('size-full object-cover', kilitli && 'opacity-40 grayscale')} />
+                {kilitli && (
+                  <span className="absolute inset-0 grid place-items-center" aria-hidden>
+                    <span className="grid size-8 place-items-center rounded-full bg-card/90 text-muted-foreground shadow-sm">
+                      <Lock size={15} strokeWidth={2.6} />
+                    </span>
+                  </span>
+                )}
+                {secili === r.kimlik && isaret}
+              </button>
+            </li>
+          )
+        })}
       </ul>
+      {!davetAcik && (
+        <p className="flex items-center gap-1.5 px-2 pt-3 text-[13px] font-semibold text-muted-foreground">
+          <Lock size={13} strokeWidth={2.6} aria-hidden />
+          {DAVET_ODULU.metinler.kilitli}
+        </p>
+      )}
     </AltPencere>
   )
 }

@@ -56,6 +56,8 @@ const PROFIL_RESIMLERI = [
   { kimlik: 'rabi-10', kaynak: 'megafonla konuşan.png', x: 0.5, y: 0.34, boyut: 0.66 },
   { kimlik: 'rabi-11', kaynak: 'büyüteçle inceleyen.png', x: 0.5, y: 0.34, boyut: 0.66 },
   { kimlik: 'rabi-12', kaynak: 'kıvrılıp uyuyan.png', x: 0.5, y: 0.5, boyut: 1.0 },
+  // Davetle açılır (`lib/davet-odulu.ts`): kucak açan poz, eller kırpıma girsin diye geniş.
+  { kimlik: 'rabi-13', kaynak: 'kucak açan.png', x: 0.5, y: 0.4, boyut: 0.78 },
 ]
 
 const kok = join(dirname(fileURLToPath(import.meta.url)), '..')

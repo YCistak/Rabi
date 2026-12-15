@@ -248,6 +248,12 @@ export const ANAHTARLAR = {
    * başka cihazın sayısıyla `max` alınarak birleşir.
    */
   soruSayaci: 'rabi-soru-sayaci',
+  /**
+   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
+   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
+   * türer; yedeğe ve buluta **girmiyor**.
+   */
+  sosyalSayac: 'rabi-sosyal-sayac',
 } as const
 
 /**
