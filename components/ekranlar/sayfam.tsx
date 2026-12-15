@@ -359,6 +359,9 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
         <ProfilResmiSecici
           secili={resim}
           onSec={(r) => {
+            // Resim değişince özet yeniden yayınlanıp kart/bölümler yeniden çizilebiliyor;
+            // kullanıcı olduğu yerde kalsın (kullanıcı istedi, 2026-12-16).
+            kaydirmayiKoru()
             degistir(r)
             setSecici(false)
           }}
@@ -367,6 +370,26 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
       )}
     </div>
   )
+}
+
+/**
+ * Kısa bir süre kaydırma konumunu sabit tutar: bu sürede sayfa yerinden
+ * oynarsa konum geri verilir. Kullanıcı kendisi kaydırmaya (dokunma, tekerlek,
+ * tuş) başlarsa hemen bırakır; kullanıcıyla kavga etmez.
+ */
+export function kaydirmayiKoru(sureMs = 900) {
+  const y = window.scrollY
+  const olaylar = ['touchstart', 'pointerdown', 'wheel', 'keydown'] as const
+  const bitir = () => {
+    clearInterval(zamanlayici)
+    clearTimeout(zamanAsimi)
+    for (const o of olaylar) window.removeEventListener(o, bitir)
+  }
+  const zamanlayici = setInterval(() => {
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y)
+  }, 40)
+  const zamanAsimi = setTimeout(bitir, sureMs)
+  for (const o of olaylar) window.addEventListener(o, bitir, { once: true, passive: true })
 }
 
 /** Izgara: dokununca seçilir ve kapanır (Kaydet yok). İlk kutu varsayılana döner. */

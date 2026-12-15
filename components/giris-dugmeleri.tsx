@@ -17,7 +17,8 @@ import { cn } from '@/lib/utils'
  * (www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg, yalnız G
  * grubu); Apple logosu = Apple'ın Sign in with Apple JS'indeki düğme logosu
  * (appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js).
- * Tema `<html data-tema>` ile ayrılır (`dark:` sınıfı yok, bkz. app/globals.css).
+ * Renkler `app/globals.css`teki `--google-*` / `--apple-*` değişkenlerinden
+ * (tema `<html data-tema>` ile ayrılır, `dark:` sınıfı yok).
  */
 const TABAN =
   'inline-flex h-12 w-full items-center justify-center gap-3 rounded-2xl px-4 text-[15.5px] font-semibold transition active:opacity-80 ' +
@@ -29,8 +30,7 @@ export function GoogleDugmesi({ className, children = 'Google ile devam et', ...
       type="button"
       className={cn(
         TABAN,
-        'border border-[#747775] bg-white text-[#1F1F1F]',
-        'in-data-[tema=koyu]:border-[#8E918F] in-data-[tema=koyu]:bg-[#131314] in-data-[tema=koyu]:text-[#E3E3E3]',
+        'border border-google-kenar bg-google-zemin text-google-yazi',
         className,
       )}
       {...p}
@@ -48,8 +48,7 @@ export function AppleDugmesi({ className, children = 'Apple ile devam et', ...p 
       type="button"
       className={cn(
         TABAN,
-        'border border-black bg-black text-white',
-        'in-data-[tema=koyu]:border-white in-data-[tema=koyu]:bg-white in-data-[tema=koyu]:text-black',
+        'border border-apple-zemin bg-apple-zemin text-apple-yazi',
         className,
       )}
       {...p}

@@ -11,6 +11,11 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-hesap-kenar: var(--hesap-kenar);
+  --color-google-zemin: var(--google-zemin);
+  --color-google-kenar: var(--google-kenar);
+  --color-google-yazi: var(--google-yazi);
+  --color-apple-zemin: var(--apple-zemin);
+  --color-apple-yazi: var(--apple-yazi);
   --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -231,6 +236,14 @@ body {
   --muted-foreground: #6b6764;
   --border: #eae9e6;
   --hesap-kenar: #858585;
+  /* Giriş düğmeleri: Google ve Apple marka kuralları, temayı izleyen iki takım
+     (bkz. components/giris-dugmeleri.tsx). Google açık: beyaz / #747775 / #1F1F1F;
+     Apple açık: siyah zemin, beyaz logo ve yazı. */
+  --google-zemin: #ffffff;
+  --google-kenar: #747775;
+  --google-yazi: #1f1f1f;
+  --apple-zemin: #000000;
+  --apple-yazi: #ffffff;
   /* Rabi'nin konuşma balonu (Yeni deneme › Dersleri düzenle). Açıkta kart
      gibi beyaz ve kenarlı: turuncumsu `--primary-soft` sayfada sırıtıyordu.
      Koyuda sıcak kahve, kenarsız. */
@@ -562,6 +575,12 @@ body {
   --muted-foreground: #ab9f94;
   --border: #3a322b;
   --hesap-kenar: #858585;
+  /* Google koyu: #131314 / #8E918F / #E3E3E3; Apple koyuda ters: beyaz zemin, siyah logo ve yazı. */
+  --google-zemin: #131314;
+  --google-kenar: #8e918f;
+  --google-yazi: #e3e3e3;
+  --apple-zemin: #ffffff;
+  --apple-yazi: #000000;
   --rabi-balon: #3b2519;
   --rabi-balon-kenar: transparent;
   --input: #3a322b;

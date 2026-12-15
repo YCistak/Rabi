@@ -63,13 +63,15 @@ export function CalismaTakvimi({
   return (
     <section>
       <div className="mb-2.5 flex items-baseline justify-between px-1">
-        <h2 className="text-[17px] font-extrabold">Son 5 hafta</h2>
-        {calisilan > 0 && <span className="rakam text-[13px] font-bold text-muted-foreground">{calisilan} gün çalıştın</span>}
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="text-[17px] font-extrabold whitespace-nowrap">Son 5 hafta</h2>
+          {calisilan > 0 && <span className="rakam truncate text-[13px] font-bold text-muted-foreground">{calisilan} gün çalıştın</span>}
+        </div>
         {onTumZamanlar && (
           <button
             type="button"
             onClick={onTumZamanlar}
-            className="-my-3 -mr-1 ml-auto flex items-center gap-0.5 px-1 py-3 text-sm font-extrabold text-primary active:opacity-70"
+            className="-my-3 -mr-1 ml-auto flex shrink-0 items-center gap-0.5 px-1 py-3 text-sm font-extrabold text-primary active:opacity-70"
           >
             Tüm zamanlar
             <ChevronRight size={16} strokeWidth={2.6} aria-hidden />

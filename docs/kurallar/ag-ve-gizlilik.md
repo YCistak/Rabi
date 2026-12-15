@@ -165,3 +165,15 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
 - **Gizlilik adresi değişmez** (`YASAL_SITE` Play Console'da kayıtlı); `index.html`
   yerinden oynamaz.
 - Bağlantılar düz `<a target="_blank">` (Capacitor sistem tarayıcısına verir).
+
+## Çevrimdışı davranışı (2026-12-16)
+
+- Ağ durumunun tek kaynağı `lib/cevrimici.ts` › `useCevrimici()` (`navigator.onLine` + `online`/`offline`
+  olayları; yeni bağımlılık yok). Sürekli üst şerit **yok** (kullanıcı kaldırttı, ekranı daraltıyordu).
+- Bağlantı gidince ya da uygulama çevrimdışı açılınca **bir kez** `components/cevrimdisi-penceresi.tsx`
+  açılır ("Tamam"); aynı çevrimdışı dönemde yeniden çıkmaz, bağlantı gelip yeniden giderse bir kez daha
+  çıkar (karar `cevrimdisiPenceresiAcilsin`, testli). Açılış bitmeden ve tanıtım turunda açılmaz.
+- Sayfam'da profil kartının üstünde küçük "Çevrimdışı" ibaresi. Çevrimiçi gerektiren düğmeler
+  (arkadaş ekle, istek gönder/kabul/reddet/engelle, Birlikte çalış, oda kur, davet, yenile, giriş) `disabled`.
+  Yeni bir çevrimiçi düğme eklenirse `useCevrimici()` ile pasifleştirilmeli.
+
