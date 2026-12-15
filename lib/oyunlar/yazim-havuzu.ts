@@ -27,6 +27,7 @@ export type YazimKurali =
   | 'ki'
   | 'soru-eki'
   | 'kesme'
+  | 'buyuk-harf'
 
 export type YazimSorusu = {
   dogru: string
@@ -53,6 +54,7 @@ export const KURAL_ADI: Record<YazimKurali, string> = {
   ki: '“ki” bağlacı',
   'soru-eki': '“mi” soru eki',
   kesme: 'Kesme işareti',
+  'buyuk-harf': 'Büyük harf',
 }
 
 /** Sonuç ekranında, yanlış bilinen kelimenin altında görünen kısa kural. */
@@ -66,6 +68,8 @@ export const KURAL_ACIKLAMASI: Record<YazimKurali, string> = {
   ki: 'Bağlaç olan “ki” ayrı yazılır; “-ki” eki ve kalıplaşmışlar bitişiktir.',
   'soru-eki': 'Soru eki “mi” her zaman ayrı yazılır, kendinden sonrakiyle birleşir.',
   kesme: 'Özel ada gelen çekim eki kesmeyle ayrılır; yapım eki ve çokluk eki ayrılmaz.',
+  'buyuk-harf':
+    'Özel adlar, kurum, bayram ve eser adları büyük harfle başlar; yön adı yön bildirirken küçük kalır.',
 }
 
 /** `[doğru, yanlış]` çiftlerini tek kurala bağlar — havuzu okunur tutmak için. */
@@ -820,6 +824,110 @@ export const YAZIM_HAVUZU: YazimSorusu[] = [
     ['Türkçeyi', 'Türkçe’yi', 'zor'],
     ['Almancadan', 'Almanca’dan', 'zor'],
     ['Sağlık Bakanlığına', 'Sağlık Bakanlığı’na', 'zor'],
+  ]),
+
+  // -------------------------------------------------------------------------
+  // Zor yazım ve noktalama soruları (2026-12-16) — TDK Yazım Kılavuzu'na göre
+  // kesin doğru, tartışmalı örnek yok. "de/da", "ki", "mi", büyük harf, kesme
+  // işareti, birleşik sözcükler ve sık karıştırılan sözcükler.
+  // -------------------------------------------------------------------------
+  ...grup('de-da', 'zor', [
+    ['Yarın da gelmezse seni ararım.', 'Yarında gelmezse seni ararım.'],
+    ['Okumadan da geçebilirsin.', 'Okumadanda geçebilirsin.'],
+    ['Ya da sen git.', 'Yada sen git.'],
+    ['Hem de çok güzel.', 'Hemde çok güzel.'],
+    ['Hepsi de aynı.', 'Hepside aynı.'],
+    ['Evden de çıkmadı.', 'Evdende çıkmadı.'],
+    ['Ne yaptıysam da olmadı.', 'Ne yaptıysamda olmadı.'],
+    ['Çok çalıştım da kazanamadım.', 'Çok çalıştımda kazanamadım.'],
+    ['Dün de bugün de geldi.', 'Dünde bugünde geldi.'],
+    ['Ağlasa da sızlasa da kimse bakmadı.', 'Ağlasada sızlasada kimse bakmadı.'],
+  ]),
+  ...grup('ki', 'zor', [
+    ['Sizinki çok güzelmiş.', 'Sizin ki çok güzelmiş.'],
+    ['Şimdiki gençler çok bilgili.', 'Şimdi ki gençler çok bilgili.'],
+    ['Dışarıdaki ses beni korkuttu.', 'Dışarıda ki ses beni korkuttu.'],
+    ['Saat beşteki toplantıya yetiştim.', 'Saat beşte ki toplantıya yetiştim.'],
+    ['Okuldaki arkadaşlarım geldi.', 'Okulda ki arkadaşlarım geldi.'],
+    ['Sanırım ki yanılıyorsun.', 'Sanırımki yanılıyorsun.'],
+    ['Öyle ki kimse anlamadı.', 'Öyleki kimse anlamadı.'],
+    ['Bilmem ki ne yapayım.', 'Bilmemki ne yapayım.'],
+    ['Bizimki evde kaldı.', 'Bizim ki evde kaldı.'],
+    ['Geçen haftaki sınav zordu.', 'Geçen hafta ki sınav zordu.'],
+    ['Yanımdaki çocuk uyuyordu.', 'Yanımda ki çocuk uyuyordu.'],
+  ]),
+  ...grup('soru-eki', 'zor', [
+    ['Bilmiyor muydun?', 'Bilmiyormuydun?'],
+    ['Çalışkan mıymış?', 'Çalışkanmıymış?'],
+    ['Mutlu muymuş?', 'Mutlumuymuş?'],
+    ['Hiç mi sevmedin?', 'Hiçmi sevmedin?'],
+    ['Yazdım mı yazdım.', 'Yazdımmı yazdım.'],
+    ['Okula mı gidiyorsun?', 'Okulamı gidiyorsun?'],
+    ['Dün mü geldi?', 'Dünmü geldi?'],
+    ['Bu kadar mı?', 'Bu kadarmı?'],
+    ['Hasta mısın yoksa yorgun musun?', 'Hastamısın yoksa yorgunmusun?'],
+    ['Geliyor musun, gelmiyor musun?', 'Geliyormusun, gelmiyormusun?'],
+  ]),
+  ...grup('buyuk-harf', 'orta', [
+    ['Doğu Anadolu', 'doğu Anadolu', 'zor'],
+    ['Yolun doğusuna doğru yürüdük.', 'Yolun Doğusuna doğru yürüdük.', 'zor'],
+    ['Ahmet Bey geldi.', 'Ahmet bey geldi.'],
+    ['Ayşe Hanım aradı.', 'Ayşe hanım aradı.'],
+    ['Türkiye Büyük Millet Meclisi', 'Türkiye büyük millet meclisi', 'zor'],
+    ['Millî Eğitim Bakanlığı', 'Millî eğitim bakanlığı', 'zor'],
+    ['Kurban Bayramı', 'kurban bayramı'],
+    ['Cumhuriyet Bayramı', 'cumhuriyet bayramı'],
+    ['Sinekli Bakkal', 'Sinekli bakkal', 'zor'],
+    ['Annem, “Hemen eve gel.” dedi.', 'Annem, “hemen eve gel.” dedi.', 'zor'],
+    ['Türkçe öğretmeni', 'türkçe öğretmeni'],
+    ['Atatürk Orman Çiftliği', 'Atatürk orman çiftliği', 'zor'],
+    ['Birleşmiş Milletler', 'Birleşmiş milletler', 'zor'],
+  ]),
+  ...grup('bitisik', 'zor', [
+    ['kuşburnu', 'kuş burnu'],
+    ['tavukgöğsü', 'tavuk göğsü'],
+    ['otoyol', 'oto yol'],
+    ['dilbalığı', 'dil balığı'],
+    ['kızılötesi', 'kızıl ötesi'],
+    ['morötesi', 'mor ötesi'],
+    ['başparmak', 'baş parmak'],
+    ['kuruyemiş', 'kuru yemiş'],
+    ['dörtnala', 'dört nala'],
+  ]),
+  ...grup('ayri', 'zor', [
+    ['yine de', 'yinede'],
+    ['bu yüzden', 'buyüzden'],
+    ['öğleden sonra', 'öğledensonra'],
+    ['en azından', 'enazından'],
+    ['hemen hemen', 'hemenhemen'],
+    ['hiç değilse', 'hiçdeğilse'],
+    ['iyi ki', 'iyiki'],
+    ['ne zaman', 'nezaman'],
+    ['ne var ki', 'nevarki'],
+    ['birden fazla', 'birdenfazla'],
+  ]),
+  ...grup('ses', 'zor', [
+    ['ittifak', 'itifak'],
+    ['tahammül', 'tahamül'],
+    ['tereddüt', 'tereddüd'],
+    ['mahalle', 'mahale', 'orta'],
+    ['bilhassa', 'bilhasa'],
+    ['gerçekten', 'gerçekden', 'orta'],
+    ['şüphesiz', 'şüpesiz', 'orta'],
+    ['mevcut', 'mevcud'],
+  ]),
+  ...grup('kesme', 'zor', [
+    ['TDK’nin', 'TDK’nın'],
+    ['ABD’nin', 'ABD’nın'],
+    ['1980’li yıllar', '1980li yıllar', 'orta'],
+    ['Ankara’daki', 'Ankaradaki', 'orta'],
+    ['Atatürkçülük', 'Atatürk’çülük'],
+    ['Ankara Üniversitesinde', 'Ankara Üniversitesi’nde'],
+    ['Millî Eğitim Bakanlığında', 'Millî Eğitim Bakanlığı’nda'],
+    ['Türkiye Büyük Millet Meclisinde', 'Türkiye Büyük Millet Meclisi’nde'],
+    ['Ali’yle', 'Aliyle', 'orta'],
+    ['Türklerin', 'Türk’lerin'],
+    ['Nazım Hikmet’in', 'Nazım Hikmetin', 'orta'],
   ]),
 ]
 

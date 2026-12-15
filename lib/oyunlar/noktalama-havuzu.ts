@@ -1898,6 +1898,136 @@ export const NOKTALAMA_HAVUZU: NoktalamaSorusu[] = [
       'kesme',
     ],
   ]),
+
+  // -------------------------------------------------------------------------
+  // Zor noktalama soruları (2026-12-16) — yalnız TDK Yazım Kılavuzu'nda açık
+  // kuralı olan durumlar: kurum adı ve yapım ekinde kesme, cins isimde kesme,
+  // soru anlamı taşımayan cümlede soru işareti, tür/takım ayıran noktalı virgül.
+  // -------------------------------------------------------------------------
+  ...grup('kesme-kurum', 'zor', [
+    [
+      'Türkiye İş Bankası’nda hesap açtırdım, dekontu da aldım.',
+      'Türkiye İş Bankasında hesap açtırdım, dekontu da aldım.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Devlet Su İşleri’nin yeni barajı açıldı!',
+      'Devlet Su İşlerinin yeni barajı açıldı!',
+      'kesme',
+      'unlem',
+    ],
+    [
+      'Orman Genel Müdürlüğü’nün fidan dağıtımı bu hafta başlıyor mu?',
+      'Orman Genel Müdürlüğünün fidan dağıtımı bu hafta başlıyor mu?',
+      'kesme',
+      'soru',
+    ],
+    [
+      'Sağlık Bakanlığı’ndan randevu aldım (sonuçları haftaya verecekler).',
+      'Sağlık Bakanlığından randevu aldım (sonuçları haftaya verecekler).',
+      'kesme',
+      'parantez',
+    ],
+    [
+      'Boğaziçi Üniversitesi’ne başvurmak için kimlik, transkript ve fotoğraf gerekiyor.',
+      'Boğaziçi Üniversitesine başvurmak için kimlik, transkript ve fotoğraf gerekiyor.',
+      'kesme',
+      'virgul',
+    ],
+  ]),
+  ...grup('kesme-yapim-eki', 'zor', [
+    [
+      'Atatürk’çü bir öğretmenimiz vardı, hepimiz çok severdik.',
+      'Atatürkçü bir öğretmenimiz vardı, hepimiz çok severdik.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Anadolu’lu bir ailenin çocuğuydu; hikâyesi bizi etkiledi.',
+      'Anadolulu bir ailenin çocuğuydu; hikâyesi bizi etkiledi.',
+      'kesme',
+      'noktali-virgul',
+    ],
+    [
+      'Türk’çe sınavında kaç soru çıktı?',
+      'Türkçe sınavında kaç soru çıktı?',
+      'kesme',
+      'soru',
+    ],
+    [
+      'İngiliz’ce kelime ezberlemek için kart yaptım!',
+      'İngilizce kelime ezberlemek için kart yaptım!',
+      'kesme',
+      'unlem',
+    ],
+  ]),
+  ...grup('kesme-cins-isim', 'zor', [
+    [
+      'Babam’a uzun bir mektup yazdım ama cevap gelmedi…',
+      'Babama uzun bir mektup yazdım ama cevap gelmedi…',
+      'kesme',
+      'uc-nokta',
+    ],
+    [
+      'Çocuk’lar bahçede oynuyor, bense ders çalışıyorum.',
+      'Çocuklar bahçede oynuyor, bense ders çalışıyorum.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Arkadaş’ın kalemi masada kalmış; ona verelim mi?',
+      'Arkadaşın kalemi masada kalmış; ona verelim mi?',
+      'kesme',
+      'noktali-virgul',
+    ],
+  ]),
+  ...grup('soru-anlami', 'zor', [
+    [
+      'Hangi bölümü seçeceğimi hâlâ bilmiyorum, çok kararsızım?',
+      'Hangi bölümü seçeceğimi hâlâ bilmiyorum, çok kararsızım.',
+      'soru',
+      'virgul',
+    ],
+    [
+      'Annem Elif’in sınavının kaçta başladığını sordu?',
+      'Annem Elif’in sınavının kaçta başladığını sordu.',
+      'soru',
+      'kesme',
+    ],
+    [
+      'Kimin ne kadar çalıştığını bilmem; sınav günü anlaşılır?',
+      'Kimin ne kadar çalıştığını bilmem; sınav günü anlaşılır.',
+      'soru',
+      'noktali-virgul',
+    ],
+    [
+      'Ne güzel bir gün: dışarıda hava mis gibi?',
+      'Ne güzel bir gün: dışarıda hava mis gibi!',
+      'soru',
+      'iki-nokta',
+    ],
+  ]),
+  ...grup('noktali-virgul-tur', 'zor', [
+    [
+      'Bahçede güller, laleler, sümbüller: sebze bölümünde domatesler, biberler yetişiyor.',
+      'Bahçede güller, laleler, sümbüller; sebze bölümünde domatesler, biberler yetişiyor.',
+      'iki-nokta',
+      'virgul',
+    ],
+    [
+      'Sonbaharda elma, armut, ayva - yazın kiraz, vişne, çilek olgunlaşır.',
+      'Sonbaharda elma, armut, ayva; yazın kiraz, vişne, çilek olgunlaşır.',
+      'kisa-cizgi',
+      'virgul',
+    ],
+    [
+      'Spor salonunda halter, güreş, boks… yüzme havuzunda serbest, kurbağalama, sırtüstü yapılıyor.',
+      'Spor salonunda halter, güreş, boks; yüzme havuzunda serbest, kurbağalama, sırtüstü yapılıyor.',
+      'uc-nokta',
+      'virgul',
+    ],
+  ]),
 ]
 
 /** Havuzdaki soru sayısı — tanıtım ekranı bunu yazıyor. */
