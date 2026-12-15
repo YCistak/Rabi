@@ -585,3 +585,32 @@ describe('RTDB: bildirim jetonları (yalnız Worker okur)', () => {
     await assertSucceeds(hesap('X').database().ref(`odaJetonlari/${KOD}`).remove())
   })
 })
+
+describe('RTDB: arkadaşlık isteği bildirimi için cihaz jetonu (yalnız Worker okur)', () => {
+  const yol = (uid: string) => `cihazJetonlari/${uid}`
+  const jeton = (o: Ham = {}): Ham => ({ platform: 'ios', fcm: 'f'.repeat(40), zaman: ZS, ...o })
+
+  it('doğrulanmış hesap yalnız kendi jetonunu yazar; kimse okuyamaz', async () => {
+    await assertSucceeds(hesap('A').database().ref(yol('A')).set(jeton()))
+    await assertSucceeds(hesap('G', false, 'google.com').database().ref(yol('G')).set(jeton({ platform: 'android' })))
+    await assertFails(hesap('B').database().ref(yol('A')).set(jeton()))
+    await assertFails(hesap('E', false).database().ref(yol('E')).set(jeton()))
+    for (const u of ['A', 'B']) await assertFails(hesap(u).database().ref(yol('A')).get())
+    await assertFails(hesap('A').database().ref('cihazJetonlari').get())
+  })
+
+  it('bozuk alanlar reddedilir', async () => {
+    const a = hesap('A').database()
+    await assertFails(a.ref(yol('A')).set(jeton({ platform: 'web' })))
+    await assertFails(a.ref(yol('A')).set(jeton({ fcm: 'kisa' })))
+    await assertFails(a.ref(yol('A')).set(jeton({ zaman: 5 })))
+    await assertFails(a.ref(yol('A')).set(jeton({ ad: 'serbest' })))
+    await assertFails(a.ref(yol('A')).set({ platform: 'ios', fcm: 'f'.repeat(40) }))
+  })
+
+  it('sahibi siler (doğrulanmamış da: hesap silme / çıkış temizliği)', async () => {
+    await assertSucceeds(hesap('A').database().ref(yol('A')).set(jeton()))
+    await assertFails(hesap('B').database().ref(yol('A')).remove())
+    await assertSucceeds(hesap('A', false).database().ref(yol('A')).remove())
+  })
+})
