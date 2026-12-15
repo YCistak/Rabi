@@ -7,6 +7,10 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 - Konu Takibi aracı kaldırıldı.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
+- Çevrimdışı: sürekli şerit kalktı; bağlantı gidince bir kez "Çevrimdışısın" penceresi çıkar, Sayfam'da "Çevrimdışı" ibaresi görünür, çevrimiçi gerektiren düğmeler pasifleşir.
+- Sayfam: "Sosyal" bölümü, kendi arkadaşlık kodun ve Kopyala düğmesi, "Son 5 hafta" kartından tüm zamanlar özeti, "Deneme ekle" için Rabi'ye anlat / Okut / Elle gir seçenekleri.
+- Arkadaş kodu kutusu harfleri büyütür ve tireyi kendisi koyar (yapıştırmada da); arkadaş profilinde deneme bölümü.
+- Çıkış yapmadan önce onay; ad değiştirme beklemesi (7 gün) hemen uyarılır; Google ve Apple ile devam et düğmeleri resmi logo ve marka kurallarıyla yenilendi.
 
 ## 1.0.6 (29 Ekim 2026)
 

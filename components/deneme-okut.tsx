@@ -9,11 +9,13 @@ import { denemeyiCoz, ORNEK_KAGIT, type OkunanDers } from '@/lib/deneme-okuma'
 import { useGeriKatmani } from '@/lib/geri'
 import type { Sablon } from '@/lib/types'
 
-export function DenemeOkut({ sablon, onAktar }: {
+export function DenemeOkut({ sablon, onAktar, ilkAcik = false }: {
   sablon: Sablon
   onAktar: (sonuclar: OkunanDers[]) => void
+  /** Sayfam → Deneme ekle → "Okut": pencere ilk çizimde açık gelir. */
+  ilkAcik?: boolean
 }) {
-  const [acik, setAcik] = useState(false)
+  const [acik, setAcik] = useState(ilkAcik)
   const [okunuyor, setOkunuyor] = useState(false)
   const [ilerleme, setIlerleme] = useState('')
   const [hata, setHata] = useState('')

@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Award, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Users } from 'lucide-react'
+import { Award, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Users } from 'lucide-react'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
 import { Rabi } from '@/components/maskot/rabi'
@@ -20,6 +20,8 @@ import { Alan, Anahtar, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segme
 import type { ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
+import { kodYazarkenBicimle } from '@/lib/arkadas-kodu-yazim'
+import { useCevrimici } from '@/lib/cevrimici'
 import { haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '@/lib/bulut/sozlesme/arkadas-yollar'
 import { useGeriKatmani } from '@/lib/geri'
@@ -87,13 +89,14 @@ export function HarfDairesi({ ad, uid, ben = false, className }: { ad: string; u
 }
 
 function YenileDugmesi({ ark }: { ark: ArkadasKolu }) {
+  const cevrimici = useCevrimici()
   return (
     <button
       type="button"
       aria-label="Yenile"
-      disabled={ark.yukleniyor || ark.mesgul}
+      disabled={ark.yukleniyor || ark.mesgul || !cevrimici}
       onClick={() => void ark.yenile()}
-      className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition active:bg-muted"
+      className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition active:bg-muted disabled:pointer-events-none disabled:opacity-45"
     >
       <RefreshCw size={19} className={cn(ark.yukleniyor && 'motion-safe:animate-spin')} aria-hidden />
     </button>
@@ -104,6 +107,37 @@ function Bildiri({ ark }: { ark: ArkadasKolu }) {
   return (
     <div role="status" className="empty:hidden">
       {ark.bilgi && <Not tur={ark.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{ark.bilgi.metin}</Not>}
+    </div>
+  )
+}
+
+/**
+ * Kendi arkadaşlık kodum: "Arkadaş ekle"ye basmadan görünsün (kullanıcı istedi,
+ * 2026-12-16). Sayfam'ın Sosyal bölümünde ve Arkadaşlar ekranında ortak.
+ * Kopyalama çevrimdışıyken de çalışır (yerel pano).
+ */
+export function KodKarti({ kod, className }: { kod: string | null | undefined; className?: string }) {
+  const [kopyalandi, setKopyalandi] = useState(false)
+  if (!kod) return null
+  async function kopyala() {
+    try {
+      await navigator.clipboard.writeText(kodGoster(kod!))
+      setKopyalandi(true)
+      setTimeout(() => setKopyalandi(false), 2000)
+    } catch {
+      // Pano kapalıysa kod ekranda zaten görünüyor.
+    }
+  }
+  return (
+    <div className={cn('flex items-center gap-3 border-t border-border py-3 first:border-t-0', className)}>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-bold text-muted-foreground">Arkadaşlık kodun</span>
+        <span className="rakam block text-[22px] leading-tight font-extrabold tracking-[0.08em] select-text">{kodGoster(kod)}</span>
+      </span>
+      <Buton bicim="ikincil" boy="kucuk" className="h-10 shrink-0 rounded-[14px]" onClick={() => void kopyala()}>
+        {kopyalandi ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+        <span aria-live="polite">{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</span>
+      </Buton>
     </div>
   )
 }
@@ -134,6 +168,7 @@ export type ArkadasEylemleri = {
 
 export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark: ArkadasKolu } & ArkadasEylemleri) {
   const [alt, setAlt] = useState<'ekle' | 'engelliler' | Kisi | null>(null)
+  const cevrimici = useCevrimici()
   const kapat = () => setAlt(null)
 
   if (alt === 'ekle') return <ArkadasEkle ark={ark} onKapat={kapat} />
@@ -191,7 +226,7 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
             type="button"
             role="switch"
             aria-checked={denemePaylas.acik}
-            disabled={ark.mesgul}
+            disabled={ark.mesgul || !cevrimici}
             onClick={() => {
               denemePaylas.degistir(!denemePaylas.acik)
               // Ayar yerele yazıldıktan sonra özet zorla yeniden yayınlansın.
@@ -208,8 +243,14 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
         </Kart>
       )}
 
+      {ark.profil && (
+        <Kart className="rounded-[22px] py-0">
+          <KodKarti kod={ark.profil.kod} />
+        </Kart>
+      )}
+
       <div className="space-y-1">
-        <Buton className="h-12 w-full rounded-2xl" onClick={() => setAlt('ekle')}>
+        <Buton className="h-12 w-full rounded-2xl" disabled={!cevrimici} onClick={() => setAlt('ekle')}>
           <Plus size={18} aria-hidden />
           Arkadaş ekle
         </Buton>
@@ -223,6 +264,8 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
 
 function Istek({ ark, kisi }: { ark: ArkadasKolu; kisi: Kisi }) {
   const [engelOnayi, setEngelOnayi] = useState(false)
+  const cevrimici = useCevrimici()
+  const pasif = ark.mesgul || !cevrimici
   return (
     <Kart className="rounded-[22px]">
       <div className="flex items-center gap-3">
@@ -232,14 +275,14 @@ function Istek({ ark, kisi }: { ark: ArkadasKolu; kisi: Kisi }) {
         </p>
       </div>
       <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-        <Buton bicim="ikincil" className="h-12 rounded-2xl" disabled={ark.mesgul} onClick={() => void ark.yanitla(kisi.uid, false)}>
+        <Buton bicim="ikincil" className="h-12 rounded-2xl" disabled={pasif} onClick={() => void ark.yanitla(kisi.uid, false)}>
           Reddet
         </Buton>
-        <Buton className="h-12 rounded-2xl" disabled={ark.mesgul} onClick={() => void ark.yanitla(kisi.uid, true)}>
+        <Buton className="h-12 rounded-2xl" disabled={pasif} onClick={() => void ark.yanitla(kisi.uid, true)}>
           Kabul et
         </Buton>
       </div>
-      <Buton bicim="hayalet" className="-mb-2 h-11 w-full text-[13px] text-danger" disabled={ark.mesgul} onClick={() => setEngelOnayi(true)}>
+      <Buton bicim="hayalet" className="-mb-2 h-11 w-full text-[13px] text-danger" disabled={pasif} onClick={() => setEngelOnayi(true)}>
         Engelle
       </Buton>
       <EngelOnayi acik={engelOnayi} ad={kisi.ad} onIptal={() => setEngelOnayi(false)} onOnayla={() => {
@@ -254,11 +297,12 @@ function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }
   const [kod, setKod] = useState('')
   const [sonuc, setSonuc] = useState<{ tur: 'bilgi' | 'hata'; metin: string } | null>(null)
   const [kopyalandi, setKopyalandi] = useState(false)
+  const cevrimici = useCevrimici()
   const gecerli = kodNormallestir(kod) !== null
   const dolu = ark.arkadaslar.length >= ARKADAS_EN_COK
 
   async function gonder() {
-    if (!gecerli || ark.mesgul || dolu) return
+    if (!gecerli || ark.mesgul || dolu || !cevrimici) return
     setSonuc(null)
     const h = await ark.kodlaEkle(kod)
     if (h) setSonuc({ tur: 'hata', metin: h })
@@ -310,16 +354,17 @@ function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          maxLength={12}
+          // Yazarken ve yapıştırırken büyük harf + tire kendiliğinden (`kodYazarkenBicimle`).
+          maxLength={20}
           placeholder="ABCD-2345"
           className="h-14 rounded-2xl text-center text-xl font-extrabold tracking-[0.06em]"
           value={kod}
           onChange={(o) => {
-            setKod(o.target.value)
+            setKod(kodYazarkenBicimle(o.target.value))
             setSonuc(null)
           }}
         />
-        <Buton type="submit" className="h-12 w-full rounded-2xl" disabled={!gecerli || ark.mesgul || dolu}>
+        <Buton type="submit" className="h-12 w-full rounded-2xl" disabled={!gecerli || ark.mesgul || dolu || !cevrimici}>
           {ark.mesgul ? 'Bekle…' : 'İstek gönder'}
         </Buton>
         {dolu && <Not tur="uyari">En çok {ARKADAS_EN_COK} arkadaşın olabilir.</Not>}
@@ -375,6 +420,7 @@ function Engellediklerim({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => vo
  */
 function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKolu; kisi: Kisi; onKapat: () => void; onBirlikteCalis?: (uid: string) => void }) {
   const ozet = ark.ozetler.get(kisi.uid)
+  const cevrimici = useCevrimici()
   const benim = ark.profil ? ark.ozetler.get(ark.profil.uid) : undefined
   const buHafta = ark.hafta === 'bu'
   const [menu, setMenu] = useState(false)
@@ -404,7 +450,7 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
         <h2 className="mt-2.5 max-w-full truncate text-[26px] leading-tight font-extrabold tracking-tight">@{kisi.ad}</h2>
         {ozet && <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} className="mt-1.5 justify-center text-foreground" />}
         {onBirlikteCalis && (
-          <Buton className="mt-4 h-[52px] w-full rounded-2xl text-base" onClick={() => onBirlikteCalis(kisi.uid)}>
+          <Buton className="mt-4 h-[52px] w-full rounded-2xl text-base" disabled={!cevrimici} onClick={() => onBirlikteCalis(kisi.uid)}>
             <Users size={19} aria-hidden />
             Birlikte çalış
           </Buton>
@@ -419,12 +465,20 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
             benim={benim ? haftaGunleriniCikar(benim.gunler) : null}
             bugun={buHafta ? gunSirasi(bugunIso) : null}
           />
-          {denemeler.length > 0 && (
-            <section>
-              <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Denemeleri</h2>
+          {/* Deneme netleri arkadaşın özetinde zaten var (`ozet.denemeler`, ek okuma yok);
+              yalnız arkadaş "Deneme netlerim"i açıksa ve deneme girdiyse dolu gelir. */}
+          <section>
+            <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Denemeleri</h2>
+            {denemeler.length > 0 ? (
               <GidisatKarti gidisatlar={denemeler} bugunIso={bugunIso} />
-            </section>
-          )}
+            ) : (
+              <Kart className="rounded-[22px]">
+                <p className="text-[14.5px] font-semibold text-muted-foreground">
+                  @{kisi.ad} henüz deneme netlerini paylaşmıyor ya da deneme eklememiş.
+                </p>
+              </Kart>
+            )}
+          </section>
           {rekorlar.length > 0 && <Rekorlar ad={kisi.ad} rekorlar={rekorlar} />}
         </>
       ) : (

@@ -63,7 +63,7 @@ import { CokmeSorusu } from '@/components/cokme-sorusu'
 import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
-import { CevrimdisiSeridi } from '@/components/cevrimdisi-seridi'
+import { CevrimdisiPenceresi } from '@/components/cevrimdisi-penceresi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import { useSoruSayaci } from '@/lib/soru-sayaci-kolu'
@@ -215,6 +215,8 @@ function RabiUygulamasi() {
   const [denemeFormu, setDenemeFormu] = useState<{
     duzenlenen: Deneme | null
     baslangic?: DenemeBaslangici
+    /** Sayfam → Deneme ekle → "Okut": form açılır açılmaz kâğıt okutma penceresi de açılır. */
+    okutAc?: boolean
   } | null>(null)
 
   const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
@@ -1176,6 +1178,7 @@ function RabiUygulamasi() {
         puanTuru={ayarlar.puanTuru}
         duzenlenen={denemeFormu.duzenlenen}
         baslangic={denemeFormu.baslangic}
+        okutAc={denemeFormu.okutAc}
         denemeSayisi={gorunenDenemeler.length}
         setYanlisSorular={setYanlisSorular}
         onKaydet={denemeKaydet}
@@ -1584,7 +1587,9 @@ function RabiUygulamasi() {
                 denemeler={denemeler}
                 sablonlar={sablonlar}
                 onDenemeler={() => setEkran('deneme')}
-                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
+                ayarlar={ayarlar}
+                onDenemeEkle={(okutAc) => setDenemeFormu({ duzenlenen: null, okutAc })}
+                onDenemeAc={(baslangic) => setDenemeFormu({ duzenlenen: null, baslangic })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}
                 onArkadaslar={() => setEkran('arkadaslar')}
@@ -1690,7 +1695,8 @@ function RabiUygulamasi() {
       {/* Şerit açılış bitip kurulum tamamlanınca: kurulumun ortasına inen bir
           "güncelle" şeridi, ilk açılışta kullanıcıya iki iş birden verirdi. */}
       {acilisBitti && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && <GuncellemeSeridi kol={guncelleme} />}
-      <CevrimdisiSeridi />
+      {/* Açılış bitince ve tanıtım dışında: açılış örtüsünün altında kalmasın. */}
+      {acilisBitti && !tanitim.tanitimdaMi && <CevrimdisiPenceresi />}
       {gecis !== 'yok' && <KurulumGecisi soluyor={gecis === 'soluyor'} />}
     </>
   )
