@@ -113,9 +113,10 @@ describe('yeniden giriş açıklaması', () => {
   it('Apple ve Google için aynı metin, sağlayıcı adı farklı', () => {
     const a = yenidenGirisAciklamasi('apple')
     const g = yenidenGirisAciklamasi('google')
-    expect(a?.aciklama).toBe('Hesabını silmeden önce bunun sen olduğunu doğrulamamız gerekiyor. Devam edince Apple ile bir kez daha giriş yapacaksın.')
+    expect(a?.baslik).toBe('Hesap silinsin mi?')
+    expect(a?.aciklama).toBe('Hesabın ve tüm verilerin kalıcı olarak hemen silinecek. Bunun sen olduğunu doğrulamak için Apple ile bir kez daha giriş yapacaksın.')
     expect(g?.aciklama).toBe(a?.aciklama.replace('Apple', 'Google'))
-    expect(a?.onayMetni).toBe('Devam')
+    expect(a?.onayMetni).toBe('Sil')
   })
 
   it('e-posta hesabında pencere yok; mevcut akış bozulmaz', () => {

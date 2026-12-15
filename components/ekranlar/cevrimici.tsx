@@ -439,13 +439,10 @@ function YedekDurumu({ kimlik }: { kimlik: KimlikKolu }) {
   )
 }
 
-/** Hesabı sil: önce uyarı kartı, sonra ikinci adım olarak onay penceresi. */
+/** Hesabı sil: önce uyarı kartı, sonra tek bir onay penceresi (Apple/Google'da yeniden girişi de anlatır). */
 function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
   const [acik, setAcik] = useState(false)
   const [onay, setOnay] = useState(false)
-  // Apple/Google yeniden giriş ekranı açılmadan önce neden çıktığını anlatan pencere.
-  // `zorunlu`: Google'da "Yeniden giriş yap ve sil" yolundan mı geldi.
-  const [girisOnayi, setGirisOnayi] = useState<{ zorunlu: boolean } | null>(null)
   const girisAciklamasi = yenidenGirisAciklamasi(saglayici)
 
   return (
@@ -462,7 +459,7 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
             verilerin (denemeler, görevler, notlar…) silinmez; onlar yerinde kalır.
           </Not>
           {kimlik.yenidenGirisGerek && saglayici === 'google' && (
-            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => (girisAciklamasi ? setGirisOnayi({ zorunlu: true }) : void kimlik.hesabiSil(true))}>
+            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
               Yeniden giriş yap ve sil
             </Buton>
           )}
@@ -485,28 +482,11 @@ function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'goo
       )}
       <Onay
         acik={onay}
-        baslik="Hesap kalıcı olarak silinsin mi?"
-        aciklama={
-          saglayici === 'apple'
-            ? 'Son kez Apple ile giriş yapman istenecek. Telefondaki Rabi verilerin silinmez.'
-            : 'Telefondaki Rabi verilerin silinmez, yalnızca çevrimiçi hesabın silinir.'
-        }
-        onayMetni="Evet, sil"
-        onOnayla={() => {
-          // Apple'da silme yeniden girişle başlar: önce açıklama penceresi.
-          if (saglayici === 'apple' && girisAciklamasi) setGirisOnayi({ zorunlu: false })
-          else void kimlik.hesabiSil()
-        }}
+        baslik={girisAciklamasi?.baslik ?? 'Hesap kalıcı olarak silinsin mi?'}
+        aciklama={girisAciklamasi?.aciklama ?? 'Telefondaki Rabi verilerin silinmez, yalnızca çevrimiçi hesabın silinir.'}
+        onayMetni={girisAciklamasi?.onayMetni ?? 'Evet, sil'}
+        onOnayla={() => void kimlik.hesabiSil()}
         onIptal={() => setOnay(false)}
-      />
-      <Onay
-        acik={girisOnayi !== null && girisAciklamasi !== null}
-        baslik={girisAciklamasi?.baslik ?? ''}
-        aciklama={girisAciklamasi?.aciklama ?? ''}
-        onayMetni={girisAciklamasi?.onayMetni ?? 'Devam'}
-        tehlikeli={false}
-        onOnayla={() => void kimlik.hesabiSil(girisOnayi?.zorunlu ?? false)}
-        onIptal={() => setGirisOnayi(null)}
       />
     </div>
   )
