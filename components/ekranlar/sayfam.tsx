@@ -358,13 +358,8 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
       {secici && (
         <ProfilResmiSecici
           secili={resim}
-          onSec={(r) => {
-            // Resim değişince özet yeniden yayınlanıp kart/bölümler yeniden çizilebiliyor;
-            // kullanıcı olduğu yerde kalsın (kullanıcı istedi, 2026-12-16).
-            kaydirmayiKoru()
-            degistir(r)
-            setSecici(false)
-          }}
+          // Seçici açık kalır: kullanıcı kendisi kapatır (kapat düğmesi, dışarı dokunma, geri tuşu).
+          onSec={degistir}
           onKapat={() => setSecici(false)}
         />
       )}
@@ -372,27 +367,7 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
   )
 }
 
-/**
- * Kısa bir süre kaydırma konumunu sabit tutar: bu sürede sayfa yerinden
- * oynarsa konum geri verilir. Kullanıcı kendisi kaydırmaya (dokunma, tekerlek,
- * tuş) başlarsa hemen bırakır; kullanıcıyla kavga etmez.
- */
-export function kaydirmayiKoru(sureMs = 900) {
-  const y = window.scrollY
-  const olaylar = ['touchstart', 'pointerdown', 'wheel', 'keydown'] as const
-  const bitir = () => {
-    clearInterval(zamanlayici)
-    clearTimeout(zamanAsimi)
-    for (const o of olaylar) window.removeEventListener(o, bitir)
-  }
-  const zamanlayici = setInterval(() => {
-    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y)
-  }, 40)
-  const zamanAsimi = setTimeout(bitir, sureMs)
-  for (const o of olaylar) window.addEventListener(o, bitir, { once: true, passive: true })
-}
-
-/** Izgara: dokununca seçilir ve kapanır (Kaydet yok). İlk kutu varsayılana döner. */
+/** Izgara: dokununca seçilir, seçici açık kalır (Kaydet yok). İlk kutu varsayılana döner. */
 function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | null; onSec: (r: ProfilResmi | null) => void; onKapat: () => void }) {
   const kutu = 'relative grid aspect-square w-full place-items-center overflow-hidden rounded-full bg-primary-soft transition active:scale-95'
   const isaret = (
@@ -433,6 +408,13 @@ function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | n
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        onClick={onKapat}
+        className="mt-4 h-12 w-full rounded-2xl bg-primary-soft text-[15px] font-extrabold text-primary transition active:scale-[0.98]"
+      >
+        Kapat
+      </button>
     </AltPencere>
   )
 }

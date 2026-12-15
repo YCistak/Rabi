@@ -40,7 +40,6 @@ export function OdaSaglayici({
   ekranda,
   saatGizli,
   mesguliyet,
-  arkadaslarda,
   onOdada,
   onAc,
   onKatil,
@@ -54,8 +53,6 @@ export function OdaSaglayici({
   saatGizli: boolean
   /** Katılınca kaybolacak işler; varsa önce sorulur. */
   mesguliyet: { turCanli: boolean; formAcik: boolean; testAcik: boolean }
-  /** Arkadaşlar ekranı açık: gelen istek orada görünür, kart inmez. */
-  arkadaslarda: boolean
   onOdada: (odada: boolean) => void
   /** Süren odanın ekranını açar. */
   onAc: () => void
@@ -200,7 +197,6 @@ export function OdaSaglayici({
               odaDaveti: davet !== null,
               ...mesguliyet,
               ortakTur: odada && sayacVar,
-              arkadaslarda,
             }}
           />
         )}

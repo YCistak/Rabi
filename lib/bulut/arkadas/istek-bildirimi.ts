@@ -34,8 +34,6 @@ export function istekInebilirMi(d: {
   formAcik: boolean
   testAcik: boolean
   katmanAcik: boolean
-  /** Arkadaşlar ekranı açık: istek zaten orada duruyor. */
-  arkadaslarda: boolean
 }): boolean {
   return !Object.values(d).some(Boolean)
 }

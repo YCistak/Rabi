@@ -33,8 +33,8 @@ describe('gosterilecekIstek', () => {
 })
 
 describe('istekInebilirMi', () => {
-  const bos = { odaDaveti: false, turCanli: false, ortakTur: false, formAcik: false, testAcik: false, katmanAcik: false, arkadaslarda: false }
-  it('boştayken iner; oda daveti, sayaç, form, test, oyun ve Arkadaşlar ekranı bekletir', () => {
+  const bos = { odaDaveti: false, turCanli: false, ortakTur: false, formAcik: false, testAcik: false, katmanAcik: false }
+  it('boştayken iner; oda daveti, sayaç, form, test ve açık pencere bekletir; Arkadaşlar ekranı bekletmez', () => {
     expect(istekInebilirMi(bos)).toBe(true)
     for (const k of Object.keys(bos)) expect(istekInebilirMi({ ...bos, [k]: true })).toBe(false)
   })

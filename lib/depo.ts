@@ -199,6 +199,13 @@ export const ANAHTARLAR = {
    */
   bildirimIzni: 'rabi-bildirim-izni',
   /**
+   * Arkadaşlar ekranındaki "bildirimlere izin ver" kartının "Şimdi değil" kaydı
+   * (`{ erteleMs }`: bu zamana kadar gösterilmez).
+   *
+   * Yedeğe **girmiyor**: işletim sisteminin bildirim izni cihaza özgü.
+   */
+  arkadasBildirimKarti: 'rabi-arkadas-bildirim-karti',
+  /**
    * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
    *
    * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına

@@ -1751,7 +1751,6 @@ function RabiUygulamasi() {
       ekranda={ekran === 'birlikte' && denemeFormu === null}
       saatGizli={genelTest !== null}
       mesguliyet={{ turCanli: pomodoroDurumu?.canli === true, formAcik: denemeFormu !== null, testAcik: genelTest !== null }}
-      arkadaslarda={ekran === 'arkadaslar' && denemeFormu === null}
       onOdada={setOdada}
       onAc={() => {
         setDenemeFormu(null)

@@ -44,16 +44,17 @@ export type YenidenGirisAciklamasi = {
 }
 
 /**
- * Yeniden giriş ekranı açılmadan önce gösterilen açıklama penceresi.
- * Apple ve Google'da çıkar ("Apple/Google ile bir kez daha giriş"); e-posta
- * hesabında yeniden giriş ekranı açılmadığı için `null` (mevcut akış sürer).
+ * Hesap silme onay penceresi: silmeyi onaylatır ve yeniden girişi tek pencerede
+ * anlatır (eskiden "Evet, sil" ve "Devam" olarak iki pencereydi). Apple ve
+ * Google'da çıkar; e-posta hesabında yeniden giriş ekranı açılmadığı için
+ * `null` (mevcut tek onay akışı sürer).
  */
 export function yenidenGirisAciklamasi(saglayici: 'google' | 'apple' | 'eposta'): YenidenGirisAciklamasi | null {
   if (saglayici === 'eposta') return null
   const ad = saglayici === 'apple' ? 'Apple' : 'Google'
   return {
-    baslik: 'Kimliğini doğrula',
-    aciklama: `Hesabını silmeden önce bunun sen olduğunu doğrulamamız gerekiyor. Devam edince ${ad} ile bir kez daha giriş yapacaksın.`,
-    onayMetni: 'Devam',
+    baslik: 'Hesap silinsin mi?',
+    aciklama: `Hesabın ve tüm verilerin kalıcı olarak hemen silinecek. Bunun sen olduğunu doğrulamak için ${ad} ile bir kez daha giriş yapacaksın.`,
+    onayMetni: 'Sil',
   }
 }
