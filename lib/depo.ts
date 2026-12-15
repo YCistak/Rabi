@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { TANITIM_TERCIH_ANAHTARI } from './tanitim-tercih'
+import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
@@ -1108,7 +1109,7 @@ export function veriSilmeIsleminiHazirla(
     içinde tanımlı; burada
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
-  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis']
+  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis', HATIRLATMA_ANAHTARI]
   const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)
