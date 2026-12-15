@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 275" width="520" height="275" font-family="Nunito, sans-serif">
+  <rect width="520" height="275" fill="#ffffff"/>
+  <rect x="20" y="20" width="480" height="210" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <g stroke="#222222" stroke-width="1.7" stroke-linejoin="round" fill="#ffffff">
+    <path d="M56 107 L113 65 L210 65 L242 107 Z"/>
+    <path d="M68 107 H231 V162 H68 Z"/>
+    <path d="M129 162 V122 H157 V162"/>
+    <path d="M82 116 H109 V137 H82 Z M176 116 H204 V137 H176 Z"/>
+    <path d="M280 123 L323 88 H418 L453 123 Z"/>
+    <path d="M290 123 H440 V160 H290 Z"/>
+    <path d="M353 160 V132 H377 V160"/>
+    <path d="M306 131 H332 V145 H306 Z M393 131 H421 V145 H393 Z"/>
+  </g>
+  <path d="M21 152 Q48 149 71 152 T119 152 T167 152 T215 152 T263 152 T311 152 T359 152 T407 152 T455 152 T499 152 V229 H21 Z" fill="#eef5fb"/>
+  <g fill="none" stroke="#6b7480" stroke-width="1.6" stroke-linecap="round">
+    <path d="M22 152 Q48 149 71 152 T119 152 T167 152 T215 152 T263 152 T311 152 T359 152 T407 152 T455 152 T498 152"/>
+    <path d="M52 183 Q72 178 92 183 T132 183 M149 196 Q169 191 194 196 M409 190 Q427 184 449 189 T487 189 M43 214 Q64 209 85 214 M116 215 Q138 211 163 216 M349 214 Q371 209 397 214"/>
+  </g>
+  <g stroke="#222222" stroke-width="1.7" stroke-linejoin="round">
+    <path d="M215 187 Q262 195 312 185 Q301 207 264 208 Q229 207 215 187 Z" fill="#ffffff"/>
+    <path d="M229 193 Q263 201 299 192 M270 180 L311 213" fill="none"/>
+  </g>
+  <text x="260" y="255" text-anchor="middle" font-size="16" fill="#222222">Taşkın haberi için temsili çizim</text>
+</svg>

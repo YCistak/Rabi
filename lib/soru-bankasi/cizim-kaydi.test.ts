@@ -38,4 +38,12 @@ describe('karalama kaydı', () => {
     expect(cizimleriCoz(ham)).toEqual({ 0: [cizgi] })
     expect(cizimleriCoz(undefined)).toEqual({})
   })
+
+  it('silgi çizgisi ve karalama yüzeyi korunur; bilinmeyen yüzey sorunun üstü sayılır', () => {
+    const silgi = { arac: 'silgi', renk: 'kursun', kalinlik: 20, noktalar: [[1, 1], [5, 5]], yuzey: 'karalama' }
+    const garip = { ...cizgi, yuzey: 'tavan' }
+    const sonuc = cizimleriCoz({ 3: [silgi, garip] })
+    expect(sonuc[3][0]).toEqual(silgi)
+    expect(sonuc[3][1].yuzey).toBeUndefined()
+  })
 })

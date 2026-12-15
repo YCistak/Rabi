@@ -148,3 +148,10 @@ export type SoruBankasiTestleri = Record<string, Record<string, TestSonucKaydi>>
  * Deneme: cevaplar test bitince toplu değerlendirilir ve kayda o zaman yazılır.
  */
 export type CalismaModu = 'alistirma' | 'deneme'
+
+/**
+ * Bir test oturumundaki soru: hangi konunun kaçıncı sorusu. Karışık test,
+ * Yanlışlarım ve Yıldızlılar birden çok konudan soru toplar; kayda yazarken
+ * cevap kendi konusuna ve kendi sırasına gider.
+ */
+export type TestSorusu = { konu: string; sira: number; soru: BankaSorusu }

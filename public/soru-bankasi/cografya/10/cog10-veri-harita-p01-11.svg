@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200" font-family="Nunito, sans-serif">
+  <rect width="400" height="200" fill="#ffffff"/>
+  <rect x="14" y="14" width="372" height="146" fill="#ffffff" stroke="#6b7480" stroke-width="1.2"/>
+  <polygon points="209,44 263,27 299,55 284,93 215,86" fill="#dff0dc" stroke="#222222" stroke-width="1.6"/>
+  <path d="M30 137 Q93 82 151 106 T252 123 Q303 109 357 115" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <circle cx="81" cy="51" r="5" fill="#222222"/>
+  <g font-size="17" fill="#222222">
+    <text x="93" y="55">K</text><text x="146" y="96">L</text><text x="243" y="67">M</text>
+  </g>
+  <path d="M351 66 L351 40 M346 48 L351 40 L356 48" stroke="#222222" stroke-width="1.6" fill="none"/>
+  <g font-size="13" fill="#222222"><text x="333" y="32">Kuzey</text><text x="14" y="184">Şematik harita, ölçeksizdir.</text></g>
+</svg>

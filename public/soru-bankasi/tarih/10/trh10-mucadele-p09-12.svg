@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 275" width="500" height="275" font-family="Nunito, sans-serif">
+  <rect width="500" height="275" fill="#ffffff"/>
+  <text x="250" y="28" text-anchor="middle" fill="#222222" font-size="18" font-weight="700">Haçlı Seferleri döneminde bazı gelişmeler</text>
+  <line x1="109" y1="54" x2="109" y2="247" stroke="#6b7480" stroke-width="2"/>
+  <polygon points="104,247 109,259 114,247" fill="#6b7480"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="109" cy="68" r="5"/>
+    <circle cx="109" cy="108" r="5"/>
+    <circle cx="109" cy="148" r="5"/>
+    <circle cx="109" cy="188" r="5"/>
+    <circle cx="109" cy="228" r="5"/>
+  </g>
+  <g fill="#222222" font-size="15" font-weight="700" text-anchor="end">
+    <text x="87" y="73">1097</text>
+    <text x="87" y="113">1187</text>
+    <text x="87" y="153">1191</text>
+    <text x="87" y="193">1192</text>
+    <text x="87" y="233">1204</text>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="130" y="73">İznik Bizans’a teslim oldu.</text>
+    <text x="130" y="113">Hıttin zaferinden sonra Eyyubiler Kudüs’ü aldı.</text>
+    <text x="130" y="153">Haçlılar Akka’yı aldı.</text>
+    <text x="130" y="193">Sefer sonunda Kudüs Eyyubilerde kaldı.</text>
+    <text x="130" y="233">İstanbul’da Latin yönetimi kuruldu.</text>
+  </g>
+</svg>

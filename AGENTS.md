@@ -35,6 +35,7 @@ kuralı oraya yazılır, buraya değil; yeni dosya açarsan aşağıdaki dizine 
 | [basarimlar.md](docs/kurallar/basarimlar.md) | başarımlar/rozetler, ödül sistemi fikirleri |
 | [hedef-katalogu.md](docs/kurallar/hedef-katalogu.md) | hedef üniversite/bölüm, puan türü, sıralama |
 | [tema.md](docs/kurallar/tema.md) | açık/koyu tema, renk değişkenleri, ilk kare betiği, yeni renk eklemek |
+| [yenilikler.md](docs/kurallar/yenilikler.md) | Yenilikler penceresi, sürüm notu kartları, sürüm yükseltme |
 | [ios.md](docs/kurallar/ios.md) | iOS'a dokunan her iş (Live Activity, Screen Time, imza, geri/sekme kaydırma) |
 
 ## Dil

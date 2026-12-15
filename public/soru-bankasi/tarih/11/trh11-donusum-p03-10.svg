@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 256" width="600" height="256" font-family="Nunito, sans-serif">
+<rect width="600" height="256" fill="#ffffff"/>
+<defs><marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="#222222"/></marker></defs>
+<text x="300" y="25" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="300" dy="0">1878’de Balkanlarda öngörülen siyasi statüler</tspan></text>
+<text x="137" y="59" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="137" dy="0">Ayastefanos Antlaşması</tspan></text>
+<text x="448" y="59" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="448" dy="0">Berlin Antlaşması</tspan></text>
+<rect x="25" y="72" width="224" height="164" rx="5" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="137" y="144" text-anchor="middle" font-size="15" fill="#222222" font-weight="700"><tspan x="137" dy="0">Tek Bulgaristan</tspan><tspan x="137" dy="19">prensliği alanı</tspan></text>
+<rect x="327" y="72" width="248" height="50" rx="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="451" y="93" text-anchor="middle" font-size="15" fill="#222222"><tspan x="451" dy="0">Bulgaristan Prensliği</tspan><tspan x="451" dy="19">Osmanlı’ya bağlı</tspan></text>
+<line x1="251" y1="97" x2="321" y2="97" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="327" y="129" width="248" height="50" rx="5" fill="#ffffff" stroke="#c8642a" stroke-width="1.4"/>
+<text x="451" y="150" text-anchor="middle" font-size="15" fill="#222222"><tspan x="451" dy="0">Doğu Rumeli</tspan><tspan x="451" dy="19">Osmanlı’ya bağlı, özerk</tspan></text>
+<line x1="251" y1="154" x2="321" y2="154" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+<rect x="327" y="186" width="248" height="50" rx="5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+<text x="451" y="207" text-anchor="middle" font-size="15" fill="#222222"><tspan x="451" dy="0">Makedonya’nın büyük bölümü</tspan><tspan x="451" dy="19">Doğrudan Osmanlı yönetimi</tspan></text>
+<line x1="251" y1="211" x2="321" y2="211" stroke="#222222" stroke-width="1.6" marker-end="url(#ok)"/>
+</svg>

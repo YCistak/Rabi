@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="560" height="320" fill="#ffffff"/>
+  <rect x="170" y="20" width="220" height="42" rx="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="280" y="46" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Osmanlı Kara Ordusu</text>
+  <path d="M 280 62 L 280 86 L 142 86 L 142 104" fill="none" stroke="#6b7480" stroke-width="1.6" marker-end="url(#ok)"/>
+  <path d="M 280 86 L 418 86 L 418 104" fill="none" stroke="#6b7480" stroke-width="1.6" marker-end="url(#ok)"/>
+  <rect x="44" y="110" width="196" height="38" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="142" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Kapıkulu Askerleri</text>
+  <rect x="320" y="110" width="196" height="38" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+  <text x="418" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fa8">Eyalet Askerleri</text>
+  <path d="M 68 148 L 68 282" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="68" y1="184" x2="92" y2="184" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <line x1="68" y1="233" x2="92" y2="233" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <line x1="68" y1="282" x2="92" y2="282" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <rect x="98" y="166" width="154" height="36" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="175" y="189" text-anchor="middle" font-size="14" fill="#222222">Acemi Ocağı</text>
+  <rect x="98" y="215" width="154" height="36" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="175" y="238" text-anchor="middle" font-size="14" fill="#222222">Yeniçeriler</text>
+  <rect x="98" y="264" width="154" height="36" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="175" y="287" text-anchor="middle" font-size="15" font-weight="700" fill="#c8642a">I</text>
+  <path d="M 344 148 L 344 282" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <line x1="344" y1="184" x2="368" y2="184" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <line x1="344" y1="233" x2="368" y2="233" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <line x1="344" y1="282" x2="368" y2="282" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <rect x="374" y="166" width="154" height="36" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="451" y="189" text-anchor="middle" font-size="14" fill="#222222">Tımarlı Sipahiler</text>
+  <rect x="374" y="215" width="154" height="36" rx="6" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.4"/>
+  <text x="451" y="238" text-anchor="middle" font-size="14" fill="#222222">Azaplar</text>
+  <rect x="374" y="264" width="154" height="36" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="451" y="287" text-anchor="middle" font-size="15" font-weight="700" fill="#c8642a">II</text>
+</svg>

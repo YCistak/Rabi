@@ -1,0 +1,1880 @@
+[
+ {
+  "metin": "40 soru çözdüm matematikten 5 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 40 soru çözdüm 5 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "bugün fizikten 30 soru çözdüm sadece 2 yanlış yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 28,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "kimya 25 soru yanlışım 3",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 25,
+    "dogru": 22,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "biyolojiden 20 soru çözdüm 3 tane yanlış çıktı",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 20,
+    "dogru": 17,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "türkçe 40 soru yaptım 4 yanlışım çıktı",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "paragraftan 30 soru çözdüm yanlışım 2",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 30,
+    "dogru": 28,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "tarihten 25 soru çözdüm yalnızca bir tane yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 25,
+    "dogru": 24,
+    "yanlis": 1
+   }
+  ]
+ },
+ {
+  "metin": "coğrafya 20 soru çözdüm iki yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "Geometri 15 soru çözdüm 4 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 15,
+    "dogru": 11,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "matematik elli soru çözdüm yedi yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 43,
+    "yanlis": 7
+   }
+  ]
+ },
+ {
+  "metin": "Fizik otuz soru yaptım üç tanesi yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 27,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "kimyadan 40 soru çözdüm 6'sı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 40,
+    "dogru": 34,
+    "yanlis": 6
+   }
+  ]
+ },
+ {
+  "metin": "ingilizce 30 soru çözdüm 5 tane yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Yabancı Dil",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "problemlerden 25 soru çözdüm 5ini yanlış yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "mat 40 soru 8 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 8
+   }
+  ]
+ },
+ {
+  "metin": "biyo 30 soru cozdum 4 yanlis cikti",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 30,
+    "dogru": 26,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 40 soru çözdüm 35i doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "40 tane türkçe sorusu çözdüm 35 tanesi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "fizikten yirmi soru çözdüm on altısı doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 16,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "biyoloji 50 soru çözdüm 44 tanesini doğru yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 50,
+    "dogru": 44,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "cografya 25 soru 22si dogru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 25,
+    "dogru": 22,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "edebiyattan 20 soru çözdüm 15i doğruydu",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "kimyadan 25 soru çözdüm hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 25,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 30 soru çözdüm hepsini doğru yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 30,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "fizik 20 soru full çektim",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ],
+  "not": "full = hepsi doğru"
+ },
+ {
+  "metin": "biyolojiden 15 soru çözdüm bir tane bile yanlışım yok",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 15,
+    "dogru": 15,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "türkçe 40 soru çözdüm hiç yanlışım yok",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 40,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "paragraf 25 soru yaptım hepsi doğru çıktı",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 25,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "geometriden 10 soru çözdüm full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 10,
+    "dogru": 10,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "bugün 30 tane kimya sorusu çözdüm yanlışım yok",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 30,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "mat 25 soru full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 25,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "abi bugün çok iyiydim matematikten 50 soru çözdüm hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 50,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "selam rabi bugün fizikten 30 soru çözdüm 4 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 26,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "kanka ya bugün biraz yoruldum ama kimyadan 20 soru çözdüm 18i doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "merhaba bugün türkçe çalıştım 40 soru çözdüm türkçeden 6 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 34,
+    "yanlis": 6
+   }
+  ]
+ },
+ {
+  "metin": "ya işte şey biyolojiden 25 soru yaptım 2 tane yanlış çıktı",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 23,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "eee bugün tarih 30 soru çözdüm hepsi doğru teşekkürler",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 30,
+    "dogru": 30,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "rabi bugün kötü geçti matematikten 20 soru çözdüm yarısı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 20,
+    "dogru": 10,
+    "yanlis": 10
+   }
+  ],
+  "not": "yarısı yanlış: toplam çift, herkes 10 anlar"
+ },
+ {
+  "metin": "abi matematikte 30 doğru 5 yanlış yaptım ya fena değil",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "ıı bugün şey kimyadan ee 40 soru çözdüm 10 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 10
+   }
+  ]
+ },
+ {
+  "metin": "matematikte 30 doğru 5 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "fizik 20 doğru 4 yanlış 1 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "kimyada 18 doğrum 2 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "biyoloji 5 yanlış 25 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "türkçeden 35 doğru 3 yanlış 2 boş bıraktım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "tarihte 15 doğru 3 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 18,
+    "dogru": 15,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "matematikte 3 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 3,
+    "dogru": 0,
+    "yanlis": 3
+   }
+  ],
+  "not": "toplam yok: toplam = d+y+b"
+ },
+ {
+  "metin": "30 doğru 5 yanlış matematikten",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "40 soru çözdüm 5 yanlış matematik",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "hepsi doğru 20 soru kimya",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "20 soru çözdüm hepsi doğru biyolojiden",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "3 yanlışla bitirdim 30 soru türkçe",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 30,
+    "dogru": 27,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "matematikte 30 doğru 5 yanlış fizikte 10 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 10,
+    "dogru": 10,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 40 soru çözdüm 5 yanlış fizikten 20 soru çözdüm 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "türkçe 40 soru 35 doğru matematik 30 soru 4 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 0
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 26,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "bugün kimyadan 20 soru çözdüm hepsi doğru biyolojiden 25 soru çözdüm 3 yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   },
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 22,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "fizik 15 doğru 3 yanlış kimya 12 doğru 1 yanlış biyoloji 20 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 18,
+    "dogru": 15,
+    "yanlis": 3
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 13,
+    "dogru": 12,
+    "yanlis": 1
+   },
+   {
+    "ders": "Biyoloji",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "abi bugün çok çalıştım önce matematikten 50 soru çözdüm 8 yanlışım vardı sonra türkçeden 40 soru çözdüm 36sı doğru en son da tarih 20 soru hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 42,
+    "yanlis": 8
+   },
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 0
+   },
+   {
+    "ders": "Tarih",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "tarih 20 soru 2 yanlış coğrafya 15 soru 1 yanlış felsefe 10 soru full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   },
+   {
+    "ders": "Coğrafya",
+    "toplam": 15,
+    "dogru": 14,
+    "yanlis": 1
+   },
+   {
+    "ders": "Felsefe",
+    "toplam": 10,
+    "dogru": 10,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "sabah matematik 30 soru çözdüm 25i doğru akşam da geometri 10 soru çözdüm 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 33,
+    "yanlis": 2
+   }
+  ],
+  "not": "aynı ders iki kez: birleşir (30+10, 25+8, 0+2)"
+ },
+ {
+  "metin": "matematikte 20 doğru 5 yanlış sonra yine matematik 10 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ],
+  "not": "aynı ders birleşir"
+ },
+ {
+  "metin": "türkçe 40 soru 5 yanlış ayrıca paragraf 20 soru 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 60,
+    "dogru": 53,
+    "yanlis": 7
+   }
+  ],
+  "not": "paragraf → Türkçe, birleşir"
+ },
+ {
+  "metin": "fizik 30 soru çözdüm 5 yanlış kimya 30 soru çözdüm 3 yanlış biyoloji 30 soru çözdüm 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 27,
+    "yanlis": 3
+   },
+   {
+    "ders": "Biyoloji",
+    "toplam": 30,
+    "dogru": 28,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "matematikte 25 doğru 10 yanlış türkçede 30 doğru 5 yanlış 5 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 25,
+    "yanlis": 10
+   },
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "bugün ilk önce ee kimya çözdüm 20 soru 15i doğru sonra fizik 20 soru 3 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 0
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 17,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "ingilizceden 40 soru çözdüm 6 yanlış felsefeden 20 soru hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Yabancı Dil",
+    "toplam": 40,
+    "dogru": 34,
+    "yanlis": 6
+   },
+   {
+    "ders": "Felsefe",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "matematik 40 soru 32 dogru 8 yanlis, fizik 20 soru 15 dogru 5 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 8
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "mat 30 soru 5 yanlis fiz 20 soru 2 yanlis kim 15 soru full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 15,
+    "dogru": 15,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "turkce 40 soru 4 yanlis\nmat 30 soru 6 yanlis\ncog 20 soru 1 yanlis",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 4
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 24,
+    "yanlis": 6
+   },
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 19,
+    "yanlis": 1
+   }
+  ]
+ },
+ {
+  "metin": "bugün fizik ve kimya çalıştım fizikten 25 soru 20si doğru kimyadan 30 soru 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 28,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "matematik 30 soru 25D 5Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "fizik 20D 4Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 24,
+    "dogru": 20,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "kimya 18d 2y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "turkce 40 soru 36d 4y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "mat 30d 5y 5b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "biyo 25 soru 22D 3Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 22,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "cog 15D 2Y 3B",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "mat 40 soru 6y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 34,
+    "yanlis": 6
+   }
+  ]
+ },
+ {
+  "metin": "fiz 20 soru 18d",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "matematik 30D 5Y fizik 15D 3Y kimya 10D",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 35,
+    "dogru": 30,
+    "yanlis": 5
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 18,
+    "dogru": 15,
+    "yanlis": 3
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 10,
+    "dogru": 10,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "tr 35d 5y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ],
+  "not": "tr = Türkçe kısaltması (öğrenci notlarında yaygın)"
+ },
+ {
+  "metin": "paragraf 20 soru 18D 2Y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "geometri 12d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 15,
+    "dogru": 12,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "ing 40 soru 35d 5y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Yabancı Dil",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "edb 20 soru 17d 3y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 20,
+    "dogru": 17,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "kimya: 25d 3y 2b",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "matematik 32/8",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 8
+   }
+  ],
+  "not": "32/8 = 32 doğru 8 yanlış, YKS öğrencisi kısaltması"
+ },
+ {
+  "metin": "fizik 20-4",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 24,
+    "dogru": 20,
+    "yanlis": 4
+   }
+  ],
+  "not": "20-4 = 20 doğru 4 yanlış"
+ },
+ {
+  "metin": "biyoloji 30 soru 26d4y",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 30,
+    "dogru": 26,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "mat 25 dğ 5 yn",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "kimyadan 30 soru çözdüm yarısı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 15,
+    "yanlis": 15
+   }
+  ],
+  "not": "yarısı yanlış, toplam çift → 15"
+ },
+ {
+  "metin": "fizik 40 soru yarısı doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 40,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ],
+  "not": "yarısı doğru → 20 doğru; kalan boş mu yanlış mı bilinmez → 0"
+ },
+ {
+  "metin": "biyolojiden 25 soru çözdüm yarısı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "tek toplamın yarısı tam sayı değil: 12 mi 13 mü belirsiz; toplam kaydedilir, sonuç sorulur"
+ },
+ {
+  "metin": "matematikten 50 soru çözdüm %80 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 40,
+    "yanlis": 0
+   }
+  ],
+  "not": "karar: yüzde tam sayı veriyorsa hesaplanır (%80 × 50 = 40); yalnız doğru → yanlış 0"
+ },
+ {
+  "metin": "türkçe 40 soru yüzde 90 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 0
+   }
+  ],
+  "not": "yüzde dikte biçimi; 36 tam sayı"
+ },
+ {
+  "metin": "fizikten 30 soru çözdüm %25i yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "%25 × 30 = 7,5 tam sayı değil → sonuç sorulur, toplam kaydedilir"
+ },
+ {
+  "metin": "matematikten 40 soru çözdüm çoğu doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "çoğu belirsiz: toplam kaydedilir, sonuç sorulur"
+ },
+ {
+  "metin": "kimya 30 soru baya yanlış yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "baya yanlış sayı değil"
+ },
+ {
+  "metin": "fizik 20 soru birkaç tane yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true
+ },
+ {
+  "metin": "biyolojiden 25 soru çözdüm neredeyse hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 25,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "neredeyse hepsi = hepsi değil"
+ },
+ {
+  "metin": "matematikten 40 soru çözdüm 10 boş bıraktım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 0,
+    "yanlis": 0
+   }
+  ],
+  "not": "yalnız boş: doğru/yanlış üretmez"
+ },
+ {
+  "metin": "fizik 30 soru 5 boş 3 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 30,
+    "dogru": 22,
+    "yanlis": 3
+   }
+  ],
+  "not": "toplam + yanlış + boş → doğru = toplam − yanlış − boş"
+ },
+ {
+  "metin": "kimyadan 25 soru çözdüm 20 doğru 5 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "türkçe 40 soru 30 doğru 5 yanlış 5 boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "biyoloji 20 soru 2 yanlış 3 boş gerisi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "50 matematik sorusu çözdüm 20si doğru 20si yanlış 10 tanesi ise boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 50,
+    "dogru": 20,
+    "yanlis": 20
+   }
+  ]
+ },
+ {
+  "metin": "tarih 30 soru 25 doğru kalanı boş",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "coğrafya 20 soru 15 doğru kalanı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 15,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "matematikten kırk soru çözdüm otuz beşi doğru beş yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ]
+ },
+ {
+  "metin": "fizikten yirmi beş soru çözdüm hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 25,
+    "dogru": 25,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "Kimya otuz soru çözdüm Dört yanlışım var",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 26,
+    "yanlis": 4
+   }
+  ]
+ },
+ {
+  "metin": "türkçeden yüz soru çözdüm on yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 100,
+    "dogru": 90,
+    "yanlis": 10
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 40 yok 45 soru çözdüm 5 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 45,
+    "dogru": 40,
+    "yanlis": 5
+   }
+  ],
+  "not": "düzeltme: son söylenen geçerli"
+ },
+ {
+  "metin": "fizik 20 soru çözdüm 3 yanlış yok 4 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 16,
+    "yanlis": 4
+   }
+  ],
+  "not": "düzeltme"
+ },
+ {
+  "metin": "Matematik Matematik 30 soru çözdüm 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 28,
+    "yanlis": 2
+   }
+  ],
+  "not": "dikte tekrarı"
+ },
+ {
+  "metin": "tarihten 20 soru çözdüm. 18'i doğru. 2'si yanlış.",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "felsefeden on beş soru çözdüm iki tane yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Felsefe",
+    "toplam": 15,
+    "dogru": 13,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "sosyolojiden 10 soru çözdüm 1 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Felsefe",
+    "toplam": 10,
+    "dogru": 9,
+    "yanlis": 1
+   }
+  ]
+ },
+ {
+  "metin": "mantık 12 soru 10 doğru 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Felsefe",
+    "toplam": 12,
+    "dogru": 10,
+    "yanlis": 2
+   }
+  ]
+ },
+ {
+  "metin": "ingilizce 50 soru çözdüm 42si doğru 8i yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Yabancı Dil",
+    "toplam": 50,
+    "dogru": 42,
+    "yanlis": 8
+   }
+  ]
+ },
+ {
+  "metin": "matematikten 30 soru çözdüm 25 doğru 10 yanlış",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "25+10 > 30: kayıt yok"
+ },
+ {
+  "metin": "fizik 20 soru 18 doğru 5 yanlış",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "18+5 > 20"
+ },
+ {
+  "metin": "kimyadan 15 soru çözdüm 20 doğru",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "doğru > toplam"
+ },
+ {
+  "metin": "türkçe 40 soru 30 doğru 8 yanlış 5 boş",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "30+8+5 = 43 > 40"
+ },
+ {
+  "metin": "biyoloji 25 soru 30 yanlış",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "yanlış > toplam"
+ },
+ {
+  "metin": "matematik 40 soru 35 doğru 10 yanlış fizik 20 soru 2 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   }
+  ],
+  "anlasilmayanVar": true,
+  "not": "çelişkili ders düşer, fizik kalır"
+ },
+ {
+  "metin": "40 soru çözdüm 5 yanlışım var",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "ders adı yok"
+ },
+ {
+  "metin": "bugün 30 doğru 5 yanlış yaptım",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "ders adı yok"
+ },
+ {
+  "metin": "matematikten 3 test çözdüm 5 yanlışım var",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "test adedi soru sayısı değil; toplam bilinmiyor"
+ },
+ {
+  "metin": "2 saat fizik çalıştım hepsi doğru",
+  "kip": "soru",
+  "sorular": [],
+  "anlasilmayanVar": true,
+  "not": "süre soru sayısı değil; hepsi neye göre bilinmez"
+ },
+ {
+  "metin": "selam bugün matematikten 40 soru çözdüm 32si doğru 6 yanlış 2 boş sonra fizik 20 soru çözdüm hepsi doğru kimyada da 15 doğru 3 yanlış yaptım",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 32,
+    "yanlis": 6
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 18,
+    "dogru": 15,
+    "yanlis": 3
+   }
+  ]
+ },
+ {
+  "metin": "bugün türkçe 40 soru 4Y, mat 30 soru 25D 5Y, tarih 20 soru full",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 36,
+    "yanlis": 4
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 25,
+    "yanlis": 5
+   },
+   {
+    "ders": "Tarih",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "abi dün akşam çalışamadım ama bugün telafi ettim matematik 60 soru 10 yanlış geometri 20 soru 3 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 80,
+    "dogru": 67,
+    "yanlis": 13
+   }
+  ],
+  "not": "geometri → Matematik, birleşir"
+ },
+ {
+  "metin": "fizikte 10 doğru 2 yanlış matematikte 20 doğru 4 yanlış türkçede 30 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Fizik",
+    "toplam": 12,
+    "dogru": 10,
+    "yanlis": 2
+   },
+   {
+    "ders": "Matematik",
+    "toplam": 24,
+    "dogru": 20,
+    "yanlis": 4
+   },
+   {
+    "ders": "Türkçe",
+    "toplam": 30,
+    "dogru": 30,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "rabi bugün 3 ders çalıştım matematik 30 soru 3 yanlış fizik 25 soru 5 yanlış kimya 20 soru hepsi doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 30,
+    "dogru": 27,
+    "yanlis": 3
+   },
+   {
+    "ders": "Fizik",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 5
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 20,
+    "dogru": 20,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "biyolojide 40 soru yaptım hepsi doğru ama kimyada 30 soru yaptım yarısı yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Biyoloji",
+    "toplam": 40,
+    "dogru": 40,
+    "yanlis": 0
+   },
+   {
+    "ders": "Kimya",
+    "toplam": 30,
+    "dogru": 15,
+    "yanlis": 15
+   }
+  ]
+ },
+ {
+  "metin": "tarih 25 soru 20 doğrum var coğrafya 20 soru 2 yanlışım var felsefe 15 soru çözdüm hiç yanlışım yok",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Tarih",
+    "toplam": 25,
+    "dogru": 20,
+    "yanlis": 0
+   },
+   {
+    "ders": "Coğrafya",
+    "toplam": 20,
+    "dogru": 18,
+    "yanlis": 2
+   },
+   {
+    "ders": "Felsefe",
+    "toplam": 15,
+    "dogru": 15,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "matematik 40 soru çözdüm 30 doğru 10 yanlış türkçe 40 soru çözdüm 38 doğru",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 30,
+    "yanlis": 10
+   },
+   {
+    "ders": "Türkçe",
+    "toplam": 40,
+    "dogru": 38,
+    "yanlis": 0
+   }
+  ]
+ },
+ {
+  "metin": "bugün TYT matematik 40 soru çözdüm 5 yanlış",
+  "kip": "soru",
+  "sorular": [
+   {
+    "ders": "Matematik",
+    "toplam": 40,
+    "dogru": 35,
+    "yanlis": 5
+   }
+  ],
+  "not": "TYT matematik sorusu çözmek soru kaydıdır, deneme değil"
+ }
+]

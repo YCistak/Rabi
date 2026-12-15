@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 188" width="620" height="188" font-family="Nunito, sans-serif">
+  <rect width="620" height="188" fill="#ffffff"/>
+  <text x="24" y="31" font-size="17" fill="#222222">Türkiye Selçuklularının üç askerî mücadelesi</text>
+  <path d="M73 99H603M596 94L603 99L596 104" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g stroke="#1f5fa8" stroke-width="1.8" fill="#ffffff">
+    <circle cx="83" cy="99" r="4"/>
+    <circle cx="478" cy="99" r="4"/>
+    <circle cx="573" cy="99" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="83" y="78">Miryokefalon</text>
+    <text x="478" y="78">Yassı Çemen</text>
+    <text x="573" y="78">Kösedağ</text>
+    <text x="83" y="126">1176</text>
+    <text x="478" y="126">1230</text>
+    <text x="573" y="126">1243</text>
+  </g>
+</svg>

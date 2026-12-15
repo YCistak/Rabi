@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" font-family="Nunito, sans-serif">
+<rect width="560" height="300" fill="#ffffff"/>
+<rect x="18" y="16" width="524" height="222" fill="#d9e4f2"/>
+<path d="M18 107 H295 Q304 108 310 135 Q323 205 354 202 Q383 201 393 141 Q399 107 408 107 H542 V238 H18 Z" fill="#dff0dc" stroke="#6b7480" stroke-width="2" />
+<path d="M114 235 Q107 210 126 176 T127 107 M332 237 Q335 221 352 202" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="139" y="140" text-anchor="start" font-size="15" fill="#222222">K</text>
+<text x="362" y="225" text-anchor="start" font-size="15" fill="#222222">L</text>
+<text x="30" y="42" text-anchor="start" font-size="15" fill="#222222">Açık deniz</text>
+<text x="518" y="33" text-anchor="middle" font-size="15" fill="#222222">K</text>
+<path d="M518 68 V40 M512 49 L518 40 L524 49" fill="none" stroke="#222222" stroke-width="2" />
+<path d="M120 47 V88 M114 78 L120 88 L126 78 M257 47 V88 M251 78 L257 88 L263 78" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="286" y="70" text-anchor="start" font-size="15" fill="#222222">Dalga yönü</text>
+<text x="38" y="206" text-anchor="start" font-size="15" fill="#222222">Kara</text>
+<path d="M37 266 H71" fill="none" stroke="#1f5fa8" stroke-width="2" />
+<text x="80" y="271" text-anchor="start" font-size="15" fill="#222222">Akarsu</text>
+<text x="525" y="271" text-anchor="end" font-size="15" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

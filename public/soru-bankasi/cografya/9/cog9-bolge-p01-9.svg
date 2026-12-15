@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" font-family="Nunito, sans-serif">
+<rect width="600" height="300" fill="#ffffff"/>
+<text x="40" y="32" font-size="14" font-weight="700" fill="#222222">Bir ülkenin illeri (şematik, ölçeksizdir)</text>
+<rect x="40" y="50" width="120" height="110" fill="#a9cfa0" stroke="#222222" stroke-width="1.4"/>
+<rect x="160" y="50" width="120" height="110" fill="#fbe6d6" stroke="#222222" stroke-width="1.4"/>
+<rect x="280" y="50" width="120" height="110" fill="#dff0dc" stroke="#222222" stroke-width="1.4"/>
+<rect x="40" y="160" width="120" height="110" fill="#dff0dc" stroke="#222222" stroke-width="1.4"/>
+<rect x="160" y="160" width="120" height="110" fill="#a9cfa0" stroke="#222222" stroke-width="1.4"/>
+<rect x="280" y="160" width="120" height="110" fill="#fbe6d6" stroke="#222222" stroke-width="1.4"/>
+<text x="100" y="111" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">1</text>
+<text x="220" y="111" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">2</text>
+<text x="340" y="111" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">3</text>
+<text x="100" y="221" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">4</text>
+<text x="220" y="221" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">5</text>
+<text x="340" y="221" font-size="17" font-weight="700" fill="#222222" text-anchor="middle">6</text>
+<text x="430" y="70" font-size="14" font-weight="700" fill="#222222">Nüfus yoğunluğu</text>
+<text x="430" y="88" font-size="14" font-weight="700" fill="#222222">(kişi/km²)</text>
+<rect x="430" y="105" width="22" height="16" fill="#a9cfa0" stroke="#222222" stroke-width="1.2"/><text x="460" y="118" font-size="14" fill="#222222">150’den fazla</text>
+<rect x="430" y="135" width="22" height="16" fill="#dff0dc" stroke="#222222" stroke-width="1.2"/><text x="460" y="148" font-size="14" fill="#222222">50–150</text>
+<rect x="430" y="165" width="22" height="16" fill="#fbe6d6" stroke="#222222" stroke-width="1.2"/><text x="460" y="178" font-size="14" fill="#222222">50’den az</text>
+</svg>

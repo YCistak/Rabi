@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 308" width="510" height="308" font-family="Nunito, sans-serif">
+  <rect width="510" height="308" fill="#ffffff"/>
+  <rect x="15" y="16" width="480" height="276" rx="5" fill="#eef5fb"/>
+  <line x1="102" y1="30" x2="102" y2="285" stroke="#6b7480" stroke-width="1.8"/>
+  <polygon points="97,278 107,278 102,287" fill="#6b7480"/>
+  <g fill="#1f5fa8">
+    <circle cx="102" cy="41" r="4"/>
+    <circle cx="102" cy="73" r="4"/>
+    <circle cx="102" cy="185" r="4"/>
+    <circle cx="102" cy="233" r="4"/>
+    <circle cx="102" cy="265" r="4"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="43" y="47">1461</text>
+    <text x="43" y="79">1463</text>
+    <text x="43" y="191">1470</text>
+    <text x="43" y="239">1473</text>
+    <text x="43" y="271">1475</text>
+    <text x="125" y="47">Trabzon’un fethi</text>
+    <text x="125" y="79">Bosna’nın fethi</text>
+    <text x="125" y="191">Eğriboz’un fethi</text>
+    <text x="125" y="239">Otlukbeli Savaşı</text>
+    <text x="125" y="271">Kefe’nin alınması</text>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="278" y="47">Güney Karadeniz kıyısı</text>
+    <text x="278" y="79">Balkanlar</text>
+    <text x="278" y="191">Ege’de ada</text>
+    <text x="278" y="239">Doğu Anadolu, Akkoyunlular</text>
+    <text x="278" y="271">Kuzey Karadeniz kıyısı</text>
+  </g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="640" height="280" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XVI. Yüzyılın İlk Yarısında Kara Cepheleri ve Akdeniz</text>
+
+  <text x="26" y="54" font-size="13" font-weight="700" fill="#1f5fa8">Kara Cepheleri</text>
+  <text x="26" y="262" font-size="13" font-weight="700" fill="#c8642a">Akdeniz'deki Gelişmeler</text>
+
+  <line x1="28" y1="148" x2="612" y2="148" stroke="#222222" stroke-width="2" marker-end="url(#ok)"/>
+
+  <line x1="96" y1="143" x2="96" y2="112" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="96" cy="148" r="5" fill="#1f5fa8"/>
+  <rect x="26" y="66" width="140" height="46" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="96" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Belgrad'ın Fethi</text>
+  <text x="96" y="103" text-anchor="middle" font-size="13" fill="#6b7480">(Balkanlar)</text>
+  <text x="96" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1521</text>
+
+  <line x1="210" y1="153" x2="210" y2="184" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="210" cy="148" r="5" fill="#c8642a"/>
+  <rect x="140" y="184" width="140" height="46" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="210" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Rodos'un Fethi</text>
+  <text x="210" y="221" text-anchor="middle" font-size="13" fill="#6b7480">(Doğu Akdeniz)</text>
+  <text x="210" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1522</text>
+
+  <line x1="316" y1="143" x2="316" y2="112" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="316" cy="148" r="5" fill="#1f5fa8"/>
+  <rect x="246" y="66" width="140" height="46" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="316" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Mohaç Savaşı</text>
+  <text x="316" y="103" text-anchor="middle" font-size="13" fill="#6b7480">(Macaristan)</text>
+  <text x="316" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1526</text>
+
+  <line x1="482" y1="143" x2="482" y2="112" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="482" cy="148" r="5" fill="#1f5fa8"/>
+  <rect x="408" y="66" width="148" height="46" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="482" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Bağdat'ın Alınması</text>
+  <text x="482" y="103" text-anchor="middle" font-size="13" fill="#6b7480">(Doğu Cephesi)</text>
+  <text x="482" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1534</text>
+
+  <line x1="538" y1="153" x2="538" y2="184" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="538" cy="148" r="5" fill="#c8642a"/>
+  <rect x="462" y="184" width="152" height="46" rx="6" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="538" y="203" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Preveze Savaşı</text>
+  <text x="538" y="221" text-anchor="middle" font-size="13" fill="#6b7480">(Akdeniz)</text>
+  <text x="538" y="137" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">1538</text>
+  <text x="612" y="262" text-anchor="end" font-size="13" fill="#6b7480">Çizelge ölçekli değildir.</text>
+</svg>

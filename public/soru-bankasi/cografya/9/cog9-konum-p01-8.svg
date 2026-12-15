@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" width="600" height="270" font-family="Nunito, sans-serif">
+<rect width="600" height="270" fill="#ffffff"/>
+<polygon points="70,110 100,70 150,60 230,62 300,50 380,62 470,60 526,90 520,150 470,180 380,175 300,190 230,194 170,180 110,170 75,150" fill="#dff0dc" stroke="#222222" stroke-width="1.6"/>
+<g stroke="#6b7480" stroke-width="1.2" stroke-dasharray="5 4" fill="none">
+<line x1="70" y1="50" x2="526" y2="50"/>
+<line x1="70" y1="98" x2="526" y2="98"/>
+<line x1="70" y1="146" x2="526" y2="146"/>
+<line x1="70" y1="194" x2="526" y2="194"/>
+<line x1="70" y1="50" x2="70" y2="194"/>
+<line x1="166" y1="50" x2="166" y2="194"/>
+<line x1="286" y1="50" x2="286" y2="194"/>
+<line x1="406" y1="50" x2="406" y2="194"/>
+<line x1="526" y1="50" x2="526" y2="194"/>
+</g>
+<g font-size="14" fill="#222222">
+<text x="62" y="55" text-anchor="end">42° K</text>
+<text x="62" y="103" text-anchor="end">40° K</text>
+<text x="62" y="151" text-anchor="end">38° K</text>
+<text x="62" y="199" text-anchor="end">36° K</text>
+<text x="70" y="218" text-anchor="middle">26° D</text>
+<text x="166" y="218" text-anchor="middle">30° D</text>
+<text x="286" y="218" text-anchor="middle">35° D</text>
+<text x="406" y="218" text-anchor="middle">40° D</text>
+<text x="526" y="218" text-anchor="middle">45° D</text>
+<text x="300" y="128" text-anchor="middle" font-size="16">Türkiye</text>
+<text x="300" y="250" text-anchor="middle" font-size="13" fill="#6b7480">Ana hat şematiktir.</text>
+</g>
+</svg>

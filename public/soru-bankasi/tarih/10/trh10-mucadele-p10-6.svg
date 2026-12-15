@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" width="480" height="236" font-family="Nunito, sans-serif">
+  <rect width="480" height="236" fill="#ffffff"/>
+  <rect x="26" y="35" width="428" height="166" rx="36" fill="#eef5fb" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="48" y="68" font-size="16" fill="#222222">Anadolu</text>
+  <path d="M 429,94 V 64 M 424,71 L 429,64 L 434,71" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <text x="429" y="56" text-anchor="middle" font-size="14" fill="#222222">Kuzey</text>
+  <ellipse cx="365" cy="145" rx="33" ry="13" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.6"/>
+  <circle cx="201" cy="148" r="3" fill="#222222"/>
+  <g fill="#ffffff" stroke="#c8642a" stroke-width="2">
+    <circle cx="107" cy="125" r="14"/>
+    <circle cx="355" cy="102" r="14"/>
+  </g>
+  <g font-size="16" text-anchor="middle" fill="#222222">
+    <text x="107" y="131" font-weight="bold">K</text>
+    <text x="355" y="108" font-weight="bold">L</text>
+    <text x="201" y="177">Konya</text>
+    <text x="365" y="177">Van Gölü</text>
+  </g>
+</svg>

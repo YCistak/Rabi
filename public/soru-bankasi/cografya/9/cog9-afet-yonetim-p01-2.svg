@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+<defs>
+<marker id="ok" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#222222"/>
+</marker>
+</defs>
+<rect width="600" height="360" fill="#ffffff"/>
+<rect x="20" y="20" width="560" height="280" fill="#dff0dc" stroke="#6b7480" stroke-width="1.2"/>
+<polygon points="20,118 580,112 580,192 20,188" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.5"/>
+<polyline points="20,152 150,148 300,156 450,148 580,152" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<rect x="292" y="115" width="16" height="76" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="316" y="108" font-size="13" fill="#222222">Köprü</text>
+<rect x="170" y="215" width="130" height="55" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+<text x="235" y="247" font-size="14" fill="#222222" text-anchor="middle">Mahalle</text>
+<rect x="440" y="225" width="60" height="40" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="470" y="250" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">K</text>
+<text x="470" y="284" font-size="13" fill="#222222" text-anchor="middle">1500 kişi</text>
+<rect x="60" y="160" width="60" height="26" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="90" y="178" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">L</text>
+<text x="90" y="207" font-size="13" fill="#222222" text-anchor="middle">2000 kişi</text>
+<rect x="230" y="45" width="60" height="40" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="260" y="70" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">M</text>
+<text x="260" y="102" font-size="13" fill="#222222" text-anchor="middle">3000 kişi</text>
+<rect x="330" y="225" width="60" height="40" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="360" y="250" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">N</text>
+<text x="360" y="284" font-size="13" fill="#222222" text-anchor="middle">600 kişi</text>
+<rect x="440" y="45" width="60" height="40" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="470" y="70" font-size="15" font-weight="700" fill="#222222" text-anchor="middle">P</text>
+<text x="470" y="102" font-size="13" fill="#222222" text-anchor="middle">1000 kişi</text>
+<line x1="545" y1="80" x2="545" y2="40" stroke="#222222" stroke-width="1.5" marker-end="url(#ok)"/>
+<text x="545" y="97" font-size="13" fill="#222222" text-anchor="middle">Kuzey</text>
+<rect x="30" y="314" width="22" height="14" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.2"/>
+<text x="60" y="326" font-size="13" fill="#222222">Taşkın tehlike alanı</text>
+<line x1="210" y1="321" x2="240" y2="321" stroke="#1f5fa8" stroke-width="2"/>
+<text x="248" y="326" font-size="13" fill="#222222">Akarsu</text>
+<rect x="320" y="314" width="22" height="14" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.2"/>
+<text x="350" y="326" font-size="13" fill="#222222">Aday toplanma alanı</text>
+<text x="580" y="350" font-size="13" fill="#222222" text-anchor="end">Şematik, ölçeksizdir</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect width="600" height="360" fill="#ffffff"/>
+  <text x="300" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XIV. Yüzyıl İlk Yarısında Osmanlı Beyliği ve Çevre Bölgeler</text>
+  <rect x="20" y="42" width="560" height="278" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <rect x="34" y="52" width="176" height="66" rx="10" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <text x="122" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">RUMELİ</text>
+  <text x="410" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">KARADENİZ</text>
+  <text x="160" y="143" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Çanakkale Boğazı</text>
+  <text x="330" y="143" text-anchor="middle" font-size="13" font-weight="600" fill="#1f5fa8">Marmara Denizi</text>
+  <text x="72" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">EGE</text>
+  <text x="72" y="231" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">DENİZİ</text>
+  <text x="345" y="309" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">AKDENİZ</text>
+  <line x1="554" y1="86" x2="554" y2="66" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <text x="554" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">K</text>
+  <rect x="124" y="158" width="442" height="130" rx="14" fill="#ffffff" stroke="#222222" stroke-width="1.5"/>
+  <rect x="218" y="168" width="116" height="44" rx="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="276" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Osmanlı</text>
+  <text x="276" y="204" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Beyliği</text>
+  <ellipse cx="160" cy="184" rx="28" ry="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="160" y="189" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">I</text>
+  <ellipse cx="392" cy="186" rx="28" ry="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="392" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">II</text>
+  <ellipse cx="262" cy="258" rx="28" ry="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="262" y="263" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">III</text>
+  <ellipse cx="400" cy="258" rx="28" ry="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="400" y="263" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">IV</text>
+  <ellipse cx="504" cy="222" rx="28" ry="20" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="504" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#c8642a">V</text>
+  <text x="554" y="276" text-anchor="end" font-size="13" font-weight="700" fill="#6b7480">ANADOLU</text>
+  <rect x="100" y="331" width="16" height="14" rx="3" fill="#1f5fa8"/>
+  <text x="124" y="343" text-anchor="start" font-size="13" fill="#222222">Osmanlı çekirdek alanı</text>
+  <ellipse cx="330" cy="338" rx="10" ry="7" fill="#eef5fb" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="348" y="343" text-anchor="start" font-size="13" fill="#222222">Numaralanmış bölgeler (I–V)</text>
+</svg>

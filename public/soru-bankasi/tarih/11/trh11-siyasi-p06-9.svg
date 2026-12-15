@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" width="480" height="256" font-family="Nunito, sans-serif">
+  <rect width="480" height="256" fill="#ffffff"/>
+  <text x="24" y="28" fill="#222222" font-size="18" font-weight="700">I. Dünya Savaşı’nda Arap Yarımadası</text>
+  <text x="24" y="49" fill="#6b7480" font-size="14">Şematik harita</text>
+  <rect x="143" y="65" width="204" height="118" rx="5" fill="#ffffff" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="245" y="89" text-anchor="middle" fill="#222222" font-size="16">Arap Yarımadası</text>
+  <rect x="24" y="97" width="108" height="43" rx="5" fill="#eef5fb"/>
+  <text x="78" y="124" text-anchor="middle" fill="#1f5fa8" font-size="15">Kızıldeniz</text>
+  <rect x="354" y="57" width="102" height="58" rx="5" fill="#eef5fb"/>
+  <text x="405" y="79" text-anchor="middle" fill="#1f5fa8" font-size="15">Basra<tspan x="405" dy="19">Körfezi</tspan></text>
+  <rect x="151" y="111" width="63" height="38" rx="5" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="183" y="136" text-anchor="middle" fill="#222222" font-size="18" font-weight="700">K</text>
+  <circle cx="177" cy="171" r="3.5" fill="#222222"/>
+  <text x="187" y="176" fill="#222222" font-size="16">Aden</text>
+  <rect x="143" y="190" width="204" height="35" rx="5" fill="#eef5fb"/>
+  <text x="245" y="213" text-anchor="middle" fill="#1f5fa8" font-size="15">Aden Körfezi</text>
+  <rect x="25" y="232" width="16" height="12" rx="2" fill="#eef5fb" stroke="#c8642a" stroke-width="1.6"/>
+  <text x="49" y="243" fill="#222222" font-size="14">İşaretli bölge</text>
+</svg>

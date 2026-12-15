@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 330" width="420" height="330" font-family="Nunito, sans-serif">
+  <rect width="420" height="330" fill="#ffffff"/>
+  <text x="20" y="28" font-size="19" font-weight="700" fill="#222222">Karlofça ve Pasarofça sonrası</text>
+  <text x="20" y="50" font-size="15" fill="#222222">Bölge yönetimleri · Şematik harita</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="235" y="66" width="165" height="91" rx="4"/>
+    <rect x="80" y="205" width="169" height="91" rx="4"/>
+  </g>
+  <g fill="#222222" font-size="17">
+    <text x="248" y="91" font-weight="700">Podolya</text>
+    <text x="248" y="116">1699 · Lehistan</text>
+    <text x="248" y="140">1718 · Lehistan</text>
+    <text x="93" y="230" font-weight="700">Mora</text>
+    <text x="93" y="255">1699 · Venedik</text>
+    <text x="93" y="279">1718 · Osmanlı</text>
+  </g>
+  <ellipse cx="324" cy="194" rx="72" ry="21" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="324" y="200" text-anchor="middle" fill="#1f5fa8" font-size="16">Karadeniz</text>
+  <ellipse cx="66" cy="174" rx="50" ry="20" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="66" y="180" text-anchor="middle" fill="#1f5fa8" font-size="15">İyon Denizi</text>
+  <line x1="371" y1="271" x2="371" y2="248" stroke="#6b7480" stroke-width="1.5"/>
+  <polygon points="371,242 367,250 375,250" fill="#6b7480"/>
+  <text x="371" y="291" text-anchor="middle" font-size="15" fill="#222222">K</text>
+</svg>

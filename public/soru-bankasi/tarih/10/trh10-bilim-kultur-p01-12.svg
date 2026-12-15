@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 176" width="480" height="176" font-family="Nunito, sans-serif">
+  <rect width="480" height="176" fill="#ffffff"/>
+  <rect x="16" y="14" width="448" height="148" rx="6" fill="#eef5fb"/>
+  <line x1="34" y1="73" x2="444" y2="73" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="437,68 444,73 437,78" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="72" cy="73" r="4"/>
+    <circle cx="216" cy="73" r="4"/>
+    <circle cx="408" cy="73" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#222222">
+    <text x="72" y="52">1510’lar</text>
+    <text x="216" y="52">1570’ler</text>
+    <text x="408" y="52">1650’ler</text>
+    <text x="72" y="104">Piri Reis’in</text>
+    <text x="72" y="127">ilk dünya</text>
+    <text x="72" y="150">haritası</text>
+    <text x="216" y="104">İstanbul</text>
+    <text x="216" y="127">Rasathanesinin</text>
+    <text x="216" y="150">kurulması</text>
+    <text x="408" y="104">Kâtip Çelebi’nin</text>
+    <text x="408" y="127">Cihannüma</text>
+    <text x="408" y="150">çalışmaları</text>
+  </g>
+</svg>

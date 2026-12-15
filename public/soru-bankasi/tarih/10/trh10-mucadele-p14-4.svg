@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 224" width="480" height="224" font-family="Nunito, sans-serif">
+  <rect width="480" height="224" fill="#ffffff"/>
+  <rect x="113" y="72" width="349" height="130" fill="#ffffff" stroke="#6b7480" stroke-width="1.5" rx="8"/>
+  <rect x="18" y="89" width="83" height="113" fill="#eef5fb" rx="8"/>
+  <rect x="113" y="17" width="349" height="43" fill="#eef5fb" rx="8"/>
+  <g fill="#1f5fa8" font-size="17" text-anchor="middle">
+    <text x="287" y="45">Karadeniz</text>
+    <text x="59" y="141">Ege</text>
+    <text x="59" y="164">Denizi</text>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="130" y="99" font-weight="700">Anadolu</text>
+    <text x="124" y="168">K İzmir</text>
+    <text x="235" y="142">L Sivas</text>
+    <text x="308" y="142">M Erzincan</text>
+    <text x="372" y="110">N Erzurum</text>
+  </g>
+</svg>

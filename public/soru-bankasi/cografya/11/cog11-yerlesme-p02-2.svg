@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 250" width="510" height="250" font-family="Nunito, sans-serif">
+<rect width="510" height="250" fill="#ffffff"/>
+<text x="475" y="24" font-size="16" fill="#222222">K</text><line x1="481" y1="32" x2="481" y2="61" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="475" y2="43" stroke="#6b7480" stroke-width="2"/><line x1="481" y1="32" x2="487" y2="43" stroke="#6b7480" stroke-width="2"/>
+<rect x="68" y="69" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="68" y="147" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="140" y="69" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="140" y="147" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="212" y="69" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="284" y="69" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="284" y="147" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="356" y="69" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<rect x="356" y="147" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<circle cx="115" cy="109" r="3" fill="#222222"/>
+<text x="121" y="113" font-size="16" fill="#222222">A</text>
+<circle cx="219" cy="154" r="3" fill="#222222"/>
+<text x="225" y="158" font-size="16" fill="#222222">B</text>
+<circle cx="330" cy="120" r="3" fill="#222222"/>
+<text x="336" y="124" font-size="16" fill="#222222">C</text>
+<circle cx="260" cy="186" r="3" fill="#222222"/>
+<text x="266" y="190" font-size="16" fill="#222222">D</text>
+<circle cx="77" cy="192" r="3" fill="#222222"/>
+<text x="83" y="196" font-size="16" fill="#222222">E</text>
+<rect x="25" y="219" width="14" height="14" fill="#fbe6d6" stroke="#222222" stroke-width="1.5"/>
+<text x="48" y="232" font-size="14" fill="#222222">Konut</text>
+<text x="322" y="237" font-size="14" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

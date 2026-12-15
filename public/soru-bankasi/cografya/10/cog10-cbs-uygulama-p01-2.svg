@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" width="560" height="220" font-family="Nunito, sans-serif">
+<rect width="560" height="220" fill="#ffffff"/>
+<rect x="36" y="40" width="205" height="100" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.5"/><rect x="241" y="40" width="205" height="100" fill="#dff0dc" stroke="#6b7480" stroke-width="1.5"/><text x="55" y="68" font-size="16" fill="#222222">Sanayi alanı</text><text x="260" y="68" font-size="16" fill="#222222">Orman alanı</text><circle cx="124" cy="100" r="6" fill="#c8642a" stroke="#222222" stroke-width="1.4"/><circle cx="372" cy="91" r="6" fill="#c8642a" stroke="#222222" stroke-width="1.4"/><circle cx="48" cy="178" r="6" fill="#c8642a" stroke="#222222" stroke-width="1.4"/><text x="65" y="184" font-size="16" fill="#222222">Yüksek yüzey sıcaklığı kaydı</text>
+<text x="520" y="25" font-size="16" fill="#222222">K</text><path d="M526 58 V33 M520 41 L526 33 L532 41" fill="none" stroke="#222222" stroke-width="1.6"/>
+</svg>

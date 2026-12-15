@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 184" width="620" height="184" font-family="Nunito, sans-serif">
+  <rect width="620" height="184" fill="#ffffff"/>
+  <text x="24" y="31" font-size="17" fill="#222222">XI. yüzyılda Büyük Selçuklular</text>
+  <path d="M52 101H600M593 96L600 101L593 106" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g stroke="#1f5fa8" stroke-width="1.8" fill="#ffffff">
+    <circle cx="58" cy="101" r="4"/>
+    <circle cx="192" cy="101" r="4"/>
+    <circle cx="460" cy="101" r="4"/>
+    <circle cx="577" cy="101" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="58" y="80">Dandanakan</text>
+    <text x="192" y="80">Pasinler</text>
+    <text x="460" y="80">Ani</text>
+    <text x="577" y="80">Malazgirt</text>
+    <text x="58" y="130">1040</text>
+    <text x="192" y="130">1048</text>
+    <text x="460" y="130">1064</text>
+    <text x="577" y="130">1071</text>
+  </g>
+</svg>

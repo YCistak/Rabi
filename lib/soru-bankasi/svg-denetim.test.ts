@@ -41,6 +41,14 @@ describe('svg görsel türü', () => {
 
   it('geçerli şekli kabul eder', () => expect(gorselHatasi(gecerli)).toBeNull())
 
+  it.each(['9/trh9-fayda', '10/trh10-siyasi', '11/trh11-lale'])('Tarih şeklinin yolunu kabul eder: %s', (yol) => {
+    expect(gorselHatasi({ ...gecerli, yol: `soru-bankasi/tarih/${yol}.svg` })).toBeNull()
+  })
+
+  it.each(['10/cog10-tektonik-p01-2', '11/cog11-iklim-p01-3', '10/cog10-dirençli-alan-p01-1'])('Coğrafya şeklinin yolunu kabul eder: %s', (yol) => {
+    expect(gorselHatasi({ ...gecerli, yol: `soru-bankasi/cografya/${yol}.svg` })).toBeNull()
+  })
+
   it.each([
     '/soru-bankasi/kimya/9/a.svg',
     'https://ornek.com/a.svg',

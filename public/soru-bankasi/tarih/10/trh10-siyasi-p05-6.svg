@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 289" width="500" height="289" font-family="Nunito, sans-serif">
+  <rect width="500" height="289" fill="#ffffff"/>
+  <rect x="24" y="22" width="452" height="231" rx="10" fill="#eef5fb"/>
+  <polyline points="146,64 134,110 196,155 345,218" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <line x1="196" y1="155" x2="260" y2="138" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <g fill="#1f5fa8">
+    <circle cx="146" cy="64" r="5"/>
+    <circle cx="345" cy="218" r="5"/>
+  </g>
+  <ellipse cx="271" cy="135" rx="11" ry="6" fill="#c8642a"/>
+  <g font-size="17" fill="#222222">
+    <text x="161" y="68">İstanbul</text>
+    <text x="43" y="124">Güney Ege</text>
+    <text x="292" y="140">Rodos</text>
+    <text x="109" y="212">Doğu Akdeniz</text>
+    <text x="359" y="224">İskenderiye</text>
+  </g>
+  <line x1="32" y1="267" x2="54" y2="267" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="62" y="272" fill="#222222" font-size="14">Deniz yolu</text>
+</svg>

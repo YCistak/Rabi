@@ -20,6 +20,9 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Firebase Authentication eklentisi Facebook ile giriş kodunu da getiriyor; Rabi Facebook girişi kullanmıyor.
-# Eksik com.facebook.* sınıfları R8'i durdurmasın.
--dontwarn com.facebook.**
+# Facebook girişi kapalı (rgcfaIncludeFacebook=false): facebook-login yalnız compileOnly,
+# çalışma anında yok. @capacitor-firebase/authentication yine de başvuruyor.
+-dontwarn com.facebook.CallbackManager
+-dontwarn com.facebook.CallbackManager$Factory
+-dontwarn com.facebook.FacebookCallback
+-dontwarn com.facebook.login.LoginManager

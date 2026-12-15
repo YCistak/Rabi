@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" width="560" height="200" font-family="Nunito, sans-serif">
+  <rect width="560" height="200" fill="#ffffff"/>
+  <rect x="20" y="46" width="520" height="122" rx="8" fill="#eef5fb"/>
+  <text x="280" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#222222">İhtilal yıllarında Fransa</text>
+  <line x1="40" y1="94" x2="521" y2="94" stroke="#6b7480" stroke-width="1.6"/>
+  <polyline points="514,88 521,94 514,100" fill="none" stroke="#6b7480" stroke-width="1.6"/>
+  <g fill="#1f5fa8">
+    <circle cx="85" cy="94" r="4"/>
+    <circle cx="214" cy="94" r="4"/>
+    <circle cx="343" cy="94" r="4"/>
+    <circle cx="472" cy="94" r="4"/>
+  </g>
+  <g text-anchor="middle" font-size="15" fill="#222222">
+    <text x="85" y="77" font-weight="700">1789</text>
+    <text x="214" y="77" font-weight="700">1792</text>
+    <text x="343" y="77" font-weight="700">1793</text>
+    <text x="472" y="77" font-weight="700">1799</text>
+    <text x="85" y="122">Bastille’in<tspan x="85" dy="19">alınması</tspan></text>
+    <text x="214" y="122">Avusturya’ya<tspan x="214" dy="19">savaş ilanı</tspan></text>
+    <text x="343" y="122">XVI. Louis’nin<tspan x="343" dy="19">idamı</tspan></text>
+    <text x="472" y="122">Napolyon’un<tspan x="472" dy="19">yönetimi devralması</tspan></text>
+  </g>
+  <text x="280" y="188" text-anchor="middle" font-size="13" fill="#222222">Zaman aralıkları ölçekli değildir.</text>
+</svg>

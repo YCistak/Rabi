@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" width="480" height="260" font-family="Nunito, sans-serif">
+<rect width="480" height="260" fill="#ffffff"/>
+<g fill="#222222" font-size="16">
+<text x="16" y="25">Sanayi merkezlerinin yük taşıma ağı</text>
+<rect x="16" y="40" width="448" height="148" fill="#eef5fb"/>
+<path d="M32 159 L147 137 L246 111 L380 94" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<path d="M147 137 L132 72 M246 111 L288 61" fill="none" stroke="#222222" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="132" cy="72" r="4" fill="#222222"/><text x="140" y="64">A</text><circle cx="147" cy="137" r="4" fill="#222222"/><text x="153" y="158">B</text><circle cx="246" cy="111" r="4" fill="#222222"/><text x="252" y="132">C</text><circle cx="288" cy="61" r="4" fill="#222222"/><text x="296" y="53">D</text><circle cx="380" cy="94" r="4" fill="#222222"/><text x="388" y="86">E</text>
+<path d="M439 89 V63 M433 72 L439 63 L445 72" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="433" y="58">K</text>
+<path d="M16 211 h34" stroke="#1f5fa8" stroke-width="2"/><text x="58" y="216">Yük taşınabilen akarsu</text>
+<path d="M274 211 h34" stroke="#222222" stroke-width="2" stroke-dasharray="5 3"/><text x="317" y="216">Demir yolu</text>
+<text x="16" y="248" font-size="13">Şematik, ölçeksizdir.</text>
+</g>
+</svg>

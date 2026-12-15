@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 285" width="550" height="285" font-family="Nunito, sans-serif">
+<rect width="550" height="285" fill="#ffffff"/>
+<text x="34" y="32" font-size="16" fill="#222222">İki köy arasındaki yol seçenekleri</text>
+<path d="M195 93 Q231 75 285 96 L305 142 L249 154 L194 137 Z" fill="#fbe6d6" stroke="#6b7480" stroke-width="1.3"/>
+<path d="M20 73 Q102 89 201 71 T487 76" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+<path d="M55 133 L112 120 L396 120 L464 133" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M55 133 L158 52 L325 52 L464 133" fill="none" stroke="#222222" stroke-width="2"/>
+<path d="M55 133 L146 185 L353 185 L464 133" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="55" cy="133" r="3.5" fill="#222222"/><text x="62" y="128" font-size="16" fill="#222222">A</text>
+<circle cx="464" cy="133" r="3.5" fill="#222222"/><text x="471" y="128" font-size="16" fill="#222222">B</text>
+<text x="250" y="113" font-size="14" fill="#222222">Dik yamaç</text>
+<text x="151" y="113" font-size="16" fill="#222222">I</text>
+<text x="219" y="47" font-size="16" fill="#222222">II</text>
+<text x="153" y="182" font-size="16" fill="#222222">III</text>
+<text x="35" y="65" font-size="14" fill="#222222">Dere</text>
+<ellipse cx="257" cy="185" rx="28" ry="11" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+<text x="187" y="218" font-size="14" fill="#222222">Tarla kenarında çukurluk</text>
+<text x="512" y="45" font-size="16" fill="#222222">K</text>
+<path d="M518 83 V53 M512 62 L518 53 L524 62" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="30" y="271" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" font-family="Nunito, sans-serif">
+<rect width="520" height="300" fill="#ffffff"/>
+<text x="18" y="25" font-size="18" fill="#222222">Merkezlerde Türkçe ile ilgili etkinlikler</text>
+<rect x="16" y="39" width="488" height="170" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+<text x="471" y="62" font-size="14" fill="#222222">K</text><path d="M476 90 V70 M471 77 L476 69 L481 77" fill="none" stroke="#222222" stroke-width="1.6"/>
+<text x="69" y="95" font-size="17" fill="#222222">K</text><circle cx="93" cy="90" r="6" fill="#1f5fa8"/>
+<text x="181" y="161" font-size="17" fill="#222222">L</text><circle cx="205" cy="156" r="6" fill="#1f5fa8"/><rect x="218" y="150" width="12" height="12" fill="#c8642a"/>
+<text x="303" y="93" font-size="17" fill="#222222">M</text><rect x="321" y="82" width="12" height="12" fill="#c8642a"/>
+<text x="397" y="165" font-size="17" fill="#222222">N</text><rect x="415" y="154" width="12" height="12" fill="#c8642a"/><circle cx="27" cy="228" r="6" fill="#1f5fa8"/><text x="41" y="233" font-size="15" fill="#222222">Yetişkinler için dil kursu</text>
+<rect x="21" y="247" width="12" height="12" fill="#c8642a"/><text x="41" y="258" font-size="15" fill="#222222">Türkçeden çevrilmiş eserler üzerine okuma grubu</text>
+<text x="18" y="285" font-size="13" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

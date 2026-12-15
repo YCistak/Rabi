@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 174" width="460" height="174" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 Z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+  <rect width="460" height="174" fill="#ffffff"/>
+  <text x="16" y="24" font-size="15" font-weight="700" fill="#222222">Balkan Savaşları döneminde örnek göç şeması</text>
+  <g fill="#eef5fb" stroke="#6b7480" stroke-width="1.2">
+    <rect x="16" y="45" width="112" height="66" rx="6"/>
+    <rect x="174" y="45" width="112" height="66" rx="6"/>
+    <rect x="332" y="45" width="112" height="66" rx="6"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.8" marker-end="url(#ok)">
+    <line x1="134" y1="78" x2="168" y2="78"/>
+    <line x1="292" y1="78" x2="326" y2="78"/>
+  </g>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="72" y="72">Rumeli</text>
+    <text x="230" y="72">İstanbul</text>
+    <text x="388" y="72">Batı Anadolu</text>
+  </g>
+  <g fill="none" stroke="#222222" stroke-width="1.5">
+    <circle cx="72" cy="92" r="5"/>
+    <polygon points="230,86 224,97 236,97"/>
+    <rect x="383" y="87" width="10" height="10"/>
+    <circle cx="22" cy="139" r="5"/>
+    <polygon points="173,133 167,144 179,144"/>
+    <rect x="335" y="134" width="10" height="10"/>
+  </g>
+  <g fill="#222222" font-size="14">
+    <text x="35" y="144">Ayrılış</text>
+    <text x="185" y="144">Geçici konaklama</text>
+    <text x="352" y="144">Kalıcı yerleşim</text>
+  </g>
+</svg>

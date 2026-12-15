@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 226" width="440" height="226" font-family="Nunito, sans-serif">
+  <rect width="440" height="226" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <rect x="12" y="10" width="416" height="206" rx="5" fill="#eef5fb"/>
+  <text x="28" y="36" fill="#222222" font-size="18" font-weight="bold">Osmanlı-Rus antlaşmaları</text>
+  <text x="28" y="56" fill="#222222" font-size="14">Aralıklar yıl farkıyla orantılı değildir.</text>
+  <line x1="42" y1="76" x2="42" y2="202" stroke="#6b7480" stroke-width="1.6" marker-end="url(#ok)"/>
+  <g fill="#1f5fa8">
+    <circle cx="42" cy="82" r="4"/>
+    <circle cx="42" cy="116" r="4"/>
+    <circle cx="42" cy="150" r="4"/>
+    <circle cx="42" cy="184" r="4"/>
+  </g>
+  <g fill="#222222" font-size="16">
+    <text x="62" y="88" font-weight="bold">1700</text>
+    <text x="62" y="122" font-weight="bold">1711</text>
+    <text x="62" y="156" font-weight="bold">1739</text>
+    <text x="62" y="190" font-weight="bold">1774</text>
+    <text x="123" y="88">İstanbul Antlaşması</text>
+    <text x="123" y="122">Prut Antlaşması</text>
+    <text x="123" y="156">Belgrad Antlaşması</text>
+    <text x="123" y="190">Küçük Kaynarca Antlaşması</text>
+  </g>
+</svg>

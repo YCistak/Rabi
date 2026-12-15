@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BANKA_SINIRI,
   bankaDagilimi,
+  etkinBankaSuzgeci,
   testiIsle,
   OYUN_KIMLIKLERI,
   bankaKimligi,
@@ -276,4 +277,11 @@ describe('eskiNoktalamayiTasi', () => {
     expect(sonuc[0].kacKez).toBe(3)
     expect(sonuc[0].sonYanlis).toBe('2026-09-01')
   })
+})
+
+
+it('son sorusu silinen oyun filtresini tümüne döndürür', () => {
+  expect(etkinBankaSuzgeci('islem', { islem: 1, yazim: 1 })).toBe('islem')
+  expect(etkinBankaSuzgeci('islem', { islem: 0, yazim: 1 })).toBe('tumu')
+  expect(etkinBankaSuzgeci('tumu', {})).toBe('tumu')
 })

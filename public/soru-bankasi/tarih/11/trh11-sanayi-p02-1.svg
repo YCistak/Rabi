@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 204" width="600" height="204" font-family="Nunito, sans-serif">
+  <rect width="600" height="204" fill="#ffffff"/>
+  <text x="24" y="30" fill="#222222" font-size="19" font-weight="700">XIX. yüzyılda bir kıyı kentinde ticaret</text>
+  <text x="24" y="52" fill="#6b7480" font-size="14">Temsili sıra, zaman aralıkları ölçekli değildir.</text>
+  <line x1="28" y1="78" x2="572" y2="78" stroke="#6b7480" stroke-width="1.5"/>
+  <polyline points="562,72 572,78 562,84" fill="none" stroke="#6b7480" stroke-width="1.5"/>
+  <g fill="#eef5fb">
+    <rect x="20" y="103" width="176" height="79" rx="4"/>
+    <rect x="212" y="103" width="176" height="79" rx="4"/>
+    <rect x="404" y="103" width="176" height="79" rx="4"/>
+  </g>
+  <g stroke="#1f5fa8" stroke-width="1.5">
+    <line x1="108" y1="78" x2="108" y2="103"/>
+    <line x1="300" y1="78" x2="300" y2="103"/>
+    <line x1="492" y1="78" x2="492" y2="103"/>
+  </g>
+  <g fill="#1f5fa8">
+    <circle cx="108" cy="78" r="4"/>
+    <circle cx="300" cy="78" r="4"/>
+    <circle cx="492" cy="78" r="4"/>
+  </g>
+  <g text-anchor="middle" fill="#222222" font-size="14">
+    <text x="108" y="137"><tspan x="108">Yelkenli gemilerle</tspan><tspan x="108" dy="21">düzensiz sevkiyat</tspan></text>
+    <text x="300" y="137"><tspan x="300">Haftalık buharlı</tspan><tspan x="300" dy="21">gemi seferleri</tspan></text>
+    <text x="492" y="137"><tspan x="492">Uzak limanlardan</tspan><tspan x="492" dy="21">teslim tarihli siparişler</tspan></text>
+  </g>
+</svg>

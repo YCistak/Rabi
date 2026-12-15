@@ -49,8 +49,8 @@ android {
         // daha küçük bir versionCode ile kurulumu reddediyor ve telefonda daha
         // büyüğü duruyorsa "uygulama yüklenemedi" diyor; numara bu yüzden
         // ikisinin de üstünden, 21den devam etti.
-        versionCode 111
-        versionName "1.0.8"
+        versionCode 112
+        versionName "2.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // CameraX dört ABI'de native kütüphane getiriyor. Sembol tablosu
         // yüklenmezse Play Console'daki native çökme raporları okunamıyor ve
@@ -58,13 +58,14 @@ android {
         ndk {
             debugSymbolLevel = 'SYMBOL_TABLE'
             /*
-              Elden kurulan APK iki ABI ile derleniyor: `-PtekAbi`
-              (arm64-v8a + armeabi-v7a).
+              Elden kurulan APK iki ABI ile derleniyor: `-PtekAbi` (arm64-v8a +
+              armeabi-v7a). 32 bit Android çalıştıran telefonlar (çoğu giriş
+              seviyesi Xiaomi) yalnız arm64 APK'yı kuramıyor; armeabi-v7a
+              native kütüphaneleri 0,9 MB ekliyor.
 
-              CameraX ile Crashlytics dört ABI'de native kütüphane getiriyor;
-              x86 ve x86_64'ü atıp APK'yı küçültüyoruz. 64 bit telefonlar
-              arm64-v8a'yı, 32 bit telefonlar armeabi-v7a'yı kullanıyor; x86
-              yine yok. Play'e giden AAB'de filtre **yok** — orada
+              CameraX ile Crashlytics dört ABI'de native kütüphane getiriyor ve
+              dördü birden APK'yı 4,7 MB şişiriyor; telefon bunlardan yalnız
+              birini kullanıyor. Play'e giden AAB'de filtre **yok** — orada
               bölmeyi Play kendisi yapıyor ve filtre koyulursa x86 cihazlar
               (Chromebook, emülatör) uygulamayı hiç göremez.
             */

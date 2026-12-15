@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   denemeKarsilastir,
+  karsilastirmaSirasi,
   grupNeti,
   ilerleyenDersler,
   istatistikOzeti,
@@ -355,4 +356,17 @@ describe('toplu grup girişi', () => {
   it('toplu yoksa not boş', () => {
     expect(istatistikOzeti([dersDers], tyt)!.topluNotlari).toEqual([])
   })
+})
+
+
+it('aynı tarihli karşılaştırmada rozet sırası tıklama sırasından etkilenmez', () => {
+  const once = deneme('ilk', '2026-11-23', 10, 0, 0)
+  const sonra = deneme('son', '2026-11-23', 20, 0, 0)
+  const dahaEski = deneme('eski', '2026-11-22', 5, 0, 0)
+  for (const secili of [['ilk', 'son'], ['son', 'ilk']]) {
+    const [a, b] = karsilastirmaSirasi([once, sonra], secili)
+    expect([a, b]).toEqual([once, sonra])
+    expect(denemeKarsilastir(a, b, sablon).toplamFark).toBe(10)
+  }
+  expect(karsilastirmaSirasi([sonra, dahaEski], ['son', 'eski'])).toEqual([dahaEski, sonra])
 })

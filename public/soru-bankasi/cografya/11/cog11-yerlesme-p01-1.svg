@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 240" width="550" height="240" font-family="Nunito, sans-serif">
+<rect x="0" y="0" width="550" height="240" fill="white" stroke="white" stroke-width="1.4"/>
+<text x="30" y="30" font-size="16" fill="#222222">A alanı</text>
+<text x="267" y="30" font-size="16" fill="#222222">B alanı</text>
+<rect x="30" y="44" width="214" height="130" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<rect x="267" y="44" width="214" height="130" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+<circle cx="48" cy="86" r="4" fill="#222222"/>
+<circle cx="56" cy="76" r="4" fill="#222222"/>
+<circle cx="62" cy="84" r="4" fill="#222222"/>
+<circle cx="52" cy="96" r="4" fill="#222222"/>
+<circle cx="65" cy="94" r="4" fill="#222222"/>
+<circle cx="179" cy="132" r="4" fill="#222222"/>
+<circle cx="187" cy="142" r="4" fill="#222222"/>
+<circle cx="195" cy="129" r="4" fill="#222222"/>
+<circle cx="201" cy="141" r="4" fill="#222222"/>
+<circle cx="182" cy="122" r="4" fill="#222222"/>
+<circle cx="300" cy="82" r="4" fill="#222222"/>
+<circle cx="300" cy="132" r="4" fill="#222222"/>
+<circle cx="336" cy="82" r="4" fill="#222222"/>
+<circle cx="336" cy="132" r="4" fill="#222222"/>
+<circle cx="372" cy="82" r="4" fill="#222222"/>
+<circle cx="372" cy="132" r="4" fill="#222222"/>
+<circle cx="408" cy="82" r="4" fill="#222222"/>
+<circle cx="408" cy="132" r="4" fill="#222222"/>
+<circle cx="444" cy="82" r="4" fill="#222222"/>
+<circle cx="444" cy="132" r="4" fill="#222222"/>
+<circle cx="42" cy="208" r="4" fill="#222222"/>
+<text x="56" y="214" font-size="16" fill="#222222">Konut</text>
+<text x="297" y="214" font-size="16" fill="#222222">Şematik, ölçeksizdir.</text>
+<text x="508" y="22" font-size="16" fill="#222222">K</text><path d="M514 54V30 M508 39L514 30L520 39" fill="none" stroke="#222222" stroke-width="2"/>
+</svg>

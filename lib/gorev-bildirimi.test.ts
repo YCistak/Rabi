@@ -1,3 +1,4 @@
+import { vi } from 'vitest'
 import { describe, expect, it } from 'vitest'
 import {
   GOREV_BILDIRIM_ILK_ID,
@@ -154,4 +155,21 @@ describe('gorevBildirimPlanlari', () => {
     const idler = gorevBildirimPlanlari(gorevler, simdi).map((p) => p.id)
     expect(new Set(idler).size).toBe(idler.length)
   })
+})
+
+
+it('yaz saati sıçramasında bildirim görevden beş gerçek dakika önce gelir', () => {
+  vi.stubEnv('TZ', 'America/New_York')
+  try {
+    const bildirim = gorevBildirimZamani({ gun: '2026-03-08', saat: '03:02', bitti: false })
+    expect(bildirim?.toISOString()).toBe('2026-03-08T06:57:00.000Z')
+    expect(new Date(2026, 2, 8, 3, 2).getTime() - bildirim!.getTime()).toBe(5 * 60_000)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
+it('imkânsız görev tarihini ya da saatini başka güne normalleştirmez', () => {
+  expect(gorevBildirimZamani({ gun: '2026-02-30', saat: '09:00', bitti: false })).toBeNull()
+  expect(gorevBildirimZamani({ gun: '2026-02-28', saat: '25:00', bitti: false })).toBeNull()
 })

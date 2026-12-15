@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" font-family="Nunito, sans-serif">
+<rect width="600" height="300" fill="#ffffff"/>
+<text x="280" y="25" font-size="19" text-anchor="middle" fill="#222222">Bir akarsu üzerinde incelenen kesimler</text>
+<rect x="20" y="46" width="520" height="178" rx="10" fill="#dff0dc" stroke="#6b7480" stroke-width="1.4"/><path d="M 39 76 Q 75 60 117 88 T 211 105 T 305 132 T 400 151 T 515 183" fill="none" stroke="#1f5fa8" stroke-width="2"/><path d="M 76 65 v 20" fill="none" stroke="#222222" stroke-width="2"/><text x="76" y="58" font-size="16" text-anchor="middle" fill="#222222">K · 35 m</text><path d="M 168 90 v 20" fill="none" stroke="#222222" stroke-width="2"/><text x="168" y="136" font-size="16" text-anchor="middle" fill="#222222">L · 70 m</text><path d="M 260 107 v 20" fill="none" stroke="#222222" stroke-width="2"/><text x="260" y="100" font-size="16" text-anchor="middle" fill="#222222">M · 50 m</text><path d="M 354 132 v 20" fill="none" stroke="#222222" stroke-width="2"/><text x="354" y="178" font-size="16" text-anchor="middle" fill="#222222">N · 95 m</text><path d="M 460 152 v 20" fill="none" stroke="#222222" stroke-width="2"/><text x="460" y="145" font-size="16" text-anchor="middle" fill="#222222">P · 60 m</text>
+<path d="M 570 76 V 49 M 565 57 L 570 49 L 575 57" fill="none" stroke="#222222" stroke-width="2"/><text x="570" y="43" font-size="14" text-anchor="middle" fill="#222222">K</text>
+<text x="300" y="257" font-size="15" text-anchor="middle" fill="#222222">Mavi çizgi: akarsu     Kısa çizgi: incelenen kesim     Değer: düşey fark</text>
+<text x="300" y="284" font-size="13" text-anchor="middle" fill="#222222">Şematik, ölçeksizdir.</text>
+</svg>

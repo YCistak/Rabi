@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" width="560" height="260" font-family="Nunito, sans-serif">
+  <rect width="560" height="260" fill="white"/>
+  <path d="M 518 59 V 31 M 512 40 L 518 31 L 524 40" stroke="#222222" stroke-width="1.6" fill="none"/>
+  <text x="513" y="23" font-size="16" fill="#222222">K</text>
+  <text x="18" y="28" font-size="18" fill="#222222">Köylere göre ürün teslim yerleri</text>
+  <circle cx="60" cy="80" r="4" fill="#222222"/>
+  <text x="70" y="84" font-size="16" fill="#222222">Dut</text>
+  <text x="70" y="104" font-size="14" fill="#222222">L → L ve M</text>
+  <circle cx="135" cy="160" r="4" fill="#222222"/>
+  <text x="145" y="164" font-size="16" fill="#222222">Çam</text>
+  <text x="145" y="184" font-size="14" fill="#222222">L ve M → M</text>
+  <circle cx="350" cy="86" r="4" fill="#222222"/>
+  <text x="360" y="90" font-size="16" fill="#222222">Nar</text>
+  <text x="360" y="110" font-size="14" fill="#222222">L → L</text>
+  <circle cx="398" cy="165" r="4" fill="#222222"/>
+  <text x="408" y="169" font-size="16" fill="#222222">Koz</text>
+  <text x="408" y="189" font-size="14" fill="#222222">M → M</text>
+  <text x="18" y="222" font-size="15" fill="#222222">Köy adlarının altında: İlk hasat → İkinci hasat</text>
+  <text x="18" y="245" font-size="14" fill="#222222">L ve M: Alım merkezleri • Şematik, ölçeksizdir.</text>
+</svg>

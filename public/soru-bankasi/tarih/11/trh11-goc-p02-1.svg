@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 244" width="460" height="244" font-family="Nunito, sans-serif">
+  <rect width="460" height="244" fill="#ffffff"/>
+  <text x="20" y="25" font-size="15" font-weight="700" fill="#222222">Haftalık yeni vaka kaydı (kişi)</text>
+  <g stroke="#6b7480" stroke-width="1.2" opacity="0.45">
+    <path d="M55 154 H430 M55 119 H430 M55 84 H430 M55 49 H430"/>
+  </g>
+  <path d="M55 45 V189 H430" fill="none" stroke="#222222" stroke-width="1.5"/>
+  <g fill="#222222" font-size="14" text-anchor="end">
+    <text x="45" y="194">0</text>
+    <text x="45" y="159">10</text>
+    <text x="45" y="124">20</text>
+    <text x="45" y="89">30</text>
+    <text x="45" y="54">40</text>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="85" y="210">1</text>
+    <text x="149" y="210">2</text>
+    <text x="213" y="210">3</text>
+    <text x="277" y="210">4</text>
+    <text x="341" y="210">5</text>
+    <text x="405" y="210">6</text>
+    <text x="245" y="231">Hafta</text>
+  </g>
+  <polyline points="85,154 149,84 213,49 277,119 341,84 405,49" fill="none" stroke="#1f5fa8" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#ffffff" stroke="#1f5fa8" stroke-width="2">
+    <circle cx="85" cy="154" r="4"/>
+    <circle cx="149" cy="84" r="4"/>
+    <circle cx="213" cy="49" r="4"/>
+    <circle cx="277" cy="119" r="4"/>
+    <circle cx="341" cy="84" r="4"/>
+    <circle cx="405" cy="49" r="4"/>
+  </g>
+</svg>

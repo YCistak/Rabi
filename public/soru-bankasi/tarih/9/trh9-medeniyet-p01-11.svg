@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" width="640" height="290" font-family="Nunito, sans-serif">
+  <rect width="640" height="290" fill="#ffffff"/>
+  <text x="320" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">Orta Çağ’da Başlıca Bilim ve Eğitim Kurumları</text>
+
+  <circle cx="24" cy="46" r="5" fill="#1f5fa8"/>
+  <text x="36" y="51" font-size="13" font-weight="700" fill="#1f5fa8">İslam ve Türk-İslam Dünyası</text>
+
+  <g>
+    <rect x="14" y="62" width="128" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="78" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Beytü’l-Hikme</text>
+    <text x="78" y="103" text-anchor="middle" font-size="13" fill="#6b7480">Bağdat</text>
+    <line x1="68" y1="114" x2="68" y2="140" stroke="#1f5fa8" stroke-width="1.6"/>
+    <circle cx="68" cy="140" r="3.5" fill="#1f5fa8"/>
+  </g>
+
+  <g>
+    <rect x="164" y="62" width="144" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="236" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Nizamiye</text>
+    <text x="236" y="103" text-anchor="middle" font-size="13" fill="#6b7480">Medreseleri</text>
+    <line x1="236" y1="114" x2="236" y2="140" stroke="#1f5fa8" stroke-width="1.6"/>
+    <circle cx="236" cy="140" r="3.5" fill="#1f5fa8"/>
+  </g>
+
+  <g>
+    <rect x="332" y="62" width="144" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="404" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Merağa</text>
+    <text x="404" y="103" text-anchor="middle" font-size="13" fill="#6b7480">Rasathanesi</text>
+    <line x1="404" y1="114" x2="404" y2="140" stroke="#1f5fa8" stroke-width="1.6"/>
+    <circle cx="404" cy="140" r="3.5" fill="#1f5fa8"/>
+  </g>
+
+  <g>
+    <rect x="492" y="62" width="136" height="52" rx="7" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.6"/>
+    <text x="560" y="84" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Semerkant</text>
+    <text x="560" y="103" text-anchor="middle" font-size="13" fill="#6b7480">Rasathanesi</text>
+    <line x1="572" y1="114" x2="572" y2="140" stroke="#1f5fa8" stroke-width="1.6"/>
+    <circle cx="572" cy="140" r="3.5" fill="#1f5fa8"/>
+  </g>
+
+  <rect x="24" y="140" width="592" height="28" rx="14" fill="#eef5fb" stroke="#6b7480" stroke-width="1.4"/>
+  <text x="68" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">IX. yy</text>
+  <text x="152" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">X. yy</text>
+  <text x="236" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">XI. yy</text>
+  <text x="320" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">XII. yy</text>
+  <text x="404" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">XIII. yy</text>
+  <text x="488" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">XIV. yy</text>
+  <text x="572" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">XV. yy</text>
+
+  <g>
+    <line x1="68" y1="170" x2="152" y2="170" stroke="#c8642a" stroke-width="3"/>
+    <line x1="110" y1="170" x2="110" y2="196" stroke="#c8642a" stroke-width="1.6"/>
+    <rect x="14" y="196" width="160" height="52" rx="7" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+    <text x="94" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Manastır Okulları</text>
+    <text x="94" y="237" text-anchor="middle" font-size="13" fill="#6b7480">yaygın dönem</text>
+  </g>
+
+  <g>
+    <circle cx="256" cy="168" r="3.5" fill="#c8642a"/>
+    <line x1="256" y1="168" x2="256" y2="196" stroke="#c8642a" stroke-width="1.6"/>
+    <rect x="188" y="196" width="114" height="52" rx="7" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+    <text x="245" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Bologna</text>
+    <text x="245" y="237" text-anchor="middle" font-size="13" fill="#6b7480">Üniversitesi</text>
+  </g>
+
+  <g>
+    <circle cx="320" cy="168" r="3.5" fill="#c8642a"/>
+    <line x1="320" y1="168" x2="320" y2="196" stroke="#c8642a" stroke-width="1.6"/>
+    <rect x="312" y="196" width="146" height="52" rx="7" fill="#fbe6d6" stroke="#c8642a" stroke-width="1.6"/>
+    <text x="385" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#222222">Toledo Çeviri</text>
+    <text x="385" y="237" text-anchor="middle" font-size="13" fill="#6b7480">Merkezi</text>
+  </g>
+
+  <circle cx="24" cy="272" r="5" fill="#c8642a"/>
+  <text x="36" y="277" font-size="13" font-weight="700" fill="#c8642a">Batı Avrupa</text>
+</svg>

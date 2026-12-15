@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" width="620" height="300" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="okEksen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#222222"/>
+    </marker>
+  </defs>
+  <rect width="620" height="300" fill="#ffffff"/>
+  <text x="310" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XVI. Yüzyılda Kara ve Deniz Cephelerinde Bazı Gelişmeler</text>
+  <text x="24" y="52" font-size="13" font-weight="700" fill="#1f5fa8">Kara Cepheleri</text>
+  <text x="24" y="282" font-size="13" font-weight="700" fill="#c8642a">Deniz Cepheleri</text>
+  <line x1="34" y1="150" x2="594" y2="150" stroke="#222222" stroke-width="2" marker-end="url(#okEksen)"/>
+  <polyline points="76,150 76,128 95,128 95,116" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="76" cy="150" r="5" fill="#1f5fa8"/>
+  <rect x="30" y="64" width="130" height="52" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="95" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1526</text>
+  <text x="95" y="105" text-anchor="middle" font-size="13" fill="#222222">Mohaç Savaşı</text>
+  <polyline points="116,150 116,128 248,128 248,116" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="116" cy="150" r="5" fill="#1f5fa8"/>
+  <rect x="174" y="64" width="148" height="52" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="248" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1529</text>
+  <text x="248" y="105" text-anchor="middle" font-size="13" fill="#222222">I. Viyana Kuşatması</text>
+  <polyline points="404,150 404,128 462,128 462,116" fill="none" stroke="#1f5fa8" stroke-width="1.5"/>
+  <circle cx="404" cy="150" r="5" fill="#1f5fa8"/>
+  <rect x="386" y="64" width="152" height="52" rx="6" fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="462" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fa8">1555</text>
+  <text x="462" y="105" text-anchor="middle" font-size="13" fill="#222222">Amasya Antlaşması</text>
+  <polyline points="212,150 212,172 86,172 86,186" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="212" cy="150" r="5" fill="#c8642a"/>
+  <rect x="20" y="186" width="132" height="52" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="86" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1538</text>
+  <text x="86" y="227" text-anchor="middle" font-size="13" fill="#222222">Preveze Zaferi</text>
+  <polyline points="356,150 356,172 233,172 233,186" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="356" cy="150" r="5" fill="#c8642a"/>
+  <rect x="162" y="186" width="142" height="52" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="233" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1551</text>
+  <text x="233" y="227" text-anchor="middle" font-size="13" fill="#222222">Trablusgarp’ın Fethi</text>
+  <polyline points="456,150 456,172 380,172 380,186" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="456" cy="150" r="5" fill="#c8642a"/>
+  <rect x="314" y="186" width="132" height="52" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="380" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1560</text>
+  <text x="380" y="227" text-anchor="middle" font-size="13" fill="#222222">Cerbe Zaferi</text>
+  <polyline points="556,150 556,172 528,172 528,186" fill="none" stroke="#c8642a" stroke-width="1.5"/>
+  <circle cx="556" cy="150" r="5" fill="#c8642a"/>
+  <rect x="456" y="186" width="144" height="70" rx="6" fill="#ffffff" stroke="#c8642a" stroke-width="1.5"/>
+  <text x="528" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#c8642a">1571</text>
+  <text x="528" y="227" text-anchor="middle" font-size="13" fill="#222222">Kıbrıs’ın Fethi ve</text>
+  <text x="528" y="245" text-anchor="middle" font-size="13" fill="#222222">İnebahtı Savaşı</text>
+</svg>

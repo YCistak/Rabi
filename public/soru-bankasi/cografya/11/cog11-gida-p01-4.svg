@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 245" width="520" height="245" font-family="Nunito, sans-serif">
+<rect width="520" height="245" fill="#ffffff"/>
+<rect x="16" y="15" width="484" height="155" rx="12" fill="#eef5fb"/>
+<rect x="32" y="28" width="150" height="125" rx="16" fill="#dff0dc"/><rect x="198" y="34" width="101" height="112" rx="12" fill="#fbe6d6"/><rect x="315" y="77" width="137" height="76" rx="11" fill="#d9e4f2"/>
+<text x="98" y="95" font-size="18" fill="#222222">K</text><text x="244" y="95" font-size="18" fill="#222222">L</text><text x="377" y="122" font-size="18" fill="#222222">M</text>
+<line x1="475" y1="64" x2="475" y2="40" stroke="#222222" stroke-width="2"/><line x1="475" y1="40" x2="470" y2="48" stroke="#222222" stroke-width="2"/><line x1="475" y1="40" x2="480" y2="48" stroke="#222222" stroke-width="2"/><text x="452" y="31" font-size="13" fill="#222222">Kuzey</text>
+<rect x="18" y="180" width="16" height="15" rx="0" fill="#dff0dc"/><text x="41" y="193" font-size="15" fill="#222222">Yazın yeşil kalan çayırlar</text><rect x="265" y="180" width="16" height="15" rx="0" fill="#fbe6d6"/><text x="287" y="193" font-size="15" fill="#222222">Pazar ve kesimhane</text>
+<rect x="18" y="201" width="16" height="15" rx="0" fill="#d9e4f2"/><text x="41" y="214" font-size="15" fill="#222222">Taban arazide sanayi tesisleri</text>
+<text x="16" y="231" font-size="13" fill="#222222">Şematik harita, ölçeksizdir.</text>
+</svg>

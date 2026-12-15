@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 308" width="590" height="308" font-family="Nunito, sans-serif">
+  <rect width="590" height="308" fill="#ffffff"/>
+  <g fill="#eef5fb">
+    <rect x="24" y="59" width="542" height="65" rx="4"/>
+    <rect x="24" y="133" width="542" height="65" rx="4"/>
+    <rect x="24" y="207" width="542" height="65" rx="4"/>
+  </g>
+  <g stroke="#6b7480" stroke-width="1.3" fill="none">
+    <path d="M137 46 H548 M542 41 L548 46 L542 51"/>
+    <path d="M137 42 V50 M237 42 V50 M337 42 V50 M437 42 V50 M537 42 V50"/>
+  </g>
+  <g fill="#222222" font-size="14" text-anchor="middle">
+    <text x="137" y="34">1590</text>
+    <text x="237" y="34">1610</text>
+    <text x="337" y="34">1630</text>
+    <text x="437" y="34">1650</text>
+    <text x="537" y="34">1670</text>
+  </g>
+  <g fill="#222222" font-size="16" font-weight="700">
+    <text x="39" y="94">Avusturya</text>
+    <text x="39" y="168">Safeviler</text>
+    <text x="39" y="242">Venedik</text>
+  </g>
+  <g fill="none" stroke="#1f5fa8" stroke-width="2">
+    <path d="M152 80 H217 M152 75 V85 M217 75 V85"/>
+    <path d="M502 80 H507 M502 75 V85 M507 75 V85"/>
+    <path d="M202 154 H247 M202 149 V159 M247 149 V159"/>
+    <path d="M412 228 H532 M412 223 V233 M532 223 V233"/>
+  </g>
+  <g fill="#222222" font-size="15">
+    <text x="153" y="104">1593–1606 · Zitvatorok</text>
+    <text x="544" y="104" text-anchor="end">1663–1664 · Vasvar</text>
+    <text x="203" y="178">1603–1612 · Nasuh Paşa</text>
+    <text x="544" y="252" text-anchor="end">1645–1669 · Kandiye’nin teslimi</text>
+  </g>
+</svg>

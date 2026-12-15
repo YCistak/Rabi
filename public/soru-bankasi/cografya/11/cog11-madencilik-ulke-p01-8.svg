@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" width="480" height="250" font-family="Nunito, sans-serif">
+<rect width="480" height="250" fill="#ffffff"/>
+<rect x="12" y="35" width="365" height="150" fill="#dff0dc"/>
+<rect x="377" y="35" width="90" height="150" fill="#d9e4f2"/>
+<text x="15" y="23" font-size="15" fill="#222222">Maden bölgesi (şematik, ölçeksizdir)</text>
+<text x="402" y="120" font-size="15" fill="#222222">Deniz</text>
+<path d="M 448 73 V 52 l -4 8 M 448 52 l 4 8" fill="none" stroke="#222222" stroke-width="1.6"/>
+<text x="442" y="49" font-size="15" fill="#222222">K</text>
+<line x1="57" y1="78" x2="210" y2="112" stroke="#222222" stroke-width="2"/>
+<line x1="88" y1="164" x2="210" y2="112" stroke="#222222" stroke-width="2"/>
+<line x1="210" y1="112" x2="377" y2="72" stroke="#222222" stroke-width="2"/>
+<line x1="210" y1="112" x2="377" y2="162" stroke="#222222" stroke-width="2"/>
+<circle cx="57" cy="78" r="6" fill="#c8642a"/>
+<text x="49" y="67" font-size="15" fill="#222222">K</text>
+<circle cx="88" cy="164" r="6" fill="#c8642a"/>
+<text x="80" y="153" font-size="15" fill="#222222">L</text>
+<rect x="204" y="106" width="12" height="12" fill="#1f5fa8"/>
+<text x="202" y="101" font-size="15" fill="#222222">T</text>
+<polygon points="377,65 370,78 384,78" fill="#222222"/>
+<text x="369" y="61" font-size="15" fill="#222222">P</text>
+<polygon points="377,155 370,168 384,168" fill="#222222"/>
+<text x="369" y="151" font-size="15" fill="#222222">R</text>
+<circle cx="22" cy="207" r="6" fill="#c8642a"/>
+<text x="34" y="212" font-size="15" fill="#222222">Ocak</text>
+<rect x="108" y="201" width="12" height="12" fill="#1f5fa8"/>
+<text x="127" y="212" font-size="15" fill="#222222">İşleme merkezi</text>
+<polygon points="263,200 256,213 270,213" fill="#222222"/>
+<text x="275" y="212" font-size="15" fill="#222222">Liman</text>
+<line x1="355" y1="207" x2="375" y2="207" stroke="#222222" stroke-width="2"/>
+<text x="381" y="212" font-size="15" fill="#222222">Demir yolu</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 165" width="570" height="165" font-family="Nunito, sans-serif">
+  <rect width="570" height="165" fill="#ffffff"/>
+  <defs>
+    <marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#6b7480"/>
+    </marker>
+  </defs>
+  <text x="24" y="29" font-size="17" font-weight="700" fill="#222222">Meclis-i Mebusan başkanının belirlenmesi (1876)</text>
+  <g fill="#eef5fb" stroke="#1f5fa8" stroke-width="1.5">
+    <rect x="24" y="55" width="228" height="82" rx="8"/>
+    <rect x="318" y="55" width="228" height="82" rx="8"/>
+  </g>
+  <line x1="255" y1="96" x2="315" y2="96" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok)"/>
+  <g fill="#222222" font-size="15" text-anchor="middle">
+    <text x="138" y="80" font-weight="700">Meclis-i Mebusan</text>
+    <text x="138" y="102"><tspan x="138">Kendi üyelerinden</tspan><tspan x="138" dy="19">üç aday belirler.</tspan></text>
+    <text x="432" y="80" font-weight="700">Padişah</text>
+    <text x="432" y="102"><tspan x="432">Bu adaylardan birini</tspan><tspan x="432" dy="19">başkanlığa atar.</tspan></text>
+  </g>
+</svg>

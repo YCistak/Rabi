@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 292" width="440" height="292" font-family="Nunito, sans-serif">
+  <rect width="440" height="292" fill="#ffffff"/>
+  <rect x="12" y="12" width="416" height="218" rx="4" fill="#eef5fb"/>
+  <path d="M25 25 Q105 17 157 34 T260 34 T356 28 L355 75 Q308 102 254 90 T151 85 T25 98 Z" fill="#dff0dc"/>
+  <g fill="#222222" font-size="15">
+    <text x="28" y="49">Yamaç</text>
+    <text x="386" y="35">Kuzey</text>
+    <text x="30" y="136">K yolu</text>
+    <text x="30" y="202">L yolu</text>
+  </g>
+  <g stroke="#222222" stroke-width="2" fill="none">
+    <path d="M400 68 V43 M395 51 L400 43 L405 51"/>
+    <path d="M28 148 Q109 161 175 149 T295 148 T410 144"/>
+    <path d="M28 214 Q110 201 188 213 T316 210 T410 208"/>
+  </g>
+  <g stroke="#c8642a" stroke-width="2" fill="none">
+    <path d="M158 49 Q153 84 179 109 T193 144 M188 135 L193 144 L198 135"/>
+    <path d="M219 41 Q200 74 217 94 T232 144 M227 136 L232 144 L237 136"/>
+    <path d="M279 57 Q264 77 267 97 T259 142 M257 133 L259 142 L266 136"/>
+    <path d="M23 249 H52 M45 244 L52 249 L45 254"/>
+  </g>
+  <text x="61" y="254" fill="#222222" font-size="14">Geçmiş çığların iniş izleri</text>
+  <text x="23" y="280" fill="#6b7480" font-size="13">Şematik, ölçeksizdir.</text>
+</svg>

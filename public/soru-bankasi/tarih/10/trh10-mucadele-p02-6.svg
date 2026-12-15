@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340" font-family="Nunito, sans-serif">
+  <defs>
+    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f5fa8"/>
+    </marker>
+    <marker id="ok-turuncu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c8642a"/>
+    </marker>
+    <marker id="ok-gri" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7480"/>
+    </marker>
+  </defs>
+
+  <rect width="600" height="340" fill="#ffffff"/>
+
+  <text x="300" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#222222">XI. Yüzyıl Sonu Askerî Geçiş Hattı (Şematik Harita)</text>
+
+  <line x1="564" y1="68" x2="564" y2="48" stroke="#6b7480" stroke-width="1.5" marker-end="url(#ok-gri)"/>
+  <text x="564" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">K</text>
+
+  <text x="328" y="76" text-anchor="middle" font-size="13" font-style="italic" fill="#6b7480">Karadeniz</text>
+  <text x="168" y="88" text-anchor="middle" font-size="13" font-style="italic" fill="#6b7480">Marmara</text>
+  <text x="86" y="186" text-anchor="middle" font-size="13" font-style="italic" fill="#6b7480">Ege Denizi</text>
+  <text x="268" y="260" text-anchor="middle" font-size="13" font-style="italic" fill="#6b7480">Akdeniz</text>
+
+  <rect x="20" y="72" width="104" height="42" rx="8" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5"/>
+  <text x="72" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#222222">Avrupa</text>
+
+  <rect x="168" y="102" width="284" height="130" rx="14" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="410" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#6b7480">Anadolu</text>
+
+  <rect x="472" y="150" width="110" height="130" rx="10" fill="#eef5fb" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="527" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7480">Doğu Akdeniz</text>
+
+  <line x1="124" y1="98" x2="188" y2="125" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <path d="M 206 152 Q 214 206 296 200" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <path d="M 334 190 Q 430 176 504 192" fill="none" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <circle cx="512" cy="196" r="6" fill="#6b7480"/>
+  <line x1="509" y1="204" x2="500" y2="230" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <line x1="228" y1="136" x2="298" y2="178" stroke="#c8642a" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ok-turuncu)"/>
+
+  <circle cx="210" cy="134" r="18" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="210" y="139" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fa8">I</text>
+
+  <circle cx="316" cy="192" r="18" fill="#ffffff" stroke="#c8642a" stroke-width="2"/>
+  <text x="316" y="197" text-anchor="middle" font-size="15" font-weight="700" fill="#c8642a">II</text>
+
+  <circle cx="494" cy="254" r="18" fill="#ffffff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="494" y="259" text-anchor="middle" font-size="15" font-weight="700" fill="#1f5fa8">III</text>
+
+  <rect x="20" y="290" width="560" height="36" rx="6" fill="#eef5fb" stroke="#6b7480" stroke-width="1.2"/>
+  <line x1="38" y1="308" x2="76" y2="308" stroke="#1f5fa8" stroke-width="2.2" marker-end="url(#ok-mavi)"/>
+  <text x="88" y="313" font-size="13" fill="#222222">Askerî geçiş hattı</text>
+  <line x1="256" y1="308" x2="294" y2="308" stroke="#c8642a" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#ok-turuncu)"/>
+  <text x="306" y="313" font-size="13" fill="#222222">Yönetim merkezi değişikliği</text>
+  <circle cx="494" cy="308" r="6" fill="#6b7480"/>
+  <text x="506" y="313" font-size="13" fill="#222222">Ara durak</text>
+</svg>
