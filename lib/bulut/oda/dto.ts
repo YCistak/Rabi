@@ -1,5 +1,5 @@
-import type { OdaDurumu, OdaGorunumu, OdaSayaci, OdaUyesi, SayacAsamasi, SayacDurumu } from '../arayuzler/oda'
-import { ODA_KAPASITESI, SAYAC_ASAMALARI, SAYAC_DURUMLARI, UYE_DURUMLARI } from '../sozlesme/oda-yollar'
+import type { OdaDurumu, OdaGorunumu, OdaSayaci, OdaUyesi, SayacAsamasi, SayacDurumu, SureOnerisi } from '../arayuzler/oda'
+import { ODA_ATILAN, ODA_KAPASITESI, SAYAC_ASAMALARI, SAYAC_DURUMLARI, UYE_DURUMLARI } from '../sozlesme/oda-yollar'
 import { uyeleriSirala } from './mantik'
 import { profilResmiBicimiGecerli } from '../../profil-resmi'
 
@@ -25,6 +25,20 @@ export function sayacOku(ham: unknown): OdaSayaci | null {
   if (toplamSn === null || kalanSn === null || baslangic === null || turBaslangic === null || surum === null) return null
   if (!enumMu<SayacDurumu>(o.durum, SAYAC_DURUMLARI) || !enumMu<SayacAsamasi>(o.asama, SAYAC_ASAMALARI)) return null
   return { durum: o.durum, asama: o.asama, toplamSn, kalanSn, baslangic, turBaslangic, surum }
+}
+
+export function sureOnerisiOku(uid: string, ham: unknown): SureOnerisi | null {
+  const o = nesne(ham)
+  if (!o || typeof o.kimlik !== 'string') return null
+  const toplamSn = sayi(o.toplamSn)
+  const surum = sayi(o.surum)
+  const zaman = sayi(o.zaman)
+  if (toplamSn === null || surum === null || zaman === null) return null
+  return { uid, kimlik: o.kimlik, toplamSn, surum, zaman }
+}
+
+export function sureOnerileriniOku(ham: unknown): SureOnerisi[] {
+  return Object.entries(nesne(ham) ?? {}).flatMap(([uid, v]) => sureOnerisiOku(uid, v) ?? [])
 }
 
 /** Sayaç niyeti → RTDB alanları; zaman damgaları çağıranın verdiği değerlerdir. */
@@ -86,6 +100,7 @@ export function odaGorunumuOku(kod: string, ham: unknown): OdaGorunumu | null {
     sayac: sayacOku(o.sayac),
     resimler: resimleriOku(o.resim),
     kopuklar: kopuklariOku(o.kopuk),
+    atilanlar: Object.keys(kopuklariOku(o[ODA_ATILAN])),
   }
 }
 

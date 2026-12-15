@@ -20,10 +20,12 @@ import { davetAnahtari, gosterilecekDavet, katilmaSorusu } from '@/lib/bulut/oda
 import { useOdaDavetleri, useOdaKimligi } from '@/lib/bulut/oda-davet-kolu'
 import { useOda, type OdaKolu } from '@/lib/bulut/oda-kolu'
 import { odaKomutuCoz, type OdaKomutu } from '@/lib/bulut/oda/tur-gosterimi'
+import { useUygulamaGorunur } from '@/lib/gorunurluk'
 import type { PomodoroSeans } from '@/lib/types'
 
 /** Kilit ekranından gelen komut bu sürede odaya ulaşamazsa düşer. */
 const KOMUT_OMRU_MS = 30_000
+const CIKARILMA_BILDIRIMI_MS = 4_000
 
 const OdaBaglami = createContext<OdaKolu | null>(null)
 
@@ -68,6 +70,14 @@ export function OdaSaglayici({
   const davetler = useOdaDavetleri(kim && !odada ? kim.uid : null)
   const [yanitlanan, setYanitlanan] = useState<ReadonlySet<string>>(new Set())
   const [sorulan, setSorulan] = useState<OdaDavetiKaydi | null>(null)
+  const { cikarilmaBildirimi } = oda
+  const uygulamaGorunur = useUygulamaGorunur()
+  const cikarilmaBildiriminiKapat = useRef(oda.cikarilmaBildiriminiKapat)
+  useEffect(() => {
+    if (!cikarilmaBildirimi || !uygulamaGorunur) return
+    const t = setTimeout(() => cikarilmaBildiriminiKapat.current(), CIKARILMA_BILDIRIMI_MS)
+    return () => clearTimeout(t)
+  }, [cikarilmaBildirimi, uygulamaGorunur])
 
   useEffect(() => onOdada(oda.faz === 'odada'), [oda.faz, onOdada])
 
@@ -145,6 +155,13 @@ export function OdaSaglayici({
   return (
     <OdaBaglami.Provider value={oda}>
       {children}
+      {cikarilmaBildirimi && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+var(--guvenli-alt))] z-[60] flex justify-center px-6 tablet:right-[var(--ray)] tablet:bottom-[calc(1.5rem+var(--guvenli-alt))]">
+          <p role="status" className="acilir-giris max-w-md rounded-2xl bg-ters px-4 py-3 text-center text-[13.5px] font-bold text-ters-yazi shadow-kart">
+            {cikarilmaBildirimi}
+          </p>
+        </div>
+      )}
       {oda.faz === 'odada' && !ekranda && !saatGizli && sayacVar && (
         <PomodoroSaati
           durum={{
