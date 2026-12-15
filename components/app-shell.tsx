@@ -63,7 +63,7 @@ import { CokmeSorusu } from '@/components/cokme-sorusu'
 import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
-import { CevrimdisiSeridi } from '@/components/cevrimdisi-seridi'
+import { CevrimdisiPenceresi } from '@/components/cevrimdisi-penceresi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
 import { bugun, cn, gunKaydir, yeniId, tariheCevir } from '@/lib/utils'
 import { useSoruSayaci } from '@/lib/soru-sayaci-kolu'
@@ -1690,7 +1690,8 @@ function RabiUygulamasi() {
       {/* Şerit açılış bitip kurulum tamamlanınca: kurulumun ortasına inen bir
           "güncelle" şeridi, ilk açılışta kullanıcıya iki iş birden verirdi. */}
       {acilisBitti && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && <GuncellemeSeridi kol={guncelleme} />}
-      <CevrimdisiSeridi />
+      {/* Açılış bitince ve tanıtım dışında: açılış örtüsünün altında kalmasın. */}
+      {acilisBitti && !tanitim.tanitimdaMi && <CevrimdisiPenceresi />}
       {gecis !== 'yok' && <KurulumGecisi soluyor={gecis === 'soluyor'} />}
     </>
   )
