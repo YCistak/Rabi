@@ -13,15 +13,34 @@
 type Dinleyici = (anahtar: string) => void
 
 let dinleyici: Dinleyici | null = null
+/** Senkrondan bağımsız ek dinleyiciler (ör. arkadaş özeti yayını). */
+const ekler = new Set<Dinleyici>()
 
 export function depoDegisti(anahtar: string): void {
   if (process.env.NEXT_PUBLIC_BULUT_ACIK !== '1') return
-  if (!dinleyici) return
-  try {
-    dinleyici(anahtar)
-  } catch {
-    // Senkron hatası yerel yazmayı asla bozmaz.
+  if (dinleyici) {
+    try {
+      dinleyici(anahtar)
+    } catch {
+      // Senkron hatası yerel yazmayı asla bozmaz.
+    }
   }
+  for (const fn of ekler) {
+    try {
+      fn(anahtar)
+    } catch {
+      // Aynı ilke: dinleyici hatası yerel yazmayı bozmaz.
+    }
+  }
+}
+
+/**
+ * Senkron yöneticisinin tek dinleyicisine dokunmadan ek dinleyici kurar
+ * (birden çok olabilir); iptal işlevi döner.
+ */
+export function depoDegisiminiIzle(fn: Dinleyici): () => void {
+  ekler.add(fn)
+  return () => void ekler.delete(fn)
 }
 
 /** Tek dinleyici (senkron yöneticisi); iptal işlevi döner. */
