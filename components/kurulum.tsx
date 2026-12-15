@@ -179,8 +179,14 @@ const PUAN_TURLERI: { id: PuanTuru | typeof ALANSIZ; ad: string }[] = [
 
 export function Kurulum({
   onBitir,
+  geriRef,
 }: {
   onBitir: (sonuc: KurulumSonucu) => void
+  /**
+   * Donanım geri tuşu için: bir önceki adıma döner ve `true` verir; ilk adımdaysa
+   * `false` (kabuk o zaman "Çıkmak için tekrar bas" uyarısına geçer).
+   */
+  geriRef?: RefObject<(() => boolean) | null>
 }) {
   const [adim, setAdim] = useState(0)
   const [ad, setAd] = useState('')
@@ -354,6 +360,17 @@ export function Kurulum({
 
   const ilerle = () => setAdim(Math.min(sonAdim, siradaki + 1))
   const geri = () => setAdim(Math.max(0, siradaki - 1))
+  useEffect(() => {
+    if (!geriRef) return
+    geriRef.current = () => {
+      if (siradaki === 0) return false
+      setAdim(siradaki - 1)
+      return true
+    }
+    return () => {
+      geriRef.current = null
+    }
+  }, [geriRef, siradaki])
 
   const adGecerli = adGecerliMi(ad)
   /**
