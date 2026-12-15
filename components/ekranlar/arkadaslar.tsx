@@ -144,7 +144,8 @@ export function KodKarti({ kod, className }: { kod: string | null | undefined; c
 
 /** Alt görünüm: kendi başlığı, geri tuşu ve sayfanın tepesinden başlama. */
 function AltGorunum({ baslik, sag, gizli, onKapat, children }: { baslik: string; sag?: ReactNode; gizli?: boolean; onKapat: () => void; children: ReactNode }) {
-  useGeriKatmani(true, onKapat)
+  // Tam ekran görünüm: pencere sayılmaz, istek kartı üstüne inebilir.
+  useGeriKatmani(true, onKapat, true)
   useLayoutEffect(() => {
     // Gövdeli: yeni Chromium'da `scrollTo` söz (Promise) döndürüyor, React onu temizleyici sanıyordu.
     window.scrollTo(0, 0)

@@ -26,16 +26,20 @@ const katmanlar: Kapat[] = []
  * açılınca kendini gizlemesi gerekiyor. Pencerelerin hepsi bu yığından
  * geçtiği için ayrı bir "pencere açık" sinyali yazmak gerekmedi.
  */
-const izleyiciler = new Set<(sayi: number) => void>()
+const izleyiciler = new Set<(sayi: number, pencereSayisi: number) => void>()
+
+/** Sayfanın yerine geçen tam ekran alt görünümler (ör. Arkadaş ekle): pencere değil, ama geri tuşu yığınında. */
+const tamEkranlar = new Set<Kapat>()
 
 function haberVer() {
-  for (const izle of izleyiciler) izle(katmanlar.length)
+  const pencere = katmanlar.length - katmanlar.filter((k) => tamEkranlar.has(k)).length
+  for (const izle of izleyiciler) izle(katmanlar.length, pencere)
 }
 
 /** Katman sayısı değişince çağrılır; hemen bir kez de güncel sayıyla. */
-export function katmanlariIzle(izle: (sayi: number) => void): () => void {
+export function katmanlariIzle(izle: (sayi: number, pencereSayisi: number) => void): () => void {
   izleyiciler.add(izle)
-  izle(katmanlar.length)
+  izle(katmanlar.length, katmanlar.filter((k) => !tamEkranlar.has(k)).length)
   return () => {
     izleyiciler.delete(izle)
   }
@@ -45,6 +49,7 @@ export function katmanlariIzle(izle: (sayi: number) => void): () => void {
 export function ustKatmaniKapat(): boolean {
   const kapat = katmanlar.pop()
   if (!kapat) return false
+  tamEkranlar.delete(kapat)
   haberVer()
   kapat()
   return true
@@ -54,13 +59,15 @@ export function ustKatmaniKapat(): boolean {
  * Yığına bir katman ekler; dönen fonksiyon katmanı yığından çıkarır.
  * `useGeriKatmani` bunu kullanıyor; ayrı dışa açık olması birim testi için.
  */
-export function katmanKaydet(katman: Kapat): () => void {
+export function katmanKaydet(katman: Kapat, tamEkran = false): () => void {
   katmanlar.push(katman)
+  if (tamEkran) tamEkranlar.add(katman)
   haberVer()
   return () => {
     const yer = katmanlar.lastIndexOf(katman)
     if (yer !== -1) {
       katmanlar.splice(yer, 1)
+      tamEkranlar.delete(katman)
       haberVer()
     }
   }
@@ -95,12 +102,12 @@ export function tumKatmanlariKapat(): number {
  * yığından çıkıp yeniden eklenir, iç içe katmanların sırası bozulurdu. Bu
  * yüzden yığına sabit bir sarmalayıcı giriyor, güncel fonksiyon ref'te duruyor.
  */
-export function useGeriKatmani(acik: boolean, kapat: () => void) {
+export function useGeriKatmani(acik: boolean, kapat: () => void, tamEkran = false) {
   const kapatRef = useRef(kapat)
   kapatRef.current = kapat
 
   useEffect(() => {
     if (!acik) return
-    return katmanKaydet(() => kapatRef.current())
+    return katmanKaydet(() => kapatRef.current(), tamEkran)
   }, [acik])
 }
