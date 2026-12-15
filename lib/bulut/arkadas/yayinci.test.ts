@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BellekDunya } from '../bellek/arkadas'
 import type { YerelOzetVerisi } from './ozet-hesap'
-import { EN_SIK, ozetiYayinla, yayinDurumunuSifirla } from './yayinci'
+import { EN_SIK, ozetiYayinla, yayinaKalan, yayinDurumunuSifirla } from './yayinci'
 
 const veri = (sb = 0): YerelOzetVerisi => ({
   gunlukKayitlar: [],
@@ -33,7 +33,7 @@ beforeEach(() => {
   yerel = veri()
 })
 
-const yayinla = (servis: Awaited<ReturnType<typeof kur>>, ek: { zorla?: boolean } = {}) =>
+const yayinla = (servis: Awaited<ReturnType<typeof kur>>, ek: { zorla?: boolean; acil?: boolean } = {}) =>
   ozetiYayinla({ servis, uid: 'A', veriOku: () => yerel, simdi: () => t, bugun: () => '2026-12-09', ...ek })
 
 describe('özet yayıncısı', () => {
@@ -76,5 +76,37 @@ describe('özet yayıncısı', () => {
   it('profili olmayan hesap yazamaz', async () => {
     const r = await yayinla(dunya.servis('A'))
     expect(!r.tamam && r.hata.kod).toBe('gecersiz')
+  })
+
+  it('EN_SIK en çok bir dakika: arkadaş sayıyı dakikalar içinde görür', () => {
+    expect(EN_SIK).toBeLessThanOrEqual(60_000)
+  })
+
+  it('acil: bekleme süresini atlar ama aynı içeriği yeniden yazmaz', async () => {
+    const s = await kur()
+    await yayinla(s)
+    const yaz = dunya.yazmaSayisi
+    const ayni = await yayinla(s, { acil: true })
+    expect(ayni.tamam && ayni.deger).toBe('degismedi')
+    yerel = veri(12)
+    const r = await yayinla(s, { acil: true })
+    expect(r.tamam && r.deger).toBe('yazildi')
+    expect(dunya.yazmaSayisi - yaz).toBe(1)
+  })
+
+  it('yayinaKalan: bekleyen yayının ne zaman yeniden deneneceğini söyler', async () => {
+    const s = await kur()
+    expect(yayinaKalan('A', t)).toBe(0)
+    await yayinla(s)
+    expect(yayinaKalan('A', t + 10_000)).toBe(EN_SIK - 10_000)
+    expect(yayinaKalan('A', t + EN_SIK + 5)).toBe(0)
+  })
+
+  it('aynı anda iki yayın tek yazım yapar', async () => {
+    const s = await kur()
+    const yaz = dunya.yazmaSayisi
+    const [a, b] = await Promise.all([yayinla(s), yayinla(s)])
+    expect([a.tamam && a.deger, b.tamam && b.deger].sort()).toEqual(['bekliyor', 'yazildi'])
+    expect(dunya.yazmaSayisi - yaz).toBe(1)
   })
 })

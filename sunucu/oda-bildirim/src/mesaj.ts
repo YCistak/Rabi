@@ -142,3 +142,34 @@ export function odaIletileri(
   }
   return iletiler
 }
+
+// --- Arkadaşlık isteği --------------------------------------------------------
+
+/** `cihazJetonlari/{uid}`: `database.rules.json` ile birebir. */
+export type HamCihazJetonu = { platform?: unknown; fcm?: unknown }
+
+/**
+ * Arkadaşlık isteği bildirimi (saf). Görünür bildirim: uygulama kapalı ya da
+ * arka plandayken sistem gösterir; öndeyken iOS'ta gösterilmez
+ * (`FirebaseMessaging.presentationOptions: []`), uygulama içi kart iner.
+ * Android ve iOS yerli işleyicileri `rabi: 'istek'` verisini yok sayar
+ * (yalnız `oda` işlenir); bildirime dokununca uygulama açılır.
+ */
+export function istekIletisi(jeton: HamCihazJetonu | null, gonderenAdi: string): Record<string, unknown> | null {
+  const fcm = metin(jeton?.fcm)
+  if (!jeton || !fcm || !AD.test(gonderenAdi)) return null
+  const govde = `@${gonderenAdi} seni arkadaş olarak eklemek istiyor`
+  const veri = { rabi: 'istek' }
+  if (jeton.platform === 'android') {
+    return { token: fcm, data: veri, notification: { title: 'Rabi', body: govde }, android: { priority: 'HIGH', ttl: '86400s' } }
+  }
+  if (jeton.platform !== 'ios') return null
+  return {
+    token: fcm,
+    data: veri,
+    apns: {
+      headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+      payload: { aps: { alert: { title: 'Rabi', body: govde }, sound: 'default', 'thread-id': 'arkadas-istegi' } },
+    },
+  }
+}

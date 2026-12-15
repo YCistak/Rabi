@@ -8,13 +8,16 @@
  * hesabında) doğrulama varken bağlanır; bayrak kapalıyken ekrana girilemez.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ArkadasKaydi, EngelKaydi, GelenIstek, HaftalikOzet, Profil } from './arayuzler/arkadas'
 import type { Sonuc } from './hata'
 import type { KimlikKolu } from './kimlik-kolu'
-import { arkadasServisiAl } from './kablolama'
+import { arkadasServisiAl, arkadaslariDinle, ozetleriDinle } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
-import { haftaKodu, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
+import { haftaKodu, haftalikOzetHesapla, oncekiHafta, siralamaKur, type Metrik, type SiraSatiri } from './arkadas/ozet-hesap'
+import { kendiSatirimiKoy, ozetHaritasiniGuncelle, uidAnahtari } from './arkadas/canli'
+import { ozeteGirerMi } from './arkadas/yayin-plani'
+import { depoDegisiminiIzle } from './senkron/olay'
 import { canliIstekleriIzle } from './arkadas/istek-bildirimi'
 import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
@@ -151,6 +154,14 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const [yukleniyor, setYukleniyor] = useState(false)
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<ArkadasBilgisi | null>(null)
+  /**
+   * Liste ve özetler canlı dinleniyor mu. Dinleyici kurulamazsa ya da hata
+   * verirse `false` olur ve eski tek seferlik okuma (önbellekli) devreye girer.
+   */
+  const canli = useRef(false)
+  const ozetHaritasi = useRef(new Map<string, HaftalikOzet>())
+  /** Özete giren yerel kayıt değişince artar: kendi satırım yeniden hesaplansın. */
+  const [yerelSurum, setYerelSurum] = useState(0)
 
   /** Hata ise iletiyi gösterir ve `true` döner (tip daraltır: devamında `deger` güvenli). */
   const hata = useCallback(<T,>(s: Sonuc<T>): s is Extract<Sonuc<T>, { tamam: false }> => {
@@ -171,6 +182,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       setArkadaslar(l.deger)
       const o = await s.siralamaOku(haftaKodunuAl(h), [uid, ...l.deger.map((a) => a.uid)], zorla)
       if (hata(o)) return
+      ozetHaritasi.current = new Map(o.deger.map((x) => [x.uid, x]))
       setOzetListesi(o.deger)
       // Arkadaşların resimleri: bildirim kartı, oda halkası gibi özeti
       // okumayan yerler de bilsin. Geçen haftanın özeti eski resmi taşıyabilir.
@@ -178,6 +190,13 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     },
     [uid, hata, haftaKodunuAl],
   )
+
+  const siralamayiYukleRef = useRef(siralamayiYukle)
+  siralamayiYukleRef.current = siralamayiYukle
+  const haftaRef = useRef(hafta)
+  haftaRef.current = hafta
+  /** İşlemden sonra tazeleme: canlıyken dinleyici zaten getirir (ek okuma yok). */
+  const tazele = useCallback((h: HaftaSecimi, zorla = false) => (canli.current ? Promise.resolve() : siralamayiYukle(h, zorla)), [siralamayiYukle])
 
   const yukle = useCallback(
     async (zorla = false) => {
@@ -188,7 +207,9 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       try {
         // Kendi özetimiz güncel olsun (içerik değişmediyse ya da yakın zamanda yazıldıysa yazılmaz).
         if (profil !== null) await ozetiYayinla({ servis: s, uid, veriOku: yerelOzetVerisiniOku, zorla })
-        await siralamayiYukle(hafta, zorla)
+        // Canlıyken liste ve özetler dinleyiciden gelir; "Yenile" (zorla) yine de okur
+        // (dinleyici takıldıysa kurtarsın).
+        if (!canli.current || zorla) await siralamayiYukle(hafta, zorla)
         const g = await s.gelenIstekler()
         if (!hata(g)) setIstekler(g.deger)
       } finally {
@@ -226,6 +247,85 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     }
   }, [aktif, uid])
 
+  // Arkadaş listesi canlı: kabul edilen istek, çıkarma ve engelleme öbür cihazda
+  // elle yenilemeden düşer. Bu etki yükleme etkisinden ÖNCE tanımlı: `canli`
+  // işareti ilk yüklemede tek seferlik okumayı atlatır.
+  const [canliListe, setCanliListe] = useState<string | null>(null)
+  useEffect(() => {
+    if (!kullanilabilir || !profil || !uid) return
+    canli.current = true
+    let iptal = false
+    let birak: (() => void) | null = null
+    void arkadaslariDinle(uid, (l) => {
+      if (iptal) return
+      if (!l) {
+        // Dinlenemedi: tek seferlik okumaya dön.
+        canli.current = false
+        setCanliListe(null)
+        void siralamayiYukleRef.current(haftaRef.current)
+        return
+      }
+      servis.current?.listeyiYaz(l)
+      setArkadaslar(l)
+      setCanliListe(uidAnahtari(l.map((a) => a.uid)))
+    })
+      .then((b) => {
+        if (!b) throw new Error('dinleyici yok')
+        if (iptal) b()
+        else birak = b
+      })
+      .catch(() => {
+        // Parça yüklenemedi ya da bayrak kapalı: tek seferlik okumaya dön.
+        if (iptal) return
+        canli.current = false
+        void siralamayiYukleRef.current(haftaRef.current)
+      })
+    return () => {
+      iptal = true
+      canli.current = false
+      birak?.()
+      setCanliListe(null)
+    }
+  }, [kullanilabilir, profil, uid])
+
+  // Seçili haftanın özetleri canlı: arkadaşın yeni sayısı ve resmi yayından
+  // saniyeler sonra düşer. Liste değişince yeniden abone olunur.
+  useEffect(() => {
+    if (canliListe === null || !uid) return
+    const uidler = [uid, ...canliListe.split(',').filter(Boolean)]
+    const gecerli = new Set(uidler)
+    const kod = haftaKodunuAl(hafta)
+    ozetHaritasi.current = new Map([...ozetHaritasi.current].filter(([u, o]) => gecerli.has(u) && o.haftaKodu === kod))
+    setOzetListesi([...ozetHaritasi.current.values()])
+    let iptal = false
+    let birak: (() => void) | null = null
+    void ozetleriDinle(kod, uidler, (u, o) => {
+      if (iptal) return
+      ozetHaritasi.current = ozetHaritasiniGuncelle(ozetHaritasi.current, u, o, gecerli)
+      setOzetListesi([...ozetHaritasi.current.values()])
+      // Özeti olmayan arkadaşın bilinen resmi silinmesin (eski davranış).
+      if (hafta === 'bu' && u !== uid && o) resimleriIsle([[u, o.resim]])
+    })
+      .then((b) => {
+        if (!b) return
+        if (iptal) b()
+        else birak = b
+      })
+      .catch(() => undefined)
+    return () => {
+      iptal = true
+      birak?.()
+    }
+  }, [canliListe, uid, hafta, haftaKodunuAl])
+
+  // Kendi satırım yerelden: özete giren kayıt değişince yeniden hesaplanır.
+  useEffect(() => {
+    if (!kullanilabilir || !uid) return
+    return depoDegisiminiIzle((a) => {
+      if (ozeteGirerMi(a)) setYerelSurum((n) => n + 1)
+    })
+  }, [kullanilabilir, uid])
+
   // Profil hazır olunca (ve hafta değişince) verileri yükle.
   const ilkYukleme = useRef<string | null>(null)
   useEffect(() => {
@@ -245,13 +345,15 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       if (c.uid !== uid || !c.tam) return
       const azaldi = c.istekler.length < istekSayisi.current
       setIstekler(c.istekler)
-      if (azaldi) void siralamayiYukle(hafta)
+      if (azaldi) void tazele(hafta)
     })
-  }, [kullanilabilir, profil, uid, hafta, siralamayiYukle])
+  }, [kullanilabilir, profil, uid, hafta, tazele])
 
   const haftayiSec = useCallback(
     (h: HaftaSecimi) => {
       setHafta(h)
+      // Canlıyken özet dinleyicisi yeni haftaya kendisi geçer.
+      if (canli.current) return
       void (async () => {
         setYukleniyor(true)
         try {
@@ -324,8 +426,16 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     if (e && !hata(e)) setEngellenenler(e.deger)
   }, [hata])
 
-  const siralama = uid ? siralamaKur(ozetListesi, metrik, uid) : []
-  const ozetler = new Map(ozetListesi.map((o) => [o.uid, o]))
+  // Bu hafta kendi satırım yerelden (bulutla max): kendi girdiğim sayı yayını beklemez.
+  const gorunenOzetler = useMemo(() => {
+    if (!uid || !profil || hafta !== 'bu') return ozetListesi
+    const yerel = haftalikOzetHesapla(yerelOzetVerisiniOku(), bugun(), uid)
+    return kendiSatirimiKoy(ozetListesi, uid, yerel, profil.kullaniciAdi)
+    // `yerelSurum`: yerel kayıt değişince yeniden hesapla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ozetListesi, uid, profil, hafta, yerelSurum])
+  const siralama = uid ? siralamaKur(gorunenOzetler, metrik, uid) : []
+  const ozetler = new Map(gorunenOzetler.map((o) => [o.uid, o]))
   const ozetsiz = arkadaslar.filter((a) => !ozetler.has(a.uid))
 
   return {
@@ -354,19 +464,19 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
         async () => {
           const g = await servis.current?.gelenIstekler()
           if (g && !hata(g)) setIstekler(g.deger)
-          if (kabul) await siralamayiYukle(hafta, true)
+          if (kabul) await tazele(hafta, true)
         },
       )
     },
     cikar: async (u) => {
-      await islem((s) => s.arkadasiCikar(u), 'Arkadaşlıktan çıkarıldı.', () => siralamayiYukle(hafta, true))
+      await islem((s) => s.arkadasiCikar(u), 'Arkadaşlıktan çıkarıldı.', () => tazele(hafta, true))
     },
     engelle: async (u, ad) => {
       await islem(
         (s) => s.engelle(u, ad),
         'Engellendi. Bu kişi sana istek gönderemez ve seni göremez.',
         async () => {
-          await siralamayiYukle(hafta, true)
+          await tazele(hafta, true)
           const g = await servis.current?.gelenIstekler()
           if (g && !hata(g)) setIstekler(g.deger)
           const e = await servis.current?.engellenenler()

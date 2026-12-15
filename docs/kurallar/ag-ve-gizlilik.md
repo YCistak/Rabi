@@ -154,6 +154,16 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
   metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
   Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
+  **Arkadaşlık isteği anlık bildirimi** (aynı bayrak/adres; `lib/bulut/arkadas/istek-anlik.ts`):
+  profili olan, doğrulanmış hesapta bildirim izni varsa FCM jetonu `cihazJetonlari/{uid}`
+  (RTDB, REST; istemciler okuyamaz) yoluna yazılır, değişmedikçe yeniden yazılmaz, çıkışta
+  ve hesap silmede silinir. İstek gönderilince Worker'a (`POST /istek-gonderildi`) alıcının
+  uid'i + kimlik jetonu gider; Worker istek belgesini gönderenin jetonuyla okur, 10 dk'dan
+  eskiyse göndermez, "@ad seni arkadaş olarak eklemek istiyor" iletir. Gizlilik metni ve
+  beyanlar oda bildirimiyle aynı maddede (cihaz jetonu) güncellenir.
+  **Arkadaş listesi ve haftalık özet dinleyicileri** (`firebase/arkadas-dinle.ts`): yalnız
+  Arkadaşlar/Sayfam açıkken; liste + bu haftanın özet belgeleri (arkadaş sayısı + 1).
+  Özet yerel veri değişince ~20 sn içinde, en sık dakikada bir yazılır (`arkadas/yayin-plani.ts`).
 
 ## Yasal metinler
 

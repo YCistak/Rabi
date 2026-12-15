@@ -120,6 +120,24 @@
           }
         }
       }
+    },
+    "cihazJetonlari": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || auth.token.email_verified === true || auth.token.firebase.sign_in_provider === 'google.com' || auth.token.firebase.sign_in_provider === 'apple.com')",
+        ".validate": "newData.hasChildren(['platform', 'fcm', 'zaman'])",
+        "platform": {
+          ".validate": "newData.val() === 'ios' || newData.val() === 'android'"
+        },
+        "fcm": {
+          ".validate": "newData.isString() && newData.val().length >= 10 && newData.val().length <= 4096"
+        },
+        "zaman": {
+          ".validate": "newData.isNumber() && newData.val() === now"
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
     }
   }
 }

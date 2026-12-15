@@ -31,6 +31,11 @@ export class ArkadasOnbellegi implements ArkadasServisi {
     private readonly sure: number = ONBELLEK_SURESI,
   ) {}
 
+  /** Canlı dinleyiciden gelen liste: sınır denetimi ve ekranlar ek okuma yapmasın. */
+  listeyiYaz(l: ArkadasKaydi[]): void {
+    this.liste = { deger: l, zaman: this.simdi() }
+  }
+
   /** Tüm okuma önbelleğini boşaltır. */
   temizle(): void {
     this.liste = null

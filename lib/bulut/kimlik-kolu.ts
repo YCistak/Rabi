@@ -16,7 +16,7 @@ import type { Sonuc } from './hata'
 import { kabulKaydet } from './riza'
 import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
-import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
+import { arkadasServisiAl, bulutDepoAl, istekJetonunuSil, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
 import { resimOnbelleginiTemizle } from '../profil-resmi-onbellek'
 import { yerelProfilIpucu } from './yerel-profil'
@@ -245,6 +245,9 @@ export function useKimlik(): KimlikKolu {
       if (!sonuc.deger) setBilgi({ tur: 'bilgi', metin: 'E-posta henüz doğrulanmamış. Bağlantıya dokunduktan sonra tekrar dene.' })
     },
     cikisYap: async () => {
+      // Çıkıştan önce (kimlik jetonu gerekir): bu cihaza o hesabın istek bildirimi gitmesin.
+      const once = saglayici.current?.mevcut()
+      if (once) await istekJetonunuSil(once.uid)
       await calistir((s) => s.cikisYap())
       resimOnbelleginiTemizle()
       // Çıkıştan sonra arka plan senkronu durur; kuyruk durumu yeniden giriş için kalır.
@@ -270,6 +273,7 @@ export function useKimlik(): KimlikKolu {
           const arkadasSonucu = arkadas ? await arkadas.hesapVerisiniSil() : tamamBos()
           if (!arkadasSonucu.tamam) return arkadasSonucu
           await odaVerisiniSil(k.uid)
+          await istekJetonunuSil(k.uid)
           return arkadasSonucu
         }
         const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), bulutuSil)

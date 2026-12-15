@@ -24,6 +24,20 @@ ulaşır ve Firebase Spark planında Cloud Functions yok. Cloudflare Workers'ın
    gönderir. Geçersizleşmiş jetonu siler. Aynı değişiklik 60 sn içinde tekrar
    gelirse göndermez.
 
+### Arkadaşlık isteği
+
+1. Giriş yapmış, kullanıcı adı olan ve bildirim izni vermiş cihaz FCM jetonunu
+   `cihazJetonlari/{uid}` yoluna (RTDB, REST) yazar; istemciler okuyamaz.
+   Çıkışta silinir.
+2. İstek gönderen uygulama, istek belgesini yazdıktan sonra
+   `POST /istek-gonderildi` der; gövde `{"hedef": "<alıcı uid>"}`, başlıkta
+   kimlik jetonu.
+3. Worker `istekler/{hedef}/gelen/{gönderen}` belgesini Firestore REST ile
+   **gönderenin kendi jetonuyla** okur (Rules gönderene okuma izni veriyor;
+   hizmet hesabına ek rol gerekmez). Belge yoksa 404, 10 dakikadan eskiyse 409.
+4. Alıcının jetonunu okuyup "@ad seni arkadaş olarak eklemek istiyor"
+   bildirimini gönderir; aynı istek 60 sn içinde ikinci kez bildirilmez.
+
 Worker hiçbir şey saklamaz, kayıt tutmaz.
 
 ## Dosyalar

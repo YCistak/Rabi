@@ -75,7 +75,7 @@ async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
   }
 }
 
-const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
+export const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
 
 // --- DTO (saf, SDK'sız sınanabilir kısımlar) -----------------------------------
 
@@ -160,7 +160,7 @@ function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
   return o
 }
 
-function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
+export function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
   return belgedenOzet(uid, haftaKodu, d, ms(d.baslangic), ms(d.guncelleme))
 }
 
@@ -188,6 +188,7 @@ class FirestoreArkadas implements ArkadasServisi {
   constructor(
     private readonly uid: string,
     private readonly dogrulanmis: () => boolean,
+    private readonly secenek: ArkadasSecenegi = {},
   ) {}
 
   private db() {
@@ -307,6 +308,8 @@ class FirestoreArkadas implements ArkadasServisi {
         if (arkadasHatasiniEsle(hata).kod === 'yetki') return yok()
         throw hata
       }
+      // Yazım sunucuda onaylandı: alıcıya anlık bildirim (beklenmez, hata yutulur).
+      this.secenek.istekGonderildi?.(hedef)
       return tamamBos()
     } catch (hata) {
       return { tamam: false, hata: arkadasHatasiniEsle(hata) }
@@ -507,7 +510,12 @@ class FirestoreArkadas implements ArkadasServisi {
   }
 }
 
+export type ArkadasSecenegi = {
+  /** İstek belgesi yazılınca çağrılır (anlık bildirim, `kablolama.ts`). */
+  istekGonderildi?: (hedef: string) => void
+}
+
 /** `dogrulanmis`: Rules `dogrulanmis()` ile aynı (e-posta doğrulanmış ya da Google/Apple). */
-export function firebaseArkadasOlustur(uid: string, dogrulanmis: () => boolean): ArkadasServisi {
-  return new FirestoreArkadas(uid, dogrulanmis)
+export function firebaseArkadasOlustur(uid: string, dogrulanmis: () => boolean, secenek: ArkadasSecenegi = {}): ArkadasServisi {
+  return new FirestoreArkadas(uid, dogrulanmis, secenek)
 }
