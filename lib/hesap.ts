@@ -1,7 +1,6 @@
 import type {
   Deneme,
   DersSonuc,
-  Devamsizlik,
   OkulYili,
   GunlukKayit,
   OsymTest,
@@ -507,13 +506,6 @@ export function hedefSerisi(kayitlar: GunlukKayit[], hedef: number, bugunIso: st
   return seri
 }
 
-// ---------------------------------------------------------------------------
-// Devamsızlık
-// MEB Ortaöğretim Kurumları Yönetmeliği MADDE 36: özürsüz devamsızlık 10 gün,
-// özürlü + özürsüz toplam 30 günü geçemez. Özürlüye ayrı sabit sınır yok; onun
-// payı toplamdan özürsüz kullanılanın çıkarılmasıyla kalır.
-// ---------------------------------------------------------------------------
-
 /**
  * Şimdiye kadarki **en uzun** kesintisiz hedef serisi.
  *
@@ -577,82 +569,4 @@ export function enUzunYukselis(denemeler: Deneme[], sablonlar: Sablon[]): number
   }
 
   return enIyi
-}
-
-/** Özürsüz devamsızlık sınırı — MEB Ortaöğretim Kurumları Yönetmeliği Madde 36. */
-export const OZURSUZ_SINIR = 10
-/**
- * Özürlü ve özürsüz birlikte en fazla 30 gün (Madde 36).
- *
- * Özürlünün kendine ait sabit sınırı yok: özürlü çubuğunun sınırı
- * `TOPLAM_SINIR - kullanılan özürsüz gün`, yani her özürsüz gün özürlü hakkını
- * da düşürür.
- */
-export const TOPLAM_SINIR = 30
-
-/** Uyarının sarıya döndüğü oran — sınırın %70'i. */
-export const DEVAMSIZLIK_UYARI_ORANI = 0.7
-
-export type DevamsizlikOzeti = {
-  ozurlu: number
-  ozursuz: number
-  /** Özürsüz devamsızlıktan kalan gün. */
-  ozursuzKalan: number
-  /** Özürlü çubuğunun sınırı: `TOPLAM_SINIR` - kullanılan özürsüz gün. */
-  ozurluSinir: number
-  /** Özürlü devamsızlıktan kalan gün (toplamdan kalanla aynı). */
-  ozurluKalan: number
-  /** Toplam devamsızlıktan (özürlü + özürsüz) kalan gün. */
-  toplamKalan: number
-  /** Herhangi bir sınır aşıldı mı. */
-  asildi: boolean
-  /** Sınıra yaklaşıldı mı (henüz aşılmadı). */
-  uyari: boolean
-}
-
-/**
- * Bir ders yılına düşen devamsızlık kayıtları.
- *
- * Hak her ders yılında sıfırlanıyor; geçmiş yılların kaydı listede durur ama
- * sayaca girmez. Süzgeç tek yerde: ana sayfa bir süre bütün yılları sayıyordu
- * ve eylülde, geçen yılın devamsızlığı yüzünden yeni yıla "hakkını aştın"
- * uyarısıyla başlanıyordu — devamsızlık ekranı ise doğru sayıyı gösteriyordu.
- */
-export function dersYilininKayitlari(
-  kayitlar: Devamsizlik[],
-  dersYili: number = egitimYili(),
-): Devamsizlik[] {
-  return kayitlar.filter((k) => egitimYili(tariheCevir(k.tarih)) === dersYili)
-}
-
-export function devamsizlikOzeti(kayitlar: Devamsizlik[]): DevamsizlikOzeti {
-  let ozurlu = 0
-  let ozursuz = 0
-
-  for (const kayit of kayitlar) {
-    const gun = kayit.yarimGun ? 0.5 : 1
-    if (kayit.tur === 'ozurlu') ozurlu += gun
-    else ozursuz += gun
-  }
-
-  const toplam = ozurlu + ozursuz
-  const ozursuzKalan = yuvarla(OZURSUZ_SINIR - ozursuz, 1)
-  const ozurluSinir = yuvarla(TOPLAM_SINIR - ozursuz, 1)
-  const ozurluKalan = yuvarla(ozurluSinir - ozurlu, 1)
-  const toplamKalan = yuvarla(TOPLAM_SINIR - toplam, 1)
-  const asildi = ozursuzKalan < 0 || toplamKalan < 0
-
-  return {
-    ozurlu: yuvarla(ozurlu, 1),
-    ozursuz: yuvarla(ozursuz, 1),
-    ozursuzKalan,
-    ozurluSinir,
-    ozurluKalan,
-    toplamKalan,
-    asildi,
-    uyari:
-      !asildi &&
-      (toplam >= TOPLAM_SINIR * DEVAMSIZLIK_UYARI_ORANI ||
-        ozursuz >= OZURSUZ_SINIR * DEVAMSIZLIK_UYARI_ORANI),
-  }
 }

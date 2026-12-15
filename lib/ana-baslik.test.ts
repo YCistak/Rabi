@@ -16,7 +16,6 @@ const temel: AnaMaskotGirdisi = {
   gunlukKayitlar: [],
   kalanGun: 200,
   pomodoro: null,
-  devamsizlikAsildi: false,
   ozetHazir: false,
   sonDenemeTarihi: null,
   konuBitti: false,
@@ -35,7 +34,6 @@ const KAYITSIZ_DEGIL = /hedefine \d+ soru|tamamladın|ulaştın|hedeftesin|Tekra
 const UYUM: Record<MaskotKurali, { olmali?: RegExp; olmamali?: RegExp }> = {
   pomodoro: { olmali: /Pomodoro/ },
   mola: { olmali: /[Mm]ola/ },
-  devamsizlik: { olmali: /Devamsızlık/ },
   'sinav-gunu': { olmali: /sınav günü/ },
   ozet: { olmali: /özeti hazır/ },
   deneme: { olmali: /deneme/ },
@@ -85,7 +83,6 @@ function* butunDurumlar(): Generator<AnaMaskotGirdisi> {
                   gunlukKayitlar: kayitlar,
                   pomodoro,
                   kalanGun,
-                  devamsizlikAsildi: bayrak === 1,
                   ozetHazir: bayrak === 2,
                   sonDenemeTarihi: bayrak === 3 ? bugun : '2026-09-10',
                   konuBitti: bayrak === 4,

@@ -26,6 +26,7 @@ import {
   type Asama,
 } from '@/lib/pomodoro'
 import { SesCalar } from '@/lib/ses'
+import { hatirlatmaGirisi, hatirlatmaOku, hatirlatmaSustur, hatirlatmaYaz } from '@/lib/odak-hatirlatma'
 import { calismaSirasi } from '@/lib/dersler'
 import { DersSeridi, SecimKutusu } from '@/components/ders-seridi'
 import {
@@ -53,7 +54,7 @@ import { OdakKurulum } from '@/components/ekranlar/odak-kurulum'
 import { OdakAyarlari } from '@/components/odak/odak-ayarlari'
 import { IosOdakAyarlari } from '@/components/odak/ios-odak-ayarlari'
 import { iosMu } from '@/lib/platform'
-import { cn, yeniId } from '@/lib/utils'
+import { bugun, cn, yeniId } from '@/lib/utils'
 import { Anahtar, BaslikSatiri, Buton, GeriDugmesi, Kart, Not, Onay } from '@/components/ui'
 
 export function PomodoroEkrani({
@@ -580,6 +581,35 @@ export function PomodoroEkrani({
   // İlk girişteki odak kilidi tanıtımı ekranın yerine geçiyor; sayaç onun
   // arkasında görünmeden işlemesin diye istek tanıtım kapanana kadar bekliyor.
   const kurulumBekliyor = kurulumAcik || (odakKilidiDesteklenir() && !ayar.kilitTanitimiGoruldu)
+
+  /*
+    Odak koruması hatırlatması (`lib/odak-hatirlatma.ts`): koruma kapalıyken her 3.
+    girişte, günde en fazla bir kez, hazırlık ekranında nazik bir kart. Tur
+    işlerken, ilk girişteki kilit tanıtımı sürerken ve tanıtım turunda çıkmaz.
+    Giriş = ekranın görünür olması; ekran açık kaldıkça bir kez sayılır.
+  */
+  const [hatirlatmaAcik, setHatirlatmaAcik] = useState(false)
+  const girisSayildi = useRef(false)
+  useEffect(() => {
+    if (!gorunur) {
+      girisSayildi.current = false
+      setHatirlatmaAcik(false)
+      return
+    }
+    if (girisSayildi.current) return
+    girisSayildi.current = true
+    if (demoVeri || !odakKorumasiVar() || ayar.odakKilidi || turIcinde || kurulumBekliyor) return
+    const { goster, yeni } = hatirlatmaGirisi(hatirlatmaOku(), bugun())
+    hatirlatmaYaz(yeni)
+    if (goster) setHatirlatmaAcik(true)
+    // Yalnızca ekran görünür olunca; ayar ve sayaç değişimi girişi yeniden saymasın.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gorunur])
+  const hatirlatmaGorunur = hatirlatmaAcik && !turIcinde && !ayar.odakKilidi
+  const hatirlatmayiSustur = () => {
+    hatirlatmaYaz(hatirlatmaSustur(hatirlatmaOku()))
+    setHatirlatmaAcik(false)
+  }
   useEffect(() => {
     if (!baslatIstegi || demoVeri || kurulumBekliyor || islenenIstek.current === baslatIstegi.kimlik) return
     islenenIstek.current = baslatIstegi.kimlik
@@ -781,6 +811,36 @@ export function PomodoroEkrani({
       )}
 
       <Kart data-tanitim="pomodoro-ayarlar" className="mb-3 p-0 tablet:@min-[42rem]:col-start-2 tablet:@min-[42rem]:row-start-6">
+        {hatirlatmaGorunur && (
+          <div role="note" className="acilir-giris border-b border-border px-4 py-3.5">
+            <p className="text-[14px] font-extrabold leading-tight">Odak korumasını açalım mı?</p>
+            <p className="mt-1 text-[12.5px] leading-snug font-medium text-muted-foreground">
+              Açıkken çalışma turunda telefona kaçmak zorlaşır; tur gerçekten çalışma turu olur.
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <Buton
+                boy="kucuk"
+                onClick={() => {
+                  setHatirlatmaAcik(false)
+                  setKorumaPaneli(true)
+                }}
+              >
+                Aç
+              </Buton>
+              <Buton bicim="ikincil" boy="kucuk" onClick={() => setHatirlatmaAcik(false)}>
+                Şimdi değil
+              </Buton>
+              <button
+                type="button"
+                onClick={hatirlatmayiSustur}
+                className="ml-auto text-[12px] font-bold text-muted-foreground underline-offset-2 active:underline"
+              >
+                Bir daha gösterme
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Süreler provada yok: o turda kullanılmıyorlar ve kilitli bir satır,
             kullanılıyormuş izlenimi verirdi. Ayarlar kaybolmuyor, prova
             kapatılınca aynı değerlerle geri geliyor. */}

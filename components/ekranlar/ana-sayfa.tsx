@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo } from 'react'
-import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
-import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef } from '@/lib/types'
-import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti, kayitHaritasi } from '@/lib/hesap'
+import { ChevronRight, Target } from 'lucide-react'
+import type { Ayarlar, GunlukKayit, Hedef } from '@/lib/types'
+import { gunOzeti, kayitHaritasi } from '@/lib/hesap'
 import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
 import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
 import { siraYaz } from '@/lib/siralama'
@@ -61,7 +61,6 @@ const DERS_RENGI: Record<DersId, string> = {
 export function AnaSayfa({
   ayarlar,
   gunlukKayitlar,
-  devamsizlik,
   hedef,
   guncelSiralama,
   bekleyenYanlis,
@@ -81,7 +80,6 @@ export function AnaSayfa({
 }: {
   ayarlar: Ayarlar
   gunlukKayitlar: GunlukKayit[]
-  devamsizlik: Devamsizlik[]
   hedef: Hedef | null
   /** Son denemelerden çıkan tahmini sıralama; deneme yoksa null. */
   guncelSiralama: number | null
@@ -169,12 +167,6 @@ export function AnaSayfa({
   }, [gunlukKayitlar, ayarlar.gunlukHedef, tarih])
 
   const tamamlanan = gunler.filter((g) => g.tuttu).length
-  // Yalnızca bu ders yılı: hak her eylülde sıfırlanıyor (devamsızlık ekranıyla aynı süzgeç).
-  const devamsizlikDurumu = useMemo(
-    () => devamsizlikOzeti(dersYilininKayitlari(devamsizlik)),
-    [devamsizlik],
-  )
-
   const kalanGun = geriSayim(tarih, ayarlar.buYilSinif).kalanGun
   /*
     Başlıktaki tavşan günü gösteriyor: kayıt yoksa geriniyor, çalışılıyorsa
@@ -189,7 +181,6 @@ export function AnaSayfa({
     gunlukKayitlar,
     kalanGun,
     pomodoro,
-    devamsizlikAsildi: devamsizlikDurumu.asildi,
     ozetHazir,
     sonDenemeTarihi,
     konuBitti,
@@ -374,20 +365,6 @@ export function AnaSayfa({
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
       <div className="space-y-3.5 tablet:contents tablet:space-y-0">
-      {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
-      {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
-        <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
-          <span className="flex items-start gap-2">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              {devamsizlikDurumu.asildi
-                ? 'Devamsızlık hakkını aştın. Okul rehberliğiyle görüşmen gerekebilir.'
-                : `Devamsızlık sınırına yaklaştın: özürlü ${devamsizlikDurumu.ozurluKalan}, özürsüz ${devamsizlikDurumu.ozursuzKalan} gün hakkın kaldı.`}
-            </span>
-          </span>
-        </Not>
-      )}
-
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  dersYilininKayitlari,
-  devamsizlikOzeti,
   denemeOzeti,
   gunOzeti,
   hedefSerisi,
@@ -19,7 +17,7 @@ import {
   sinifAdi,
 } from './hesap'
 import { HAZIR_SABLONLAR } from './sablonlar'
-import type { Deneme, Devamsizlik, GunlukKayit } from './types'
+import type { Deneme, GunlukKayit } from './types'
 
 const tyt = HAZIR_SABLONLAR.find((s) => s.id === 'tyt')!
 
@@ -241,102 +239,6 @@ describe('hedefSerisi', () => {
   it('araya boş gün girerse seri kopar', () => {
     const kayitlar = [gun('2026-08-13', 250), gun('2026-08-15', 300), gun('2026-08-16', 250)]
     expect(hedefSerisi(kayitlar, 200, '2026-08-16')).toBe(2)
-  })
-})
-
-describe('devamsizlikOzeti', () => {
-  const kayit = (tur: Devamsizlik['tur'], yarimGun = false): Devamsizlik => ({
-    id: Math.random().toString(),
-    tarih: '2026-08-16',
-    tur,
-    yarimGun,
-  })
-
-  it('yarım günü 0,5 sayar', () => {
-    const ozet = devamsizlikOzeti([kayit('ozursuz'), kayit('ozursuz', true), kayit('ozurlu', true)])
-    expect(ozet.ozursuz).toBe(1.5)
-    expect(ozet.ozursuzKalan).toBe(8.5)
-    expect(ozet.ozurlu).toBe(0.5)
-    // Özürlü sınırı = 30 - 1,5 özürsüz = 28,5; kalan 28.
-    expect(ozet.ozurluSinir).toBe(28.5)
-    expect(ozet.ozurluKalan).toBe(28)
-    expect(ozet.toplamKalan).toBe(28)
-  })
-
-  it('özürsüz 10 günü geçince asildi true olur', () => {
-    const sinirda = devamsizlikOzeti(Array.from({ length: 10 }, () => kayit('ozursuz')))
-    expect(sinirda.asildi).toBe(false)
-    expect(sinirda.ozursuzKalan).toBe(0)
-    const ozet = devamsizlikOzeti(
-      Array.from({ length: 10 }, () => kayit('ozursuz')).concat(kayit('ozursuz', true)),
-    )
-    expect(ozet.asildi).toBe(true)
-    expect(ozet.ozursuzKalan).toBe(-0.5)
-    expect(ozet.uyari).toBe(false)
-  })
-
-  it('toplam 30 günü geçince asildi true olur', () => {
-    const sinirda = devamsizlikOzeti(Array.from({ length: 30 }, () => kayit('ozurlu')))
-    expect(sinirda.asildi).toBe(false)
-    expect(sinirda.toplamKalan).toBe(0)
-    expect(sinirda.ozurluKalan).toBe(0)
-    const ozet = devamsizlikOzeti([
-      ...Array.from({ length: 25 }, () => kayit('ozurlu')),
-      ...Array.from({ length: 5 }, () => kayit('ozursuz')),
-      kayit('ozurlu', true),
-    ])
-    expect(ozet.asildi).toBe(true)
-    expect(ozet.toplamKalan).toBe(-0.5)
-    expect(ozet.ozurluKalan).toBe(-0.5)
-  })
-
-  it('özürsüz kullanıldıkça özürlü sınırı düşer', () => {
-    expect(devamsizlikOzeti([]).ozurluSinir).toBe(30)
-    const ozet = devamsizlikOzeti([
-      ...Array.from({ length: 4 }, () => kayit('ozursuz')),
-      kayit('ozursuz', true),
-      ...Array.from({ length: 6 }, () => kayit('ozurlu')),
-    ])
-    expect(ozet.ozurluSinir).toBe(25.5)
-    expect(ozet.ozurluKalan).toBe(19.5)
-    expect(ozet.asildi).toBe(false)
-  })
-
-  it('sınıra yaklaşınca uyarı verir', () => {
-    // Özürsüz: 10 günün %70i = 7.
-    const ozursuz = devamsizlikOzeti(Array.from({ length: 7 }, () => kayit('ozursuz')))
-    expect(ozursuz.uyari).toBe(true)
-    expect(ozursuz.asildi).toBe(false)
-    expect(devamsizlikOzeti(Array.from({ length: 6 }, () => kayit('ozursuz'))).uyari).toBe(false)
-    // Toplam: 30 günün %70i = 21.
-    const ozurlu = devamsizlikOzeti(Array.from({ length: 21 }, () => kayit('ozurlu')))
-    expect(ozurlu.uyari).toBe(true)
-    expect(devamsizlikOzeti(Array.from({ length: 20 }, () => kayit('ozurlu'))).uyari).toBe(false)
-  })
-
-  it('kayıt yoksa uyarı vermez', () => {
-    const ozet = devamsizlikOzeti([])
-    expect(ozet.uyari).toBe(false)
-    expect(ozet.ozursuzKalan).toBe(10)
-    expect(ozet.ozurluKalan).toBe(30)
-    expect(ozet.toplamKalan).toBe(30)
-  })
-})
-
-describe('dersYilininKayitlari', () => {
-  it('yalnızca verilen ders yılının kayıtlarını bırakır', () => {
-    const k = (tarih: string): Devamsizlik => ({
-      id: tarih,
-      tarih,
-      tur: 'ozursuz',
-      yarimGun: false,
-    })
-    // 2025-2026 ders yılı eylülde başlıyor, ağustosta bitiyor.
-    const kayitlar = [k('2025-05-10'), k('2025-09-15'), k('2026-03-01'), k('2026-09-02')]
-    expect(dersYilininKayitlari(kayitlar, 2025).map((x) => x.tarih)).toEqual([
-      '2025-09-15',
-      '2026-03-01',
-    ])
   })
 })
 
