@@ -124,29 +124,39 @@ export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
 
 /**
  * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
- * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Reddedilen alan
+ * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Önce en yeni alan
+ * (resim) düşer. Düşürülen alan YALNIZ alansız yazım başarılı olursa
  * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
- * yazılmaya devam eder, seçim yalnız bu cihazda kalır. Önce en yeni alan
- * (resim) düşer. Alan kalmadıysa hata olduğu gibi döner.
+ * yazılmaya devam eder, seçim yalnız bu cihazda kalır.
+ *
+ * Alanlar düştüğü hâlde yazım yine reddedilirse sorun alanlarda değildir
+ * (ör. iOS'ta jeton yenilenirken geçici ret, eski ad önbelleği, hafta penceresi);
+ * o zaman hiçbir alan işaretlenmez ve ilk hata döner. Eskiden her `yetki`de
+ * netler oturum boyunca işaretleniyordu: tek bir geçici ret, uygulama
+ * yeniden açılana kadar arkadaşın deneme bölümünü boşaltıyordu.
  */
 export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
   let gonderilen = o
   if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
   if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
+  const dusenler: Array<keyof ReddedilenAlanlar> = []
+  let ilkHata: unknown
   for (;;) {
     try {
       await yaz(gonderilen)
+      for (const a of dusenler) reddedilen[a] = true
       return
     } catch (hata) {
       if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+      if (ilkHata === undefined) ilkHata = hata
       if (gonderilen.resim !== undefined) {
-        reddedilen.resim = true
+        dusenler.push('resim')
         gonderilen = resimsiz(gonderilen)
       } else if (gonderilen.denemeler !== undefined) {
-        reddedilen.denemeler = true
+        dusenler.push('denemeler')
         gonderilen = netsiz(gonderilen)
       } else {
-        throw hata
+        throw ilkHata
       }
     }
   }

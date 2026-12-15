@@ -105,3 +105,24 @@ describe('eski kural yayındayken özet yazımı', () => {
     await expect(alanDurerekYaz(girdi, () => Promise.reject(yetkiYok), { denemeler: false, resim: false })).rejects.toBe(yetkiYok)
   })
 })
+
+describe('geçici ret netleri oturum boyunca düşürmez', () => {
+  const yetkiYok = Object.assign(new Error('izin yok'), { code: 'permission-denied' })
+  const tam: OzetGirdisi = { ...girdi, denemeler: [{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.5 }] }], resim: 'rabi-07' }
+
+  it('alanlar düştüğü hâlde yine reddedilirse hiçbir alan işaretlenmez; sonraki yazım netleri gönderir', async () => {
+    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
+    await expect(alanDurerekYaz(tam, () => Promise.reject(yetkiYok), r)).rejects.toBe(yetkiYok)
+    expect(r).toEqual({ denemeler: false, resim: false })
+    const yazilan: OzetGirdisi[] = []
+    await alanDurerekYaz(tam, async (x) => void yazilan.push(x), r)
+    expect(yazilan).toEqual([tam])
+  })
+
+  it('yalnız netsiz yazım geçerse netler işaretlenir', async () => {
+    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
+    const kural = (x: OzetGirdisi) => (x.denemeler !== undefined ? Promise.reject(yetkiYok) : Promise.resolve())
+    await alanDurerekYaz(tam, kural, r)
+    expect(r).toEqual({ denemeler: true, resim: true })
+  })
+})

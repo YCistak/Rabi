@@ -2,6 +2,7 @@ import { ANAHTARLAR, ayarlariNormalize, depo } from '../../depo'
 import type { Deneme, GunlukKayit, KazanilanRozet, OyunKayitlari, OyunTurKaydi, PomodoroSeans, Sablon } from '../../types'
 import type { YerelOzetVerisi } from './ozet-hesap'
 import { sayaciCoz } from './soru-sayaci'
+import { sablonlariBirlestir } from '../../sablonlar'
 
 /**
  * Özetin dayandığı yerel veriyi `localStorage`tan okur (yalnız okur). Bozuk
@@ -21,7 +22,10 @@ export function yerelOzetVerisiniOku(): YerelOzetVerisi {
     rozetSayisi: dizi<KazanilanRozet>(depo.oku(ANAHTARLAR.rozetler, [])).length,
     gunlukHedef: ayarlar.gunlukHedef,
     denemeler: dizi<Deneme>(depo.oku(ANAHTARLAR.denemeler, [])),
-    sablonlar: dizi<Sablon>(depo.oku(ANAHTARLAR.sablonlar, [])),
+    // Depoda yalnız kullanıcının kendi şablonları durur; hazır TYT/AYT
+    // şablonları koddan gelir. Birleştirilmezse hazır şablonla girilen
+    // denemelerin türü bulunamaz ve netler özete hiç girmez (2026-12-16 hatası).
+    sablonlar: sablonlariBirlestir(dizi<Sablon>(depo.oku(ANAHTARLAR.sablonlar, []))),
     denemePaylas: ayarlar.denemePaylas,
     profilResmi: ayarlar.profilResmi,
   }
