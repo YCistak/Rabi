@@ -162,6 +162,12 @@ export function PomodoroEkrani({
 
   const calarRef = useRef<SesCalar | null>(null)
   const baslangicRef = useRef<string | null>(null)
+  /**
+   * Bu çalışma turu odak koruması açıkken mi başladı (Odak koruması sadık
+   * başarımı). Kilit kırılırsa tur başa sarıyor, yani biten turda kilit
+   * kırılmamıştır; kilit kurulamazsa (iOS izni) `false`a döner.
+   */
+  const kilitliTurRef = useRef(false)
 
   // Provada süre ÖSYM'nin, ayarların değil.
   const toplamDakika = prova
@@ -234,7 +240,9 @@ export function PomodoroEkrani({
         baslangic: baslangicRef.current ?? new Date().toISOString(),
         dakika: gorevDakikasi ?? ayar.calisma,
         ders: ders ?? undefined,
+        ...(kilitliTurRef.current ? { kilitli: true as const } : {}),
       })
+      kilitliTurRef.current = false
       setGorevDakikasi(null)
       const yeniAsama = sonrakiAsama('calisma', tur, ayar)
       setAsama(yeniAsama)
@@ -353,6 +361,7 @@ export function PomodoroEkrani({
     const korumaliTur = asama === 'calisma'
     const kilitIstendi = korumaliTur && ayar.odakKilidi
     const deneme = ++kilitDenemesi.current
+    kilitliTurRef.current = kilitIstendi && !prova
     setKilitHatasiBitisi(null)
     void odakKilidiniBaslat(
       kilitIstendi ? ayar.kilitliUygulamalar : [],
@@ -368,6 +377,7 @@ export function PomodoroEkrani({
       toplamDakika * 60,
       asama !== 'calisma',
     ).then((kilitlendi) => {
+      if (kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) kilitliTurRef.current = false
       if (iosMu() && kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) {
         setKilitHatasiBitisi(bitis)
       }

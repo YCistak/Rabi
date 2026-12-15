@@ -243,6 +243,10 @@ export type PomodoroSeans = {
   /** Tamamlanan çalışma süresi, dakika. */
   dakika: number
   ders?: string
+  /** Birlikte çalış odası turuysa, tur biterken odada bağlı kişi sayısı (kendin dahil). */
+  kisi?: number
+  /** Odak koruması (uygulama kilidi) açıkken kırılmadan biten çalışma turu. */
+  kilitli?: true
 }
 
 // ---------------------------------------------------------------------------
