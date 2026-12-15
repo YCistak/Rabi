@@ -17,13 +17,16 @@
 
 import { useState, type ReactNode } from 'react'
 import { Rabi } from '@/components/maskot/rabi'
-import { Cloud, LogIn, LogOut, Trash2 } from 'lucide-react'
+import { Cloud, LogOut, Trash2 } from 'lucide-react'
+import { AppleDugmesi, GoogleDugmesi } from '@/components/giris-dugmeleri'
 import { ArkadaslarIcerigi, HaftalikSiralamaIcerigi, KullaniciAdiDegistir, type ArkadasEylemleri } from '@/components/ekranlar/arkadaslar'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
 import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
+import { adDegisimiKalanMs } from '@/lib/bulut/arkadas/kullanici-adi'
+import { useCevrimici } from '@/lib/cevrimici'
 import { yasalBelgeBul } from '@/lib/veri/yasal'
 
 /** Kayıtta kısa parola yazılmasın diye istemci kontrolü (Firebase ilkesi ayrıca konsolda). */
@@ -147,6 +150,7 @@ function Bilgi({ kimlik }: { kimlik: KimlikKolu }) {
 
 export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: KimlikKolu; yalnizEposta?: boolean; ust?: (kayit: boolean) => ReactNode }) {
   const [kayit, setKayit] = useState(false)
+  const cevrimici = useCevrimici()
   const [eposta, setEposta] = useState('')
   const [parola, setParola] = useState('')
 
@@ -156,7 +160,7 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
   const parolaUyarisi = kayit && parola.length > 0 && !parolaGecerli ? `Parola en az ${PAROLA_EN_AZ} karakter olmalı.` : null
 
   function gonder() {
-    if (!epostaGecerli || !parolaGecerli || kimlik.mesgul) return
+    if (!epostaGecerli || !parolaGecerli || kimlik.mesgul || !cevrimici) return
     void (kayit ? kimlik.epostaIleKayitOl(eposta, parola) : kimlik.epostaIleGir(eposta, parola))
   }
 
@@ -165,16 +169,8 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
       {ust?.(kayit)}
     <Kart className={yalnizEposta ? 'space-y-4 rounded-[22px]' : 'space-y-3'}>
       {!yalnizEposta && <div className="space-y-2">
-        <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.googleIleGir()}>
-          <LogIn size={16} aria-hidden />
-          Google ile devam et
-        </Buton>
-        {kimlik.appleVar && (
-          <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.appleIleGir()}>
-            <LogIn size={16} aria-hidden />
-            Apple ile devam et
-          </Buton>
-        )}
+        <GoogleDugmesi disabled={kimlik.mesgul || !cevrimici} onClick={() => void kimlik.googleIleGir()} />
+        {kimlik.appleVar && <AppleDugmesi disabled={kimlik.mesgul || !cevrimici} onClick={() => void kimlik.appleIleGir()} />}
       </div>}
 
       {!yalnizEposta && <div className="flex flex-wrap gap-2" role="group" aria-label="E-posta ile">
@@ -214,7 +210,7 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
         </div>
       </div>
 
-      <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul} onClick={gonder}>
+      <Buton className="w-full" disabled={!epostaGecerli || !parolaGecerli || kimlik.mesgul || !cevrimici} onClick={gonder}>
         {kimlik.mesgul ? 'Bekle…' : kayit ? 'Hesap aç' : 'Giriş yap'}
       </Buton>
       <YasalKabulSatiri />
@@ -223,7 +219,7 @@ export function GirisKarti({ kimlik, yalnizEposta = false, ust }: { kimlik: Kiml
         <Buton
           bicim="hayalet"
           className="w-full"
-          disabled={!epostaGecerli || kimlik.mesgul}
+          disabled={!epostaGecerli || kimlik.mesgul || !cevrimici}
           onClick={() => void kimlik.sifreSifirla(eposta)}
         >
           Şifremi unuttum
@@ -310,13 +306,32 @@ export function DogrulamaKarti({ kimlik, misafirDevam }: {
             Üye olmadan devam et
           </Buton>
         )}
-        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
-          <LogOut size={16} aria-hidden />
-          Çıkış yap
-        </Buton>
+        <CikisDugmesi kimlik={kimlik} />
         <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
       </div>
     </div>
+  )
+}
+
+/** Çıkış yap: önce "Çıkış yapmak istediğine emin misin?" onayı (kullanıcı istedi, 2026-12-16). */
+function CikisDugmesi({ kimlik }: { kimlik: KimlikKolu }) {
+  const [onay, setOnay] = useState(false)
+  return (
+    <>
+      <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => setOnay(true)}>
+        <LogOut size={16} aria-hidden />
+        Çıkış yap
+      </Buton>
+      <Onay
+        acik={onay}
+        baslik="Çıkış yapmak istediğine emin misin?"
+        aciklama="Bu telefondaki verilerin silinmez. İstediğin zaman yeniden giriş yapabilirsin."
+        onayMetni="Çıkış yap"
+        tehlikeli={false}
+        onOnayla={() => void kimlik.cikisYap()}
+        onIptal={() => setOnay(false)}
+      />
+    </>
   )
 }
 
@@ -327,6 +342,8 @@ export function DogrulamaKarti({ kimlik, misafirDevam }: {
 function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
   const ark = useArkadas(kimlik)
   const [adDegisiyor, setAdDegisiyor] = useState(false)
+  // 7 gün dolmadıysa düzenleme açılmaz; uyarı hemen, kalan gün sayısıyla gösterilir.
+  const [adBeklemeUyarisi, setAdBeklemeUyarisi] = useState(false)
   const k = kimlik.kullanici
   if (!k) return null
 
@@ -346,11 +363,27 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
             <div className="truncate text-[13px] font-semibold text-muted-foreground">{k.eposta ?? `${SAGLAYICI_ADI[k.saglayici]} hesabı`}</div>
           </div>
           {ark.profil && !adDegisiyor && (
-            <Buton bicim="hayalet" boy="kucuk" className="shrink-0 text-primary" onClick={() => setAdDegisiyor(true)}>
+            <Buton
+              bicim="hayalet"
+              boy="kucuk"
+              className="shrink-0 text-primary"
+              onClick={() => {
+                const kalan = adDegisimiKalanMs(ark.profil?.adDegisim ?? null, Date.now())
+                if (kalan > 0) setAdBeklemeUyarisi(true)
+                else setAdDegisiyor(true)
+              }}
+            >
               Değiştir
             </Buton>
           )}
         </div>
+        {adBeklemeUyarisi && !adDegisiyor && ark.profil && (
+          <div role="status">
+            <Not tur="uyari">
+              Adını {Math.ceil(adDegisimiKalanMs(ark.profil.adDegisim, Date.now()) / 86_400_000)} gün sonra değiştirebilirsin.
+            </Not>
+          </div>
+        )}
         {adDegisiyor && <KullaniciAdiDegistir ark={ark} onKapat={() => setAdDegisiyor(false)} />}
         <div className="border-t border-border pt-3">
           <YedekDurumu kimlik={kimlik} />
@@ -362,10 +395,7 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
         <div role="status">
           <Bilgi kimlik={kimlik} />
         </div>
-        <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.cikisYap()}>
-          <LogOut size={16} aria-hidden />
-          Çıkış yap
-        </Buton>
+        <CikisDugmesi kimlik={kimlik} />
         <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
       </div>
     </div>

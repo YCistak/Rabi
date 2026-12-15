@@ -4,18 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Mail } from 'lucide-react'
 import { Buton, Not } from '@/components/ui'
+import { AppleDugmesi, GoogleDugmesi } from '@/components/giris-dugmeleri'
 import { DogrulamaKarti, GirisKarti, YasalKabulSatiri } from '@/components/ekranlar/cevrimici'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { useKullaniciAdi } from '@/lib/bulut/arkadas-kolu'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
+import { useCevrimici } from '@/lib/cevrimici'
 import { senkronuIsaretle } from '@/lib/bulut/senkron/baslatici'
 import { KurulumMisafirOnayi } from '@/components/kurulum-misafir-onayi'
-
-function AppleSimgesi() {
-  return <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M17.1 12.4c0-2 1.6-3 1.7-3.1-1-1.5-2.7-1.7-3.2-1.7-1.3-.1-2.7.8-3.4.8-.8 0-2-.8-3.2-.8-1.7 0-3.1.9-4 2.3-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.8 3-.8 1.5 0 1.9.8 3.1.7 1.3 0 2.1-1.1 2.9-2.2.9-1.3 1.3-2.6 1.4-2.7-.1 0-2.4-.9-2.4-4.3zM14.8 6.2c.7-.9 1.2-2 1.1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.3 1.9-1.2 3 1.1.1 2.3-.5 3-1.3z"/>
-  </svg>
-}
 
 const KENARLI_BUTON = 'w-full bg-card px-2 ring-1 ring-inset ring-hesap-kenar'
 
@@ -51,6 +47,7 @@ export function KurulumHesabi({ ad, onDevam, children }: {
   // JS adapter web'de yalnız e-postayı, Android'de Google'ı, iOS'ta her ikisini destekler.
   const yerli = Capacitor.isNativePlatform()
   const hazirDegil = !kimlik.hazir || kimlik.kullanilamiyor || kimlik.mesgul
+  const cevrimici = useCevrimici()
 
   useLayoutEffect(() => {
     if (misafirAcik || donusOdak.current === null) return
@@ -81,15 +78,10 @@ export function KurulumHesabi({ ad, onDevam, children }: {
           </header>
           <div className="grid gap-2">
             {yerli && (
-              <Buton type="button" bicim="ikincil" className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => void kimlik.googleIleGir()}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/giris/google.svg" width={18} height={18} alt="" /> Google ile devam et
-              </Buton>
+              <GoogleDugmesi disabled={hazirDegil || !cevrimici} onClick={() => void kimlik.googleIleGir()} />
             )}
             {kimlik.appleVar && (
-              <Buton type="button" bicim="ikincil" className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => void kimlik.appleIleGir()}>
-                <AppleSimgesi /> Apple ile devam et
-              </Buton>
+              <AppleDugmesi disabled={hazirDegil || !cevrimici} onClick={() => void kimlik.appleIleGir()} />
             )}
             <Buton type="button" bicim="ikincil" ref={epostaDugmesi} className={KENARLI_BUTON} disabled={hazirDegil} onClick={() => setEpostaAcik(true)}>
               <Mail size={18} aria-hidden /> E-posta ve şifreyle devam et

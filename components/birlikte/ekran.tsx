@@ -20,6 +20,7 @@ import { odaSurmeliMi } from '@/lib/bulut/oda/davet'
 import type { OdaKimligi } from '@/lib/bulut/oda-davet-kolu'
 import type { OdaKolu } from '@/lib/bulut/oda-kolu'
 import { CALISMA_SECENEKLERI, MOLA_SECENEKLERI, ODA_KAPASITESI } from '@/lib/bulut/sozlesme/oda-yollar'
+import { useCevrimici } from '@/lib/cevrimici'
 import { useGeriKatmani } from '@/lib/geri'
 import { useOdaBaglami } from './saglayici'
 
@@ -79,6 +80,7 @@ function BaglaniyorYazisi() {
 /** Odayı bir kez kendiliğinden kurar; hata ya da kapanan oda sonrası düğmeyle. */
 function OdaKur({ oda, kim }: { oda: OdaKolu; kim: OdaKimligi }) {
   const denendi = useRef(false)
+  const cevrimici = useCevrimici()
   const { bilgi } = oda
   useEffect(() => {
     if (denendi.current || bilgi) return
@@ -97,7 +99,7 @@ function OdaKur({ oda, kim }: { oda: OdaKolu; kim: OdaKimligi }) {
           <div role="status">
             <Not tur={bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{bilgi.metin}</Not>
           </div>
-          <Buton className="h-[52px] w-full rounded-2xl text-[17px]" onClick={() => void oda.odaKur(kim)}>
+          <Buton className="h-[52px] w-full rounded-2xl text-[17px]" disabled={!cevrimici} onClick={() => void oda.odaKur(kim)}>
             Oda kur
           </Buton>
         </>
@@ -140,6 +142,7 @@ function OdaIci({
   */
   const yayik = kurulum || (!sahipMi && sayac.durum === 'bekliyor')
   const [davetPenceresi, setDavetPenceresi] = useState(false)
+  const cevrimici = useCevrimici()
   const calisanSayisi = gorunum.uyeler.filter((u) => u.durum !== 'mola').length
 
   // Arkadaş kartındaki "Birlikte çalış": oda kurulunca o arkadaşı davet et.
@@ -168,10 +171,10 @@ function OdaIci({
       onSec: sahipMi ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined,
     })),
     ...oda.kopuklar.map((k) => ({ tur: 'kopuk' as const, uid: k.uid, ad: k.kullaniciAdi, sahip: k.uid === gorunum.sahip })),
-    ...oda.bekleyenler.map((b) => ({ tur: 'bekleyen' as const, uid: b.uid, ad: b.kullaniciAdi, onSec: sahipMi ? () => setDavetPenceresi(true) : undefined })),
+    ...oda.bekleyenler.map((b) => ({ tur: 'bekleyen' as const, uid: b.uid, ad: b.kullaniciAdi, onSec: sahipMi && cevrimici ? () => setDavetPenceresi(true) : undefined })),
   ].slice(0, ODA_KAPASITESI)
   while (yerler.length < ODA_KAPASITESI) {
-    yerler.push({ tur: 'bos', onSec: sahipMi ? () => setDavetPenceresi(true) : undefined })
+    yerler.push({ tur: 'bos', onSec: sahipMi && cevrimici ? () => setDavetPenceresi(true) : undefined })
   }
 
   // Biten aşamanın ardından sıradaki seçili gelsin: çalışmadan sonra mola.
@@ -302,7 +305,7 @@ function OdaIci({
                 key={b.uid}
                 ad={b.kullaniciAdi}
                 uid={b.uid}
-                eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetiGeriAl(b.uid)}>Geri al</KucukDugme>}
+                eylem={<KucukDugme disabled={oda.mesgul || !cevrimici} onClick={() => void oda.davetiGeriAl(b.uid)}>Geri al</KucukDugme>}
               >
                 Bekleniyor
               </Kisi>
@@ -312,7 +315,7 @@ function OdaIci({
                 key={a.uid}
                 ad={a.kullaniciAdi}
                 uid={a.uid}
-                eylem={<KucukDugme disabled={oda.mesgul} onClick={() => void oda.davetEt(a.uid)}>Davet et</KucukDugme>}
+                eylem={<KucukDugme disabled={oda.mesgul || !cevrimici} onClick={() => void oda.davetEt(a.uid)}>Davet et</KucukDugme>}
               />
             ))}
           </ul>
