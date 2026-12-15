@@ -160,6 +160,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   geriBildirimler: gitmez('Gönderim kuyruğu; başka cihazda kopya bildirim açardı.'),
   cihazKimligi: gitmez('Cihaz adı; cihaz başına.'),
   bildirimIzni: gitmez('Rıza cihaz başına verilir.'),
+  arkadasBildirimKarti: gitmez('Bildirim izni kartının ertelemesi; işletim sistemi izni cihaza özgü.'),
   degerlendirme: gitmez('Mağaza değerlendirme sayacı; cihaz ve mağaza hesabına özgü.'),
   // Yapılacaklar (anahtar adı eski tahtadan). Görevin günü `gun`.
   notlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('gun'), geriYuklemedeBirlestir: listeBirlesimi() },

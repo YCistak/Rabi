@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Award, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Users } from 'lucide-react'
+import { Award, Bell, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Users } from 'lucide-react'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
 import { Rabi } from '@/components/maskot/rabi'
@@ -25,6 +25,8 @@ import { useCevrimici } from '@/lib/cevrimici'
 import { haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '@/lib/bulut/sozlesme/arkadas-yollar'
 import { useGeriKatmani } from '@/lib/geri'
+import { bildirimKartiGosterilsin, ertelemeKaydi } from '@/lib/arkadas-bildirim-karti'
+import { izinDurumu, izinIste, type BildirimIzniDurumu } from '@/lib/bildirim'
 import { paylasilandanGidisat } from '@/lib/calisma-takvimi'
 import { ANAHTARLAR, depo } from '@/lib/depo'
 import { gunSirasi, haftaGunleriniCikar } from '@/lib/hafta-karti'
@@ -158,6 +160,62 @@ function AltGorunum({ baslik, sag, gizli, onKapat, children }: { baslik: string;
   )
 }
 
+/**
+ * Arkadaşlık isteği bildirimi için izin kartı: çevrimiçiyken, izin henüz
+ * sorulmamışsa sakin bir kart. "Şimdi değil" 7 gün erteler; kalıcı retde çıkmaz.
+ * İzin Pomodoro'dakiyle aynı işlevle (`izinIste`) istenir.
+ */
+function BildirimIzniKarti({ cevrimici }: { cevrimici: boolean }) {
+  const [izin, setIzin] = useState<BildirimIzniDurumu>('yok')
+  const [kayit, setKayit] = useState<string | null>(null)
+  const [mesgul, setMesgul] = useState(false)
+  useEffect(() => {
+    let iptal = false
+    setKayit(localStorage.getItem(ANAHTARLAR.arkadasBildirimKarti))
+    void izinDurumu().then((d) => {
+      if (!iptal) setIzin(d)
+    })
+    return () => {
+      iptal = true
+    }
+  }, [])
+  if (!bildirimKartiGosterilsin({ cevrimici, izin, kayit, simdi: Date.now() })) return null
+  return (
+    <Kart className="space-y-3 rounded-[22px]">
+      <div className="flex items-start gap-3">
+        <Bell size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+        <p className="text-[14.5px] leading-snug font-bold">Arkadaşlık isteklerinden haberdar olmak için bildirimlere izin ver</p>
+      </div>
+      <div className="flex gap-2">
+        <Buton
+          bicim="ikincil"
+          className="flex-1"
+          disabled={mesgul}
+          onClick={() => {
+            localStorage.setItem(ANAHTARLAR.arkadasBildirimKarti, ertelemeKaydi(Date.now()))
+            setKayit(localStorage.getItem(ANAHTARLAR.arkadasBildirimKarti))
+          }}
+        >
+          Şimdi değil
+        </Buton>
+        <Buton
+          className="flex-1"
+          disabled={mesgul}
+          onClick={() => {
+            setMesgul(true)
+            void izinIste().then(async () => {
+              setIzin(await izinDurumu())
+              setMesgul(false)
+            })
+          }}
+        >
+          İzin ver
+        </Buton>
+      </div>
+    </Kart>
+  )
+}
+
 /** Arkadaşlar ekranı; giriş ve profil kapısı çağıranda (`cevrimici.tsx`). */
 /** Arkadaş kartının dışarıya açılan yolları (`app-shell` verir). */
 export type ArkadasEylemleri = {
@@ -180,6 +238,7 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
     <div className="space-y-5">
       <BaslikSatiri baslik="Arkadaşlar" sag={<YenileDugmesi ark={ark} />} />
       <Bildiri ark={ark} />
+      <BildirimIzniKarti cevrimici={cevrimici} />
       {ark.istekler.map((i) => (
         <Istek key={i.uid} ark={ark} kisi={{ uid: i.uid, ad: i.kullaniciAdi }} />
       ))}
