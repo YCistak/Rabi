@@ -17,6 +17,8 @@ import { Sayac, saatYaz } from '@/components/ekranlar/pomodoro'
 import { BaslikSatiri, Buton, Not, Onay, Segment } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import { odaSurmeliMi } from '@/lib/bulut/oda/davet'
+import { ODADAN_CIKARILMA_METNI } from '@/lib/bulut/arayuzler/oda'
+import { sureOnerilebilirMi } from '@/lib/bulut/oda/sure-onerisi'
 import type { OdaKimligi } from '@/lib/bulut/oda-davet-kolu'
 import type { OdaKolu } from '@/lib/bulut/oda-kolu'
 import { CALISMA_SECENEKLERI, MOLA_SECENEKLERI, ODA_KAPASITESI } from '@/lib/bulut/sozlesme/oda-yollar'
@@ -96,9 +98,11 @@ function OdaKur({ oda, kim }: { oda: OdaKolu; kim: OdaKimligi }) {
         <BaglaniyorYazisi />
       ) : (
         <>
-          <div role="status">
-            <Not tur={bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{bilgi.metin}</Not>
-          </div>
+          {bilgi.metin !== ODADAN_CIKARILMA_METNI && (
+            <div role="status">
+              <Not tur={bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{bilgi.metin}</Not>
+            </div>
+          )}
           <Buton className="h-[52px] w-full rounded-2xl text-[17px]" disabled={!cevrimici} onClick={() => void oda.odaKur(kim)}>
             Oda kur
           </Buton>
@@ -129,7 +133,9 @@ function OdaIci({
   const [dk, setDk] = useState<{ calisma: number; mola: number }>({ calisma: CALISMA_SECENEKLERI[0], mola: MOLA_SECENEKLERI[0] })
   const [yeniTur, setYeniTur] = useState(false)
   const [ayrilOnayi, setAyrilOnayi] = useState(false)
-  const [devredilen, setDevredilen] = useState<{ uid: string; ad: string } | null>(null)
+  const [secilenUye, setSecilenUye] = useState<{ uid: string; ad: string; kopuk?: boolean } | null>(null)
+  const [cikarmaOnayi, setCikarmaOnayi] = useState<{ uid: string; ad: string } | null>(null)
+  const [oneriTuru, setOneriTuru] = useState<number | null>(null)
 
   const isliyor = sayac.durum === 'calisiyor'
   const suruyor = isliyor || sayac.durum === 'duraklatildi'
@@ -168,9 +174,12 @@ function OdaIci({
       ad: u.kullaniciAdi,
       ben: false,
       sahip: u.uid === gorunum.sahip,
-      onSec: sahipMi ? () => setDevredilen({ uid: u.uid, ad: u.kullaniciAdi }) : undefined,
+      onSec: sahipMi ? () => setSecilenUye({ uid: u.uid, ad: u.kullaniciAdi }) : undefined,
     })),
-    ...oda.kopuklar.map((k) => ({ tur: 'kopuk' as const, uid: k.uid, ad: k.kullaniciAdi, sahip: k.uid === gorunum.sahip })),
+    ...oda.kopuklar.map((k) => ({
+      tur: 'kopuk' as const, uid: k.uid, ad: k.kullaniciAdi, sahip: k.uid === gorunum.sahip,
+      onSec: sahipMi ? () => setSecilenUye({ uid: k.uid, ad: k.kullaniciAdi, kopuk: true }) : undefined,
+    })),
     ...oda.bekleyenler.map((b) => ({ tur: 'bekleyen' as const, uid: b.uid, ad: b.kullaniciAdi, onSec: sahipMi && cevrimici ? () => setDavetPenceresi(true) : undefined })),
   ].slice(0, ODA_KAPASITESI)
   while (yerler.length < ODA_KAPASITESI) {
@@ -195,6 +204,9 @@ function OdaIci({
   })
 
   const sahipAdi = gorunum.uyeler.find((u) => u.uid === gorunum.sahip)?.kullaniciAdi
+  const onerilebilenSureler = !sahipMi && suruyor
+    ? SURELER[sayac.asama].filter(({ deger }) => sureOnerilebilirMi(sayac, deger * 60))
+    : []
   const altYazi = isliyor
     ? oda.bitisZamani !== null
       ? `${sayac.asama === 'mola' ? 'mola, ' : ''}bitiş ${saatYaz(oda.bitisZamani)}`
@@ -268,6 +280,26 @@ function OdaIci({
         </div>
       )}
 
+      {sahipMi && oda.sureOnerileri.length > 0 && (
+        <ul aria-label="Süre önerileri" className="space-y-2">
+          {oda.sureOnerileri.map((oneri) => {
+            const ad = gorunum.uyeler.find((u) => u.uid === oneri.uid)?.kullaniciAdi
+              ?? oda.kopuklar.find((u) => u.uid === oneri.uid)?.kullaniciAdi
+            return (
+              <li key={oneri.kimlik} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-card p-3 golge-kart">
+                <p className="min-w-0 break-words text-sm font-bold">
+                  {ad ? `@${ad}, ` : ''}{oneri.toplamSn / 60} dk öneriyor
+                </p>
+                <div className="ml-auto flex gap-2">
+                  <KucukDugme disabled={oda.mesgul || !cevrimici} onClick={() => void oda.sureOnerisiniYanitla(oneri, false)}>Reddet</KucukDugme>
+                  <Buton className="h-11 rounded-[14px] px-3.5 text-sm" disabled={oda.mesgul || !cevrimici} onClick={() => void oda.sureOnerisiniYanitla(oneri, true)}>Kabul et</Buton>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
       {sahipMi ? (
         <div className="sticky bottom-[calc(4.5rem+var(--guvenli-alt))] -mx-4 flex gap-2.5 bg-background/95 px-4 pt-2 pb-3 tablet:bottom-[calc(0.5rem+var(--guvenli-alt))]">
           {kurulum ? (
@@ -293,9 +325,17 @@ function OdaIci({
           )}
         </div>
       ) : (
-        sahipAdi && <p className="text-center text-sm font-bold text-muted-foreground">Sayacı @{sahipAdi} yönetiyor</p>
+        <div className="space-y-2 text-center">
+          {sahipAdi && <p className="text-sm font-bold text-muted-foreground">Sayacı @{sahipAdi} yönetiyor</p>}
+          {onerilebilenSureler.length > 0 && (
+            <KucukDugme disabled={oda.mesgul || !cevrimici} onClick={() => setOneriTuru(sayac.surum)}>Süre öner</KucukDugme>
+          )}
+        </div>
       )}
 
+      {oneriTuru === sayac.surum && onerilebilenSureler.length > 0 && (
+        <SureOnermePenceresi secenekler={onerilebilenSureler} oda={oda} onKapat={() => setOneriTuru(null)} />
+      )}
       {davetPenceresi && sahipMi && (
         <AltPencere etiket="Davet et" onKapat={() => setDavetPenceresi(false)}>
           <h2 className="mb-1 px-1 text-[19px] font-extrabold">Davet et</h2>
@@ -345,45 +385,73 @@ function OdaIci({
         onOnayla={ayril}
         onIptal={() => setAyrilOnayi(false)}
       />
-      {devredilen && sahipMi && (
-        <DevirPenceresi
-          ad={devredilen.ad}
-          uid={devredilen.uid}
-          onDevret={() => {
-            void oda.sahipligiDevret(devredilen.uid)
-            setDevredilen(null)
+      {secilenUye && sahipMi && (
+        <UyePenceresi
+          ad={secilenUye.ad}
+          uid={secilenUye.uid}
+          onDevret={secilenUye.kopuk ? undefined : () => {
+            void oda.sahipligiDevret(secilenUye.uid)
+            setSecilenUye(null)
           }}
-          onKapat={() => setDevredilen(null)}
+          onCikar={() => {
+            setCikarmaOnayi(secilenUye)
+            setSecilenUye(null)
+          }}
+          onKapat={() => setSecilenUye(null)}
         />
       )}
+      <Onay
+        acik={cikarmaOnayi !== null && sahipMi}
+        baslik={`@${cikarmaOnayi?.ad ?? ''} odadan çıkarılsın mı?`}
+        aciklama="Oda kapanana kadar yeniden katılamaz."
+        onayMetni="Odadan çıkar"
+        onOnayla={() => {
+          if (cikarmaOnayi) void oda.uyeCikar(cikarmaOnayi.uid)
+          setCikarmaOnayi(null)
+        }}
+        onIptal={() => setCikarmaOnayi(null)}
+      />
     </div>
   )
 }
 
-/** Üyeye dokununca: sayacı ona bırak. Sayaç kesilmez. */
-function DevirPenceresi({ ad, uid, onDevret, onKapat }: { ad: string; uid: string; onDevret: () => void; onKapat: () => void }) {
-  useGeriKatmani(true, onKapat)
+function SureOnermePenceresi({ secenekler, oda, onKapat }: { secenekler: { deger: number; ad: string }[]; oda: OdaKolu; onKapat: () => void }) {
+  const [dakika, setDakika] = useState(secenekler[0]!.deger)
+  const secili = secenekler.some((s) => s.deger === dakika) ? dakika : secenekler[0]!.deger
+  const cevrimici = useCevrimici()
   return (
-    <div className="katman-zemin fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onKapat}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Sayacı devret"
-        className="alt-pencere-girisi w-full max-w-md rounded-t-[28px] bg-card px-4 pt-[22px] pb-[calc(1rem+var(--guvenli-alt))]"
-        onClick={(e) => e.stopPropagation()}
+    <AltPencere etiket="Süre öner" onKapat={onKapat}>
+      <h2 className="mb-3 text-[19px] font-extrabold">Süre öner</h2>
+      <Segment etiket="Turun toplam süresi" secenekler={secenekler} secili={secili} onSec={setDakika} />
+      {oda.bilgi && <Not tur="tehlike">{oda.bilgi.metin}</Not>}
+      <Buton
+        className="mt-3 h-[52px] w-full text-base"
+        disabled={oda.mesgul || !cevrimici}
+        onClick={() => void oda.sureOner(secili).then((gonderildi) => { if (gonderildi) onKapat() })}
       >
-        <div className="mb-5 flex items-center gap-3">
-          <HarfDairesi ad={ad} uid={uid} className="size-12 text-[19px]" />
-          <span className="min-w-0 truncate text-[19px] font-extrabold">@{ad}</span>
-        </div>
-        <Buton className="h-[54px] w-full rounded-2xl text-base" onClick={onDevret}>
+        Öneriyi gönder
+      </Buton>
+    </AltPencere>
+  )
+}
+
+function UyePenceresi({ ad, uid, onDevret, onCikar, onKapat }: { ad: string; uid: string; onDevret?: () => void; onCikar: () => void; onKapat: () => void }) {
+  const cevrimici = useCevrimici()
+  return (
+    <AltPencere etiket={`@${ad} için oda işlemleri`} onKapat={onKapat}>
+      <div className="mb-5 flex items-center gap-3">
+        <HarfDairesi ad={ad} uid={uid} className="size-12 text-[19px]" />
+        <span className="min-w-0 truncate text-[19px] font-extrabold">@{ad}</span>
+      </div>
+      {onDevret && (
+        <Buton className="h-[54px] w-full rounded-2xl text-base" disabled={!cevrimici} onClick={onDevret}>
           <span className="truncate">Sayacı @{ad} yönetsin</span>
         </Buton>
-        <Buton bicim="hayalet" className="mt-2 h-12 w-full text-muted-foreground" onClick={onKapat}>
-          Vazgeç
-        </Buton>
-      </div>
-    </div>
+      )}
+      <Buton bicim="hayalet" className="mt-2 h-12 w-full text-danger" disabled={!cevrimici} onClick={onCikar}>
+        Odadan çıkar
+      </Buton>
+    </AltPencere>
   )
 }
 
@@ -462,7 +530,7 @@ type Yer =
   | { tur: 'uye'; uid: string; ad: string; ben: boolean; sahip: boolean; onSec?: () => void }
   | { tur: 'bekleyen'; uid: string; ad: string; onSec?: () => void }
   /** Bağlantısı koptu; `KOPUK_BEKLEME_MS` içinde dönmezse odadan çıkarılır. */
-  | { tur: 'kopuk'; uid: string; ad: string; sahip: boolean; onSec?: undefined }
+  | { tur: 'kopuk'; uid: string; ad: string; sahip: boolean; onSec?: () => void }
   | { tur: 'bos'; onSec?: () => void }
 
 function Yorunge({ yayik, sayac, yerler }: { yayik: boolean; sayac: ReactNode; yerler: readonly Yer[] }) {

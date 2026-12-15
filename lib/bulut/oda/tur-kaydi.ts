@@ -1,6 +1,6 @@
 import type { OdaGorunumu, OdaSayaci } from '../arayuzler/oda'
 import { odaBayatMi, sayacHesapla } from './mantik'
-import { DOGRULAMA_OMRU_MS, seansTaslagi, turBitisi, yenisindenOnceBittiMi, type IzlenenTur, type SeansTaslagi } from './tur-takibi'
+import { DOGRULAMA_OMRU_MS, kalanSureyiUyarla, seansTaslagi, turBitisi, yenisindenOnceBittiMi, type IzlenenTur, type SeansTaslagi } from './tur-takibi'
 
 /**
  * Süren ortak turun cihazdaki kaydı: uygulama öldürülüp açılınca odaya dönülür
@@ -78,7 +78,9 @@ export function kayitKarari(k: TurKaydi, oda: OdaGorunumu | null | undefined, su
   const s = oda?.sayac
   if (!oda || !s) return { tur: 'bitir', seans: bilinenBitti ? seansTaslagi(k) : null }
   const g = sayacHesapla(s, sunucuSimdi)
-  const bitti = s.surum === k.sayac.surum ? g.durum === 'bitti' : yenisindenOnceBittiMi(k.sayac, s)
-  const seans = bitti ? seansTaslagi(k) : null
+  const ayniTur = s.surum === k.sayac.surum
+  const bitti = ayniTur ? g.durum === 'bitti' : yenisindenOnceBittiMi(k.sayac, s)
+  const izlenen = ayniTur ? { sayac: s, ilkKalan: kalanSureyiUyarla(k.ilkKalan, k.sayac, s) } : k
+  const seans = bitti ? seansTaslagi(izlenen) : null
   return { tur: g.durum !== 'bitti' && !k.ayrildi && !odaBayatMi(oda.olusturma, sunucuSimdi) ? 'don' : 'bitir', seans }
 }

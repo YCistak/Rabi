@@ -7,6 +7,7 @@ import {
   onValue,
   ref,
   remove,
+  runTransaction,
   serverTimestamp,
   set,
   update,
@@ -23,13 +24,14 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore'
-import type { OdaDavetiKaydi, OdaDurumu, OdaGorunumu, OdaServisi, SayacIstegi } from '../arayuzler/oda'
+import { OdadanCikarilma, type OdaDavetiKaydi, type OdaDurumu, type OdaGorunumu, type OdaServisi, type SayacIstegi, type SureOnerisi } from '../arayuzler/oda'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
-import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, uyeYaz } from '../oda/dto'
+import { bosSlot, izinliOku, odaGorunumuOku, sayacOku, sayacYaz, sureOnerisiOku, sureOnerileriniOku, uyeYaz } from '../oda/dto'
 import type { OdaJetonu } from '../oda/anlik'
 import { kapanisGorevleri } from '../oda/kapanis-gorevi'
 import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi } from '../oda/mantik'
-import { ODALAR_YOLU, ODA_JETONLARI_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_KAPANIS, ODA_KOPUK, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
+import { sayacSuresiniDegistir, sureOnerisiGuncelMi, sureOnerisiKimligiUret } from '../oda/sure-onerisi'
+import { ODALAR_YOLU, ODA_ATILAN, ODA_JETONLARI_YOLU, ODA_SURE_KABULLERI_YOLU, ODA_SURE_ONERILERI_YOLU, ODA_DAVETLERI_KOLEKSIYONU, ODA_DAVET_LISTE, ODA_KAPANIS, ODA_KOPUK, ODA_RESIM, SAHIP_ODA_YOLU } from '../sozlesme/oda-yollar'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 import { veritabaniAl } from './veritabani'
@@ -258,6 +260,16 @@ class RtdbOda implements OdaServisi {
     return ref(this.db(), `${ODALAR_YOLU}/${kod}`)
   }
 
+  private async atildimMi(kod: string): Promise<boolean> {
+    try {
+      return (await get(child(this.odaRef(kod), `${ODA_ATILAN}/${this.uid}`))).exists()
+    } catch (hata) {
+      // Eski kuralda bu dal okunamaz.
+      if (yetkiYok(hata)) return false
+      throw hata
+    }
+  }
+
   private davetRef(alici: string, kod: string) {
     return doc(firestoreAl(), ODA_DAVETLERI_KOLEKSIYONU, alici, ODA_DAVET_LISTE, kod)
   }
@@ -281,12 +293,22 @@ class RtdbOda implements OdaServisi {
   private async odayiKaldir(o: OdaGorunumu): Promise<void> {
     await this.davetleriSil(o.kod, o.izinli)
     try {
-      // Jetonlar odayla tek yazımda gider (kural: oda silinirken izinli üye).
-      await update(ref(this.db()), { [`${ODALAR_YOLU}/${o.kod}`]: null, [`${ODA_JETONLARI_YOLU}/${o.kod}`]: null })
+      await update(ref(this.db()), {
+        [`${ODALAR_YOLU}/${o.kod}`]: null,
+        [`${ODA_JETONLARI_YOLU}/${o.kod}`]: null,
+        [`${ODA_SURE_ONERILERI_YOLU}/${o.kod}`]: null,
+        [`${ODA_SURE_KABULLERI_YOLU}/${o.kod}`]: null,
+      })
     } catch (hata) {
       // Eski kural `odaJetonlari`nı tanımıyor: oda yine silinsin.
       if (!yetkiYok(hata)) throw hata
-      await remove(this.odaRef(o.kod))
+      await update(ref(this.db()), {
+        [`${ODALAR_YOLU}/${o.kod}`]: null,
+        [`${ODA_JETONLARI_YOLU}/${o.kod}`]: null,
+      }).catch(async (ikinci) => {
+        if (!yetkiYok(ikinci)) throw ikinci
+        await remove(this.odaRef(o.kod))
+      })
     }
     if (o.sahip === this.uid) await remove(ref(this.db(), `${SAHIP_ODA_YOLU}/${this.uid}`)).catch(() => undefined)
   }
@@ -325,6 +347,7 @@ class RtdbOda implements OdaServisi {
       const o = await this.odayiOku(odaKodu)
       if (!o) throw new BulutHatasi('bulunamadi', 'Oda bulunamadı.')
       if (o.sahip !== this.uid) throw new BulutHatasi('yetki', 'Yalnız oda sahibi davet edebilir.')
+      if (o.atilanlar.includes(uid)) throw new BulutHatasi('yetki', 'Bu arkadaş bu odaya yeniden davet edilemez.')
       const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli'))).val())
       if (izinli.some((i) => i.uid === uid)) throw new BulutHatasi('zatenVar', 'Bu arkadaşın zaten davetli.')
       const slot = bosSlot(izinli)
@@ -397,14 +420,20 @@ class RtdbOda implements OdaServisi {
       const o = await this.odayiOku(odaKodu)
       if (!o || odaBayatMi(o.olusturma, this.sunucuSimdi())) {
         await deleteDoc(this.davetRef(this.uid, odaKodu)).catch(() => undefined)
+        if (await this.atildimMi(odaKodu)) throw new OdadanCikarilma()
         throw new BulutHatasi('bulunamadi', 'Oda artık yok.')
       }
       if (!o.izinli.includes(this.uid)) throw new BulutHatasi('yetki', 'Bu odaya davetli değilsin.')
       const uyeRef = this.uyeRef(odaKodu)
       // Önce bağlantı kopunca silinecek kaydı kur, sonra presence'ı yaz.
-      await onDisconnect(uyeRef).remove()
-      await this.kopuklukKur(odaKodu)
-      await set(uyeRef, uyeYaz(this.ad, durum, serverTimestamp()))
+      try {
+        await onDisconnect(uyeRef).remove()
+        await this.kopuklukKur(odaKodu)
+        await set(uyeRef, uyeYaz(this.ad, durum, serverTimestamp()))
+      } catch (hata) {
+        if (yetkiYok(hata) && await this.atildimMi(odaKodu)) throw new OdadanCikarilma()
+        throw hata
+      }
       this.geriGeldim(odaKodu)
       this.kod = odaKodu
       this.durum = durum
@@ -423,11 +452,35 @@ class RtdbOda implements OdaServisi {
     return sarmala(() => update(this.uyeRef(kod), { durum: d }))
   }
 
-  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void {
-    return onValue(
+  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null, neden?: OdadanCikarilma) => void): () => void {
+    let dinliyor = true
+    let kapaniyor = false
+    const bildir = (atildi: boolean) => {
+      if (!dinliyor) return
+      dinliyor = false
+      if (atildi && this.kod === odaKodu) this.kod = null
+      fn(null, atildi ? new OdadanCikarilma() : undefined)
+    }
+    const odaKapandi = async () => {
+      if (kapaniyor) return
+      kapaniyor = true
+      const atildi = await zamanAsimli(this.atildimMi(odaKodu)).catch(() => false)
+      bildir(atildi)
+    }
+    const isaretiBirak = onValue(
+      child(this.odaRef(odaKodu), `${ODA_ATILAN}/${this.uid}`),
+      (s) => { if (s.exists()) bildir(true) },
+      () => undefined,
+    )
+    const birak = onValue(
       this.odaRef(odaKodu),
       (s) => {
+        if (!dinliyor) return
         const g = odaGorunumuOku(odaKodu, s.val())
+        if (!g || !g.izinli.includes(this.uid)) {
+          void odaKapandi()
+          return
+        }
         for (const u of g?.uyeler ?? []) this.bekleyenDavetler.delete(u.uid)
         fn(g)
         // Sahiplik elle devredildi: yeni sahip kendi işaretini yazar.
@@ -450,13 +503,21 @@ class RtdbOda implements OdaServisi {
           })()
         }
       },
-      // Okuma yetkisi düştü (oda silindi/izin kalktı): "oda yok" gibi davran.
-      () => fn(null),
+      () => void odaKapandi(),
     )
+    return () => {
+      dinliyor = false
+      birak()
+      isaretiBirak()
+    }
   }
 
   async odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>> {
-    return sarmala(() => this.odayiOku(odaKodu))
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o && await this.atildimMi(odaKodu)) throw new OdadanCikarilma()
+      return o
+    })
   }
 
   async sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>> {
@@ -489,6 +550,93 @@ class RtdbOda implements OdaServisi {
         if (yetkiYok(hata)) throw new BulutHatasi('yetki', 'Sayacı yalnız oda sahibi değiştirir.', hata)
         throw hata
       }
+    })
+  }
+
+  async sureOner(odaKodu: string, surum: number, toplamSn: number): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o || o.sahip === this.uid || !o.uyeler.some((u) => u.uid === this.uid)) {
+        throw new BulutHatasi('yetki', 'Yalnız odadaki katılımcılar süre önerebilir.')
+      }
+      const sonuc = sayacSuresiniDegistir(o.sayac, surum, toplamSn, this.sunucuSimdi())
+      if (!sonuc.tamam) throw sonuc.hata
+      await set(ref(this.db(), `${ODA_SURE_ONERILERI_YOLU}/${odaKodu}/${this.uid}`), {
+        toplamSn,
+        surum,
+        kimlik: sureOnerisiKimligiUret(),
+        zaman: serverTimestamp(),
+      })
+    })
+  }
+
+  sureOnerileriniDinle(odaKodu: string, fn: (oneriler: SureOnerisi[]) => void): () => void {
+    return onValue(
+      ref(this.db(), `${ODA_SURE_ONERILERI_YOLU}/${odaKodu}`),
+      (s) => fn(sureOnerileriniOku(s.val())),
+      () => fn([]),
+    )
+  }
+
+  async sureOnerisiniYanitla(odaKodu: string, oneri: SureOnerisi, kabul: boolean): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const yol = `${ODA_SURE_ONERILERI_YOLU}/${odaKodu}/${oneri.uid}`
+    return sarmala(async () => {
+      if (!kabul) {
+        const hedef = ref(this.db(), yol)
+        // İşlem ilk yerel görüntüyü kullanmadan önce önerinin sunucudaki hâlini al.
+        await get(hedef)
+        await runTransaction(hedef, (v) => sureOnerisiOku(oneri.uid, v)?.kimlik === oneri.kimlik ? null : undefined, { applyLocally: false })
+        return
+      }
+      const o = await this.odayiOku(odaKodu)
+      if (!o || o.sahip !== this.uid || !o.uyeler.some((u) => u.uid === this.uid)) {
+        throw new BulutHatasi('yetki', 'Öneriyi yalnız sayacı yöneten kişi kabul edebilir.')
+      }
+      const onceki = o.sayac
+      const simdi = this.sunucuSimdi()
+      if (!onceki || !sureOnerisiGuncelMi(oneri, onceki, simdi)) {
+        throw new BulutHatasi('cakisma', 'Bu önerinin süresi doldu.')
+      }
+      const g = sayacSuresiniDegistir(onceki, oneri.surum, oneri.toplamSn, simdi)
+      if (!g.tamam) throw g.hata
+      // Kural eski sayaç ve öneri kimliğini aynı yazımda sınar.
+      await update(ref(this.db()), {
+        [yol]: null,
+        [`${ODA_SURE_KABULLERI_YOLU}/${odaKodu}`]: { uid: oneri.uid, kimlik: oneri.kimlik, baslangic: onceki.baslangic },
+        [`${ODALAR_YOLU}/${odaKodu}/sayac`]: sayacYaz(g.deger, serverTimestamp(), onceki.turBaslangic),
+      })
+    })
+  }
+
+  async uyeCikar(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    return sarmala(async () => {
+      const o = await this.odayiOku(odaKodu)
+      if (!o || o.sahip !== this.uid || uid === this.uid) {
+        throw new BulutHatasi('yetki', 'Katılımcıları yalnız oda sahibi çıkarabilir.')
+      }
+      const yol = `${ODALAR_YOLU}/${odaKodu}`
+      const izinli = izinliOku((await get(child(this.odaRef(odaKodu), 'izinli'))).val())
+      const slotlar = izinli.filter((i) => i.uid === uid)
+      if (slotlar.length === 0 || (!o.uyeler.some((u) => u.uid === uid) && o.kopuklar[uid] === undefined)) {
+        throw new BulutHatasi('bulunamadi', 'Bu katılımcı artık odada değil.')
+      }
+      await update(ref(this.db()), {
+        [`${yol}/${ODA_ATILAN}/${uid}`]: serverTimestamp(),
+        ...Object.fromEntries(slotlar.map(({ slot }) => [`${yol}/izinli/${slot}`, null])),
+        [`${yol}/uyeler/${uid}`]: null,
+        [`${yol}/${ODA_KOPUK}/${uid}`]: null,
+        [`${yol}/${ODA_RESIM}/${uid}`]: null,
+        [`${ODA_SURE_ONERILERI_YOLU}/${odaKodu}/${uid}`]: null,
+        [`${ODA_JETONLARI_YOLU}/${odaKodu}/${uid}`]: null,
+      })
+      this.bekleyenDavetler.delete(uid)
+      await deleteDoc(this.davetRef(uid, odaKodu)).catch(() => undefined)
     })
   }
 
@@ -576,11 +724,20 @@ class RtdbOda implements OdaServisi {
   async kapanisTemizle(odaKodu: string): Promise<Sonuc<void>> {
     return sarmala(async () => {
       try {
-        await remove(this.odaRef(odaKodu))
+        await update(ref(this.db()), {
+          [`${ODALAR_YOLU}/${odaKodu}`]: null,
+          [`${ODA_SURE_ONERILERI_YOLU}/${odaKodu}`]: null,
+          [`${ODA_SURE_KABULLERI_YOLU}/${odaKodu}`]: null,
+        })
       } catch (hata) {
-        // Biri döndü ya da oda zaten yok: görev bitti.
         if (!yetkiYok(hata)) throw hata
-        return
+        try {
+          await remove(this.odaRef(odaKodu))
+        } catch (ikinci) {
+          // Birisi döndüyse görev sona erer.
+          if (!yetkiYok(ikinci)) throw ikinci
+          return
+        }
       }
       // Oda gitti: kalan jetonlar da (kural odası olmayanı kodu bilene sildirir).
       await remove(ref(this.db(), `${ODA_JETONLARI_YOLU}/${odaKodu}`)).catch(() => undefined)

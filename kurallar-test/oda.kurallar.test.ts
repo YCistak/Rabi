@@ -268,6 +268,199 @@ describe('RTDB: ortak sayaç (yalnız sahip)', () => {
   })
 })
 
+describe('RTDB: süre önerileri', () => {
+  const oda = `odalar/${KOD}`
+  const liste = `odaSureOnerileri/${KOD}`
+  const kabulYolu = `odaSureKabulleri/${KOD}`
+  const kimlik = '93aaa9cd-dcd4-4f60-920b-01bc31a152d7'
+  const yeniKimlik = '93aaa9cd-dcd4-4f60-920b-01bc31a152d8'
+  const oneri = (ek: Ham = {}) => ({ toplamSn: 1800, surum: 1, zaman: ZS, kimlik, ...ek })
+  const sayacYaz = async (ek: Ham = {}) => {
+    const sayac = hesap('A').database().ref(`${oda}/sayac`)
+    await assertSucceeds(sayac.set(sayacOrnegi(ek)))
+    return (await sayac.get()).val() as Ham
+  }
+  const kabul = (sayac: Ham, ek: Ham = {}) => ({
+    [`${oda}/sayac`]: { ...sayac, toplam_sn: 1800, kalan_sn: 1790, baslangic: ZS },
+    [`${liste}/B`]: null,
+    [kabulYolu]: { uid: 'B', kimlik, baslangic: sayac.baslangic },
+    ...ek,
+  })
+
+  beforeEach(async () => {
+    await odaTohumla(temelOda())
+  })
+
+  it('yalnız bağlı katılımcı, kendi UID altında tek hazır süre önerisi tutar', async () => {
+    const b = hesap('B').database()
+    await assertFails(b.ref(`${liste}/B`).set(oneri()))
+    await sayacYaz()
+    for (const uid of ['A', 'C', 'X']) {
+      await assertFails(hesap(uid).database().ref(`${liste}/${uid}`).set(oneri()))
+    }
+    await assertFails(b.ref(`${liste}/A`).set(oneri()))
+    await assertFails(b.ref(liste).set({ B: oneri() }))
+    await assertFails(hesap('B', false).database().ref(`${liste}/B`).set(oneri()))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ toplamSn: 900 })))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ surum: 2 })))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ zaman: 5 })))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ kimlik: 'kisa' })))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ mesaj: 'uzatalım' })))
+    await assertSucceeds(b.ref(`${liste}/B`).set(oneri()))
+    await assertFails(b.ref(`${liste}/B`).set(oneri({ toplamSn: 2700 })))
+    await assertSucceeds(b.ref(`${liste}/B`).set(oneri({ toplamSn: 2700, kimlik: yeniKimlik })))
+  })
+
+  it('öneriyi yalnız bağlı sahip okur ve reddeder; bu yetki sayaçla birlikte devrolur', async () => {
+    const a = hesap('A').database()
+    const b = hesap('B').database()
+    await sayacYaz()
+    await b.ref(`${liste}/B`).set(oneri())
+    await assertSucceeds(a.ref(liste).get())
+    for (const uid of ['B', 'C', 'X']) {
+      const db = hesap(uid).database()
+      await assertFails(db.ref(liste).get())
+      await assertFails(db.ref(`${liste}/B`).get())
+      await assertFails(db.ref(`${liste}/B`).remove())
+    }
+    await assertSucceeds(b.ref(oda).get())
+    await assertSucceeds(a.ref(`${oda}/sahip`).set('B'))
+    await assertFails(a.ref(liste).get())
+    await assertFails(a.ref(`${liste}/B`).remove())
+    await assertSucceeds(b.ref(liste).get())
+    await assertSucceeds(b.ref(`${liste}/B`).remove())
+  })
+
+  it('kopuk katılımcının önerisi atomik kabul edilebilir ve kabul izi istemcilere açılmaz', async () => {
+    const a = hesap('A').database()
+    const b = hesap('B').database()
+    const sayac = await sayacYaz()
+    await b.ref(`${liste}/B`).set(oneri())
+    await assertFails(a.ref(kabulYolu).set({ uid: 'B', kimlik, baslangic: sayac.baslangic }))
+    await assertFails(a.ref().update(kabul(sayac, { [`${liste}/B`]: oneri({ kimlik: yeniKimlik }) })))
+    await assertFails(a.ref().update(kabul(sayac, { [kabulYolu]: { uid: 'B', kimlik, baslangic: 5 } })))
+    await assertFails(b.ref().update(kabul(sayac)))
+    await assertSucceeds(b.ref(`${oda}/uyeler/B`).remove())
+    await assertSucceeds(a.ref().update(kabul(sayac)))
+    await assertFails(a.ref(kabulYolu).get())
+    await assertFails(b.ref(kabulYolu).get())
+    const yeni = await assertSucceeds(b.ref(`${oda}/sayac`).get())
+    if (yeni.val().toplam_sn !== 1800) throw new Error('Kabul edilen toplam süre sayaca yazılmadı.')
+    await assertSucceeds(a.ref(`${oda}/sayac`).set({ ...yeni.val(), durum: 'duraklatildi', baslangic: ZS }))
+    await assertSucceeds(a.ref().update({ [oda]: null, [liste]: null, [kabulYolu]: null }))
+  })
+
+  it('yenisiyle değiştirilen, iki dakikayı aşan veya önceki tura kalan öneri kabul edilemez', async () => {
+    const a = hesap('A').database()
+    const b = hesap('B').database()
+    const sayac = await sayacYaz()
+    await b.ref(`${liste}/B`).set(oneri())
+    await b.ref(`${liste}/B`).set(oneri({ kimlik: yeniKimlik }))
+    await assertFails(a.ref().update(kabul(sayac)))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(`${liste}/B`).set(oneri({ zaman: Date.now() - 121_000 }))
+    })
+    await assertFails(a.ref().update(kabul(sayac)))
+    await b.ref(`${liste}/B`).set(oneri({ kimlik: yeniKimlik }))
+    const sonraki = await sayacYaz({ surum: 2 })
+    await assertFails(a.ref().update(kabul(sonraki, {
+      [kabulYolu]: { uid: 'B', kimlik: yeniKimlik, baslangic: sonraki.baslangic },
+    })))
+    await assertFails(a.ref(`${oda}/sayac`).remove())
+  })
+
+  it('eski istemci odayı silebilir; kalan öneriler temizlenmeden aynı kodla oda kurulamaz', async () => {
+    const a = hesap('A').database()
+    await sayacYaz()
+    await hesap('B').database().ref(`${liste}/B`).set(oneri())
+    await assertSucceeds(a.ref(oda).remove())
+    const yeniOda = { sahip: 'A', olusturma: ZS, izinli: iz('A') }
+    await assertFails(a.ref(oda).set(yeniOda))
+    await assertFails(a.ref(liste).get())
+    await assertSucceeds(a.ref(liste).remove())
+    await assertSucceeds(a.ref(oda).set(yeniOda))
+  })
+
+  it('sunucu saatine göre biten tur için öneri yazılamaz', async () => {
+    await odaTohumla({
+      ...temelOda(),
+      sayac: sayacOrnegi({ baslangic: Date.now() - 130_000, tur_baslangic: Date.now() - 130_000, kalan_sn: 60 }),
+    })
+    await assertFails(hesap('B').database().ref(`${liste}/B`).set(oneri()))
+  })
+})
+
+describe('RTDB: odadan çıkarma', () => {
+  const oda = `odalar/${KOD}`
+  const atilan = `${oda}/atilan/B`
+  const oneri = `odaSureOnerileri/${KOD}/B`
+  const jeton = `odaJetonlari/${KOD}/B`
+  const cikarma = {
+    [atilan]: ZS,
+    [`${oda}/izinli/u1`]: null,
+    [`${oda}/uyeler/B`]: null,
+    [`${oda}/kopuk/B`]: null,
+    [`${oda}/resim/B`]: null,
+    [oneri]: null,
+    [jeton]: null,
+  }
+
+  beforeEach(async () => {
+    await odaTohumla({ ...temelOda(), resim: { B: 'rabi-07' }, kopuk: { B: 2000 } })
+  })
+
+  it('yalnız bağlı sahip, hedefin oda kayıtlarını ve engeli tek yazımda değiştirir', async () => {
+    const a = hesap('A').database()
+    await assertFails(hesap('B').database().ref().update(cikarma))
+    await assertFails(hesap('A', false).database().ref().update(cikarma))
+    await assertFails(a.ref(atilan).set(ZS))
+    await assertFails(a.ref().update({ ...cikarma, [`${oda}/resim/B`]: 'rabi-07' }))
+    await assertFails(a.ref(`${oda}/atilan/A`).set(ZS))
+    await assertFails(a.ref(`${oda}/atilan/C`).set(ZS))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await c.database().ref(jeton).set({ platform: 'android', fcm: 'f'.repeat(40), ad: 'burak', zaman: 1000 })
+      await c.database().ref(oneri).set({ toplamSn: 1800, surum: 1, zaman: 1000, kimlik: '93aaa9cd-dcd4-4f60-920b-01bc31a152d7' })
+    })
+    const eksik: Ham = { ...cikarma }
+    delete eksik[oneri]
+    await assertFails(a.ref().update(eksik))
+    delete eksik[jeton]
+    await assertFails(a.ref().update({ ...eksik, [oneri]: null }))
+    await assertSucceeds(a.ref().update(cikarma))
+    await assertFails(a.ref(atilan).remove())
+    await assertFails(a.ref(atilan).set(ZS))
+  })
+
+  it('atılan kişi kendi kaydını okur; davet izni, katılım ve oda yazımları oda silinene kadar kapalıdır', async () => {
+    const a = hesap('A').database()
+    const b = hesap('B').database()
+    await assertSucceeds(a.ref().update(cikarma))
+    await assertSucceeds(b.ref(atilan).get())
+    await assertFails(b.ref(`${oda}/atilan`).get())
+    await assertFails(b.ref(`${oda}/atilan/A`).get())
+    await assertFails(b.ref(oda).get())
+    await assertFails(a.ref(`${oda}/izinli/u1`).set('B'))
+    await assertFails(b.ref(`${oda}/uyeler/B`).set({ ad: 'burak', durum: 'calisiyor', katilma: ZS }))
+    await assertFails(b.ref(`${oda}/uyeler/B`).remove())
+    await assertFails(b.ref(`${oda}/kopuk/B`).set(ZS))
+    await assertFails(b.ref(`${oda}/resim/B`).remove())
+    await assertFails(b.ref(jeton).remove())
+    await assertFails(b.ref(oneri).remove())
+    await assertSucceeds(a.ref(oda).remove())
+    await assertSucceeds(a.ref(oda).set({ sahip: 'A', olusturma: ZS, izinli: iz('A') }))
+    await assertSucceeds(a.ref(`${oda}/izinli/u1`).set('B'))
+    await assertSucceeds(b.ref(`${oda}/uyeler/B`).set({ ad: 'burak', durum: 'calisiyor', katilma: ZS }))
+  })
+
+  it('kopuk katılımcı çıkarılabilir; mükerrer izin slotları da aynı yazımda silinir', async () => {
+    const temel = temelOda()
+    await odaTohumla({ ...temel, uyeler: { A: uye('ayse') }, izinli: iz('A', 'B', 'C', 'B'), kopuk: { B: 2000 } })
+    const a = hesap('A').database()
+    await assertFails(a.ref().update(cikarma))
+    await assertSucceeds(a.ref().update({ ...cikarma, [`${oda}/izinli/u3`]: null }))
+  })
+})
+
 describe('RTDB: sahip devri', () => {
   it('sahip bağlı değilken bağlı bir izinli üye devralır', async () => {
     await odaTohumla({ ...temelOda(), uyeler: { B: uye('burak', 'mola', 2000), C: uye('can', 'calisiyor', 3000) } })
