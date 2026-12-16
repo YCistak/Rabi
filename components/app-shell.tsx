@@ -1061,6 +1061,12 @@ function RabiUygulamasi() {
     dibindeyken açılan sekme de dibinden açılıyordu.
   */
   const formAcik = denemeFormu !== null
+  // Formdan dönen sayfa giriş hareketi yapmaz: başlık formdakiyle aynı, kayarsa
+  // üst kısım oynamış görünür. `SayfaGecisi` bunu yalnız kurulurken okuyor.
+  const formdanDonuldu = useRef(false)
+  useEffect(() => {
+    formdanDonuldu.current = formAcik
+  }, [formAcik])
   useYerlesimEtkisi(() => {
     window.scrollTo(0, 0)
   }, [sekme, ekran, formAcik])
@@ -1182,7 +1188,9 @@ function RabiUygulamasi() {
       }}
     />
   ) : denemeFormu !== null ? (
-    <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-[40rem] tablet:px-8">
+    <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-none tablet:pt-[calc(1.75rem+var(--guvenli-ust))] tablet:pr-[calc(var(--ray)+var(--guvenli-sag)+2rem)] tablet:pl-[calc(2rem+var(--guvenli-sol))]">
+      {/* Kenar boşlukları alt ekranlarınkiyle aynı: başlık Denemeler'dekinin tam yerinde dursun. */}
+      <div className="tablet:mx-auto tablet:max-w-[40rem]">
       <YeniDenemeEkrani
         kapatmaRef={denemeKapatmaRef}
         sablonlar={sablonlar}
@@ -1201,6 +1209,7 @@ function RabiUygulamasi() {
         }
         onVazgec={() => setDenemeFormu(null)}
       />
+      </div>
     </div>
   ) : (
   /*
@@ -1266,7 +1275,7 @@ function RabiUygulamasi() {
         key={ekran ?? `sekme:${sekme}`}
         anahtar={ekran ?? `sekme:${sekme}`}
         ileri={ekran !== null}
-        sabit={genelTest !== null}
+        sabit={genelTest !== null || formdanDonuldu.current}
         yavas={tanitim.tanitimdaMi}
         sure={tanitim.animasyon.gecisMs}
         genis={GENIS_SAYFALAR.has(ekran ?? `sekme:${sekme}`)}

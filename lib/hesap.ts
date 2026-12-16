@@ -24,15 +24,6 @@ export function net(dogru: number, yanlis: number, yanlisKatsayi = 4): number {
   return yuvarla(dogru - yanlis / yanlisKatsayi)
 }
 
-/**
- * Şablonun yanlış cezasını okunur biçimde yazar: "4 yanlış 1 doğruyu götürür".
- * Katsayı 0 veya altındaysa net = doğru olur, yani yanlışın cezası yoktur.
- */
-export function katsayiYaz(yanlisKatsayi: number): string {
-  if (yanlisKatsayi <= 0) return 'yanlış net düşürmez'
-  return `${netYaz(yanlisKatsayi, yanlisKatsayi % 1 === 0 ? 0 : 2)} yanlış 1 doğruyu götürür`
-}
-
 /** Netleri "12,25" gibi Türkçe biçimde yazar. */
 export function netYaz(deger: number, basamak = 2): string {
   return deger.toLocaleString('tr-TR', {

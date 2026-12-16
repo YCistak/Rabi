@@ -2,15 +2,15 @@
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
-import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Etiket, GeriBaglami, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
 import {
   EklemeFormu,
   FotografDugmeleri,
   useYanlisSoruEkleme,
 } from '@/components/yanlis-soru-ekle'
 import { useGeriKatmani } from '@/lib/geri'
-import { katsayiYaz, net, netYaz, sonucGecerliMi } from '@/lib/hesap'
-import { ALAN_KISA_ADI, secilebilirSablonlar, toplamSoru } from '@/lib/sablonlar'
+import { net, netYaz, sonucGecerliMi } from '@/lib/hesap'
+import { ALAN_KISA_ADI, secilebilirSablonlar } from '@/lib/sablonlar'
 import {
   alanGerekir,
   hazirSeviyeSablonu,
@@ -688,6 +688,8 @@ export function YeniDenemeEkrani({
     else onVazgec()
   }
   useImperativeHandle(kapatmaRef, () => ({ vazgec, onayGerekli: girildi }))
+  // Başlık düğmeyi kendisi çiziyor; kabuğun yedek düğmesi formda yok.
+  const geriBaglami = { geri: vazgec, sahiplen: () => () => {} }
 
   const kaydet = () => {
     if (hataliDers || bosMu || !tarihGecerli) return
@@ -727,20 +729,16 @@ export function YeniDenemeEkrani({
   return (
     <div className="overflow-x-clip">
       {vazgecOnayi.pencere}
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            {duzenlenen ? 'Denemeyi Düzenle' : 'Yeni Deneme'}
-          </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {sablon.ad} · {toplamSoru(sablon)} soru · {katsayiYaz(sablon.yanlisKatsayi)}
-          </p>
-        </div>
-        <Buton bicim="hayalet" boy="simge" onClick={vazgec} aria-label="Vazgeç">
-          <X size={20} />
-        </Buton>
-      </div>
+      {/* Denemeler ekranının başlığıyla birebir aynı (kullanıcı istedi,
+          2026-12-16): form açılınca üst kısım yerinde durur, yalnız altı
+          değişir. Geri, Vazgeç gibi girilmiş bir şey varsa soruyor. */}
+      <GeriBaglami.Provider value={geriBaglami}>
+        <BaslikSatiri arac="deneme" baslik="Denemeler" />
+      </GeriBaglami.Provider>
 
+      {/* Dolgu `backwards`: `both` kalırsa içerideki `fixed` katmanlar ekrana
+          değil bu kutuya göre konumlanır (`globals.css`, `.sayfa-girisi`). */}
+      <div className="alt-pencere-girisi" style={{ animationFillMode: 'backwards' }}>
       {!duzenlenen && (
         <div className="mb-4">
           <Etiket>Deneme türü</Etiket>
@@ -1073,6 +1071,7 @@ export function YeniDenemeEkrani({
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }
