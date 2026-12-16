@@ -40,7 +40,7 @@
     "firebase": "^12.19.0",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.16.0",
-    "next": "16.4.5",
+    "next": "16.5.2",
     "onnxruntime-web": "1.30.0",
     "react": "^19",
     "react-dom": "^19",
