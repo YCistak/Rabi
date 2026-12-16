@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, ChevronRight, ChevronUp, Search, X } from 'lucide-react'
+import { Check, ChevronRight, ChevronUp, Layers, PenLine, Search, X } from 'lucide-react'
 import type { Hedef, PuanTuru } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
 import {
@@ -20,10 +20,9 @@ import {
   universiteBul,
   universiteProgramlari,
   type Program,
-  type ProgramKumesi,
   type Universite,
 } from '@/lib/hedef-katalog'
-import { cokCalismaSiniri, yakinlik, type NetDurumu, type Yakinlik } from '@/lib/hedef-net'
+import { kapsamYaz, tahminiSira, type NetDurumu } from '@/lib/hedef-net'
 import { useGeriKatmani } from '@/lib/geri'
 import { cn } from '@/lib/utils'
 import { Anahtar, Buton } from '@/components/ui'
@@ -32,27 +31,19 @@ import { BilgiDugmesi } from '@/components/hedef/bilgi'
 import { Katla, KatlaVeKaldir, useSayfaKaydir } from '@/components/hedef/katla'
 import { PUAN_TURU_ADI } from '@/components/hedef/kart'
 
-/** Grup kapalıyken kaç satır görünüyor; düz listede kaçar kaçar açılıyor. */
-const GRUP_SATIRI = 3
+/** Liste kaçar kaçar açılıyor; çoğu öğrenci ilk ekrandan seçiyor. */
 const DUZ_SATIR = 20
 /** Bölüm ve üniversite sonuçları alt alta; ikincisi ekranın çok altında kalmasın. */
 const ARAMA_SATIRI = 8
-
-const GRUPLAR: { id: Yakinlik; baslik: string }[] = [
-  { id: 'cok-calis', baslik: 'Çok çalışman gerek' },
-  { id: 'calis', baslik: 'Çalışman gerek' },
-  { id: 'yetiyor', baslik: 'Şu an gidebilirsin' },
-]
 
 /** Listenin neye göre kurulduğu: bir bölümü açan üniversiteler ya da tersi. */
 type Secenek = { tur: 'bolum'; ad: string } | { tur: 'universite'; universite: Universite }
 
 
 /**
- * Hedef seçme: tek arama kutusu, sonra üniversiteler öğrencinin sırasına göre
- * üç grupta ve "+68.802 sıra" diye (kullanıcı seçti, 2026-12-16). Denemesi
- * olmayanda karşılaştıracak sıra yok; gruplar yerine başarı sırasına göre düz
- * liste (kullanıcı istedi).
+ * Hedef seçme: tek arama kutusu, altında en iyi sıradan en kötüye tek liste. Sağda
+ * üniversitenin kaç sırayla aldığı yazar; öğrenciye uzaklığı ve "çok çalışman gerek"
+ * grupları vardı, kullanıcı kaldırttı (2026-12-16).
  *
  * Satırda yalnız üniversitenin adı var; şehir ve program türü dokununca açılıyor
  * (kullanıcı istedi). Açılan satır tek başına kalıyor, diğerleri katlanıyor.
@@ -60,7 +51,6 @@ type Secenek = { tur: 'bolum'; ad: string } | { tur: 'universite'; universite: U
 export function HedefSecimi({
   hedef,
   alan,
-  siram,
   durum,
   onSec,
   onElle,
@@ -68,7 +58,6 @@ export function HedefSecimi({
 }: {
   hedef: Hedef | null
   alan: PuanTuru | null
-  siram: number | null
   durum: NetDurumu | null
   onSec: (hedef: Hedef) => void
   onElle: () => void
@@ -87,7 +76,6 @@ export function HedefSecimi({
   */
   const [alanDisi, setAlanDisi] = useState(false)
   const suzgec = alanDisi ? null : alan
-  const [acikGruplar, setAcikGruplar] = useState<readonly string[]>([])
   const [duzSinir, setDuzSinir] = useState(DUZ_SATIR)
   const [secili, setSecili] = useState<string | null>(null)
 
@@ -113,7 +101,6 @@ export function HedefSecimi({
   const sec = (yeni: Secenek | null) => {
     setSecenek(yeni)
     setSorgu('')
-    setAcikGruplar([])
     listeyiSifirla()
   }
 
@@ -131,38 +118,10 @@ export function HedefSecimi({
       ? bolumuAcanlar(secenek.ad, suzgec)
       : universiteProgramlari(secenek.universite, suzgec)
   }, [secenek, suzgec])
-  const programlar = useMemo(() => programAra(hepsi, sorgu), [hepsi, sorgu])
-
-  const sinir = useMemo(() => (durum ? cokCalismaSiniri(durum) : 0), [durum])
-  const siraVar = durum !== null && siram !== null && alan !== null
-  const alanim = siraVar ? programlar.filter((p) => p.bolum.puanTuru === alan) : []
-  // Öğrencinin sırası yalnız kendi puan türünde; alan dışı programla karşılaştırılmıyor.
-  const duz = siraVar ? programlar.filter((p) => p.bolum.puanTuru !== alan) : programlar
-
-  const satirlar = (grup: string, kumeler: ProgramKumesi[]) =>
-    kumeler.map((kume) => {
-      const id = `${grup}|${kume.id}`
-      return (
-        <Katla key={id} etiket="li" acik={secili === null || secili === id}>
-          <ProgramSatiri
-            programlar={kume.programlar}
-            // Öğrencinin sırası yalnız kendi puan türünde karşılaştırılabiliyor.
-            siram={grup === 'duz' ? null : siram}
-            universiteSecili={secenek?.tur === 'universite'}
-            turYaz={suzgec === null}
-            acik={secili === id}
-            onAc={() => ac(id)}
-            onKapat={kapat}
-            onSec={onSec}
-          />
-        </Katla>
-      )
-    })
-
-  const grupGorunur = (grup: string) => secili === null || secili.startsWith(`${grup}|`)
-  const birim = secenek?.tur === 'universite' ? 'bölüm' : 'üniversite'
-  const topla = (liste: Program[]) => programlariTopla(liste, secenek?.tur ?? 'bolum')
-  const duzKumeler = topla(duz)
+  const kumeler = useMemo(
+    () => programlariTopla(programAra(hepsi, sorgu), secenek?.tur ?? 'bolum'),
+    [hepsi, sorgu, secenek],
+  )
 
   const ipucu =
     secenek === null
@@ -176,8 +135,7 @@ export function HedefSecimi({
   const sonucYok =
     secenek === null
       ? !aramaBos && bolumler.length + universiteler.length === 0
-      : programlar.length === 0
-  const karsilastirma = alanim.length > 0 && siram !== null
+      : kumeler.length === 0
 
   return (
     // Katlanırken tarayıcı kaydırmayı kendi kafasına göre düzeltmesin; kaydırma bizde.
@@ -223,13 +181,61 @@ export function HedefSecimi({
                 : 'Bu aramaya uyan bir yer bulamadım.'}
           </p>
         )}
-        {karsilastirma && (
-          <div className="mt-3 flex items-center justify-between text-[13.5px] font-semibold text-muted-foreground">
-            <p>
-              Tahminî sıran <strong className="rakam text-foreground">~{siraYaz(siram)}</strong>
-            </p>
-            <BilgiDugmesi onClick={onBilgi} className="-my-1.5 -mr-1.5" />
-          </div>
+        {secenek === null && (
+          <button
+            type="button"
+            onClick={onElle}
+            className="mt-2.5 flex min-h-12 w-full items-center gap-2.5 rounded-2xl bg-primary-soft px-3.5 py-2 text-left text-[13.5px] font-extrabold text-primary transition active:opacity-70"
+          >
+            <PenLine size={18} strokeWidth={2.4} aria-hidden className="shrink-0" />
+            <span className="min-w-0 flex-1">Bölümüm listede yok, kendim yazayım</span>
+          </button>
+        )}
+        {/* Alanını seçmemiş öğrenciye liste zaten açık; tek bölümün listesinde de
+            süzülecek başka alan yok. */}
+        {alan !== null && secenek?.tur !== 'bolum' && (
+          <Katla acik={secili === null}>
+            <div className="pt-2.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={alanDisi}
+                onClick={() => {
+                  setAlanDisi((a) => !a)
+                  listeyiSifirla()
+                }}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left transition active:opacity-80',
+                  alanDisi ? 'border-primary bg-primary-soft' : 'border-input bg-background',
+                )}
+              >
+                <span
+                  className={cn(
+                    'grid size-9 shrink-0 place-items-center rounded-xl transition',
+                    alanDisi ? 'bg-primary-derin text-white' : 'bg-muted text-foreground',
+                  )}
+                >
+                  <Layers size={18} strokeWidth={2.4} aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] leading-tight font-extrabold">
+                    Alanım dışındakileri de göster
+                  </span>
+                  <span className="mt-0.5 block text-[12.5px] font-semibold text-muted-foreground">
+                    {alanDisi ? 'Açık, bütün alanlar' : `Kapalı, yalnız ${PUAN_TURU_ADI[alan]}`}
+                  </span>
+                </span>
+                <Anahtar acik={alanDisi} belirgin />
+              </button>
+            </div>
+          </Katla>
+        )}
+        {secenek !== null && durum !== null && (
+          <p className="mt-3 text-[13.5px] font-semibold text-muted-foreground">
+            Tahminî sıran{' '}
+            <strong className="rakam text-foreground">~{siraYaz(tahminiSira(durum))}</strong>
+            {durum.kapsam !== 'ikisi' && ` (${kapsamYaz(durum.kapsam, durum.tur)})`}
+          </p>
         )}
       </section>
 
@@ -252,85 +258,33 @@ export function HedefSecimi({
         </Grup>
       )}
 
-      {siram !== null &&
-        GRUPLAR.map(({ id, baslik }) => {
-          const kumeler = topla(
-            alanim.filter((p) => yakinlik(p.bolum.basariSirasi, siram, sinir) === id),
-          )
-          if (kumeler.length === 0) return null
-          // Arama zaten daraltıyor; aranan satır "Hepsini göster"in ardında kalmasın.
-          const hepsiAcik =
-            !aramaBos || acikGruplar.includes(id) || kumeler.length <= GRUP_SATIRI + 1
-          return (
-            <Katla key={id} acik={grupGorunur(id)}>
-              <Grup baslik={baslik} sag={`${kumeler.length} ${birim}`}>
-                {satirlar(id, hepsiAcik ? kumeler : kumeler.slice(0, GRUP_SATIRI))}
-                {!hepsiAcik && (
-                  <Katla etiket="li" acik={secili === null}>
-                    <DahaDugmesi onClick={() => setAcikGruplar((o) => [...o, id])}>
-                      Hepsini göster
-                    </DahaDugmesi>
-                  </Katla>
-                )}
-              </Grup>
+      {kumeler.length > 0 && (
+        <Grup
+          baslik={secenek?.tur === 'universite' ? 'Bölümünü seç' : 'Üniversiteni seç'}
+          sag={<BilgiDugmesi onClick={onBilgi} className="-my-1.5 -mr-1.5" />}
+        >
+          {kumeler.slice(0, duzSinir).map(({ id, programlar }) => (
+            <Katla key={id} etiket="li" acik={secili === null || secili === id}>
+              <ProgramSatiri
+                programlar={programlar}
+                universiteSecili={secenek?.tur === 'universite'}
+                turYaz={suzgec === null}
+                acik={secili === id}
+                onAc={() => ac(id)}
+                onKapat={kapat}
+                onSec={onSec}
+              />
             </Katla>
-          )
-        })}
-
-      {duzKumeler.length > 0 && (
-        <Katla acik={grupGorunur('duz')}>
-          <Grup
-            baslik={
-              karsilastirma
-                ? 'Alanın dışında'
-                : secenek?.tur === 'universite'
-                  ? 'Bölümünü seç'
-                  : 'Üniversiteni seç'
-            }
-            sag={<BilgiDugmesi onClick={onBilgi} className="-my-1.5 -mr-1.5" />}
-          >
-            {satirlar('duz', duzKumeler.slice(0, duzSinir))}
-            {duzKumeler.length > duzSinir && (
-              <Katla etiket="li" acik={secili === null}>
-                <DahaDugmesi onClick={() => setDuzSinir((n) => n + DUZ_SATIR)}>
-                  Daha fazla göster
-                </DahaDugmesi>
-              </Katla>
-            )}
-          </Grup>
-        </Katla>
+          ))}
+          {kumeler.length > duzSinir && (
+            <Katla etiket="li" acik={secili === null}>
+              <DahaDugmesi onClick={() => setDuzSinir((n) => n + DUZ_SATIR)}>
+                Daha fazla göster
+              </DahaDugmesi>
+            </Katla>
+          )}
+        </Grup>
       )}
-
-      <Katla acik={secili === null}>
-        <div className="pt-3">
-          <div className="golge-kart divide-y divide-border overflow-hidden rounded-[20px] bg-card text-card-foreground">
-            {/* Anahtar yalnız süzgeç varken: alanını seçmemiş öğrenciye liste zaten açık. */}
-            {alan !== null && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={alanDisi}
-                onClick={() => {
-                  setAlanDisi((a) => !a)
-                  listeyiSifirla()
-                }}
-                className="flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left text-[14.5px] font-bold transition active:bg-muted"
-              >
-                <span className="min-w-0 flex-1">Alanım dışındakileri de göster</span>
-                <Anahtar acik={alanDisi} />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onElle}
-              className="flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left text-[14.5px] font-bold transition active:bg-muted"
-            >
-              <span className="min-w-0 flex-1">Bölümüm listede yok, kendim yazayım</span>
-              <ChevronRight size={16} aria-hidden className="shrink-0 text-muted-foreground/70" />
-            </button>
-          </div>
-        </div>
-      </Katla>
     </div>
   )
 }
@@ -397,7 +351,6 @@ function DahaDugmesi({ onClick, children }: { onClick: () => void; children: Rea
  */
 function ProgramSatiri({
   programlar,
-  siram,
   universiteSecili,
   turYaz,
   acik,
@@ -405,10 +358,8 @@ function ProgramSatiri({
   onKapat,
   onSec,
 }: {
-  /** Aynı üniversitenin (ya da bölümün) bu gruba düşen türleri; en az bir tane. */
+  /** Aynı üniversitenin (ya da bölümün) türleri, sırası iyi olan önde; en az bir tane. */
   programlar: Program[]
-  /** Öğrencinin sırası; karşılaştırılamıyorsa `null`, o zaman programın sırası yazar. */
-  siram: number | null
   universiteSecili: boolean
   turYaz: boolean
   acik: boolean
@@ -419,7 +370,6 @@ function ProgramSatiri({
   const [secim, setSecim] = useState(0)
   const program = programlar[secim] ?? programlar[0]
   const { universite, bolum } = program
-  const fark = siram === null ? null : siram - bolum.basariSirasi
 
   return (
     <div className="border-t border-border">
@@ -432,17 +382,8 @@ function ProgramSatiri({
         <span className="min-w-0 flex-1 text-[14.5px] leading-tight font-extrabold">
           {universiteSecili ? bolumKoku(bolum.ad) : universite.ad}
         </span>
-        <span
-          className={cn(
-            'rakam shrink-0 text-[14.5px] font-extrabold',
-            fark !== null && (fark <= 0 ? 'text-success' : 'text-primary'),
-          )}
-        >
-          {fark === null
-            ? siraYaz(bolum.basariSirasi)
-            : fark <= 0
-              ? 'Sıran yetiyor'
-              : `+${siraYaz(fark)} sıra`}
+        <span className="rakam shrink-0 text-[14.5px] font-extrabold">
+          {siraYaz(bolum.basariSirasi)}
         </span>
       </button>
       <KatlaVeKaldir acik={acik}>

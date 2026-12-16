@@ -64,6 +64,7 @@ export function AnaSayfa({
   devamsizlik,
   hedef,
   guncelSiralama,
+  siralamaNotu,
   bekleyenYanlis,
   sonDenemeTarihi,
   ozetHazir,
@@ -85,6 +86,8 @@ export function AnaSayfa({
   hedef: Hedef | null
   /** Son denemelerden çıkan tahmini sıralama; deneme yoksa null. */
   guncelSiralama: number | null
+  /** Sıra tek oturuma dayanıyorsa "TYT'ye göre"; iki oturum da varsa `null`. */
+  siralamaNotu: string | null
   /** Yanlış soru bankasında henüz çözülmemiş soru sayısı — günün hâli kartı için. */
   bekleyenYanlis: number
   /** En yeni denemenin tarihi; yoksa null. Günün hâli kartı için. */
@@ -268,7 +271,7 @@ export function AnaSayfa({
           özeti kartın içine, geri sayımın altına giriyor: ikisi de aynı soruya
           bakıyor, ayrı kartlarda dururken aralarındaki bağ kayboluyordu. */}
       <GeriSayim tarih={tarih} sinif={ayarlar.buYilSinif} kahraman>
-        <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} onAc={() => onKartAc('hedef')} />
+        <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} siralamaNotu={siralamaNotu} onAc={() => onKartAc('hedef')} />
       </GeriSayim>
 
       {/* Günlük hedef. Yedi günlük seri buranın altında, ayrı kart değil: seri
@@ -617,10 +620,13 @@ function OzetBekliyor({ tarih, yetersiz }: { tarih: string; yetersiz: boolean })
 function HedefOzeti({
   hedef,
   guncelSiralama,
+  siralamaNotu,
   onAc,
 }: {
   hedef: Hedef | null
   guncelSiralama: number | null
+  /** Sıra tek oturuma dayanıyorsa "TYT'ye göre"; iki oturum da varsa `null`. */
+  siralamaNotu: string | null
   onAc: () => void
 }) {
   const uzaklik =
@@ -671,7 +677,7 @@ function HedefOzeti({
             <>
               <span className="block text-[13px] font-extrabold text-success">Hedefindesin</span>
               <span className="block text-[10.5px] font-semibold text-muted-foreground">
-                tahmini sıralamana göre
+                {siralamaNotu ?? 'tahmini sıralamana göre'}
               </span>
             </>
           ) : (
@@ -680,7 +686,7 @@ function HedefOzeti({
                 {siraYaz(uzaklik)}
               </span>
               <span className="block text-[10.5px] font-semibold text-muted-foreground">
-                sıra uzakta
+                {siralamaNotu ? `sıra, ${siralamaNotu}` : 'sıra uzakta'}
               </span>
             </>
           )}

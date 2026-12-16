@@ -430,13 +430,14 @@ export function Deger({
  *
  * `button` değil `span`: her kullanıldığı yerde satırın tamamı zaten
  * tıklanabilir ve anahtarı ayrıca düğme yapmak, düğme içinde düğme demekti.
+ * `belirgin`: kapalıyken de göze çarpsın (beyaz kartta soluk kalıyordu).
  */
-export function Anahtar({ acik }: { acik: boolean }) {
+export function Anahtar({ acik, belirgin = false }: { acik: boolean; belirgin?: boolean }) {
   return (
     <span
       className={cn(
         'relative h-[27px] w-[46px] shrink-0 rounded-full transition',
-        acik ? 'bg-primary-dolu' : 'bg-muted',
+        acik ? 'bg-primary-dolu' : belirgin ? 'bg-muted-foreground/45' : 'bg-muted',
       )}
     >
       <span

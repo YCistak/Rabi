@@ -68,8 +68,12 @@ function Pencere({ onKapat }: { onKapat: () => void }) {
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           Senin sıran, kalan net ve taban puan <strong className="text-foreground">tahmindir</strong>.
-          Sıranı son denemelerinden hesaplıyorum; eksik neti derslerine, her derste ne kadar yolun
-          kaldığına göre paylaştırıyorum.
+          Sıranı son TYT ve AYT denemenden (Dil'de YDT) hesaplıyorum; eksik neti derslerine, her
+          derste ne kadar yolun kaldığına göre paylaştırıyorum.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Yalnız birini girdiysen ötekinde de aynı seviyede olduğunu varsayıyorum. Seviye tespit
+          sınavı sıralamaya katılmaz.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           Üniversitelerin yanındaki sıra, {KATALOG_VERI_YILI} yılında yerleşenlerin başarı sırası.

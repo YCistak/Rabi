@@ -4,7 +4,13 @@ import type { Hedef, PuanTuru } from '@/lib/types'
 import { geriSayim } from '@/lib/sinav-tarihi'
 import { siraYaz } from '@/lib/siralama'
 import { KATALOG_VERI_YILI, bolumBul, universiteBul } from '@/lib/hedef-katalog'
-import { eksikOturum, haftalikNet, hedefNeti, type NetDurumu } from '@/lib/hedef-net'
+import {
+  hedefNeti,
+  kapsamYaz,
+  tahminiSira,
+  type NetDurumu,
+  type OturumNeti,
+} from '@/lib/hedef-net'
 import { Buton } from '@/components/ui'
 import { BilgiDugmesi } from '@/components/hedef/bilgi'
 import { Rabi } from '@/components/maskot/rabi'
@@ -17,19 +23,15 @@ export const PUAN_TURU_ADI: Record<PuanTuru, string> = {
   dil: 'Dil',
 }
 
-const OTURUM_ADI = { tyt: 'TYT', ayt: 'AYT', ydt: 'YDT' } as const
-
 /**
- * Hedef Kartı: kazanılacak üniversitenin öğrenci kartı, altında dört kutu
- * (kullanıcı seçti, 2026-12-16). Eskiden yalnızca "174.993 sıra uzaktasın"
- * yazıyordu; öğrencinin elinde tutabildiği ölçü net, o yüzden kart sırayı nete
- * çeviriyor.
+ * Hedef Kartı: kazanılacak üniversitenin öğrenci kartı. Beş bilgi veriyor (kullanıcı
+ * istedi, 2026-12-16): TYT'de ve AYT'de kaç net artmalı, hedef sıra, şu anki sıra,
+ * kalan süre. Denemesi olmayan oturumun neti yazılmıyor.
  */
 export function HedefKarti({
   hedef,
   ad,
   alan,
-  siram,
   durum,
   bugunIso,
   sinif,
@@ -40,7 +42,6 @@ export function HedefKarti({
   ad: string
   /** Öğrencinin kendi alanı; tahminî sıra yalnız bu puan türünde geçerli. */
   alan: PuanTuru | null
-  siram: number | null
   durum: NetDurumu | null
   bugunIso: string
   sinif: number
@@ -52,9 +53,7 @@ export function HedefKarti({
   const sayim = geriSayim(bugunIso, sinif)
   const hedefSira = hedef.basariSirasi
 
-  const kalan = kalanHesapla({ hedef, alan, siram, durum })
-  // Haftalık net yoksa (son iki hafta, hesap tutmuyor, sıra yetiyor) kutu farkı yazıyor.
-  const haftalik = kalan.tur === 'net' ? haftalikNet(kalan.eksik, sayim.kalanGun) : null
+  const kalan = kalanHesapla({ hedef, alan, durum })
 
   return (
     <div className="space-y-3">
@@ -94,8 +93,13 @@ export function HedefKarti({
       </section>
 
       <div className="grid grid-cols-2 gap-3">
-        {kalan.tur !== 'not' && (
-          <Kutu etiket="Şu anki sıran" deger={`~${siraYaz(kalan.siram)}`} alt="son denemene göre" />
+        {kalan.tur === 'net' && (
+          <Kutu
+            etiket="Şu anki sıran"
+            deger={`~${siraYaz(kalan.siram)}`}
+            alt={kalan.kapsam}
+            ton={kalan.yetiyor ? 'text-success' : undefined}
+          />
         )}
         {hedefSira !== null && (
           <Kutu
@@ -113,21 +117,9 @@ export function HedefKarti({
           etiket="Kalan süre"
           deger={sayim.kalanGun === 0 ? 'Bugün' : `${sayim.kalanGun} gün`}
           alt={sayim.kalanGun >= 7 ? `${Math.floor(sayim.kalanGun / 7)} hafta` : undefined}
-          className={hedefSira === null ? 'col-span-2' : undefined}
+          // Kutu sayısı tek kalınca satırı doldursun.
+          className={kalan.tur === 'net' || hedefSira === null ? 'col-span-2' : undefined}
         />
-        {kalan.tur !== 'not' &&
-          (haftalik !== null ? (
-            <Kutu
-              etiket="Haftada"
-              deger={`+${haftalik.toLocaleString('tr-TR')} net`}
-              alt="artarsan yetişiyorsun"
-              ton="text-primary"
-            />
-          ) : kalan.tur === 'yetiyor' ? (
-            <Kutu etiket="Öndesin" deger={siraYaz(kalan.fark)} alt="sıra" ton="text-success" />
-          ) : (
-            <Kutu etiket="Aradaki fark" deger={siraYaz(kalan.fark)} alt="sıra" ton="text-primary" />
-          ))}
       </div>
     </div>
   )
@@ -135,20 +127,23 @@ export function HedefKarti({
 
 type Kalan =
   | { tur: 'not'; baslik: string; metin: string; denemeEkle?: boolean }
-  | { tur: 'yetiyor'; siram: number; fark: number }
-  | { tur: 'sira'; siram: number; fark: number; diplomaYok: boolean }
-  | { tur: 'net'; siram: number; fark: number; simdi: number; eksik: number }
+  | {
+      tur: 'net'
+      siram: number
+      kapsam: string
+      oturumlar: OturumNeti[]
+      yetiyor: boolean
+      not: string | null
+    }
 
 /** Kartın alt bölümünde ne yazacağı; hesap kurulamıyorsa neyin eksik olduğu. */
 function kalanHesapla({
   hedef,
   alan,
-  siram,
   durum,
 }: {
   hedef: Hedef
   alan: PuanTuru | null
-  siram: number | null
   durum: NetDurumu | null
 }): Kalan {
   if (hedef.basariSirasi === null) {
@@ -172,30 +167,33 @@ function kalanHesapla({
       metin: `Sıranı ${PUAN_TURU_ADI[alan]} için hesaplıyorum, bu bölümle karşılaştıramam.`,
     }
   }
-  if (durum === null || siram === null) {
+  const ikinci = alan === 'dil' ? 'YDT' : 'AYT'
+  if (durum === null) {
     return {
       tur: 'not',
       baslik: 'Ne kadar kaldığını görelim',
-      metin: 'Bir deneme ekle, sıranı hesaplayayım.',
+      metin: `TYT ya da ${ikinci} denemesi ekle, sıranı hesaplayayım. Seviye tespit sınavı sıralamaya katılmaz.`,
       denemeEkle: true,
     }
   }
-  const fark = siram - hedef.basariSirasi
-  if (fark <= 0) return { tur: 'yetiyor', siram, fark: -fark }
-
-  // Bir oturumun netleri sıfır sayılmışsa sıra da net de gerçeğin çok uzağında.
-  const eksik = eksikOturum(durum)
-  if (eksik !== null) {
-    return {
-      tur: 'not',
-      baslik: `${OTURUM_ADI[eksik]} denemen eksik`,
-      metin: `Bir ${OTURUM_ADI[eksik]} denemesi ekle, kaç net kaldığını yazayım.`,
-      denemeEkle: true,
-    }
+  const siram = tahminiSira(durum)
+  const { oturumlar, ulasilir } = hedefNeti(durum, hedef.basariSirasi)
+  return {
+    tur: 'net',
+    siram,
+    kapsam: kapsamYaz(durum.kapsam, alan),
+    oturumlar,
+    yetiyor: siram <= hedef.basariSirasi,
+    // Tek not: sayıyı en çok değiştirecek eksik önce.
+    not:
+      durum.kapsam !== 'ikisi'
+        ? `${durum.kapsam === 'tyt' ? ikinci : 'TYT'} denemesi ekleyince onun netini de yazarım.`
+        : durum.obp === null
+          ? 'Diploma notunu girersen daha az net gerekebilir.'
+          : ulasilir
+            ? null
+            : 'Bu sıra için neredeyse bütün soruları doğru yapman gerekiyor.',
   }
-  const net = hedefNeti(durum, hedef.basariSirasi)
-  if (net === null) return { tur: 'sira', siram, fark, diplomaYok: durum.obp === null }
-  return { tur: 'net', siram, fark, simdi: net.simdi, eksik: net.eksik }
 }
 
 function KalanBolumu({
@@ -207,72 +205,77 @@ function KalanBolumu({
   onDenemeEkle: () => void
   onBilgi: () => void
 }) {
-  if (kalan.tur === 'not') {
-    return (
-      <>
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[14.5px] font-extrabold">{kalan.baslik}</p>
-          <BilgiDugmesi onClick={onBilgi} className="-my-1.5 -mr-2" />
-        </div>
-        <p className="mt-0.5 text-[13px] font-semibold text-muted-foreground">{kalan.metin}</p>
-        {kalan.denemeEkle && (
-          <Buton className="mt-3 w-full" onClick={onDenemeEkle}>
-            Deneme ekle
-          </Buton>
-        )}
-      </>
-    )
-  }
-
-  // Yazılan üç sayı birbirini tutsun: gereken, yuvarlanmış ikisinin toplamı.
-  const simdi = kalan.tur === 'net' ? Math.round(kalan.simdi) : 0
-  const eksik = kalan.tur === 'net' ? Math.max(1, Math.round(kalan.eksik)) : 0
-
+  const baslik =
+    kalan.tur === 'not'
+      ? kalan.baslik
+      : kalan.yetiyor
+        ? 'Tahminî sıran bu karta yetiyor'
+        : 'Bu kartı almak için'
   return (
     <>
       <div className="flex items-center justify-between gap-2">
         <p
           className={cn(
-            'rakam text-[14.5px] font-extrabold',
-            kalan.tur === 'yetiyor' && 'text-success',
+            'text-[14.5px] font-extrabold',
+            kalan.tur === 'net' && kalan.yetiyor && 'text-success',
           )}
         >
-          {kalan.tur === 'net'
-            ? `Bu kartı almana ~${eksik} net kaldı`
-            : kalan.tur === 'sira'
-              ? `Bu kartı almana ~${siraYaz(kalan.fark)} sıra kaldı`
-              : 'Tahminî sıran bu karta yetiyor'}
+          {baslik}
         </p>
         <BilgiDugmesi onClick={onBilgi} className="-my-1.5 -mr-2" />
       </div>
-      {kalan.tur === 'sira' ? (
-        <p className="mt-0.5 text-[13px] font-semibold text-muted-foreground">
-          {kalan.diplomaYok
-            ? 'Diploma notunu girersen kaç net kaldığını da hesaplarım.'
-            : 'Yeni deneme ekledikçe bu sayıyı güncellerim.'}
-        </p>
+      {kalan.tur === 'not' ? (
+        <>
+          <p className="mt-0.5 text-[13px] font-semibold text-muted-foreground">{kalan.metin}</p>
+          {kalan.denemeEkle && (
+            <Buton className="mt-3 w-full" onClick={onDenemeEkle}>
+              Deneme ekle
+            </Buton>
+          )}
+        </>
       ) : (
         <>
-          <div aria-hidden className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-muted">
-            <div
-              className={cn(
-                'h-full rounded-full',
-                kalan.tur === 'net' ? 'bg-primary-dolu' : 'bg-success-dolu',
-              )}
-              style={{
-                width: kalan.tur === 'net' ? `${(simdi / (simdi + eksik)) * 100}%` : '100%',
-              }}
-            />
+          <div className="mt-2 space-y-3.5">
+            {kalan.oturumlar.map((o) => (
+              <OturumCubugu key={o.ad} oturum={o} yetiyor={kalan.yetiyor} />
+            ))}
           </div>
-          {kalan.tur === 'net' && (
-            <div className="rakam mt-1.5 flex justify-between text-[12.5px] font-bold text-muted-foreground">
-              <span>{simdi} net</span>
-              <span>~{simdi + eksik} net</span>
-            </div>
+          {kalan.not && (
+            <p className="mt-3 text-[12.5px] font-semibold text-muted-foreground">{kalan.not}</p>
           )}
         </>
       )}
     </>
+  )
+}
+
+/** "TYT netini ~18 artır" ve altında şimdiki netten gereken nete çubuk. */
+function OturumCubugu({ oturum, yetiyor }: { oturum: OturumNeti; yetiyor: boolean }) {
+  // Yazılan üç sayı birbirini tutsun: eksik, yuvarlanmış ikisinin farkı. Tersi
+  // (toplamı almak) 120 soruluk TYT'de "Gereken 121" yazdırıyordu.
+  const simdi = Math.round(oturum.simdi)
+  const eksik = yetiyor ? 0 : Math.max(1, Math.round(oturum.simdi + oturum.eksik) - simdi)
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-[13.5px] font-bold">
+          {yetiyor ? `${oturum.ad} netin yeterli` : `${oturum.ad} netini artır`}
+        </p>
+        {!yetiyor && (
+          <p className="rakam text-[19px] leading-none font-black text-primary">~{eksik} net</p>
+        )}
+      </div>
+      <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn('h-full rounded-full', yetiyor ? 'bg-success-dolu' : 'bg-primary-dolu')}
+          style={{ width: `${yetiyor ? 100 : Math.max(0, (simdi / (simdi + eksik)) * 100)}%` }}
+        />
+      </div>
+      <div className="rakam mt-1 flex justify-between text-[12.5px] font-bold text-muted-foreground">
+        <span>Şu an {simdi}</span>
+        {!yetiyor && <span>Gereken ~{simdi + eksik}</span>}
+      </div>
+    </div>
   )
 }
 

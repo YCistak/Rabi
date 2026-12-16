@@ -4,6 +4,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
 - **Şablon kimlikleri kayıt anahtarıdır** (`lib/sablonlar.ts`): deneme `sablonId` ile
   şablonuna bağlı. Seviye tespitin 9. sınıf şablonu bu yüzden hâlâ `okul`.
+- **Seviye tespit sıralama tahminine girmez** (kullanıcı istedi, 2026-12-16):
+  `lib/tahmin.ts` aday listeleri `tur: 'okul'`u atlar; istatistikte sayılır.
 - **Seviye tespit sınıfa göre** (kullanıcı istedi, 2026-10): tür satırında tek
   "Seviye Tespit" düğmesi, altında `9 · 10 · 11 · 12`. 9 eski biçim (`okul`), 10 aynısı +
   Felsefe; Tarih 10, Coğrafya 10, Felsefe 5, Din 5 (`okul-10-b`; ilk sürüm `okul-10` `eski`

@@ -29,18 +29,21 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   - Kartın sağ üstünde yalnız yıl ("2027"), Kalan süre kutusunda gün ve altında
     hafta (kullanıcı istedi). "2025 yerleşenleri" yalnız sıra kataloğunkiyle
     aynıysa yazılır, elle değişmişse "senin girdiğin".
-  - Kart sırayı **nete** çevirir (`lib/hedef-net.ts`): eksik net derslere, her derste
-    kalan yola göre dağıtılır. TYT ya da AYT/YDT denemesi yoksa net yazılmaz, o deneme
-    istenir; tam netle de ulaşılamıyorsa (çoğunlukla diploma notu girilmemiş) sıra farkı yazılır.
-  - Seçim listesinde net değil **sıra farkı** ("+68.802 sıra") yazar ve grup adları
-    "Çok çalışman gerek / Çalışman gerek / Şu an gidebilirsin" (kullanıcı seçti).
-    İlk ikisinin sınırı `COK_CALISMA_NETI`.
-  - Denemesi olmayanda grup yok: başarı sırasına göre, en iyisi üstte düz liste
-    (kullanıcı istedi). Alan dışı bölüm de karşılaştırılmaz.
+  - Kart **beş bilgi** verir (kullanıcı istedi): TYT'de kaç net, AYT'de kaç net (Dil'de
+    YDT) artmalı, hedef sıra, şu anki sıra, kalan süre. Eksik net derslere, her derste
+    kalan yola göre dağıtılır (`lib/hedef-net.ts`).
+  - **Tek oturumun denemesi varsa** yalnız onun neti yazılır, sıranın altında "TYT'ye
+    göre" denir (`kapsamYaz`; ana sayfadaki hedef özetinde de). Öteki oturum sıfır
+    sayılmaz, aynı seviyede varsayılır (`eksikOturumuTamamla`, `lib/puan.ts`).
+  - **Seviye tespit (`tur: 'okul'`) sıralama tahminine asla katılmaz** (kullanıcı istedi);
+    yalnız net istatistiğinde ve ders karşılaştırmasında sayılır (`lib/tahmin.ts`).
+  - Seçim listesi tek: en iyi sıradan en kötüye, sağda üniversitenin **başarı sırası**.
+    Sıra farkı ("+68.802 sıra") ve "Çok çalışman gerek" grupları geri gelmez (kullanıcı
+    kaldırttı).
   - Bölüm **kök adıyla** aranır (`bolumKoku`); yoksa yalnız "(İngilizce)" açan ODTÜ,
     İTÜ, Boğaziçi listede görünmüyordu.
   - Satırda **yalnız üniversitenin adı** ve sıra var (kullanıcı istedi); her üniversite
-    grupta bir satır (`programlariTopla`), şehir ve tür (Burslu, İngilizce) dokununca açılır.
+    bir satır (`programlariTopla`), şehir ve tür (Burslu, İngilizce) dokununca açılır.
   - Açılan satır tek başına kalır, diğerleri yumuşakça katlanır; "Hedefim yap"ın
     yanındaki yukarı ok ya da geri hareketi listeyi eski yerine getirir (kullanıcı istedi;
     `components/hedef/katla.tsx`).

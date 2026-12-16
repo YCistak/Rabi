@@ -27,7 +27,6 @@ export function HedefEkrani({
   sinif,
   bugunIso,
   varsayilanTur,
-  guncelSiralama,
   netDurumu,
   onDenemeEkle,
 }: {
@@ -38,9 +37,7 @@ export function HedefEkrani({
   bugunIso: string
   /** Öğrencinin kendi alanı; bölüm listesini süzüyor. `null` = karar vermedi. */
   varsayilanTur: PuanTuru | null
-  /** En yeni denemelerden çıkan tahminî sıra; deneme yoksa `null`. */
-  guncelSiralama: number | null
-  /** Aynı tahminin netleri; deneme yoksa `null`. */
+  /** En yeni TYT ve AYT denemesinin netleri; ikisi de yoksa `null`. */
   netDurumu: NetDurumu | null
   onDenemeEkle: () => void
 }) {
@@ -92,7 +89,6 @@ export function HedefEkrani({
             hedef={hedef}
             ad={ad}
             alan={varsayilanTur}
-            siram={guncelSiralama}
             durum={netDurumu}
             bugunIso={bugunIso}
             sinif={sinif}
@@ -132,7 +128,6 @@ export function HedefEkrani({
         <HedefSecimi
           hedef={hedef}
           alan={varsayilanTur}
-          siram={guncelSiralama}
           durum={netDurumu}
           onSec={kaydet}
           onElle={() => setElle(true)}
