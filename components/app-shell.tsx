@@ -94,6 +94,7 @@ import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
+import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
@@ -1550,6 +1551,12 @@ function RabiUygulamasi() {
                 }
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
+                sablonlar={sablonlar}
+                onSoruEkle={
+                  anaTurda
+                    ? undefined
+                    : (sorular) => setGunlukKayitlar((o) => guneSoruEkle(o, bugun(), sorular))
+                }
                 onDahaGit={() => setSekme('daha')}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin

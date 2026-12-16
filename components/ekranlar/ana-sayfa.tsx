@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
-import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef } from '@/lib/types'
+import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti, kayitHaritasi } from '@/lib/hesap'
 import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
 import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
@@ -12,7 +12,9 @@ import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
 import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
+import { AnlatKarti } from '@/components/anlat-karti'
 import { GeriSayim } from '@/components/geri-sayim'
+import { SesliGirisSayfasi } from '@/components/sesli-giris'
 import { Rabi } from '@/components/maskot/rabi'
 import { type PomodoroHali } from '@/lib/ana-maskot'
 import { anaBaslik } from '@/lib/ana-baslik'
@@ -75,6 +77,8 @@ export function AnaSayfa({
   onKartAc,
   onDahaGit,
   onOyunlaraGit,
+  sablonlar,
+  onSoruEkle,
   pomodoro,
   konuBitti,
   gorevlerBitti,
@@ -127,8 +131,17 @@ export function AnaSayfa({
    * sekmenin başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
    */
   onOyunlaraGit: (ders?: DersId) => void
+  /** Sohbetin çözücüsü deneme adlarını tanısın diye. */
+  sablonlar: Sablon[]
+  /** Sohbette onaylanan soruları bugüne ekler; tanıtım turunda yok, kart açılmaz. */
+  onSoruEkle?: (sorular: SoruKaydi[]) => void
 }) {
   const tarih = bugun()
+
+  const [sohbet, setSohbet] = useState<'yaz' | 'konus' | null>(null)
+  const sohbetAc = (kip: 'yaz' | 'konus') => {
+    if (onSoruEkle) setSohbet(kip)
+  }
 
   const gosterilenAraclar = useMemo(
     () => kisayollar(KARTLAR, sonAraclar),
@@ -198,7 +211,8 @@ export function AnaSayfa({
   })
 
   return (
-    /*
+    <>
+    {/*
       Tablet düzeni (`tablet:`, telefonda hiçbiri eşleşmiyor): iki sütunlu
       ızgara. Üstte enine "Bugün" kahraman kartı (selam; altında yan yana
       geri sayım + hedef ve günlük hedef halkası + hafta), altında Araçlar
@@ -212,7 +226,7 @@ export function AnaSayfa({
       Telefonda iki sarmalayıcı `space-y-3.5` taşıyor: dıştaki aralığı
       ikisinin arasına, içteki kendi kartlarının arasına koyuyor; dizilim ve
       aralıklar eski tek yığınla piksel piksel aynı.
-    */
+    */}
     <div
       className={cn(
         'space-y-3.5 tablet:grid tablet:gap-x-5 tablet:gap-y-6 tablet:space-y-0 yatay:grid-cols-2',
@@ -391,45 +405,70 @@ export function AnaSayfa({
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}
-      {/* Araçlar ve Oyunlar aynı biçimde: başlık + "Tümü", altında tek bir
-          kutunun içinde dört yüz. Araçlar bir ara başlıksız ve kutusuz
-          duruyordu; iki bölüm yan yana iki ayrı tasarım gibi okunuyordu. */}
-      <Bolum baslik="Araçlar 🧰" onTumu={onDahaGit}>
-        {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
-          <Kutucuk
-            key={id}
-            ad={ad}
-            ikon={ikon}
-            renk={KUTUCUK_RENGI[renk]}
-            sira={sira}
-            onSec={() => onKartAc(id)}
-          />
-        ))}
-      </Bolum>
+      <AnlatKarti onYaz={() => sohbetAc('yaz')} onKonus={() => sohbetAc('konus')} />
 
-      {/* Kutucuklar oyunları değil dersleri gösteriyor: adları kısa, dokunuşun
-          karşılığı da tam olarak o dersin ızgarası (bkz. `DERS_RENGI`). */}
-      <Bolum baslik="Oyunlar 🎮" onTumu={() => onOyunlaraGit()}>
-        {gosterilenDersler.map((ders, sira) => (
-          <Kutucuk
-            key={ders.id}
-            ad={ders.ad}
-            ikon={ders.ikon}
-            renk={DERS_RENGI[ders.id]}
-            sira={sira}
-            onSec={() => onOyunlaraGit(ders.id)}
-          />
-        ))}
-      </Bolum>
+      {/* En altta, telefonda yan yana: ikişer kutucuk (kullanıcı istedi, Rabi'ye
+          anlat kartı Araçlar'ın yerini aldı). Tablette yer var, dörder kutucuk
+          ızgaraya karışıyor (`contents`). Kutucuklar oyunları değil dersleri
+          gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
+          ızgarası (bkz. `DERS_RENGI`). */}
+      <div className="grid grid-cols-2 gap-3 tablet:contents">
+        <Bolum baslik="Araçlar 🧰" onTumu={onDahaGit}>
+          {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
+            <Kutucuk
+              key={id}
+              ad={ad}
+              ikon={ikon}
+              renk={KUTUCUK_RENGI[renk]}
+              sira={sira}
+              onSec={() => onKartAc(id)}
+            />
+          ))}
+        </Bolum>
+
+        <Bolum baslik="Oyunlar 🎮" onTumu={() => onOyunlaraGit()}>
+          {gosterilenDersler.map((ders, sira) => (
+            <Kutucuk
+              key={ders.id}
+              ad={ders.ad}
+              ikon={ders.ikon}
+              renk={DERS_RENGI[ders.id]}
+              sira={sira}
+              onSec={() => onOyunlaraGit(ders.id)}
+            />
+          ))}
+        </Bolum>
+      </div>
 
       {/* Özet beklemiyorken kart en altta ve pasif: ne zaman geleceğini söylüyor. */}
       {AYLIK_OZET_ACIK && !ozetHazir && <OzetBekliyor tarih={sonrakiOzet} yetersiz={ozetYetersiz} />}
       </div>
     </div>
+
+      {/* Izgaranın dışında: `space-y` sabit katmana da üst boşluk veriyordu. */}
+      {sohbet && onSoruEkle && (
+        <SesliGirisSayfasi
+          kip="soru"
+          hemenDinle={sohbet === 'konus'}
+          sablonlar={sablonlar}
+          ayarlar={ayarlar}
+          gunEtiketi="Bugün"
+          hedefeKalan={
+            ayarlar.gunlukHedef > 0 ? Math.max(0, ayarlar.gunlukHedef - bugunku.toplam) : null
+          }
+          onKapat={() => setSohbet(null)}
+          onSorulariKaydet={(sorular) => {
+            if (sorular.length === 0) return false
+            onSoruEkle(sorular)
+            return true
+          }}
+        />
+      )}
+    </>
   )
 }
 
-/** Kısayol bölümü: üstte başlık + "Tümü", altında dört yüzü tutan tek kutu. */
+/** Kısayol bölümü: üstte başlık + "Tümü", altında kutucukları tutan tek kutu. */
 function Bolum({
   baslik,
   onTumu,
@@ -440,26 +479,28 @@ function Bolum({
   children: React.ReactNode
 }) {
   return (
-    <section className="tablet:flex tablet:flex-col">
+    <section className="flex min-w-0 flex-col">
       {/* Başlığın altında bir ara açıklama satırı vardı ("Çalışmanı takip
           et"); kaldırıldı. Ana sayfada üst üste üç bölüm var ve her birinin
           altındaki ikinci satır, kutucukların kendisini aşağı itiyordu —
           asıl okunacak şey kutucuklar. */}
-      <div className="mb-2 flex items-start justify-between gap-3 px-1">
+      <div className="mb-1.5 flex items-start justify-between gap-1 px-1 tablet:mb-2">
         <div>
-          <h2 className="font-display text-base font-extrabold tracking-tight">{baslik}</h2>
+          <h2 className="font-display text-base font-extrabold tracking-tight whitespace-nowrap max-[359px]:text-[14px]">
+            {baslik}
+          </h2>
         </div>
         <TumuBaglantisi onSec={onTumu} />
       </div>
       {/* Kutucukları kullanıcının seçtiği bir "Düzenle" penceresi vardı; kalıcı
-          olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Dört yüz yalnızca
+          olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Kutucuklar yalnızca
           son kullanılanlardan geliyor: sıralamayı kullanan belirliyor, ayrıca
           kurulacak bir tercih yok. */}
       {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
           ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
           büyüyordu. */}
-      <Kart className="px-2.5 py-3.5 tablet:flex-1 tablet:px-3 tablet:py-4">
-        <div className="grid grid-cols-4 gap-2 tablet:gap-3">{children}</div>
+      <Kart className="flex-1 px-2 py-2 tablet:px-3 tablet:py-4">
+        <div className="grid grid-cols-2 gap-1.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
       </Kart>
     </section>
   )
@@ -470,7 +511,7 @@ function TumuBaglantisi({ onSec }: { onSec: () => void }) {
     <button
       type="button"
       onClick={onSec}
-      className="shrink-0 rounded-lg px-1.5 py-0.5 text-[13px] font-extrabold text-primary transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="-mr-1 shrink-0 rounded-lg px-1 py-0.5 text-[13px] whitespace-nowrap font-extrabold text-primary max-[359px]:text-[12px] tablet:mr-0 tablet:px-1.5 transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       Tümü →
     </button>
@@ -509,8 +550,10 @@ function Kutucuk({
       onClick={onSec}
       style={giris.style}
       className={cn(
-        'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 transition active:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1 transition active:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'tablet:gap-2',
+        // Telefonda iki kutucuk; öteki ikisi yalnız tabletin geniş satırında.
+        sira >= 2 && 'hidden tablet:flex',
         giris.className,
       )}
     >
@@ -518,7 +561,7 @@ function Kutucuk({
           telefonda küçülüyor. Üst sınır olmasaydı geniş ekranda dört kocaman
           kare olurdu. */}
       <span
-        className={cn('grid aspect-square w-full max-w-[64px] place-items-center rounded-[18px]', renk)}
+        className={cn('grid aspect-square w-full max-w-[54px] place-items-center rounded-[17px] tablet:max-w-[64px] tablet:rounded-[18px]', renk)}
       >
         <span className="emoji text-[26px] leading-none" aria-hidden>
           {ikon}

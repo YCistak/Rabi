@@ -5,6 +5,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 ## Sıradaki sürüm
 
+- Ana sayfada "Bugün ne çözdün?" kartı: Rabi'ye söyle ya da yaz, soruların bugüne eklensin. Araçlar ve Oyunlar en altta yan yana.
 - Konu Takibi aracı kaldırıldı.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, MessageCircle, Plus, X } from 'lucide-react'
 import type { Ayarlar, GunlukKayit, Sablon, SoruKaydi } from '@/lib/types'
 import { bosSayisi, gunOzeti } from '@/lib/hesap'
-import { calismaSirasi, sadelestir } from '@/lib/dersler'
+import { calismaSirasi } from '@/lib/dersler'
+import { soruGirisleriniBirlestir } from '@/lib/soru-girisi'
 import { HAZIR_SABLONLAR } from '@/lib/sablonlar'
 import { useGeriKatmani } from '@/lib/geri'
 import { bosSifir, herhangiDolu } from '@/lib/bos-sifir'
@@ -33,39 +34,6 @@ function gunBasligi(iso: string): string {
 export function sayiya(ham: string): string {
   const temiz = ham.replace(/[^0-9]/g, '').slice(0, 4)
   return temiz === '' ? '' : String(Number(temiz))
-}
-
-/**
- * Yeni soru girişlerini günün mevcut satırlarına ekler; aynı ders varsa
- * sayıları üstüne toplar. Hem "Soru ekle" hem "Rabi'ye anlat" kaydı aynı
- * birleştirme kuralını kullanır.
- */
-export function soruGirisleriniBirlestir(
-  mevcut: SoruKaydi[],
-  eklenenler: readonly SoruKaydi[],
-): SoruKaydi[] {
-  let sonuc = mevcut
-  for (const giris of eklenenler) {
-    const i = sonuc.findIndex((s) => sadelestir(s.ders) === sadelestir(giris.ders))
-    if (i === -1) {
-      sonuc = [
-        ...sonuc,
-        { ders: giris.ders, toplam: giris.toplam, dogru: giris.dogru, yanlis: giris.yanlis },
-      ]
-    } else {
-      sonuc = sonuc.map((s, j) =>
-        j === i
-          ? {
-              ...s,
-              toplam: s.toplam + giris.toplam,
-              dogru: s.dogru + giris.dogru,
-              yanlis: s.yanlis + giris.yanlis,
-            }
-          : s,
-      )
-    }
-  }
-  return sonuc
 }
 
 /**

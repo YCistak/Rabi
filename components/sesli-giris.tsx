@@ -226,6 +226,8 @@ type TemelProps = {
   gunEtiketi?: string
   kayitHatasi?: string
   hedefeKalan?: number | null
+  /** Pencere mikrofon düğmesinden açıldı: ikinci dokunuş beklemeden dinlemeye başlar. */
+  hemenDinle?: boolean
   onKapat: () => void
 }
 
@@ -251,6 +253,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     gunEtiketi,
     kayitHatasi,
     hedefeKalan = null,
+    hemenDinle = false,
     onKapat,
     onSorulariKaydet,
     onDenemeAc,
@@ -1061,6 +1064,18 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
     oturumRef.current?.durdur()
   }
+
+  // Zamanlayıcı şart: geliştirme kipinde React etkiyi söküp yeniden kuruyor, ilk
+  // kurulumda açılan mikrofon o sökmede kapanırdı. Yalnız açılışta çalışır.
+  const acilistaDinleRef = useRef(hemenDinle ? dinlemeyiBaslat : null)
+  useEffect(() => {
+    const zamanlayici = window.setTimeout(() => {
+      const baslat = acilistaDinleRef.current
+      acilistaDinleRef.current = null
+      void baslat?.()
+    }, 0)
+    return () => window.clearTimeout(zamanlayici)
+  }, [])
 
   /*
     Uygulama arka plana geçince (ana ekran, bildirim, gelen arama) dinleme

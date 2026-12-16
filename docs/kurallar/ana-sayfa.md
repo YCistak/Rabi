@@ -67,15 +67,20 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   uydurma: boşluk eşitlenir ama poz değişince yazı kayar (denendi, geri alındı).
   Etiket duruma özel (`Rabi.etiket`: "geriniyor, bugün henüz kayıt yok",
   "Pomodoro turunda çalışıyor"); `durum` ayrı, ruh hâlini taşır.
-- **Dört kutucuk** (Araçlar, Oyunlar) en son kullanılan başta (`lib/son-kullanilan.ts`).
+- **Rabi'ye anlat kartı** (`components/anlat-karti.tsx`) günlük hedefin altında, Araçlar'ın
+  eski yerinde (kullanıcı istedi, 2026-12-16). Çubuk Soru Takibi'ndeki sohbeti `soru`
+  kipinde açar, mikrofon `hemenDinle` ile dinleyerek; kayıt `guneSoruEkle` (`lib/soru-girisi.ts`)
+  ile bugüne eklenir. Tavşanın yalnız **başı ve omzu** görünür, çubuğun arkasından bakar.
+  Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
+- **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
+  tablette dörder. En son kullanılan başta (`lib/son-kullanilan.ts`).
   Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
   kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
   `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
   (`oyunlarinDersleri`).
-- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı, piksel farkı
-  yok — iki sarmalayıcı da `space-y-3.5` taşıyor): üstte enine "Bugün" kahraman kartı
+- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı — iki sarmalayıcı da `space-y-3.5` taşıyor): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
-  halkası + hafta), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
+  halkası + hafta), altında enine Rabi'ye anlat, sonra Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
   her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik
   `SayfaGecisi`nin 60rem sınırında ortalı; ekran boyunu doldurmaz.
   **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka `zoom` 1,2):

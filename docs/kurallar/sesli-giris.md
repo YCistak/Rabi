@@ -7,7 +7,7 @@ Soru Takibi ve Denemeler ekranında öğrencinin sonucunu konuşarak anlatması.
 ## Mimari ve dosyalar
 
 - **Paket:** `@capgo/capacitor-speech-recognition` (MPL-2.0). Cihaz köprüsü `lib/ses-tanima.ts`, saf metin çözümleyici `lib/sesli-giris.ts`, Rabi'nin kurallı cevapları ve birikim `lib/sesli-sohbet.ts`, cevap cümleleri `lib/sesli-cevap-havuzu.ts`, sohbet arayüzü `components/sesli-giris.tsx`, canlı anlama `lib/canli-anlama.ts` + `components/canli-anlama-karti.tsx`.
-- **İki ayrı kip:** Soru Takibi'ndeki “Rabi'ye anlat” `soru` kipidir ve yalnız günlük soru kaydeder. Denemeler'deki “Rabi'ye anlat” `deneme` kipidir; öğrenci önce türü seçer ve bu seçim sohbet boyunca sabittir. Kip verilmezse eski karma çözüm, eski çağıranlar için korunur.
+- **İki ayrı kip:** Soru Takibi'ndeki “Rabi'ye anlat” `soru` kipidir ve yalnız günlük soru kaydeder. Denemeler'deki “Rabi'ye anlat” `deneme` kipidir; öğrenci önce türü seçer ve bu seçim sohbet boyunca sabittir. Kip verilmezse eski karma çözüm, eski çağıranlar için korunur. Ana sayfadaki kart da `soru` kipini açar; `hemenDinle` yalnız mikrofon düğmesine basılınca verilir.
 - **Sunucu yok:** Rabi'nin kendi sunucusu yoktur. Ses yalnızca telefonun işletim sisteminin konuşma tanıma servisine (Android'de Google, iOS'ta Apple Konuşma Tanıma) gider; Rabi sesi veya metni hiçbir sunucuya aktarmaz, saklamaz veya kaydetmez.
 - **İzin ve düğme görünürlüğü:** Mikrofon izni yalnızca kullanıcı düğmeye bastığında (pencere açılınca otomatik dinleme) istenir; uygulama açılışında istenmez. Soru Takibi'ndeki düğme düzenlenebilir günlerde **her zaman** görünür: ses tanıma varsa `Mic` + "Sesle anlat", yoksa `MessageCircle` + "Rabi'ye anlat" (yalnız yazarak).
 
