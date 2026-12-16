@@ -2,7 +2,8 @@
 
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Capacitor } from '@capacitor/core'
-import { PLANLANAN_GUN, hatirlatmaPlanlari } from './hatirlatma'
+import { PLANLANAN_GUN, hatirlatmaPlanlari, type HatirlatmaBaglami } from './hatirlatma'
+import { pomodoroBildirimMetni } from './pomodoro-bildirim-metni'
 import { gorevBildirimPlanlari, gorevBildirimiMi } from './gorev-bildirimi'
 import type { Gorev } from './yapilacaklar'
 
@@ -96,14 +97,13 @@ export async function pomodoroPlanla(bitisZamani: number, mola: boolean, izinIst
     try {
       await LocalNotifications.cancel({ notifications: [{ id: POMODORO_ID }] })
       if (surum !== pomodoroBildirimSurumu || bitisZamani - Date.now() < 1000) return
+      const { baslik, metin } = pomodoroBildirimMetni(bitisZamani, mola)
       await LocalNotifications.schedule({
         notifications: [
           {
             id: POMODORO_ID,
-            title: mola ? 'Mola bitti' : 'Seans bitti',
-            body: mola
-              ? 'Hazırsan bir tur daha? 🐰'
-              : 'Biraz ara ver. 🐰',
+            title: baslik,
+            body: metin,
             ...GORUNUS,
             schedule: {
               at: new Date(bitisZamani),
@@ -159,11 +159,13 @@ export async function hatirlatmaPlanla({
   saat,
   dakika,
   bugunGirdiVar,
+  baglam,
   simdi,
 }: {
   saat: number
   dakika: number
   bugunGirdiVar: boolean
+  baglam?: HatirlatmaBaglami
   simdi?: Date
 }) {
   const surum = ++hatirlatmaSurumu
@@ -175,7 +177,7 @@ export async function hatirlatmaPlanla({
       await LocalNotifications.cancel({ notifications: HATIRLATMA_IDLERI })
       // İzin veya iptal beklenirken yeni ayar geldiyse eski bir alarm kurma.
       if (surum !== hatirlatmaSurumu) return
-      const planlar = hatirlatmaPlanlari(simdi ?? new Date(), saat, dakika, bugunGirdiVar)
+      const planlar = hatirlatmaPlanlari(simdi ?? new Date(), saat, dakika, bugunGirdiVar, PLANLANAN_GUN, baglam)
       await LocalNotifications.schedule({
         notifications: planlar.map(({ zaman, baslik, metin }, i) => ({
           id: HATIRLATMA_ILK_ID + i,

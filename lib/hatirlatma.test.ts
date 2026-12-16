@@ -12,6 +12,7 @@ import {
   saatiKirp,
   sonrakiHatirlatma,
 } from './hatirlatma'
+import { tariheYaz } from './utils'
 
 /** Yerel saatle tarih kurar — bildirim saati yerel saate göre hesaplanıyor. */
 function an(gun: number, saat: number, dakika = 0): Date {
@@ -62,20 +63,57 @@ describe('sonrakiHatirlatma', () => {
 
 describe('hatirlatmaMesaji', () => {
   it('aynı gün için hep aynı mesajı verir', () => {
-    expect(hatirlatmaMesaji('2026-08-16')).toEqual(hatirlatmaMesaji('2026-08-16'))
+    expect(hatirlatmaMesaji(an(16, 20))).toEqual(hatirlatmaMesaji(an(16, 20)))
   })
 
   it('havuzun içinden seçer', () => {
-    for (const gun of ['2026-08-16', '2026-01-01', '2025-12-31']) {
-      expect(HATIRLATMA_MESAJLARI).toContainEqual(hatirlatmaMesaji(gun))
+    const basliklar = HATIRLATMA_MESAJLARI.map((m) => m.baslik)
+    for (const gun of [new Date(2026, 7, 16, 20), new Date(2026, 0, 1, 20), new Date(2025, 11, 31, 20)]) {
+      expect(basliklar).toContain(hatirlatmaMesaji(gun).baslik)
     }
   })
 
-  it('farklı günlerde mesaj değişebiliyor', () => {
-    const metinler = new Set(
-      Array.from({ length: 30 }, (_, i) => hatirlatmaMesaji(`2026-08-${String(i + 1).padStart(2, '0')}`).metin),
-    )
-    expect(metinler.size).toBeGreaterThan(1)
+  it('her saatte, art arda yedi günde aynı bildirim iki kez gelmez', () => {
+    const dolu = { calisilanGunler: [], yanlisGunleri: ['2026-01-01', '2026-01-01', '2026-01-01'], denemeVar: true }
+    for (const saat of [9, 17, 20, 22]) {
+      for (const baglam of [undefined, dolu]) {
+        const dizi = Array.from({ length: 800 }, (_, i) => hatirlatmaMesaji(new Date(2026, 0, 1 + i, saat), baglam).baslik)
+        for (let i = 0; i + 7 <= dizi.length; i++) {
+          expect(new Set(dizi.slice(i, i + 7)).size, `${saat}.00, ${i}. gün`).toBe(7)
+        }
+      }
+    }
+  })
+
+  /** Bir yıl boyunca verilen koşullarda çıkan başlıklar. */
+  const cikanlar = (saat: number, baglam?: Parameters<typeof hatirlatmaMesaji>[1]) =>
+    Array.from({ length: 365 * 3 }, (_, i) => new Date(2026, 0, 1 + i, saat)).map((zaman) => ({
+      zaman,
+      baslik: hatirlatmaMesaji(zaman, baglam).baslik,
+    }))
+
+  it('kayıtla ilgili cümle, kayıt yoksa hiç gelmez', () => {
+    const basliklar = cikanlar(21).map((c) => c.baslik)
+    for (const baslik of ['Dün çalıştın', 'Dünkü yanlış', 'Yanlış defterin dolu', 'Netler nasıl gidiyor?']) {
+      expect(basliklar).not.toContain(baslik)
+    }
+  })
+
+  it('kayıt varsa o cümleler de gelir', () => {
+    const gunler = Array.from({ length: 365 * 3 + 1 }, (_, i) => tariheYaz(new Date(2025, 11, 31 + i)))
+    const basliklar = cikanlar(21, { calisilanGunler: gunler, yanlisGunleri: gunler, denemeVar: true }).map((c) => c.baslik)
+    expect(new Set(basliklar)).toEqual(new Set(HATIRLATMA_MESAJLARI.map((m) => m.baslik)))
+  })
+
+  it('saat, gün ve ay söyleyen cümle yalnız zamanında gelir', () => {
+    const sabah = cikanlar(9).map((c) => c.baslik)
+    for (const baslik of ['Gün bitmeden', 'Akşam oldu', 'Yatmadan önce', 'Günün son çağrısı']) {
+      expect(sabah).not.toContain(baslik)
+    }
+    for (const { zaman, baslik } of cikanlar(21)) {
+      if (baslik === 'Haftaya güzel başla') expect(zaman.getDay()).toBe(1)
+      if (baslik === 'Haziran yaklaşıyor') expect([2, 3, 4]).toContain(zaman.getMonth())
+    }
   })
 })
 
