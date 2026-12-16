@@ -9,6 +9,12 @@ import {
   sayiOku,
   tabanPuanGecerli,
   bolumAra,
+  bolumEki,
+  bolumKoku,
+  bolumKokuAra,
+  bolumuAcanlar,
+  programAra,
+  universiteProgramlari,
   bolumBul,
   bolumleriGetir,
   tahminEt,
@@ -288,5 +294,49 @@ describe('elle kontrol', () => {
         expect(tabanPuanGecerli(t.tabanPuan)).toBe(true)
       }
     }
+  })
+})
+
+describe('bölümden üniversiteye seçim (Hedefim)', () => {
+  it('kök ad ile ek ayrılır', () => {
+    expect(bolumKoku('Bilgisayar Mühendisliği (İngilizce) (Burslu)')).toBe('Bilgisayar Mühendisliği')
+    expect(bolumEki('Bilgisayar Mühendisliği (İngilizce) (Burslu)')).toBe('İngilizce, Burslu')
+    expect(bolumEki('Hukuk')).toBe('')
+  })
+
+  it('bölüm araması her kök adı bir kez verir, boş sorguda boş', () => {
+    expect(bolumKokuAra('')).toEqual([])
+    const sonuc = bolumKokuAra('bilgisayar', 'say')
+    expect(sonuc[0]).toBe('Bilgisayar Mühendisliği')
+    expect(new Set(sonuc).size).toBe(sonuc.length)
+    expect(bolumKokuAra('hukuk', 'say')).toEqual([])
+  })
+
+  it('bölümü açanlar sıraya dizili ve yalnız İngilizce açanları da içerir', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği', 'say')
+    const siralar = liste.map((p) => p.bolum.basariSirasi)
+    expect(siralar).toEqual([...siralar].sort((a, b) => a - b))
+    expect(liste.some((p) => p.universite.ad === 'Orta Doğu Teknik Üniversitesi')).toBe(true)
+    // Satırdan kayda, kayıttan satıra aynı programa dönülmeli.
+    for (const p of liste) {
+      expect(bolumBul(p.universite, p.bolum.ad)?.basariSirasi).toBe(p.bolum.basariSirasi)
+    }
+  })
+
+  it('program araması şehri ve bölüm ekini de bulur', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği', 'say')
+    const ankara = programAra(liste, 'ankara')
+    expect(ankara.length).toBeGreaterThan(0)
+    expect(ankara.length).toBeLessThan(liste.length)
+    expect(programAra(liste, 'ingilizce').every((p) => p.bolum.ad.includes('İngilizce'))).toBe(true)
+    expect(programAra(liste, '')).toHaveLength(liste.length)
+  })
+
+  it('üniversitenin programları alana göre süzülür', () => {
+    const uni = universiteBul('Ankara Üniversitesi')!
+    const say = universiteProgramlari(uni, 'say')
+    expect(say.length).toBeGreaterThan(0)
+    expect(say.every((p) => p.bolum.puanTuru === 'say')).toBe(true)
+    expect(universiteProgramlari(uni).length).toBeGreaterThan(say.length)
   })
 })

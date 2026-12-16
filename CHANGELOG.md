@@ -6,6 +6,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 ## Sıradaki sürüm
 
 - Konu Takibi aracı kaldırıldı.
+- Hedefim yenilendi: Hedef Kartı hedefine kaç net kaldığını ve haftada ne kadar artman gerektiğini gösteriyor; üniversiteler sırana göre üç grupta listeleniyor.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 
 ## 1.0.6 (29 Ekim 2026)

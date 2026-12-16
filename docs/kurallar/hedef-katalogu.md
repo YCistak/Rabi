@@ -23,7 +23,24 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Kurulumdaki bölüm adımı atlanabilir (`KurulumSonucu.hedef` `null`); liste
   `components/hedef-secici.tsx` ile paylaşılır; puan/sıra `tahminEt` ile; kaydedilen
   puan türü seçilen bölümünkü.
-- **Seçim kuralları** (Hedefim ve kurulum ortak, `components/hedef-secici.tsx`):
+- **Hedefim ekranı** (kullanıcı seçti, 2026-12-16; `components/ekranlar/hedef.tsx` +
+  `components/hedef/`): kayıtlı hedef varken **Hedef Kartı**, yokken ya da "Hedefi
+  değiştir"de **Hedef seç**. İkisi aynı anda durmaz; geri hareketi değiştirmeden karta döner.
+  - Kartın sağ üstünde yalnız yıl ("2027"), Kalan süre kutusunda yalnız gün (hafta
+    yazısını kullanıcı kaldırttı). "2025 yerleşenleri" yalnız sıra kataloğunkiyle
+    aynıysa yazılır, elle değişmişse "senin girdiğin".
+  - Kart sırayı **nete** çevirir (`lib/hedef-net.ts`): eksik net derslere, her derste
+    kalan yola göre dağıtılır. TYT ya da AYT/YDT denemesi yoksa net yazılmaz, o deneme
+    istenir; tam netle de ulaşılamıyorsa (çoğunlukla diploma notu girilmemiş) sıra farkı yazılır.
+  - Seçim listesinde net değil **sıra farkı** ("+68.802 sıra") yazar ve grup adları
+    "Çok çalışman gerek / Çalışman gerek / Şu an gidebilirsin" (kullanıcı seçti).
+    İlk ikisinin sınırı `COK_CALISMA_NETI`.
+  - Denemesi olmayanda grup yok: başarı sırasına göre, en iyisi üstte düz liste
+    (kullanıcı istedi). Alan dışı bölüm de karşılaştırılmaz.
+  - Bölüm **kök adıyla** aranır (`bolumKoku`): "(İngilizce)", "(Burslu)" ayrı bölüm
+    değil satırın altında ek; yoksa ODTÜ, İTÜ, Boğaziçi listede görünmüyordu.
+  - Tahmin notu (i) penceresinde; düğme kartta ve listede hep durur, sayılar "~"li.
+- **Seçim kuralları** (kurulum `components/hedef-secici.tsx`; elle kontrol ikisinde ortak):
   - Üniversite listesi boş aramada görünmez (kullanıcı istedi): `universiteAra('')`
     boş dizi, altında "Üniversite adını yazmaya başla." (`uniListesiBos`). **Bölüm
     listesi** boş aramada üniversitenin bütün bölümlerini gösterir (kullanıcı öyle
@@ -36,8 +53,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     `hedefSayilariGecerli`) Kaydet'i / kurulumda Devam'ı pasif yapar, sebep kutunun
     altında. Elle giriş kipinde sayılar isteğe bağlı ama yazılmışsa aynı denetim.
   - Hedefim'de Kaydet ekranı kapatmaz (kullanıcı istedi): "Hedefin kaydedildi." toast'ı.
-  - Kayıtlı hedef varken Hedefim seçim formu kapalı açılır (kullanıcı istedi): özet kart,
-    sil ve "Hedefi değiştir"; form Vazgeç ile kayıtlı değere döner, Kaydet'te kapanır.
+  - Kayıtlı hedef varken Hedefim seçim kapalı açılır (kullanıcı istedi): kart, sil ve
+    "Hedefi değiştir"; "Hedefim yap" kaydeder ve karta döner.
   - Üniversite değişip aynı adlı bölüm yenide de varsa kutular yeni programın
     değeriyle dolar.
 - Çıkan sayılar tahmindir (**Doğruluk** kuralı): kutular düzenlenebilir, uyarı

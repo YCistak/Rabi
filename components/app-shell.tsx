@@ -674,7 +674,13 @@ function RabiUygulamasi() {
   )
   const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
-  const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
+  const obpSonucu = obpHesapla(obpYillari, ayarlar.elleObp)
+  const diplomaNotu = obpSonucu?.diplomaNotu ?? null
+  // Hedefim'in "kaç net kaldı" hesabı; `tahmin`le aynı netler ve aynı OBP.
+  const netDurumu =
+    tahmin && ayarlar.puanTuru
+      ? { tur: ayarlar.puanTuru, netler: tahmin.netler, obp: obpSonucu?.obp ?? null }
+      : null
 
   // ---- Açılış ekranı ----
   const acilisiKapat = useCallback(() => setAcilisBitti(true), [])
@@ -1310,8 +1316,13 @@ function RabiUygulamasi() {
               <HedefEkrani
                 hedef={hedef}
                 setHedef={setHedef}
+                ad={ayarlar.ad}
+                sinif={ayarlar.buYilSinif}
+                bugunIso={bugunIso}
                 varsayilanTur={ayarlar.puanTuru}
                 guncelSiralama={guncelSiralama}
+                netDurumu={netDurumu}
+                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
               />
             )}
             {ekran === 'yanlis-banka' && (
