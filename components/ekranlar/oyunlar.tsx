@@ -1,5 +1,7 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
+
 import { useEffect, useMemo, useState } from 'react'
 import type {
   OyunId,
@@ -404,10 +406,10 @@ export function OyunlarEkrani({
         {/* Araçlar'daki 🧰 ile aynı kutu ve aynı hiza; başlığın sonuna yapışan
             emoji sekme değiştikçe kayıyordu, sağ üstteki kutu sabit duruyor. */}
         <span
-          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none emoji"
+          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none"
           aria-hidden
         >
-          🎮
+          <KatalogSimgesi anahtar="🎮" />
         </span>
       </header>
 
@@ -459,10 +461,10 @@ export function OyunlarEkrani({
                   )}
                 >
                   <span
-                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-yuzey-saydam text-[21px] leading-none emoji"
+                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-yuzey-saydam text-[21px] leading-none"
                     aria-hidden
                   >
-                    {ders.ikon}
+                    <KatalogSimgesi anahtar={ders.ikon} />
                   </span>
 
                   <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
@@ -963,10 +965,10 @@ export function OyunKarti({
       )}
 
       <span
-        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none emoji"
+        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        {oyun.ikon}
+        <KatalogSimgesi anahtar={oyun.ikon} />
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
@@ -1031,10 +1033,10 @@ function BolumKarti({
       )}
     >
       <span
-        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none emoji"
+        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        {bolum.ikon}
+        <KatalogSimgesi anahtar={bolum.ikon} />
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>

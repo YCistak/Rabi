@@ -1,6 +1,6 @@
 'use client'
 
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { KARTLAR, type Ekran, type KartRengi, type KartTanimi } from '@/lib/gezinme'
 import { cn } from '@/lib/utils'
 
@@ -103,7 +103,7 @@ export function KartMenusu({
           className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart"
           aria-hidden
         >
-          <OlcekliEmoji emoji="🧰" boyut={22} />
+          <KatalogSimgesi anahtar="🧰" />
         </span>
       </header>
 
@@ -176,7 +176,7 @@ function AracSatiri({
         )}
         aria-hidden
       >
-        <OlcekliEmoji emoji={ikon} boyut={22} />
+        <KatalogSimgesi anahtar={ikon} />
       </span>
 
       <span className="min-w-0 flex-1">
