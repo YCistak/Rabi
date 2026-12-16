@@ -1,8 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check, ChevronRight, ChevronUp, Layers, PenLine, Search, X } from 'lucide-react'
-import type { Hedef, PuanTuru } from '@/lib/types'
+import { Check, ChevronRight, ChevronUp, PenLine, Search, X } from 'lucide-react'
+import type { Hedef } from '@/lib/types'
 import { siraYaz } from '@/lib/siralama'
 import {
   bolumBul,
@@ -25,7 +25,7 @@ import {
 import { kapsamYaz, tahminiSira, type NetDurumu } from '@/lib/hedef-net'
 import { useGeriKatmani } from '@/lib/geri'
 import { cn } from '@/lib/utils'
-import { Anahtar, Buton } from '@/components/ui'
+import { Buton } from '@/components/ui'
 import { HedefKontrolu } from '@/components/hedef-secici'
 import { BilgiDugmesi } from '@/components/hedef/bilgi'
 import { Katla, KatlaVeKaldir, useSayfaKaydir } from '@/components/hedef/katla'
@@ -39,7 +39,6 @@ const ARAMA_SATIRI = 8
 /** Listenin neye göre kurulduğu: bir bölümü açan üniversiteler ya da tersi. */
 type Secenek = { tur: 'bolum'; ad: string } | { tur: 'universite'; universite: Universite }
 
-
 /**
  * Hedef seçme: tek arama kutusu, altında en iyi sıradan en kötüye tek liste. Sağda
  * üniversitenin kaç sırayla aldığı yazar; öğrenciye uzaklığı ve "çok çalışman gerek"
@@ -47,17 +46,18 @@ type Secenek = { tur: 'bolum'; ad: string } | { tur: 'universite'; universite: U
  *
  * Satırda yalnız üniversitenin adı var; şehir ve program türü dokununca açılıyor
  * (kullanıcı istedi). Açılan satır tek başına kalıyor, diğerleri katlanıyor.
+ *
+ * Liste alana göre süzülmez, bütün bölümler herkese açık (kullanıcı istedi,
+ * 2026-12-16).
  */
 export function HedefSecimi({
   hedef,
-  alan,
   durum,
   onSec,
   onElle,
   onBilgi,
 }: {
   hedef: Hedef | null
-  alan: PuanTuru | null
   durum: NetDurumu | null
   onSec: (hedef: Hedef) => void
   onElle: () => void
@@ -69,13 +69,6 @@ export function HedefSecimi({
     return kayitli ? { tur: 'bolum', ad: bolumKoku(kayitli.ad) } : null
   })
   const [sorgu, setSorgu] = useState('')
-  /*
-    Liste öğrencinin alanına göre süzülüyor: giremeyeceği bölümü hedef
-    kaydedince "ne kadar kaldı" ölçtüğü şeyi kaybediyor. Anahtar da şart;
-    alan değiştirmeyi düşünen öğrenci aradığını hiç bulamazdı.
-  */
-  const [alanDisi, setAlanDisi] = useState(false)
-  const suzgec = alanDisi ? null : alan
   const [duzSinir, setDuzSinir] = useState(DUZ_SATIR)
   const [secili, setSecili] = useState<string | null>(null)
 
@@ -105,19 +98,23 @@ export function HedefSecimi({
   }
 
   const bolumler = useMemo(
-    () => (secenek === null ? bolumKokuAra(sorgu, suzgec).slice(0, ARAMA_SATIRI) : []),
-    [secenek, sorgu, suzgec],
+    () => (secenek === null ? bolumKokuAra(sorgu).slice(0, ARAMA_SATIRI) : []),
+    [secenek, sorgu],
   )
   const universiteler = useMemo(
-    () => (secenek === null ? universiteAra(sorgu, suzgec).slice(0, ARAMA_SATIRI) : []),
-    [secenek, sorgu, suzgec],
+    () => (secenek === null ? universiteAra(sorgu).slice(0, ARAMA_SATIRI) : []),
+    [secenek, sorgu],
   )
   const hepsi = useMemo(() => {
     if (secenek === null) return []
     return secenek.tur === 'bolum'
-      ? bolumuAcanlar(secenek.ad, suzgec)
-      : universiteProgramlari(secenek.universite, suzgec)
-  }, [secenek, suzgec])
+      ? bolumuAcanlar(secenek.ad)
+      : universiteProgramlari(secenek.universite)
+  }, [secenek])
+  // Puan türü yalnız listede birden çok tür varken ayırt edici.
+  const karisik = hepsi.some((p) => p.bolum.puanTuru !== hepsi[0].bolum.puanTuru)
+  // Sıra öğrencinin kendi puan türünde: o türden bölüm yoksa yazmak yanıltırdı.
+  const siraUyuyor = durum !== null && hepsi.some((p) => p.bolum.puanTuru === durum.tur)
   const kumeler = useMemo(
     () => programlariTopla(programAra(hepsi, sorgu), secenek?.tur ?? 'bolum'),
     [hepsi, sorgu, secenek],
@@ -176,9 +173,7 @@ export function HedefSecimi({
           <p className="mt-3 text-[13.5px] font-semibold text-muted-foreground">
             {secenek === null
               ? 'Bu adla bölüm ya da üniversite bulamadım.'
-              : aramaBos
-                ? 'Alanına uyan bir bölüm yok.'
-                : 'Bu aramaya uyan bir yer bulamadım.'}
+              : 'Bu aramaya uyan bir yer bulamadım.'}
           </p>
         )}
         {secenek === null && (
@@ -191,48 +186,9 @@ export function HedefSecimi({
             <span className="min-w-0 flex-1">Bölümüm listede yok, kendim yazayım</span>
           </button>
         )}
-        {/* Alanını seçmemiş öğrenciye liste zaten açık; tek bölümün listesinde de
-            süzülecek başka alan yok. */}
-        {alan !== null && secenek?.tur !== 'bolum' && (
-          <Katla acik={secili === null}>
-            <div className="pt-2.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={alanDisi}
-                onClick={() => {
-                  setAlanDisi((a) => !a)
-                  listeyiSifirla()
-                }}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-3 py-2.5 text-left transition active:opacity-80',
-                  alanDisi ? 'border-primary bg-primary-soft' : 'border-input bg-background',
-                )}
-              >
-                <span
-                  className={cn(
-                    'grid size-9 shrink-0 place-items-center rounded-xl transition',
-                    alanDisi ? 'bg-primary-derin text-white' : 'bg-muted text-foreground',
-                  )}
-                >
-                  <Layers size={18} strokeWidth={2.4} aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] leading-tight font-extrabold">
-                    Alanım dışındakileri de göster
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] font-semibold text-muted-foreground">
-                    {alanDisi ? 'Açık, bütün alanlar' : `Kapalı, yalnız ${PUAN_TURU_ADI[alan]}`}
-                  </span>
-                </span>
-                <Anahtar acik={alanDisi} belirgin />
-              </button>
-            </div>
-          </Katla>
-        )}
-        {secenek !== null && durum !== null && (
+        {durum !== null && siraUyuyor && (
           <p className="mt-3 text-[13.5px] font-semibold text-muted-foreground">
-            Tahminî sıran{' '}
+            {karisik ? `${PUAN_TURU_ADI[durum.tur]} sıran` : 'Tahminî sıran'}{' '}
             <strong className="rakam text-foreground">~{siraYaz(tahminiSira(durum))}</strong>
             {durum.kapsam !== 'ikisi' && ` (${kapsamYaz(durum.kapsam, durum.tur)})`}
           </p>
@@ -268,7 +224,7 @@ export function HedefSecimi({
               <ProgramSatiri
                 programlar={programlar}
                 universiteSecili={secenek?.tur === 'universite'}
-                turYaz={suzgec === null}
+                turYaz={karisik}
                 acik={secili === id}
                 onAc={() => ac(id)}
                 onKapat={kapat}

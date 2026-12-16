@@ -35,7 +35,7 @@ export function HedefEkrani({
   ad: string
   sinif: number
   bugunIso: string
-  /** Öğrencinin kendi alanı; bölüm listesini süzüyor. `null` = karar vermedi. */
+  /** Öğrencinin kendi alanı; sırası yalnız bu türde hesaplanıyor. `null` = karar vermedi. */
   varsayilanTur: PuanTuru | null
   /** En yeni TYT ve AYT denemesinin netleri; ikisi de yoksa `null`. */
   netDurumu: NetDurumu | null
@@ -127,7 +127,6 @@ export function HedefEkrani({
       ) : (
         <HedefSecimi
           hedef={hedef}
-          alan={varsayilanTur}
           durum={netDurumu}
           onSec={kaydet}
           onElle={() => setElle(true)}

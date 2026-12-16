@@ -6,7 +6,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 ## Sıradaki sürüm
 
 - Konu Takibi aracı kaldırıldı.
-- Hedefim yenilendi: Hedef Kartı TYT ve AYT netini kaçar artırman gerektiğini gösteriyor; üniversiteler başarı sırasına göre listeleniyor.
+- Hedefim yenilendi: Hedef Kartı TYT ve AYT netini kaçar artırman gerektiğini gösteriyor; üniversiteler başarı sırasına göre listeleniyor. Alanın ne olursa olsun bütün bölümler aranabiliyor.
 - Sıralama tahmini artık seviye tespit sınavını saymıyor; yalnız TYT ya da yalnız AYT denemesi varsa sonucun hangisine göre olduğu yazıyor.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 

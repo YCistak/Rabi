@@ -11,10 +11,10 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - `bolumBul` üniversite parametresi alır. Önlisans, KKTC uyruklu kontenjanlar ve
   puansız programlar dışarıda. Aynı adlı programa fakülte eklenir; kılavuz aynı adı
   iki kez veriyorsa sırası iyi olan tutulur.
-- Liste `Ayarlar.puanTuru`ya göre süzülür (`bolumleriGetir`, `bolumAra`); `bolumBul` ve
-  "bu bölüm burada var mı" denetimi süzgeçsiz. "Alanım dışındakileri de göster"
-  anahtarı yalnız alan seçiliyken. Süzgeç öğrencinin alanından (`varsayilanTur`),
-  seçilen bölümün türünden değil.
+- Liste alana göre **süzülmez**, "Alanım dışındakileri de göster" anahtarı yok: bütün
+  bölümler herkese açık, kurulumda da (kullanıcı kaldırttı, 2026-12-16). Alan dışı
+  hedefte Hedef Kartı sıra karşılaştırmaz; seçim ekranı sırayı yalnız listede
+  öğrencinin türünden bölüm varsa yazar.
 - `Ayarlar.puanTuru` `PuanTuru | null`; `null` varsayılanla doldurulmaz,
   `guncelTahmin` `null` döner. Kurulum ve Ayarlar'da dört tür (Dil dahil,
   `SECILEBILIR_TURLER`).
