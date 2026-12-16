@@ -930,6 +930,8 @@ function RabiUygulamasi() {
     dakika: ayarlar.hatirlatmaDakikasi,
     bugunIso,
     gunlukKayitlar,
+    yanlisSorular,
+    denemeVar: denemeler.length > 0,
   })
 
   // ---- Görev hatırlatmaları (saatten 5 dk önce) ----

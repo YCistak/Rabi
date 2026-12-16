@@ -111,5 +111,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - Hatırlatma bölümünde iki bağımsız anahtar: "Günlük hatırlatma" (izin yoksa
   açılmaz) ve "Görev hatırlatmaları (5 dk önce)" (varsayılan açık; izin reddedilse de
   açık kalır, bildirim izin gelene kadar kurulmaz). Kullanıcı başka ayar istemedi.
+- Günlük hatırlatma (`lib/hatirlatma.ts`) ve Pomodoro bitişi
+  (`lib/pomodoro-bildirim-metni.ts`) cümlelerini kullanıcı tek tek seçti (2026-12-16);
+  emojisiz, yeni cümle eklemeden önce sor. Güne, saate ya da kayda dair bir şey
+  söyleyen cümle koşul taşır ("Dün çalıştın" yalnız dün soru girildiyse).
 - Şablon düzenleme ayarlarda yok. `lib/sablonlar.ts` duruyor (yeni denemede seçiliyor,
   yedeğe giriyor); `ayarlar.varsayilanSablonId` okunuyor ama ayarlardan değişmiyor.

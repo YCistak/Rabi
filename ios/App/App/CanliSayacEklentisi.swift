@@ -188,8 +188,8 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
 
     /// Devam edilen turun bitiş zili. Normalde web kuruyor (`pomodoroPlanla`)
     /// ama düğme kilit ekranında basıldığında web uyuyor ve zil ancak
-    /// uygulama açılınca kurulurdu. Metin `lib/bildirim.ts`tekiyle aynı;
-    /// biri değişirse öteki de. Web uyanınca aynı kimlikle yeniden kuruyor,
+    /// uygulama açılınca kurulurdu. Metin `lib/pomodoro-bildirim-metni.ts`
+    /// listelerinin ilk cümlesi; biri değişirse öteki de. Web uyanınca aynı kimlikle yeniden kuruyor,
     /// iki zil çalmıyor.
     private static func bitisBildirimiKur(_ bitis: Date, mola: Bool) async {
         let merkez = UNUserNotificationCenter.current()
@@ -199,7 +199,7 @@ public class CanliSayacEklentisi: CAPPlugin, CAPBridgedPlugin {
 
         let icerik = UNMutableNotificationContent()
         icerik.title = mola ? "Mola bitti" : "Seans bitti"
-        icerik.body = mola ? "Hazırsan bir tur daha? 🐰" : "Biraz ara ver. 🐰"
+        icerik.body = mola ? "Hazırsan bir tur daha?" : "Kalk, biraz su iç."
         icerik.sound = .default
         let tetik = UNTimeIntervalNotificationTrigger(
             timeInterval: bitis.timeIntervalSinceNow, repeats: false
