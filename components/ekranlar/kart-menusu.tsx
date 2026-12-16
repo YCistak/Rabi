@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { KARTLAR, type Ekran, type KartRengi, type KartTanimi } from '@/lib/gezinme'
 import { cn } from '@/lib/utils'
@@ -70,6 +71,15 @@ export function KartMenusu({
   onKartAc: (ekran: Ekran) => void
   className?: string
 }) {
+  const [duzen, setDuzen] = useState<Duzen | null>(null)
+
+  useEffect(() => {
+    // Karşılaştırma yalnızca geliştirme sunucusunda; normal Araçlar sekmesi aynı kalır.
+    if (process.env.NODE_ENV !== 'development') return
+    const aday = new URLSearchParams(window.location.search).get('arac-duzeni')
+    if (aday === '1' || aday === '2' || aday === '3' || aday === '4' || aday === '5') setDuzen(aday)
+  }, [])
+
   // Bir bölüme yazılmamış kart sessizce kaybolmasın diye: `gezinme.ts`'e yeni
   // kart eklenip `BOLUMLER`'e işlenmezse hiç çizilmezdi.
   const yerlesenler = new Set(BOLUMLER.flatMap((b) => b.kartlar))
@@ -110,6 +120,9 @@ export function KartMenusu({
       {/* Süzgeç çipleri kaldırıldı: dört başlık zaten ekranda görünüyor ve
           süzmek listeyi kısaltmaktan çok kaydırmayı yerinden ediyordu. */}
       {/* Yatay tablette dört bölüm iki sütuna akıyor (`tablet-sutunlar`). */}
+      {duzen ? (
+        <AracOnizleme duzen={duzen} onKartAc={onKartAc} bolumler={bolumler} />
+      ) : (
       <div className="tablet-sutunlar mt-5 space-y-5">
         {bolumler.map(({ baslik, ipucu, renk, kartlar }) => (
           <section key={baslik}>
@@ -140,6 +153,7 @@ export function KartMenusu({
           </section>
         ))}
       </div>
+      )}
     </div>
   )
 }
@@ -215,4 +229,92 @@ function kartlariBul(idler: Ekran[]): KartTanimi[] {
   return idler
     .map((id) => KARTLAR.find((k) => k.id === id))
     .filter((k): k is KartTanimi => k !== undefined)
+}
+
+type Duzen = '1' | '2' | '3' | '4' | '5'
+type OnizlemeBolumu = { baslik: string; renk?: KartRengi; kartlar: KartTanimi[] }
+
+function AracOnizleme({ duzen, onKartAc, bolumler }: {
+  duzen: Duzen
+  onKartAc: (ekran: Ekran) => void
+  bolumler: OnizlemeBolumu[]
+}) {
+  const kartlar = bolumler.flatMap(({ kartlar, renk }) => kartlar.map((kart) => ({ kart, renk: renk ?? kart.renk })))
+  const ondekiKimlikler: Ekran[] = ['pomodoro', 'deneme', 'yanlis-banka']
+  const eylemler = ['Çalışmaya başla', 'Sınav sonucuna bak', 'Okulu takip et', 'İlerlemeni gör']
+  const kart = ({ kart, renk }: (typeof kartlar)[number], bicim: 'dikey' | 'yatay' | 'buyuk' | 'serit' = 'dikey', vurgu = false) => (
+    <button
+      key={kart.id}
+      type="button"
+      data-tanitim={`arac-${kart.id}`}
+      onClick={() => onKartAc(kart.id)}
+      className={cn(
+        'flex min-w-0 items-center justify-center gap-1.5 px-1.5 py-2 font-display font-extrabold leading-tight transition active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        bicim !== 'serit' && 'golge-kart rounded-[18px] border border-border bg-card',
+        bicim === 'dikey' && 'min-h-[84px] flex-col text-center text-sm',
+        bicim === 'yatay' && 'min-h-[58px] justify-start gap-2 px-2 text-left text-sm',
+        bicim === 'buyuk' && 'row-span-2 min-h-[124px] flex-col items-start justify-between p-3 text-left text-base',
+        bicim === 'serit' && 'min-h-[69px] flex-col text-center text-[13px]',
+        vurgu && 'bg-primary-soft',
+      )}
+    >
+      <span aria-hidden className={cn('grid size-8 shrink-0 place-items-center rounded-full', RENK_SINIFI[renk])}>
+        <KatalogSimgesi anahtar={kart.ikon} />
+      </span>
+      <span className="min-w-0 break-words">{kart.ad}</span>
+    </button>
+  )
+  const ondekiler = ondekiKimlikler.flatMap((id) => kartlar.filter(({ kart }) => kart.id === id))
+  const seritler = bolumler.flatMap((bolum) =>
+    Array.from({ length: Math.ceil(bolum.kartlar.length / 3) }, (_, sira) => ({
+      ...bolum,
+      kartlar: bolum.kartlar.slice(sira * 3, sira * 3 + 3),
+    })),
+  )
+
+  return (
+    <div className="mt-5" data-arac-duzeni={duzen}>
+      {duzen === '1' && <div className="grid grid-cols-3 gap-2">{kartlar.map((og) => kart(og))}</div>}
+      {duzen === '2' && <div className="grid grid-cols-2 gap-2">{kartlar.map((og) => kart(og, 'yatay'))}</div>}
+      {duzen === '3' && (
+        <>
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            {ondekiler.map((og, sira) => kart(og, sira === 0 ? 'buyuk' : 'yatay', sira === 0))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {kartlar.filter(({ kart }) => !ondekiKimlikler.includes(kart.id)).map((og) => kart(og))}
+          </div>
+        </>
+      )}
+      {duzen === '4' && (
+        <div className="space-y-2.5">
+          {bolumler.filter((bolum) => bolum.kartlar.length > 0).map((bolum) => (
+            <section key={bolum.baslik} className="golge-kart rounded-[22px] border border-border bg-card px-2.5 pt-2 pb-1">
+              <h2 className="px-1 text-sm font-extrabold">{eylemler[bolumler.indexOf(bolum)] ?? bolum.baslik}</h2>
+              <div className={cn('grid', bolum.kartlar.length === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
+                {bolum.kartlar.map((oge) => kart({ kart: oge, renk: bolum.renk ?? oge.renk }, 'serit'))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {duzen === '5' && (
+        <div className="grid grid-cols-2 gap-2.5">
+          {seritler.map((bolum, sira) => (
+            <section
+              key={`${bolum.baslik}-${sira}`}
+              aria-label={bolum.baslik}
+              className={cn('golge-kart flex rounded-[22px] border border-border py-1', RENK_SINIFI[bolum.renk ?? 'mavi'], bolum.kartlar.length !== 2 && 'col-span-2')}
+            >
+              {bolum.kartlar.map((oge) => (
+                <div key={oge.id} className="min-w-0 flex-1 border-border not-first:border-s [&>button]:w-full">
+                  {kart({ kart: oge, renk: bolum.renk ?? oge.renk }, 'serit')}
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
