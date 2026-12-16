@@ -71,7 +71,11 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   eski yerinde (kullanıcı istedi, 2026-12-16). Çubuk Soru Takibi'ndeki sohbeti `soru`
   kipinde açar, mikrofon `hemenDinle` ile dinleyerek; kayıt `guneSoruEkle` (`lib/soru-girisi.ts`)
   ile bugüne eklenir. Tavşanın yalnız **başı ve omzu** görünür, çubuğun arkasından bakar.
+  Altı poz ve örnek cümlesi (`lib/anlat-pozu.ts`) ana sayfa her açıldığında ve uygulamaya
+  dönünce **sırayla** değişir (kullanıcı istedi; `gununPozu` kuralının istisnası).
   Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
+- **Haftanın günleri** tutan günde yeşil tik, ötekinde dolduğu kadar halka (bugün turuncu,
+  geçmiş gri; kullanıcı seçti, 2026-12-16).
 - **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
   tablette dörder. En son kullanılan başta (`lib/son-kullanilan.ts`).
   Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun

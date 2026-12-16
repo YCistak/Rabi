@@ -1,4 +1,8 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import { Mic } from 'lucide-react'
+import { ANLAT_POZLARI, anlatSirasiniIlerlet } from '@/lib/anlat-pozu'
 import { Rabi } from '@/components/maskot/rabi'
 
 /** Çubuktaki ses dalgası; boylar piksel, süs. */
@@ -9,9 +13,25 @@ const DALGA = [7, 13, 20, 11, 24, 16, 9, 18, 12, 6]
  * mikrofon doğrudan dinleyerek açar; kaydı sohbetin kendisi yapar.
  *
  * Tavşan çubuğun arkasından bakıyor: kutu yarı boyunda kesiyor, yalnız baş ve
- * omuz görünüyor (kullanıcı istedi).
+ * omuz görünüyor (kullanıcı istedi). Ana sayfa her açıldığında ve uygulamaya geri
+ * dönüldüğünde başka bir poz ve örnek cümle geliyor.
  */
 export function AnlatKarti({ onYaz, onKonus }: { onYaz: () => void; onKonus: () => void }) {
+  const [sira, setSira] = useState<number | null>(null)
+  useEffect(() => {
+    // Zamanlayıcı: geliştirme kipinde etki iki kez kuruluyor, sıra iki atlamasın.
+    const ilk = window.setTimeout(() => setSira(anlatSirasiniIlerlet()), 0)
+    const donus = () => {
+      if (!document.hidden) setSira(anlatSirasiniIlerlet())
+    }
+    document.addEventListener('visibilitychange', donus)
+    return () => {
+      window.clearTimeout(ilk)
+      document.removeEventListener('visibilitychange', donus)
+    }
+  }, [])
+  const { poz, ornek } = ANLAT_POZLARI[sira ?? 0]
+
   return (
     <section className="golge-kart relative rounded-[24px] bg-card px-3 pt-3.5 pb-3 text-card-foreground tablet:col-span-full">
       <button
@@ -32,11 +52,14 @@ export function AnlatKarti({ onYaz, onKonus }: { onYaz: () => void; onKonus: () 
           aria-hidden
           className="absolute top-1 right-1.5 flex h-[61px] w-[106px] justify-center overflow-hidden"
         >
-          <Rabi durum="mutlu" poz="kucak-acan" boyut={100} className="-mt-1" />
+          {/* Sıra okunana dek boş: yoksa her açılışta önce ilk tavşan görünüp değişiyordu. */}
+          {sira !== null && (
+            <Rabi key={poz} durum="mutlu" poz={poz} boyut={100} className="ana-maskot-gecis -mt-1" />
+          )}
         </span>
         <span className="flex h-[46px] items-center gap-2 rounded-2xl bg-muted pr-[50px] pl-3.5">
           <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-muted-foreground">
-            “40 matematik, 5 yanlış”
+            {sira !== null && `“${ornek}”`}
           </span>
           <span aria-hidden className="flex shrink-0 items-center gap-[2.5px]">
             {DALGA.map((boy, i) => (

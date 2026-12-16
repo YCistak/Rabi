@@ -104,6 +104,11 @@ export const ANAHTARLAR = {
    */
   sohbetGorunumu: 'rabi-sohbet-gorunumu',
   /**
+   * Ana sayfadaki "Bugün ne çözdün?" kartında en son görünen tavşanın sırası
+   * (`lib/anlat-pozu.ts`). Yedeğe **girmiyor**: veri değil.
+   */
+  anlatPozu: 'rabi-anlat-pozu',
+  /**
    * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
    * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
    * okurken `oturumlariCoz`). Çizimler burada değil, IndexedDB'de

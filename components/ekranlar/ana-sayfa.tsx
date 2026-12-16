@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
+import { AlertTriangle, Check, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti, kayitHaritasi } from '@/lib/hesap'
 import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
@@ -169,11 +169,13 @@ export function AnaSayfa({
     const harita = kayitHaritasi(gunlukKayitlar)
     return yediGunlukSerit(tarih).map((iso) => {
       const gun = tariheCevir(iso)
+      const toplam = gunOzeti(harita.get(iso)).toplam
       return {
         iso,
         ad: GUN_ADLARI[gun.getDay()],
         // Hedef sıfırsa "tutturdu" demek anlamsız; kutucuklar boş kalır.
-        tuttu: ayarlar.gunlukHedef > 0 && gunOzeti(harita.get(iso)).toplam >= ayarlar.gunlukHedef,
+        tuttu: ayarlar.gunlukHedef > 0 && toplam >= ayarlar.gunlukHedef,
+        oran: ayarlar.gunlukHedef > 0 ? Math.min(1, toplam / ayarlar.gunlukHedef) : 0,
         bugunMu: iso === tarih,
         // Gelecek günler boş kalıyor ama "tutturamadın" gibi durmamalı.
         gelecekMi: iso > tarih,
@@ -352,28 +354,29 @@ export function AnaSayfa({
           </span>
         </button>
 
-        {/* Haftanın günleri. Kutucuk değil hap: gün adı okunabilsin diye —
-            daire içinde "Cmt" sığmıyordu, adı altına yazınca da satır iki kat
-            yer kaplıyordu. */}
+        {/* Haftanın günleri: tutan gün yeşil tik, ötekinde günün halkası ne kadar
+            dolduysa o kadar (kullanıcı seçti). */}
         <ul
           aria-label={`Bu hafta ${tamamlanan} günde hedef tuttu`}
-          className="mt-3 flex gap-1.5 tablet:mt-4 tablet:gap-2"
+          className="mt-3 flex tablet:mt-4"
         >
           {gunler.map((gun) => (
-            <li key={gun.iso} className="flex-1">
+            <li
+              key={gun.iso}
+              aria-label={`${gun.ad}: ${
+                gun.gelecekMi ? 'henüz gelmedi' : gun.tuttu ? 'hedef tuttu' : 'hedef tutmadı'
+              }`}
+              className="flex flex-1 flex-col items-center gap-0.5"
+            >
+              <GunHalkasi oran={gun.oran} tuttu={gun.tuttu} bugunMu={gun.bugunMu} />
               <span
-                aria-label={`${gun.ad}: ${
-                  gun.gelecekMi ? 'henüz gelmedi' : gun.tuttu ? 'hedef tuttu' : 'hedef tutmadı'
-                }`}
                 className={cn(
-                  'grid h-7 place-items-center rounded-full text-[11.5px] font-extrabold tablet:h-8 tablet:text-[12px]',
-                  gun.bugunMu
-                    ? 'bg-primary-derin text-primary-foreground'
-                    : gun.tuttu
-                      ? 'bg-primary-soft text-primary'
-                      : gun.gelecekMi
-                        ? 'bg-muted/60 text-muted-foreground/60'
-                        : 'bg-muted text-muted-foreground',
+                  'text-[11px] font-extrabold tablet:text-[12px]',
+                  gun.tuttu
+                    ? 'text-success'
+                    : gun.bugunMu
+                      ? 'text-primary'
+                      : 'text-muted-foreground',
                 )}
               >
                 {gun.ad}
@@ -465,6 +468,39 @@ export function AnaSayfa({
         />
       )}
     </>
+  )
+}
+
+/** Haftadaki bir gün: tutan günde yeşil tik, tutmayanda dolduğu kadar halka. */
+function GunHalkasi({ oran, tuttu, bugunMu }: { oran: number; tuttu: boolean; bugunMu: boolean }) {
+  if (tuttu) {
+    return (
+      <span
+        aria-hidden
+        className="m-[1.5px] grid size-[27px] place-items-center rounded-full bg-success-dolu text-white"
+      >
+        <Check size={17} strokeWidth={3.4} />
+      </span>
+    )
+  }
+  const cevre = 2 * Math.PI * 11.5
+  return (
+    <svg aria-hidden width={30} height={30} viewBox="0 0 30 30" fill="none" strokeWidth={4}>
+      <circle cx={15} cy={15} r={11.5} stroke="var(--muted)" />
+      {/* Sıfırda çizilmiyor: yuvarlak uç boş günde nokta bırakıyor. */}
+      {oran > 0 && (
+        <circle
+          cx={15}
+          cy={15}
+          r={11.5}
+          stroke={bugunMu ? 'var(--primary-parlak)' : 'var(--muted-foreground)'}
+          strokeOpacity={bugunMu ? 1 : 0.45}
+          strokeLinecap="round"
+          strokeDasharray={`${cevre * oran} ${cevre}`}
+          transform="rotate(-90 15 15)"
+        />
+      )}
+    </svg>
   )
 }
 

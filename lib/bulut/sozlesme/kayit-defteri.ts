@@ -121,6 +121,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   // Yıldızlar yedeğe de henüz girmiyor (depo.ts yorumu); bulut eşlemesi yedek biçimiyle birlikte ayrı bir işte.
   soruBankasiYildizlari: gitmez('Henüz yedeğe de girmiyor; yedek biçimi genişletilince bulut eşlemesi ayrıca kararlaştırılacak.'),
   sohbetGorunumu: gitmez(CIHAZA_OZGU),
+  anlatPozu: gitmez(CIHAZA_OZGU),
   okunanYeniliklerSurumu: gitmez('Bu cihazda hangi "Yenilikler" sürümünün okunduğu.'),
   konuSecimi: gitmez(CIHAZA_OZGU),
   ozetGorulen: gitmez('Hangi ay özetinin bu cihazda gösterildiği.'),
