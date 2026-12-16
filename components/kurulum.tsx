@@ -4,7 +4,15 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, Check, User } from 'lucide-react'
 import type { Ayarlar, Hedef, OkulYili, PuanTuru } from '@/lib/types'
-import { SINIFLAR, SINIF_SECENEKLERI, mezunMu, sinifAdi } from '@/lib/hesap'
+import {
+  mezunMu,
+  NOT_EN_COK,
+  OBP_EN_COK,
+  sayiSuz,
+  SINIF_SECENEKLERI,
+  sinifAdi,
+  SINIFLAR,
+} from '@/lib/hesap'
 import { cn, yeniId } from '@/lib/utils'
 import { Alan, Buton, Etiket, Kart } from '@/components/ui'
 import {
@@ -1366,28 +1374,6 @@ function SecimKartlari<T extends string | number>({
       })}
     </div>
   )
-}
-
-/** Yıl sonu notunun tavanı: notlar yüz üzerinden. */
-const NOT_EN_COK = 100
-/** OBP'nin tavanı: diploma notunun beş katı, yani 500 üzerinden. */
-const OBP_EN_COK = 500
-
-/**
- * Sayı alanına yazılanı süzer; sınırı aşan giriş **kabul edilmiyor**.
- *
- * `null` dönmesi "bu tuşu yok say" demek: 100'lük bir alana 105 yazılınca
- * sayıyı sessizce 100'e çevirmek, kullanıcının yazdığından başka bir şey
- * kaydetmek olurdu — tuş hiç işlenmiyor ve alanda 10 kalıyor.
- *
- * Yarım yazımlar (`82,`) geçiyor: onlar geçersiz değil, henüz bitmemiş.
- */
-function sayiSuz(ham: string, enCok: number): string | null {
-  const temiz = ham.replace(/[^0-9,.]/g, '').slice(0, 6)
-  if (temiz === '') return ''
-  const sayi = Number(temiz.replace(',', '.'))
-  if (!Number.isFinite(sayi)) return temiz
-  return sayi > enCok ? null : temiz
 }
 
 /**

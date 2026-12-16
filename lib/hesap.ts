@@ -250,6 +250,29 @@ export function osymNetleri(deneme: Deneme, sablon: Sablon): Partial<Record<Osym
 /** Yönetmelik: puan hesaplarında bölme işlemi virgülden sonra dört basamak yürütülür. */
 const MEB_BASAMAK = 4
 
+/** Yıl sonu notunun tavanı: notlar yüz üzerinden. */
+export const NOT_EN_COK = 100
+/** OBP'nin tavanı: diploma notunun beş katı, yani 500 üzerinden. */
+export const OBP_EN_COK = 500
+
+/**
+ * Sayı alanına yazılanı süzer; eksi ya da sınırı aşan giriş **kabul edilmiyor**.
+ *
+ * `null` dönmesi "bu tuşu yok say" demek: 100'lük bir alana 105 yazılınca
+ * sayıyı sessizce 100'e çevirmek, kullanıcının yazdığından başka bir şey
+ * kaydetmek olurdu — tuş hiç işlenmiyor ve alanda 10 kalıyor. Yapıştırılan
+ * "-85" de aynı sebeple 85'e çevrilmiyor.
+ *
+ * Yarım yazımlar (`82,`) geçiyor: onlar geçersiz değil, henüz bitmemiş.
+ */
+export function sayiSuz(ham: string, enCok: number): string | null {
+  if (/[-−–]/.test(ham)) return null
+  const temiz = ham.replace(/[^0-9,.]/g, '').slice(0, 6)
+  if (temiz === '' || temiz === ',' || temiz === '.') return temiz
+  const sayi = Number(temiz.replace(',', '.'))
+  return Number.isFinite(sayi) && sayi <= enCok ? temiz : null
+}
+
 /** Ortaöğretim dört yıldır; diploma notu bu dört yılın ortalamasıdır (MADDE 65). */
 export const ORTAOGRETIM_YIL_SAYISI = 4
 
