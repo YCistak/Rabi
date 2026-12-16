@@ -77,7 +77,7 @@ export function KartMenusu({
     // Karşılaştırma yalnızca geliştirme sunucusunda; normal Araçlar sekmesi aynı kalır.
     if (process.env.NODE_ENV !== 'development') return
     const aday = new URLSearchParams(window.location.search).get('arac-duzeni')
-    if (aday === '1' || aday === '2' || aday === '3' || aday === '4' || aday === '5') setDuzen(aday)
+    if (aday === '1' || aday === '2' || aday === '3' || aday === '4' || aday === '5' || aday === '6' || aday === '7' || aday === '8') setDuzen(aday)
   }, [])
 
   // Bir bölüme yazılmamış kart sessizce kaybolmasın diye: `gezinme.ts`'e yeni
@@ -231,7 +231,7 @@ function kartlariBul(idler: Ekran[]): KartTanimi[] {
     .filter((k): k is KartTanimi => k !== undefined)
 }
 
-type Duzen = '1' | '2' | '3' | '4' | '5'
+type Duzen = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8'
 type OnizlemeBolumu = { baslik: string; renk?: KartRengi; kartlar: KartTanimi[] }
 
 function AracOnizleme({ duzen, onKartAc, bolumler }: {
@@ -239,6 +239,9 @@ function AracOnizleme({ duzen, onKartAc, bolumler }: {
   onKartAc: (ekran: Ekran) => void
   bolumler: OnizlemeBolumu[]
 }) {
+  if (duzen === '6' || duzen === '7' || duzen === '8') {
+    return <AracAkislari duzen={duzen} bolumler={bolumler} onKartAc={onKartAc} />
+  }
   const kartlar = bolumler.flatMap(({ kartlar, renk }) => kartlar.map((kart) => ({ kart, renk: renk ?? kart.renk })))
   const ondekiKimlikler: Ekran[] = ['pomodoro', 'deneme', 'yanlis-banka']
   const eylemler = ['Çalışmaya başla', 'Sınav sonucuna bak', 'Okulu takip et', 'İlerlemeni gör']
@@ -315,6 +318,118 @@ function AracOnizleme({ duzen, onKartAc, bolumler }: {
           ))}
         </div>
       )}
+    </div>
+  )
+}
+
+const ARAC_ACIKLAMALARI: Partial<Record<Ekran, string>> = {
+  pomodoro: 'Odaklanmak için süre tut',
+  soru: 'Bugün çözdüğün soruları kaydet',
+  'soru-bankasi': 'Dersine göre soru çöz',
+  'kaynak-takibi': 'Kitap ve kaynak ilerlemeni izle',
+  'yanlis-banka': 'Yanlışlarını biriktir ve tekrar et',
+  notlar: 'Yapacaklarını bir yere yaz',
+  deneme: 'Netlerini kaydet ve karşılaştır',
+  siralama: 'Sınav sıralamana bak',
+  istatistik: 'Performansının değişimini gör',
+  okul: 'Ders notlarını kaydet',
+  devamsizlik: 'Okula gitmediğin günleri takip et',
+  hedef: 'Üniversite ve bölüm hedefini belirle',
+  rozetler: 'Kazandığın rozetlere bak',
+}
+const BOLUM_ISLEMLERI = [
+  ['Çalışmaya başlamak', 'pomodoro', 'Sayaç, soru takibi ve tekrar'],
+  ['Denememe bakmak', 'deneme', 'Net, sıralama ve değişim'],
+  ['Okulu takip etmek', 'okul', 'Ders notu ve devamsızlık'],
+  ['Hedefimi görmek', 'hedef', 'Hedef ve başarımlar'],
+] as const
+
+function AracAkislari({ duzen, bolumler, onKartAc }: {
+  duzen: '6' | '7' | '8'
+  bolumler: OnizlemeBolumu[]
+  onKartAc: (id: Ekran) => void
+}) {
+  const [secim, sec] = useState<number | null>(duzen === '6' ? 0 : null)
+  const sirali = bolumler.flatMap(({ kartlar }) => kartlar).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))
+  const aktif = secim === null ? undefined : bolumler[secim]
+  const satir = (kart: KartTanimi, aciklama = false) => (
+    <button key={kart.id} type="button" data-tanitim={`arac-${kart.id}`}
+      onClick={() => onKartAc(kart.id)}
+      className="flex min-h-11 w-full items-center gap-2.5 border-b border-border px-1 py-2.5 text-left last:border-0 focus-visible:outline-2 focus-visible:outline-ring active:bg-muted">
+      <span aria-hidden className={cn('grid size-8 shrink-0 place-items-center rounded-[11px]', RENK_SINIFI[kart.renk])}>
+        <KatalogSimgesi anahtar={kart.ikon} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-sm font-extrabold leading-tight">{kart.ad}</span>
+        {aciklama && <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{ARAC_ACIKLAMALARI[kart.id]}</span>}
+      </span>
+      <span aria-hidden className="text-muted-foreground/60"><OkSimgesi boyut={14} /></span>
+    </button>
+  )
+
+  if (duzen === '6') return (
+    <div className="mt-6" data-arac-duzeni={duzen}>
+      <div className="flex items-center justify-between border-b border-border pb-2">
+        <h2 className="text-xs font-extrabold tracking-wider text-muted-foreground uppercase">Araç defteri</h2>
+        <span className="text-xs font-bold text-muted-foreground">{sirali.length} araç</span>
+      </div>
+      <div className="mt-4 grid grid-cols-[92px_minmax(0,1fr)] gap-2.5">
+        <div role="group" aria-label="Araç bölümleri" className="flex flex-col gap-2">
+          {bolumler.map(({ baslik }, i) => (
+            <button key={baslik} type="button" aria-pressed={secim === i} onClick={() => sec(i)}
+              className={cn('min-h-12 break-words rounded-[12px] border px-1.5 text-center text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-ring', secim === i ? 'border-primary/30 bg-primary-soft text-primary' : 'border-border bg-card text-muted-foreground')}>
+              {baslik}
+            </button>
+          ))}
+        </div>
+        <section aria-label={aktif?.baslik} className="golge-kart min-w-0 rounded-[19px] border border-border bg-card px-2.5 py-1">
+          {aktif?.kartlar.map((kart) => satir(kart, true))}
+        </section>
+      </div>
+    </div>
+  )
+
+  if (duzen === '7') return (
+    <div className="mt-7" data-arac-duzeni={duzen}>
+      <section className="golge-kart rounded-[24px] border border-border bg-card px-4 pb-2 pt-4">
+        {aktif ? (
+          <>
+            <button type="button" onClick={() => sec(null)} className="mb-2 min-h-11 text-sm font-extrabold text-primary focus-visible:outline-2 focus-visible:outline-ring">‹ Tüm işlemler</button>
+            <h2 className="mb-2 font-display text-xl font-extrabold">{aktif.baslik}</h2>
+            {aktif.kartlar.map((kart) => satir(kart, true))}
+          </>
+        ) : (
+          <>
+            <h2 className="font-display text-xl font-extrabold tracking-tight">Ne yapmak istiyorsun?</h2>
+            <p className="mb-3 mt-1 text-sm text-muted-foreground">Yapacağın işi seç, ilgili araçlar açılsın.</p>
+            {bolumler.map((bolum, i) => {
+              const islem = BOLUM_ISLEMLERI[i]
+              const temsilci = bolum.kartlar.find((kart) => kart.id === islem?.[1]) ?? bolum.kartlar[0]
+              return <button key={bolum.baslik} type="button" onClick={() => sec(i)}
+                className="flex min-h-16 w-full items-center gap-3 border-t border-border py-2 text-left focus-visible:outline-2 focus-visible:outline-ring active:bg-muted">
+                {temsilci && <span aria-hidden className={cn('grid size-10 shrink-0 place-items-center rounded-[13px]', RENK_SINIFI[temsilci.renk])}><KatalogSimgesi anahtar={temsilci.ikon} /></span>}
+                <span className="min-w-0 flex-1"><span className="block font-display text-sm font-extrabold">{islem?.[0] ?? bolum.baslik}</span><span className="block text-xs text-muted-foreground">{islem?.[2]}</span></span>
+                <span aria-hidden className="text-muted-foreground/60"><OkSimgesi boyut={16} /></span>
+              </button>
+            })}
+          </>
+        )}
+      </section>
+    </div>
+  )
+
+  return (
+    <div data-arac-duzeni={duzen} className="fixed inset-x-0 bottom-[calc(var(--guvenli-alt,0px)+68px)] z-10 mx-auto flex max-h-[min(72dvh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-t-[30px] border border-border bg-card shadow-[0_-10px_36px_rgba(0,0,0,0.08)]">
+      <header className="shrink-0 border-b border-border px-5 pb-3 pt-4">
+        <p className="text-[11px] font-extrabold tracking-widest text-primary uppercase">Alfabetik dizin</p>
+        <div className="mt-1 flex items-baseline justify-between gap-3">
+          <h2 className="font-display text-xl font-extrabold">Bir araç aç</h2>
+          <span className="text-xs font-bold text-muted-foreground">{sirali.length} araç</span>
+        </div>
+      </header>
+      <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-2">
+        {sirali.map((kart) => satir(kart))}
+      </div>
     </div>
   )
 }
