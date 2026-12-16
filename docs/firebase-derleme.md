@@ -23,6 +23,11 @@ da ilgili geliştirme projesine ait olduğunu kontrol edin ve depoya eklemeyin.
 - Etiketsiz Android derlemesi üretim Firebase JSON dosyasını almaz.
   Elle başlatılan iOS TestFlight derlemesi için ayrı **test projesine ait**
   `GOOGLE_SERVICE_INFO_PLIST_TEST` gerekir. iOS simülatör CI yalnız derler.
+- Oda anlık bildirimi `NEXT_PUBLIC_ODA_BILDIRIM_ADRESI` ile açılır; iş akışları
+  bunu `RABI_YAYIN_ODA_BILDIRIM_ADRESI` değişkeninden alır (yoksa boş = kapalı).
+- Elle başlatılan iOS TestFlight derlemesinde `bulut_acik=true` girdisi bulutu ve
+  oda bildirimini bu depo değişkenleriyle açar (varsayılan kapalı). Etiketli
+  yayın davranışı değişmez (`RABI_YAYIN_BULUT_ACIK`).
 - Bu değerler istemci paketinde görülebilir. Canlı Rules ve App Check
   uygulamasını Firebase Console'da yayın öncesi ayrı doğrulayın.
   App Check'i, mevcut REST geri bildirim yolunun etkisini doğrulamadan
