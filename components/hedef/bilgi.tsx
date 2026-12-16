@@ -5,6 +5,7 @@ import { Info } from 'lucide-react'
 import { Buton } from '@/components/ui'
 import { useGeriKatmani } from '@/lib/geri'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
+import { KATALOG_VERI_YILI } from '@/lib/hedef-katalog'
 import { cn } from '@/lib/utils'
 
 /** Sayıların nereden geldiğini anlatan pencereyi açan küçük (i). */
@@ -69,6 +70,9 @@ function Pencere({ onKapat }: { onKapat: () => void }) {
           Senin sıran, kalan net ve taban puan <strong className="text-foreground">tahmindir</strong>.
           Sıranı son denemelerinden hesaplıyorum; eksik neti derslerine, her derste ne kadar yolun
           kaldığına göre paylaştırıyorum.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Üniversitelerin yanındaki sıra, {KATALOG_VERI_YILI} yılında yerleşenlerin başarı sırası.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">
           Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık yayınlarından

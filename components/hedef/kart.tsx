@@ -112,6 +112,7 @@ export function HedefKarti({
         <Kutu
           etiket="Kalan süre"
           deger={sayim.kalanGun === 0 ? 'Bugün' : `${sayim.kalanGun} gün`}
+          alt={sayim.kalanGun >= 7 ? `${Math.floor(sayim.kalanGun / 7)} hafta` : undefined}
           className={hedefSira === null ? 'col-span-2' : undefined}
         />
         {kalan.tur !== 'not' &&

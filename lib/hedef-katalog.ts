@@ -207,6 +207,30 @@ export function universiteProgramlari(
     .sort(sirayaGore)
 }
 
+export interface ProgramKumesi {
+  id: string
+  programlar: Program[]
+}
+
+/**
+ * Listede her üniversite bir satır: "(Burslu)", "(%50 İndirimli)" türleri aynı adla
+ * alt alta dizilince satırlar birbirinden ayırt edilemiyordu. Üniversitenin kendi
+ * listesinde (`'universite'`) aynı iş bölümün kök adıyla yapılır. Sıra korunur.
+ */
+export function programlariTopla(
+  programlar: readonly Program[],
+  tur: 'bolum' | 'universite',
+): ProgramKumesi[] {
+  const kumeler = new Map<string, Program[]>()
+  for (const p of programlar) {
+    const id = tur === 'bolum' ? p.universite.id : bolumKoku(p.bolum.ad)
+    const kume = kumeler.get(id)
+    if (kume) kume.push(p)
+    else kumeler.set(id, [p])
+  }
+  return [...kumeler].map(([id, liste]) => ({ id, programlar: liste }))
+}
+
 /**
  * Program listesini üniversite, şehir ya da bölüm adıyla süzer; sıra korunur
  * (öğrenci listeye başarı sırasına göre göz gezdiriyor).

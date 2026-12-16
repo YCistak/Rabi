@@ -14,6 +14,7 @@ import {
   bolumKokuAra,
   bolumuAcanlar,
   programAra,
+  programlariTopla,
   universiteProgramlari,
   bolumBul,
   bolumleriGetir,
@@ -330,6 +331,15 @@ describe('bölümden üniversiteye seçim (Hedefim)', () => {
     expect(ankara.length).toBeLessThan(liste.length)
     expect(programAra(liste, 'ingilizce').every((p) => p.bolum.ad.includes('İngilizce'))).toBe(true)
     expect(programAra(liste, '')).toHaveLength(liste.length)
+  })
+
+  it('listede her üniversite bir satır, hiçbir program kaybolmaz', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği', 'say')
+    const kumeler = programlariTopla(liste, 'bolum')
+    expect(kumeler).toHaveLength(new Set(liste.map((p) => p.universite.id)).size)
+    expect(kumeler.flatMap((k) => k.programlar)).toHaveLength(liste.length)
+    expect(kumeler.some((k) => k.programlar.length > 1)).toBe(true)
+    expect(kumeler[0].programlar[0]).toBe(liste[0])
   })
 
   it('üniversitenin programları alana göre süzülür', () => {

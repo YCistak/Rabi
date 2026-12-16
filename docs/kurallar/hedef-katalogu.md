@@ -26,8 +26,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Hedefim ekranı** (kullanıcı seçti, 2026-12-16; `components/ekranlar/hedef.tsx` +
   `components/hedef/`): kayıtlı hedef varken **Hedef Kartı**, yokken ya da "Hedefi
   değiştir"de **Hedef seç**. İkisi aynı anda durmaz; geri hareketi değiştirmeden karta döner.
-  - Kartın sağ üstünde yalnız yıl ("2027"), Kalan süre kutusunda yalnız gün (hafta
-    yazısını kullanıcı kaldırttı). "2025 yerleşenleri" yalnız sıra kataloğunkiyle
+  - Kartın sağ üstünde yalnız yıl ("2027"), Kalan süre kutusunda gün ve altında
+    hafta (kullanıcı istedi). "2025 yerleşenleri" yalnız sıra kataloğunkiyle
     aynıysa yazılır, elle değişmişse "senin girdiğin".
   - Kart sırayı **nete** çevirir (`lib/hedef-net.ts`): eksik net derslere, her derste
     kalan yola göre dağıtılır. TYT ya da AYT/YDT denemesi yoksa net yazılmaz, o deneme
@@ -37,8 +37,14 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     İlk ikisinin sınırı `COK_CALISMA_NETI`.
   - Denemesi olmayanda grup yok: başarı sırasına göre, en iyisi üstte düz liste
     (kullanıcı istedi). Alan dışı bölüm de karşılaştırılmaz.
-  - Bölüm **kök adıyla** aranır (`bolumKoku`): "(İngilizce)", "(Burslu)" ayrı bölüm
-    değil satırın altında ek; yoksa ODTÜ, İTÜ, Boğaziçi listede görünmüyordu.
+  - Bölüm **kök adıyla** aranır (`bolumKoku`); yoksa yalnız "(İngilizce)" açan ODTÜ,
+    İTÜ, Boğaziçi listede görünmüyordu.
+  - Satırda **yalnız üniversitenin adı** ve sıra var (kullanıcı istedi); her üniversite
+    grupta bir satır (`programlariTopla`), şehir ve tür (Burslu, İngilizce) dokununca açılır.
+  - Açılan satır tek başına kalır, diğerleri yumuşakça katlanır; "Hedefim yap"ın
+    yanındaki yukarı ok ya da geri hareketi listeyi eski yerine getirir (kullanıcı istedi;
+    `components/hedef/katla.tsx`).
+  - Arama, mesajlar ve alt düğmeler kart içinde; zeminde çıplak yazı yok (kullanıcı istedi).
   - Tahmin notu (i) penceresinde; düğme kartta ve listede hep durur, sayılar "~"li.
 - **Seçim kuralları** (kurulum `components/hedef-secici.tsx`; elle kontrol ikisinde ortak):
   - Üniversite listesi boş aramada görünmez (kullanıcı istedi): `universiteAra('')`
