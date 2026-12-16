@@ -18,6 +18,8 @@ import {
   okunanSiniflarinNotlari,
   osymNetleri,
   sinifAdi,
+  NOT_EN_COK,
+  sayiSuz,
 } from './hesap'
 import { HAZIR_SABLONLAR } from './sablonlar'
 import type { Deneme, Devamsizlik, GunlukKayit } from './types'
@@ -449,4 +451,24 @@ it('gizlenen üst sınıf notunu OBP hesabına katmaz ama kaydı korur', () => {
   expect(obpTahmini(okunanSiniflarinNotlari(yillar, 12))).toMatchObject({ obp: 400, girilenYil: 4, tamMi: true })
   expect(obpTahmini(okunanSiniflarinNotlari(yillar, MEZUN))?.obp).toBe(400)
   expect(yillar).toHaveLength(4)
+})
+
+describe('sayiSuz', () => {
+  it('0–100 arasını ve yarım yazımı kabul eder', () => {
+    for (const m of ['', '0', '100', '82,', '82,5', '99.75', '100,00']) {
+      expect(sayiSuz(m, NOT_EN_COK)).toBe(m)
+    }
+  })
+
+  it('100 üstünü yok sayar', () => {
+    for (const m of ['101', '105', '100,01', '1000', '999,,']) {
+      expect(sayiSuz(m, NOT_EN_COK)).toBeNull()
+    }
+  })
+
+  it('eksiyi yok sayar, artıya çevirmez', () => {
+    for (const m of ['-', '-5', '85-', '−85']) {
+      expect(sayiSuz(m, NOT_EN_COK)).toBeNull()
+    }
+  })
 })
