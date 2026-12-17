@@ -136,7 +136,9 @@ ekleme (iki kez uygulanır).
 ## Doğruluk
 
 Puan ve sıralama hesabı **tahmindir** ve arayüzde her zaman böyle sunulur. Tahmini
-kesin sayı gibi gösteren bir arayüz yazma; uyarıyı kapatılabilir yapma.
+kesin sayı gibi gösteren bir arayüz yazma; uyarıyı kapatılabilir yapma. Sıralama
+Hesapla'da uyarı ve ÖSYM notu kutudaki (i) penceresinde (`components/bilgi.tsx`,
+kullanıcı istedi, 2026-12-16); sayıların etiketi "tahmini" demeyi sürdürür.
 
 ## Derleme
 
