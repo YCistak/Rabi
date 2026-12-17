@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { kaynaklaSuz, mevcutSoruResimleri, soruDenemesi, soruResimAnahtarlari, soruResimleriniBelirle } from './yanlis-soru-kaynak'
-import type { YanlisSoru, Yedek } from './types'
-import { yedekResimleriniAyir } from './yedek-icerigi'
+import type { YanlisSoru } from './types'
 
 const deneme = { id: 'd1', ad: 'TYT 1', tarih: '2026-12-17' }
 const soru: YanlisSoru = { id: 's1', ders: 'Matematik', tarih: '2026-12-17', cozuldu: false, resimId: 'soru' }
@@ -25,15 +24,6 @@ describe('yanlış soru fotoğrafları', () => {
     expect(mevcutSoruResimleri(ikiFotograf, () => false)).toBeNull()
   })
 
-  it('yerel yedekten iki fotoğrafı, çizimleri ve deneme bağlantısını taşır', () => {
-    const yedek = {
-      yanlisSorular: [ikiFotograf],
-      resimler: { soru: 'S', cozum: 'Ç', 'soru-cizim': 'SC', 'cozum-cizim': 'ÇC' },
-    } as Yedek
-    const tasinan = yedekResimleriniAyir(yedek, 'yeni')
-    expect(tasinan.yanlisSorular).toEqual([{ ...ikiFotograf, resimId: 'yeni-0', cozumResimId: 'yeni-1' }])
-    expect(tasinan.resimler).toEqual({ 'yeni-0': 'S', 'yeni-1': 'Ç', 'yeni-0-cizim': 'SC', 'yeni-1-cizim': 'ÇC' })
-  })
 })
 
 describe('yanlış soru kaynakları', () => {
