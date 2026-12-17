@@ -165,6 +165,7 @@ export function OyunlarEkrani({
   onBankaTuruBitti,
   onGenelTestTuruBitti,
   acilacakDers,
+  haritadanOyun,
   onDersAcildi,
   onOyunAcildi,
   bildir,
@@ -190,6 +191,8 @@ export function OyunlarEkrani({
   onGenelTestTuruBitti: (dogrular: string[], yarim: boolean) => void
   /** Ana sayfadaki ders kutucuğundan gelen ders; sekme onunla açılıyor. */
   acilacakDers: DersId | null
+  /** Haritadaki müfredat konusundan, katalog ekranını göstermeden açılan eski oyun. */
+  haritadanOyun?: { oyun: OyunId; kapat: () => void }
   /** Ders açıldı — istek tüketildi, ikinci çizimde yeniden açılmasın. */
   onDersAcildi: () => void
   /** Bir oyun açıldı — ana sayfadaki kısayol sırası bunu izliyor. */
@@ -206,7 +209,7 @@ export function OyunlarEkrani({
   const tumDersler = [...DERSLER, ...KONU_DERSLERI.filter((d) => !DERSLER.some((eski) => eski.id === d.id))]
   /** Açık bölüm; null ise dersin kendi ızgarası görünüyor. */
   const [secilenBolum, setSecilenBolum] = useState<BolumId | null>(null)
-  const acikOyun = bankaTuru?.oyun ?? secilenOyun
+  const acikOyun = bankaTuru?.oyun ?? haritadanOyun?.oyun ?? secilenOyun
 
   /*
     Tur öncesi seçimler. Sahibi burası: kayda yazan ve bağlamı kuran yer tek
@@ -345,6 +348,7 @@ export function OyunlarEkrani({
   // Donanım geri tuşu. Oyun katmanı bunu kaydetmiyordu: oyunun içindeyken geri
   // basmak arkadaki sekmeyi değiştiriyor, oyun açık kalıyordu.
   useGeriKatmani(secilenOyun !== null && bankaTuru === null, () => setSecilenOyun(null))
+  useGeriKatmani(haritadanOyun !== undefined && bankaTuru === null, () => haritadanOyun?.kapat())
   useGeriKatmani(secilenDers !== null, () => dersiKapat())
   // Bölüm katmanı sonra açıldığı için yığında üstte kalıyor: geri tuşu önce
   // bölümü kapatıp dersin ızgarasına dönüyor.
@@ -352,6 +356,7 @@ export function OyunlarEkrani({
 
   const oyunuKapat = () => {
     if (bankaTuru !== null) onBankaTuruBitti()
+    else if (haritadanOyun) haritadanOyun.kapat()
     else setSecilenOyun(null)
   }
 
@@ -424,6 +429,7 @@ export function OyunlarEkrani({
     <GenelTestSaglayici value={bankaTuru === null ? null : { ilk: bankaTuru.ilk === true }}>
     <TurAyariSaglayici value={turAyari}>
     <div>
+      {haritadanOyun === undefined && <>
       <header className="flex items-start gap-3 px-0.5 pt-1">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
@@ -533,9 +539,6 @@ export function OyunlarEkrani({
             </h2>
           </div>
 
-          {kartlar.length > 0 && secilenBolum === null && haritaOyunlari.length > 0 && (
-            <h3 className="mb-2 px-0.5 font-display text-base font-extrabold">Diğer oyunlar</h3>
-          )}
           <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
             {kartlar.map((kart, sira, liste) => {
               // Tek sayıda kart varsa sonuncusu iki sütunu birden kaplıyor;
@@ -584,7 +587,7 @@ export function OyunlarEkrani({
           </div>
           {secilenBolum === null && haritaOyunlari.length > 0 && (
             <section className={kartlar.length > 0 ? 'mt-5' : undefined} aria-labelledby="harita-oyunlari-baslik">
-              <h3 id="harita-oyunlari-baslik" className="mb-2 px-0.5 font-display text-base font-extrabold">Ders haritası oyunları</h3>
+              <h3 id="harita-oyunlari-baslik" className="mb-2 px-0.5 font-display text-base font-extrabold">Ders Haritası Oyunları</h3>
               <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
                 {haritaOyunlari.map((oyun, sira, liste) => (
                   <OyunKartiGorunumu
@@ -603,6 +606,8 @@ export function OyunlarEkrani({
           )}
         </>
       )}
+
+      </>}
 
       {(acikOyun === 'yazim' || acikOyun === 'noktalama') && (
         <YazimOyunuEkrani

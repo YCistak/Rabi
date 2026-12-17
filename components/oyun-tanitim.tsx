@@ -218,9 +218,6 @@ export function PratikOyunTanitim({ baslik, aciklama, baslatir, onKapat, onBasla
         <div className="golge-kart rounded-[24px] bg-card px-4 py-4">
           <h2 className="text-center font-display text-[26px] font-extrabold leading-tight tracking-tight">{baslik}</h2>
           <p className="mt-2 text-center text-[13px] text-muted-foreground">{aciklama}</p>
-          <div className="mt-3 flex gap-2">
-            <Bilgi simge="🌿" metin="Rahat · Süresiz" />
-          </div>
         </div>
       </Orta>
       <BuyukDugme onClick={baslatir ? onBasla : onKapat}>{baslatir ? 'Başla  →' : 'Oyuna dön'}</BuyukDugme>

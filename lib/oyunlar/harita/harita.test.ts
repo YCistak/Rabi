@@ -1,17 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import { HARITA_SINIFLARI, KONU_DERSLERI, programBul, tumKonular } from '@/lib/konu'
 import { HARITA_OYUNLARI, haritaDersOyunlari, haritaKonuOyunlari } from '.'
-import { baslangicSirasi, sayiyiOku, turCevabiMetni, turCozulduMu, type HaritaCevabi } from './tur'
+import { baslangicSirasi, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu, type HaritaCevabi } from './tur'
 
 const BOS: HaritaCevabi = { secilen: [], eslesmeler: {}, sayilar: [] }
 const benzersizMi = <T>(liste: readonly T[]) => new Set(liste).size === liste.length
 
 describe('Harita mini oyunları', () => {
-  it('her gerçek harita dersine beş yepyeni oyun ekler', () => {
+  it('sadece seçilen yeni oyunları ders haritası kataloğunda açar', () => {
     expect(KONU_DERSLERI).toHaveLength(8)
-    expect(HARITA_OYUNLARI).toHaveLength(40)
     expect(benzersizMi(HARITA_OYUNLARI.map((o) => o.id))).toBe(true)
-    for (const { id } of KONU_DERSLERI) expect(haritaDersOyunlari(id)).toHaveLength(5)
+    expect(haritaDersOyunlari('turkce')).toHaveLength(2)
+    expect(haritaDersOyunlari('matematik').map((o) => o.id)).toEqual(['koordinat-avi', 'bolen-elegi'])
+    for (const ders of ['cografya', 'tarih', 'biyoloji'] as const) expect(haritaDersOyunlari(ders)).toEqual([])
+    for (const ders of ['fizik', 'kimya', 'ingilizce'] as const) expect(haritaDersOyunlari(ders)).toHaveLength(5)
+  })
+
+  it('koordinat değiştirilince eski seçimi bırakmaz ve çoklu görevleri etkilemez', () => {
+    const oyun = haritaDersOyunlari('matematik').find((o) => o.id === 'koordinat-avi')
+    expect(oyun?.turlar.every((tur) => tur.tur === 'harita' && tur.tekSecim && tur.dogru.length === 1)).toBe(true)
+    expect(secimiDegistir(['a'], 'b', true)).toEqual(['b'])
+    expect(secimiDegistir(['a'], 'b')).toEqual(['a', 'b'])
+  })
+
+  it('kartı sürüklenen konuma ekler ve aradaki kartların sırasını bozmadan kaydırır', () => {
+    expect(siradaTasi(['a', 'b', 'c', 'd'], 'a', 'd')).toEqual(['b', 'c', 'd', 'a'])
+    expect(siradaTasi(['a', 'b', 'c', 'd'], 'd', 'b')).toEqual(['a', 'd', 'b', 'c'])
+    expect(siradaTasi(['a', 'b'], 'a', 'x')).toEqual(['a', 'b'])
   })
 
   it.each(HARITA_OYUNLARI.map((oyun) => [oyun.ad, oyun] as const))('%s: konu bağları ve her turun cevabı geçerli', (_, oyun) => {
@@ -52,6 +67,7 @@ describe('Harita mini oyunları', () => {
       } else {
         expect(benzersizMi(t.dogru)).toBe(true)
         expect(t.dogru.length).toBeGreaterThan(0)
+        if (t.tur !== 'sirala' && t.tekSecim) expect(t.dogru).toHaveLength(1)
         expect(t.dogru.every((id) => ids.includes(id))).toBe(true)
         expect(turCozulduMu(t, { ...BOS, secilen: t.dogru })).toBe(true)
         if (t.tur === 'sirala') {

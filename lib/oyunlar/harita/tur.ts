@@ -32,6 +32,21 @@ export function sayiyiOku(metin: string): number | null {
   return Number.isFinite(sayi) ? sayi : null
 }
 
+export function secimiDegistir(eski: string[], id: string, tekSecim = false): string[] {
+  if (tekSecim) return eski[0] === id ? [] : [id]
+  return eski.includes(id) ? eski.filter((x) => x !== id) : [...eski, id]
+}
+
+export function siradaTasi(eski: string[], id: string, hedef: string): string[] {
+  const i = eski.indexOf(id)
+  const j = eski.indexOf(hedef)
+  if (i < 0 || j < 0 || i === j) return eski
+  const yeni = [...eski]
+  yeni.splice(i, 1)
+  yeni.splice(j, 0, id)
+  return yeni
+}
+
 export function baslangicSirasi(tur: Extract<HaritaTur, { tur: 'sirala' }>, donus: number): string[] {
   const ids = tur.parcalar.map(({ id }) => id)
   if (ids.length < 2) return ids

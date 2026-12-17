@@ -228,6 +228,11 @@ function RabiUygulamasi() {
   const [sonOyunlar, setSonOyunlar] = useYerelDepo<string[]>(ANAHTARLAR.sonOyunlar, [])
   /** Ana sayfadan seçilen ders — Oyunlar sekmesi açılırken onun ızgarasına giriyor. */
   const [acilacakDers, setAcilacakDers] = useState<DersId | null>(null)
+  // Harita yerinde kalır; konu oyununun kapanması sınıfı veya kaydırmayı sıfırlamaz.
+  const [haritadanAcilanOyun, setHaritadanAcilanOyun] = useState<OyunId | null>(null)
+  useEffect(() => {
+    if (sekme !== 'harita') setHaritadanAcilanOyun(null)
+  }, [sekme])
   /*
     Ders kutucuğundan açılan ders. Oyunlar turunun demo adımlarında
     `OyunlarEkrani` yerine `DemoOyun` çiziliyor ve ekranın seçili dersi
@@ -1573,7 +1578,7 @@ function RabiUygulamasi() {
                 }}
               />
             )}
-            {sekme === 'oyunlar' && (tanitim.adim && ['zorluk', 'oyun-baslat', 'soru-bir', 'sonuc'].includes(tanitim.adim.kimlik) ? <DemoOyun bildir={hataBildirimi} /> : (
+            {(sekme === 'oyunlar' || (sekme === 'harita' && haritadanAcilanOyun !== null)) && (tanitim.adim && ['zorluk', 'oyun-baslat', 'soru-bir', 'sonuc'].includes(tanitim.adim.kimlik) ? <DemoOyun bildir={hataBildirimi} /> : (
               <OyunlarEkrani
                 tanitimKarti={tanitim.adim?.kimlik === 'demo-ac' ? <DemoOyunKarti /> : undefined}
                 kayitlar={oyunlar}
@@ -1599,6 +1604,9 @@ function RabiUygulamasi() {
                   else setGenelTest(sonraki)
                 }}
                 acilacakDers={acilacakDers}
+                haritadanOyun={sekme === 'harita' && haritadanAcilanOyun !== null
+                  ? { oyun: haritadanAcilanOyun, kapat: () => setHaritadanAcilanOyun(null) }
+                  : undefined}
                 onDersAcildi={() => { oyunlarDersiRef.current = acilacakDers; setAcilacakDers(null) }}
                 onOyunAcildi={oyunAcildi}
                 bildir={hataBildirimi}
@@ -1612,6 +1620,7 @@ function RabiUygulamasi() {
                 ilerlemeler={konuIlerleme}
                 setIlerlemeler={setKonuIlerleme}
                 onOkumaSeansi={(seans) => setOkumaGecmisi((onceki) => okumaSeansiEkle(onceki, seans))}
+                onKokluOyunuAc={() => setHaritadanAcilanOyun('koklu')}
                 sesAcik={ayarlar.oyunSesi}
               />
             )}

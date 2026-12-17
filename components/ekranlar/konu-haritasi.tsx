@@ -291,6 +291,7 @@ export function KonuHaritasiEkrani({
   ilerlemeler,
   setIlerlemeler,
   onOkumaSeansi,
+  onKokluOyunuAc,
   sesAcik,
 }: {
   secim: { ders: KonuDersId; sinif: HaritaSinifi }
@@ -301,6 +302,7 @@ export function KonuHaritasiEkrani({
   setIlerlemeler: (guncelle: (onceki: KonuIlerlemeleri) => KonuIlerlemeleri) => void
   /** Deste kapanınca geçen süre buraya yazılıyor; kayıt `AppShell`de. */
   onOkumaSeansi: (seans: OkumaSeansi) => void
+  onKokluOyunuAc: () => void
   /** Ayarlar'daki oyun sesi; destedeki hızlı kontrol de ona uyuyor. */
   sesAcik: boolean
 }) {
@@ -615,6 +617,14 @@ export function KonuHaritasiEkrani({
           onKapat={() => setSayfa(null)}
           onKilidiAc={() => setKilitOnayi(sayfa.basamak.konu)}
           miniOyunlar={haritaKonuOyunlari(secim.ders, sayfa.basamak.konu.id)}
+          onKokluOyunuAc={secim.ders === 'matematik' &&
+            (sayfa.basamak.konu.id === 'mat9-uslu-koklu' || sayfa.basamak.konu.id === 'mat10-karekok')
+              ? () => {
+                  sesleriHazirla(sesAcik)
+                  setSayfa(null)
+                  onKokluOyunuAc()
+                }
+              : undefined}
           onMiniOyun={(oyun) => {
             sesleriHazirla(sesAcik)
             setMiniOyun({ oyun, konuAdi: sayfa.basamak.konu.ad })
@@ -1251,6 +1261,7 @@ function KonuKarti({
   onBasla,
   miniOyunlar,
   onMiniOyun,
+  onKokluOyunuAc,
 }: {
   basamak: Basamak
   bolum: { sira: number; biten: number; toplam: number }
@@ -1262,6 +1273,7 @@ function KonuKarti({
   onBasla: () => void
   miniOyunlar: readonly HaritaOyunu[]
   onMiniOyun: (oyun: HaritaOyunu) => void
+  onKokluOyunuAc?: () => void
 }) {
   useGeriKatmani(true, onKapat)
 
@@ -1477,6 +1489,12 @@ function KonuKarti({
           >
             {dugme}
           </button>
+          {onKokluOyunuAc && (
+            <button type="button" onClick={onKokluOyunuAc}
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] border border-border bg-muted px-3 py-2 text-sm font-extrabold text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <Gamepad2 size={17} aria-hidden /> Köklü Sayılar
+            </button>
+          )}
           {miniOyunlar.map((oyun) => (
             <button key={oyun.id} type="button" onClick={() => onMiniOyun(oyun)}
               className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] border border-border bg-muted px-3 py-2 text-sm font-extrabold text-foreground focus-visible:outline-2 focus-visible:outline-ring">

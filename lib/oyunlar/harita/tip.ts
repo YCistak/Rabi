@@ -3,11 +3,11 @@ import type { KonuDersId } from '@/lib/konu'
 export type HaritaParca = { id: string; ad: string }
 type Temel = { soru: string; aciklama: string; baglam?: string }
 export type HaritaTur = Temel & (
-  | { tur: 'sec'; parcalar: readonly HaritaParca[]; dogru: readonly string[]; dizilim?: 'satir' | 'dize'; satirlar?: readonly (readonly string[])[] }
+  | { tur: 'sec'; tekSecim?: boolean; parcalar: readonly HaritaParca[]; dogru: readonly string[]; dizilim?: 'satir' | 'dize'; satirlar?: readonly (readonly string[])[] }
   | { tur: 'sirala'; parcalar: readonly HaritaParca[]; dogru: readonly string[] }
   | { tur: 'esle'; parcalar: readonly HaritaParca[]; hedefler: readonly HaritaParca[]; dogru: Readonly<Record<string, string>> }
-  | { tur: 'sayi'; alanlar: readonly { ad: string; min: number; max: number; adim?: number; baslangic?: number; dogru: number }[]; gorsel?: 'dogru' | 'parabol' }
-  | { tur: 'harita'; noktalar: readonly (HaritaParca & { x: number; y: number; seciliYol?: string })[]; dogru: readonly string[]; yollar?: readonly { d: string; dolgu?: string; cizgi?: string; genislik?: number }[]; zemin?: string; altyazi?: string; etiketleriGizle?: boolean }
+  | { tur: 'sayi'; alanlar: readonly { ad: string; min: number; max: number; adim?: number; baslangic?: number; dogru: number }[] }
+  | { tur: 'harita'; tekSecim?: boolean; noktalar: readonly (HaritaParca & { x: number; y: number; seciliYol?: string })[]; dogru: readonly string[]; yollar?: readonly { d: string; dolgu?: string; cizgi?: string; genislik?: number }[]; zemin?: string; altyazi?: string; etiketleriGizle?: boolean }
 )
 export type HaritaOyunu = {
   id: string
