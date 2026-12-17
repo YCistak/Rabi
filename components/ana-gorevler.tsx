@@ -17,6 +17,12 @@ import {
 const TIK_SURESI = 900
 /** Kartta görünen görev; fazlası Yapılacaklar'da. */
 const GORUNEN = 4
+/** Görev sayısına göre ekleme kutusunun boyu. Kısa telefonda son satır çizilmiyor. */
+const BOSLUK_BOYU: Record<number, string> = {
+  1: 'row-span-3 kisa:row-span-2',
+  2: 'row-span-2 kisa:row-span-1',
+  3: 'kisa:hidden',
+}
 
 const KATEGORI_SIMGESI: Record<GorevKategorisi, string> = {
   deneme: '📝',
@@ -84,8 +90,8 @@ export function AnaGorevler(ozellikler: Ozellikler) {
   const { bugunku, kalan, gosterilen, isaretle } = useBugunkuGorevler(ozellikler)
 
   return (
-    <Kart className="p-3 tablet:col-span-full tablet:p-4">
-      <div className="mb-2 flex items-center gap-2 pl-1">
+    <Kart className="p-2.5 tablet:col-span-full tablet:p-4">
+      <div className="mb-1.5 flex items-center gap-2 pl-1">
         <button type="button" onClick={onTumu} className="flex min-w-0 flex-1 items-center gap-1 text-left transition active:opacity-70">
           <span className="truncate font-display text-base leading-tight font-extrabold tracking-tight tablet:text-[17px]">
             Bugünkü görevlerin
@@ -105,18 +111,19 @@ export function AnaGorevler(ozellikler: Ozellikler) {
           Bugünün ilk görevini ekle
         </EkleKutusu>
       ) : (
-        <div className="grid auto-rows-[46px] grid-cols-2 gap-2 tablet:gap-3">
+        <div className="grid auto-rows-[40px] uzun:auto-rows-[46px] grid-cols-2 gap-2 tablet:gap-3">
           {gosterilen.map((g, sira) => (
             <GorevKutucugu
               key={g.id}
               gorev={g}
               onde={sira === 0}
+              className={sira === 3 ? 'kisa:hidden' : undefined}
               onSec={onIsaretle && (() => isaretle(g.id))}
             />
           ))}
           {/* Sağ sütunun boş kalan yeri; büyük kutucuk üç satır boyunda. */}
           {gosterilen.length < GORUNEN && (
-            <EkleKutusu onEkle={onEkle} style={{ gridRow: `span ${GORUNEN - gosterilen.length}` }}>
+            <EkleKutusu onEkle={onEkle} className={BOSLUK_BOYU[gosterilen.length]}>
               Görev ekle
             </EkleKutusu>
           )}
@@ -127,7 +134,12 @@ export function AnaGorevler(ozellikler: Ozellikler) {
 }
 
 /** Tek görev: bitmemişse dolu renkte, bitince aynı rengin solgunu. */
-function GorevKutucugu({ gorev, onde, onSec }: { gorev: Gorev; onde: boolean; onSec?: () => void }) {
+function GorevKutucugu({ gorev, onde, onSec, className }: {
+  gorev: Gorev
+  onde: boolean
+  onSec?: () => void
+  className?: string
+}) {
   const { bitti } = gorev
   const dolgu = gorevDolgusu(gorev.renk)
   const altYazi = gorev.saat ?? kategoriAdiGoster(gorev)
@@ -142,8 +154,9 @@ function GorevKutucugu({ gorev, onde, onSec }: { gorev: Gorev; onde: boolean; on
         'flex min-w-0 text-left transition active:scale-[0.97]',
         bitti ? 'text-foreground' : 'text-white',
         onde
-          ? 'row-span-3 flex-col items-start rounded-[18px] p-3'
+          ? 'row-span-3 flex-col items-start rounded-[18px] p-2.5 kisa:row-span-2'
           : 'items-center gap-2 rounded-[14px] pr-2 pl-2',
+        className,
       )}
       style={{ background: bitti ? `color-mix(in srgb, ${dolgu} 24%, var(--card))` : dolgu }}
     >
@@ -152,7 +165,7 @@ function GorevKutucugu({ gorev, onde, onSec }: { gorev: Gorev; onde: boolean; on
         aria-hidden
         className={cn(
           'grid shrink-0 place-items-center',
-          onde ? 'size-10 rounded-[13px]' : 'size-7 rounded-[9px]',
+          onde ? 'size-10 rounded-[13px] kisa:hidden' : 'size-7 rounded-[9px]',
           bitti ? 'text-white' : 'bg-white/20',
         )}
       >
@@ -193,17 +206,15 @@ function GorevKutucugu({ gorev, onde, onSec }: { gorev: Gorev; onde: boolean; on
   )
 }
 
-function EkleKutusu({ onEkle, className, style, children }: {
+function EkleKutusu({ onEkle, className, children }: {
   onEkle: () => void
   className?: string
-  style?: React.CSSProperties
   children: React.ReactNode
 }) {
   return (
     <button
       type="button"
       onClick={onEkle}
-      style={style}
       className={cn(
         'flex items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-border text-[12.5px] font-extrabold text-muted-foreground transition active:scale-[0.97]',
         className,

@@ -220,22 +220,22 @@ export function AnaSayfa({
       uzuyordu ve yazılar büyütülmüştü: kutucuklar ve halka devasa duruyordu
       (kullanıcı: "her şey kafam kadar").
 
-      Telefonda iki sarmalayıcı `space-y-2.5` taşıyor: dıştaki aralığı
-      ikisinin arasına, içteki kendi kartlarının arasına koyuyor; dizilim ve
-      aralıklar eski tek yığınla piksel piksel aynı.
+      Telefonda sayfa kaydırmadan sığıyor (kullanıcı istedi): aralıklar
+      telefonun boyuna göre (`kisa:` / `uzun:`). İçteki sarmalayıcı `gap`
+      kullanıyor; `space-y` gizli bölüm için de boşluk bırakıyordu.
     */}
     <div
       className={cn(
-        'space-y-2.5 tablet:grid tablet:gap-x-5 tablet:gap-y-6 tablet:space-y-0 yatay:grid-cols-2',
+        'space-y-2 uzun:space-y-3 kisa:space-y-1.5 tablet:grid tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 yatay:grid-cols-2',
       )}
     >
       {ozetHazir && <OzetDaveti onAc={onOzetAc} />}
 
       {/* Kahraman: tablette enine tek kart, içindeki kartlar düzleşiyor;
           geri sayım ile günlük hedef yan yana. */}
-      <div className="ana-kahraman space-y-2.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
+      <div className="ana-kahraman space-y-2 uzun:space-y-3 kisa:space-y-1.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
       {/* Selamlama — tasarımda ad sorulmuyor, kurulumda ad adımı yok. */}
-      <header className="flex items-center gap-2.5 pt-2 pr-0.5 pb-1 pl-2 tablet:col-span-2 tablet:p-0 tablet:pl-1">
+      <header className="-mt-1.5 flex items-center gap-2.5 pr-0.5 pb-1 pl-2 tablet:mt-0 tablet:col-span-2 tablet:p-0 tablet:pl-1">
         {/* `key`: poz değişince öğe yeniden kuruluyor ve kısa bir solmayla
             geliyor (`ana-maskot-gecis`). Yerinde src değiştirmek bir kare
             boş görsel bırakıyordu. Poz tam boy ve kesilmiyor: bir süre 58
@@ -252,7 +252,7 @@ export function AnaSayfa({
             kendi genişliğindeydi; boşluk eşitlendi ama poz değişince yazı
             kayıyordu, kullanıcı sabit yuvayı seçti. Megafonlu gibi geniş pozlar
             yuvadan birkaç piksel taşıyor, `pl-2` onu karşılıyor. */}
-        <span key={maskot.poz} className="ana-maskot-gecis -mx-2.5 shrink-0">
+        <span key={maskot.poz} className="ana-maskot-gecis -mx-2.5 flex shrink-0 kisa:-my-1.5 kisa:[zoom:.9]">
           <Rabi durum={maskot.durum} poz={maskot.poz} etiket={maskot.etiket} boyut={84} />
         </span>
         <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ export function AnaSayfa({
       {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
           yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
           yok (kullanıcı kaldırttı, 2026-12-17). */}
-      <Kart data-tanitim="gunluk-hedef" className="px-4 py-4 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
+      <Kart data-tanitim="gunluk-hedef" className="px-4 py-3 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
             tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
@@ -348,10 +348,10 @@ export function AnaSayfa({
             {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. En çok
                 iki ders, gerisi tek satırda sayıyla; satır Soru Takibi'ni açıyor,
                 hepsi orada. Tavşan sağ altta durduğu için genişlik sınırlı. */}
-            {bugunkuDersler.slice(0, 2).map(({ ders, toplam }) => {
+            {bugunkuDersler.slice(0, 2).map(({ ders, toplam }, sira) => {
               const aile = dersRengi(ders)
               return (
-                <span key={ders} className="flex max-w-[150px] items-center gap-1.5 text-[12px] leading-[16px] font-bold text-muted-foreground max-[359px]:max-w-[92px]">
+                <span key={ders} className="flex max-w-[165px] items-center gap-1.5 text-[12px] leading-[16px] font-bold text-muted-foreground max-[359px]:max-w-[92px]">
                   <span
                     aria-hidden
                     className="size-2 shrink-0 rounded-full bg-muted-foreground"
@@ -359,14 +359,15 @@ export function AnaSayfa({
                   />
                   <span className="rakam text-foreground">{toplam}</span>
                   <span className="truncate">{ders}</span>
+                  {sira === 1 && bugunkuDersler.length > 2 && (
+                    <span className="shrink-0 font-extrabold text-primary">
+                      +{bugunkuDersler.length - 2}<span className="max-[359px]:hidden"> ders</span>
+                      <span className="max-[389px]:hidden"> daha</span>
+                    </span>
+                  )}
                 </span>
               )
             })}
-            {bugunkuDersler.length > 2 && (
-              <span className="block text-[12px] leading-[16px] font-extrabold text-primary">
-                +{bugunkuDersler.length - 2} ders daha
-              </span>
-            )}
           </span>
         </button>
 
@@ -377,7 +378,7 @@ export function AnaSayfa({
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="space-y-2.5 tablet:contents tablet:space-y-0">
+      <div className="flex flex-col gap-2 uzun:gap-3 kisa:gap-1.5 tablet:contents">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
       {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
         <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
@@ -408,11 +409,11 @@ export function AnaSayfa({
         onTumu={() => onKartAc('notlar')}
       />
 
-      {/* En altta, telefonda yan yana: ikişer kutucuk (kullanıcı istedi). Tablette yer var, dörder kutucuk
-          ızgaraya karışıyor (`contents`). Kutucuklar oyunları değil dersleri
+      {/* Yalnız tablette: telefonda sayfa kaydırmadan sığmıyordu ve ikisi de alt
+          menüde zaten var (kullanıcı kaldırttı). Kutucuklar oyunları değil dersleri
           gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
           ızgarası (bkz. `DERS_RENGI`). */}
-      <div className="grid grid-cols-2 gap-3 tablet:contents">
+      <div className="hidden tablet:contents">
         <Bolum baslik="Araçlar 🧰" tumuEtiketi="Bütün araçlar" onTumu={onDahaGit}>
           {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
             <Kutucuk

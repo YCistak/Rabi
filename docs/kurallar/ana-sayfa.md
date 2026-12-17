@@ -76,13 +76,6 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   dönünce **sırayla** değişir (kullanıcı istedi; `gununPozu` kuralının istisnası).
   Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
 - **Haftanın günleri ve soru hedefi kartındaki teşvik cümlesi yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
-- **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
-  tablette dörder. Başlıkta "Tümü" yok; kutunun sağ kenarındaki ok bütün listeyi açar (kullanıcı
-  istedi, 2026-12-17). En son kullanılan başta (`lib/son-kullanilan.ts`).
-  Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
-  kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
-  `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
-  (`oyunlarinDersleri`).
 - **Bugünkü görevlerin kartı** (`components/ana-gorevler.tsx`), soru hedefi ile Araçlar/Oyunlar
   arasında: en çok dört görev (`oneCikanGorevler`: bitmemişler önce). Sıradaki görev solda büyük,
   ötekiler sağda küçük kutucuk; hepsi **dolu renkte** ve beyaz yazılı (`--gorev-<renk>-dolgu`),
@@ -91,10 +84,18 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Soru hedefi kartında** en çok çözülen iki ders (`dersToplamlari`) ve fazlası
   için "+N ders daha" yazar; o gün kayıt yoksa ikisi de yok. "45 kaldı"
   yazısı ve çubuktaki ses dalgası yok (kullanıcı kaldırttı).
-- **Araçlar/Oyunlar oku** kutucuklardan kısa bir dikey çizgiyle ayrılır, çizgi kutunun üstüne ve
-  altına değmez. Okun arkasında daire ya da griye solan zemin yok (ikisini de kullanıcı kaldırttı).
+- **Telefonda ana sayfa kaydırmadan sığar** (kullanıcı istedi, 2026-12-17). Bu yüzden
+  **Araçlar ve Oyunlar telefonda yok**, yalnız tablette; ikisi de alt menüde. Geri getirme,
+  yeni kart eklerken önce ölç: iPhone 14–16 (üst 47–59, alt 34 piksel güvenli alanla), 360×780,
+  iPhone SE. Kısa telefonda `kisa:` (üç görev), boyu yetende `uzun:` (geniş aralık) varyantları.
+- **Araçlar ve Oyunlar** (tablet): dörder kutucuk, en son kullanılan başta
+  (`lib/son-kullanilan.ts`). Sabitleme/"Düzenle" ve "Tümü" yazısı yok. Oyun kutucukları
+  **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` → `acilacakDers`,
+  `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir (`oyunlarinDersleri`).
+- **Araçlar/Oyunlar oku** (tablet) kutucuklardan kısa bir dikey çizgiyle ayrılır, çizgi kutunun
+  üstüne ve altına değmez. Okun arkasında daire ya da griye solan zemin yok (kullanıcı kaldırttı).
 - **"Kaldığın konu" satırı yok** (denendi, kullanıcı kaldırttı, 2026-12-17).
-- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı — iki sarmalayıcı da `space-y-2.5` taşıyor): üstte enine "Bugün" kahraman kartı
+- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda Araçlar/Oyunlar gizli): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
   halkası + soru girme çubuğu), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
   her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik

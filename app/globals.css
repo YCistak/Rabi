@@ -3187,6 +3187,10 @@ body {
   `--ray`: rayın kapladığı genişlik (iOS'ta kapsül + kenar boşluğu, Android'de
   kenara yapışık yüzey). İçerik sağdan bu kadar içeri çekiliyor.
 */
+/* Boyu kısa telefon (iPhone SE gibi): ana sayfa orada da kaydırmadan sığsın. */
+@custom-variant kisa (@media (max-height: 700px) and (max-width: 500px));
+/* Boyu yeten telefon (iPhone 14 ve üstü): artan yer kartların arasına dağılıyor. */
+@custom-variant uzun (@media (min-height: 840px) and (max-width: 500px));
 @custom-variant tablet (&:where(:root[data-yerlesim='tablet'] *));
 @custom-variant yatay (&:where(:root[data-yerlesim='tablet'][data-yon='yatay'] *));
 

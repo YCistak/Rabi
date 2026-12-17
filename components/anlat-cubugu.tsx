@@ -32,7 +32,7 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
   const { poz, ornek } = ANLAT_POZLARI[sira ?? 0]
 
   return (
-    <div className="relative mt-4">
+    <div className="relative mt-2.5 tablet:mt-4">
       <button
         type="button"
         onClick={onYaz}
@@ -54,7 +54,7 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
             />
           )}
         </span>
-        <span className="flex h-[52px] items-center gap-2 rounded-2xl bg-muted pr-[54px] pl-3.5">
+        <span className="flex h-[52px] items-center gap-2 rounded-2xl bg-background pr-[54px] tablet:bg-card pl-3.5">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13.5px] leading-tight font-extrabold">
               Rabi’ye ne çözdüğünü anlat
