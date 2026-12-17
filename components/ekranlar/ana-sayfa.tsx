@@ -1,10 +1,10 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Check, ChevronRight, Target } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
-import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti, kayitHaritasi } from '@/lib/hesap'
-import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
+import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
+import { bugun, cn } from '@/lib/utils'
 import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
@@ -12,20 +12,13 @@ import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
 import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
-import { AnlatKarti } from '@/components/anlat-karti'
+import { AnlatCubugu } from '@/components/anlat-cubugu'
 import { GeriSayim } from '@/components/geri-sayim'
 import { SesliGirisSayfasi } from '@/components/sesli-giris'
 import { Rabi } from '@/components/maskot/rabi'
 import { type PomodoroHali } from '@/lib/ana-maskot'
 import { anaBaslik } from '@/lib/ana-baslik'
 import { geriSayim } from '@/lib/sinav-tarihi'
-
-/**
- * `getDay()` sırasına göre kısa gün adları. `toLocaleDateString` yerine sabit
- * liste kullanılıyor: statik dışa aktarımda cihazın yereli farklıysa
- * kısaltmalar değişir ve yedi kutucuğun genişliği bozulurdu.
- */
-const GUN_ADLARI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 
 /** Kutucuk yüzleri — `KARTLAR`'daki aile adları tema değişkenlerine bağlanıyor. */
 const KUTUCUK_RENGI: Record<KartRengi, string> = {
@@ -164,26 +157,6 @@ export function AnaSayfa({
     [gunlukKayitlar, tarih],
   )
 
-  // Yedi günlük şerit diğer takvimlerle aynı şekilde bugünü ortalar.
-  const gunler = useMemo(() => {
-    const harita = kayitHaritasi(gunlukKayitlar)
-    return yediGunlukSerit(tarih).map((iso) => {
-      const gun = tariheCevir(iso)
-      const toplam = gunOzeti(harita.get(iso)).toplam
-      return {
-        iso,
-        ad: GUN_ADLARI[gun.getDay()],
-        // Hedef sıfırsa "tutturdu" demek anlamsız; kutucuklar boş kalır.
-        tuttu: ayarlar.gunlukHedef > 0 && toplam >= ayarlar.gunlukHedef,
-        oran: ayarlar.gunlukHedef > 0 ? Math.min(1, toplam / ayarlar.gunlukHedef) : 0,
-        bugunMu: iso === tarih,
-        // Gelecek günler boş kalıyor ama "tutturamadın" gibi durmamalı.
-        gelecekMi: iso > tarih,
-      }
-    })
-  }, [gunlukKayitlar, ayarlar.gunlukHedef, tarih])
-
-  const tamamlanan = gunler.filter((g) => g.tuttu).length
   // Yalnızca bu ders yılı: hak her eylülde sıfırlanıyor (devamsızlık ekranıyla aynı süzgeç).
   const devamsizlikDurumu = useMemo(
     () => devamsizlikOzeti(dersYilininKayitlari(devamsizlik)),
@@ -217,7 +190,7 @@ export function AnaSayfa({
     {/*
       Tablet düzeni (`tablet:`, telefonda hiçbiri eşleşmiyor): iki sütunlu
       ızgara. Üstte enine "Bugün" kahraman kartı (selam; altında yan yana
-      geri sayım + hedef ve günlük hedef halkası + hafta), altında Araçlar
+      geri sayım + hedef ve günlük hedef halkası + soru girme çubuğu), altında Araçlar
       ve Oyunlar, her biri dört kutucuk tek satır: yatayda yan yana,
       dikeyde alt alta (yan yana 310 piksele sıkışıp adlar kırılıyordu). Boylar
       telefondakine yakın; geniş ekran büyük yazıyla değil sütunla doluyor.
@@ -287,14 +260,13 @@ export function AnaSayfa({
         <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} onAc={() => onKartAc('hedef')} />
       </GeriSayim>
 
-      {/* Günlük hedef. Yedi günlük seri buranın altında, ayrı kart değil: seri
-          "bugünkü hedefi tutturdun mu"nun yedi günlük hâli, ayrı kartta
-          dururken iki ayrı ölçü gibi okunuyordu. */}
+      {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
+          yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
+          yok (kullanıcı kaldırttı, 2026-12-17). */}
       <Kart data-tanitim="gunluk-hedef" className="px-4 py-4 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
-            tamamı değil yalnızca bu satır — altındaki hafta şeridi yedi günü
-            anlatıyor, ona basan kullanıcı bugünkü ekrana gitmeyi beklemiyor. */}
+            tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
         <button
           type="button"
           onClick={() => onKartAc('soru')}
@@ -340,7 +312,7 @@ export function AnaSayfa({
               hedefin" yazıyor ve birimi ikinci kez söylemek kesiri okumayı
               yavaşlatıyordu.
             */}
-            <span className="rakam block text-[19px] leading-tight font-extrabold tablet:mt-0.5 tablet:text-[22px]">
+            <span className="rakam block pr-[84px] text-[19px] leading-tight font-extrabold tablet:mt-0.5 tablet:text-[22px]">
               {bugunku.toplam}
               {ayarlar.gunlukHedef > 0 && (
                 <span className="text-[15px] font-bold text-muted-foreground tablet:text-[16px]">
@@ -348,42 +320,13 @@ export function AnaSayfa({
                 </span>
               )}
             </span>
-            <span className="block text-[11.5px] leading-snug font-semibold text-muted-foreground tablet:mt-0.5 tablet:text-[12.5px]">
+            <span className="block pr-[84px] text-[11.5px] leading-snug font-semibold text-muted-foreground tablet:mt-0.5 tablet:text-[12.5px]">
               {gunlukHedefMesaji(bugunku.toplam, ayarlar.gunlukHedef, tarih)}
             </span>
           </span>
         </button>
 
-        {/* Haftanın günleri: tutan gün yeşil tik, ötekinde günün halkası ne kadar
-            dolduysa o kadar (kullanıcı seçti). */}
-        <ul
-          aria-label={`Bu hafta ${tamamlanan} günde hedef tuttu`}
-          className="mt-3 flex tablet:mt-4"
-        >
-          {gunler.map((gun) => (
-            <li
-              key={gun.iso}
-              aria-label={`${gun.ad}: ${
-                gun.gelecekMi ? 'henüz gelmedi' : gun.tuttu ? 'hedef tuttu' : 'hedef tutmadı'
-              }`}
-              className="flex flex-1 flex-col items-center gap-0.5"
-            >
-              <GunHalkasi oran={gun.oran} tuttu={gun.tuttu} bugunMu={gun.bugunMu} />
-              <span
-                className={cn(
-                  'text-[11px] font-extrabold tablet:text-[12px]',
-                  gun.tuttu
-                    ? 'text-success'
-                    : gun.bugunMu
-                      ? 'text-primary'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {gun.ad}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <AnlatCubugu onYaz={() => sohbetAc('yaz')} onKonus={() => sohbetAc('konus')} />
       </Kart>
       </div>
 
@@ -408,10 +351,8 @@ export function AnaSayfa({
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}
-      <AnlatKarti onYaz={() => sohbetAc('yaz')} onKonus={() => sohbetAc('konus')} />
 
-      {/* En altta, telefonda yan yana: ikişer kutucuk (kullanıcı istedi, Rabi'ye
-          anlat kartı Araçlar'ın yerini aldı). Tablette yer var, dörder kutucuk
+      {/* En altta, telefonda yan yana: ikişer kutucuk (kullanıcı istedi). Tablette yer var, dörder kutucuk
           ızgaraya karışıyor (`contents`). Kutucuklar oyunları değil dersleri
           gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
           ızgarası (bkz. `DERS_RENGI`). */}
@@ -468,39 +409,6 @@ export function AnaSayfa({
         />
       )}
     </>
-  )
-}
-
-/** Haftadaki bir gün: tutan günde yeşil tik, tutmayanda dolduğu kadar halka. */
-function GunHalkasi({ oran, tuttu, bugunMu }: { oran: number; tuttu: boolean; bugunMu: boolean }) {
-  if (tuttu) {
-    return (
-      <span
-        aria-hidden
-        className="m-[1.5px] grid size-[27px] place-items-center rounded-full bg-success-dolu text-white"
-      >
-        <Check size={17} strokeWidth={3.4} />
-      </span>
-    )
-  }
-  const cevre = 2 * Math.PI * 11.5
-  return (
-    <svg aria-hidden width={30} height={30} viewBox="0 0 30 30" fill="none" strokeWidth={4}>
-      <circle cx={15} cy={15} r={11.5} stroke="var(--muted)" />
-      {/* Sıfırda çizilmiyor: yuvarlak uç boş günde nokta bırakıyor. */}
-      {oran > 0 && (
-        <circle
-          cx={15}
-          cy={15}
-          r={11.5}
-          stroke={bugunMu ? 'var(--primary-parlak)' : 'var(--muted-foreground)'}
-          strokeOpacity={bugunMu ? 1 : 0.45}
-          strokeLinecap="round"
-          strokeDasharray={`${cevre * oran} ${cevre}`}
-          transform="rotate(-90 15 15)"
-        />
-      )}
-    </svg>
   )
 }
 

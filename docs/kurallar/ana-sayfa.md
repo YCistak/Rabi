@@ -67,15 +67,15 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   uydurma: boşluk eşitlenir ama poz değişince yazı kayar (denendi, geri alındı).
   Etiket duruma özel (`Rabi.etiket`: "geriniyor, bugün henüz kayıt yok",
   "Pomodoro turunda çalışıyor"); `durum` ayrı, ruh hâlini taşır.
-- **Rabi'ye anlat kartı** (`components/anlat-karti.tsx`) günlük hedefin altında, Araçlar'ın
-  eski yerinde (kullanıcı istedi, 2026-12-16). Çubuk Soru Takibi'ndeki sohbeti `soru`
+- **Rabi'ye anlat çubuğu** (`components/anlat-cubugu.tsx`) "Bugünkü soru hedefin" kartının
+  **içinde**, halkanın altında; ayrı kart ve "Bugün ne çözdün?" başlığı yok (kullanıcı
+  istedi, 2026-12-17). Çubuk Soru Takibi'ndeki sohbeti `soru`
   kipinde açar, mikrofon `hemenDinle` ile dinleyerek; kayıt `guneSoruEkle` (`lib/soru-girisi.ts`)
   ile bugüne eklenir. Tavşanın yalnız **başı ve omzu** görünür, çubuğun arkasından bakar.
   Altı poz ve örnek cümlesi (`lib/anlat-pozu.ts`) ana sayfa her açıldığında ve uygulamaya
   dönünce **sırayla** değişir (kullanıcı istedi; `gununPozu` kuralının istisnası).
   Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
-- **Haftanın günleri** tutan günde yeşil tik, ötekinde dolduğu kadar halka (bugün turuncu,
-  geçmiş gri; kullanıcı seçti, 2026-12-16).
+- **Haftanın günleri ana sayfada yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
 - **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
   tablette dörder. En son kullanılan başta (`lib/son-kullanilan.ts`).
   Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
@@ -84,7 +84,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   (`oyunlarinDersleri`).
 - **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı — iki sarmalayıcı da `space-y-3.5` taşıyor): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
-  halkası + hafta), altında enine Rabi'ye anlat, sonra Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
+  halkası + soru girme çubuğu), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
   her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik
   `SayfaGecisi`nin 60rem sınırında ortalı; ekran boyunu doldurmaz.
   **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka `zoom` 1,2):
