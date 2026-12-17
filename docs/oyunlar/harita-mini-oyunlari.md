@@ -16,7 +16,7 @@ korunur; bu derslere yeni harita oyunu eklenmez.
 
 Harita oyunları mevcut oyunların kart, tur, geri bildirim ve sonuç
 bileşenlerini kullanır. Her sıralama oyununda sürüklemeye alternatif olarak
-kart ve ardından hedef konum dokunarak ya da klavyeyle seçilebilir. Her tur geniş soru havuzundan en fazla 10 görev seçer. Yeniden oynayınca önce
+kart ve ardından hedef konum dokunarak ya da klavyeyle seçilebilir. Kelime Testi dışındaki her tur geniş soru havuzundan en fazla 10 görev seçer. Yeniden oynayınca önce
 henüz görülmemiş sorular; havuz tamamlanınca en eski sorular gelir. Görülen
 soruların kısa kimlikleri cihazda tutulur. Güçlük bilgisi olan görevlerde tur
 basitten zora ilerler. Bu etkileşimli oyunlarda süre sınırı yoktur; rekor,
@@ -35,8 +35,8 @@ açıklamalı 90 soru) değişmedi. Oyunlar mevcut kabuğu kullanır.
 Kelime verisi, kelime oyununda **Başla** denince yüklenir. [Veri kaynağı ve yeniden
 üretim](../../lib/oyunlar/harita/veri/ingilizce/README.md).
 
-Kelime oyunu tekrar planını cihazda tutar. Normal bir turda en çok 3 tekrar,
-kalan yerlerde yeni kelimeler vardır. En az 12 bekleyen tekrar varsa en çok 5
-tekrar gelir; vadesi gelen tekrar yoksa 10 yeni kelime gelebilir. Yanlışlar bir sonraki turda önceliğe girer (aynı turda tekrar etmez).
-Doğru yanıtlar için aralık sırasıyla 2, 5, 12, 25 ve 50 turdur; yanlış yanıt
-aralığı sıfırlar. Tüm kelimeler görüldüğünde yalnız vadesi gelen tekrarlar seçilir.
+Kelime Testi tur sınırı olmadan akar; şıkka dokunmak yanıtı gönderir.
+Doğru yanıtta kısa bir işaretten sonra yeni kelime gelir. Yanlışta hem doğru
+eşleşme hem seçilen şıkkın gerçek karşılığı gösterilir. İstediğin an çıkabilirsin.
+Tekrar planı her cevapta cihazda güncellenir; yanlışlar birkaç farklı
+kelimeden sonra, doğrular başarıya göre daha uzun aralıklarla geri gelir.

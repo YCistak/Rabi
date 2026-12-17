@@ -111,6 +111,9 @@ describe('Harita mini oyunları', () => {
       expect(benzersizMi(tur.parcalar.map((p) => p.ad))).toBe(true)
       expect(benzersizMi(tur.tersCeviri.parcalar.map((p) => p.ad))).toBe(true)
       expect(tur.tersCeviri.parcalar).toHaveLength(4)
+      for (const secenek of tur.parcalar) {
+        expect(tur.tersCeviri.parcalar).toContainEqual({ id: secenek.karsilik, ad: secenek.karsilik, karsilik: secenek.ad })
+      }
       expect(turCozulduMu({ ...tur, ...tur.tersCeviri }, { ...BOS, secilen: tur.tersCeviri.dogru })).toBe(true)
       expect(tur.tersCeviri.parcalar.some((p) => p.id === tur.tersCeviri?.dogru[0])).toBe(true)
     }

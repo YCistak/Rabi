@@ -19,7 +19,7 @@ export function ingilizceKelimeHavuzu(): Promise<readonly HaritaTur[]> {
   ]).then((dosyalar) => {
     const satirlar = dosyalar.flatMap(({ default: satirlar }) => satirlar) as [string, string, number, number, number][]
     return satirlar.map(([kelime, turkce, ...digerleri], sira): HaritaTur => {
-      const karsiliklar = digerleri.map((id) => satirlar[id])
+      const secenekler = [satirlar[sira], ...digerleri.map((id) => satirlar[id])]
       return {
         kimlik: kelime,
         tur: 'sec',
@@ -27,13 +27,13 @@ export function ingilizceKelimeHavuzu(): Promise<readonly HaritaTur[]> {
         soru: 'Türkçe karşılığını seç.',
         baglam: kelime,
         aciklama: `${kelime} = ${turkce}`,
-        parcalar: [turkce, ...karsiliklar.map((satir) => satir[1])].map((ad) => ({ id: ad, ad })),
+        parcalar: secenekler.map(([karsilik, ad]) => ({ id: ad, ad, karsilik })),
         dogru: [turkce],
         zorluk: sira < 1500 ? 1 : sira < 4500 ? 2 : 3,
         tersCeviri: {
           soru: 'İngilizce karşılığını seç.',
           baglam: turkce,
-          parcalar: [kelime, ...karsiliklar.map((satir) => satir[0])].map((ad) => ({ id: ad, ad })),
+          parcalar: secenekler.map(([ad, karsilik]) => ({ id: ad, ad, karsilik })),
           dogru: [kelime],
         },
       }
@@ -49,7 +49,7 @@ const kelimeOyunu: HaritaOyunu = {
   id: 'harita-ingilizce-kelime',
   ad: 'İngilizce Kelime Testi',
   ders: 'ingilizce',
-  aciklama: 'İngilizce → Türkçe ve Türkçe → İngilizce: doğru karşılığı dört seçenek arasından bul. Yanlış bildiklerin daha erken karşına çıkar.',
+  aciklama: 'Kelimenin karşılığına dokun, sıradaki soru otomatik gelsin. Yanlışta iki karşılığı da görürsün. Tur sınırı yok, istediğin an çıkabilirsin.',
   konular: [...ingilizceGramerOyunu.konular],
   turlar: [],
   havuzYukle: ingilizceKelimeHavuzu,

@@ -149,6 +149,7 @@ export type SayacBilgisi = {
    */
   puan?: number
   gorevSayisi?: number
+  kesintisiz?: boolean
 }
 
 /**
@@ -300,7 +301,7 @@ export function OyunKabugu({
         <div className="flex flex-none items-center gap-2">
           <YuvarlakDugme
             etiket="Oyundan çık"
-            onClick={() => (sayac ? setCikisSoruluyor(true) : onCik())}
+            onClick={() => (sayac && !sayac.kesintisiz ? setCikisSoruluyor(true) : onCik())}
           >
             <X size={17} aria-hidden />
           </YuvarlakDugme>
@@ -321,7 +322,7 @@ export function OyunKabugu({
           <SeriRozeti seri={sayac?.seri ?? 0} gorunur={sayac !== null} />
         </div>
 
-        {sayac && sayac.toplam <= 0 && <ModSeridi mod={sayac.mod} />}
+        {sayac && sayac.toplam <= 0 && !sayac.kesintisiz && <ModSeridi mod={sayac.mod} />}
 
         {sayac && sayac.toplam > 0 && (
           <div data-tanitim={tanitimSayacHedefi}>
@@ -430,7 +431,9 @@ function SayacSeridi({ sayac, pas }: { sayac: SayacBilgisi; pas?: PasBilgisi }) 
         {sayac.puan !== undefined && (
           <Sayac deger={sayac.puan} etiket="Puan" renk="text-primary" />
         )}
-        {sayac.gorevSayisi === undefined ? (
+        {sayac.kesintisiz ? (
+          <Sayac deger={sayac.sira} etiket="Soru" />
+        ) : sayac.gorevSayisi === undefined ? (
           <Sayac deger={sayac.rekor} etiket="Rekor" />
         ) : (
           <Sayac deger={`${sayac.sira}/${sayac.gorevSayisi}`} etiket="Soru" />

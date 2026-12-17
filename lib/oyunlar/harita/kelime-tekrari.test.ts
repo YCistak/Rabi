@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kelimeCevapla, kelimeOturumu, kelimeTekrariOku, kelimeTekrariYaz } from './kelime-tekrari'
+import { kelimeAkisCevapla, kelimeCevapla, kelimeOturumu, kelimeSiradaki, kelimeTekrariOku, kelimeTekrariYaz } from './kelime-tekrari'
 import type { HaritaTur } from './tip'
 
 const rnd = () => 0.5
@@ -66,5 +66,101 @@ describe('İngilizce kelime tekrar planı', () => {
     const [ilk] = ids(havuz)
     kelimeCevapla(veri, ilk, 3, false)
     expect(ids(kelimeOturumu(havuz, veri, rnd))).toEqual([ilk])
+  })
+})
+
+describe('Soru bazlı sonsuz kelime akışı', () => {
+  it('yanlış kart 3 ara soru bekler; ilk doğru kart daha geç döner', () => {
+    const veri = kelimeTekrariOku(null)
+    const ilk = kelimeSiradaki(havuz, veri, rnd)!
+    expect(ilk).toBe(kelimeSiradaki(havuz, veri, rnd))
+    expect(veri.sonTur).toBe(0)
+    kelimeAkisCevapla(veri, ilk.kimlik!, false)
+    const ara = Array.from({ length: 3 }, () => {
+      const s = kelimeSiradaki(havuz, veri, rnd)!
+      kelimeAkisCevapla(veri, s.kimlik!, true)
+      return s
+    })
+    expect(new Set(ara).size).toBe(3)
+    expect(ara).not.toContain(ilk)
+    expect(kelimeSiradaki(havuz, veri, rnd)).toBe(ilk)
+    kelimeAkisCevapla(veri, ilk.kimlik!, true)
+    expect(veri.kartlar.get(ilk.kimlik!)).toEqual([1, 19])
+    for (let i = 0; i < 13; i++) {
+      const s = kelimeSiradaki(havuz, veri, rnd)!
+      expect(s).not.toBe(ilk)
+      kelimeAkisCevapla(veri, s.kimlik!, true)
+    }
+    expect(veri.sonTur).toBe(18)
+    for (let i = 0; i < 12; i++) {
+      const s = kelimeSiradaki(havuz, veri, rnd)!
+      kelimeAkisCevapla(veri, s.kimlik!, true)
+      if (s === ilk) break
+    }
+    expect(veri.kartlar.get(ilk.kimlik!)?.[0]).toBe(2)
+    expect(veri.kartlar.get(ilk.kimlik!)?.[1]).toBe(veri.sonTur + 34)
+  })
+
+  it('yarışan yanlış tekrarları yeni sözcüklerle karıştırır', () => {
+    const veri = kelimeTekrariOku(null)
+    let artArdaTekrar = 0
+    let tekrarlar = 0
+    const goruldu = new Map<string, number>()
+    for (let i = 0; i < 100; i++) {
+      const s = kelimeSiradaki(havuz, veri, rnd)!
+      const konum = goruldu.get(s.kimlik!)
+      if (konum !== undefined) {
+        expect(i - konum).toBeGreaterThanOrEqual(4)
+        expect(artArdaTekrar++).toBe(0)
+        tekrarlar++
+      } else {
+        artArdaTekrar = 0
+      }
+      goruldu.set(s.kimlik!, i)
+      kelimeAkisCevapla(veri, s.kimlik!, false)
+    }
+    expect(tekrarlar).toBeGreaterThan(30)
+    expect(veri.sonTur).toBe(100)
+  })
+
+  it('yeni kartlar bitince akış durmaz, elde yeterli kart varsa yakın üç kart yine bekler', () => {
+    const veri = kelimeTekrariOku(null)
+    const kucukHavuz = havuz.slice(0, 4)
+    const sorulan: string[] = []
+    for (let i = 0; i < 43; i++) {
+      const secilen = kelimeSiradaki(kucukHavuz, veri, rnd)!
+      expect(sorulan).not.toContain(secilen.kimlik)
+      sorulan.push(secilen.kimlik!)
+      if (sorulan.length > 3) sorulan.shift()
+      kelimeAkisCevapla(veri, secilen.kimlik!, true)
+    }
+    expect(veri.sonTur).toBe(43)
+    expect(kelimeSiradaki(kucukHavuz.slice(0, 2), veri, rnd)?.kimlik).not.toBe(sorulan[sorulan.length - 1])
+    expect(kelimeSiradaki([], veri, rnd)).toBeUndefined()
+  })
+
+  it('eski kayıtları kaybetmeden bir kere taşır ve v2 yeniden açılsa da saat ilerlemez', () => {
+    const onceki = kelimeTekrariOku(JSON.stringify({ sonTur: 3, kartlar: [[havuz[0].kimlik, 0, 4], [havuz[1].kimlik, 2, 8]] }))
+    kelimeSiradaki(havuz, onceki, rnd)
+    expect(onceki.sonTur).toBe(30)
+    expect(onceki.kartlar.get(havuz[0].kimlik!)).toEqual([0, 31])
+    expect(onceki.kartlar.get(havuz[1].kimlik!)).toEqual([2, 71])
+    const s = kelimeSiradaki(havuz, onceki, rnd)!
+    kelimeAkisCevapla(onceki, s.kimlik!, false)
+    const geri = kelimeTekrariOku(kelimeTekrariYaz(onceki))
+    expect(geri).toEqual(onceki)
+    expect(kelimeSiradaki(havuz, geri, rnd)?.kimlik).not.toBe(s.kimlik)
+    expect(geri.sonTur).toBe(31)
+  })
+
+  it('10 bin kart ve yakın 3 yanıt sınırını hem bellekte hem kayıtta korur', () => {
+    const veri = kelimeTekrariOku(null)
+    const id = (n: number) => 'kelime' + String.fromCharCode(97 + Math.floor(n / 676), 97 + Math.floor(n / 26) % 26, 97 + n % 26)
+    for (let i = 0; i <= 10_000; i++) kelimeAkisCevapla(veri, id(i), true)
+    expect(veri.kartlar.size).toBe(10_000)
+    expect(veri.kartlar.has(id(0))).toBe(false)
+    expect(veri.kartlar.has(id(10_000))).toBe(true)
+    expect(veri.akis?.yakin).toEqual([id(9998), id(9999), id(10_000)])
+    expect(kelimeTekrariOku(kelimeTekrariYaz(veri))).toEqual(veri)
   })
 })
