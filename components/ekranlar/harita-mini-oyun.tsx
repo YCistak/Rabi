@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Check, GripVertical, X } from 'lucide-react'
+import { ArrowRight, GripVertical } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { useGeriKatmani } from '@/lib/geri'
 import { gorevGoruldu, gorevKimligi, oturumHazirla } from '@/lib/oyunlar/harita/oturum'
@@ -11,6 +11,7 @@ import { baslangicSirasi, karisikParcalar, sayiyiOku, secimiDegistir, siradaTasi
 import { Bildirim, OyunKabugu, TurSonu } from '@/components/oyun-kabuk'
 import { PratikOyunTanitim } from '@/components/oyun-tanitim'
 import { GeriSayim } from '@/components/oyun-geri-sayim'
+import { OyunSikki, sikHali } from '@/components/oyun-sikki'
 import { dersVurgusu } from '@/components/ders-renkleri'
 import { Rabi } from '@/components/maskot/rabi'
 import { cn } from '@/lib/utils'
@@ -249,38 +250,32 @@ function KelimeEkrani({ tur, turkceSoru, donus, duraklat, onCevap, onIlerle }: {
   }, [cevap, dogru, duraklat, onIlerle])
 
   return (
-    <section className="flex flex-1 flex-col gap-3 py-3" data-etkilesim="sec" data-kelime-testi>
-      <div className="golge-kart grid min-h-28 place-items-center rounded-[22px] border border-[var(--vurgu-kenar)] bg-primary-soft p-4 text-center">
+    <section className="flex flex-1 flex-col justify-center gap-3 py-2" data-etkilesim="sec" data-kelime-testi>
+      <div className="grid place-items-center">
+        <Rabi durum={!cevap ? 'calisiyor' : dogru ? 'mutlu' : 'uzgun'} poz="yapboz" boyut={96} />
+      </div>
+      <div className="golge-kart rounded-[20px] bg-card px-4 py-4">
         <h2 ref={baslik} tabIndex={-1} lang={soruDili}
-          className="w-full [overflow-wrap:anywhere] font-display text-[clamp(2rem,7vw,2.7rem)] font-extrabold leading-tight outline-none"
+          className="text-center [overflow-wrap:anywhere] font-display text-3xl font-extrabold leading-snug outline-none"
         >{tur.baglam}</h2>
       </div>
-      <div className="grid gap-2">
-        {karisikParcalar(tur.parcalar, donus).map((parca) => {
-          const dogruSik = cevap !== null && tur.dogru.includes(parca.id)
-          const yanlisSik = cevap?.id === parca.id && !dogru
-          return (
-            <button key={parca.id} type="button" disabled={cevap !== null}
-              onClick={() => {
-                if (cevaplandi.current) return
-                cevaplandi.current = true
-                setCevap(parca)
-                onCevap(tur.dogru.includes(parca.id))
-              }}
-              className={cn(dugme, 'flex min-h-12 items-center justify-between gap-2.5 px-4 text-left text-base disabled:opacity-100',
-                dogruSik && 'border-success bg-success-soft text-success',
-                yanlisSik && 'border-danger bg-danger-soft text-danger',
-                cevap && !dogruSik && !yanlisSik && 'disabled:opacity-60')}
-            >
-              <span lang={secenekDili}>{parca.ad}</span>
-              {dogruSik ? <Check className="shrink-0" size={19} aria-hidden />
-                : yanlisSik ? <X className="shrink-0" size={19} aria-hidden />
-                : <span className="size-4 shrink-0 rounded-full border-2 border-muted-foreground/40" aria-hidden />}
-            </button>
-          )
-        })}
+      <div className="flex flex-col gap-2">
+        {karisikParcalar(tur.parcalar, donus).map((parca, i) => (
+          <OyunSikki key={parca.id} sira={i}
+            hal={sikHali(cevap !== null, cevap?.id === parca.id, tur.dogru.includes(parca.id))}
+            onSec={() => {
+              if (cevaplandi.current) return
+              cevaplandi.current = true
+              setCevap(parca)
+              onCevap(tur.dogru.includes(parca.id))
+            }}
+            className="min-h-[52px] py-2.5 text-[15.5px]"
+          >
+            <span lang={secenekDili}>{parca.ad}</span>
+          </OyunSikki>
+        ))}
       </div>
-      <div role="status" aria-atomic="true">
+      <div role="status" aria-atomic="true" className="min-h-10">
         {cevap && !dogru && (
           <div className="grid gap-1.5 rounded-[17px] border border-border bg-card px-4 py-2.5 text-sm leading-snug">
             <span className="sr-only">Doğru şık: <span lang={secenekDili}>{tur.dogru[0]}</span>. </span>
