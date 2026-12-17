@@ -114,7 +114,7 @@ export function AnaSayfa({
   sonAraclar: string[]
   sonOyunlar: string[]
   onKartAc: (ekran: Ekran) => void
-  /** "Araçlar" bölümünün "Tümü" bağlantısı — kart menüsü sekmesini açar. */
+  /** "Araçlar" kutusunun sağındaki ok — kart menüsü sekmesini açar. */
   onDahaGit: () => void
   /**
    * Oyunlar sekmesini açar; ders verilirse doğrudan o dersin ızgarasıyla.
@@ -356,7 +356,7 @@ export function AnaSayfa({
           gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
           ızgarası (bkz. `DERS_RENGI`). */}
       <div className="grid grid-cols-2 gap-3 tablet:contents">
-        <Bolum baslik="Araçlar 🧰" onTumu={onDahaGit}>
+        <Bolum baslik="Araçlar 🧰" tumuEtiketi="Bütün araçlar" onTumu={onDahaGit}>
           {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
             <Kutucuk
               key={id}
@@ -369,7 +369,7 @@ export function AnaSayfa({
           ))}
         </Bolum>
 
-        <Bolum baslik="Oyunlar 🎮" onTumu={() => onOyunlaraGit()}>
+        <Bolum baslik="Oyunlar 🎮" tumuEtiketi="Bütün oyunlar" onTumu={() => onOyunlaraGit()}>
           {gosterilenDersler.map((ders, sira) => (
             <Kutucuk
               key={ders.id}
@@ -411,13 +411,21 @@ export function AnaSayfa({
   )
 }
 
-/** Kısayol bölümü: üstte başlık + "Tümü", altında kutucukları tutan tek kutu. */
+/**
+ * Kısayol bölümü: üstte başlık, altında kutucukları tutan tek kutu. Kutunun
+ * sağ kenarındaki ok devamı olduğunu söylüyor ve bütün listeyi açıyor. Başlığın
+ * yanında "Tümü →" yazıyordu; bölümler yan yana gelince iki kez okunuyordu,
+ * kullanıcı kaldırttı.
+ */
 function Bolum({
   baslik,
+  tumuEtiketi,
   onTumu,
   children,
 }: {
   baslik: string
+  /** Okun ekran okuyucudaki adı. */
+  tumuEtiketi: string
   onTumu: () => void
   children: React.ReactNode
 }) {
@@ -427,14 +435,9 @@ function Bolum({
           et"); kaldırıldı. Ana sayfada üst üste üç bölüm var ve her birinin
           altındaki ikinci satır, kutucukların kendisini aşağı itiyordu —
           asıl okunacak şey kutucuklar. */}
-      <div className="mb-1.5 flex items-start justify-between gap-1 px-1 tablet:mb-2">
-        <div>
-          <h2 className="font-display text-base font-extrabold tracking-tight whitespace-nowrap max-[359px]:text-[14px]">
-            {baslik}
-          </h2>
-        </div>
-        <TumuBaglantisi onSec={onTumu} />
-      </div>
+      <h2 className="mb-1.5 px-1 font-display text-base font-extrabold tracking-tight whitespace-nowrap tablet:mb-2">
+        {baslik}
+      </h2>
       {/* Kutucukları kullanıcının seçtiği bir "Düzenle" penceresi vardı; kalıcı
           olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Kutucuklar yalnızca
           son kullanılanlardan geliyor: sıralamayı kullanan belirliyor, ayrıca
@@ -442,22 +445,19 @@ function Bolum({
       {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
           ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
           büyüyordu. */}
-      <Kart className="flex-1 px-2 py-2 tablet:px-3 tablet:py-4">
-        <div className="grid grid-cols-2 gap-1.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
+      <Kart className="flex flex-1 items-stretch py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-0.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
+        {/* Dokunma alanı kutunun boyu ve kenarı kadar: ince ok tek başına zor tutulur. */}
+        <button
+          type="button"
+          onClick={onTumu}
+          aria-label={tumuEtiketi}
+          className="-my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
+        >
+          <ChevronRight size={20} strokeWidth={2.8} aria-hidden />
+        </button>
       </Kart>
     </section>
-  )
-}
-
-function TumuBaglantisi({ onSec }: { onSec: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSec}
-      className="-mr-1 shrink-0 rounded-lg px-1 py-0.5 text-[13px] whitespace-nowrap font-extrabold text-primary max-[359px]:text-[12px] tablet:mr-0 tablet:px-1.5 transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      Tümü →
-    </button>
   )
 }
 
@@ -510,7 +510,7 @@ function Kutucuk({
           {ikon}
         </span>
       </span>
-      <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground tablet:text-[12.5px]">
+      <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground max-[359px]:text-[9.5px] tablet:text-[12.5px]">
         {ad}
       </span>
     </button>

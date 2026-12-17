@@ -77,7 +77,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
 - **Haftanın günleri ve soru hedefi kartındaki teşvik cümlesi yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
 - **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
-  tablette dörder. En son kullanılan başta (`lib/son-kullanilan.ts`).
+  tablette dörder. Başlıkta "Tümü" yok; kutunun sağ kenarındaki ok bütün listeyi açar (kullanıcı
+  istedi, 2026-12-17). En son kullanılan başta (`lib/son-kullanilan.ts`).
   Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
   kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
   `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
