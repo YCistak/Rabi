@@ -270,15 +270,15 @@ export function AnaSayfa({
         <button
           type="button"
           onClick={() => onKartAc('soru')}
-          className="flex w-full items-center gap-4 text-left tablet:gap-5 tablet:px-1"
+          className="flex w-full items-center gap-4 text-left yatay:gap-5 yatay:px-1"
         >
           {/* Halkanın içinde hedef ("/300") yazmıyor: hedef zaten yanda,
               "300 hedefin var" cümlesinde geçiyordu ve iki kez yazılınca göz
               hangisinin bugünkü sayı olduğunu ayırt edemiyordu. */}
-          {/* Tablette halka `zoom` ile biraz büyüyor (78 → ~94 px): boyutu
+          {/* Yatay tablette halka `zoom` ile biraz büyüyor (78 → ~94 px): boyutu
               piksel olarak `Halka`ya gidiyor, telefondaki 78 değişmesin. Bir
               süre 1,9 kattı, kartın yarısını kaplıyordu. */}
-          <span className="tablet:[zoom:1.2]">
+          <span className="yatay:[zoom:1.2]">
           <Halka deger={bugunku.toplam} hedef={ayarlar.gunlukHedef} boyut={78} kalinlik={8}>
             <span className="rakam font-display text-[23px] leading-none font-extrabold">
               {bugunku.toplam}

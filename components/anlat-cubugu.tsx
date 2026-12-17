@@ -66,7 +66,7 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
               {sira !== null && `“${ornek}”`}
             </span>
           </span>
-          <span aria-hidden className="flex shrink-0 items-center gap-[2.5px] max-[359px]:hidden">
+          <span aria-hidden className="flex shrink-0 items-center gap-[2.5px] max-[359px]:hidden tablet:hidden yatay:flex">
             {DALGA.map((boy, i) => (
               <span
                 key={i}

@@ -87,7 +87,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   halkası + soru girme çubuğu), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
   her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik
   `SayfaGecisi`nin 60rem sınırında ortalı; ekran boyunu doldurmaz.
-  **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka `zoom` 1,2):
+  **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka yatayda `zoom` 1,2):
   bir süre ızgara ekran boyunu dolduruyor, kartlar uzuyor, yazılar 30–72 px'e, halka
   1,9 kata büyüyordu ve `body` zoom'u (1,2) üstüne biniyordu; kullanıcı "her şey
   kafam kadar" dedi (2026-10-29). Geniş ekran büyük yazıyla değil sütunla doldurulur.
