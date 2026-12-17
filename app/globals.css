@@ -550,6 +550,21 @@ body {
   --gorev-kahve: #8a5a3f;
   --gorev-gri: #5d6470;
 
+  /* Görevin dolgusu: üstünde beyaz yazı duruyor (ana sayfadaki kutucuklar).
+     Koyu temada `--gorev-*` yazı için açılıyor, dolgu iki temada da aynı. */
+  --gorev-turuncu-dolgu: #b3491f;
+  --gorev-kirmizi-dolgu: #b23b2b;
+  --gorev-gul-dolgu: #b03a5b;
+  --gorev-mor-dolgu: #6b5ca5;
+  --gorev-lacivert-dolgu: #4a5789;
+  --gorev-mavi-dolgu: #2f6291;
+  --gorev-deniz-dolgu: #3a7480;
+  --gorev-yesil-dolgu: #4f7a4a;
+  --gorev-zeytin-dolgu: #5c7c26;
+  --gorev-hardal-dolgu: #946d20;
+  --gorev-kahve-dolgu: #8a5a3f;
+  --gorev-gri-dolgu: #5d6470;
+
   /* Maskot artık bir görsel (`public/tavsan-yuz.png`); boyanacak bir çizim
      kalmadığı için maskot renk değişkenleri kaldırıldı. */
 

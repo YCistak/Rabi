@@ -5,7 +5,7 @@ import { Check, ChevronRight, Plus } from 'lucide-react'
 import { Kart } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import {
-  gorevRengi,
+  gorevDolgusu,
   gununSiraliGorevleri,
   kategoriAdiGoster,
   oneCikanGorevler,
@@ -76,8 +76,8 @@ function EkleDugmesi({ onEkle }: { onEkle: () => void }) {
 
 /**
  * Ana sayfadaki "Bugünkü görevlerin" kartı: her görev kendi renginde dolu bir
- * kutucuk, basınca bitiyor. Kullanıcı, yanına tarih koyan liste tasarımına
- * karşı bunu seçti.
+ * kutucuk, basınca bitiyor. Sıradaki görev solda büyük, ötekiler sağında;
+ * beş taslak arasından kullanıcı seçti.
  */
 export function AnaGorevler(ozellikler: Ozellikler) {
   const { onIsaretle, onEkle, onTumu } = ozellikler
@@ -100,55 +100,117 @@ export function AnaGorevler(ozellikler: Ozellikler) {
         )}
         <EkleDugmesi onEkle={onEkle} />
       </div>
-      <div className="grid grid-cols-2 gap-2 tablet:gap-3 yatay:grid-cols-4">
-        {gosterilen.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            onClick={() => isaretle(g.id)}
-            disabled={!onIsaretle}
-            aria-pressed={g.bitti}
-            className="flex h-[50px] min-w-0 items-center gap-2 rounded-[14px] pr-2.5 pl-2 text-left transition active:scale-[0.97]"
-            style={{
-              color: gorevRengi(g.renk),
-              background: `color-mix(in srgb, ${gorevRengi(g.renk)} 20%, var(--card))`,
-            }}
-          >
-            {/* Bitince simgenin yerine tik: ayrı bir kutu görev adına yer bırakmıyordu. */}
-            <span aria-hidden className="grid w-6 shrink-0 place-items-center">
-              {g.bitti ? (
-                <span className="grid size-[22px] place-items-center rounded-full" style={{ background: 'currentColor' }}>
-                  <Check size={13} strokeWidth={4} className="text-card" />
-                </span>
-              ) : (
-                <span className="emoji text-[20px] leading-none">{KATEGORI_SIMGESI[g.kategori]}</span>
-              )}
-            </span>
-            <span className="min-w-0 flex-1 text-foreground">
-              <span className={cn('block truncate text-[12.5px] leading-tight font-extrabold', g.bitti && 'line-through opacity-60')}>
-                {g.metin}
-              </span>
-              <span className="rakam mt-0.5 block truncate text-[11px] leading-tight font-bold opacity-75">
-                {g.bitti ? 'Bitti' : (g.saat ?? kategoriAdiGoster(g))}
-              </span>
-            </span>
-          </button>
-        ))}
-        {/* Tek sayıda kalan satırı tamamlıyor; hiç görev yokken satırın tamamı. */}
-        {gosterilen.length % 2 === 1 || gosterilen.length === 0 ? (
-          <button
-            type="button"
-            onClick={onEkle}
-            className={cn(
-              'flex h-[50px] items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-border text-[12.5px] font-extrabold text-muted-foreground transition active:scale-[0.97]',
-              gosterilen.length === 0 && 'col-span-full',
-            )}
-          >
-            <Plus size={15} strokeWidth={3} aria-hidden />
-            {gosterilen.length === 0 ? 'Bugünün ilk görevini ekle' : 'Görev ekle'}
-          </button>
-        ) : null}
-      </div>
+      {gosterilen.length === 0 ? (
+        <EkleKutusu onEkle={onEkle} className="h-[50px] w-full">
+          Bugünün ilk görevini ekle
+        </EkleKutusu>
+      ) : (
+        <div className="grid auto-rows-[46px] grid-cols-2 gap-2 tablet:gap-3">
+          {gosterilen.map((g, sira) => (
+            <GorevKutucugu
+              key={g.id}
+              gorev={g}
+              onde={sira === 0}
+              onSec={onIsaretle && (() => isaretle(g.id))}
+            />
+          ))}
+          {/* Sağ sütunun boş kalan yeri; büyük kutucuk üç satır boyunda. */}
+          {gosterilen.length < GORUNEN && (
+            <EkleKutusu onEkle={onEkle} style={{ gridRow: `span ${GORUNEN - gosterilen.length}` }}>
+              Görev ekle
+            </EkleKutusu>
+          )}
+        </div>
+      )}
     </Kart>
+  )
+}
+
+/** Tek görev: bitmemişse dolu renkte, bitince aynı rengin solgunu. */
+function GorevKutucugu({ gorev, onde, onSec }: { gorev: Gorev; onde: boolean; onSec?: () => void }) {
+  const { bitti } = gorev
+  const dolgu = gorevDolgusu(gorev.renk)
+  const altYazi = gorev.saat ?? kategoriAdiGoster(gorev)
+
+  return (
+    <button
+      type="button"
+      onClick={onSec}
+      disabled={!onSec}
+      aria-pressed={bitti}
+      className={cn(
+        'flex min-w-0 text-left transition active:scale-[0.97]',
+        bitti ? 'text-foreground' : 'text-white',
+        onde
+          ? 'row-span-3 flex-col items-start rounded-[18px] p-3'
+          : 'items-center gap-2 rounded-[14px] pr-2 pl-2',
+      )}
+      style={{ background: bitti ? `color-mix(in srgb, ${dolgu} 24%, var(--card))` : dolgu }}
+    >
+      {/* Bitince simgenin yerine tik: ayrı bir kutu görev adına yer bırakmıyordu. */}
+      <span
+        aria-hidden
+        className={cn(
+          'grid shrink-0 place-items-center',
+          onde ? 'size-10 rounded-[13px]' : 'size-7 rounded-[9px]',
+          bitti ? 'text-white' : 'bg-white/20',
+        )}
+      >
+        {bitti ? (
+          <span
+            className={cn('grid place-items-center rounded-full', onde ? 'size-8' : 'size-[22px]')}
+            style={{ background: dolgu }}
+          >
+            <Check size={onde ? 18 : 13} strokeWidth={4} />
+          </span>
+        ) : (
+          <span className={cn('emoji leading-none', onde ? 'text-[22px]' : 'text-[16px]')}>
+            {KATEGORI_SIMGESI[gorev.kategori]}
+          </span>
+        )}
+      </span>
+      {onde ? (
+        <span className="mt-auto w-full min-w-0">
+          <span className="block text-[10.5px] font-extrabold tracking-[0.09em]">
+            {bitti ? 'BİTTİ' : 'SIRADAKİ'}
+          </span>
+          <span className={cn('line-clamp-2 font-display text-base leading-[1.15] font-extrabold break-words max-[359px]:text-[14px]', bitti && 'line-through opacity-60')}>
+            {gorev.metin}
+          </span>
+          {!bitti && <span className="rakam mt-0.5 block truncate text-[12.5px] leading-tight font-bold">{altYazi}</span>}
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1">
+          <span className={cn('block truncate text-[12.5px] leading-tight font-extrabold', bitti && 'line-through opacity-60')}>
+            {gorev.metin}
+          </span>
+          <span className="rakam mt-0.5 block truncate text-[11px] leading-tight font-bold">
+            {bitti ? 'Bitti' : altYazi}
+          </span>
+        </span>
+      )}
+    </button>
+  )
+}
+
+function EkleKutusu({ onEkle, className, style, children }: {
+  onEkle: () => void
+  className?: string
+  style?: React.CSSProperties
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onEkle}
+      style={style}
+      className={cn(
+        'flex items-center justify-center gap-1 rounded-[14px] border-2 border-dashed border-border text-[12.5px] font-extrabold text-muted-foreground transition active:scale-[0.97]',
+        className,
+      )}
+    >
+      <Plus size={15} strokeWidth={3} aria-hidden />
+      {children}
+    </button>
   )
 }

@@ -126,6 +126,11 @@ export function gorevRengi(renk: GorevRengi): string {
   return `var(--gorev-${renk})`
 }
 
+/** Üstünde beyaz yazı duran dolgu; yazı tonu koyu temada açıldığı için ayrı. */
+export function gorevDolgusu(renk: GorevRengi): string {
+  return `var(--gorev-${renk}-dolgu)`
+}
+
 export type Gorev = {
   id: string
   /** Tek satıra sığan iş adı; en çok `EN_UZUN_GOREV` karakter. */

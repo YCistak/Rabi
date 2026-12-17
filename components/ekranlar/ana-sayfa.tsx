@@ -348,8 +348,9 @@ export function AnaSayfa({
                 <span className="text-[12.5px] font-bold text-muted-foreground"> · {ayarlar.gunlukHedef - bugunku.toplam} kaldı</span>
               )}
             </span>
-            {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. Sığan iki
-                satır; tavşan sağ altta durduğu için genişlik sınırlı. */}
+            {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. En çok
+                iki ders, gerisi tek satırda sayıyla; satır Soru Takibi'ni açıyor,
+                hepsi orada. Tavşan sağ altta durduğu için genişlik sınırlı. */}
             {bugunkuDersler.slice(0, 2).map(({ ders, toplam }) => {
               const aile = dersRengi(ders)
               return (
@@ -364,6 +365,11 @@ export function AnaSayfa({
                 </span>
               )
             })}
+            {bugunkuDersler.length > 2 && (
+              <span className="block text-[12px] leading-[16px] font-extrabold text-primary">
+                +{bugunkuDersler.length - 2} ders daha
+              </span>
+            )}
           </span>
         </button>
 
@@ -520,21 +526,20 @@ function Bolum({
       {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
           ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
           büyüyordu. */}
-      <Kart className="relative flex flex-1 items-stretch overflow-hidden py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
+      <Kart className="flex flex-1 items-stretch py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-0.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
-        {/* Kutunun sağ ucu oka doğru soluyor: liste orada devam ediyor (kullanıcı istedi). */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-muted from-35% to-transparent tablet:w-24"
-        />
         {/* Dokunma alanı kutunun boyu ve kenarı kadar: ince ok tek başına zor tutulur. */}
         <button
           type="button"
           onClick={onTumu}
           aria-label={tumuEtiketi}
-          className="relative -my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
+          className="-my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
         >
-          <ChevronRight size={20} strokeWidth={2.8} aria-hidden />
+          {/* Arkasında kartın "+" düğmesindeki dolgu: kutunun ucunu griye soldurmak
+              kutucukları da solduruyordu, kullanıcı beğenmedi. */}
+          <span className="grid size-[22px] place-items-center rounded-lg bg-primary-soft tablet:size-7">
+            <ChevronRight size={17} strokeWidth={2.8} aria-hidden />
+          </span>
         </button>
       </Kart>
     </section>
