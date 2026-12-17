@@ -5,7 +5,6 @@ import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
 import { bugun, cn } from '@/lib/utils'
-import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
 import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
@@ -308,20 +307,20 @@ export function AnaSayfa({
               Hedef sıfırsa payda yazılmıyor — "12/0" bölme değil bozukluk gibi
               duruyor.
 
+              Altında günden güne değişen bir teşvik cümlesi de vardı; kullanıcı
+              kaldırttı (2026-12-17).
+
               Sayının ardındaki "soru" da kalktı: hemen üstünde "Bugünkü soru
               hedefin" yazıyor ve birimi ikinci kez söylemek kesiri okumayı
               yavaşlatıyordu.
             */}
-            <span className="rakam block pr-[84px] text-[19px] leading-tight font-extrabold tablet:mt-0.5 tablet:text-[22px]">
+            <span className="rakam block text-[19px] leading-tight font-extrabold tablet:mt-0.5 tablet:text-[22px]">
               {bugunku.toplam}
               {ayarlar.gunlukHedef > 0 && (
                 <span className="text-[15px] font-bold text-muted-foreground tablet:text-[16px]">
                   /{ayarlar.gunlukHedef}
                 </span>
               )}
-            </span>
-            <span className="block pr-[84px] text-[11.5px] leading-snug font-semibold text-muted-foreground tablet:mt-0.5 tablet:text-[12.5px]">
-              {gunlukHedefMesaji(bugunku.toplam, ayarlar.gunlukHedef, tarih)}
             </span>
           </span>
         </button>

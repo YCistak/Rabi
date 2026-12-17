@@ -75,7 +75,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   Altı poz ve örnek cümlesi (`lib/anlat-pozu.ts`) ana sayfa her açıldığında ve uygulamaya
   dönünce **sırayla** değişir (kullanıcı istedi; `gununPozu` kuralının istisnası).
   Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
-- **Haftanın günleri ana sayfada yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
+- **Haftanın günleri ve soru hedefi kartındaki teşvik cümlesi yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
 - **Araçlar ve Oyunlar en altta, yan yana, ikişer kutucuk** (kullanıcı istedi, 2026-12-16);
   tablette dörder. En son kullanılan başta (`lib/son-kullanilan.ts`).
   Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun

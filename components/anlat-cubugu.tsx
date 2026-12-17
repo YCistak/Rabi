@@ -35,7 +35,7 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
   const { poz, ornek } = ANLAT_POZLARI[sira ?? 0]
 
   return (
-    <div className="relative mt-2.5 tablet:mt-4">
+    <div className="relative mt-4">
       <button
         type="button"
         onClick={onYaz}
