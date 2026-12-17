@@ -49,7 +49,7 @@ const kelimeOyunu: HaritaOyunu = {
   id: 'harita-ingilizce-kelime',
   ad: 'İngilizce Kelime Testi',
   ders: 'ingilizce',
-  aciklama: 'Kelimenin karşılığına dokun, sıradaki soru otomatik gelsin. Yanlışta iki karşılığı da görürsün. Tur sınırı yok, istediğin an çıkabilirsin.',
+  aciklama: 'Kelimenin karşılığına dokun, sıradaki soru otomatik gelsin. Yanlışta doğru şıkkı ve dokunduğun kelimenin karşılığını görürsün. Tur sınırı yok, istediğin an çıkabilirsin.',
   konular: [...ingilizceGramerOyunu.konular],
   turlar: [],
   havuzYukle: ingilizceKelimeHavuzu,

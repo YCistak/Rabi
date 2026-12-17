@@ -36,7 +36,7 @@ Kelime verisi, kelime oyununda **Başla** denince yüklenir. [Veri kaynağı ve 
 üretim](../../lib/oyunlar/harita/veri/ingilizce/README.md).
 
 Kelime Testi tur sınırı olmadan akar; şıkka dokunmak yanıtı gönderir.
-Doğru yanıtta kısa bir işaretten sonra yeni kelime gelir. Yanlışta hem doğru
-eşleşme hem seçilen şıkkın gerçek karşılığı gösterilir. İstediğin an çıkabilirsin.
+Doğru yanıtta kısa bir işaretten sonra yeni kelime gelir. Yanlışta doğru şık
+yeşil, seçilen şık kırmızı görünür; yalnızca seçilen şıkkın karşılığı yazılır. İstediğin an çıkabilirsin.
 Tekrar planı her cevapta cihazda güncellenir; yanlışlar birkaç farklı
 kelimeden sonra, doğrular başarıya göre daha uzun aralıklarla geri gelir.

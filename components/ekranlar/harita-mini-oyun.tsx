@@ -283,9 +283,7 @@ function KelimeEkrani({ tur, turkceSoru, donus, duraklat, onCevap, onIlerle }: {
       <div role="status" aria-atomic="true">
         {cevap && !dogru && (
           <div className="grid gap-1.5 rounded-[17px] border border-border bg-card px-4 py-2.5 text-sm leading-snug">
-            <p><span className="font-extrabold text-success">Doğru: </span>
-              <b lang={soruDili}>{tur.baglam}</b> = <b lang={secenekDili}>{tur.dogru[0]}</b>
-            </p>
+            <span className="sr-only">Doğru şık: <span lang={secenekDili}>{tur.dogru[0]}</span>. </span>
             {cevap.karsilik && <p><span className="font-extrabold text-muted-foreground">Seçtiğin: </span>
               <b lang={secenekDili}>{cevap.ad}</b> = <b lang={soruDili}>{cevap.karsilik}</b>
             </p>}
