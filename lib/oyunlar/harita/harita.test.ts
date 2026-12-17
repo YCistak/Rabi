@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { HARITA_SINIFLARI, KONU_DERSLERI, programBul, tumKonular } from '@/lib/konu'
+import { gorevKimligi, OTURUM_UZUNLUGU, oturumHazirla } from './oturum'
 import { HARITA_OYUNLARI, haritaDersOyunlari, haritaKonuOyunlari } from '.'
 import { baslangicSirasi, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu, type HaritaCevabi } from './tur'
 
@@ -40,8 +41,18 @@ describe('Harita mini oyunları', () => {
       expect(konular.has(id), id).toBe(true)
       expect(haritaKonuOyunlari(oyun.ders, id)).toContain(oyun)
     }
-    expect(oyun.turlar.length).toBeGreaterThanOrEqual(6)
-    expect(benzersizMi(oyun.turlar.map((t) => JSON.stringify(t)))).toBe(true)
+    expect(oyun.turlar.length).toBeGreaterThanOrEqual(2 * OTURUM_UZUNLUGU)
+    expect(benzersizMi(oyun.turlar.map(gorevKimligi))).toBe(true)
+    // Aynı genel yönergeyi veren iki farklı masal veya diyalog aynı soru değildir.
+    // Cevap metnini değiştirmek ya da kartların yerlerini değiştirmek de yeni soru sayılmaz.
+    const icerikler = oyun.turlar.map((t) => JSON.stringify([
+      t.soru, t.baglam,
+      'parcalar' in t ? t.parcalar.map(({ ad }) => ad).sort() : undefined,
+      'hedefler' in t ? t.hedefler.map(({ ad }) => ad).sort() : undefined,
+    ]))
+    expect(new Set(icerikler).size).toBeGreaterThanOrEqual(2 * OTURUM_UZUNLUGU)
+    const ilk = oturumHazirla(oyun.turlar, [], () => 0.5).map(gorevKimligi)
+    expect(oturumHazirla(oyun.turlar, ilk, () => 0.5).every((gorev) => !ilk.includes(gorevKimligi(gorev)))).toBe(true)
     for (const t of oyun.turlar) {
       expect(t.soru.trim()).not.toBe('')
       expect(t.aciklama.trim()).not.toBe('')

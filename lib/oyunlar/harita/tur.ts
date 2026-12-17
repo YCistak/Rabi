@@ -50,9 +50,13 @@ export function siradaTasi(eski: string[], id: string, hedef: string): string[] 
 export function baslangicSirasi(tur: Extract<HaritaTur, { tur: 'sirala' }>, donus: number): string[] {
   const ids = tur.parcalar.map(({ id }) => id)
   if (ids.length < 2) return ids
-  const kayma = donus % ids.length
-  const sirali = [...ids.slice(kayma), ...ids.slice(0, kayma)]
-  return ayniSira(sirali, tur.dogru) ? [...sirali.slice(1), sirali[0]] : sirali
+  let tohum = donus >>> 0
+  for (let i = ids.length - 1; i > 0; i--) {
+    tohum = (Math.imul(tohum, 1664525) + 1013904223) >>> 0
+    const j = Math.floor(tohum / 4294967296 * (i + 1))
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+  }
+  return ayniSira(ids, tur.dogru) ? [...ids.slice(1), ids[0]] : ids
 }
 
 export function turCevabiMetni(tur: HaritaTur): string {

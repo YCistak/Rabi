@@ -69,6 +69,7 @@ const grafikTurlari: SekilTuru[] = grafikVerileri.map(v => {
   return {
     tur: 'harita',
     soru: v.soru,
+    tekSecim: true,
     baglam: 'Yatay eksen zaman (s), dikey eksen konum (m). Her parça 1 saniye sürüyor.',
     altyazi: 'Her yatay ızgara aralığı 1 metre. Bu grafik yolun şekli değil, konumun zamanla değişimidir.',
     aciklama: v.aciklama,
@@ -140,6 +141,7 @@ const aynaTurlari: SekilTuru[] = aynalar.map(([x, y, kaynakSol], i) => {
   return {
     tur: 'harita',
     soru: 'Düzlem aynadaki sanal görüntünün yerini işaretle.',
+    tekSecim: true,
     baglam: 'Dikey çizgi düzlem aynayı, üçgen ise aynanın önündeki cismi temsil ediyor. Çizime üstten bakıyorsun.',
     altyazi: 'Izgaranın eşit aralıklarını kullan; cisim ile görüntü aynaya dik aynı hat üzerinde olmalıdır.',
     aciklama: 'Düzlem aynada görüntü, cismin ayna düzlemine göre tam simetriğidir. Aynaya uzaklık ve çizimdeki yatay hizası korunur.',
@@ -158,31 +160,310 @@ const aynaTurlari: SekilTuru[] = aynalar.map(([x, y, kaynakSol], i) => {
   }
 })
 
+// Aynı bağıntının farklı yönlerini çalıştıran turlar deterministik üretilir.
+const uret = <T>(adet: number, kur: (i: number) => T): T[] => Array.from({ length: adet }, (_, i) => kur(i))
+const dereceli = <T extends HaritaTur>(tur: T, zorluk: 1 | 2 | 3) => ({ ...tur, zorluk })
+const giris = (ad: string, dogru: number, enAz = 0) => alan(ad, dogru, Math.max(8, Math.abs(dogru) * 2 + 1), enAz, 0.25)
+const sayiTuru = (soru: string, alanlar: SayiTuru['alanlar'], aciklama: string, zorluk: 1 | 2 | 3, baglam?: string) =>
+  dereceli({ tur: 'sayi', soru, alanlar, aciklama, baglam } satisfies SayiTuru, zorluk)
+const tr = (sayi: number) => String(sayi).replace('.', ',')
+
+const devreOlcumleri = [
+  ...uret(42, i => {
+    const r = 2 + i % 7
+    const akim = 1 + Math.floor(i / 7) * 0.5
+    const volt = r * akim
+    const veri = `Sanal devre: ${tr(volt)} V · ${r} Ω`
+    switch (i % 3) {
+      case 0: return sayiTuru(`${veri}. Akımölçerin değerini gir.`, [giris('Akım (A)', akim)],
+        `I = V / R = ${tr(volt)} / ${r} = ${tr(akim)} A.`, 1)
+      case 1: return sayiTuru(`Sanal devrede ${tr(volt)} V ve ${tr(akim)} A okundu. Direnci bul.`, [giris('Direnç (Ω)', r)],
+        `R = V / I = ${tr(volt)} / ${tr(akim)} = ${r} Ω.`, 1)
+      default: return sayiTuru(`${r} Ω dirençten ${tr(akim)} A geçmesi için sanal pilin gerilimini ayarla.`, [giris('Gerilim (V)', volt)],
+        `V = I × R = ${tr(akim)} × ${r} = ${tr(volt)} V.`, 1)
+    }
+  }),
+  ...uret(18, i => {
+    const a = 2 + i % 6
+    const b = 1 + Math.floor(i / 6)
+    const akim = 1 + i % 3
+    const pil = (a + b) * akim
+    return sayiTuru(`${pil} V’luk sanal pile ${a} Ω ve ${b} Ω seri bağlandı. Eşdeğer direnci ve birinci direncin gerilimini gir.`,
+      [giris('Eşdeğer direnç (Ω)', a + b), giris('Birinci dirençteki gerilim (V)', a * akim)],
+      `Seride dirençler toplanır (${a + b} Ω), akım hepsinden aynı geçer (${akim} A). İlk dirençte ${a} × ${akim} = ${a * akim} V düşer.`, 2)
+  }),
+  ...uret(18, i => {
+    const a = 2 + i % 6
+    const b = a * (2 + Math.floor(i / 6))
+    const akimB = 0.5 + (i % 3) * 0.5
+    const pil = b * akimB
+    const akimA = pil / a
+    return sayiTuru(`${tr(pil)} V’luk sanal pile ${a} Ω ve ${b} Ω paralel bağlandı. İlk koldaki akımı ve toplam akımı bul.`,
+      [giris('İlk koldaki akım (A)', akimA), giris('Pil akımı (A)', akimA + akimB)],
+      `Gerilim iki kolda da ${tr(pil)} V’tur. Kol akımları ${tr(akimA)} A ve ${tr(akimB)} A; pil akımı bunların toplamıdır.`, 3)
+  }),
+  ...uret(12, i => {
+    const ilk = 3 + i % 4
+    const oran = 2 + i % 3
+    const gerilim = ilk * oran * (1 + Math.floor(i / 4))
+    const ilkAkim = gerilim / ilk
+    const karsiAkim = gerilim / (ilk * oran)
+    return sayiTuru(`${gerilim} V’luk sanal pile ${ilk} Ω direnç bağlı. Buna ${ilk * oran} Ω direnç paralel ekleniyor. Önceki pil akımını ve eklendikten sonraki pil akımını gir.`,
+      [giris('Önceki akım (A)', ilkAkim), giris('Yeni pil akımı (A)', ilkAkim + karsiAkim)],
+      `İlk koldaki akım ${ilkAkim} A olarak kalır. İkinci koldan ${karsiAkim} A daha çekilir; pilin akımı ${ilkAkim + karsiAkim} A olur.`, 3)
+  }),
+]
+
+type HareketVerisi = { x: readonly number[]; adim: number; baslik: string; dogru: readonly number[]; aciklama: string }
+function hareketGrafigi(v: HareketVerisi, zorluk: 1 | 2 | 3) {
+  const enAlt = Math.min(0, ...v.x)
+  const enUst = Math.max(0, ...v.x)
+  const boy = 36 / (enUst - enAlt || 1)
+  const duzey = (x: number) => 48 - (x - enAlt) * boy
+  const noktalar = v.x.map((konum, i) => ({ id: `t${i}`, ad: `${i * v.adim} s`, x: 15 + i * (70 / (v.x.length - 1)), y: duzey(konum) }))
+  return dereceli({
+    tur: 'harita',
+    tekSecim: v.dogru.length === 1,
+    soru: v.baslik,
+    baglam: `Konum–zaman grafiği. Köşeler arasında ${v.adim} saniye var.`,
+    altyazi: 'Yatay eksen zaman, dikey eksen konumdur. Bir parçanın başlangıcı sol ucudur.',
+    dogru: v.dogru.map(i => `t${i}`),
+    aciklama: v.aciklama,
+    noktalar,
+    yollar: [
+      ...noktalar.map(n => ince(`M${n.x} 8V52`, 'var(--border)', 0.35)),
+      kalin('M15 8V52H90'),
+      ince(`M15 ${duzey(0)}H90`),
+      vurgu(noktalar.map((n, i) => `${i ? 'L' : 'M'}${n.x} ${n.y}`).join(' ')),
+    ],
+  } satisfies SekilTuru, zorluk)
+}
+const ardArda = (ilk: number, farklar: readonly number[]) => farklar.reduce<number[]>((yerler, dx) => [...yerler, yerler.at(-1)! + dx], [ilk])
+const hareketDeneyleri = [
+  ...uret(24, i => {
+    const sinif = i % 4
+    const merkez = Math.floor(i / 4) - 2
+    const duz = i % 3
+    const adim = 1 + i % 2
+    const degisim = i % 2 === 0 ? 1 : -1
+    if (sinif === 0) {
+      const farklar = [3, -4, 2].map((d, j) => j === duz ? 0 : d * degisim)
+      return hareketGrafigi({ x: ardArda(merkez, farklar), adim, dogru: [duz],
+        baslik: 'Süratin sıfır olduğu parçanın başlangıcını işaretle.',
+        aciklama: `Araç ${duz * adim} ve ${(duz + 1) * adim}. saniyeler arasında yerinde duruyor; grafik bu parçada yatay.` }, 1)
+    }
+    if (sinif === 1) {
+      const farklar = [3, -4, 2].map((d, j) => j === duz ? 6 * degisim : d)
+      return hareketGrafigi({ x: ardArda(merkez, farklar), adim, dogru: [duz],
+        baslik: 'En büyük süratin görüldüğü parçanın başlangıcını işaretle.',
+        aciklama: `Sürat eğimin büyüklüğüdür; eğim eksi olsa da en dik parça ${duz * adim}. saniyede başlar.` }, 2)
+    }
+    if (sinif === 2) {
+      const pozitif = duz === 0 ? [1, 2] : duz === 1 ? [0, 2] : [0, 1]
+      const farklar = [2, 4, 3].map((d, j) => j === duz ? -d * degisim : d * degisim)
+      return hareketGrafigi({ x: ardArda(merkez, farklar), adim, dogru: pozitif,
+        baslik: `Hareketin ${degisim === 1 ? 'pozitif' : 'negatif'} yönde olduğu tüm parçaların başlangıcını işaretle.`,
+        aciklama: `Hareket yönünü konumun işareti değil, grafiğin eğiminin işareti belirler. Uyan bölümler ${pozitif.map(k => k * adim).join(' ve ')}. saniyede başlar.` }, 2)
+    }
+    const hedef = 1 + (Math.floor(i / 4) % 2)
+    const farklar = [3, 2, 4].map((d, j) => j < hedef ? -d : d)
+    return hareketGrafigi({ x: ardArda(merkez, farklar), adim, dogru: [hedef], baslik: 'Negatiften pozitife yön değiştirdiği köşeyi işaretle.',
+      aciklama: `${hedef * adim}. saniyedeki köşeden önce eğim negatif, sonra pozitif. Grafik o köşede bir vadiden çıkıyor.` }, 2)
+  }),
+  ...uret(24, i => {
+    const d = (i % 8) + 2
+    const t = 1 + (i % 2)
+    const x0 = 2 + Math.floor(i / 6)
+    const farklar = i % 2 ? [-d, 0, Math.floor(d / 2)] : [d, -d, 2]
+    const konumlar = ardArda(x0, farklar)
+    const yol = farklar.reduce((t, s) => t + Math.abs(s), 0)
+    const dx = konumlar.at(-1)! - x0
+    const baglam = konumlar.map((x, j) => `${j * t} s: ${x} m`).join(' · ')
+    switch (i % 3) {
+      case 0: return sayiTuru('Bir aracın zamanlara göre konumu aşağıda. Toplam yolu ve işaretli yer değiştirmeyi gir.',
+        [giris('Toplam yol (m)', yol), giris('Yer değiştirme (m)', dx, -14)],
+        `Yol, parça uzunluklarının toplamı ${yol} m’dir. Yer değiştirme son konum eksi ilk konumdur: ${dx} m.`, 3, baglam)
+      case 1: return sayiTuru(`Aracın ilk ${t} saniyedeki hızını ve süratini gir.`,
+        [giris('Hız (m/s)', farklar[0]! / t, -14), giris('Sürat (m/s)', Math.abs(farklar[0]!) / t)],
+        `İlk parçada hız (${farklar[0]} m) / (${t} s) = ${tr(farklar[0]! / t)} m/s. Sürat bu değerin büyüklüğüdür.`, 2, baglam)
+      default: return sayiTuru('Aracın hareketinin sonunda ilk konumunun ne kadar ilerisinde ya da gerisinde olduğunu işaretli değerle ifade et.',
+        [giris('Son konum − ilk konum (m)', dx, -14)], `Son konum ${konumlar.at(-1)} m, ilk konum ${x0} m. Fark ${dx} m.`, 1, baglam)
+    }
+  }),
+]
+
+const dalgaDeneyleri = [
+  ...uret(32, i => {
+    const f = 1 + i % 8
+    const boy = 2 + i % 7
+    const hiz = boy * f
+    const kat = 2 + Math.floor(i / 8)
+    switch (i % 4) {
+      case 0: return sayiTuru(`Dalga ${hiz} m/s hızla yayılıyor. Kaynak ${f} Hz. Ardışık iki çukur arası kaç metre?`,
+        [giris('Uzaklık (m)', boy)], `Komşu iki çukur arası bir dalga boyudur: ${hiz} / ${f} = ${boy} m.`, 1)
+      case 1: return sayiTuru(`Bir dalga tepesi ${kat} s’de ${kat * hiz} m yer değiştiriyor; komşu tepeler arası ${boy} m. Hızı ve frekansı bul.`,
+        [giris('Hız (m/s)', hiz), giris('Frekans (Hz)', f)], `Önce v = yol / süre = ${hiz} m/s; ardından f = v / λ = ${hiz} / ${boy} = ${f} Hz.`, 2)
+      case 2: return sayiTuru(`Aynı kaynakla ikinci ortamda dalga hızı ${kat} katına çıktı. İlk ortamda ${boy} m olan dalga boyu ikinci ortamda kaç metredir?`,
+        [giris('İkinci dalga boyu (m)', boy * kat)], `Frekans kaynağa bağlıdır ve aynı kalır. Hız ${kat} katına çıkınca λ = v / f de ${kat} katına çıkar: ${boy * kat} m.`, 2)
+      default: return sayiTuru(`Kaynak ${kat} saniyede ${kat * f} dalga üretiyor. Yakın iki tepe arası ${boy} m. Kaynak ${f * 2} Hz’e ayarlansa, aynı ortamda yeni dalga boyu nedir?`,
+        [giris('Yeni dalga boyu (m)', boy / 2)], `İlk frekans ${f} Hz’dir. Ortam aynı olduğu için yayılma hızı sabitken f iki katına çıkar; dalga boyu ${tr(boy / 2)} m olur.`, 3)
+    }
+  }),
+  ...uret(12, i => {
+    const baslangic = 3 + i * 2
+    const boy = 2 + (i % 5) * 2
+    const dalgaSayisi = 2 + i % 4
+    const sor = i % 3
+    const tepe = baslangic + boy * dalgaSayisi
+    const baglam = `Bir dalga dizisindeki tepeler eşit aralıklı. Başlangıç tepesi ${baslangic}. metre işaretinde.`
+    if (sor === 0) return sayiTuru(`Komşu tepeler ${boy} m arayla diziliyor. Başlangıçtan sonraki ${dalgaSayisi}. tepenin konumunu gir.`,
+      [giris('Tepenin konumu (m)', tepe)], `${dalgaSayisi} aralık × ${boy} m + ${baslangic} m = ${tepe} m.`, 1, baglam)
+    if (sor === 1) return sayiTuru(`Başlangıçtan sonraki ${dalgaSayisi}. tepe ${tepe}. metrede. Başlangıç tepesini izleyen ilk çukur nerede?`,
+      [giris('Çukurun konumu (m)', baslangic + boy / 2)],
+      `Tepeler arası ${boy} m. İlk çukur başlangıçtan yarım dalga boyu sonra, ${baslangic + boy / 2}. metrededir.`, 3, baglam)
+    return sayiTuru(`Başlangıçtan sonraki ${dalgaSayisi}. tepe ${tepe}. metrede. Dalga boyunu bul.`,
+      [giris('Dalga boyu (m)', boy)], `(${tepe} − ${baslangic}) / ${dalgaSayisi} = ${boy} m.`, 2, baglam)
+  }),
+]
+
+const enerjiDeneyleri = [
+  ...uret(24, i => {
+    const m = 1 + i % 6
+    const h = 3 + Math.floor(i / 6) * 3 + i % 2
+    const sh = h - (1 + i % 3)
+    const v = 2 + i % 4 + Math.floor(i / 4)
+    const g = 10
+    const pot = m * g * h
+    const kin = m * v * v / 2
+    switch (i % 4) {
+      case 0: return sayiTuru(`${m} kg’lık araba zeminden ${h} m yüksekte. Zemini sıfır kabul edip çekim potansiyel enerjisini ayarla.`,
+        [giris('Potansiyel enerji (J)', pot)], `Eₚ = mgh = ${m} × 10 × ${h} = ${pot} J.`, 1, 'g = 10 m/s².')
+      case 1: return sayiTuru(`${m} kg’lık araba yatay pistte ${v} m/s süratle gidiyor. Kinetik enerjisini bul.`,
+        [giris('Kinetik enerji (J)', kin)], `Eₖ = mv² / 2 = ${m} × ${v}² / 2 = ${tr(kin)} J.`, 1)
+      case 2: return sayiTuru(`${m} kg’lık oyuncak araba ${h} m yüksekte durgun bırakılıyor. ${sh} m yüksekliğe geldiğinde kinetik enerjisi ve toplam mekanik enerjisi nedir?`,
+        [giris('Kinetik enerji (J)', m * g * (h - sh)), giris('Mekanik enerji (J)', pot)],
+        `Sürtünmesiz pistte kaybedilen ${m * g * (h - sh)} J potansiyel enerji kinetiğe dönüşür. Toplam ${pot} J değişmez.`, 3, 'Sürtünme ve dönme enerjisi ihmal ediliyor; g = 10 m/s².')
+      default: return sayiTuru(`${m} kg’lık araç ${h} m yüksekte ${v} m/s hızla geçiyor. O anda toplam mekanik enerjiyi bul.`,
+        [giris('Mekanik enerji (J)', pot + kin)], `${pot} J çekim potansiyel enerjisi ve ${tr(kin)} J kinetik enerji toplanır: ${tr(pot + kin)} J.`, 2, 'Yükseklik zemine göre; g = 10 m/s².')
+    }
+  }),
+  ...uret(24, i => {
+    const b = 2 + i % 6
+    const a = 1 + Math.floor(i / 6)
+    const zemin = i % 4
+    const ters = Math.floor(i / 2) % 2
+    const ogeler: readonly Arac[] = [[1, b + a, 2 + zemin + a], [2, zemin, b + 1], [3, a, 2]]
+    const olcut = i % 3
+    const etiket = ['kinetik', 'çekim potansiyel', 'mekanik'][olcut]!
+    const aracEnerjisi = ([m, h, v]: Arac) => (olcut !== 0 ? m * 10 * h : 0) + (olcut !== 1 ? m * v * v / 2 : 0)
+    // Eşitlik bir sıralama görevinde ikinci doğru cevap doğurur; bunları soru yapma.
+    if (new Set(ogeler.map(aracEnerjisi)).size !== ogeler.length) return null
+    const sira = ogeler.map((arac, j) => {
+      const [m, h, v] = arac
+      const ad = ['A', 'B', 'C'][j]!
+      const veri = olcut === 0 ? `${m} kg, ${v} m/s` : olcut === 1 ? `${m} kg, ${h} m yüksekte` : `${m} kg, ${h} m yüksekte, ${v} m/s`
+      return { id: ad, ad: `${ad} · ${veri}`, enerji: aracEnerjisi(arac) }
+    })
+    return dereceli({
+      tur: 'sirala',
+      soru: `Arabaları ${etiket} enerjisine göre ${ters ? 'en büyükten en küçüğe' : 'en küçükten en büyüğe'} sırala.`,
+      baglam: 'g = 10 m/s²; yükseklikler zemine göre.',
+      aciklama: sira.map(a => `${a.id} = ${tr(a.enerji)} J`).join(' · '),
+      parcalar: sira.map(({ id, ad }) => ({ id, ad })),
+      dogru: [...sira].sort((a, b) => (ters ? -1 : 1) * (a.enerji - b.enerji)).map(a => a.id),
+    } satisfies EnerjiTuru, olcut === 2 ? 3 : 2)
+  }).filter(t => t !== null),
+]
+
+const aynaDeneyleri = [
+  ...uret(24, i => {
+    const aynaX = 39 + (i % 3) * 10
+    const uzaklik = 13 + (i % 4) * 4
+    const y = 16 + (i % 5) * 7
+    const yon = i % 2 ? 1 : -1
+    const x = aynaX + yon * uzaklik
+    const goruntuX = aynaX - yon * uzaklik
+    const yanY = y + (y >= 30 ? -12 : 12)
+    const yakinX = goruntuX + yon * 10
+    const hedefler = [[goruntuX, y], [yakinX, y], [goruntuX, yanY], [yakinX, yanY]] as const
+    const noktalar = uret(4, j => {
+      const sira = (i + j) % 4
+      const [x, y] = hedefler[sira]!
+      return { id: `g${sira}`, ad: String.fromCharCode(65 + j), x, y }
+    })
+    return dereceli({
+      tur: 'harita', tekSecim: true, noktalar, dogru: ['g0'],
+      soru: 'Üçgenin sanal görüntüsünü işaretle.',
+      baglam: 'Dikey çizgi düzlem aynayı gösteriyor. Üçgen cismin konumu.',
+      altyazi: 'Ayna ortada olmak zorunda değil. Uzaklığı çizginin iki yanından karşılaştır.',
+      aciklama: 'Görüntü ayna çizgisinin öbür yanında, cisimle aynı yükseklikte ve aynaya aynı uzaklıktadır.',
+      yollar: [vurgu(`M${aynaX} 6V54`), kalin(`M${x} ${y - 3}l3 6h-6z`),
+        ...[5, 10, 15, 20, 25, 30].flatMap(d => [-1, 1].map(i => ince(`M${aynaX + i * d} 7V53`, 'var(--border)', 0.22)))],
+    } satisfies SekilTuru, 1)
+  }),
+  ...uret(16, i => {
+    const hedefY = 25 + (i % 4) * 3
+    const yon = i % 2 ? -1 : 1
+    const normalUzakligi = 4 + Math.floor(i / 4) * 2
+    const kaynakX = i % 4 < 2 ? 20 : 80
+    const kaynakY = hedefY - yon * normalUzakligi
+    const yanitlar = [-normalUzakligi, normalUzakligi, normalUzakligi + 9, -normalUzakligi - 9]
+    return dereceli({
+      tur: 'harita', tekSecim: true,
+      soru: 'Gelen ışın aynaya değdi. Yansıyan ışının geçtiği noktayı işaretle.',
+      baglam: 'Kalın eğik çizgi gelen ışın, ince yatay çizgi ayna normalidir. Işın normalin öbür tarafında, normale aynı açıyla yansır.',
+      aciklama: 'Yansıyan ışın aynanın arkasına geçmez. Gelme ve yansıma açıları normalden ölçülür; eşit yatay uzaklıkta dikey farkları eşit ve ters işaretlidir.',
+      noktalar: yanitlar.map((d, j) => ({ id: `i${d}`, ad: String.fromCharCode(65 + j), x: kaynakX,
+        y: hedefY + d, seciliYol: `M50 ${hedefY}L${kaynakX} ${hedefY + d}` })),
+      dogru: [`i${yon * normalUzakligi}`],
+      yollar: [ince(`M11 ${hedefY}H89`), vurgu('M50 6V54'), kalin(`M${kaynakX} ${kaynakY}L50 ${hedefY}`)],
+    } satisfies SekilTuru, 3)
+  }),
+  ...uret(12, i => {
+    const ilk = 8 + i % 6 * 3
+    const fark = 2 + Math.floor(i / 3)
+    const yaklasti = i % 2 === 0
+    const yeni = ilk + (yaklasti ? -fark : fark)
+    return sayiTuru(`Cisim ile düzlem ayna arasında ${ilk} cm var. Cisim aynaya ${fark} cm ${yaklasti ? 'yaklaşıyor' : 'uzaklaşıyor'}. Son durumda cisim ile görüntüsü arasındaki uzaklığı hesapla.`,
+      [giris('Cisim–görüntü aralığı (cm)', yeni * 2)],
+      `Son durumda aynaya uzaklık ${yeni} cm. Görüntü de aynanın arkasında ${yeni} cm uzakta: aralık ${yeni * 2} cm olur.`, 2)
+  }),
+  ...uret(12, i => {
+    const eski = 10 + (i % 6) * 3
+    const kayma = 1 + (i % 5)
+    const yana = i % 2 ? 'doğru' : 'uzağa'
+    const yeni = eski + (yana === 'doğru' ? -kayma : kayma)
+    return sayiTuru(`Ayna başlangıçta duran cisimden ${eski} cm uzakta. Ayna ${kayma} cm ${yana === 'doğru' ? 'cisme doğru' : 'cisimden uzağa'} kayıyor. Yeni cisim–görüntü aralığı ve görüntünün aldığı yol nedir?`,
+      [giris('Cisim–görüntü aralığı (cm)', 2 * yeni), giris('Görüntünün aldığı yol (cm)', 2 * kayma)],
+      `Ayna cisme ${yeni} cm uzakta, görüntü de aynanın diğer yanında ${yeni} cm uzakta: toplam ${2 * yeni} cm. Cisim sabitken ayna ${kayma} cm kayarsa görüntü ${2 * kayma} cm kayar.`, 3)
+  }),
+]
+
 export const fizikOyunlari: readonly HaritaOyunu[] = [
   {
     id: 'harita-devreyi-tamamla', ad: 'Devreyi Tamamla',
     aciklama: 'Sanal devrede kopuk telleri bağla; gerilim, akım ve direnç değerlerini ayarla.',
     ders: 'fizik', konular: ['fzk10-devre', 'fzk10-akim', 'fzk10-ohm', 'fzk10-direnc-baglama'],
-    turlar: [...telTurlari, ...ohmTurlari],
+    turlar: [...telTurlari, ...ohmTurlari, ...devreOlcumleri],
   },
   {
     id: 'harita-hareket-izci', ad: 'Hareket İzcisi',
     aciklama: 'Konum grafiğinden duruşu, en süratli bölümü ve yön değişimini işaretle.',
-    ders: 'fizik', konular: ['fzk9-hareket', 'fzk10-sabit-hiz'], turlar: grafikTurlari,
+    ders: 'fizik', konular: ['fzk9-hareket', 'fzk10-sabit-hiz'], turlar: [...grafikTurlari, ...hareketDeneyleri],
   },
   {
     id: 'harita-dalga-istasyonu', ad: 'Dalga İstasyonu',
     aciklama: 'Dalga hızını, tepe aralığını ve periyodu ayarlayarak dalgayı tarif et.',
-    ders: 'fizik', konular: ['fzk10-periyodik', 'fzk10-dalga-kavram', 'fzk10-yayilma-surati'], turlar: dalgaTurlari,
+    ders: 'fizik', konular: ['fzk10-periyodik', 'fzk10-dalga-kavram', 'fzk10-yayilma-surati'], turlar: [...dalgaTurlari, ...dalgaDeneyleri],
   },
   {
     id: 'harita-enerji-pisti', ad: 'Enerji Pisti',
     aciklama: 'Kütle, hız ve yükseklik kartlarını kullanıp araçları enerjilerine göre diz.',
-    ders: 'fizik', konular: ['fzk10-enerji-bicim', 'fzk10-mekanik'], turlar: enerjiTurlari,
+    ders: 'fizik', konular: ['fzk10-enerji-bicim', 'fzk10-mekanik'], turlar: [...enerjiTurlari, ...enerjiDeneyleri],
   },
   {
     id: 'harita-ayna-hatti', ad: 'Ayna Hattı',
     aciklama: 'Işığın bıraktığı görüntüyü aynanın arkasındaki doğru noktada yakala.',
-    ders: 'fizik', konular: ['fzk11-duzlem-ayna'], turlar: aynaTurlari,
+    ders: 'fizik', konular: ['fzk11-duzlem-ayna'], turlar: [...aynaTurlari, ...aynaDeneyleri],
   },
 ]

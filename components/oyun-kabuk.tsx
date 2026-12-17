@@ -433,7 +433,7 @@ function SayacSeridi({ sayac, pas }: { sayac: SayacBilgisi; pas?: PasBilgisi }) 
         {sayac.gorevSayisi === undefined ? (
           <Sayac deger={sayac.rekor} etiket="Rekor" />
         ) : (
-          <Sayac deger={`${sayac.sira}/${sayac.gorevSayisi}`} etiket="Görev" />
+          <Sayac deger={`${sayac.sira}/${sayac.gorevSayisi}`} etiket="Soru" />
         )}
       </div>
       {pas && <PasDugmesi pas={pas} />}

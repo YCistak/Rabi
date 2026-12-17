@@ -3,6 +3,7 @@
 import { ArrowRight, GripVertical } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { useGeriKatmani } from '@/lib/geri'
+import { gorevGoruldu, gorevKimligi, oturumHazirla } from '@/lib/oyunlar/harita/oturum'
 import { oyunSesiCal } from '@/lib/oyunlar/oyun-sesi'
 import type { HaritaOyunu, HaritaParca, HaritaTur } from '@/lib/oyunlar/harita/tip'
 import { baslangicSirasi, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu } from '@/lib/oyunlar/harita/tur'
@@ -28,11 +29,15 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   const [sira, setSira] = useState(0)
   const [cevaplar, setCevaplar] = useState<boolean[]>([])
   const [deneme, setDeneme] = useState(0)
+  const [oturum, setOturum] = useState<HaritaTur[]>([])
+  const gecmis = useRef<string[]>([])
+  const [karisimTohumu, setKarisimTohumu] = useState(0)
+  const depoAnahtari = `rabi-harita-oyun-gecmisi-v1:${oyun.id}`
   const [cikis, setCikis] = useState(false)
   const [asama, setAsama] = useState<'tanitim' | 'sayim' | 'oyun'>('tanitim')
   const [yardim, setYardim] = useState(false)
-  const bitti = sira >= oyun.turlar.length
-  const tur = oyun.turlar[(sira + deneme) % oyun.turlar.length]
+  const bitti = sira >= oturum.length
+  const tur = oturum[sira]
   const dogru = cevaplar.filter(Boolean).length
   let seri = 0
   let enIyiSeri = 0
@@ -41,11 +46,24 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
     enIyiSeri = Math.max(seri, enIyiSeri)
   }
   const baslat = useCallback(() => setAsama('oyun'), [])
-  const tekrar = useCallback(() => {
+  const turuHazirla = (sonrakiAsama: 'sayim' | 'oyun') => {
+    try {
+      const kayit: unknown = JSON.parse(localStorage.getItem(depoAnahtari) ?? 'null')
+      if (Array.isArray(kayit)) gecmis.current = kayit.filter((id): id is string => typeof id === 'string').slice(-oyun.turlar.length)
+    } catch { /* Özel taramada da bu oturum içinde yeni sorular gelmeye devam eder. */ }
+    setKarisimTohumu(Math.floor(Math.random() * 4294967296))
+    setOturum(oturumHazirla(oyun.turlar, gecmis.current))
     setSira(0)
     setCevaplar([])
     setDeneme((d) => d + 1)
-  }, [])
+    setAsama(sonrakiAsama)
+  }
+
+  useEffect(() => {
+    if (asama !== 'oyun' || !tur) return
+    gecmis.current = gorevGoruldu(gecmis.current, gorevKimligi(tur), oyun.turlar.length)
+    try { localStorage.setItem(depoAnahtari, JSON.stringify(gecmis.current)) } catch { /* Bellek yedeği kullanılır. */ }
+  }, [asama, tur, depoAnahtari, oyun.turlar.length])
   const geri = () => {
     if (cikis) setCikis(false)
     else if (yardim) setYardim(false)
@@ -82,7 +100,7 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
           aciklama={oyun.aciklama}
           baslatir={asama === 'tanitim'}
           onKapat={asama === 'tanitim' ? onKapat : () => setYardim(false)}
-          onBasla={() => setAsama('sayim')}
+          onBasla={() => turuHazirla('sayim')}
         />
       )}
       {asama === 'sayim' && <GeriSayim onBitti={baslat} />}
@@ -92,7 +110,7 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
             ders={oyun.ders}
             baslik={oyun.ad}
             sayac={bitti ? null : { kalan: 0, toplam: 0, mod: 'rahat', sira: sira + 1,
-              dogru, yanlis: cevaplar.length - dogru, rekor: 0, seri, enIyiSeri, gorevSayisi: oyun.turlar.length }}
+              dogru, yanlis: cevaplar.length - dogru, rekor: 0, seri, enIyiSeri, gorevSayisi: oturum.length }}
             cikisOnayi={{ acik: cikis, ayarla: setCikis }}
             onCik={onKapat}
             onYardim={() => setYardim(true)}
@@ -109,10 +127,10 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                   yeniRekor={false}
                   bankaTuru={false}
                   mod="rahat"
-                  altBaslik="Ders ilerlemeni ve rekorlarını değiştirmez."
+                  altBaslik="Yeni bir turla devam edebilirsin."
                   bolumBasligi=""
                   bolumAltYazisi=""
-                  onTekrar={tekrar}
+                  onTekrar={() => turuHazirla('oyun')}
                   onCik={onKapat}
                 />
               </div>
@@ -121,15 +139,15 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                 key={`${sira}-${deneme}`}
                 tur={tur}
                 konuAdi={konuAdi}
-                donus={sira + deneme + 1}
-                son={sira + 1 === oyun.turlar.length}
+                donus={karisimTohumu + Math.imul(sira, 2654435761)}
+                son={sira + 1 === oturum.length}
                 onCevap={(dogru) => {
                   setCevaplar((c) => [...c, dogru])
                   oyunSesiCal(dogru ? 'dogru' : 'yanlis', sesAcik)
                 }}
                 onIlerle={() => {
                   setSira((s) => s + 1)
-                  if (sira + 1 === oyun.turlar.length) oyunSesiCal('bitis', sesAcik)
+                  if (sira + 1 === oturum.length) oyunSesiCal('bitis', sesAcik)
                 }}
               />
             )}
@@ -286,7 +304,7 @@ function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
             if (ilerledi.current) return
             ilerledi.current = true
             onIlerle()
-          }}>{son ? 'Sonucu gör' : 'Sonraki görev'}<ArrowRight size={17} aria-hidden /></button>
+          }}>{son ? 'Sonucu gör' : 'Sonraki soru'}<ArrowRight size={17} aria-hidden /></button>
         </>
       )}
     </section>

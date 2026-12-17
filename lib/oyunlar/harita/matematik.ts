@@ -1,49 +1,172 @@
-import type { HaritaOyunu } from './tip'
+import type { HaritaOyunu, HaritaTur } from './tip'
 
 type Koordinat = readonly [x: number, y: number]
-const koordinatSorulari: readonly (readonly [soru: string, cevap: Koordinat, ipucu: string])[] = [
-  ['A(−2, 3) noktasını işaretle.', [-2, 3], 'Başlangıçtan 2 birim sola ve 3 birim yukarı git.'],
-  ['(3, 2) noktasının y eksenine göre yansımasını işaretle.', [-3, 2], 'Y eksenine göre yansımada x’in işareti değişir, y aynı kalır.'],
-  ['(−2, 1) noktasının x eksenine göre yansımasını işaretle.', [-2, -1], 'X eksenine göre yansımada x aynı kalır ve y’nin işareti değişir.'],
-  ['(1, −2) noktasının orijine göre simetriğini işaretle.', [-1, 2], 'Orijine göre simetride iki koordinat da işaret değiştirir.'],
-  ['A(−3, −1) ve B(1, 3) noktalarının tam ortasını işaretle.', [-1, 1], 'Apsislerin ortalaması −1, ordinatların ortalaması 1’dir.'],
-  ['(−1, −3) noktasını 3 birim sağa ve 2 birim yukarı taşı.', [2, -1], 'X’e 3 ve y’ye 2 ekle: −1 + 3 = 2 ve −3 + 2 = −1.'],
-  ['A(−2, 4) ve B(4, −2) noktalarının tam ortasını işaretle.', [1, 1], 'Her eksende iki koordinatı ayrı ayrı topla ve ikiye böl.'],
-  ['Y ekseninin üzerinde, orijinin 2 birim altındaki noktayı işaretle.', [0, -2], 'Y ekseni üzerindeki her noktanın x koordinatı 0’dır. Aşağıdaki noktaların y koordinatı negatiftir.'],
-]
+type Zorluk = 1 | 2 | 3
+type KoordinatTuru = Extract<HaritaTur, { tur: 'harita' }>
+type BolenTuru = Extract<HaritaTur, { tur: 'sec' }>
 
-const bolenSorulari = [
-  { a: 36, b: 84, degerler: [1, 2, 3, 4, 6, 9, 12, 18, 21, 24], kat: false },
-  { a: 48, b: 80, degerler: [1, 2, 3, 4, 5, 8, 10, 12, 16, 24], kat: false },
-  { a: 42, b: 70, degerler: [1, 2, 5, 6, 7, 10, 14, 21, 28, 35], kat: false },
-  { a: 45, b: 75, degerler: [1, 3, 5, 9, 15, 18, 25, 30, 45, 75], kat: false },
-  { a: 18, b: 30, degerler: [36, 50, 60, 90, 120, 150, 180, 240, 270, 300], kat: true },
-  { a: 12, b: 18, degerler: [12, 18, 24, 36, 48, 54, 72, 94, 108, 144], kat: true },
-  { a: 16, b: 24, degerler: [16, 24, 32, 48, 60, 72, 96, 144, 192, 240], kat: true },
-  { a: 28, b: 42, degerler: [56, 70, 84, 126, 154, 168, 224, 252, 280, 336], kat: true },
-]
-
+const adimlar = [-3, -2, -1, 0, 1, 2, 3] as const
+const duzlem = adimlar.flatMap((x) => adimlar.map((y): Koordinat => [x, y]))
 const sayiYaz = (n: number) => String(n).replace('-', '−')
 const noktaYaz = ([x, y]: Koordinat) => '(' + sayiYaz(x) + ', ' + sayiYaz(y) + ')'
-const ortakBolen = (a: number, b: number): number => b === 0 ? a : ortakBolen(b, a % b)
-// 0–100 × 0–60 görünümde, eksenler farklı SVG ölçeklerinde çizilir.
+const noktaId = ([x, y]: Koordinat) => x + ':' + y
 const gx = (x: number) => 50 + 11 * x
 const gy = (y: number) => 30 - 7 * y
-const gridYollari = [-3, -2, -1, 0, 1, 2, 3].flatMap((i) => [
+const gridYollari = adimlar.flatMap((i) => [
   { d: 'M' + gx(i) + ' 6V54', genislik: i === 0 ? 0.55 : 0.2, cizgi: i === 0 ? '#64748b' : '#94a3b8' },
   { d: 'M12 ' + gy(i) + 'H88', genislik: i === 0 ? 0.55 : 0.2, cizgi: i === 0 ? '#64748b' : '#94a3b8' },
 ]).concat([
   { d: 'M85 28.5L88 30 85 31.5M48.5 9L50 6 51.5 9', genislik: 0.55, cizgi: '#64748b' },
 ])
 
-function adayNoktalar([x, y]: Koordinat, i: number): Koordinat[] {
-  const sabitler: Koordinat[] = [[-3, -3], [3, 3], [-3, 3], [3, -3], [0, 0], [2, 2], [-2, -2]]
-  const adaylar: Koordinat[] = [[x, y], [-x, y], [x, -y], [-x, -y], [y, x], [x + 1, y], [x, y - 1]]
-  const benzersiz = new Map<string, Koordinat>()
-  for (const nokta of adaylar.concat(sabitler.slice(i % 4), sabitler)) {
-    if (nokta.every((v) => Math.abs(v) <= 3)) benzersiz.set(noktaYaz(nokta), nokta)
+/** Aynı tur tanımını her cihazda aynı şekilde üretir; tur örneklemesi ayrıca yapılır. */
+function karistir<T>(dizi: readonly T[], tohum: number): T[] {
+  const sonuc = [...dizi]
+  let durum = (tohum + 1) >>> 0
+  for (let i = sonuc.length - 1; i > 0; i--) {
+    durum = (Math.imul(durum, 1_664_525) + 1_013_904_223) >>> 0
+    const j = Math.floor(durum / 4_294_967_296 * (i + 1))
+    ;[sonuc[i], sonuc[j]] = [sonuc[j], sonuc[i]]
   }
-  return Array.from(benzersiz.values()).slice(0, 8).sort(([ax, ay], [bx, by]) => ax - bx || ay - by)
+  return sonuc
+}
+
+function adayNoktalar(cevap: Koordinat, tohum: number): Koordinat[] {
+  const [x, y] = cevap
+  const adaylar: Koordinat[] = [[-x, y], [x, -y], [-x, -y], [y, x]]
+  const sonuc: Koordinat[] = [cevap]
+  for (const nokta of [...adaylar, ...karistir(duzlem, tohum)]) {
+    const [u, v] = nokta
+    // 320 px telefonda düğme merkezleri birbirini örtmemeli. Sadece
+    // işaretlenen noktalar arasından seçim var; komşu ızgara çizgileri pasif.
+    if (sonuc.every(([a, b]) => Math.abs(a - u) >= 2 || Math.abs(b - v) >= 2)) sonuc.push(nokta)
+    if (sonuc.length === 8) break
+  }
+  return sonuc.sort(([ax, ay], [bx, by]) => ax - bx || ay - by)
+}
+
+function koordinatHavuzu(): KoordinatTuru[] {
+  const turlar: KoordinatTuru[] = []
+  const tur = (soru: string, cevap: Koordinat, aciklama: string, zorluk: Zorluk) => {
+    turlar.push({
+      tur: 'harita',
+      tekSecim: true,
+      etiketleriGizle: true,
+      zorluk,
+      soru,
+      aciklama: aciklama + ' Doğru nokta ' + noktaYaz(cevap) + '.',
+      altyazi: 'Yatay eksen x, dikey eksen y. Koyu çizgilerin kesişimi (0, 0); çizgiler arası 1 birim.',
+      yollar: gridYollari,
+      noktalar: adayNoktalar(cevap, turlar.length).map(([x, y]) => ({
+        id: noktaId([x, y]),
+        ad: noktaYaz([x, y]),
+        x: gx(x),
+        y: gy(y),
+      })),
+      dogru: [noktaId(cevap)],
+    })
+  }
+
+  for (const cevap of duzlem) {
+    tur(noktaYaz(cevap) + ' noktasına dokun.', cevap,
+      'İlk sayı yatay yönü, ikinci sayı dikey yönü gösterir. Negatif x sola, negatif y aşağı götürür.', 1)
+  }
+
+  for (const n of adimlar.filter((x) => x !== 0)) {
+    tur('X ekseninde, orijinin ' + Math.abs(n) + ' birim ' + (n < 0 ? 'solundaki' : 'sağındaki') + ' noktayı bul.',
+      [n, 0], 'X eksenindeki bir noktanın y koordinatı 0’dır.', 1)
+    tur('Y ekseninde, orijinin ' + Math.abs(n) + ' birim ' + (n < 0 ? 'altındaki' : 'üstündeki') + ' noktayı bul.',
+      [0, n], 'Y eksenindeki bir noktanın x koordinatı 0’dır.', 1)
+  }
+
+  const yansimalar = [
+    { ad: 'x eksenine göre', aciklama: 'X aynı kalır, y’nin işareti değişir.', uygula: ([x, y]: Koordinat): Koordinat => [x, -y], zorluk: 2 },
+    { ad: 'y eksenine göre', aciklama: 'Y aynı kalır, x’in işareti değişir.', uygula: ([x, y]: Koordinat): Koordinat => [-x, y], zorluk: 2 },
+    { ad: 'orijine göre', aciklama: 'İki koordinat da işaret değiştirir.', uygula: ([x, y]: Koordinat): Koordinat => [-x, -y], zorluk: 2 },
+    { ad: 'y = x doğrusuna göre', aciklama: 'Y = x doğrusuna göre yansımada x ve y yer değiştirir.', uygula: ([x, y]: Koordinat): Koordinat => [y, x], zorluk: 3 },
+  ] as const
+  for (const yansima of yansimalar) {
+    const girdiler = karistir(duzlem.filter((p) => noktaId(yansima.uygula(p)) !== noktaId(p)), yansima.ad.length)
+    for (const p of girdiler.slice(0, 24)) {
+      tur(noktaYaz(p) + ' noktasının ' + yansima.ad + ' yansımasını işaretle.', yansima.uygula(p), yansima.aciklama, yansima.zorluk)
+    }
+  }
+
+  for (const [i, [x, y]] of duzlem.entries()) {
+    const ayni = (p: Koordinat) => p[0] === x || p[1] === y
+    const [a, b] = karistir(duzlem.filter((p) => !ayni(p)), 57 + i)[0]
+    const sag = x - a
+    const yukari = y - b
+    tur(noktaYaz([a, b]) + ' noktasını ' + Math.abs(sag) + ' birim ' + (sag < 0 ? 'sola' : 'sağa')
+      + ' ve ' + Math.abs(yukari) + ' birim ' + (yukari < 0 ? 'aşağı' : 'yukarı') + ' taşı.',
+    [x, y], 'Yatay hareket x’i, dikey hareket y’yi değiştirir. Sola ve aşağı hareketleri çıkarma olarak yaz.', 2)
+
+    // Orta nokta ızgaranın içinde tam sayı; uç noktalar gerekirse dışında.
+    const u = i % 3 + 1
+    const v = (i % 2 ? -1 : 1) * (i % 4 + 1)
+    const p: Koordinat = [x - u, y - v]
+    const q: Koordinat = [x + u, y + v]
+    tur('A' + noktaYaz(p) + ' ve B' + noktaYaz(q) + ' noktalarının tam ortasını işaretle.',
+      [x, y], 'Yatay koordinatların toplamını ikiye, dikey koordinatların toplamını da ayrı olarak ikiye böl.', 3)
+  }
+
+  return turlar
+}
+
+const ortakBolen = (a: number, b: number): number => b === 0 ? a : ortakBolen(b, a % b)
+const ortakKat = (a: number, b: number): number => (a / ortakBolen(a, b)) * b
+const bolenler = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0)
+const katAmaOrtakDegil = (taban: number, sayilar: readonly number[]) =>
+  Array.from({ length: 8 }, (_, i) => taban * (i + 1)).filter((k) => !sayilar.every((n) => k % n === 0))
+const veriYaz = (sayilar: readonly number[]) => sayilar.slice(0, -1).join(', ') + ' ve ' + sayilar.at(-1)
+
+function bolenHavuzu(): BolenTuru[] {
+  const turlar: BolenTuru[] = []
+  const tur = (sayilar: readonly number[], kat: boolean, zorluk: Zorluk) => {
+    const ebob = sayilar.reduce(ortakBolen)
+    const ekok = sayilar.reduce(ortakKat)
+    const tohum = turlar.length
+    const dogru = kat
+      ? karistir([ekok, ekok * 2, ekok * 3, ekok * 4, ekok * 5], tohum).slice(0, 3 + tohum % 2)
+      : bolenler(ebob)
+    const yanlislar = kat
+      ? sayilar.flatMap((n) => katAmaOrtakDegil(n, sayilar))
+      : sayilar.flatMap((n) => bolenler(n).filter((d) => ebob % d !== 0))
+
+    const yanlis = karistir([...new Set(yanlislar)], 818 + tohum).slice(0, Math.max(2, 10 - dogru.length))
+    const taslar = karistir([...dogru, ...yanlis], 242 + tohum)
+    turlar.push({
+      tur: 'sec',
+      zorluk,
+      soru: veriYaz(sayilar) + ' sayılarının kartlarda verilen ortak ' + (kat ? 'katlarının' : 'bölenlerinin') + ' tamamını işaretle.',
+      aciklama: (kat
+        ? 'EKOK = ' + ekok + '. Kartlardan bu sayının tam katı olanları seç.'
+        : 'EBOB = ' + ebob + '. Kartlardan bu sayıyı tam bölenleri seç.')
+        + ' Doğru taşlar: ' + [...dogru].sort((a, b) => a - b).join(', ') + '.',
+      parcalar: taslar.map((n) => ({ id: String(n), ad: String(n) })),
+      dogru: dogru.map(String),
+    })
+  }
+
+  const ortaklar = [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20, 21, 24, 25, 27, 28, 30, 32, 36]
+  const carpanlar = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5]] as const
+  for (const d of ortaklar) {
+    for (const [a, b] of carpanlar) {
+      const sayilar = [d * a, d * b]
+      const zorluk: Zorluk = d <= 10 && a <= 2 ? 1 : 2
+      tur(sayilar, false, zorluk)
+      tur(sayilar, true, zorluk)
+    }
+  }
+
+  for (const d of ortaklar.slice(0, 14)) {
+    for (const katsayilar of [[2, 3, 4], [2, 3, 5], [3, 4, 6]]) {
+      const sayilar = katsayilar.map((a) => d * a)
+      tur(sayilar, false, 3)
+      tur(sayilar, true, 3)
+    }
+  }
+  return turlar
 }
 
 export const matematikOyunlari: readonly HaritaOyunu[] = [
@@ -53,22 +176,7 @@ export const matematikOyunlari: readonly HaritaOyunu[] = [
     ders: 'matematik',
     aciklama: 'Koordinat düzleminde yansımaları, taşımaları ve orta noktaları bul.',
     konular: ['mat10-nokta'],
-    turlar: koordinatSorulari.map(([soru, cevap, aciklama], i) => ({
-      tur: 'harita',
-      tekSecim: true,
-      etiketleriGizle: true,
-      soru,
-      aciklama: aciklama + ' Doğru nokta ' + noktaYaz(cevap) + '.',
-      altyazi: 'Yatay eksen x, dikey eksen y. Koyu çizgilerin kesişimi (0, 0); çizgiler arası 1 birim.',
-      yollar: gridYollari,
-      noktalar: adayNoktalar(cevap, i).map(([x, y]) => ({
-        id: x + ':' + y,
-        ad: noktaYaz([x, y]),
-        x: gx(x),
-        y: gy(y),
-      })),
-      dogru: [cevap.join(':')],
-    })),
+    turlar: koordinatHavuzu(),
   },
   {
     id: 'bolen-elegi',
@@ -76,20 +184,6 @@ export const matematikOyunlari: readonly HaritaOyunu[] = [
     ders: 'matematik',
     aciklama: 'Bütün ortak bölenleri veya ortak katları, sayı taşlarını ayıklayarak bul.',
     konular: ['mat10-ebob-ekok', 'mat10-asal-carpan'],
-    turlar: bolenSorulari.map(({ a, b, degerler, kat }) => {
-      const ebob = ortakBolen(a, b)
-      const ekok = (a / ebob) * b
-      const dogru = degerler.filter((n) => kat ? n % ekok === 0 : ebob % n === 0)
-      return {
-        tur: 'sec',
-        soru: a + ' ve ' + b + ' sayılarının aşağıda verilen ortak ' + (kat ? 'katlarının' : 'bölenlerinin') + ' tamamını işaretle.',
-        aciklama: (kat
-          ? 'EKOK ' + ekok + ' olduğundan ortak katlar ' + ekok + '’ın katlarıdır.'
-          : 'EBOB ' + ebob + ' olduğundan ortak bölenler ' + ebob + ' sayısını tam böler.')
-          + ' İşaretlenecek taşlar: ' + dogru.join(', ') + '.',
-        parcalar: degerler.map((n) => ({ id: String(n), ad: String(n) })),
-        dogru: dogru.map(String),
-      }
-    }),
+    turlar: bolenHavuzu(),
   },
 ]
