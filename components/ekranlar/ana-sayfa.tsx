@@ -344,9 +344,6 @@ export function AnaSayfa({
                   /{ayarlar.gunlukHedef}
                 </span>
               )}
-              {ayarlar.gunlukHedef > bugunku.toplam && bugunku.toplam > 0 && (
-                <span className="text-[12.5px] font-bold text-muted-foreground"> · {ayarlar.gunlukHedef - bugunku.toplam} kaldı</span>
-              )}
             </span>
             {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. En çok
                 iki ders, gerisi tek satırda sayıyla; satır Soru Takibi'ni açıyor,
@@ -533,13 +530,12 @@ function Bolum({
           type="button"
           onClick={onTumu}
           aria-label={tumuEtiketi}
-          className="-my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
+          className="relative -my-2 ml-1 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
         >
-          {/* Arkasında kartın "+" düğmesindeki dolgu: kutunun ucunu griye soldurmak
-              kutucukları da solduruyordu, kullanıcı beğenmedi. */}
-          <span className="grid size-[22px] place-items-center rounded-lg bg-primary-soft tablet:size-7">
-            <ChevronRight size={17} strokeWidth={2.8} aria-hidden />
-          </span>
+          {/* Kutucuklarla oku ayıran çizgi; üstte ve altta kutunun kenarına
+              değmiyor (kullanıcı istedi). */}
+          <span aria-hidden className="absolute inset-y-4 left-0 border-l-[1.5px] border-foreground" />
+          <ChevronRight size={20} strokeWidth={2.8} aria-hidden />
         </button>
       </Kart>
     </section>

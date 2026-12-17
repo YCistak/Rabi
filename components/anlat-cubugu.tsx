@@ -5,9 +5,6 @@ import { Mic } from 'lucide-react'
 import { ANLAT_POZLARI, anlatSirasiniIlerlet } from '@/lib/anlat-pozu'
 import { Rabi } from '@/components/maskot/rabi'
 
-/** Çubuktaki ses dalgası; boylar piksel, süs. */
-const DALGA = [7, 13, 20, 11, 24, 16, 9, 18, 12, 6]
-
 /**
  * "Bugünkü soru hedefin" kartının altındaki "Rabi'ye anlat" çubuğu: çözdüğünü
  * söyleyince hemen üstündeki halka doluyor, o yüzden ayrı kart değil (kullanıcı
@@ -60,20 +57,11 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
         <span className="flex h-[52px] items-center gap-2 rounded-2xl bg-muted pr-[54px] pl-3.5">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13.5px] leading-tight font-extrabold">
-              Rabi’ye anlat
+              Rabi’ye ne çözdüğünü anlat
             </span>
             <span className="mt-0.5 block min-h-[15px] truncate text-[11.5px] leading-tight font-semibold text-muted-foreground">
               {sira !== null && `“${ornek}”`}
             </span>
-          </span>
-          <span aria-hidden className="flex shrink-0 items-center gap-[2.5px] max-[359px]:hidden tablet:hidden yatay:flex">
-            {DALGA.map((boy, i) => (
-              <span
-                key={i}
-                className="w-[3px] rounded-full bg-primary-parlak opacity-55"
-                style={{ height: boy }}
-              />
-            ))}
           </span>
         </span>
       </button>
