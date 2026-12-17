@@ -3189,7 +3189,7 @@ body {
 */
 /* Boyu kısa telefon (iPhone SE gibi): ana sayfa orada da kaydırmadan sığsın. */
 @custom-variant kisa (@media (max-height: 700px) and (max-width: 500px));
-/* Boyu yeten telefon (iPhone 14 ve üstü): artan yer kartların arasına dağılıyor. */
+/* Boyu yeten telefon (iPhone 14 ve üstü): ana sayfanın altına kısayol satırı sığıyor. */
 @custom-variant uzun (@media (min-height: 840px) and (max-width: 500px));
 @custom-variant tablet (&:where(:root[data-yerlesim='tablet'] *));
 @custom-variant yatay (&:where(:root[data-yerlesim='tablet'][data-yon='yatay'] *));
@@ -3620,5 +3620,53 @@ body {
   .mola-nefes,
   .menu-girisi {
     animation: none;
+  }
+}
+
+/*
+  Ana sayfanın altındaki kısayol satırı (yalnız `uzun:` telefonda). Boyu alt
+  menüye kalan yer: dar kalınca üç kısayol ve simge yazının yanında, yer
+  açılınca dört kısayol ve simge üstte.
+  `container-type: size` bunun için: düzen genişliğe değil satırın boyuna bakıyor.
+*/
+.kisayol-satiri {
+  flex: 1 1 0;
+  min-height: 36px;
+  max-height: 96px;
+  gap: 8px;
+  container-type: size;
+}
+.kisayol {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100cqh;
+  padding: 0 6px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.kisayol .emoji {
+  font-size: 17px;
+}
+@container (max-height: 57.9px) {
+  .kisayol:nth-child(4) {
+    display: none;
+  }
+}
+@container (min-height: 58px) {
+  .kisayol {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+    border-radius: 18px;
+    font-size: 11.5px;
+  }
+  .kisayol .emoji {
+    font-size: 24px;
   }
 }

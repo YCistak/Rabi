@@ -56,6 +56,9 @@ const DERS_RENGI: Record<DersId, string> = {
   kimya: 'bg-konu-kimya',
 }
 
+/** Ana sayfada zaten kartı olan araçlar; telefondaki kısayol satırında tekrar etmesin. */
+const SAYFADA_OLANLAR = new Set<Ekran>(['soru', 'notlar', 'hedef'])
+
 export function AnaSayfa({
   ayarlar,
   gunlukKayitlar,
@@ -158,6 +161,11 @@ export function AnaSayfa({
     [sonAraclar],
   )
 
+  const telefonKisayollari = useMemo(
+    () => kisayollar(KARTLAR.filter((k) => !SAYFADA_OLANLAR.has(k.id)), sonAraclar),
+    [sonAraclar],
+  )
+
   const dersler = useMemo(() => doluDersler(), [])
   /*
     Ders kutucuklarının geçmişi ayrı tutulmuyor, oynanan oyunlardan türetiliyor:
@@ -226,14 +234,14 @@ export function AnaSayfa({
     */}
     <div
       className={cn(
-        'space-y-2 uzun:space-y-3 kisa:space-y-1.5 tablet:grid tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 yatay:grid-cols-2',
+        'space-y-2 uzun:flex uzun:min-h-[calc(100dvh-6.25rem-var(--guvenli-ust)-var(--guvenli-alt))] uzun:flex-col uzun:gap-2 uzun:space-y-0 kisa:space-y-1.5 tablet:grid tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 yatay:grid-cols-2',
       )}
     >
       {ozetHazir && <OzetDaveti onAc={onOzetAc} />}
 
       {/* Kahraman: tablette enine tek kart, içindeki kartlar düzleşiyor;
           geri sayım ile günlük hedef yan yana. */}
-      <div className="ana-kahraman space-y-2 uzun:space-y-3 kisa:space-y-1.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
+      <div className="ana-kahraman space-y-2 kisa:space-y-1.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
       {/* Selamlama — tasarımda ad sorulmuyor, kurulumda ad adımı yok. */}
       <header className="-mt-1.5 flex items-center gap-2.5 pr-0.5 pb-1 pl-2 tablet:mt-0 tablet:col-span-2 tablet:p-0 tablet:pl-1">
         {/* `key`: poz değişince öğe yeniden kuruluyor ve kısa bir solmayla
@@ -285,7 +293,7 @@ export function AnaSayfa({
       {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
           yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
           yok (kullanıcı kaldırttı, 2026-12-17). */}
-      <Kart data-tanitim="gunluk-hedef" className="px-4 py-3 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
+      <Kart data-tanitim="gunluk-hedef" className="px-4 py-3 uzun:py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
             tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
@@ -378,7 +386,7 @@ export function AnaSayfa({
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="flex flex-col gap-2 uzun:gap-3 kisa:gap-1.5 tablet:contents">
+      <div className="flex flex-col gap-2 uzun:-mb-1 uzun:flex-1 kisa:gap-1.5 tablet:contents">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
       {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
         <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
@@ -408,6 +416,22 @@ export function AnaSayfa({
         }}
         onTumu={() => onKartAc('notlar')}
       />
+
+      {/* Telefonda görevlerin altında kalan yer: satır boş yere göre uzuyor
+          (`kisayol-satiri`), kısa telefonda hiç yok; sayfa kaymasın. */}
+      <nav aria-label="Kısayollar" className="kisayol-satiri hidden uzun:flex">
+        {telefonKisayollari.map(({ id, ad, ikon, renk }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onKartAc(id)}
+            className={cn('kisayol transition active:scale-[0.97]', KUTUCUK_RENGI[renk], 'text-foreground')}
+          >
+            <span className="emoji leading-none" aria-hidden>{ikon}</span>
+            <span className="line-clamp-2 min-w-0">{ad}</span>
+          </button>
+        ))}
+      </nav>
 
       {/* Yalnız tablette: telefonda sayfa kaydırmadan sığmıyordu ve ikisi de alt
           menüde zaten var (kullanıcı kaldırttı). Kutucuklar oyunları değil dersleri

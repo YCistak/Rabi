@@ -111,7 +111,7 @@ export function AnaGorevler(ozellikler: Ozellikler) {
           Bugünün ilk görevini ekle
         </EkleKutusu>
       ) : (
-        <div className="grid auto-rows-[40px] uzun:auto-rows-[46px] grid-cols-2 gap-2 tablet:gap-3">
+        <div className="grid auto-rows-[40px] grid-cols-2 gap-2 tablet:gap-3">
           {gosterilen.map((g, sira) => (
             <GorevKutucugu
               key={g.id}
