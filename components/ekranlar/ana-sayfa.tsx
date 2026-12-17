@@ -229,12 +229,12 @@ export function AnaSayfa({
       (kullanıcı: "her şey kafam kadar").
 
       Telefonda sayfa kaydırmadan sığıyor (kullanıcı istedi): aralıklar
-      telefonun boyuna göre (`kisa:` / `uzun:`). İçteki sarmalayıcı `gap`
+      kısa telefonda dar (`kisa:`). İçteki sarmalayıcı `gap`
       kullanıyor; `space-y` gizli bölüm için de boşluk bırakıyordu.
     */}
     <div
       className={cn(
-        'space-y-2 uzun:flex uzun:min-h-[calc(100dvh-6.25rem-var(--guvenli-ust)-var(--guvenli-alt))] uzun:flex-col uzun:gap-2 uzun:space-y-0 kisa:space-y-1.5 tablet:grid tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 yatay:grid-cols-2',
+        'flex min-h-[calc(100dvh-6.25rem-var(--guvenli-ust)-var(--guvenli-alt))] flex-col gap-2 kisa:gap-1.5 tablet:grid tablet:min-h-0 tablet:gap-x-5 tablet:gap-y-4 yatay:grid-cols-2',
       )}
     >
       {ozetHazir && <OzetDaveti onAc={onOzetAc} />}
@@ -293,7 +293,7 @@ export function AnaSayfa({
       {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
           yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
           yok (kullanıcı kaldırttı, 2026-12-17). */}
-      <Kart data-tanitim="gunluk-hedef" className="px-4 py-3 uzun:py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
+      <Kart data-tanitim="gunluk-hedef" className="px-4 py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
             tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
@@ -386,7 +386,7 @@ export function AnaSayfa({
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="flex flex-col gap-2 uzun:-mb-1 uzun:flex-1 kisa:gap-1.5 tablet:contents">
+      <div className="-mb-1 flex flex-1 flex-col gap-2 kisa:gap-1.5 tablet:contents">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
       {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
         <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
@@ -419,7 +419,7 @@ export function AnaSayfa({
 
       {/* Telefonda görevlerin altında kalan yer: satır boş yere göre uzuyor
           (`kisayol-satiri`), kısa telefonda hiç yok; sayfa kaymasın. */}
-      <nav aria-label="Kısayollar" className="kisayol-satiri hidden uzun:flex">
+      <nav aria-label="Kısayollar" className="kisayol-satiri flex tablet:hidden">
         {telefonKisayollari.map(({ id, ad, ikon, renk }) => (
           <button
             key={id}

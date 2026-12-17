@@ -88,8 +88,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   **Araçlar ve Oyunlar telefonda yok**, yalnız tablette; ikisi de alt menüde. Geri getirme,
   yeni kart eklerken önce ölç: iPhone 14–16 (üst 47–59, alt 34 piksel güvenli alanla), 360×780,
   iPhone SE. Kısa telefonda `kisa:` varyantı (üç görev).
-- **Kısayol satırı** (`kisayol-satiri`, `globals.css`): görevlerin altında, yalnız boyu yeten
-  telefonda (`uzun:`). Boyu alt menüye kalan yer kadar: darken üç, genişken dört araç. Ana sayfada
+- **Kısayol satırı** (`kisayol-satiri`, `globals.css`): görevlerin altında, tablette yok.
+  Boyu alt menüye kalan yer kadar (ekran ölçüsü koşulu koyma, bilgisayar penceresinde
+  kaybolur): yer yoksa hiç, darken üç, genişken dört araç. Ana sayfada
   kartı olan araçlar (`SAYFADA_OLANLAR`) burada çıkmaz. Görev kartını uzatarak boşluk
   doldurma (kullanıcı istemedi).
 - **Araçlar ve Oyunlar** (tablet): dörder kutucuk, en son kullanılan başta
