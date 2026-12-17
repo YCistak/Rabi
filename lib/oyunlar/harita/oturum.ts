@@ -4,6 +4,7 @@ export const OTURUM_UZUNLUGU = 10
 
 /** Metin değil kısa kimlik saklanır. Havuz güncellemelerinde değişmeyen görevler tanınır. */
 export function gorevKimligi(tur: HaritaTur): string {
+  if (tur.kimlik) return tur.kimlik
   const { zorluk: _zorluk, ...icerik } = tur
   let hash = 2166136261
   const metin = JSON.stringify(icerik)

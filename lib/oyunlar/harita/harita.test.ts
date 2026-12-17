@@ -1,3 +1,4 @@
+import { kelimeOturumu, kelimeTekrariOku } from './kelime-tekrari'
 import { describe, expect, it } from 'vitest'
 import { HARITA_SINIFLARI, KONU_DERSLERI, programBul, tumKonular } from '@/lib/konu'
 import { gorevKimligi, OTURUM_UZUNLUGU, oturumHazirla } from './oturum'
@@ -14,7 +15,8 @@ describe('Harita mini oyunları', () => {
     expect(haritaDersOyunlari('turkce')).toHaveLength(2)
     expect(haritaDersOyunlari('matematik').map((o) => o.id)).toEqual(['koordinat-avi', 'bolen-elegi'])
     for (const ders of ['cografya', 'tarih', 'biyoloji'] as const) expect(haritaDersOyunlari(ders)).toEqual([])
-    for (const ders of ['fizik', 'kimya', 'ingilizce'] as const) expect(haritaDersOyunlari(ders)).toHaveLength(5)
+    for (const ders of ['fizik', 'kimya'] as const) expect(haritaDersOyunlari(ders)).toHaveLength(5)
+    expect(haritaDersOyunlari('ingilizce').map((o) => o.ad)).toEqual(['İngilizce Kelime', 'Gramer'])
   })
 
   it('koordinat değiştirilince eski seçimi bırakmaz ve çoklu görevleri etkilemez', () => {
@@ -30,7 +32,8 @@ describe('Harita mini oyunları', () => {
     expect(siradaTasi(['a', 'b'], 'a', 'x')).toEqual(['a', 'b'])
   })
 
-  it.each(HARITA_OYUNLARI.map((oyun) => [oyun.ad, oyun] as const))('%s: konu bağları ve her turun cevabı geçerli', (_, oyun) => {
+  it.each(HARITA_OYUNLARI.map((oyun) => [oyun.ad, oyun] as const))('%s: konu bağları ve her turun cevabı geçerli', async (_, oyun) => {
+    const turlar = oyun.havuzYukle ? await oyun.havuzYukle() : oyun.turlar
     const konular = new Set(HARITA_SINIFLARI.flatMap((sinif) => {
       const program = programBul(oyun.ders, sinif)
       return program ? tumKonular(program).map((k) => k.id) : []
@@ -41,19 +44,19 @@ describe('Harita mini oyunları', () => {
       expect(konular.has(id), id).toBe(true)
       expect(haritaKonuOyunlari(oyun.ders, id)).toContain(oyun)
     }
-    expect(oyun.turlar.length).toBeGreaterThanOrEqual(2 * OTURUM_UZUNLUGU)
-    expect(benzersizMi(oyun.turlar.map(gorevKimligi))).toBe(true)
+    expect(turlar.length).toBeGreaterThanOrEqual(2 * OTURUM_UZUNLUGU)
+    expect(benzersizMi(turlar.map(gorevKimligi))).toBe(true)
     // Aynı genel yönergeyi veren iki farklı masal veya diyalog aynı soru değildir.
     // Cevap metnini değiştirmek ya da kartların yerlerini değiştirmek de yeni soru sayılmaz.
-    const icerikler = oyun.turlar.map((t) => JSON.stringify([
+    const icerikler = turlar.map((t) => JSON.stringify([
       t.soru, t.baglam,
       'parcalar' in t ? t.parcalar.map(({ ad }) => ad).sort() : undefined,
       'hedefler' in t ? t.hedefler.map(({ ad }) => ad).sort() : undefined,
     ]))
     expect(new Set(icerikler).size).toBeGreaterThanOrEqual(2 * OTURUM_UZUNLUGU)
-    const ilk = oturumHazirla(oyun.turlar, [], () => 0.5).map(gorevKimligi)
-    expect(oturumHazirla(oyun.turlar, ilk, () => 0.5).every((gorev) => !ilk.includes(gorevKimligi(gorev)))).toBe(true)
-    for (const t of oyun.turlar) {
+    const ilk = oturumHazirla(turlar, [], () => 0.5).map(gorevKimligi)
+    expect(oturumHazirla(turlar, ilk, () => 0.5).every((gorev) => !ilk.includes(gorevKimligi(gorev)))).toBe(true)
+    for (const t of turlar) {
       expect(t.soru.trim()).not.toBe('')
       expect(t.aciklama.trim()).not.toBe('')
       expect(turCozulduMu(t, BOS)).toBe(false)
@@ -94,6 +97,18 @@ describe('Harita mini oyunları', () => {
       }
       if (t.tur === 'sec' && t.satirlar) expect(t.satirlar.flat().sort()).toEqual([...ids].sort())
     }
+  })
+
+  it('kelime havuzu tam 10.000 farklı kelime içerir ve sık kelimelerden başlar', async () => {
+    const oyun = haritaDersOyunlari('ingilizce')[0]
+    const havuz = await oyun.havuzYukle!()
+    expect(oyun.turlar).toEqual([])
+    expect(havuz).toHaveLength(10_000)
+    expect(new Set(havuz.map((t) => t.baglam?.toLowerCase())).size).toBe(10_000)
+    expect(new Set(havuz.map((t) => t.kimlik)).size).toBe(10_000)
+    expect(havuz.every((t) => t.tur === 'sec' && t.parcalar.length === 4)).toBe(true)
+    const ilkYuz = new Set(havuz.slice(0, 100))
+    expect(kelimeOturumu(havuz, kelimeTekrariOku(null), () => 0.5).every((t) => ilkYuz.has(t))).toBe(true)
   })
 
   it('Türkçe ondalığı ve eksi işaretini anlar; boş veya geçersiz girişi sıfır saymaz', () => {

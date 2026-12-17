@@ -202,12 +202,15 @@ export function OyunTanitim({
   )
 }
 
-export function PratikOyunTanitim({ baslik, aciklama, baslatir, onKapat, onBasla }: {
+export function PratikOyunTanitim({ baslik, aciklama, baslatir, onKapat, onBasla, hazirlaniyor, hata, kaynak }: {
   baslik: string
   aciklama: string
   baslatir: boolean
   onKapat: () => void
   onBasla: () => void
+  hazirlaniyor?: boolean
+  hata?: string
+  kaynak?: { ad: string; url: string }
 }) {
   return (
     <Sayfa onGeri={onKapat} geriEtiketi={baslatir ? 'Vazgeç' : 'Oyuna dön'}>
@@ -218,9 +221,11 @@ export function PratikOyunTanitim({ baslik, aciklama, baslatir, onKapat, onBasla
         <div className="golge-kart rounded-[24px] bg-card px-4 py-4">
           <h2 className="text-center font-display text-[26px] font-extrabold leading-tight tracking-tight">{baslik}</h2>
           <p className="mt-2 text-center text-[13px] text-muted-foreground">{aciklama}</p>
+          {kaynak && <a className="mt-2 block text-center text-xs text-muted-foreground underline" href={kaynak.url} target="_blank" rel="noreferrer">{kaynak.ad}</a>}
+          {hata && <p className="mt-2 text-center text-sm text-destructive" role="alert">{hata}</p>}
         </div>
       </Orta>
-      <BuyukDugme onClick={baslatir ? onBasla : onKapat}>{baslatir ? 'Başla  →' : 'Oyuna dön'}</BuyukDugme>
+      <BuyukDugme disabled={hazirlaniyor} onClick={baslatir ? onBasla : onKapat}>{hazirlaniyor ? 'Hazırlanıyor…' : baslatir ? 'Başla  →' : 'Oyuna dön'}</BuyukDugme>
     </Sayfa>
   )
 }
@@ -395,12 +400,13 @@ function Kutu({
 }
 
 /** Ekranın en altındaki turuncu düğme. */
-function BuyukDugme({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function BuyukDugme({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="mt-3 w-full shrink-0 rounded-[20px] bg-primary-dolu py-4 font-display text-lg font-extrabold text-white transition active:brightness-95"
+      disabled={disabled}
+      className="mt-3 w-full shrink-0 rounded-[20px] bg-primary-dolu py-4 font-display text-lg font-extrabold text-white transition active:brightness-95 disabled:opacity-50"
     >
       {children}
     </button>

@@ -4,6 +4,7 @@ import { ArrowRight, GripVertical } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { useGeriKatmani } from '@/lib/geri'
 import { gorevGoruldu, gorevKimligi, oturumHazirla } from '@/lib/oyunlar/harita/oturum'
+import { kelimeCevapla, kelimeOturumu, kelimeTekrariOku, kelimeTekrariYaz } from '@/lib/oyunlar/harita/kelime-tekrari'
 import { oyunSesiCal } from '@/lib/oyunlar/oyun-sesi'
 import type { HaritaOyunu, HaritaParca, HaritaTur } from '@/lib/oyunlar/harita/tip'
 import { baslangicSirasi, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu } from '@/lib/oyunlar/harita/tur'
@@ -30,9 +31,16 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   const [cevaplar, setCevaplar] = useState<boolean[]>([])
   const [deneme, setDeneme] = useState(0)
   const [oturum, setOturum] = useState<HaritaTur[]>([])
+  const havuz = useRef(oyun.turlar)
+  const yukleme = useRef(false)
+  const [hazirlaniyor, setHazirlaniyor] = useState(false)
+  const [yuklemeHatasi, setYuklemeHatasi] = useState(false)
   const gecmis = useRef<string[]>([])
   const [karisimTohumu, setKarisimTohumu] = useState(0)
   const depoAnahtari = `rabi-harita-oyun-gecmisi-v1:${oyun.id}`
+  const kelimeAnahtari = `rabi-kelime-tekrari-v1:${oyun.id}`
+  const kelimeVerisi = useRef<ReturnType<typeof kelimeTekrariOku> | null>(null)
+  const kelimeTuru = useRef(0)
   const [cikis, setCikis] = useState(false)
   const [asama, setAsama] = useState<'tanitim' | 'sayim' | 'oyun'>('tanitim')
   const [yardim, setYardim] = useState(false)
@@ -46,13 +54,40 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
     enIyiSeri = Math.max(seri, enIyiSeri)
   }
   const baslat = useCallback(() => setAsama('oyun'), [])
-  const turuHazirla = (sonrakiAsama: 'sayim' | 'oyun') => {
-    try {
-      const kayit: unknown = JSON.parse(localStorage.getItem(depoAnahtari) ?? 'null')
-      if (Array.isArray(kayit)) gecmis.current = kayit.filter((id): id is string => typeof id === 'string').slice(-oyun.turlar.length)
-    } catch { /* Özel taramada da bu oturum içinde yeni sorular gelmeye devam eder. */ }
+  const turuHazirla = async (sonrakiAsama: 'sayim' | 'oyun') => {
+    if (yukleme.current) return
+    if (!havuz.current.length && oyun.havuzYukle) {
+      yukleme.current = true
+      setHazirlaniyor(true)
+      setYuklemeHatasi(false)
+      try {
+        havuz.current = await oyun.havuzYukle()
+        if (!havuz.current.length) throw new Error('empty game pool')
+      } catch {
+        setYuklemeHatasi(true)
+        return
+      } finally {
+        yukleme.current = false
+        setHazirlaniyor(false)
+      }
+      if (!pencere.current?.open) return
+    }
+    if (oyun.kelimeTekrari) {
+      if (!kelimeVerisi.current) {
+        let kayit = null
+        try { kayit = localStorage.getItem(kelimeAnahtari) } catch { /* Oturum belleğinde sürdür. */ }
+        kelimeVerisi.current = kelimeTekrariOku(kayit)
+      }
+      kelimeTuru.current = kelimeVerisi.current.sonTur + 1
+      setOturum(kelimeOturumu(havuz.current, kelimeVerisi.current))
+    } else {
+      try {
+        const kayit: unknown = JSON.parse(localStorage.getItem(depoAnahtari) ?? 'null')
+        if (Array.isArray(kayit)) gecmis.current = kayit.filter((id): id is string => typeof id === 'string').slice(-havuz.current.length)
+      } catch { /* Özel taramada da bu oturum içinde yeni sorular gelmeye devam eder. */ }
+      setOturum(oturumHazirla(havuz.current, gecmis.current))
+    }
     setKarisimTohumu(Math.floor(Math.random() * 4294967296))
-    setOturum(oturumHazirla(oyun.turlar, gecmis.current))
     setSira(0)
     setCevaplar([])
     setDeneme((d) => d + 1)
@@ -60,10 +95,10 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   }
 
   useEffect(() => {
-    if (asama !== 'oyun' || !tur) return
-    gecmis.current = gorevGoruldu(gecmis.current, gorevKimligi(tur), oyun.turlar.length)
+    if (oyun.kelimeTekrari || asama !== 'oyun' || !tur) return
+    gecmis.current = gorevGoruldu(gecmis.current, gorevKimligi(tur), havuz.current.length)
     try { localStorage.setItem(depoAnahtari, JSON.stringify(gecmis.current)) } catch { /* Bellek yedeği kullanılır. */ }
-  }, [asama, tur, depoAnahtari, oyun.turlar.length])
+  }, [asama, tur, depoAnahtari, oyun.kelimeTekrari])
   const geri = () => {
     if (cikis) setCikis(false)
     else if (yardim) setYardim(false)
@@ -98,6 +133,9 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
         <PratikOyunTanitim
           baslik={oyun.ad}
           aciklama={oyun.aciklama}
+          hazirlaniyor={hazirlaniyor}
+          hata={yuklemeHatasi ? 'Kelime havuzu açılamadı. Başla’ya dokunup tekrar dene.' : undefined}
+          kaynak={oyun.kaynak}
           baslatir={asama === 'tanitim'}
           onKapat={asama === 'tanitim' ? onKapat : () => setYardim(false)}
           onBasla={() => turuHazirla('sayim')}
@@ -142,6 +180,10 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                 donus={karisimTohumu + Math.imul(sira, 2654435761)}
                 son={sira + 1 === oturum.length}
                 onCevap={(dogru) => {
+                  if (oyun.kelimeTekrari && tur.kimlik && kelimeVerisi.current) {
+                    kelimeCevapla(kelimeVerisi.current, tur.kimlik, kelimeTuru.current, dogru)
+                    try { localStorage.setItem(kelimeAnahtari, kelimeTekrariYaz(kelimeVerisi.current)) } catch { /* Bellek yedeği. */ }
+                  }
                   setCevaplar((c) => [...c, dogru])
                   oyunSesiCal(dogru ? 'dogru' : 'yanlis', sesAcik)
                 }}

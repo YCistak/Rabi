@@ -1,7 +1,7 @@
 import type { KonuDersId } from '@/lib/konu'
 
 export type HaritaParca = { id: string; ad: string }
-type Temel = { soru: string; aciklama: string; baglam?: string; zorluk?: 1 | 2 | 3 }
+type Temel = { kimlik?: string; soru: string; aciklama: string; baglam?: string; zorluk?: 1 | 2 | 3 }
 export type HaritaTur = Temel & (
   | { tur: 'sec'; tekSecim?: boolean; parcalar: readonly HaritaParca[]; dogru: readonly string[]; dizilim?: 'satir' | 'dize'; satirlar?: readonly (readonly string[])[] }
   | { tur: 'sirala'; parcalar: readonly HaritaParca[]; dogru: readonly string[] }
@@ -16,4 +16,7 @@ export type HaritaOyunu = {
   ders: KonuDersId
   konular: readonly string[]
   turlar: readonly HaritaTur[]
+  havuzYukle?: () => Promise<readonly HaritaTur[]>
+  kelimeTekrari?: boolean
+  kaynak?: { ad: string; url: string }
 }

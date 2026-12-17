@@ -12,7 +12,7 @@ korunur; bu derslere yeni harita oyunu eklenmez.
 | Matematik | Koordinat Avı | Koordinat düzleminde bir nokta seç |
 | Fizik | Devreyi Tamamla | Şemadaki bağlantı noktalarını seç, devre değerlerini ayarla |
 | Kimya | Atom Terazisi | Denklemin katsayılarını ayarla |
-| İngilizce | Diyaloğu Tamamla | Replikleri doğal konuşma sırasına taşı |
+| İngilizce | İngilizce Kelime, Gramer | Tanımdan kelimeyi bul; karışık dil bilgisi soruları çöz |
 
 Harita oyunları mevcut oyunların kart, tur, geri bildirim ve sonuç
 bileşenlerini kullanır. Her sıralama oyununda sürüklemeye alternatif olarak
@@ -24,3 +24,16 @@ Oyun Bankası ve ders ilerlemesi değişmez. Uygulama içi görevler çevrimdı�
 
 `lib/oyunlar/harita/harita.test.ts` kataloğu, gerçek konu bağlantılarını,
 tek nokta seçimini, kart taşıma işlemini ve tüm görevlerin cevaplarını denetler.
+
+## İngilizce
+
+Beş kısa oyun yerine iki oyun: **İngilizce Kelime** (10.000 kelime) ve **Gramer**
+(10 alanda karışık, açıklamalı 90 soru). Oyunlar mevcut kabuğu kullanır.
+Kelime verisi, kelime oyununda **Başla** denince yüklenir. [Veri kaynağı ve yeniden
+üretim](../../lib/oyunlar/harita/veri/ingilizce/README.md).
+
+Kelime oyunu tekrar planını cihazda tutar. Normal bir turda en çok 3 tekrar,
+kalan yerlerde yeni kelimeler vardır. En az 12 bekleyen tekrar varsa en çok 5
+tekrar gelir; vadesi gelen tekrar yoksa 10 yeni kelime gelebilir. Yanlışlar bir sonraki turda önceliğe girer (aynı turda tekrar etmez).
+Doğru yanıtlar için aralık sırasıyla 2, 5, 12, 25 ve 50 turdur; yanlış yanıt
+aralığı sıfırlar. Tüm kelimeler görüldüğünde yalnız vadesi gelen tekrarlar seçilir.
