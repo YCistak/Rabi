@@ -60,7 +60,7 @@ export function AnlatCubugu({ onYaz, onKonus }: { onYaz: () => void; onKonus: ()
         <span className="flex h-[52px] items-center gap-2 rounded-2xl bg-muted pr-[54px] pl-3.5">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13.5px] leading-tight font-extrabold">
-              Rabi’ye söyle ya da yaz
+              Rabi’ye anlat
             </span>
             <span className="mt-0.5 block min-h-[15px] truncate text-[11.5px] leading-tight font-semibold text-muted-foreground">
               {sira !== null && `“${ornek}”`}
