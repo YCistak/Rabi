@@ -7,6 +7,8 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 - Ana sayfada "Bugünkü soru hedefin" kartından Rabi'ye söyle ya da yaz, soruların bugüne eklensin. Kartın altındaki haftanın günleri kaldırıldı. Bugünkü görevlerin kartı: görevi ana sayfadan ekle, bitir. Görevlerin altında çevrilen bilgi kartı. Telefonda ana sayfa kaydırmadan sığıyor; Araçlar ve Oyunlar alt menüde.
 - Konu Takibi aracı kaldırıldı.
+- Hedefim yenilendi: Hedef Kartı TYT ve AYT netini kaçar artırman gerektiğini gösteriyor; üniversiteler başarı sırasına göre listeleniyor. Alanın ne olursa olsun bütün bölümler aranabiliyor.
+- Sıralama tahmini artık seviye tespit sınavını saymıyor; yalnız TYT ya da yalnız AYT denemesi varsa sonucun hangisine göre olduğu yazıyor.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 
 ## 1.0.6 (29 Ekim 2026)

@@ -139,3 +139,20 @@ export function universiteninBolumleri(universite: Universite): Bolum[] {
   if (idx === undefined) return []
   return gruplar.get(idx) ?? []
 }
+
+/**
+ * Bütün programlar, üniversitesiyle birlikte — kataloğun sırasıyla.
+ *
+ * Hedef seçme ekranı "bu bölüm nerelerde var" diye soruyor; üniversite
+ * üniversite dolaşmak yerine dizi bir kez kuruluyor, ekran açılmazsa hiç.
+ */
+let tumu: { universite: Universite; bolum: Bolum }[] | null = null
+
+export function tumProgramlar(): readonly { universite: Universite; bolum: Bolum }[] {
+  if (tumu) return tumu
+  gruplandir()
+  tumu = UNIVERSITELER.flatMap((universite, i) =>
+    (gruplar.get(i) ?? []).map((bolum) => ({ universite, bolum })),
+  )
+  return tumu
+}

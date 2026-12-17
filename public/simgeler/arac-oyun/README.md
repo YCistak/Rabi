@@ -1,9 +1,6 @@
 # Rabi araç ve oyun simgeleri
 
-- Lucide çizgi seti: mevcut `lucide-react` bağımlılığı; [Lucide lisansı](https://lucide.dev/license).
-- Phosphor çift ton: [Phosphor Icons](https://github.com/phosphor-icons/react), MIT; metin bu klasörde.
-- Renkli WebP taslakları bu karşılaştırma için görsel üretim aracıyla oluşturuldu; üçüncü taraf bir ikon paketinden alınmadı.
-
-Varsayılan Lucide. Sadece geliştirme sunucusunda alternatif seçmek için:
-`NEXT_PUBLIC_KATALOG_SIMGE_ONIZLEME=fosfor npm run dev` veya
-`NEXT_PUBLIC_KATALOG_SIMGE_ONIZLEME=cizim npm run dev`.
+- Araçlar ve Oyunlar başlıkları, araç kartları, dersler, bölümler ve oyunlar, varsayılan olarak **03 · Özgün çizim** WebP setini kullanır.
+- Çizimler, önceki tasarım karşılaştırması için bir görsel üretim aracıyla oluşturuldu; üçüncü taraf ikon paketinden alınmadı. Uygulamayla birlikte yerel olarak paketlenir.
+- Bu seçim için bir ortam değişkeni gerekmez. Alt menü ve diğer arayüz kontrollerinin ikonları bu setin kapsamında değildir.
+- Önceki denemede kullanılan Phosphor Icons lisansı, kayıt için bu klasörde tutulur.

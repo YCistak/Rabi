@@ -246,6 +246,54 @@ export function olcekliNetler(
   return { netler, oranlanan }
 }
 
+/** Tahminin hangi oturumların denemesine dayandığı; `ydt` yalnız Dil'de. */
+export type Kapsam = 'ikisi' | 'tyt' | 'ayt' | 'ydt'
+
+/**
+ * Denemesi olmayan oturumun netlerini, girilen oturumla **aynı seviyede** doldurur.
+ *
+ * Yerleştirme sırası iki oturumun birleşik puanından çıkıyor. Yalnız TYT girmiş
+ * öğrencide AYT sıfır sayılınca sıra gerçeğin kat kat gerisine düşüyordu. Yalnız
+ * TYT'ye ait bir sıra da hedefin sırasıyla kıyaslanamaz: o tabloda bütün alanlar var.
+ * Varsayım: öğrenci ortalamadan tam nete giden yolun TYT'de neresindeyse öteki
+ * oturumda da orada. Sonuç ekranda hep "TYT'ye göre" diye yazılır.
+ *
+ * Hiç neti olmayan (iki oturumu da boş) kayıtta `null`.
+ */
+export function eksikOturumuTamamla(
+  tur: PuanTuru,
+  netler: Netler,
+  yil = SON_VERI_YILI,
+): { netler: Netler; kapsam: Kapsam } | null {
+  const testler = turTestleri(tur)
+  const tyt = testler.filter((t) => t.startsWith('tyt-'))
+  const ikinci = testler.filter((t) => !t.startsWith('tyt-'))
+  const varMi = (liste: OsymTest[]) => liste.some((t) => netler[t] !== undefined)
+  const tytVar = varMi(tyt)
+  const ikinciVar = varMi(ikinci)
+  if (!tytVar && !ikinciVar) return null
+  if (tytVar && ikinciVar) return { netler, kapsam: 'ikisi' }
+
+  const { istatistik } = yilVerisi(yil)
+  const agirlik = (test: OsymTest) => (tytVar ? TYT_AGIRLIK[test] : TUR_AGIRLIK[tur][test]) ?? 0
+  let puan = 0
+  let tam = 0
+  for (const test of tytVar ? tyt : ikinci) {
+    const ist = istatistik[test]
+    if (!ist) continue
+    puan += agirlik(test) * (standartPuan(netler[test] ?? 0, ist[0], ist[1]) - 50)
+    tam += agirlik(test) * (standartPuan(OSYM_TEST_SORU[test], ist[0], ist[1]) - 50)
+  }
+  const oran = tam > 0 ? puan / tam : 0
+
+  const dolu: Netler = { ...netler }
+  for (const test of tytVar ? ikinci : tyt) {
+    const ortalama = istatistik[test]?.[0] ?? 0
+    dolu[test] = Math.max(0, ortalama + oran * (OSYM_TEST_SORU[test] - ortalama))
+  }
+  return { netler: dolu, kapsam: tytVar ? 'tyt' : tur === 'dil' ? 'ydt' : 'ayt' }
+}
+
 /** Puan hesabı için o türün en az bir AYT/YDT testinde veri olmalı. */
 export function aytVerisiVarMi(tur: PuanTuru, netler: Netler): boolean {
   if (tur === 'dil') return (netler.ydt ?? 0) > 0
