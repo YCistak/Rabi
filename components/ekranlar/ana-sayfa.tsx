@@ -5,12 +5,15 @@ import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
 import { bugun, cn } from '@/lib/utils'
+import type { KaldiginKonu } from '@/lib/konu/kaldigin-konu'
+import type { Gorev } from '@/lib/yapilacaklar'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
 import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
 import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
+import { AnaDevam } from '@/components/ana-devam'
 import { AnlatCubugu } from '@/components/anlat-cubugu'
 import { GeriSayim } from '@/components/geri-sayim'
 import { SesliGirisSayfasi } from '@/components/sesli-giris'
@@ -71,6 +74,10 @@ export function AnaSayfa({
   onOyunlaraGit,
   sablonlar,
   onSoruEkle,
+  gorevler,
+  onGorevIsaretle,
+  kaldiginKonu,
+  onKonuyaGit,
   pomodoro,
   konuBitti,
   gorevlerBitti,
@@ -127,6 +134,13 @@ export function AnaSayfa({
   sablonlar: Sablon[]
   /** Sohbette onaylanan soruları bugüne ekler; tanıtım turunda yok, kart açılmaz. */
   onSoruEkle?: (sorular: SoruKaydi[]) => void
+  gorevler: Gorev[]
+  /** Tanıtım turunda yok. */
+  onGorevIsaretle?: (id: string) => void
+  /** Haritada sürdürülecek konu; kalmadıysa null. */
+  kaldiginKonu: KaldiginKonu | null
+  /** Haritayı o konunun kartları ya da sorularıyla açar. */
+  onKonuyaGit: (konu: KaldiginKonu) => void
 }) {
   const tarih = bugun()
 
@@ -197,20 +211,20 @@ export function AnaSayfa({
       uzuyordu ve yazılar büyütülmüştü: kutucuklar ve halka devasa duruyordu
       (kullanıcı: "her şey kafam kadar").
 
-      Telefonda iki sarmalayıcı `space-y-3.5` taşıyor: dıştaki aralığı
+      Telefonda iki sarmalayıcı `space-y-2.5` taşıyor: dıştaki aralığı
       ikisinin arasına, içteki kendi kartlarının arasına koyuyor; dizilim ve
       aralıklar eski tek yığınla piksel piksel aynı.
     */}
     <div
       className={cn(
-        'space-y-3.5 tablet:grid tablet:gap-x-5 tablet:gap-y-6 tablet:space-y-0 yatay:grid-cols-2',
+        'space-y-2.5 tablet:grid tablet:gap-x-5 tablet:gap-y-6 tablet:space-y-0 yatay:grid-cols-2',
       )}
     >
       {ozetHazir && <OzetDaveti onAc={onOzetAc} />}
 
       {/* Kahraman: tablette enine tek kart, içindeki kartlar düzleşiyor;
           geri sayım ile günlük hedef yan yana. */}
-      <div className="ana-kahraman space-y-3.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
+      <div className="ana-kahraman space-y-2.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
       {/* Selamlama — tasarımda ad sorulmuyor, kurulumda ad adımı yok. */}
       <header className="flex items-center gap-2.5 pt-2 pr-0.5 pb-1 pl-2 tablet:col-span-2 tablet:p-0 tablet:pl-1">
         {/* `key`: poz değişince öğe yeniden kuruluyor ve kısa bir solmayla
@@ -332,7 +346,7 @@ export function AnaSayfa({
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="space-y-3.5 tablet:contents tablet:space-y-0">
+      <div className="space-y-2.5 tablet:contents tablet:space-y-0">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
       {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
         <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
@@ -382,6 +396,16 @@ export function AnaSayfa({
           ))}
         </Bolum>
       </div>
+
+      {/* Kutucukların altı: bugün ne yapılacağı ve derste nerede kalındığı. */}
+      <AnaDevam
+        gorevler={gorevler}
+        tarih={tarih}
+        onIsaretle={onGorevIsaretle}
+        onGorevler={() => onKartAc('notlar')}
+        konu={kaldiginKonu}
+        onKonu={onKonuyaGit}
+      />
 
       {/* Özet beklemiyorken kart en altta ve pasif: ne zaman geleceğini söylüyor. */}
       {AYLIK_OZET_ACIK && !ozetHazir && <OzetBekliyor tarih={sonrakiOzet} yetersiz={ozetYetersiz} />}

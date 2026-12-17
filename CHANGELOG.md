@@ -5,7 +5,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 ## Sıradaki sürüm
 
-- Ana sayfada "Bugünkü soru hedefin" kartından Rabi'ye söyle ya da yaz, soruların bugüne eklensin. Kartın altındaki haftanın günleri kaldırıldı. Araçlar ve Oyunlar en altta yan yana.
+- Ana sayfada "Bugünkü soru hedefin" kartından Rabi'ye söyle ya da yaz, soruların bugüne eklensin. Kartın altındaki haftanın günleri kaldırıldı. Araçlar ve Oyunlar yan yana, altında sıradaki görevin ve kaldığın konu.
 - Konu Takibi aracı kaldırıldı.
 - Soru Bankası eklendi: 9–11. sınıf Matematik çoktan seçmeli soruları, anlık çözüm ve karalama alanı.
 

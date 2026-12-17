@@ -76,6 +76,7 @@ import { Kart, Onay } from '@/components/ui'
 import { TanitimBaglami } from '@/components/tanitim/tanitim-baglami'
 import { Rabi } from '@/components/maskot/rabi'
 import { KartDestesi, type DesteSonucu } from '@/components/konu/kart-destesi'
+import type { KaldiginKonu } from '@/lib/konu/kaldigin-konu'
 import type { OkumaSeansi } from '@/lib/konu/okuma-suresi'
 import { SoruSahnesi, type SahneSonucu } from '@/components/konu/soru-sahnesi'
 import { SecimKarti, SecimPenceresi } from '@/components/konu/harita-secimi'
@@ -282,6 +283,8 @@ type DugumDurumu = 'bitti' | 'aktif' | 'kilitli' | 'yazilmadi'
 export function KonuHaritasiEkrani({
   secim,
   setSecim,
+  acilacakKonu,
+  onKonuAcildi,
   kullaniciSinifi,
   ilerlemeler,
   setIlerlemeler,
@@ -290,6 +293,13 @@ export function KonuHaritasiEkrani({
 }: {
   secim: { ders: KonuDersId; sinif: HaritaSinifi }
   setSecim: (secim: { ders: KonuDersId; sinif: HaritaSinifi }) => void
+  /**
+   * Ana sayfadaki "Kaldığın konu"dan gelindiyse o konu: harita doğrudan
+   * kartlarıyla (kalınan karttan) ya da sorularıyla açılıyor.
+   */
+  acilacakKonu: KaldiginKonu | null
+  /** İstek tüketildi; `AppShell` temizler ki sonraki ziyaret haritayla açılsın. */
+  onKonuAcildi: () => void
   /** Ayarlardaki sınıf; harita her açılışta onunla açılıyor. Mezunda `null`. */
   kullaniciSinifi: HaritaSinifi | null
   ilerlemeler: KonuIlerlemeleri
@@ -303,7 +313,13 @@ export function KonuHaritasiEkrani({
   const [acikKonu, setAcikKonu] = useState<{
     konu: Konu
     temaAdi: string
-  } | null>(null)
+    /** Açılacağı kart (1'den); verilmezse baştan. */
+    kart?: number
+  } | null>(() =>
+    acilacakKonu?.tur === 'kart'
+      ? { konu: acilacakKonu.konu, temaAdi: acilacakKonu.temaAdi, kart: acilacakKonu.okunan }
+      : null,
+  )
   /*
     Açık soru sahnesi. Deste bitince kendiliğinden açılıyor: soru, kartların
     devamı ve arada haritaya dönmek okumayla soruyu birbirinden ayırıyordu.
@@ -317,7 +333,18 @@ export function KonuHaritasiEkrani({
     temaAdi: string
     ozetli: boolean
     saniye: number
-  } | null>(null)
+  } | null>(() =>
+    acilacakKonu?.tur === 'soru'
+      ? { konu: acilacakKonu.konu, temaAdi: acilacakKonu.temaAdi, ozetli: false, saniye: 0 }
+      : null,
+  )
+  /** Konuyla gelindi: başka sınıfın konusu olabilir, açılıştaki sınıf düzeltmesi yapılmaz. */
+  const [konuylaGelindi] = useState(acilacakKonu !== null)
+  useEffect(() => {
+    if (konuylaGelindi) onKonuAcildi()
+    // Yalnız açılışta bir kez.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   /**
    * Kapanış perdesi çekilirken sahne hâlâ ekranda: "Haritaya dön" denince
    * sonuç hemen yazılıyor (harita altta güncelleniyor) ama sahne sökülmüyor,
@@ -361,6 +388,7 @@ export function KonuHaritasiEkrani({
     kayıtta seçim pasif bir sınıfta kalmışsa o da düzeltiliyor.
   */
   useEffect(() => {
+    if (konuylaGelindi) return
     const hedef = acilisSinifi ?? (sinifPasifMi(secim.sinif) ? haritaAcilisSinifi(12) : null)
     if (hedef !== null && secim.sinif !== hedef) {
       const degisim = sinifDegisimi(secim, hedef)
@@ -492,6 +520,7 @@ export function KonuHaritasiEkrani({
         dersAdi={dersAdi}
         bicim={bicim}
         sesAcik={sesAcik}
+        baslangicKarti={acikKonu.kart}
         onKapat={(sonuc) => desteBitti(acikKonu, sonuc)}
       />
     )
