@@ -1,11 +1,12 @@
 import type { SesOlayi, SesSorusu } from './ses-havuzu'
-import { OLAY_ADI, SES_HAVUZU } from './ses-havuzu'
+import { OLAY_ADI, SES_HAVUZU, UYUM_SECENEKLERI, uyumSorusuMu } from './ses-havuzu'
 import {
   SIK_SAYISI,
-  turHazirla as coktanSecmeliTur,
+  siklariKur as coktanSecmeliSik,
   type CoktanSecmeliSoru,
   type Sik,
 } from './coktan-secmeli'
+import { karistir } from './tur'
 
 /**
  * Ses Olayları'na özgü kısım. Şık kurma ve tur sırası `coktan-secmeli.ts`
@@ -21,8 +22,11 @@ export type SesOyunSorusu = CoktanSecmeliSoru<SesSorusu, SesOlayi>
 /** Havuzda geçen bütün ses olayları — çeldiriciler buradan seçiliyor. */
 export const OLAYLAR = Object.keys(OLAY_ADI) as SesOlayi[]
 
+const SES_OLAYLARI = OLAYLAR.filter((o) => !uyumSorusuMu(o))
+
 export function siklariKur(soru: SesSorusu, rastgele: () => number = Math.random): SesSikki[] {
-  return coktanSecmeliTur([soru], (s) => s.olay, OLAYLAR, (o) => OLAY_ADI[o], rastgele)[0].siklar
+  const adaylar = uyumSorusuMu(soru.olay) ? UYUM_SECENEKLERI : SES_OLAYLARI
+  return coktanSecmeliSik(soru.olay, adaylar, (o) => OLAY_ADI[o], rastgele)
 }
 
 export function turHazirla(
@@ -30,5 +34,6 @@ export function turHazirla(
   rastgele: () => number = Math.random,
   karistirilsin = true,
 ): SesOyunSorusu[] {
-  return coktanSecmeliTur(havuz, (s) => s.olay, OLAYLAR, (o) => OLAY_ADI[o], rastgele, undefined, karistirilsin)
+  const sira = karistirilsin ? karistir(havuz, rastgele) : havuz
+  return sira.map((soru) => ({ soru, siklar: siklariKur(soru, rastgele) }))
 }

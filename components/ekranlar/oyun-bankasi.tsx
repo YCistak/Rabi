@@ -62,6 +62,9 @@ const DERS_AILESI: Record<DersId, { zemin: string; yazi: string }> = {
 const KISA_AD: Record<OyunId, string> = {
   yazim: 'Yazım',
   noktalama: 'Noktalama',
+  'cumle-turleri': 'Cümle Türleri',
+  fiiller: 'Fiiller',
+  'isim-soylu': 'İsim Soylu Sözcükler',
   ses: 'Ses Olayı',
   oge: 'Cümle Ögesi',
   soz: 'Deyim',

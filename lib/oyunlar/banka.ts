@@ -50,6 +50,8 @@ import { TUR_ADI as TEPKIME_TURU_ADI } from './tepkime-havuzu'
  */
 export const BANKA_SINIRI = 100
 
+import type { DilbilgisiOyunId } from './dilbilgisi-havuzu'
+
 export type BankaSorusu =
   | {
       oyun: 'yazim'
@@ -131,6 +133,7 @@ export type BankaSorusu =
    * gerekiyor ve şıklar soruya ait, ortak bir listeden gelmiyor.
    */
   | { oyun: 'ortak' | 'siniflandirma'; biyoloji: BiyolojiSorusu }
+  | { oyun: DilbilgisiOyunId; dilbilgisi: BiyolojiSorusu }
   /*
     Kayıt havuz satırının kopyası, ama okunurken havuzdaki güncel hâli
     kullanılıyor (`kayittanSoru`). Tip `HucreKaydi`: ipuçlu kart döneminden
@@ -356,6 +359,10 @@ export function biyolojidenBanka(
   return { oyun, biyoloji: soru }
 }
 
+export function dilbilgisindenBanka(oyun: DilbilgisiOyunId, soru: BiyolojiSorusu): BankaSorusu {
+  return { oyun, dilbilgisi: soru }
+}
+
 export function hucredenBanka(soru: OrganelSorusu): BankaSorusu {
   return { oyun: 'hucre', hucre: soru }
 }
@@ -446,6 +453,10 @@ export function bankaKimligi(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return `${soru.oyun}:${soru.biyoloji.soru}`
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return `${soru.oyun}:${soru.dilbilgisi.soru}`
     case 'hucre':
       return `hucre:${soru.hucre.organel}`
     // Olay adları sıralanarak birleşiyor: aynı beş olay farklı karışık düzenle
@@ -511,6 +522,10 @@ export function bankaSorusuMetni(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return soru.biyoloji.soru
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return soru.dilbilgisi.soru
     // Havuzdaki güncel soru; havuzdan düşmüş eski bir kaydın elinde yalnızca
     // ipuçları varsa sonuncusu — cevabı en çok anlatan o.
     case 'hucre': {
@@ -605,6 +620,10 @@ export function bankaCevabiMetni(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return soru.biyoloji.dogru
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return soru.dilbilgisi.dogru
     case 'hucre':
       return soru.hucre.organel
     case 'sirala':
@@ -766,6 +785,9 @@ export function testiIsle(
 const BOS_DAGILIM: Record<OyunId, number> = {
   yazim: 0,
   noktalama: 0,
+  'cumle-turleri': 0,
+  fiiller: 0,
+  'isim-soylu': 0,
   ses: 0,
   oge: 0,
   soz: 0,

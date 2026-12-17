@@ -47,6 +47,9 @@ export const SORU_SURESI: Record<OyunId, number> = {
   yazim: 12,
   // Noktalamada önce cümleyi okumak gerekiyor — öge sorularıyla aynı pay.
   noktalama: 14,
+  'cumle-turleri': 30,
+  fiiller: 30,
+  'isim-soylu': 30,
   ses: 12,
   soz: 12,
   /**

@@ -65,7 +65,8 @@ import { AntlasmaOyunuEkrani } from '@/components/ekranlar/oyun-antlasma'
 import { KavramOyunuEkrani } from '@/components/ekranlar/oyun-kavram'
 import { AnlatimOyunuEkrani } from '@/components/ekranlar/oyun-anlatim'
 import { KokluOyunuEkrani } from '@/components/ekranlar/oyun-koklu'
-import { BiyolojiOyunuEkrani } from '@/components/ekranlar/oyun-biyoloji'
+import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
+import { CoktanSecmeliOyunEkrani } from '@/components/ekranlar/oyun-biyoloji'
 import { HucreOyunuEkrani } from '@/components/ekranlar/oyun-hucre'
 import { SiralaOyunuEkrani } from '@/components/ekranlar/oyun-sirala'
 import { TuzakOyunuEkrani } from '@/components/ekranlar/oyun-tuzak'
@@ -108,6 +109,9 @@ type Aile = { zemin: string; yazi: string; ok: string }
 const BASLIK_SATIRLARI: Record<OyunId, [string, string]> = {
   yazim: ['Yazım', 'Kuralları'],
   noktalama: ['Noktalama', 'İşaretleri'],
+  'cumle-turleri': ['Cümle', 'Türleri'],
+  fiiller: ['Fiiller', ''],
+  'isim-soylu': ['İsim Soylu', 'Sözcükler'],
   ses: ['Ses', 'Olayları'],
   oge: ['Cümlenin', 'Ögeleri'],
   soz: ['Deyimler ve', 'Atasözleri'],
@@ -733,9 +737,9 @@ export function OyunlarEkrani({
           onCik={oyunuKapat}
         />
       )}
-      {/* İki biyoloji çoktan seçmelisi aynı ekranı paylaşıyor; farkları havuz. */}
-      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma') && (
-        <BiyolojiOyunuEkrani
+      {/* Biyoloji ve dil bilgisi oyunları aynı çoktan seçmeli akışı paylaşır. */}
+      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma' || dilbilgisiOyunuMu(acikOyun)) && (
+        <CoktanSecmeliOyunEkrani
           oyunId={acikOyun}
           istatistik={istatistikAl(kayitlar, acikOyun)}
           sesAcik={sesAcik}

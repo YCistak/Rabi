@@ -224,6 +224,21 @@ export const OYUN_ORNEKLERI: Record<OyunId, OyunOrnegi[]> = {
     },
   ],
 
+  'cumle-turleri': [{
+    baslik: 'Yüklemin yeri',
+    kural: 'Yüklem sonda değilse cümle devriktir.',
+    gorunum: <Metin>Kurallı: Lambayı çocuk kapattı. Devrik: Çocuk kapattı lambayı.</Metin>,
+  }],
+  fiiller: [{
+    baslik: 'Ekin görevini bul',
+    kural: 'Aynı görünen ekin görevi, sözcüğün cümlede kullanımına bağlıdır.',
+    gorunum: <Metin><b>Yağmış</b> kar eriyor. Buradaki -mış, “kar”ı niteleyen sıfat-fiil ekidir.</Metin>,
+  }],
+  'isim-soylu': [{
+    baslik: 'Sözcüğün cümledeki işi',
+    kural: 'Bir adı belirten sözcük sıfat, o adın yerini tutan sözcük zamirdir.',
+    gorunum: <Metin><b>Şu</b> defteri ver. (sıfat) · <b>Şunu</b> ver. (zamir)</Metin>,
+  }],
   ses: [
     {
       baslik: 'Ses olayı',

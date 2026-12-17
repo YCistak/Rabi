@@ -10,6 +10,7 @@ import {
   type BiyolojiSikki,
   type BiyolojiSorusu,
 } from '@/lib/oyunlar/biyoloji'
+import { DILBILGISI_HAVUZLARI, dilbilgisiOyunuMu, type DilbilgisiOyunId } from '@/lib/oyunlar/dilbilgisi-havuzu'
 import { ORTAK_HAVUZU } from '@/lib/oyunlar/ortak-havuzu'
 import { SINIFLANDIRMA_HAVUZU } from '@/lib/oyunlar/siniflandirma-havuzu'
 import {
@@ -21,7 +22,7 @@ import {
   type Cevap,
   type TurOzeti,
 } from '@/lib/oyunlar/tur'
-import { biyolojidenBanka, bankaKimligi, type BankaCevabi, type BankaKaydi } from '@/lib/oyunlar/banka'
+import { biyolojidenBanka, dilbilgisindenBanka, bankaKimligi, type BankaCevabi, type BankaKaydi } from '@/lib/oyunlar/banka'
 import {
   elerMi,
   soruSuresi,
@@ -65,20 +66,27 @@ import { OyunTanitim } from '@/components/oyun-tanitim'
  * aşağıdaki tabloda ona bağlı.
  */
 
-export type BiyolojiOyunId = 'ortak' | 'siniflandirma'
+type CoktanSecmeliOyunId = 'ortak' | 'siniflandirma' | DilbilgisiOyunId
+
+function soruyuBankayaCevir(oyun: CoktanSecmeliOyunId, soru: BiyolojiSorusu) {
+  return oyun === 'ortak' || oyun === 'siniflandirma' ? biyolojidenBanka(oyun, soru) : dilbilgisindenBanka(oyun, soru)
+}
 
 /** Cevaptan sonra bir sonraki soruya geçiş gecikmesi (ms) — doğru ve yanlış için aynı. */
 const CEVAP_BEKLEMESI = 1300
 
 /** Oyuna bağlı olan her şey tek yerde: yeni bir biyoloji oyunu bir satır. */
 const AYAR: Record<
-  BiyolojiOyunId,
+  CoktanSecmeliOyunId,
   { havuz: readonly BiyolojiSorusu[]; bolumBasligi: string }
 > = {
   ortak: {
     havuz: ORTAK_HAVUZU,
     bolumBasligi: 'Karıştırdığın özellikler',
   },
+  'cumle-turleri': { havuz: DILBILGISI_HAVUZLARI['cumle-turleri'], bolumBasligi: 'Karıştırdığın cümle türleri' },
+  fiiller: { havuz: DILBILGISI_HAVUZLARI.fiiller, bolumBasligi: 'Karıştırdığın fiil kuralları' },
+  'isim-soylu': { havuz: DILBILGISI_HAVUZLARI['isim-soylu'], bolumBasligi: 'Karıştırdığın sözcük görevleri' },
   siniflandirma: {
     havuz: SINIFLANDIRMA_HAVUZU,
     bolumBasligi: 'Karıştırdıkların',
@@ -109,17 +117,18 @@ type GeriBildirim = {
 /** Banka kayıtlarından soru havuzu; kayıt sorunun tamamını taşıyor. */
 function bankaHavuzu(
   kayitlar: readonly BankaKaydi[],
-  oyunId: BiyolojiOyunId,
+  oyunId: CoktanSecmeliOyunId,
 ): BiyolojiSorusu[] {
   const havuz: BiyolojiSorusu[] = []
   for (const kayit of kayitlar) {
     if (kayit.soru.oyun !== oyunId) continue
-    havuz.push(kayit.soru.biyoloji)
+    if ('biyoloji' in kayit.soru) havuz.push(kayit.soru.biyoloji)
+    else if ('dilbilgisi' in kayit.soru) havuz.push(kayit.soru.dilbilgisi)
   }
   return havuz
 }
 
-export function BiyolojiOyunuEkrani({
+export function CoktanSecmeliOyunEkrani({
   oyunId,
   istatistik,
   sesAcik,
@@ -129,7 +138,7 @@ export function BiyolojiOyunuEkrani({
   bildir,
   gorulenler,
 }: {
-  oyunId: BiyolojiOyunId
+  oyunId: CoktanSecmeliOyunId
   istatistik: OyunIstatistigi
   sesAcik: boolean
   /** Boş değilse tur yalnızca bu sorularla kurulur (Oyun Bankası turu). */
@@ -191,6 +200,7 @@ export function BiyolojiOyunuEkrani({
 
   const turBasiRekor = useRef(istatistik.enIyiDogru)
   const turBasladiRef = useRef(0)
+  const secimKilitli = useRef(false)
   const zamanlayiciRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cevaplarRef = useRef<Cevap<BiyolojiSorusu>[]>([])
   cevaplarRef.current = cevaplar
@@ -203,13 +213,14 @@ export function BiyolojiOyunuEkrani({
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    secimKilitli.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
     setSorular(
       bankaTuru
         ? tekAkis(turHazirla(havuz))
         : sirayiKur(turSirasi(ayar.havuz, Math.random, TUR_SORU_SINIRI, {
               gorulenler,
-              anahtar: (s) => bankaKimligi(biyolojidenBanka(oyunId, s)),
+              anahtar: (s) => bankaKimligi(soruyuBankayaCevir(oyunId, s)),
             })),
     )
     zorluguSifirla()
@@ -241,7 +252,7 @@ export function BiyolojiOyunuEkrani({
       onTurBitti(
         ozet,
         verilenler.map((cevap) => ({
-          soru: biyolojidenBanka(oyunId, cevap.soru),
+          soru: soruyuBankayaCevir(oyunId, cevap.soru),
           dogruMu: cevap.dogruMu,
         })),
         Math.round((Date.now() - turBasladiRef.current) / 1000),
@@ -278,7 +289,8 @@ export function BiyolojiOyunuEkrani({
 
   /** `pas`: bedelsiz geçiş — zorluğu kaydırmıyor, Sıfır Tolerans'ta elemiyor. */
   const ilerle = (dogruMu: boolean, pas = false) => {
-    zamanlayiciRef.current = setTimeout(() => {
+    const sonraki = () => {
+      secimKilitli.current = false
       setGeriBildirim(null)
       /*
         Zorluk **ilerlerken** güncelleniyor, cevap verilirken değil.
@@ -295,14 +307,16 @@ export function BiyolojiOyunuEkrani({
       } else {
         setSira((s) => s + 1)
       }
-    }, CEVAP_BEKLEMESI)
+    }
+    if (!dilbilgisiOyunuMu(oyunId)) zamanlayiciRef.current = setTimeout(sonraki, CEVAP_BEKLEMESI)
   }
 
   const cevapla = (sik: BiyolojiSikki) => {
     // Geri bildirim gösterilirken ikinci dokunuş yok sayılıyor; yoksa aynı
     // soruya iki cevap yazılırdı.
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilitli.current || geriBildirim !== null || !soru) return
 
+    secimKilitli.current = true
     const dogruMu = sik.dogruMu
     setCevaplar((onceki) => [...onceki, { soru: soru.soru, dogruMu }])
     setGeriBildirim({ secilen: sik.deger, dogruMu, pas: false, soru: soru.soru })
@@ -312,8 +326,9 @@ export function BiyolojiOyunuEkrani({
 
   /** Pas hakkı: doğrusu gösterilip geçiliyor; yanlış sesi ve titreşimi yok. */
   const pasGec = () => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilitli.current || geriBildirim !== null || !soru) return
     if (kalanPas(cevaplarRef.current) <= 0) return
+    secimKilitli.current = true
     setCevaplar((onceki) => [...onceki, { soru: soru.soru, dogruMu: false, pas: true }])
     setGeriBildirim({ secilen: null, dogruMu: false, pas: true, soru: soru.soru })
     ilerle(false, true)
@@ -321,7 +336,8 @@ export function BiyolojiOyunuEkrani({
 
   /** Süre dolması cevap vermemekle aynı: yanlış sayılıyor. */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilitli.current || geriBildirim !== null || !soru) return
+    secimKilitli.current = true
     setCevaplar((onceki) => [...onceki, { soru: soru.soru, dogruMu: false }])
     setGeriBildirim({ secilen: null, dogruMu: false, pas: false, soru: soru.soru })
     geriBildir(false)
@@ -427,9 +443,11 @@ export function BiyolojiOyunuEkrani({
           soru && (
             <>
               <div className="flex flex-1 flex-col justify-center gap-3 py-2">
-                <div className="grid place-items-center">
-                  <Rabi durum={maskotDurumu} poz="yapboz" boyut={96} />
-                </div>
+                {!dilbilgisiOyunuMu(oyunId) && (
+                  <div className="grid place-items-center">
+                    <Rabi durum={maskotDurumu} poz="yapboz" boyut={96} />
+                  </div>
+                )}
 
                 <div className="golge-kart rounded-[20px] bg-card px-4 py-3.5 text-center">
                   <p className="font-display text-[16px] font-extrabold leading-snug tracking-tight">
@@ -450,7 +468,35 @@ export function BiyolojiOyunuEkrani({
                 </div>
               </div>
 
-              {geriBildirim && (
+              {geriBildirim && dilbilgisiOyunuMu(oyunId) && (
+                <div className="mt-2 rounded-xl border border-border bg-card p-3">
+                  <p role="status" className="text-sm leading-snug">
+                    <b>{geriBildirim.dogruMu ? 'Doğru!' : `Doğrusu: ${geriBildirim.soru.dogru}`}</b>
+                    <span className="mt-1 block">{geriBildirim.soru.aciklama}</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="mt-2 min-h-11 w-full rounded-2xl bg-primary-derin px-4 py-2.5 font-display text-sm font-extrabold text-primary-foreground"
+                    onClick={() => {
+                      if (!secimKilitli.current) return
+                      secimKilitli.current = false
+                      setGeriBildirim(null)
+                      if (!geriBildirim.pas) zorlukKaydet(geriBildirim.dogruMu)
+                      if (!geriBildirim.pas && elerMi(geriBildirim.dogruMu, bankaTuru, gecerliMod)) {
+                        setElendi('yanlis')
+                        turBitir(cevaplarRef.current)
+                      } else {
+                        setSira((s) => s + 1)
+                      }
+                    }}
+                  >
+                    {!geriBildirim.pas && elerMi(geriBildirim.dogruMu, bankaTuru, gecerliMod)
+                      ? 'Sonucu gör'
+                      : 'Sonraki soru'}
+                  </button>
+                </div>
+              )}
+              {geriBildirim && !dilbilgisiOyunuMu(oyunId) && (
                 <Bildirim
                   iyi={geriBildirim.dogruMu}
                   pas={geriBildirim.pas}
@@ -516,7 +562,7 @@ function SonucGorunumu({
   onCik,
   bildir,
 }: {
-  oyunId: BiyolojiOyunId
+  oyunId: CoktanSecmeliOyunId
   bolumBasligi: string
   sonuc: { ozet: TurOzeti<BiyolojiSorusu>; paslar: boolean[]; yeniRekor: boolean }
   rekor: number
@@ -558,7 +604,7 @@ function SonucGorunumu({
             <YanlisKarti
               key={`${yanlis.soru}-${sira}`}
               oyunId={oyunId}
-              soru={biyolojidenBanka(oyunId, yanlis)}
+              soru={soruyuBankayaCevir(oyunId, yanlis)}
               bildir={bildir}
             >
               <b className="block font-display text-[13.5px] font-extrabold leading-tight">

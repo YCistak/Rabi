@@ -987,6 +987,14 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
           s.sayi > 1 &&
           !Number.isInteger(Math.sqrt(s.sayi))
         )
+      if (s.oyun === 'cumle-turleri' || s.oyun === 'fiiller' || s.oyun === 'isim-soylu') {
+        const soru = s.dilbilgisi
+        const dolu = (deger: unknown) => typeof deger === 'string' && deger.trim().length > 0
+        return !!soru && [soru.soru, soru.dogru, soru.aciklama].every(dolu) &&
+          (soru.zorluk === 'kolay' || soru.zorluk === 'orta' || soru.zorluk === 'zor') &&
+          Array.isArray(soru.celdiriciler) && soru.celdiriciler.length === 3 &&
+          soru.celdiriciler.every(dolu) && new Set([soru.dogru, ...soru.celdiriciler]).size === 4
+      }
       // Şıklar kayıttan yeniden kuruluyor; eksik çeldirici üç şıklı bir soru
       // demek olurdu.
       if (s.oyun === 'ortak' || s.oyun === 'siniflandirma')
