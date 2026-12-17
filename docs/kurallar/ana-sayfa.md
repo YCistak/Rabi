@@ -83,15 +83,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
   `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
   (`oyunlarinDersleri`).
-- **En altta tek kartta iki satır** (`components/ana-devam.tsx`, kullanıcı istedi, 2026-12-17):
-  - "Sıradaki görevin": bugünün `gununSiraliGorevleri` sırasındaki ilk bitmemiş görevi. Daire
-    görevi bitirir, satır kısa süre tikli kalır (ikinci dokunuş sonrakini bitirmesin); satır
-    Yapılacaklar'ı açar.
-  - "Kaldığın konu" (`lib/konu/kaldigin-konu.ts`, saf + test): son çalışılan konu, bittiyse
-    aynı programda sonraki eksik konu, kayıt yoksa haritanın açılacağı programın ilki. Dokunuş
-    haritayı doğrudan kartlarla (kalınan karttan) ya da sorularla açar (`acilacakKonu`); o
-    ziyarette harita kendi sınıfına dönmez.
-  - İki satır tek satır boyunda kalır: küçük telefonda sayfa zaten kayıyor.
+- **Bugünkü görevlerin kartı** (`components/ana-gorevler.tsx`), soru hedefi ile Araçlar/Oyunlar
+  arasında ve soru hedefi kartının dilinde (kullanıcı istedi, 2026-12-17): solda defterli
+  tavşan + "Görev ekle", sağda ilerleme çubuğu ve en çok iki görev (`oneCikanGorevler`:
+  bitmemişler önce). Ekleme Yapılacaklar'ın formunu (`EklemeSayfasi`) ana sayfada açar; daire
+  görevi bitirir, görev kısa süre yerinde tikli kalır.
+- **"Kaldığın konu" satırı yok** (denendi, kullanıcı kaldırttı, 2026-12-17).
 - **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı — iki sarmalayıcı da `space-y-2.5` taşıyor): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
   halkası + soru girme çubuğu), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;

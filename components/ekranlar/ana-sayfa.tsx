@@ -5,15 +5,15 @@ import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
 import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
 import { bugun, cn } from '@/lib/utils'
-import type { KaldiginKonu } from '@/lib/konu/kaldigin-konu'
-import type { Gorev } from '@/lib/yapilacaklar'
+import { gunuYerVarMi, type Gorev, type GorevDuzeni } from '@/lib/yapilacaklar'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
 import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
-import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
-import { AnaDevam } from '@/components/ana-devam'
+import { Halka, Kart, kartGirisi, Not, Onay } from '@/components/ui'
+import { AnaGorevler } from '@/components/ana-gorevler'
+import { EklemeSayfasi } from '@/components/ekranlar/yapilacaklar'
 import { AnlatCubugu } from '@/components/anlat-cubugu'
 import { GeriSayim } from '@/components/geri-sayim'
 import { SesliGirisSayfasi } from '@/components/sesli-giris'
@@ -76,8 +76,8 @@ export function AnaSayfa({
   onSoruEkle,
   gorevler,
   onGorevIsaretle,
-  kaldiginKonu,
-  onKonuyaGit,
+  onGorevEkle,
+  gorevIzniIste,
   pomodoro,
   konuBitti,
   gorevlerBitti,
@@ -137,10 +137,10 @@ export function AnaSayfa({
   gorevler: Gorev[]
   /** Tanıtım turunda yok. */
   onGorevIsaretle?: (id: string) => void
-  /** Haritada sürdürülecek konu; kalmadıysa null. */
-  kaldiginKonu: KaldiginKonu | null
-  /** Haritayı o konunun kartları ya da sorularıyla açar. */
-  onKonuyaGit: (konu: KaldiginKonu) => void
+  /** Formdaki görevi bugüne yazar; yazılamadıysa `false`. Tanıtım turunda yok. */
+  onGorevEkle?: (duzen: GorevDuzeni) => boolean
+  /** Saat girilince bildirim izni; ayar kapalıysa yok. */
+  gorevIzniIste?: () => Promise<boolean | null>
 }) {
   const tarih = bugun()
 
@@ -148,6 +148,9 @@ export function AnaSayfa({
   const sohbetAc = (kip: 'yaz' | 'konus') => {
     if (onSoruEkle) setSohbet(kip)
   }
+
+  const [gorevFormu, setGorevFormu] = useState(false)
+  const [gorevHatasi, setGorevHatasi] = useState(false)
 
   const gosterilenAraclar = useMemo(
     () => kisayollar(KARTLAR, sonAraclar),
@@ -364,6 +367,18 @@ export function AnaSayfa({
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}
+      {/* Soru hedefinin hemen altında: ikisi birlikte "bugün" (kullanıcı istedi). */}
+      <AnaGorevler
+        gorevler={gorevler}
+        tarih={tarih}
+        onIsaretle={onGorevIsaretle}
+        onEkle={() => {
+          // Gün doluysa form kaydedemezdi; listeyi gösteren ekran açılıyor.
+          if (onGorevEkle && gunuYerVarMi(gorevler, tarih)) setGorevFormu(true)
+          else onKartAc('notlar')
+        }}
+        onTumu={() => onKartAc('notlar')}
+      />
 
       {/* En altta, telefonda yan yana: ikişer kutucuk (kullanıcı istedi). Tablette yer var, dörder kutucuk
           ızgaraya karışıyor (`contents`). Kutucuklar oyunları değil dersleri
@@ -397,20 +412,31 @@ export function AnaSayfa({
         </Bolum>
       </div>
 
-      {/* Kutucukların altı: bugün ne yapılacağı ve derste nerede kalındığı. */}
-      <AnaDevam
-        gorevler={gorevler}
-        tarih={tarih}
-        onIsaretle={onGorevIsaretle}
-        onGorevler={() => onKartAc('notlar')}
-        konu={kaldiginKonu}
-        onKonu={onKonuyaGit}
-      />
-
       {/* Özet beklemiyorken kart en altta ve pasif: ne zaman geleceğini söylüyor. */}
       {AYLIK_OZET_ACIK && !ozetHazir && <OzetBekliyor tarih={sonrakiOzet} yetersiz={ozetYetersiz} />}
       </div>
     </div>
+
+      {gorevFormu && onGorevEkle && (
+        <EklemeSayfasi
+          gunEtiketi="Bugün"
+          gorevIzniIste={gorevIzniIste}
+          onKapat={() => setGorevFormu(false)}
+          onKaydet={(duzen) => {
+            setGorevFormu(false)
+            setGorevHatasi(!onGorevEkle(duzen))
+          }}
+        />
+      )}
+      <Onay
+        acik={gorevHatasi}
+        baslik="Görev eklenemedi"
+        aciklama="Kayıt yapılamadı. Yapılacaklar ekranından tekrar deneyebilirsin."
+        onayMetni="Yapılacaklar'ı aç"
+        tehlikeli={false}
+        onOnayla={() => onKartAc('notlar')}
+        onIptal={() => setGorevHatasi(false)}
+      />
 
       {/* Izgaranın dışında: `space-y` sabit katmana da üst boşluk veriyordu. */}
       {sohbet && onSoruEkle && (

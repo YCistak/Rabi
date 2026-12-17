@@ -104,10 +104,9 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
-import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevEkle, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
-import { kaldiginKonu, type KaldiginKonu } from '@/lib/konu/kaldigin-konu'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
 import { YapilacaklarEkrani } from '@/components/ekranlar/yapilacaklar'
 import { KaynakTakibiEkrani } from '@/components/ekranlar/kaynak-takibi'
@@ -117,7 +116,6 @@ import { testleriCoz } from '@/lib/soru-bankasi/testler'
 import type { SoruBankasiKaydi, SoruBankasiTestleri } from '@/lib/soru-bankasi/tip'
 import { SoruBankasiEkrani } from '@/components/ekranlar/soru-bankasi'
 import { AylikOzetEkrani } from '@/components/ekranlar/aylik-ozet'
-import { haritaAcilisSinifi, sinifDegisimi } from '@/lib/konu/sinif-sekmesi'
 import { okumaSeansiEkle, type OkumaSeansi } from '@/lib/konu/okuma-suresi'
 import {
   arsivdeEksikAylar,
@@ -368,14 +366,6 @@ function RabiUygulamasi() {
     ANAHTARLAR.konuSecimi,
     { ders: 'matematik', sinif: 9 },
   )
-  /** Ana sayfadan seçilen konu: harita açılınca bir kez tüketilir. */
-  const [acilacakKonu, setAcilacakKonu] = useState<KaldiginKonu | null>(null)
-  const surenKonu = useMemo(() => {
-    // Kaydı olmayan öğrenci haritanın açılacağı yerle aynı konuyu görsün.
-    const sinif = haritaAcilisSinifi(haritaSinifiBul(ayarlar.buYilSinif)) ?? konuSecimi.sinif
-    const varsayilan = sinifDegisimi(konuSecimi, sinif)?.secim ?? konuSecimi
-    return kaldiginKonu(konuIlerleme, okumaGecmisi, varsayilan)
-  }, [konuIlerleme, okumaGecmisi, konuSecimi, ayarlar.buYilSinif])
   /* Kaynak Takibi: depodan geleni her okumada `kaynaklariCoz` süzüyor. */
   const [kaynaklarHam, setKaynaklarHam] = useYerelDepo<Kaynak[]>(ANAHTARLAR.kaynakTakibi, [])
   const kaynaklar = useMemo(() => kaynaklariCoz(kaynaklarHam), [kaynaklarHam])
@@ -1568,14 +1558,16 @@ function RabiUygulamasi() {
                     : (sorular) => setGunlukKayitlar((o) => guneSoruEkle(o, bugun(), sorular))
                 }
                 gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
-                onGorevIsaretle={anaTurda ? undefined : (id) => setGorevler((o) => gorevIsaretle(o, id))}
-                kaldiginKonu={surenKonu}
-                onKonuyaGit={(konu) => {
-                  if (tanitim.tanitimdaMi) return
-                  setAcilacakKonu(konu)
-                  setKonuSecimi({ ders: konu.ders, sinif: konu.sinif })
-                  setSekme('harita')
-                }}
+                onGorevIsaretle={
+                  anaTurda ? undefined : (id) => setGorevler((o) => gorevIsaretle(gorevleriNormalize(o), id))
+                }
+                onGorevEkle={
+                  anaTurda
+                    ? undefined
+                    : (duzen) =>
+                        setGorevler((o) => gorevEkle(gorevleriNormalize(o), { id: yeniId(), gun: bugun(), ...duzen }) ?? o)
+                }
+                gorevIzniIste={ayarlar.gorevHatirlatma ? gorevIzniIste : undefined}
                 onDahaGit={() => setSekme('daha')}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin
@@ -1620,8 +1612,6 @@ function RabiUygulamasi() {
               <KonuHaritasiEkrani
                 secim={turHaritaSecimi ?? konuSecimi}
                 setSecim={(secim) => setKonuSecimi(secim)}
-                acilacakKonu={acilacakKonu}
-                onKonuAcildi={() => setAcilacakKonu(null)}
                 kullaniciSinifi={haritaSinifiBul(ayarlar.buYilSinif)}
                 ilerlemeler={konuIlerleme}
                 setIlerlemeler={setKonuIlerleme}

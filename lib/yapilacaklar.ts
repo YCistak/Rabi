@@ -421,6 +421,19 @@ export function gununSiraliGorevleri(gorevler: readonly Gorev[], gun: string): G
     })
 }
 
+/**
+ * Ana sayfadaki kısa liste: önce bitmemişler, yer kalırsa bitenler; ikisi de
+ * kendi sırasında. `tutulan` az önce işaretlenen görev, sırası henüz değişmiyor.
+ */
+export function oneCikanGorevler(
+  sirali: readonly Gorev[],
+  enCok: number,
+  tutulan: string | null = null,
+): Gorev[] {
+  const sonda = (g: Gorev) => g.bitti && g.id !== tutulan
+  return [...sirali.filter((g) => !sonda(g)), ...sirali.filter(sonda)].slice(0, enCok)
+}
+
 /** O gün yer kaldı mı. */
 export function gunuYerVarMi(gorevler: readonly Gorev[], gun: string): boolean {
   return gorevler.filter((g) => g.gun === gun).length < EN_COK_GOREV
