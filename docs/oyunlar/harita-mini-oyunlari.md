@@ -3,6 +3,9 @@
 Sekiz derse beşer oyun eklendi. **Oyunlar → Ders → Ders haritası oyunları**
 bölümünde her dersin beş oyunu; **Harita → konu kartı** açıldığında ise yalnızca
 o konuyla ilişkili oyunlar listelenir. Aynı oyun iki girişten de açılabilir.
+Ders ekranında mevcut oyunlar üstte, harita oyunları alttadır. Kart, tur
+çerçevesi, geri bildirim ve sonuç ekranı mevcut oyunlarla aynı bileşenleri
+kullanır; yalnız görevdeki etkileşim değişir.
 Harita açılışı konu kilidini, kartları ve yıldızları değiştirmez.
 
 | Ders | Başlangıç örneği | Etkileşim |
@@ -17,7 +20,7 @@ Harita açılışı konu kilidini, kartları ve yıldızları değiştirmez.
 | İngilizce | Diyaloğu Tamamla | İngilizce replikleri doğal konuşma sırasına taşı |
 
 Bu yeni oyunlar süresiz **Rahat pratik** olarak çalışır. Tamamlanan tur için
-doğru sayısı gösterilir. Var olan oyun modları, rekorlar, rozetler, Oyun
+doğru, yanlış, isabet ve en iyi seri gösterilir. Var olan oyun modları, rekorlar, rozetler, Oyun
 Bankası ve harita geçiş kuralları korunur. Yeni etkileşimli görevler klasik
 şıklı Oyun Bankası'na dönüştürülmez; sonuçları eşit olmayan ölçülerle aynı
 rekor listesine de yazılmaz. Uygulama içi görevler ve şemalar çevrimdışı çalışır.

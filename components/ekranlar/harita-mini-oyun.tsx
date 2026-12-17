@@ -1,15 +1,20 @@
 'use client'
 
-import { ArrowDown, ArrowRight, ArrowUp, Check, Gamepad2, RotateCcw, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUp } from 'lucide-react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useGeriKatmani } from '@/lib/geri'
 import { oyunSesiCal } from '@/lib/oyunlar/oyun-sesi'
 import type { HaritaOyunu, HaritaParca, HaritaTur } from '@/lib/oyunlar/harita/tip'
 import { baslangicSirasi, sayiyiOku, turCevabiMetni, turCozulduMu } from '@/lib/oyunlar/harita/tur'
+import { Bildirim, OyunKabugu, TurSonu } from '@/components/oyun-kabuk'
+import { PratikOyunTanitim } from '@/components/oyun-tanitim'
+import { GeriSayim } from '@/components/oyun-geri-sayim'
+import { dersVurgusu } from '@/components/ders-renkleri'
+import { Rabi } from '@/components/maskot/rabi'
 import { cn } from '@/lib/utils'
 
-const dugme = 'min-h-11 rounded-[15px] border border-border bg-card px-3 py-2 font-extrabold text-foreground transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50'
-const birincil = 'min-h-12 rounded-[15px] bg-primary-derin px-4 py-2 font-extrabold text-white transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50'
+const dugme = 'min-h-11 rounded-[17px] border-2 border-[var(--vurgu-kenar)] bg-card px-3 py-2 font-display font-extrabold text-foreground shadow-[0_3px_0_var(--vurgu-kenar)] transition enabled:active:translate-y-[3px] enabled:active:shadow-none focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50'
+const birincil = 'min-h-12 rounded-[17px] bg-primary-dolu px-4 py-2 font-display text-[15px] font-extrabold text-white transition active:brightness-95 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50'
 const etkin = 'border-primary bg-primary-soft text-primary'
 
 export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
@@ -21,19 +26,34 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   const pencere = useRef<HTMLDialogElement>(null)
   const baslik = useId()
   const [sira, setSira] = useState(0)
-  const [puan, setPuan] = useState(0)
+  const [cevaplar, setCevaplar] = useState<boolean[]>([])
   const [deneme, setDeneme] = useState(0)
   const [cikis, setCikis] = useState(false)
+  const [asama, setAsama] = useState<'tanitim' | 'sayim' | 'oyun'>('tanitim')
+  const [yardim, setYardim] = useState(false)
   const bitti = sira >= oyun.turlar.length
   const tur = oyun.turlar[(sira + deneme) % oyun.turlar.length]
-  const kapat = () => {
-    if (bitti || cikis) onKapat()
+  const dogru = cevaplar.filter(Boolean).length
+  let seri = 0
+  let enIyiSeri = 0
+  for (const cevap of cevaplar) {
+    seri = cevap ? seri + 1 : 0
+    enIyiSeri = Math.max(seri, enIyiSeri)
+  }
+  const baslat = useCallback(() => setAsama('oyun'), [])
+  const tekrar = useCallback(() => {
+    setSira(0)
+    setCevaplar([])
+    setDeneme((d) => d + 1)
+  }, [])
+  const geri = () => {
+    if (cikis) setCikis(false)
+    else if (yardim) setYardim(false)
+    else if (asama !== 'oyun' || bitti) onKapat()
     else setCikis(true)
   }
-  // Yerel geri tuşu çağırmadan önce katmanı yığından çıkarır.
-  // Onayın ayrı kaydı, vazgeçince oyun katmanını yeniden kurar.
-  useGeriKatmani(!cikis, kapat)
-  useGeriKatmani(cikis, () => setCikis(false))
+  // Ortak Onay bileşeni açıkken geri tuşunu kendisi tutar.
+  useGeriKatmani(!cikis, geri)
 
   useEffect(() => {
     const eleman = pencere.current
@@ -51,64 +71,60 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
     <dialog
       ref={pencere}
       aria-labelledby={baslik}
-      onCancel={(olay) => {
-        olay.preventDefault()
-        if (cikis) setCikis(false)
-        else kapat()
-      }}
-      className="tam-katman-girisi fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-background p-0 text-foreground"
+      onCancel={(olay) => { olay.preventDefault(); geri() }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-background p-0 text-foreground"
+      style={dersVurgusu(oyun.ders)}
     >
-      <div className="mx-auto min-h-full max-w-xl px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <header className="mb-5 flex items-start justify-between gap-3">
-          <div>
-            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-[.2em] text-ikincil"><Gamepad2 size={15} aria-hidden /> RABİ · MİNİ OYUN</p>
-            <h1 id={baslik} className="mt-1 font-display text-[25px] font-extrabold tracking-tight">{oyun.ad}</h1>
-            <p className="mt-1 text-sm font-bold text-muted-foreground">{konuAdi ?? oyun.aciklama}</p>
-          </div>
-          <button type="button" onClick={kapat} aria-label="Oyunu kapat" className={cn(dugme, 'grid size-11 shrink-0 place-items-center rounded-full p-0')}><X size={20} aria-hidden /></button>
-        </header>
-
-        {cikis ? (
-          <section aria-label="Çıkış onayı" className="golge-kart rounded-[22px] bg-card p-5">
-            <h2 className="font-display text-lg font-extrabold">Turdan çıkılsın mı?</h2>
-            <p className="mt-1 text-sm font-semibold text-muted-foreground">Bu turdaki ilerleme kaydedilmez.</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setCikis(false)} className={birincil} autoFocus>Oyuna dön</button>
-              <button type="button" onClick={onKapat} className={dugme}>Çık</button>
-            </div>
-          </section>
-        ) : null}
-
-        <div hidden={cikis}>
-          {bitti ? (
-            <section className="golge-kart space-y-4 rounded-[22px] bg-card p-5 text-center" aria-live="polite" data-harita-oyun-sonu>
-              <span className="mx-auto grid size-14 place-items-center rounded-[18px] bg-primary-soft text-primary"><Check size={28} aria-hidden /></span>
-              <h2 className="font-display text-2xl font-extrabold">Tur tamamlandı</h2>
-              <p className="text-lg font-extrabold">{puan} / {oyun.turlar.length} doğru</p>
-              <p className="text-sm font-semibold text-muted-foreground">Rahat pratik · Ders ilerlemeni ve rekorlarını değiştirmez.</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                <button type="button" className={cn(birincil, 'inline-flex items-center gap-2')} onClick={() => {
-                  setSira(0)
-                  setPuan(0)
-                  setDeneme((d) => d + 1)
-                }}><RotateCcw size={17} aria-hidden /> Tekrar oyna</button>
-                <button type="button" className={dugme} onClick={onKapat}>Geri dön</button>
+      <span id={baslik} className="sr-only">{oyun.ad}</span>
+      {(asama === 'tanitim' || yardim) && (
+        <PratikOyunTanitim
+          baslik={oyun.ad}
+          aciklama={oyun.aciklama}
+          baslatir={asama === 'tanitim'}
+          onKapat={asama === 'tanitim' ? onKapat : () => setYardim(false)}
+          onBasla={() => setAsama('sayim')}
+        />
+      )}
+      {asama === 'sayim' && <GeriSayim onBitti={baslat} />}
+      {asama === 'oyun' && (
+        <div hidden={yardim}>
+          <OyunKabugu
+            ders={oyun.ders}
+            baslik={oyun.ad}
+            sayac={bitti ? null : { kalan: 0, toplam: 0, mod: 'rahat', sira: sira + 1,
+              dogru, yanlis: cevaplar.length - dogru, rekor: 0, seri, enIyiSeri, gorevSayisi: oyun.turlar.length }}
+            cikisOnayi={{ acik: cikis, ayarla: setCikis }}
+            onCik={onKapat}
+            onYardim={() => setYardim(true)}
+          >
+            {bitti ? (
+              <div className="flex flex-1 flex-col" data-harita-oyun-sonu>
+                <TurSonu
+                  ders={oyun.ders}
+                  pratik
+                  dogru={dogru}
+                  yanlis={cevaplar.length - dogru}
+                  enIyiSeri={enIyiSeri}
+                  rekor={0}
+                  yeniRekor={false}
+                  bankaTuru={false}
+                  mod="rahat"
+                  altBaslik="Ders ilerlemeni ve rekorlarını değiştirmez."
+                  bolumBasligi=""
+                  bolumAltYazisi=""
+                  onTekrar={tekrar}
+                  onCik={onKapat}
+                />
               </div>
-            </section>
-          ) : (
-            <>
-              <div className="mb-3 flex items-center gap-3 text-sm font-extrabold">
-                <span className="shrink-0 rounded-full bg-primary-soft px-3 py-1 text-primary">Rahat · Süresiz</span>
-                <progress value={sira + 1} max={oyun.turlar.length} aria-label="Tur ilerlemesi" className="min-w-0 flex-1 accent-primary" />
-                <span className="shrink-0 tabular-nums" aria-label={`${oyun.turlar.length} görevden ${sira + 1}. görev`}>{sira + 1}/{oyun.turlar.length}</span>
-              </div>
+            ) : (
               <TurEkrani
                 key={`${sira}-${deneme}`}
                 tur={tur}
+                konuAdi={konuAdi}
                 donus={sira + deneme + 1}
                 son={sira + 1 === oyun.turlar.length}
                 onCevap={(dogru) => {
-                  if (dogru) setPuan((p) => p + 1)
+                  setCevaplar((c) => [...c, dogru])
                   oyunSesiCal(dogru ? 'dogru' : 'yanlis', sesAcik)
                 }}
                 onIlerle={() => {
@@ -116,16 +132,17 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                   if (sira + 1 === oyun.turlar.length) oyunSesiCal('bitis', sesAcik)
                 }}
               />
-            </>
-          )}
+            )}
+          </OyunKabugu>
         </div>
-      </div>
+      )}
     </dialog>
   )
 }
 
-function TurEkrani({ tur, donus, son, onCevap, onIlerle }: {
+function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
   tur: HaritaTur
+  konuAdi?: string
   donus: number
   son: boolean
   onCevap: (dogru: boolean) => void
@@ -172,9 +189,15 @@ function TurEkrani({ tur, donus, son, onCevap, onIlerle }: {
       className={cn(dugme, secilen.includes(p.id) && etkin)}>{p.ad}</button>
   )
   return (
-    <section className="golge-kart space-y-4 rounded-[22px] bg-card p-4 sm:p-5" data-etkilesim={tur.tur}>
-      <h2 ref={baslik} tabIndex={-1} className="font-display text-[19px] font-extrabold leading-snug outline-none">{tur.soru}</h2>
-      {tur.baglam && <p className="whitespace-pre-line rounded-[15px] bg-muted p-3 text-sm font-bold leading-relaxed">{tur.baglam}</p>}
+    <section className="flex flex-1 flex-col justify-center gap-3 py-2" data-etkilesim={tur.tur}>
+      <div className="grid place-items-center">
+        <Rabi durum={sonuc === null ? 'calisiyor' : sonuc ? 'mutlu' : 'uzgun'} poz="yapboz" boyut={96} />
+      </div>
+      <div className="golge-kart rounded-[20px] bg-card px-4 py-3.5 text-center">
+        {konuAdi && <p className="mb-1 text-[11.5px] font-extrabold text-muted-foreground">{konuAdi}</p>}
+        <h2 ref={baslik} tabIndex={-1} className="font-display text-[19px] font-extrabold leading-snug outline-none">{tur.soru}</h2>
+        {tur.baglam && <p className="mt-2 whitespace-pre-line text-sm font-bold leading-relaxed">{tur.baglam}</p>}
+      </div>
 
       {tur.tur === 'sec' && (
         tur.dizilim === 'dize' && tur.satirlar ? (
@@ -270,10 +293,9 @@ function TurEkrani({ tur, donus, son, onCevap, onIlerle }: {
         <button type="button" className={cn(birincil, 'w-full')} onClick={denetle} disabled={!hazir}>Kontrol et</button>
       ) : (
         <>
-          <div ref={geriBildirim} tabIndex={-1} role="status" className={cn('rounded-[15px] border p-3 outline-none', sonuc ? 'border-success bg-success-soft' : 'border-primary bg-primary-soft')}>
-            <p className="font-extrabold">{sonuc ? 'Doğru!' : 'Bu kez olmadı'}</p>
-            {!sonuc && <p className="mt-1 text-sm font-extrabold">{turCevabiMetni(tur)}</p>}
-            <p className="mt-1 text-sm font-semibold leading-relaxed">{tur.aciklama}</p>
+          <div ref={geriBildirim} tabIndex={-1} role="status" className="outline-none">
+            <Bildirim iyi={sonuc} baslik={sonuc ? 'Doğru!' : 'Bu kez olmadı'}
+              aciklama={sonuc ? tur.aciklama : `${turCevabiMetni(tur)} · ${tur.aciklama}`} />
           </div>
           <button type="button" className={cn(birincil, 'flex w-full items-center justify-center gap-2')} onClick={() => {
             if (ilerledi.current) return

@@ -1,7 +1,7 @@
 'use client'
 
 import { KatalogSimgesi } from '@/components/katalog-simgesi'
-import { Atom, Gamepad2, Languages } from 'lucide-react'
+import { Atom, Languages } from 'lucide-react'
 import { KONU_DERSLERI, type KonuDersId } from '@/lib/konu'
 import { haritaDersOyunlari } from '@/lib/oyunlar/harita/index'
 import type { HaritaOyunu } from '@/lib/oyunlar/harita/tip'
@@ -105,6 +105,11 @@ const AILE: Record<KonuDersId, Aile> = {
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu', ok: 'bg-konu-kimya-ok' },
   fizik: { zemin: 'bg-konu-fizik', yazi: 'text-konu-fizik-koyu', ok: 'bg-konu-fizik-ok' },
   ingilizce: { zemin: 'bg-konu-ingilizce', yazi: 'text-konu-ingilizce-koyu', ok: 'bg-konu-ingilizce-ok' },
+}
+
+const HARITA_OYUN_SIMGELERI: Record<KonuDersId, string> = {
+  turkce: '✍️', matematik: '🧮', cografya: '🗺️', tarih: '🏛️',
+  biyoloji: '🧬', kimya: '🧪', fizik: '📐', ingilizce: '💬',
 }
 
 /** Ders ızgarasındaki tek hücre: ya bir oyun ya da bir bölüm kapağı. */
@@ -528,21 +533,6 @@ export function OyunlarEkrani({
             </h2>
           </div>
 
-          {secilenBolum === null && haritaOyunlari.length > 0 && (
-            <section className="mb-5" aria-labelledby="harita-oyunlari-baslik">
-              <h3 id="harita-oyunlari-baslik" className="mb-2 px-0.5 font-display text-base font-extrabold">Ders haritası oyunları</h3>
-              <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
-                {haritaOyunlari.map((oyun) => (
-                  <button key={oyun.id} type="button" onClick={() => { sesleriHazirla(sesAcik); setHaritaOyunu(oyun) }}
-                    className={cn('flex min-h-32 flex-col items-start rounded-2xl p-3.5 text-left transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-ring', acikAile.zemin)}>
-                    <span className={cn('grid size-10 place-items-center rounded-[14px] bg-yuzey-saydam', acikAile.yazi)}><Gamepad2 size={20} aria-hidden /></span>
-                    <span className="mt-2.5 font-display text-[16px] font-extrabold leading-tight text-foreground">{oyun.ad}</span>
-                    <span className={cn('mt-1 text-xs font-bold leading-snug', acikAile.yazi)}>{oyun.aciklama}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
           {kartlar.length > 0 && secilenBolum === null && haritaOyunlari.length > 0 && (
             <h3 className="mb-2 px-0.5 font-display text-base font-extrabold">Diğer oyunlar</h3>
           )}
@@ -592,6 +582,25 @@ export function OyunlarEkrani({
               )
             })}
           </div>
+          {secilenBolum === null && haritaOyunlari.length > 0 && (
+            <section className={kartlar.length > 0 ? 'mt-5' : undefined} aria-labelledby="harita-oyunlari-baslik">
+              <h3 id="harita-oyunlari-baslik" className="mb-2 px-0.5 font-display text-base font-extrabold">Ders haritası oyunları</h3>
+              <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
+                {haritaOyunlari.map((oyun, sira, liste) => (
+                  <OyunKartiGorunumu
+                    key={oyun.id}
+                    ikon={<KatalogSimgesi anahtar={HARITA_OYUN_SIMGELERI[oyun.ders]} />}
+                    baslik={[oyun.ad]}
+                    aile={acikAile}
+                    rekor={0}
+                    sira={sira}
+                    genis={liste.length % sutun === 1 && sira === liste.length - 1}
+                    onAc={() => { sesleriHazirla(sesAcik); setHaritaOyunu(oyun) }}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
 
@@ -952,18 +961,24 @@ function BankaSatiri({
  * (`DemoOyunKarti`): turda gösterilen kart gerçek oyun kartından ayrı
  * yazılınca kart yeniden tasarlandığında turda eski görünüm kalıyordu.
  */
-export function OyunKarti({
-  oyun,
-  aile = AILE[oyun.ders],
+export function OyunKarti({ oyun, baslik = BASLIK_SATIRLARI[oyun.id], aile = AILE[oyun.ders], ...props }: Omit<
+  React.ComponentProps<typeof OyunKartiGorunumu>, 'ikon' | 'baslik' | 'aile'
+> & { oyun: OyunTanimi; baslik?: readonly [string, string]; aile?: Aile }) {
+  return <OyunKartiGorunumu {...props} ikon={<KatalogSimgesi anahtar={oyun.ikon} />} baslik={baslik} aile={aile} />
+}
+
+function OyunKartiGorunumu({
+  ikon,
+  aile,
   rekor,
   genis,
   sira,
   onAc,
-  baslik = BASLIK_SATIRLARI[oyun.id],
+  baslik,
   tanitimHedefi,
 }: {
-  oyun: OyunTanimi
-  aile?: Aile
+  ikon: React.ReactNode
+  aile: Aile
   rekor: number
   /** İki sütunu birden kaplayan yatay hâl. */
   genis: boolean
@@ -971,7 +986,7 @@ export function OyunKarti({
   sira: number
   onAc: () => void
   /** Kartın iki satırlık başlığı; tanıtım kartı oyunun adını değil kendi adını yazıyor. */
-  baslik?: readonly [string, string]
+  baslik: readonly [string, string?]
   /** Tanıtım rehberinin aydınlattığı hedef (`data-tanitim`). */
   tanitimHedefi?: string
 }) {
@@ -1011,14 +1026,13 @@ export function OyunKarti({
         className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        <KatalogSimgesi anahtar={oyun.ikon} />
+        {ikon}
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
         <span className="block font-display text-[16.5px] font-extrabold leading-[1.15] tracking-tight text-foreground">
           {ustSatir}
-          {genis ? ' ' : <br />}
-          {altSatir}
+          {altSatir && <>{genis ? ' ' : <br />}{altSatir}</>}
         </span>
       </span>
 

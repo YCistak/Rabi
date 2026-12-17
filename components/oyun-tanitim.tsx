@@ -202,6 +202,32 @@ export function OyunTanitim({
   )
 }
 
+export function PratikOyunTanitim({ baslik, aciklama, baslatir, onKapat, onBasla }: {
+  baslik: string
+  aciklama: string
+  baslatir: boolean
+  onKapat: () => void
+  onBasla: () => void
+}) {
+  return (
+    <Sayfa onGeri={onKapat} geriEtiketi={baslatir ? 'Vazgeç' : 'Oyuna dön'}>
+      <Orta>
+        <div className="flex justify-center py-2">
+          <Rabi durum="calisiyor" poz="tahtali" boyut={84} />
+        </div>
+        <div className="golge-kart rounded-[24px] bg-card px-4 py-4">
+          <h2 className="text-center font-display text-[26px] font-extrabold leading-tight tracking-tight">{baslik}</h2>
+          <p className="mt-2 text-center text-[13px] text-muted-foreground">{aciklama}</p>
+          <div className="mt-3 flex gap-2">
+            <Bilgi simge="🌿" metin="Rahat · Süresiz" />
+          </div>
+        </div>
+      </Orta>
+      <BuyukDugme onClick={baslatir ? onBasla : onKapat}>{baslatir ? 'Başla  →' : 'Oyuna dön'}</BuyukDugme>
+    </Sayfa>
+  )
+}
+
 /**
  * Oyun modu penceresi (`tasarim/oyun-modu-penceresi.html`): oyun listesinin
  * üstünde açılır pencere, tam ekran değil — tek bir seçim için bütün ekranı
