@@ -307,12 +307,12 @@ function KayitKarti({
           </span>
           {kayit.soru.oyun === 'yazim' && (
             <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
-              {KURAL_ACIKLAMASI[kayit.soru.kural as YazimKurali] ?? ''}
+              {kayit.soru.tyt?.aciklama ?? KURAL_ACIKLAMASI[kayit.soru.kural as YazimKurali] ?? ''}
             </span>
           )}
           {kayit.soru.oyun === 'noktalama' && (
             <span className="mt-1.5 block text-xs leading-relaxed text-muted-foreground">
-              {NOKTALAMA_ACIKLAMASI[kayit.soru.kural as NoktalamaKurali] ?? ''}
+              {kayit.soru.tyt?.aciklama ?? NOKTALAMA_ACIKLAMASI[kayit.soru.kural as NoktalamaKurali] ?? ''}
             </span>
           )}
         </span>

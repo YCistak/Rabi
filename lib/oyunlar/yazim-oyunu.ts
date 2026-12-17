@@ -2,6 +2,7 @@ import type { YazimSorusu } from './yazim-havuzu'
 import { YAZIM_HAVUZU } from './yazim-havuzu'
 import type { NoktalamaSorusu } from './noktalama-havuzu'
 import { ISARET_ADI, ISARET_SIMGESI, NOKTALAMA_HAVUZU } from './noktalama-havuzu'
+import type { TytSoru, TytOyun } from './tyt-soru'
 import { karistir } from './tur'
 import { yakinlariSonaAt, type Anahtar } from './gecmis'
 
@@ -37,9 +38,18 @@ export type Sik = {
 export type SoruIcerigi =
   | { tur: 'yazim'; soru: YazimSorusu }
   | { tur: 'noktalama'; soru: NoktalamaSorusu }
+  | { tur: 'tyt'; oyun: TytOyun; soru: TytSoru }
 
-/** Ekrana gelen tek soru: içerik + karıştırılmış iki şık. */
-export type OyunSorusu = SoruIcerigi & { siklar: [Sik, Sik] }
+/** Ekrana gelen soru ve karıştırılmış şıkları. */
+export type OyunSorusu = SoruIcerigi & { siklar: readonly Sik[] }
+
+export function tytdenSoru(oyun: TytOyun, soru: TytSoru, rastgele = Math.random): OyunSorusu {
+  const siklar = karistir([
+    { metin: soru.dogru, dogruMu: true },
+    ...soru.yanlislar.map((metin) => ({ metin, dogruMu: false })),
+  ], rastgele)
+  return { tur: 'tyt', oyun, soru, siklar }
+}
 
 export type Havuzlar = {
   yazim: readonly YazimSorusu[]

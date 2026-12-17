@@ -102,6 +102,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
     yuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
     geriYuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
   },
+  tytIlerleme: gitmez('TYT mini oyunlarının bu cihazdaki konu ustalığı.'),
   soruGecmisi: gitmez('Oyunlarda yakın zamanda sorulanlar; geçici tekrar önleme listesi.'),
   oyunBankasi: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
   bankaDusen: {

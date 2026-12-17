@@ -154,9 +154,9 @@ export const OYUNLAR: OyunTanimi[] = [
     id: 'yazim',
     ders: 'turkce',
     ad: 'Yazım Kuralları',
-    kisaAciklama: 'Doğru yazılışı yakala',
+    kisaAciklama: 'TYT tarzı yazım sorularını çöz',
     ikon: '✍️',
-    ozet: `İki yazılıştan **doğru** olana dokunursun. Tur bitince karıştırdıkların kuralıyla birlikte listelenir.`,
+    ozet: `Cümle veya kısa parçadaki yazımı **beş seçenekle** değerlendir. Cevabından sonra gerekçeyi oku. Süre baskısı istemiyorsan Rahat modu seç.`,
   },
   /*
     Noktalama bir süre Yazım Ustası'nın içinde ikinci bir soru türüydü ve
@@ -170,9 +170,9 @@ export const OYUNLAR: OyunTanimi[] = [
     id: 'noktalama',
     ders: 'turkce',
     ad: 'Noktalama İşaretleri',
-    kisaAciklama: 'Yanlış işareti bul',
+    kisaAciklama: 'TYT tarzı noktalama sorularını çöz',
     ikon: '❗',
-    ozet: `Cümlede **yanlış** kullanılmış noktalama işaretine dokunursun. Tur bitince cümlenin doğrusu kuralıyla birlikte listelenir.`,
+    ozet: `Parçada **yanlış kullanılan işareti**, işaretin görevini veya boşluklara gelecek işaretleri bul. Cevabından sonra her sorunun gerekçesini oku.`,
   },
   {
     id: 'ses',

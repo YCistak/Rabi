@@ -119,11 +119,11 @@ export const NOKTALAMA_ACIKLAMASI: Record<NoktalamaKurali, string> = {
     'Cümle içinde virgüllerle ayrılmış tür veya takımları birbirinden ayırmak için noktalı virgül konur.',
   'uc-nokta-eksiltme': 'Anlam bakımından tamamlanmamış cümlelerin sonuna üç nokta konur.',
   'noktali-virgul-cumle':
-    'Bağımsız cümleler virgülle değil noktalı virgülle ayrılır; özellikle ikinci cümle “ancak, fakat, ama, oysa” gibi bir bağlaçla başlıyorsa.',
-  'zarf-fiil-virgul': 'Zarf-fiil ekleriyle kurulmuş sözlerden sonra virgül konmaz.',
+    'Ögeleri arasında virgül bulunan sıralı cümleler noktalı virgülle ayrılır.',
+  'zarf-fiil-virgul': 'Tek zarf-fiilden sonra virgül konmaz; art arda gelen zarf-fiilleri ayırmak için konur.',
   'sart-eki-virgul': 'Şart ekinden (-se, -sa) sonra virgül konmaz.',
   'kesme-cins-isim':
-    'Cins isimlere getirilen çekim ekleri kesme işaretiyle ayrılmaz; kesme yalnızca özel adlarda kullanılır.',
+    'Cins isimlere getirilen çekim ekleri kesme işaretiyle ayrılmaz.',
 }
 
 export type NoktalamaSorusu = {
@@ -1698,65 +1698,6 @@ export const NOKTALAMA_HAVUZU: NoktalamaSorusu[] = [
       'Bu sözcük (Arapça kökenli) dilimize çok eskiden girmiş.',
       'tirnak',
       'nokta',
-    ],
-  ]),
-
-  // -------------------------------------------------------------------------
-  // “ama, fakat, ancak, çünkü, yoksa…” bağlaçlarından önce noktalı virgül
-  // Bu bağlaçlar iki bağımsız cümleyi birbirine bağlar; aralarındaki duraklama
-  // virgülün taşıyabileceğinden büyük. Düzeltme noktalı virgül eklediği için
-  // çeldirici asla noktalı virgül seçilmedi.
-  // -------------------------------------------------------------------------
-  ...grup('noktali-virgul-cumle', 'orta', [
-    [
-      'Çok çalıştı, ancak istediği sonucu alamadı.',
-      'Çok çalıştı; ancak istediği sonucu alamadı.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Kar yağıyordu, fakat kimse üşümüyordu.',
-      'Kar yağıyordu; fakat kimse üşümüyordu.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Bugün dışarı çıkmadım, çünkü hava çok soğuktu.',
-      'Bugün dışarı çıkmadım; çünkü hava çok soğuktu.',
-      'virgul',
-      'nokta',
-    ],
-    ['Elif’i aradım, ama telefonunu açmadı.', 'Elif’i aradım; ama telefonunu açmadı.', 'virgul', 'kesme'],
-    [
-      'Acele etmelisin, yoksa ilk otobüsü kaçıracaksın.',
-      'Acele etmelisin; yoksa ilk otobüsü kaçıracaksın.',
-      'virgul',
-      'nokta',
-    ],
-    ['Sen de haklısın, ama bu işi böyle bitiremeyiz!', 'Sen de haklısın; ama bu işi böyle bitiremeyiz!', 'virgul', 'unlem'],
-    [
-      'Konular bitti, öyleyse deneme çözmeye başlayalım mı?',
-      'Konular bitti; öyleyse deneme çözmeye başlayalım mı?',
-      'virgul',
-      'soru',
-    ],
-    [
-      'Yağmur bardaktan boşanıyordu, lakin maç yine de oynandı.',
-      'Yağmur bardaktan boşanıyordu; lakin maç yine de oynandı.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Ali “Ben gelmiyorum.” dedi, bundan dolayı planı değiştirdik.',
-      'Ali “Ben gelmiyorum.” dedi; bundan dolayı planı değiştirdik.',
-      'virgul',
-      'tirnak',
-    ],
-    [
-      'Tercih listesini hazırladık, ancak son karar (aile toplantısında) verilecek.',
-      'Tercih listesini hazırladık; ancak son karar (aile toplantısında) verilecek.',
-      'virgul',
-      'parantez',
     ],
   ]),
 

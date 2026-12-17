@@ -200,46 +200,26 @@ function Tahta({
 export const OYUN_ORNEKLERI: Record<OyunId, OyunOrnegi[]> = {
   yazim: [
     {
-      baslik: 'Doğru yazılış',
-      kural: (
-        <>
-          <b>Doğru</b> yazılışı şıklardan seçersin.
-        </>
-      ),
+      baslik: 'Bağlamda yazım',
+      kural: <>Beş seçenekten birini seç. Sonraki soruya geçmeden önce kuralı ve gerekçeyi oku.</>,
       gorunum: (
-        <div className="flex flex-col gap-2">
-          <Yonerge>Doğru yazılışı seç</Yonerge>
-          <Alt dogru="yalnız" yanlis="yanlız" />
-        </div>
+        <Metin className="font-bold">
+          “Kütüphanedeki çizelgeyi Elif de inceledi.” cümlesinde “-deki” ekleri bitişik,
+          “de” bağlacı ayrı yazılır.
+        </Metin>
       ),
     },
   ],
 
   noktalama: [
     {
-      baslik: 'Yanlış işaret',
-      kural: (
-        <>
-          Cümledeki <b>yanlış</b> işareti şıklardan seçersin.
-        </>
-      ),
+      baslik: 'İşaretin görevini bul',
+      kural: <>Bazen yanlış işaretin yerini, bazen hangi işaretlerin sırayla geleceğini sorarız.</>,
       gorunum: (
-        <div className="flex flex-col gap-2">
-          <Metin className="text-center font-bold">Ali, ve Ayşe geldi.</Metin>
-          <Yonerge>Yanlış kullanılan işareti seç</Yonerge>
-          <Yan
-            sol={
-              <Sik vurgulu>
-                , <span className="text-[11px] font-semibold">virgül</span>
-              </Sik>
-            }
-            sag={
-              <Sik>
-                . <span className="text-[11px] font-semibold">nokta</span>
-              </Sik>
-            }
-          />
-        </div>
+        <Metin className="font-bold">
+          “Sepete elma, armut, erik; çantaya defter, kalem, silgi koydu.”
+          Noktalı virgül, kendi içinde virgüllerle ayrılmış iki grubu ayırır.
+        </Metin>
       ),
     },
   ],
