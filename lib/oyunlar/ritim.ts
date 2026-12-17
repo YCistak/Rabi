@@ -44,22 +44,21 @@ export const ZORLUK_ADI: Record<Zorluk, string> = {
  * burada tek yerde duruyor ki oynatmak kolay olsun.
  */
 export const SORU_SURESI: Record<OyunId, number> = {
-  yazim: 12,
+  yazim: 20,
   // Noktalamada önce cümleyi okumak gerekiyor — öge sorularıyla aynı pay.
-  noktalama: 14,
-  'cumle-turleri': 30,
-  fiiller: 30,
-  'isim-soylu': 30,
-  ses: 12,
-  soz: 12,
+  noktalama: 24,
+  'cumle-turleri': 45,
+  fiiller: 45,
+  'isim-soylu': 45,
+  ses: 20,
+  soz: 20,
   /**
    * Edebiyat'ta süre **el başına**, soru başına değil: oyun tek tek soru değil
-   * altılı eşleştirme dağıtıyor. Kırk saniye, altı eşleşmeye rahat rahat yeten
-   * ama boşa oyalanmaya izin vermeyen aralık.
+   * altılı eşleştirme dağıtıyor. Sıfır Tolerans’ta her el 60 saniye.
    */
-  edebiyat: 40,
+  edebiyat: 60,
   // Öge sorularında önce cümleyi okumak gerekiyor, iki saniye fazla.
-  oge: 14,
+  oge: 24,
   islem: 20,
   bolunme: 20,
   aci: 20,
@@ -94,7 +93,7 @@ export const SORU_SURESI: Record<OyunId, number> = {
   kavram: 35,
   // Anlatım bozukluğunda önce cümleyi okumak, sonra sebebi seçmek gerekiyor;
   // şıklar da kısa değil. Öge sorusundan iki saniye fazla.
-  anlatim: 16,
+  anlatim: 30,
   // Köklü sayıda cevap çubuğu daraltarak veriliyor: düşünmek kadar sürüklemek
   // de vakit alıyor.
   koklu: 20,

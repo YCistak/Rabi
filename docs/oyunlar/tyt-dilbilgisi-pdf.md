@@ -19,3 +19,12 @@ Mevcut konu ve kart kimlikleri, haritadaki eski sıralama ve konu testi
 soru adetleri korunur. Yeni oyunlarda her sorunun bir doğru cevabı ve
 soruya özel açıklaması vardır. Bu eşleştirme, kaynakların sayfa sayfa
 dijital kopyası değildir.
+
+## Tur ayarları
+
+Türk Dili ve Edebiyatı oyunları her açılışta **Rahat** seçili gelir. Üç yeni
+oyunda Turbo, doğru cevap ile ilk (en yakın) çeldiriciyi karıştırarak sunar;
+diğer modlar dört şıklıdır. İki şıklı Turbo rekorları cihazda ayrı tutulur ve
+dört şıklı rekoru değiştirmez. Türkçe kategorisinde Sıradan 90 saniye,
+Turbo 45 saniye, yeni oyunlarda Sıfır Tolerans soru başına 45 saniyedir.
+Katalogda kapalı Eserler ve Yazarlar eşleştirmesi yeniden açılmadı.

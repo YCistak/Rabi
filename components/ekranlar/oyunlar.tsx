@@ -17,6 +17,7 @@ import {
   dersinOyunlari,
   doluDersler,
   istatistikAl,
+  oyunBul,
   type BolumId,
   type BolumTanimi,
   type DersId,
@@ -200,7 +201,13 @@ export function OyunlarEkrani({
     anahtar açıklamasında. Oyun başına başlangıç zorluğu da burada saklanıyordu;
     seçim kalkınca anahtarı `ESKI_ANAHTARLAR`a taşındı.
   */
-  const [mod, setMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  const [ortakMod, setOrtakMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  // Türkçe oyunları her açılışta Rahat başlar; manuel seçim diğer dersleri etkilemez.
+  const [turkceMod, setTurkceMod] = useState<OyunModu>('rahat')
+  const turkceOyunu = acikOyun !== null && oyunBul(acikOyun).ders === 'turkce'
+  const mod = turkceOyunu ? turkceMod : ortakMod
+  const setMod = turkceOyunu ? setTurkceMod : setOrtakMod
+  const [turboKayitlari, setTurboKayitlari] = useYerelDepo<OyunKayitlari>(ANAHTARLAR.dilbilgisiTurboKayitlari, {})
 
   /*
     Ana sayfadan gelen ders isteği bir kez tüketiliyor.
@@ -291,7 +298,8 @@ export function OyunlarEkrani({
     */
     if (!modKayitliMi(etkinMod(bankaTuru !== null, mod)) || yarim) return
 
-    setKayitlar((onceki) => ({
+    const setTurKayitlari = dilbilgisiOyunuMu(id) && mod === 'turbo' ? setTurboKayitlari : setKayitlar
+    setTurKayitlari((onceki) => ({
       ...onceki,
       [id]: istatistigiGuncelle(onceki[id], ozet, bugun()),
     }))
@@ -548,6 +556,7 @@ export function OyunlarEkrani({
                     // yüklenseydi ilk cevabın sesi geç gelirdi. Dokunma aynı
                     // zamanda AudioContext'i açan kullanıcı etkileşimi oluyor.
                     sesleriHazirla(sesAcik)
+                    if (kart.oyun.ders === 'turkce') setTurkceMod('rahat')
                     setSecilenOyun(kart.oyun.id)
                   }}
                 />
@@ -741,7 +750,7 @@ export function OyunlarEkrani({
       {(acikOyun === 'ortak' || acikOyun === 'siniflandirma' || dilbilgisiOyunuMu(acikOyun)) && (
         <CoktanSecmeliOyunEkrani
           oyunId={acikOyun}
-          istatistik={istatistikAl(kayitlar, acikOyun)}
+          istatistik={istatistikAl(dilbilgisiOyunuMu(acikOyun) && mod === 'turbo' ? turboKayitlari : kayitlar, acikOyun)}
           sesAcik={sesAcik}
           bankaSorulari={bankaSorulari}
           onTurBitti={(ozet, cevaplar, saniye, yarim) => turBitti(acikOyun, ozet, cevaplar, saniye, yarim)}

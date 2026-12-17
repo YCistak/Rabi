@@ -46,7 +46,7 @@ import {
   elerMi,
   soruSuresi,
 } from '@/lib/oyunlar/ritim'
-import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
+import { modKayitliMi, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useTurSayaci } from '@/lib/oyunlar/tur-sayaci'
 import { useEtkinMod } from '@/components/tur-ayari-baglami'
 import type { BildirimKolu } from '@/components/hata-bildir'
@@ -414,11 +414,12 @@ export function YazimOyunuEkrani({
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
+    turSuresi: oyunaOzelTurSuresi(oyunId, gecerliMod),
     turNo,
     yanlisSayisi: yanlisSayisi(cevaplar),
     onTurBitti: turSuresiDoldu,
     aktif: asama === 'oynaniyor' && geriBildirim === null && !duraklatilan && soru !== undefined,
-    sure: soru?.tur === 'tyt' ? 40 : soruSuresi(oyunId),
+    sure: soru?.tur === 'tyt' ? 50 : soruSuresi(oyunId),
     anahtar: sira,
     onBitti: sureDoldu,
   })

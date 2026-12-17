@@ -33,7 +33,7 @@ import {
   tekAkis,
   type SoruAkisi,
 } from '@/lib/oyunlar/ritim'
-import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
+import { modKayitliMi, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useTurSayaci } from '@/lib/oyunlar/tur-sayaci'
 import { useEtkinMod, useUyarlananZorluk } from '@/components/tur-ayari-baglami'
 import type { BildirimKolu } from '@/components/hata-bildir'
@@ -102,8 +102,8 @@ type Asama = 'tanitim' | 'oynaniyor' | 'bitti'
  * hâlinde yeniden karıştırırdı ve aynı `sira` numarası üç şeritte farklı bir
  * yere denk gelirdi.
  */
-function sirayiKur(akis: SoruAkisi<BiyolojiSorusu>): SoruAkisi<BiyolojiOyunSorusu> {
-  return akisiEsle(akis, (sorular) => turHazirla(sorular, Math.random, false))
+function sirayiKur(akis: SoruAkisi<BiyolojiSorusu>, ikiSikli: boolean): SoruAkisi<BiyolojiOyunSorusu> {
+  return akisiEsle(akis, (sorular) => turHazirla(sorular, Math.random, false, ikiSikli))
 }
 
 /** `secilen` süre dolduğunda ya da pas geçilince `null`: oyuncu bir şık işaretlemedi. */
@@ -221,7 +221,7 @@ export function CoktanSecmeliOyunEkrani({
         : sirayiKur(turSirasi(ayar.havuz, Math.random, TUR_SORU_SINIRI, {
               gorulenler,
               anahtar: (s) => bankaKimligi(soruyuBankayaCevir(oyunId, s)),
-            })),
+            }), dilbilgisiOyunuMu(oyunId) && gecerliMod === 'turbo'),
     )
     zorluguSifirla()
     setSira(0)
@@ -231,7 +231,7 @@ export function CoktanSecmeliOyunEkrani({
     setElendi(false)
     setDuraklatilan(false)
     setAsama('oynaniyor')
-  }, [ayar.havuz, bankaTuru, gorulenler, havuz, istatistik.enIyiDogru, oyunId, zorluk])
+  }, [ayar.havuz, bankaTuru, gecerliMod, gorulenler, havuz, istatistik.enIyiDogru, oyunId, zorluguSifirla])
 
   const turBitir = useCallback(
     (verilenler: Cevap<BiyolojiSorusu>[], yarim = false) => {
@@ -374,6 +374,7 @@ export function CoktanSecmeliOyunEkrani({
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
+    turSuresi: oyunaOzelTurSuresi(oyunId, gecerliMod),
     turNo,
     yanlisSayisi: yanlisSayisi(cevaplar),
     onTurBitti: turSuresiDoldu,

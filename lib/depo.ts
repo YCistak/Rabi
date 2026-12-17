@@ -232,6 +232,8 @@ export const ANAHTARLAR = {
    * "Turbo sevdim" diyen kullanıcı bunu her oyunda yeniden seçmemeli.
    */
   oyunModu: 'rabi-oyun-modu',
+  // İki şıklı Turbo rekorları normal dört şıklı rekorlardan ayrı, cihazda tutulur.
+  dilbilgisiTurboKayitlari: 'rabi-dilbilgisi-turbo-kayitlari',
   ayarlar: 'rabi-ayarlar',
   sonBildirim: 'rabi-son-bildirim',
   /**

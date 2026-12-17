@@ -34,6 +34,10 @@ describe('PDF kapsamındaki yeni dil bilgisi oyunları', () => {
         const siklar = siklariKur(soru, () => 0.5)
         expect(new Set(siklar.map(({ metin }) => metin.trim().normalize('NFC'))).size, soru.soru).toBe(4)
         expect(siklar.filter(({ dogruMu }) => dogruMu).map(({ metin }) => metin)).toEqual([soru.dogru])
+        const turbo = siklariKur(soru, () => 0.5, true)
+        expect(turbo.map(({ metin }) => metin).sort(), soru.soru)
+          .toEqual([soru.dogru, soru.celdiriciler[0]].sort())
+        expect(turbo.filter(({ dogruMu }) => dogruMu)).toHaveLength(1)
         expect(soru.aciklama.trim().length).toBeGreaterThan(20)
       }
     }

@@ -8,6 +8,7 @@ export function dilbilgisiOyunuMu(id: unknown): id is DilbilgisiOyunId {
   return DILBILGISI_OYUNLARI.some((oyun) => oyun === id)
 }
 
+// İlk çeldirici Turbo’da kalır: doğru cevaba en yakın, öğretici ayrım.
 type SoruSatiri = readonly [Zorluk, string, string, string, string, string, string]
 
 const CUMLE_TURLERI = [
