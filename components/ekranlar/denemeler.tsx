@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   MessageCircle,
+  ImagePlus,
   Pencil,
   Plus,
   Trash2,
@@ -28,7 +29,8 @@ import {
 } from '@/lib/deneme-liste'
 import { gecerliToplu, sablonGruplari, TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import { cn } from '@/lib/utils'
-import type { Ayarlar, Deneme, Sablon, SablonTuru } from '@/lib/types'
+import type { Ayarlar, Deneme, Sablon, SablonTuru, YanlisSoru } from '@/lib/types'
+import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
 import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
 
 export function DenemelerEkrani({
@@ -38,6 +40,7 @@ export function DenemelerEkrani({
   hazir,
   onSil,
   onDuzenle,
+  yanlisSorulariKaydet,
   onYeniyeGit,
   onDenemeAc,
   tanitim,
@@ -48,6 +51,7 @@ export function DenemelerEkrani({
   hazir: boolean
   onSil: (id: string) => void
   onDuzenle: (deneme: Deneme) => void
+  yanlisSorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
   onYeniyeGit: () => void
   onDenemeAc?: (baslangic: DenemeBaslangici) => void
   /**
@@ -57,6 +61,8 @@ export function DenemelerEkrani({
    */
   tanitim?: { ornekAcik: boolean; ornegeDokun: () => void }
 }) {
+  const [yanlisDeneme, setYanlisDeneme] = useState<Deneme | null>(null)
+  const [sonSoruDenemesi, setSonSoruDenemesi] = useState<string | null>(null)
   const [sesliAcik, setSesliAcik] = useState(false)
   const [acikId, setAcikId] = useState<string | null>(null)
   const [silinecek, setSilinecek] = useState<Deneme | null>(null)
@@ -308,6 +314,19 @@ export function DenemelerEkrani({
                           </div>
                         </div>
 
+                        {!tanitim && (
+                          <>
+                            <Buton bicim="ikincil" className="mt-3 w-full" onClick={() => {
+                              setSonSoruDenemesi(null)
+                              setYanlisDeneme(deneme)
+                            }}>
+                              <ImagePlus size={16} aria-hidden /> Yanlış soru ekle
+                            </Buton>
+                            {sonSoruDenemesi === deneme.id && (
+                              <p role="status" className="mt-1 text-sm text-muted-foreground">Soru bankaya eklendi.</p>
+                            )}
+                          </>
+                        )}
                         {/* Düzenle dolu, Sil açık kırmızı zeminli: ikisi yan yana
                             ama ağırlıkları ayrı — hangisinin sık kullanıldığı ve
                             hangisinin geri alınamadığı düğmenin kendisinde okunuyor. */}
@@ -345,6 +364,15 @@ export function DenemelerEkrani({
         onOnayla={() => silinecek && onSil(silinecek.id)}
         onIptal={() => setSilinecek(null)}
       />
+
+      {yanlisDeneme && (
+        <YanlisSoruEklemeKatmani
+          deneme={yanlisDeneme}
+          sorulariKaydet={yanlisSorulariKaydet}
+          onKapat={() => setYanlisDeneme(null)}
+          onEklendi={() => { setSonSoruDenemesi(yanlisDeneme.id); setYanlisDeneme(null) }}
+        />
+      )}
 
       {sesliAcik && !tanitim && (
         <SesliGirisSayfasi

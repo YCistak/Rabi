@@ -175,6 +175,12 @@ export type YanlisSoru = {
   tarih: string
   /** IndexedDB'deki fotoğraf anahtarı — görüntünün kendisi burada tutulmaz. */
   resimId: string
+  /** İkinci fotoğraf: soru ve çözüm birlikte eklendiyse. */
+  cozumResimId?: string
+  /** Yalnız çözüm eklendiyse birincil fotoğraf çözüm olarak gösterilir. */
+  yalnizCozum?: true
+  /** Ad ve tarih, deneme silinse veya taslak kaydedilmese de kaybolmaz. */
+  deneme?: Pick<Deneme, 'id' | 'ad' | 'tarih'>
   konu?: string
   not?: string
   cozuldu: boolean

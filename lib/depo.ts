@@ -1,5 +1,7 @@
 'use client'
 
+import { mevcutSoruResimleri } from './yanlis-soru-kaynak'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
@@ -1100,7 +1102,13 @@ export function yedegiUygula(
   yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
   yazim(
     ANAHTARLAR.yanlisSorular,
-    yedek.yanlisSorular.filter((s) => gelenResimler.has(s.resimId)),
+    yedek.yanlisSorular.flatMap((s) => {
+      if (!s) return []
+      const kalan = mevcutSoruResimleri(s, (id) => gelenResimler.has(id))
+      if (!kalan) return []
+      const { cozumResimId: _cozum, yalnizCozum: _yalniz, ...diger } = s
+      return [{ ...diger, ...kalan }]
+    }),
   )
 }
 /** Başarısız yazımı gizleme; önceki değerleri mümkünse geri yükle. */
@@ -1141,7 +1149,7 @@ export function yedegiDenetimliUygula(
 /** Geri yüklemede elenen yanlış soru sayısı — kullanıcıya söylemek için. */
 export function elenenSoruSayisi(yedek: Yedek): number {
   const gelen = new Set(Object.keys(yedek.resimler ?? {}))
-  return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
+  return yedek.yanlisSorular.filter((s) => !s || !mevcutSoruResimleri(s, (id) => gelen.has(id))).length
 }
 
 /** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */
