@@ -16,7 +16,7 @@ describe('Harita mini oyunları', () => {
     expect(haritaDersOyunlari('matematik').map((o) => o.id)).toEqual(['koordinat-avi', 'bolen-elegi'])
     for (const ders of ['cografya', 'tarih', 'biyoloji'] as const) expect(haritaDersOyunlari(ders)).toEqual([])
     for (const ders of ['fizik', 'kimya'] as const) expect(haritaDersOyunlari(ders)).toHaveLength(5)
-    expect(haritaDersOyunlari('ingilizce').map((o) => o.ad)).toEqual(['İngilizce Kelime', 'Gramer'])
+    expect(haritaDersOyunlari('ingilizce').map((o) => o.ad)).toEqual(['İngilizce Kelime Testi', 'Cümle Kurma', 'Gramer'])
   })
 
   it('koordinat değiştirilince eski seçimi bırakmaz ve çoklu görevleri etkilemez', () => {
@@ -104,7 +104,16 @@ describe('Harita mini oyunları', () => {
     const havuz = await oyun.havuzYukle!()
     expect(oyun.turlar).toEqual([])
     expect(havuz).toHaveLength(10_000)
-    expect(new Set(havuz.map((t) => t.baglam?.toLowerCase())).size).toBe(10_000)
+    for (const tur of havuz) {
+      if (tur.tur !== 'sec' || !tur.tersCeviri) throw new Error('İki yönlü çeviri eksik.')
+      expect(tur.baglam).toBe(tur.tersCeviri.dogru[0])
+      expect(tur.tersCeviri.baglam).toBe(tur.dogru[0])
+      expect(benzersizMi(tur.parcalar.map((p) => p.ad))).toBe(true)
+      expect(benzersizMi(tur.tersCeviri.parcalar.map((p) => p.ad))).toBe(true)
+      expect(tur.tersCeviri.parcalar).toHaveLength(4)
+      expect(turCozulduMu({ ...tur, ...tur.tersCeviri }, { ...BOS, secilen: tur.tersCeviri.dogru })).toBe(true)
+      expect(tur.tersCeviri.parcalar.some((p) => p.id === tur.tersCeviri?.dogru[0])).toBe(true)
+    }
     expect(new Set(havuz.map((t) => t.kimlik)).size).toBe(10_000)
     expect(havuz.every((t) => t.tur === 'sec' && t.parcalar.length === 4)).toBe(true)
     const ilkYuz = new Set(havuz.slice(0, 100))

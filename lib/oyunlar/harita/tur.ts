@@ -1,4 +1,4 @@
-import type { HaritaTur } from './tip'
+import type { HaritaParca, HaritaTur } from './tip'
 
 export type HaritaCevabi = {
   secilen: readonly string[]
@@ -47,16 +47,20 @@ export function siradaTasi(eski: string[], id: string, hedef: string): string[] 
   return yeni
 }
 
-export function baslangicSirasi(tur: Extract<HaritaTur, { tur: 'sirala' }>, donus: number): string[] {
-  const ids = tur.parcalar.map(({ id }) => id)
-  if (ids.length < 2) return ids
+export function karisikParcalar(parcalar: readonly HaritaParca[], donus: number): HaritaParca[] {
+  const liste = [...parcalar]
   let tohum = donus >>> 0
-  for (let i = ids.length - 1; i > 0; i--) {
+  for (let i = liste.length - 1; i > 0; i--) {
     tohum = (Math.imul(tohum, 1664525) + 1013904223) >>> 0
     const j = Math.floor(tohum / 4294967296 * (i + 1))
-    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    ;[liste[i], liste[j]] = [liste[j], liste[i]]
   }
-  return ayniSira(ids, tur.dogru) ? [...ids.slice(1), ids[0]] : ids
+  return liste
+}
+
+export function baslangicSirasi(tur: Extract<HaritaTur, { tur: 'sirala' }>, donus: number): string[] {
+  const ids = karisikParcalar(tur.parcalar, donus).map(({ id }) => id)
+  return ids.length > 1 && ayniSira(ids, tur.dogru) ? [...ids.slice(1), ids[0]] : ids
 }
 
 export function turCevabiMetni(tur: HaritaTur): string {

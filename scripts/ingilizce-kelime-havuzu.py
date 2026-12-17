@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FrequencyWords 2018 + Open English WordNet 2024 → 10.000 oyun girdisi."""
+"""FrequencyWords + Türkçe Vikisözlük (Kaikki) → çeviri testi, CC BY-SA 4.0."""
 import gzip
 import hashlib
 import json
@@ -7,12 +7,13 @@ import random
 import re
 import sys
 from collections import defaultdict
+from itertools import chain
 from pathlib import Path
-from xml.etree import ElementTree
 
-FREQUENCY_SHA = "5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458"
-WORDNET_SHA = "e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875"
+FREQUENCY_SHA = "7fea67ab954e2c01df6c608c9826e594cf36f8823b3243554f88245fb75dc506"
+WIKTIONARY_SHA = "97687f3971bae71404332ae40c86a3e085f8e9e03458cbdcac499f9fcc14c736"
 WORD = re.compile(r"[a-z]{2,23}\Z")
+TR = re.compile(r"[a-zçğıöşüâîû]+(?: [a-zçğıöşüâîû]+){0,2}\Z")
 # Sınıf içi kullanım için muhafazakâr eleme; insan incelemesinin yerine geçmez.
 BLOCK = re.compile(
     r"\b(?:[a-z]*fuck[a-z]*|[a-z]*shit[a-z]*|asshole[s]?|bitch(?:es)?|"
@@ -24,153 +25,137 @@ BLOCK = re.compile(
     r"pedophil[a-z]*|paedophil[a-z]*|incest[a-z]*|sodom[a-z]*|racial epithet)\b",
     re.IGNORECASE,
 )
-LABELLED = re.compile(r"^\([^)]{1,75}\)")
-TOKEN = re.compile(r"[a-z]+")
 STOP = set(("you the to it and that of is in what we me this he for my on your do was not no are "
             "don an be can all as so up out am if did at its him her they with them these those "
             "were had has who which whose does why when than then been there will shall would "
             "should could must may might their our us oh ah yeah uh eh ll ve ain aa ad al").split())
-# Özellikle ilk turlarda sık görülen kelimeler için elle yazılmış gündelik anlam.
-GUNDELİK = {
-    "have": ("own something or hold it as yours", "v"),
-    "know": ("be aware of something or have learned it before", "v"),
-    "just": ("a very short time before the present moment", "r"),
-    "here": ("in the place where the speaker is now", "r"),
-    "like": ("enjoy someone or something, or find them pleasant", "v"),
-    "get": ("receive or obtain something that you did not have before", "v"),
-    "go": ("move or travel from one place to another", "v"),
-    "right": ("on the side opposite to the left", "a"),
-    "about": ("on the subject of a particular thing", "r"),
-    "now": ("at the present moment, not in the past or future", "r"),
-    "think": ("use your mind to form an idea or opinion", "v"),
-    "good": ("of a high quality or better than average", "a"),
-    "see": ("notice something by using your eyes", "v"),
-    "well": ("in a way that is successful or satisfactory", "r"),
-    "want": ("feel that you would be pleased to have or do something", "v"),
-    "come": ("move toward the place where another person is", "v"),
-    "look": ("direct your eyes toward someone or something", "v"),
-    "time": ("what seconds, minutes and hours measure", "n"),
-    "make": ("create or produce something that did not exist before", "v"),
-    "take": ("carry or move someone or something to another place", "v"),
-    "back": ("the part of the body between the shoulders and the hips", "n"),
-    "way": ("a method of doing or achieving something", "n"),
-    "tell": ("give someone information by speaking to them", "v"),
-    "work": ("do a job or activity that takes effort", "v"),
-    "give": ("let another person have something that belongs to you", "v"),
-    "day": ("a period of twenty-four hours", "n"),
-    "people": ("human beings considered together as a group", "n"),
-    "life": ("the period between the birth and death of a living thing", "n"),
-    "home": ("the place where someone lives", "n"),
-    "friend": ("a person you know well and enjoy spending time with", "n"),
-    "help": ("make it easier for someone to do something", "v"),
-    "feel": ("experience an emotion or a physical sensation", "v"),
-    "put": ("move something to a particular position and leave it there", "v"),
-    "need": ("require something because it is necessary", "v"),
-    "really": ("in fact, rather than only apparently", "r"),
-    "mean": ("express or stand for a particular idea", "v"),
-    "believe": ("think that something is true even without proof", "v"),
-    "find": ("discover something by looking or by chance", "v"),
-    "thought": ("an idea or opinion formed in the mind", "n"),
-    "ask": ("say a question because you want an answer", "v"),
-    "let": ("allow someone to do something", "v"),
-    "talk": ("exchange ideas or information by speaking", "v"),
-    "love": ("feel a deep affection for someone", "v"),
-    "great": ("very good or impressive in quality", "a"),
-    "little": ("small in size or amount", "a"),
-    "big": ("large in size or amount", "a"),
-    "another": ("one more person or thing of the same kind", "a"),
+
+TR_BLOCK = {"am", "sik", "amcık", "piç", "orospu", "fahişe", "tecavüz", "porno", "seks", "penis", "vajina", "sikiş", "pezevenk"}
+STOP.update({"she", "through", "ever", "would", "may", "so", "in", "as", "at", "to", "on", "if", "or", "an", "am", "are", "be", "via", "of", "do", "it"})
+# Çok görülen, çok anlamlı girişlerde oyunun öğreteceği gündelik anlamı seç.
+EDIT = {
+    "have": "sahip olmak", "just": "az önce", "well": "iyi bir şekilde",
+    "let": "izin vermek", "okay": "tamam", "man": "erkek", "she": "o",
+    "too": "ayrıca", "very": "çok", "thing": "şey", "still": "hâlâ",
+    "find": "bulmak", "day": "gün", "stop": "durmak", "call": "aramak",
+    "after": "sonra", "great": "harika", "last": "son", "keep": "saklamak",
+    "ever": "hiç", "believe": "inanmak", "fine": "iyi", "through": "içinden",
+    "dad": "baba", "same": "aynı", "else": "başka", "care": "önemsemek",
+    "son": "oğul", "woman": "kadın", "dead": "ölü", "many": "birçok",
+    "real": "gerçek", "baby": "bebek", "room": "oda",
+    "guy": "adam", "go": "gitmek", "get": "almak", "make": "yapmak",
+    "know": "bilmek", "will": "irade", "right": "sağ", "left": "sol",
+    "people": "insanlar", "like": "beğenmek", "may": "mayıs", "can": "teneke kutu",
+    "notebook": "not defteri", "school": "okul", "book": "kitap", "pencil": "kurşun kalem",
+    "water": "su", "wood": "odun", "hello": "merhaba", "ship": "gemi",
+    "food": "yiyecek", "look": "bakmak", "here": "burada", "there": "orada",
+    "talk": "konuşmak", "say": "söylemek", "tell": "anlatmak", "speak": "konuşmak",
+    "road": "yol", "street": "sokak", "home": "yuva", "house": "ev",
+    "light": "ışık", "time": "zaman", "way": "yöntem", "take": "almak",
+    "mean": "anlamına gelmek", "might": "kudret", "kind": "tür", "only": "yalnızca",
+    "now": "şimdi", "want": "istemek", "think": "düşünmek", "feel": "hissetmek",
+    "come": "gelmek", "do": "yapmak", "see": "görmek", "work": "çalışmak",
+    "friend": "arkadaş", "really": "gerçekten", "watch": "izlemek",
+    "back": "sırt", "down": "aşağı", "new": "yeni", "love": "sevmek", "even": "bile",
 }
+BAD_TAGS = {"obsolete", "archaic", "dated", "slang", "vulgar", "offensive", "derogatory", "euphemistic", "abbreviation"}
+BAD_LABEL = re.compile(r"^(?:bir|birinin|birisinin|herhangi|ayrıca|örnek|bkz|çoğulu)\b")
+POS = {"noun", "adj", "verb", "adv", "intj"}
+SPLIT = re.compile(r"[,;·/]|\s+veya\s+|\s+ya da\s+")
 
 
-
-def root(word):
-    # Yanıta çok benzeyen çekimleri ve seçenekleri ele.
-    return re.sub(r"(?:ingly|ing|edly|ed|ies|es|s|ly)$", "", word) if len(word) >= 5 else word
-
-
-def words(text):
-    return TOKEN.findall(text.lower())
+def tr_norm(t):
+    return t.translate(str.maketrans({"I": "ı", "İ": "i"})).lower()
 
 
 def checked(path, digest):
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-        raise SystemExit(f"Kaynak özeti beklenen sürümle uyuşmuyor: {path}")
+        raise SystemExit(f"Kaynak özeti uyuşmuyor: {path}")
     return path
 
 
-def build(freq, wordnet, out):
-    frequency = [row.split()[0] for row in freq.read_text(encoding="utf-8").splitlines()]
+def build(freq, dictionary, out):
+    frequency = [line.split()[0] for line in freq.read_text(encoding="utf-8").splitlines()]
     wanted = {w for w in frequency if WORD.fullmatch(w) and w not in STOP and not BLOCK.search(w)}
-    with gzip.open(wordnet, "rb") as stream:
-        lex = ElementTree.parse(stream).find("Lexicon")
-    synsets = {}
-    for syn in lex.findall("Synset"):
-        text = syn.findtext("Definition", "").strip()
-        if (38 <= len(text) <= 135 and not BLOCK.search(text) and not LABELLED.match(text)
-                and len(words(text)) >= 6):
-            synsets[syn.get("id")] = text
-    senses = defaultdict(list)
-    for entry in lex.findall("LexicalEntry"):
-        lemma = entry.find("Lemma")
-        word, pos = lemma.get("writtenForm"), lemma.get("partOfSpeech")
-        if word in wanted and pos in {"n", "v", "a", "r", "s"}:
-            senses[word] += [(s.get("synset"), "a" if pos == "s" else pos) for s in entry.findall("Sense")]
-    sense_sets = {word: {s for s, _ in entries} for word, entries in senses.items()}
-    selected, seen, seen_clues = [], set(), set()
-    for word in frequency:
-        if word in seen or word not in wanted:
+    pairs = defaultdict(dict)
+    seen_senses = defaultdict(set)
+    with gzip.open(dictionary, "rt", encoding="utf-8") as stream:
+        for line in stream:
+            r = json.loads(line)
+            word, pos = r.get("word"), r.get("pos")
+            if r.get("lang_code") != "en" or word not in wanted or pos not in POS:
+                continue
+            for sense in r.get("senses", ()):
+                if sense.get("form_of") or sense.get("alt_of"):
+                    continue
+                for gloss in sense.get("glosses", ()):
+                    for item in SPLIT.split(gloss):
+                        tr = tr_norm(item.strip(" .:-"))
+                        if not TR.fullmatch(tr) or tr == word or len(tr) < 2 or len(tr) > 30:
+                            continue
+                        if any(t in TR_BLOCK for t in tr.split()):
+                            continue
+                        # Yanlış seçenek seçerken alternatif anlamları da dışla.
+                        seen_senses[word].add(tr)
+                        if BAD_LABEL.match(tr) or BAD_TAGS.intersection(sense.get("tags", ())):
+                            continue
+                        if pos == "verb" and not tr.endswith(("mak", "mek", "etmek")):
+                            continue
+                        if pos != "verb" and tr.endswith(("mak", "mek")):
+                            continue
+                        pairs[word].setdefault(tr, pos)
+    selected, selected_words, used_tr = [], set(), set()
+    for en in frequency:
+        if en in selected_words or en not in wanted:
             continue
-        entries = senses.get(word, ())
-        if word in GUNDELİK:
-            clue, pos = GUNDELİK[word]
-            selected.append((word, clue, pos))
-            seen.add(word)
-            seen_clues.add(clue.casefold())
+        known = pairs.get(en, {})
+        if en in EDIT:
+            tr = EDIT[en]
+            pos = known.get(tr) or ("verb" if tr.endswith(("mak", "mek")) else next(iter(known.values()), "noun"))
+            options = [(tr, pos), *known.items()]
         else:
-            for syn, pos in entries:
-                clue = synsets.get(syn)
-                if (clue and clue.casefold() not in seen_clues
-                        and not any(root(w) == root(word) or (len(word) >= 5 and word in w) for w in words(clue))):
-                    selected.append((word, clue, pos))
-                    seen.add(word)
-                    seen_clues.add(clue.casefold())
-                    break
+            options = list(known.items())
+        if options:
+            tr, pos = options[0] if en in EDIT else next(((t, p) for t, p in options if t not in used_tr), options[0])
+            if tr:
+                selected.append((en, tr, pos))
+                seen_senses[en].add(tr)
+                selected_words.add(en)
+                used_tr.add(tr)
         if len(selected) == 10_000:
             break
-    assert len(selected) == 10_000, len(selected)
-    assert len({clue.casefold() for _, clue, _ in selected}) == len(selected)
-    # Her ipucu için aynı türden, yakın sıklıkta ve ortak sözlük anlamı olmayan seçenekler.
+    if len(selected) != 10000:
+        raise SystemExit(f"Filtrelenmiş Türkçe karşılığı olan İngilizce giriş sayısı: {len(selected)}")
     by_pos = defaultdict(list)
     for i, (_, _, pos) in enumerate(selected):
         by_pos[pos].append(i)
-    offsets = {i: p for indexes in by_pos.values() for p, i in enumerate(indexes)}
-    rng = random.Random(20241217)
+    offsets = {idx: n for vals in by_pos.values() for n, idx in enumerate(vals)}
+    rng = random.Random(1244)
     data = []
-    for i, (word, clue, pos) in enumerate(selected):
-        offset = offsets[i]
-        candidates = by_pos[pos][max(0, offset - 60):offset + 61]
-        rng.shuffle(candidates)
-        excluded = {root(w) for w in words(clue)} | {root(word)}
-        distractors = []
-        for j in candidates:
-            option = selected[j][0]
-            stem = root(option)
-            if stem not in excluded and not sense_sets.get(word, set()) & sense_sets.get(option, set()):
-                distractors.append(option)
-                excluded.add(stem)
-                if len(distractors) == 3:
+    for i, (en, tr, pos) in enumerate(selected):
+        n = offsets[i]
+        candidate = by_pos[pos][max(0, n - 90):n + 91]
+        rng.shuffle(candidate)
+        picks = []
+        used = {tr}
+        for j in chain(candidate, by_pos[pos], range(len(selected))):
+            en2, tr2, _ = selected[j]
+            if j != i and tr2 not in used and tr2 not in seen_senses[en] and tr not in seen_senses[en2]:
+                picks.append(j)
+                used.add(tr2)
+                if len(picks) == 3:
                     break
-        assert len(distractors) == 3, word
-        data.append([word, clue, *distractors])
+        assert len(picks) == 3, en
+        data.append([en, tr, *picks])
     out.mkdir(parents=True, exist_ok=True)
     for i in range(10):
         (out / f"kelimeler-{i}.json").write_text(
             json.dumps(data[i * 1000:(i + 1) * 1000], ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
-    print(f"{len(data)} benzersiz kelime; 10 dosya.")
+    print(f"{len(data)} İngilizce/Türkçe giriş; 10 bölüm.")
 
 
 if __name__ == "__main__":
     frekans, sozluk, hedef = map(Path, sys.argv[1:])
-    build(checked(frekans, FREQUENCY_SHA), checked(sozluk, WORDNET_SHA), hedef)
+    build(checked(frekans, FREQUENCY_SHA), checked(sozluk, WIKTIONARY_SHA), hedef)

@@ -1,3 +1,4 @@
+import { ingilizceCumleOyunu } from './ingilizce-cumle'
 import { ingilizceGramerOyunu } from './ingilizce-gramer'
 import type { HaritaOyunu, HaritaTur } from './tip'
 
@@ -15,18 +16,29 @@ export function ingilizceKelimeHavuzu(): Promise<readonly HaritaTur[]> {
     import('./veri/ingilizce/kelimeler-7.json'),
     import('./veri/ingilizce/kelimeler-8.json'),
     import('./veri/ingilizce/kelimeler-9.json'),
-  ]).then((dosyalar) => dosyalar.flatMap(({ default: satirlar }) => satirlar)
-    .map(([kelime, ipucu, ...digerleri], sira): HaritaTur => ({
-      kimlik: kelime,
-      tur: 'sec',
-      tekSecim: true,
-      soru: 'Tanıma uyan İngilizce kelimeyi bul.',
-      baglam: ipucu,
-      aciklama: `Doğru kelime: ${kelime}. Tanımı bir kez daha oku ve kelimeyi sesli söyle.`,
-      parcalar: [kelime, ...digerleri].map((ad) => ({ id: ad, ad })),
-      dogru: [kelime],
-      zorluk: sira < 1500 ? 1 : sira < 4500 ? 2 : 3,
-    }))).catch((hata: unknown) => {
+  ]).then((dosyalar) => {
+    const satirlar = dosyalar.flatMap(({ default: satirlar }) => satirlar) as [string, string, number, number, number][]
+    return satirlar.map(([kelime, turkce, ...digerleri], sira): HaritaTur => {
+      const karsiliklar = digerleri.map((id) => satirlar[id])
+      return {
+        kimlik: kelime,
+        tur: 'sec',
+        tekSecim: true,
+        soru: 'Türkçe karşılığını seç.',
+        baglam: kelime,
+        aciklama: `${kelime} = ${turkce}`,
+        parcalar: [turkce, ...karsiliklar.map((satir) => satir[1])].map((ad) => ({ id: ad, ad })),
+        dogru: [turkce],
+        zorluk: sira < 1500 ? 1 : sira < 4500 ? 2 : 3,
+        tersCeviri: {
+          soru: 'İngilizce karşılığını seç.',
+          baglam: turkce,
+          parcalar: [kelime, ...karsiliklar.map((satir) => satir[0])].map((ad) => ({ id: ad, ad })),
+          dogru: [kelime],
+        },
+      }
+    })
+  }).catch((hata: unknown) => {
     // Geçici ağ / parça hatasında öğrenci kapanıp açmadan tekrar deneyebilir.
     yuklenen = undefined
     throw hata
@@ -35,17 +47,18 @@ export function ingilizceKelimeHavuzu(): Promise<readonly HaritaTur[]> {
 
 const kelimeOyunu: HaritaOyunu = {
   id: 'harita-ingilizce-kelime',
-  ad: 'İngilizce Kelime',
+  ad: 'İngilizce Kelime Testi',
   ders: 'ingilizce',
-  aciklama: 'İngilizce tanımı oku, doğru kelimeyi bul. 10.000 kelimelik havuzda sık kelimelerden başla; yanlışlarını daha erken, doğrularını daha seyrek gör.',
+  aciklama: 'İngilizce → Türkçe ve Türkçe → İngilizce: doğru karşılığı dört seçenek arasından bul. Yanlış bildiklerin daha erken karşına çıkar.',
   konular: [...ingilizceGramerOyunu.konular],
   turlar: [],
   havuzYukle: ingilizceKelimeHavuzu,
   kelimeTekrari: true,
+  sunum: 'kelime',
   kaynak: {
-    ad: 'Kelime ve tanım kaynakları',
+    ad: 'Kelime ve çeviri kaynakları',
     url: '/lisanslar/ingilizce-kelimeler/index.html',
   },
 }
 
-export const ingilizceOyunlari: readonly HaritaOyunu[] = [kelimeOyunu, ingilizceGramerOyunu]
+export const ingilizceOyunlari: readonly HaritaOyunu[] = [kelimeOyunu, ingilizceCumleOyunu, ingilizceGramerOyunu]

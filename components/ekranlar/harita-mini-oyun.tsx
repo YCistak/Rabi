@@ -7,7 +7,7 @@ import { gorevGoruldu, gorevKimligi, oturumHazirla } from '@/lib/oyunlar/harita/
 import { kelimeCevapla, kelimeOturumu, kelimeTekrariOku, kelimeTekrariYaz } from '@/lib/oyunlar/harita/kelime-tekrari'
 import { oyunSesiCal } from '@/lib/oyunlar/oyun-sesi'
 import type { HaritaOyunu, HaritaParca, HaritaTur } from '@/lib/oyunlar/harita/tip'
-import { baslangicSirasi, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu } from '@/lib/oyunlar/harita/tur'
+import { baslangicSirasi, karisikParcalar, sayiyiOku, secimiDegistir, siradaTasi, turCevabiMetni, turCozulduMu } from '@/lib/oyunlar/harita/tur'
 import { Bildirim, OyunKabugu, TurSonu } from '@/components/oyun-kabuk'
 import { PratikOyunTanitim } from '@/components/oyun-tanitim'
 import { GeriSayim } from '@/components/oyun-geri-sayim'
@@ -79,7 +79,11 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
         kelimeVerisi.current = kelimeTekrariOku(kayit)
       }
       kelimeTuru.current = kelimeVerisi.current.sonTur + 1
-      setOturum(kelimeOturumu(havuz.current, kelimeVerisi.current))
+      setOturum(kelimeOturumu(havuz.current, kelimeVerisi.current).map((gorev, i) =>
+        (kelimeTuru.current + i) % 2 === 0 && gorev.tur === 'sec' && gorev.tersCeviri
+          ? { ...gorev, ...gorev.tersCeviri }
+          : gorev,
+      ))
     } else {
       try {
         const kayit: unknown = JSON.parse(localStorage.getItem(depoAnahtari) ?? 'null')
@@ -176,6 +180,7 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
               <TurEkrani
                 key={`${sira}-${deneme}`}
                 tur={tur}
+                sunum={oyun.sunum}
                 konuAdi={konuAdi}
                 donus={karisimTohumu + Math.imul(sira, 2654435761)}
                 son={sira + 1 === oturum.length}
@@ -200,15 +205,19 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   )
 }
 
-function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
+function TurEkrani({ tur, sunum, konuAdi, donus, son, onCevap, onIlerle }: {
   tur: HaritaTur
+  sunum?: HaritaOyunu['sunum']
   konuAdi?: string
   donus: number
   son: boolean
   onCevap: (dogru: boolean) => void
   onIlerle: () => void
 }) {
-  const [secilen, setSecilen] = useState<string[]>(() => tur.tur === 'sirala' ? baslangicSirasi(tur, donus) : [])
+  const cumle = sunum === 'cumle' && tur.tur === 'sirala'
+  const kelime = sunum === 'kelime' && tur.tur === 'sec'
+  const [secilen, setSecilen] = useState<string[]>(() => tur.tur === 'sirala' && !cumle ? baslangicSirasi(tur, donus) : [])
+  const [kelimeBankasi] = useState<string[]>(() => tur.tur === 'sirala' && cumle ? baslangicSirasi(tur, donus) : [])
   const [eslesmeler, setEslesmeler] = useState<Record<string, string>>({})
   const [parca, setParca] = useState('')
   const [metinler, setMetinler] = useState<string[]>(() =>
@@ -229,7 +238,7 @@ function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
     ? tur.alanlar.every((a, i) => sayilar[i] !== null && sayilar[i] >= a.min && sayilar[i] <= a.max)
     : tur.tur === 'esle'
       ? tur.parcalar.every(({ id }) => Object.hasOwn(eslesmeler, id))
-      : secilen.length > 0
+      : cumle ? secilen.length === tur.parcalar.length : secilen.length > 0
   const denetle = () => {
     if (cevaplandi.current || !hazir) return
     cevaplandi.current = true
@@ -240,17 +249,19 @@ function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
   const metniDegistir = (i: number, metin: string) => setMetinler((eski) => eski.map((m, j) => j === i ? metin : m))
   const parcaDugmesi = (p: HaritaParca) => (
     <button key={p.id} type="button" aria-pressed={secilen.includes(p.id)} disabled={kilitli} onClick={() => sec(p.id)}
-      className={cn(dugme, secilen.includes(p.id) && etkin)}>{p.ad}</button>
+      className={cn(dugme, kelime && 'flex min-h-14 items-center justify-between gap-3 pl-4 text-left text-[15px]', secilen.includes(p.id) && etkin)}>
+      {p.ad}{kelime && <span aria-hidden="true" className={cn('size-4 shrink-0 rounded-full border-2 border-muted-foreground/40', secilen.includes(p.id) && 'border-primary bg-primary')} />}
+    </button>
   )
   return (
-    <section className="flex flex-1 flex-col justify-center gap-3 py-2" data-etkilesim={tur.tur}>
+    <section className={cn("flex flex-1 flex-col gap-3 py-2", !(cumle || kelime) && "justify-center")} data-etkilesim={tur.tur}>
       <div className="grid place-items-center">
-        <Rabi durum={sonuc === null ? 'calisiyor' : sonuc ? 'mutlu' : 'uzgun'} poz="yapboz" boyut={96} />
+        <Rabi durum={sonuc === null ? 'calisiyor' : sonuc ? 'mutlu' : 'uzgun'} poz="yapboz" boyut={cumle || kelime ? 68 : 96} />
       </div>
-      <div className="golge-kart rounded-[20px] bg-card px-4 py-3.5 text-center">
+      <div className={cn("golge-kart rounded-[20px] bg-card px-4 py-3.5 text-center", (cumle || kelime) && "border border-[var(--vurgu-kenar)] bg-primary-soft py-4")}>
         {konuAdi && <p className="mb-1 text-[11.5px] font-extrabold text-muted-foreground">{konuAdi}</p>}
         <h2 ref={baslik} tabIndex={-1} className="font-display text-[19px] font-extrabold leading-snug outline-none">{tur.soru}</h2>
-        {tur.baglam && <p className="mt-2 whitespace-pre-line text-sm font-bold leading-relaxed">{tur.baglam}</p>}
+        {tur.baglam && <p className={cn("mt-2 whitespace-pre-line break-words font-bold leading-relaxed", kelime ? "font-display text-2xl font-extrabold" : cumle ? "text-lg" : "text-sm")}>{tur.baglam}</p>}
       </div>
 
       {tur.tur === 'sec' && (
@@ -265,10 +276,41 @@ function TurEkrani({ tur, konuAdi, donus, son, onCevap, onIlerle }: {
               </div>
             ))}
           </div>
-        ) : <div className="flex flex-wrap gap-2">{tur.parcalar.map(parcaDugmesi)}</div>
+        ) : <div className={kelime ? "grid gap-2" : "flex flex-wrap gap-2"}>{(kelime ? karisikParcalar(tur.parcalar, donus) : tur.parcalar).map(parcaDugmesi)}</div>
       )}
 
-      {tur.tur === 'sirala' && (
+      {tur.tur === 'sirala' && cumle && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">Cümlen</h3>
+              <button type="button" disabled={kilitli || !secilen.length} onClick={() => setSecilen([])}
+                className="min-h-8 px-2 text-xs font-extrabold text-primary disabled:opacity-40">Temizle</button>
+            </div>
+            <div role="group" aria-label="Cümlen" className="flex min-h-28 flex-wrap content-start gap-2 rounded-[20px] border-2 border-dashed border-[var(--vurgu-kenar)] bg-card p-3">
+              {!secilen.length && <p className="py-3 text-sm font-bold text-muted-foreground">Kelimelere dokunarak cümleni kur.</p>}
+              {secilen.map((id) => {
+                const p = tur.parcalar.find((parca) => parca.id === id)
+                return p && <button type="button" key={id} aria-label={p.ad + ' kelimesini çıkar'}
+                  disabled={kilitli} onClick={() => setSecilen((eski) => eski.filter((k) => k !== id))}
+                  className={cn(dugme, etkin)}>{p.ad}</button>
+              })}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">Kelime Havuzu</h3>
+            <div role="group" aria-label="Kelime Havuzu" className="flex flex-wrap gap-2">
+              {kelimeBankasi.map((id) => {
+                const p = tur.parcalar.find((parca) => parca.id === id)
+                return p && <button type="button" key={id}
+                  disabled={kilitli || secilen.includes(id)} onClick={() => setSecilen((eski) => eski.includes(id) ? eski : [...eski, id])}
+                  className={dugme}>{p.ad}</button>
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+      {tur.tur === 'sirala' && !cumle && (
         <SurukleSirala
           sira={secilen}
           parcalar={tur.parcalar}

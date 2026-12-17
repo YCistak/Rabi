@@ -12,7 +12,7 @@ korunur; bu derslere yeni harita oyunu eklenmez.
 | Matematik | Koordinat Avı | Koordinat düzleminde bir nokta seç |
 | Fizik | Devreyi Tamamla | Şemadaki bağlantı noktalarını seç, devre değerlerini ayarla |
 | Kimya | Atom Terazisi | Denklemin katsayılarını ayarla |
-| İngilizce | İngilizce Kelime, Gramer | Tanımdan kelimeyi bul; karışık dil bilgisi soruları çöz |
+| İngilizce | İngilizce Kelime Testi, Cümle Kurma, Gramer | Çeviriyi seç; kelimelere dokunarak İngilizce cümle kur; karışık gramer çöz |
 
 Harita oyunları mevcut oyunların kart, tur, geri bildirim ve sonuç
 bileşenlerini kullanır. Her sıralama oyununda sürüklemeye alternatif olarak
@@ -27,8 +27,11 @@ tek nokta seçimini, kart taşıma işlemini ve tüm görevlerin cevaplarını d
 
 ## İngilizce
 
-Beş kısa oyun yerine iki oyun: **İngilizce Kelime** (10.000 kelime) ve **Gramer**
-(10 alanda karışık, açıklamalı 90 soru). Oyunlar mevcut kabuğu kullanır.
+**İngilizce Kelime Testi** 10.000 kelimeyi dört seçenekle ve iki çeviri yönünde
+sorar; seçeneklerin yeri her turda karışır. **Cümle Kurma** oyununda 66 Türkçe
+ipucunun İngilizce karşılığı dokunarak kelime kelime kurulur; seçili kelimeye
+yeniden dokunmak onu havuza iade eder. **Gramer** (10 alanda karışık,
+açıklamalı 90 soru) değişmedi. Oyunlar mevcut kabuğu kullanır.
 Kelime verisi, kelime oyununda **Başla** denince yüklenir. [Veri kaynağı ve yeniden
 üretim](../../lib/oyunlar/harita/veri/ingilizce/README.md).
 
