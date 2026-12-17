@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
-import { dersYilininKayitlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
+import { dersYilininKayitlari, dersToplamlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
+import { dersRengi } from '@/lib/banka'
 import { bugun, cn } from '@/lib/utils'
 import { gunuYerVarMi, type Gorev, type GorevDuzeni } from '@/lib/yapilacaklar'
 import { siraYaz } from '@/lib/siralama'
@@ -173,6 +174,11 @@ export function AnaSayfa({
     [gunlukKayitlar, tarih],
   )
 
+  const bugunkuDersler = useMemo(
+    () => dersToplamlari(gunlukKayitlar.find((k) => k.tarih === tarih)),
+    [gunlukKayitlar, tarih],
+  )
+
   // Yalnızca bu ders yılı: hak her eylülde sıfırlanıyor (devamsızlık ekranıyla aynı süzgeç).
   const devamsizlikDurumu = useMemo(
     () => devamsizlikOzeti(dersYilininKayitlari(devamsizlik)),
@@ -338,7 +344,26 @@ export function AnaSayfa({
                   /{ayarlar.gunlukHedef}
                 </span>
               )}
+              {ayarlar.gunlukHedef > bugunku.toplam && bugunku.toplam > 0 && (
+                <span className="text-[12.5px] font-bold text-muted-foreground"> · {ayarlar.gunlukHedef - bugunku.toplam} kaldı</span>
+              )}
             </span>
+            {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. Sığan iki
+                satır; tavşan sağ altta durduğu için genişlik sınırlı. */}
+            {bugunkuDersler.slice(0, 2).map(({ ders, toplam }) => {
+              const aile = dersRengi(ders)
+              return (
+                <span key={ders} className="flex max-w-[150px] items-center gap-1.5 text-[12px] leading-[16px] font-bold text-muted-foreground max-[359px]:max-w-[92px]">
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-full bg-muted-foreground"
+                    style={aile ? { background: `var(--konu-${aile}-dolgu)` } : undefined}
+                  />
+                  <span className="rakam text-foreground">{toplam}</span>
+                  <span className="truncate">{ders}</span>
+                </span>
+              )
+            })}
           </span>
         </button>
 
@@ -495,14 +520,19 @@ function Bolum({
       {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
           ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
           büyüyordu. */}
-      <Kart className="flex flex-1 items-stretch py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
+      <Kart className="relative flex flex-1 items-stretch overflow-hidden py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-0.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
+        {/* Kutunun sağ ucu oka doğru soluyor: liste orada devam ediyor (kullanıcı istedi). */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-linear-to-l from-muted from-35% to-transparent tablet:w-24"
+        />
         {/* Dokunma alanı kutunun boyu ve kenarı kadar: ince ok tek başına zor tutulur. */}
         <button
           type="button"
           onClick={onTumu}
           aria-label={tumuEtiketi}
-          className="-my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
+          className="relative -my-2 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
         >
           <ChevronRight size={20} strokeWidth={2.8} aria-hidden />
         </button>

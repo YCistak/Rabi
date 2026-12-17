@@ -84,10 +84,13 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
   (`oyunlarinDersleri`).
 - **Bugünkü görevlerin kartı** (`components/ana-gorevler.tsx`), soru hedefi ile Araçlar/Oyunlar
-  arasında ve soru hedefi kartının dilinde (kullanıcı istedi, 2026-12-17): solda defterli
-  tavşan + "Görev ekle", sağda ilerleme çubuğu ve en çok iki görev (`oneCikanGorevler`:
-  bitmemişler önce). Ekleme Yapılacaklar'ın formunu (`EklemeSayfasi`) ana sayfada açar; daire
-  görevi bitirir, görev kısa süre yerinde tikli kalır.
+  arasında: en çok dört görev, her biri kendi renginde dolu kutucuk (`oneCikanGorevler`:
+  bitmemişler önce). Kutucuğa basınca görev biter, simgenin yerine tik gelir ve görev kısa süre
+  yerinde kalır. "+" Yapılacaklar'ın formunu (`EklemeSayfasi`) ana sayfada açar. Kullanıcı
+  tavşanlı kartı ve listeli tasarımı geri çevirip bunu seçti (2026-12-17).
+- **Soru hedefi kartında** sayının altında en çok çözülen iki ders (`dersToplamlari`) ve kalan
+  soru yazar; o gün kayıt yoksa ikisi de yok.
+- **Araçlar/Oyunlar kutusunun sağ ucu** oka doğru griye solar (kullanıcı istedi).
 - **"Kaldığın konu" satırı yok** (denendi, kullanıcı kaldırttı, 2026-12-17).
 - **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı — iki sarmalayıcı da `space-y-2.5` taşıyor): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef

@@ -475,6 +475,18 @@ export function gunOzeti(kayit: GunlukKayit | undefined): GunOzeti {
   return bos
 }
 
+/** Bir günün soruları ders ders, çoktan aza; sorusu olmayan ders yok. */
+export function dersToplamlari(kayit: GunlukKayit | undefined): { ders: string; toplam: number }[] {
+  const toplamlar = new Map<string, number>()
+  for (const { ders, toplam } of kayit?.kayitlar ?? []) {
+    toplamlar.set(ders, (toplamlar.get(ders) ?? 0) + toplam)
+  }
+  return [...toplamlar]
+    .map(([ders, toplam]) => ({ ders, toplam }))
+    .filter((d) => d.toplam > 0)
+    .sort((a, b) => b.toplam - a.toplam)
+}
+
 /** Tek bir ders satırının boş sayısı — girişin hemen altında gösterilir. */
 export function bosSayisi(satir: { toplam: number; dogru: number; yanlis: number }): number {
   return Math.max(0, satir.toplam - satir.dogru - satir.yanlis)
