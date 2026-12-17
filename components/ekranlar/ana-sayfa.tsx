@@ -16,6 +16,7 @@ import { Halka, Kart, kartGirisi, Not, Onay } from '@/components/ui'
 import { AnaGorevler } from '@/components/ana-gorevler'
 import { EklemeSayfasi } from '@/components/ekranlar/yapilacaklar'
 import { AnlatCubugu } from '@/components/anlat-cubugu'
+import { BilgiKarti } from '@/components/bilgi-karti'
 import { GeriSayim } from '@/components/geri-sayim'
 import { SesliGirisSayfasi } from '@/components/sesli-giris'
 import { Rabi } from '@/components/maskot/rabi'
@@ -55,9 +56,6 @@ const DERS_RENGI: Record<DersId, string> = {
   biyoloji: 'bg-konu-biyoloji',
   kimya: 'bg-konu-kimya',
 }
-
-/** Ana sayfada zaten kartı olan araçlar; telefondaki kısayol satırında tekrar etmesin. */
-const SAYFADA_OLANLAR = new Set<Ekran>(['soru', 'notlar', 'hedef'])
 
 export function AnaSayfa({
   ayarlar,
@@ -158,11 +156,6 @@ export function AnaSayfa({
 
   const gosterilenAraclar = useMemo(
     () => kisayollar(KARTLAR, sonAraclar),
-    [sonAraclar],
-  )
-
-  const telefonKisayollari = useMemo(
-    () => kisayollar(KARTLAR.filter((k) => !SAYFADA_OLANLAR.has(k.id)), sonAraclar),
     [sonAraclar],
   )
 
@@ -417,21 +410,8 @@ export function AnaSayfa({
         onTumu={() => onKartAc('notlar')}
       />
 
-      {/* Telefonda görevlerin altında kalan yer: satır boş yere göre uzuyor
-          (`kisayol-satiri`), kısa telefonda hiç yok; sayfa kaymasın. */}
-      <nav aria-label="Kısayollar" className="kisayol-satiri flex tablet:hidden">
-        {telefonKisayollari.map(({ id, ad, ikon, renk }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => onKartAc(id)}
-            className={cn('kisayol transition active:scale-[0.97]', KUTUCUK_RENGI[renk], 'text-foreground')}
-          >
-            <span className="emoji leading-none" aria-hidden>{ikon}</span>
-            <span className="line-clamp-2 min-w-0">{ad}</span>
-          </button>
-        ))}
-      </nav>
+      {/* Telefonda görevlerin altında kalan yer. Sayfayı uzatmıyor: yer yoksa çizilmiyor. */}
+      <BilgiKarti tarih={tarih} />
 
       {/* Yalnız tablette: telefonda sayfa kaydırmadan sığmıyordu ve ikisi de alt
           menüde zaten var (kullanıcı kaldırttı). Kutucuklar oyunları değil dersleri

@@ -107,7 +107,8 @@ export function AnaGorevler(ozellikler: Ozellikler) {
         <EkleDugmesi onEkle={onEkle} />
       </div>
       {gosterilen.length === 0 ? (
-        <EkleKutusu onEkle={onEkle} className="h-[50px] w-full">
+        // Görevli hâlin boyunda (üç satır, kısa telefonda iki): kart küçülmesin (kullanıcı istedi).
+        <EkleKutusu onEkle={onEkle} className="h-[136px] w-full rounded-[18px] kisa:h-[88px]">
           Bugünün ilk görevini ekle
         </EkleKutusu>
       ) : (

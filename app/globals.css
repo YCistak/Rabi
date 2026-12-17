@@ -3187,8 +3187,14 @@ body {
   `--ray`: rayın kapladığı genişlik (iOS'ta kapsül + kenar boşluğu, Android'de
   kenara yapışık yüzey). İçerik sağdan bu kadar içeri çekiliyor.
 */
-/* Boyu kısa telefon (iPhone SE gibi): ana sayfa orada da kaydırmadan sığsın. */
-@custom-variant kisa (@media (max-height: 700px) and (max-width: 500px));
+/* Boyu kısa telefon (iPhone SE, 360×780): ana sayfa orada da kaydırmadan sığsın. */
+@custom-variant kisa {
+  @media (max-height: 790px) {
+    &:where(:root:not([data-yerlesim='tablet']) *) {
+      @slot;
+    }
+  }
+}
 @custom-variant tablet (&:where(:root[data-yerlesim='tablet'] *));
 @custom-variant yatay (&:where(:root[data-yerlesim='tablet'][data-yon='yatay'] *));
 
@@ -3622,58 +3628,81 @@ body {
 }
 
 /*
-  Ana sayfanın altındaki kısayol satırı (tablette yok). Boyu alt
-  menüye kalan yer; ekran ölçüsüne değil kalan yere bakıyor, bilgisayar
-  penceresinde de çıksın. Hiç yer kalmazsa yok, dar kalınca üç kısayol ve simge yazının yanında, yer
-  açılınca dört kısayol ve simge üstte.
-  `container-type: size` bunun için: düzen genişliğe değil satırın boyuna bakıyor.
+  Ana sayfanın altındaki bilgi kartı (tablette yok). Boyu alt menüye kalan
+  yer; ekran ölçüsüne değil kalan yere bakıyor, bilgisayar penceresinde de
+  çıksın. Hiç yer kalmazsa yok, darken tek satır, açılınca ders adı ve ek
+  bilgi de yazılıyor.
 */
-.kisayol-satiri {
+.bilgi-karti-yeri {
   flex: 1 1 0;
   min-height: 0;
-  max-height: 104px;
+  max-height: 118px;
   /* Yer yokken kendisi de üstündeki aralık da sayfayı uzatmasın. */
   margin-top: -8px;
-  gap: 8px;
   container-type: size;
 }
-.kisayol {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 8px;
+.bilgi-karti-dugme {
+  display: block;
+  width: 100%;
   height: calc(100cqh - 8px);
-  padding: 0 6px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1.1;
+  margin-top: 8px;
+  perspective: 900px;
 }
-.kisayol .emoji {
-  font-size: 17px;
+.bilgi-karti {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  border-radius: 16px;
+}
+.bilgi-karti-ikon {
+  font-size: 18px;
+}
+.bilgi-karti-ders,
+.bilgi-karti-ek {
+  display: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bilgi-karti-yazi {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bilgi-karti-eylem {
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 12px;
 }
 @container (max-height: 41.9px) {
-  .kisayol {
-    display: none;
-  }
-}
-@container (max-height: 65.9px) {
-  .kisayol:nth-child(4) {
+  .bilgi-karti-dugme {
     display: none;
   }
 }
 @container (min-height: 66px) {
-  .kisayol {
-    flex-direction: column;
-    text-align: center;
-    gap: 6px;
-    border-radius: 18px;
-    font-size: 11.5px;
+  .bilgi-karti {
+    gap: 10px;
+    padding: 0 12px 0 14px;
+    border-radius: 22px;
   }
-  .kisayol .emoji {
-    font-size: 24px;
+  .bilgi-karti-ikon {
+    font-size: 34px;
+  }
+  .bilgi-karti-ders,
+  .bilgi-karti-ek {
+    display: block;
+  }
+  .bilgi-karti-yazi {
+    margin: 3px 0;
+    font-size: 18px;
+    white-space: normal;
+  }
+  .bilgi-karti-eylem {
+    padding: 9px 10px;
+    border-radius: 13px;
+    font-size: 13px;
   }
 }
