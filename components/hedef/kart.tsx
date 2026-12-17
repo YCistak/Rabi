@@ -7,6 +7,7 @@ import { KATALOG_VERI_YILI, bolumBul, universiteBul } from '@/lib/hedef-katalog'
 import {
   hedefNeti,
   kapsamYaz,
+  oturumCubuguDegerleri,
   tahminiSira,
   type NetDurumu,
   type OturumNeti,
@@ -251,29 +252,28 @@ function KalanBolumu({
 
 /** "TYT netini ~18 artır" ve altında şimdiki netten gereken nete çubuk. */
 function OturumCubugu({ oturum, yetiyor }: { oturum: OturumNeti; yetiyor: boolean }) {
-  // Yazılan üç sayı birbirini tutsun: eksik, yuvarlanmış ikisinin farkı. Tersi
-  // (toplamı almak) 120 soruluk TYT'de "Gereken 121" yazdırıyordu.
-  const simdi = Math.round(oturum.simdi)
-  const eksik = yetiyor ? 0 : Math.max(1, Math.round(oturum.simdi + oturum.eksik) - simdi)
+  const { simdi, gereken, eksik, yeterli, yuzde } = oturumCubuguDegerleri(oturum, yetiyor)
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[13.5px] font-bold">
-          {yetiyor ? `${oturum.ad} netin yeterli` : `${oturum.ad} netini artır`}
+          {yeterli ? `${oturum.ad} netin yeterli` : `${oturum.ad} netini artır`}
         </p>
-        {!yetiyor && (
-          <p className="rakam text-[19px] leading-none font-black text-primary">~{eksik} net</p>
+        {!yeterli && (
+          <p className="rakam text-[19px] leading-none font-black text-primary">
+            {eksik === 0 ? '1 netten az' : `~${eksik} net`}
+          </p>
         )}
       </div>
       <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted">
         <div
-          className={cn('h-full rounded-full', yetiyor ? 'bg-success-dolu' : 'bg-primary-dolu')}
-          style={{ width: `${yetiyor ? 100 : Math.max(0, (simdi / (simdi + eksik)) * 100)}%` }}
+          className={cn('h-full rounded-full', yeterli ? 'bg-success-dolu' : 'bg-primary-dolu')}
+          style={{ width: `${yuzde}%` }}
         />
       </div>
       <div className="rakam mt-1 flex justify-between text-[12.5px] font-bold text-muted-foreground">
         <span>Şu an {simdi}</span>
-        {!yetiyor && <span>Gereken ~{simdi + eksik}</span>}
+        {!yeterli && <span>Gereken ~{gereken}</span>}
       </div>
     </div>
   )
