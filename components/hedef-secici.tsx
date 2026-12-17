@@ -164,7 +164,7 @@ export function HedefKontrolu({
   return (
     <div className="rounded-xl bg-muted/70 px-3.5 py-3">
       <p className="text-sm font-extrabold">Kaydetmeden önce kontrol et</p>
-      <div className="mt-2.5 grid grid-cols-2 gap-3">
+      <div className="mt-2.5 grid grid-cols-2 items-end gap-3">
         <div>
           <Etiket htmlFor={`${idOneki}-sira`}>{KATALOG_VERI_YILI} başarı sırası</Etiket>
           <Alan

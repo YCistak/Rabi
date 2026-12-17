@@ -39,6 +39,7 @@ import {
 import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
+import { kapsamYaz } from '@/lib/hedef-net'
 import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
 import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
@@ -674,7 +675,15 @@ function RabiUygulamasi() {
   )
   const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
-  const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
+  const obpSonucu = obpHesapla(obpYillari, ayarlar.elleObp)
+  const diplomaNotu = obpSonucu?.diplomaNotu ?? null
+  // Hedefim'in "kaç net kaldı" hesabı; `tahmin`le aynı netler ve aynı OBP.
+  const netDurumu =
+    tahmin && ayarlar.puanTuru
+      ? { tur: ayarlar.puanTuru, netler: tahmin.netler, obp: obpSonucu?.obp ?? null, kapsam: tahmin.kapsam }
+      : null
+  const siralamaNotu =
+    netDurumu && netDurumu.kapsam !== 'ikisi' ? kapsamYaz(netDurumu.kapsam, netDurumu.tur) : null
 
   // ---- Açılış ekranı ----
   const acilisiKapat = useCallback(() => setAcilisBitti(true), [])
@@ -1321,8 +1330,12 @@ function RabiUygulamasi() {
               <HedefEkrani
                 hedef={hedef}
                 setHedef={setHedef}
+                ad={ayarlar.ad}
+                sinif={ayarlar.buYilSinif}
+                bugunIso={bugunIso}
                 varsayilanTur={ayarlar.puanTuru}
-                guncelSiralama={guncelSiralama}
+                netDurumu={netDurumu}
+                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
               />
             )}
             {ekran === 'yanlis-banka' && (
@@ -1532,6 +1545,7 @@ function RabiUygulamasi() {
                 devamsizlik={devamsizlik}
                 hedef={hedef}
                 guncelSiralama={guncelSiralama}
+                siralamaNotu={siralamaNotu}
                 bekleyenYanlis={yanlisSorular.filter((s) => !s.cozuldu).length}
                 sonDenemeTarihi={enYeniDenemeTarihi}
                 ozetHazir={ozetHazir}

@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import type { Ayarlar, Deneme, OkulYili, Sablon } from '@/lib/types'
 import { netYaz, tarihYaz } from '@/lib/hesap'
 import { bantYaz, siraYaz } from '@/lib/siralama'
+import { kapsamYaz } from '@/lib/hedef-net'
 import { aytAdaylari, enYeni, obpHesapla, tahminUret, tytAdaylari } from '@/lib/tahmin'
 import { BilgiDugmesi, BilgiPenceresi } from '@/components/bilgi'
 import { BaslikSatiri, BosDurum, Deger, Kart, Not, Etiket } from '@/components/ui'
@@ -23,8 +24,7 @@ export function SiralamaEkrani({
 }) {
   const tur = ayarlar.puanTuru
 
-  // TYT ve AYT ayrı denemelerden geliyor; seviye tespit sınavı ikisini de kapsadığı
-  // için her iki listede de görünür.
+  // TYT ve AYT ayrı denemelerden geliyor; seviye tespit iki listede de yok.
   const tytListesi = useMemo(() => tytAdaylari(denemeler, sablonlar), [denemeler, sablonlar])
   const aytListesi = useMemo(() => aytAdaylari(denemeler, sablonlar, tur), [denemeler, sablonlar, tur])
 
@@ -135,13 +135,13 @@ export function SiralamaEkrani({
       </Kart>
 
       {tahmin === null ? (
-        <Not tur="uyari">Hesap için en az bir deneme seç.</Not>
+        <Not tur="uyari">Hesap için bir TYT ya da {tur === 'dil' ? 'YDT' : 'AYT'} denemesi gerekiyor. Seviye tespit sınavı sıralamaya katılmaz.</Not>
       ) : (
         <>
-          {!tahmin.aytVar && (
+          {tahmin.kapsam !== 'ikisi' && (
             <Not tur="uyari" className="mb-3">
-              {tur === 'dil' ? 'YDT' : 'AYT'} denemesi seçmedin. O testlerin netleri boş
-              sayıldığı için puan gerçekte olacağından çok düşük çıkar — sonucu ciddiye alma.
+              Sonuç yalnız {kapsamYaz(tahmin.kapsam, tur)}: öteki sınavda da aynı seviyede
+              olduğunu varsaydım. Onun da denemesini ekle, sıran netleşsin.
             </Not>
           )}
 

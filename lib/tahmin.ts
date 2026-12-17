@@ -4,9 +4,11 @@ import { sablonBul } from './sablonlar'
 import {
   SON_VERI_YILI,
   TUR_AGIRLIK,
+  eksikOturumuTamamla,
   olcekliNetler,
   sinavPuani,
   yerlestirmePuani,
+  type Kapsam,
   type Netler,
 } from './puan'
 import { siralamaTahmini, type SiralamaSonucu } from './siralama'
@@ -19,23 +21,25 @@ import { siralamaTahmini, type SiralamaSonucu } from './siralama'
  */
 
 export type Tahmin = {
+  /** Yalnız denemelerden gelen netler; denemesi olmayan oturumun testi yok. */
   netler: Netler
   /** Soru sayısı gerçek sınavdan farklı olduğu için oranlanan testler. */
   oranlanan: OsymTest[]
   sinavPuani: number
   yerlestirmePuani: number
   siralama: SiralamaSonucu
-  aytVar: boolean
+  /** Puan ve sıra hangi oturumlara göre; ikisi değilse ekran bunu yazmak zorunda. */
+  kapsam: Kapsam
 }
 
 /**
- * Denemenin hangi tarafta seçilebileceği, şablonun `tur` alanına değil **gerçekten
- * hangi ÖSYM testlerini kapsadığına** bakılarak belirleniyor.
+ * Denemenin hangi tarafta seçilebileceği, şablonun **hangi ÖSYM testlerini
+ * kapsadığından** belli oluyor.
  *
- * Seviye tespit sınavı buna iyi bir örnek: türü "okul" ama dersleri yalnızca AYT
- * testlerine bağlı, içinde tek bir TYT testi yok. Tür üzerinden filtrelenseydi
- * TYT tarafında da seçilebilir ve seçildiğinde bütün TYT netleri sıfır sayılıp
- * puan gerçeğin çok altına düşerdi.
+ * Seviye tespit sınavları (`tur: 'okul'`) hiçbir tarafa girmiyor (kullanıcı istedi,
+ * 2026-12-16): gerçekte öyle bir sınav yok, dersleri AYT testlerine bağlı diye
+ * sıralama çıkarmak olmayan bir AYT denemesi uydurmaktı. Netleri istatistikte ve
+ * ders karşılaştırmasında sayılmaya devam ediyor.
  */
 function testleriniKapsiyorMu(
   deneme: Deneme,
@@ -43,7 +47,9 @@ function testleriniKapsiyorMu(
   kapsam: 'tyt' | 'ayt' | 'ydt',
   tur: PuanTuru | null = null,
 ): boolean {
-  return sablonBul(sablonlar, deneme.sablonId).dersler.some((ders) => {
+  const sablon = sablonBul(sablonlar, deneme.sablonId)
+  if (sablon.tur === 'okul') return false
+  return sablon.dersler.some((ders) => {
     if (!ders.osymTesti) return false
     if (kapsam === 'tyt') return ders.osymTesti.startsWith('tyt-')
     if (kapsam === 'ydt') return ders.osymTesti === 'ydt'
@@ -98,8 +104,7 @@ export function obpHesapla(
 
 /**
  * Seçilen TYT ve AYT denemesinden tahmin üretir. İkisi de yoksa null döner.
- * Aynı deneme her iki tarafta da seçilebilir (seviye tespit sınavı gibi ikisini de
- * kapsayan şablonlarda bu normaldir).
+ * Biri eksikse o oturum ötekiyle aynı seviyede sayılır (`eksikOturumuTamamla`).
  */
 export function tahminUret({
   tytDenemesi,
@@ -149,15 +154,17 @@ export function tahminUret({
   }
 
   const { netler, oranlanan } = olcekliNetler(ham, sablonSorulari)
-  const yp = yerlestirmePuani(tur, netler, obp, yil)
+  const tam = eksikOturumuTamamla(tur, netler, yil)
+  if (tam === null) return null
+  const yp = yerlestirmePuani(tur, tam.netler, obp, yil)
 
   return {
     netler,
     oranlanan,
-    sinavPuani: sinavPuani(tur, netler, yil),
+    sinavPuani: sinavPuani(tur, tam.netler, yil),
     yerlestirmePuani: yp,
     siralama: siralamaTahmini(yp, tur),
-    aytVar: aytDenemesi !== undefined,
+    kapsam: tam.kapsam,
   }
 }
 

@@ -218,15 +218,6 @@ export function Kurulum({
   /** "Daha sonra seçerim" işaretli mi — bölüm ve notlar adımlarının atlama yolu. */
   const [bolumSonra, setBolumSonra] = useState(false)
   const [notlarSonra, setNotlarSonra] = useState(false)
-  /*
-    Bölüm listesi alana göre süzülüyor; bu anahtar süzgeci kaldırıyor.
-
-    Süzgeç şart: sözel öğrenciye Bilgisayar Mühendisliği göstermek,
-    giremeyeceği bir bölümü hedef olarak kaydettirmek demek. Ama kapısı da
-    şart -- alan değiştirmeyi düşünen ya da alanını yanlış işaretlemiş öğrenci
-    aradığı bölümü hiç bulamaz ve listeyi bozuk sanardı.
-  */
-  const [alanDisiniGoster, setAlanDisiniGoster] = useState(false)
   // Varsayılan 200: çubuğun ortasına yakın, kurulumu hiç ellemeyen için makul.
   const [hedef, setHedef] = useState(200)
   /*
@@ -274,12 +265,10 @@ export function Kurulum({
     () => bolumBul(secilenUni, hedefBolum),
     [secilenUni, hedefBolum],
   )
-  /** Kararsızken ve anahtar açıkken süzgeç yok; kalan durumda alan süzüyor. */
-  const alanSuzgeci = alanDisiniGoster ? null : puanTuru
-  const uniSonuclari = useMemo(() => universiteAra(uniArama, alanSuzgeci), [uniArama, alanSuzgeci])
+  const uniSonuclari = useMemo(() => universiteAra(uniArama), [uniArama])
   const bolumSonuclari = useMemo(
-    () => (secilenUni ? bolumAra(secilenUni, bolumArama, alanSuzgeci) : []),
-    [secilenUni, bolumArama, alanSuzgeci],
+    () => (secilenUni ? bolumAra(secilenUni, bolumArama) : []),
+    [secilenUni, bolumArama],
   )
 
   const universiteSec = (secilen: Universite) => {
@@ -289,9 +278,7 @@ export function Kurulum({
     setHedefUniversite(secilen.ad)
     setUniArama('')
     // Yeni üniversitenin açmadığı bir bölüm seçili kalırsa ekran, o
-    // üniversitede olmayan bir hedefi kaydedilebilir gösterirdi. Denetim
-    // süzgeçsiz listeye bakıyor: alan dışındaki bir seçim geçerli, yalnızca
-    // listede gizli.
+    // üniversitede olmayan bir hedefi kaydedilebilir gösterirdi.
     if (secilenBolum) {
       // Aynı adlı bölüm yeni üniversitede de varsa sırası başka: kutular
       // yeni programın değeriyle yeniden dolsun.
@@ -772,20 +759,6 @@ export function Kurulum({
                         />
                       ))}
                     </Liste>
-                    {/* Üniversite listesi de alana göre süzülü; anahtar burada da
-                        duruyor, yoksa yalnızca alan dışı programı olan üniversiteye
-                        hiç ulaşılamazdı. */}
-                    {puanTuru !== null && (
-                      <button
-                        type="button"
-                        onClick={() => setAlanDisiniGoster((a) => !a)}
-                        className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-                      >
-                        {alanDisiniGoster
-                          ? 'Yalnızca alanımdaki üniversiteler'
-                          : 'Alanım dışındaki üniversiteleri de göster'}
-                      </button>
-                    )}
                   </>
                 )}
               </div>
@@ -810,13 +783,7 @@ export function Kurulum({
                         onDegis={setBolumArama}
                         ipucu="Bölüm ara"
                       />
-                      <Liste
-                        bos={
-                          alanSuzgeci
-                            ? 'Alanına uyan böyle bir bölüm bulamadım.'
-                            : 'Bu üniversitede böyle bir bölüm bulamadım.'
-                        }
-                      >
+                      <Liste bos="Bu üniversitede böyle bir bölüm bulamadım.">
                         {bolumSonuclari.map((b) => (
                           <SecimSatiri
                             key={b.id}
@@ -826,20 +793,6 @@ export function Kurulum({
                           />
                         ))}
                       </Liste>
-                      {/* Anahtar yalnızca süzgeç varken görünüyor: kararsız
-                          öğrenciye zaten bütün liste açık ve "alan dışı"nın
-                          karşılığı yok. */}
-                      {puanTuru !== null && (
-                        <button
-                          type="button"
-                          onClick={() => setAlanDisiniGoster((a) => !a)}
-                          className="mt-2 w-full rounded-lg py-1 text-center text-[13px] font-bold text-ikincil transition active:opacity-70"
-                        >
-                          {alanDisiniGoster
-                            ? 'Yalnızca alanımdaki bölümler'
-                            : 'Alanım dışındaki bölümleri de göster'}
-                        </button>
-                      )}
                     </>
                   )}
                 </div>
