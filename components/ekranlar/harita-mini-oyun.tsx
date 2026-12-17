@@ -41,14 +41,17 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
   const gecmis = useRef<string[]>([])
   const [karisimTohumu, setKarisimTohumu] = useState(0)
   const depoAnahtari = `rabi-harita-oyun-gecmisi-v1:${oyun.id}`
-  const kelimeAnahtari = `rabi-kelime-tekrari-v1:${oyun.id}`
-  const kelimeVerisi = useRef<ReturnType<typeof kelimeTekrariOku> | null>(null)
-  const kesintisiz = oyun.kelimeTekrari === true
+  const tekrarAnahtari = oyun.kelimeTekrari
+    ? `rabi-kelime-tekrari-v1:${oyun.id}`
+    : `rabi-ingilizce-tekrari-v1:${oyun.id}`
+  const tekrarVerisi = useRef<ReturnType<typeof kelimeTekrariOku> | null>(null)
+  const kelimeTesti = oyun.kelimeTekrari === true
+  const kesintisiz = oyun.ders === 'ingilizce'
   const [cikis, setCikis] = useState(false)
   const [asama, setAsama] = useState<'tanitim' | 'sayim' | 'oyun'>('tanitim')
   const [yardim, setYardim] = useState(false)
   const soru = oturum[kesintisiz ? 0 : sira]
-  const turkceSoru = kesintisiz && (sira + (karisimTohumu & 1)) % 2 === 1
+  const turkceSoru = kelimeTesti && (sira + (karisimTohumu & 1)) % 2 === 1
   const tur = turkceSoru && soru?.tur === 'sec' && soru.tersCeviri ? { ...soru, ...soru.tersCeviri } : soru
   const bitti = !tur
   const { dogru, yanlis, seri, enIyiSeri } = istatistik
@@ -60,14 +63,22 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
     oyunSesiCal(bildi ? 'dogru' : 'yanlis', sesAcik)
   }
   const baslat = useCallback(() => setAsama('oyun'), [])
-  const kelimeIlerle = useCallback(() => {
-    const veri = kelimeVerisi.current
+  const akisIlerle = useCallback(() => {
+    const veri = tekrarVerisi.current
     if (!veri) return
     const yeni = kelimeSiradaki(havuz.current, veri)
     if (!yeni) return
     setOturum([yeni])
     setSira((s) => s + 1)
   }, [])
+  const akisCevapla = (bildi: boolean) => {
+    const veri = tekrarVerisi.current
+    if (tur?.kimlik && veri) {
+      kelimeAkisCevapla(veri, tur.kimlik, bildi)
+      try { localStorage.setItem(tekrarAnahtari, kelimeTekrariYaz(veri)) } catch { /* Bellek yedeği. */ }
+    }
+    kaydet(bildi)
+  }
   const turuHazirla = async (sonrakiAsama: 'sayim' | 'oyun') => {
     if (yukleme.current) return
     if (!havuz.current.length && oyun.havuzYukle) {
@@ -86,13 +97,13 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
       }
       if (!pencere.current?.open) return
     }
-    if (oyun.kelimeTekrari) {
-      if (!kelimeVerisi.current) {
+    if (kesintisiz) {
+      if (!tekrarVerisi.current) {
         let kayit = null
-        try { kayit = localStorage.getItem(kelimeAnahtari) } catch { /* Oturum belleğinde sürdür. */ }
-        kelimeVerisi.current = kelimeTekrariOku(kayit)
+        try { kayit = localStorage.getItem(tekrarAnahtari) } catch { /* Oturum belleğinde sürdür. */ }
+        tekrarVerisi.current = kelimeTekrariOku(kayit)
       }
-      const ilk = kelimeSiradaki(havuz.current, kelimeVerisi.current)
+      const ilk = kelimeSiradaki(havuz.current, tekrarVerisi.current)
       if (!ilk) {
         setYuklemeHatasi(true)
         return
@@ -109,14 +120,14 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
     setSira(0)
     setIstatistik(bosIstatistik)
     setDeneme((d) => d + 1)
-    setAsama(kesintisiz ? 'oyun' : sonrakiAsama)
+    setAsama(kelimeTesti ? 'oyun' : sonrakiAsama)
   }
 
   useEffect(() => {
-    if (oyun.kelimeTekrari || asama !== 'oyun' || !tur) return
+    if (kesintisiz || asama !== 'oyun' || !tur) return
     gecmis.current = gorevGoruldu(gecmis.current, gorevKimligi(tur), havuz.current.length)
     try { localStorage.setItem(depoAnahtari, JSON.stringify(gecmis.current)) } catch { /* Bellek yedeği kullanılır. */ }
-  }, [asama, tur, depoAnahtari, oyun.kelimeTekrari])
+  }, [asama, tur, depoAnahtari, kesintisiz])
   const geri = () => {
     if (cikis) setCikis(false)
     else if (yardim) setYardim(false)
@@ -152,7 +163,7 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
           baslik={oyun.ad}
           aciklama={oyun.aciklama}
           hazirlaniyor={hazirlaniyor}
-          hata={yuklemeHatasi ? 'Kelime havuzu açılamadı. Başla’ya dokunup tekrar dene.' : undefined}
+          hata={yuklemeHatasi ? 'Soru havuzu açılamadı. Başla’ya dokunup tekrar dene.' : undefined}
           kaynak={oyun.kaynak}
           baslatir={asama === 'tanitim'}
           onKapat={asama === 'tanitim' ? onKapat : () => setYardim(false)}
@@ -190,21 +201,15 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                   onCik={onKapat}
                 />
               </div>
-            ) : kesintisiz && tur.tur === 'sec' ? (
+            ) : kelimeTesti && tur.tur === 'sec' ? (
               <KelimeEkrani
                 key={sira}
                 tur={tur}
                 turkceSoru={turkceSoru}
                 donus={karisimTohumu + Math.imul(sira, 2654435761)}
                 duraklat={yardim}
-                onCevap={(bildi) => {
-                  if (tur.kimlik && kelimeVerisi.current) {
-                    kelimeAkisCevapla(kelimeVerisi.current, tur.kimlik, bildi)
-                    try { localStorage.setItem(kelimeAnahtari, kelimeTekrariYaz(kelimeVerisi.current)) } catch { /* Bellek yedeği. */ }
-                  }
-                  kaydet(bildi)
-                }}
-                onIlerle={kelimeIlerle}
+                onCevap={akisCevapla}
+                onIlerle={akisIlerle}
               />
             ) : (
               <TurEkrani
@@ -213,9 +218,10 @@ export function HaritaMiniOyun({ oyun, konuAdi, sesAcik, onKapat }: {
                 sunum={oyun.sunum}
                 konuAdi={konuAdi}
                 donus={karisimTohumu + Math.imul(sira, 2654435761)}
-                son={sira + 1 === oturum.length}
-                onCevap={kaydet}
-                onIlerle={() => {
+                son={!kesintisiz && sira + 1 === oturum.length}
+                ortala={kesintisiz}
+                onCevap={kesintisiz ? akisCevapla : kaydet}
+                onIlerle={kesintisiz ? akisIlerle : () => {
                   setSira((s) => s + 1)
                   if (sira + 1 === oturum.length) oyunSesiCal('bitis', sesAcik)
                 }}
@@ -245,7 +251,7 @@ function KelimeEkrani({ tur, turkceSoru, donus, duraklat, onCevap, onIlerle }: {
   useEffect(() => { if (!duraklat) baslik.current?.focus({ preventScroll: true }) }, [duraklat])
   useEffect(() => {
     if (!cevap || duraklat) return
-    const id = window.setTimeout(onIlerle, dogru ? 240 : 2000)
+    const id = window.setTimeout(onIlerle, dogru ? 420 : 2000)
     return () => window.clearTimeout(id)
   }, [cevap, dogru, duraklat, onIlerle])
 
@@ -290,12 +296,13 @@ function KelimeEkrani({ tur, turkceSoru, donus, duraklat, onCevap, onIlerle }: {
   )
 }
 
-function TurEkrani({ tur, sunum, konuAdi, donus, son, onCevap, onIlerle }: {
+function TurEkrani({ tur, sunum, konuAdi, donus, son, ortala, onCevap, onIlerle }: {
   tur: HaritaTur
   sunum?: HaritaOyunu['sunum']
   konuAdi?: string
   donus: number
   son: boolean
+  ortala: boolean
   onCevap: (dogru: boolean) => void
   onIlerle: () => void
 }) {
@@ -360,7 +367,7 @@ function TurEkrani({ tur, sunum, konuAdi, donus, son, onCevap, onIlerle }: {
               </div>
             ))}
           </div>
-        ) : <div className="flex flex-wrap gap-2">{tur.parcalar.map(parcaDugmesi)}</div>
+        ) : <div className={cn("flex flex-wrap gap-2", ortala && "justify-center")}>{tur.parcalar.map(parcaDugmesi)}</div>
       )}
 
       {tur.tur === 'sirala' && cumle && (
@@ -371,7 +378,7 @@ function TurEkrani({ tur, sunum, konuAdi, donus, son, onCevap, onIlerle }: {
               <button type="button" disabled={kilitli || !secilen.length} onClick={() => setSecilen([])}
                 className="min-h-8 px-2 text-xs font-extrabold text-primary disabled:opacity-40">Temizle</button>
             </div>
-            <div role="group" aria-label="Cümlen" className="flex min-h-28 flex-wrap content-start gap-2 rounded-[20px] border-2 border-dashed border-[var(--vurgu-kenar)] bg-card p-3">
+            <div role="group" aria-label="Cümlen" className="flex min-h-28 flex-wrap content-start justify-center gap-2 rounded-[20px] border-2 border-dashed border-[var(--vurgu-kenar)] bg-card p-3">
               {!secilen.length && <p className="py-3 text-sm font-bold text-muted-foreground">Kelimelere dokunarak cümleni kur.</p>}
               {secilen.map((id) => {
                 const p = tur.parcalar.find((parca) => parca.id === id)
@@ -383,7 +390,7 @@ function TurEkrani({ tur, sunum, konuAdi, donus, son, onCevap, onIlerle }: {
           </div>
           <div className="space-y-2">
             <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-foreground">Kelime Havuzu</h3>
-            <div role="group" aria-label="Kelime Havuzu" className="flex flex-wrap gap-2">
+            <div role="group" aria-label="Kelime Havuzu" className="flex flex-wrap justify-center gap-2">
               {kelimeBankasi.map((id) => {
                 const p = tur.parcalar.find((parca) => parca.id === id)
                 return p && <button type="button" key={id}

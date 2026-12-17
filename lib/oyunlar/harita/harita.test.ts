@@ -1,4 +1,4 @@
-import { kelimeOturumu, kelimeTekrariOku } from './kelime-tekrari'
+import { kelimeAkisCevapla, kelimeOturumu, kelimeSiradaki, kelimeTekrariOku, kelimeTekrariYaz } from './kelime-tekrari'
 import { describe, expect, it } from 'vitest'
 import { HARITA_SINIFLARI, KONU_DERSLERI, programBul, tumKonular } from '@/lib/konu'
 import { gorevKimligi, OTURUM_UZUNLUGU, oturumHazirla } from './oturum'
@@ -122,6 +122,31 @@ describe('Harita mini oyunları', () => {
     const ilkYuz = new Set(havuz.slice(0, 100))
     expect(kelimeOturumu(havuz, kelimeTekrariOku(null), () => 0.5).every((t) => ilkYuz.has(t))).toBe(true)
   })
+
+  it.each(haritaDersOyunlari('ingilizce').filter((o) => !o.kelimeTekrari))(
+    '$ad: 10. soruda ve tüm havuz bitince de sürer; kayıt aralıklı tekrarı korur',
+    ({ turlar }) => {
+      const rastgele = () => 0.5
+      const veri = kelimeTekrariOku(null)
+      const ilk = kelimeSiradaki(turlar, veri, rastgele)!
+      kelimeAkisCevapla(veri, ilk.kimlik!, false)
+      const gorulen = new Set([ilk.kimlik])
+      let onceki = ilk.kimlik
+      for (let i = 2; i <= turlar.length * 4; i++) {
+        const sonraki = kelimeSiradaki(turlar, veri, rastgele)!
+        expect(sonraki.kimlik).not.toBe(onceki)
+        if (i <= 4) expect(sonraki.kimlik).not.toBe(ilk.kimlik)
+        if (i === 5) expect(sonraki.kimlik).toBe(ilk.kimlik)
+        gorulen.add(sonraki.kimlik)
+        onceki = sonraki.kimlik
+        kelimeAkisCevapla(veri, sonraki.kimlik!, true)
+      }
+      const geri = kelimeTekrariOku(kelimeTekrariYaz(veri))
+      expect(gorulen.size).toBe(turlar.length)
+      expect(geri).toEqual(veri)
+      expect(kelimeSiradaki(turlar, geri, rastgele)).toBe(kelimeSiradaki(turlar, veri, rastgele))
+    },
+  )
 
   it('Türkçe ondalığı ve eksi işaretini anlar; boş veya geçersiz girişi sıfır saymaz', () => {
     expect(sayiyiOku('−1,25')).toBe(-1.25)

@@ -1,3 +1,4 @@
+import { gorevKimligi } from './oturum'
 import type { HaritaOyunu, HaritaTur } from './tip'
 
 type Zorluk = 1 | 2 | 3
@@ -154,10 +155,13 @@ const turlar: readonly HaritaTur[] = gruplar.flatMap(({ ad, maddeler }, grup) =>
       const ozgun = (i + kayma) % secenekler.length
       return { id: `s${ozgun + 1}`, ad: secenekler[ozgun] }
     })
-    return {
+    const tur: HaritaTur = {
       tur: 'sec', tekSecim: true, soru: `${ad}: Boşluğu tamamla.`, baglam, aciklama, zorluk,
       parcalar, dogru: ['s1'],
     }
+    // Şık diziliminin değişmesi tekrar kaydını sıfırlamasın.
+    const kimlik = gorevKimligi({ ...tur, parcalar: [...parcalar].sort((a, b) => a.id.localeCompare(b.id)) })
+    return { ...tur, kimlik: `ing-gramer-${kimlik}` }
   }))
 
 export const ingilizceGramerOyunu: HaritaOyunu = {

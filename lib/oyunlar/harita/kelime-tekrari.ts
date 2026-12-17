@@ -15,7 +15,7 @@ const SORU_ARALIGI = [4, 14, 34, 74, 144, 304] as const
 const KART_SINIRI = 10_000
 const YAKIN_SINIRI = 3
 const YENI_ADAY_SINIRI = 100
-const KIMLIK = /^[a-z]{2,23}$/
+const KIMLIK = /^(?:[a-z]{2,23}|ing-(?:cumle|gramer)-[a-z0-9-]{1,48})$/
 const AKIS_YENI_SINIRI = 2
 
 export function kelimeTekrariOku(kayit: string | null): KelimeTekrari {
@@ -102,7 +102,7 @@ function onceGelen(eski: Aday | undefined, gorev: HaritaTur, kart: Kart): Aday {
 }
 
 /**
- * Yeni sözcüklerle vadeli tekrarları dengeler. Vade dolmadan tekrar, yalnızca
+ * Yeni sorularla vadeli tekrarları dengeler. Vade dolmadan tekrar, yalnızca
  * hiç yeni/vadesi gelmiş kart kalmadığında akışı açık tutmak için yapılır.
  */
 export function kelimeSiradaki(
