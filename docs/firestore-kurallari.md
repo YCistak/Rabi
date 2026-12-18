@@ -97,7 +97,7 @@ Bilmen gerekenler:
   `firestore.rules` birlikte güncellenir, yoksa test kırılır.
 - Ad değişimi: en az 7 gün arayla (`ad_degisim`); eski ad aynı yazımda bırakılır.
   Moderasyon belgesinde `ad_degistir_tarihi` varsa ve `ad_degisim` ondan eskiyse 7 gün aranmaz.
-- Askıdaki (`askida: true`) ya da yeni ad seçmesi istenen hesap istek, kabul, özet ve oda daveti yazamaz. Bu denetim her yazımda 2-3 ek belge okuması (faturalanır) getirir; RTDB (oda) için karşılığı yoktur.
+- Askıdaki (`askida: true`) ya da yeni ad seçmesi istenen hesap istek, kabul, özet, oda daveti ve `davet_eden` yazamaz. Bu denetim her yazımda 2-3 ek belge okuması (faturalanır) getirir; RTDB (oda) için karşılığı yoktur.
 - Arkadaş özeti okuması `exists()` yüzünden **2 okuma** faturalanır (Spark 50 bin/gün).
   İstemci önbelleği 5 dakika (`ArkadasOnbellegi`); arkadaş sayısı en çok 50 (istemci).
 - Şikâyet kayıtları hesap silinse de kalır (güvenlik kaydı); konsoldan okunur.

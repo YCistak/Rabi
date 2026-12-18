@@ -249,6 +249,8 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     function davetYeni(v, eski, uid) {
       return !('davet_eden' in eski)
+        // Askıdayken duran eski bir isteğe dayanıp davet edilmiş sayılamasın.
+        && !moderasyonEngeli(uid)
         && v.davet_eden is string && v.davet_eden != uid
         && v.davet_eden.size() >= 1 && v.davet_eden.size() <= 128
         && 'olusturma' in eski

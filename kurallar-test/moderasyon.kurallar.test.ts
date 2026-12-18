@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   assertFails,
   assertSucceeds,
@@ -8,6 +8,13 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
 import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+
+// Gerçek istemci kodu (hesap silme, ad koyma) emülatöre kural denetimli oturumla bağlanır.
+const istemci = vi.hoisted(() => ({ db: null as unknown }))
+vi.mock('../lib/bulut/firebase/baslat', () => ({ firestoreAl: () => istemci.db }))
+
+import { firebaseArkadasOlustur } from '../lib/bulut/firebase/arkadas'
+import { firebaseDepoOlustur } from '../lib/bulut/firebase/depo'
 
 /**
  * Moderasyon (sözleşme §6) kural testleri: yönetici konsoldan
@@ -233,6 +240,127 @@ describe('askıdaki hesap', () => {
   it('bozuk alan türü (askida: "evet") askı sayılmaz', async () => {
     await moderasyonYaz('A', { askida: 'evet' })
     await assertSucceeds(istekGonder(hesap('A'), 'B', 'A', 'ayse'))
+  })
+})
+
+describe('askı ve davet (davet_eden) birlikte', () => {
+  /** Yeni hesap N: profili dün `olusturma` ile açılmış, davet penceresi açık. */
+  async function yeniHesap() {
+    await tohumla('X', 'xavi', KOD_A)
+    await tohumla('N', 'nur', KOD_B)
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      const t = Timestamp.fromMillis(Date.now() - GUN)
+      await updateDoc(doc(c.firestore(), 'kullanicilar', 'N'), { olusturma: t, ad_degisim: t })
+    })
+  }
+  function davetliIstek(c: RulesTestContext) {
+    const b = writeBatch(c.firestore())
+    b.set(istekRef(c, 'X', 'N'), { gonderen_adi: 'nur', olusturma: serverTimestamp(), davet: true })
+    b.update(doc(c.firestore(), 'kullanicilar', 'N'), { davet_eden: 'X' })
+    return b.commit()
+  }
+  function davetliKabul(c: RulesTestContext) {
+    const b = writeBatch(c.firestore())
+    b.set(bagRef(c, 'X', 'N'), { ad: 'nur', olusturma: serverTimestamp(), davet: true })
+    b.set(bagRef(c, 'N', 'X'), { ad: 'xavi', olusturma: serverTimestamp() })
+    b.delete(istekRef(c, 'X', 'N'))
+    return b.commit()
+  }
+
+  it.each([
+    ['askıda', { askida: true }],
+    ['ad değişimi bekliyor', { ad_degistir_tarihi: Timestamp.now() }],
+  ])('%s: davetli istek gönderemez; eski isteğe dayanıp davet_eden de yazamaz', async (_ad, alanlar) => {
+    await yeniHesap()
+    await moderasyonYaz('N', alanlar)
+    await assertFails(davetliIstek(hesap('N')))
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      await setDoc(istekRef(c, 'X', 'N'), { gonderen_adi: 'nur', olusturma: Timestamp.now() })
+    })
+    const n = hesap('N')
+    await assertFails(updateDoc(doc(n.firestore(), 'kullanicilar', 'N'), { davet_eden: 'X' }))
+    await moderasyonYaz('N', { askida: false })
+    await assertSucceeds(updateDoc(doc(n.firestore(), 'kullanicilar', 'N'), { davet_eden: 'X' }))
+  })
+
+  it('davetli istekten sonra askıya alınan gönderenle bağ kurulamaz, davet sayılmaz', async () => {
+    await yeniHesap()
+    await assertSucceeds(davetliIstek(hesap('N')))
+    await moderasyonYaz('N', { askida: true })
+    await assertFails(davetliKabul(hesap('X')))
+  })
+
+  it('iki tarafın da engel koymayan moderasyon belgesi varken davetli akış sürer (değerlendirme sınırı aşılmaz)', async () => {
+    await yeniHesap()
+    const eski = { uyari: 'x', uyari_tarihi: Timestamp.now(), askida: false, ad_degistir_tarihi: Timestamp.fromMillis(Date.now() - 60 * GUN) }
+    await moderasyonYaz('N', eski)
+    await moderasyonYaz('X', eski)
+    await assertSucceeds(davetliIstek(hesap('N')))
+    await assertSucceeds(davetliKabul(hesap('X')))
+  })
+
+  it('moderasyon belgesi varken en dolu özet (üç tireli rekor, netler, resim) yazılır', async () => {
+    await yeniHesap()
+    await moderasyonYaz('N', { askida: false, ad_degistir_tarihi: Timestamp.fromMillis(Date.now() - 60 * GUN) })
+    const net = Array.from({ length: 6 }, () => '20261201:-100.25').join(',')
+    await assertSucceeds(
+      setDoc(ozetRef(hesap('N'), 'N'), {
+        ...ozet('nur'),
+        gunler: Array.from({ length: 7 }, () => '1500,1500,5000,720,48,400,14400').join(';'),
+        rekorlar: [{ o: 'cumle-turleri', d: 1000 }, { o: 'isim-soylu', d: 1000 }, { o: 'islem', d: 1000 }],
+        denemeler: `T,${net};A,${net}`,
+        resim: 'rabi-07',
+      }),
+    )
+  })
+})
+
+describe('hesap silme (gerçek istemci kodu, emülatörde)', () => {
+  it.each([
+    ['askıda', { askida: true, askida_nedeni: 'Sahte hesap' }],
+    ['ad değişimi bekliyor', { ad_degistir_tarihi: Timestamp.now() }],
+  ])('%s: yedek ve arkadaş verisi silinir, yalnız moderasyon belgesi kalır', async (_ad, alanlar) => {
+    await ikiProfil()
+    await arkadasTohumla()
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore()
+      await setDoc(doc(db, 'kullanicilar', 'A', 'belgeler', 'ayarlar'), { icerik: '{}' })
+      await setDoc(doc(db, 'ozetler', 'A', 'haftalar', '2026-12-07'), { kullanici_adi: 'ayse' })
+      await setDoc(doc(db, 'engeller', 'A', 'liste', 'C'), { ad: 'can', olusturma: Timestamp.now() })
+      await setDoc(istekRef(c, 'A', 'D'), { gonderen_adi: 'deniz', olusturma: Timestamp.now() })
+      await setDoc(istekRef(c, 'E', 'A'), { gonderen_adi: 'ayse', olusturma: Timestamp.now() })
+    })
+    await moderasyonYaz('A', alanlar)
+    istemci.db = hesap('A').firestore()
+    expect(await firebaseDepoOlustur('A', 1).tumunuSil()).toMatchObject({ tamam: true })
+    expect(await firebaseArkadasOlustur('A', () => true).hesapVerisiniSil()).toMatchObject({ tamam: true })
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      const var_ = async (...y: [string, ...string[]]) => (await getDoc(doc(c.firestore(), ...y))).exists()
+      expect(await var_('kullanicilar', 'A')).toBe(false)
+      expect(await var_('kullanici_adlari', 'ayse')).toBe(false)
+      expect(await var_('kodlar', KOD_A)).toBe(false)
+      expect(await var_('kullanicilar', 'A', 'belgeler', 'ayarlar')).toBe(false)
+      expect(await var_('ozetler', 'A', 'haftalar', '2026-12-07')).toBe(false)
+      expect(await var_('arkadaslar', 'A', 'liste', 'B')).toBe(false)
+      expect(await var_('arkadaslar', 'B', 'liste', 'A')).toBe(false)
+      expect(await var_('engeller', 'A', 'liste', 'C')).toBe(false)
+      expect(await var_('istekler', 'A', 'gelen', 'D')).toBe(false)
+      expect(await var_('istekler', 'E', 'gelen', 'A')).toBe(false)
+      expect(await var_('kullanicilar', 'A', 'moderasyon', 'durum')).toBe(true)
+    })
+  })
+
+  it('zorunlu ad değişimi, davet alanlı yeni profilde gerçek istemciyle 7 gün dolmadan biter', async () => {
+    await tohumla('A', 'ayse', KOD_A)
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      const t = Timestamp.fromMillis(Date.now() - GUN)
+      await updateDoc(doc(c.firestore(), 'kullanicilar', 'A'), { olusturma: t, ad_degisim: t, davet_eden: 'X' })
+    })
+    await moderasyonYaz('A', { ad_degistir_tarihi: Timestamp.now() })
+    istemci.db = hesap('A').firestore()
+    const s = firebaseArkadasOlustur('A', () => true)
+    expect(await s.kullaniciAdiKoy('yeni_ad')).toMatchObject({ tamam: false })
+    expect(await s.kullaniciAdiKoy('yeni_ad', true)).toMatchObject({ tamam: true, deger: { kullaniciAdi: 'yeni_ad', davetEden: 'X' } })
   })
 })
 
