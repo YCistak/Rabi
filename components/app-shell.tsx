@@ -282,7 +282,7 @@ function RabiUygulamasi() {
     ANAHTARLAR.okulYillari,
     [],
   )
-  const [gunlukKayitlar, setGunlukKayitlar, gunlukHazir] = useYerelDepo<GunlukKayit[]>(
+  const [gunlukKayitlar, setGunlukKayitlar, gunlukHazir, gunlukKaydiKalicilastir] = useYerelDepo<GunlukKayit[]>(
     ANAHTARLAR.gunlukKayitlar,
     [],
   )
@@ -1400,6 +1400,10 @@ function RabiUygulamasi() {
               <SoruTakibiEkrani
                 kayitlar={anaTurda ? tanitim.demo.soruKayitlari : gunlukKayitlar}
                 setKayitlar={anaTurda ? (g) => tanitim.demoGuncelle('soruKayitlari', g, 'soru') : setGunlukKayitlar}
+                kaydiKalicilastir={anaTurda ? (g) => {
+                  tanitim.demoGuncelle('soruKayitlari', g, 'soru')
+                  return true
+                } : gunlukKaydiKalicilastir}
                 ayarlar={ayarlar}
                 sablonlar={sablonlar}
                 tanitim={anaTurda ? turFormu('soru-form', 'soru-ekle') : undefined}
