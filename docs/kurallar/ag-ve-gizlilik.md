@@ -168,7 +168,9 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   biter; bu durumda Rules 7 günlük ad bekleme süresini aramaz. Askıda ya da ad değişimi
   beklerken Rules istek, arkadaşlık kabulü, haftalık özet (yazma ve arkadaşça okuma) ve oda
   daveti yazımını reddeder; istemci arkadaş katmanını kurmaz, özet yayınlamaz, odaya girmez.
-  Çevrimdışı özellikler, kendi bulut yedeği, çıkış ve hesap silme açık kalır. **Sınır:** Realtime
+  Çevrimdışı özellikler, kendi bulut yedeği, çıkış ve hesap silme açık kalır; hesap silinince
+  moderasyon belgesi (istemci silemez) yetim kalır, konsoldan temizlenir. Arkadaşlık isteği
+  bildiriminin cihaz jetonu askı okunduktan sonra yazılır, engelli hesapta silinir. **Sınır:** Realtime
   Database kuralı Firestore'a bakamaz; askıdaki hesabın RTDB'de kendi odasını kurması kuralla
   engellenmez (davet yolu kapalı olduğu için odaya kimse çağrılamaz). Yeni moderasyon alanı
   eklenirse `lib/bulut/sozlesme/moderasyon.ts` ve `firestore.rules` birlikte değişir.

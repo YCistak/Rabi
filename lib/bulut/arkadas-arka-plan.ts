@@ -7,14 +7,14 @@
  * açılışta, özete giren yerel veri değişince (kısa gecikmeyle), uygulama
  * arka plana giderken (bekleme atlanır) ve öne dönünce yayınlar. İçerik
  * değişmediyse yazılmaz; en sık `EN_SIK` (yayinci.ts). Zamanlama kararları
- * `arkadas/yayin-plani.ts`. Worker adresi varsa arkadaşlık isteği anlık
- * bildirimi için cihaz jetonunu da kaydeder (`arkadas/istek-anlik.ts`).
+ * `arkadas/yayin-plani.ts`. Arkadaşlık isteği bildiriminin cihaz jetonu
+ * `moderasyon-arka-plan.ts`te: önce askı durumu okunmalı.
  *
  * Profili hiç olmayan cihazda hiçbir şey yüklemez (Firebase dahil).
  */
 
 import { useEffect } from 'react'
-import { kimlikSaglayiciAl, arkadasServisiAl, istekBildirimiAl } from './kablolama'
+import { kimlikSaglayiciAl, arkadasServisiAl } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { moderasyonuAl } from './moderasyon'
 import { ozetiYayinla, yayinaKalan } from './arkadas/yayinci'
@@ -70,10 +70,6 @@ export function useOzetYayini(): void {
           }, ms)
         }
         planla(ILK_GECIKME)
-        // Arkadaşlık isteği anlık bildirimi için cihaz jetonu (izin varsa; değişmediyse yazılmaz).
-        void istekBildirimiAl()
-          .then((b) => b?.jetonuKaydet(uid))
-          .catch(() => undefined)
         sayac = setInterval(() => void yayinla(), YAYIN_ARALIGI)
         degisimBirak = depoDegisiminiIzle((anahtar) => {
           if (ozeteGirerMi(anahtar)) planla(DEGISIM_GECIKMESI)

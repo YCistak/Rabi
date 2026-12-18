@@ -14,7 +14,7 @@ import { useModerasyonOkuyucu } from '@/lib/bulut/moderasyon-arka-plan'
  */
 export function BulutArkaPlan({ kurulumTamam }: { kurulumTamam: boolean }) {
   useBulutArkaPlan(kurulumTamam)
-  useModerasyonOkuyucu()
+  useModerasyonOkuyucu(kurulumTamam)
   useOzetYayini()
   return null
 }
