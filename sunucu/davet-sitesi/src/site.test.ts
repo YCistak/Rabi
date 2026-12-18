@@ -148,6 +148,13 @@ describe('uygulama bağlantısı dosyaları', () => {
     expect(JSON.stringify(await android.json())).toContain(tam.androidImzalari[0])
   })
 
+  it('depodaki Team ID ile Apple dosyası dolu ve doğru uygulamayı gösterir', async () => {
+    const r = await al('/.well-known/apple-app-site-association')
+    expect(r.status).toBe(200)
+    expect(r.headers.get('content-type')).toBe('application/json')
+    expect(JSON.stringify(await r.json())).toContain('"appIDs":["5BQT82FB78.com.fluxifyinteractive.rabi"]')
+  })
+
   it('değer yokken uydurma içerik yerine 404', async () => {
     const bos = { ...YAPILANDIRMA, appleEkipKimligi: null, androidImzalari: [] }
     expect((await al('/.well-known/apple-app-site-association', IPHONE, {}, bos)).status).toBe(404)
