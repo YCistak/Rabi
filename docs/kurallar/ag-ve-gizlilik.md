@@ -2,7 +2,7 @@
 
 Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md](../../AGENTS.md).
 
-## Ağa çıkan istisnalar (beş + bayrakla kapalı altıncı)
+## Ağa çıkan istisnalar (beş + bayrakla kapalı altıncı ve yedinci)
 
 **1. Hatalı soru bildirimi ve öneri/hata bildirimi.** Soru havuzları elle yazıldı;
 hataları öğrenmenin başka yolu yok.
@@ -185,6 +185,21 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   **Arkadaş listesi ve haftalık özet dinleyicileri** (`firebase/arkadas-dinle.ts`): yalnız
   Arkadaşlar/Sayfam açıkken; liste + bu haftanın özet belgeleri (arkadaş sayısı + 1).
   Özet yerel veri değişince ~20 sn içinde, en sık dakikada bir yazılır (`arkadas/yayin-plani.ts`).
+
+**7. Davet linki sayısı (link sitesi, Cloudflare).** Bayrakla kapalı (`NEXT_PUBLIC_BULUT_ACIK`).
+- Uygulamanın tek isteği `GET <site>/sayi/<davet kodu>` (`lib/davet-sayisi.ts`): yalnız davet
+  kodu gider, hesap bilgisi gitmez. Sayfam ya da Başarımlar açılınca, en çok on dakikada bir;
+  link hiç paylaşılmadıysa ve çevrimdışında istek yok, hata sessiz.
+- Davet kodu cihazda üretilir (`lib/davet-linki.ts`, 10 karakter), `Ayarlar.davetKodu`nda durur ve
+  yedekle taşınır. Arkadaş kodundan türetilmez: link, hesabı ele vermez.
+- Site `sunucu/davet-sitesi`: D1'de yalnız kod, sayı (en çok 100) ve son gün. Tarayıcıya yalnız
+  "bu link burada sayıldı" çerezi. **IP, cihaz bilgisi, parmak izi, analitik eklenmez.** GET
+  saymaz (mesaj uygulamalarının link önizlemesi); CORS yalnız uygulamanın kökenlerine açık.
+- İki link: `/d/<davet kodu>` sayılır, `/a/<arkadaş kodu>` istek kartını açar ve sayılmaz. Uygulama
+  yüklüyse ikisi de uygulamayı açar (`/d/` ek ekran açmaz). Linke dokunmak kendiliğinden istek
+  göndermez; kart `components/arkadas-linki-karti.tsx`. Kartta ad yok: kural koddan yalnız uid okutur.
+- Adresi açan olaylar yalnız `lib/uygulama-linki.ts`ten dinlenir: iOS soğuk açılıştaki adresi ilk
+  `appUrlOpen` dinleyicisine verir, ikinci dinleyici onu kaçırır.
 
 ## Yasal metinler
 
