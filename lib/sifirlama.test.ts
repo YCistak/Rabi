@@ -6,17 +6,20 @@ const depolar = vi.hoisted(() => ({
   yerelVeriyiSil: vi.fn<() => void>(),
   tumResimleriSil: vi.fn<() => Promise<void>>(),
   tumSoruCizimleriniSil: vi.fn<() => Promise<void>>(),
+  kopyayiSil: vi.fn<() => Promise<void>>(),
 }))
 
 vi.mock('./depo', () => ({ veriSilmeIsleminiHazirla: depolar.hazirla }))
 vi.mock('./resim-depo', () => ({ tumResimleriSil: depolar.tumResimleriSil }))
 vi.mock('./soru-bankasi/cizim-depo', () => ({ tumSoruCizimleriniSil: depolar.tumSoruCizimleriniSil }))
+vi.mock('./geri-yukleme-kopyasi', () => ({ geriYuklemeKopyasiniSil: depolar.kopyayiSil }))
 
 beforeEach(() => {
   vi.resetAllMocks()
   depolar.hazirla.mockReturnValue(depolar.yerelVeriyiSil)
   depolar.tumResimleriSil.mockResolvedValue(undefined)
   depolar.tumSoruCizimleriniSil.mockResolvedValue(undefined)
+  depolar.kopyayiSil.mockResolvedValue(undefined)
 })
 
 describe('cihazVerisiniSifirla', () => {
@@ -30,7 +33,8 @@ describe('cihazVerisiniSifirla', () => {
     tamamla()
     expect(await sonuc).toBe(true)
     expect(depolar.tumSoruCizimleriniSil).toHaveBeenCalledBefore(depolar.tumResimleriSil)
-    expect(depolar.tumResimleriSil).toHaveBeenCalledBefore(depolar.yerelVeriyiSil)
+    expect(depolar.tumResimleriSil).toHaveBeenCalledBefore(depolar.kopyayiSil)
+    expect(depolar.kopyayiSil).toHaveBeenCalledBefore(depolar.yerelVeriyiSil)
   })
 
   it('yerel depoya erişilemiyorsa hiçbir depoyu silmez', async () => {

@@ -25,7 +25,29 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         PomodoroKomutuKoprusu.isleyici = { komut in
             await CanliSayacEklentisi.komutIsle(komut)
         }
+        webVerisiniYedektenCikar()
         return true
+    }
+
+    /// WKWebView'ın localStorage ve IndexedDB'si (`Library/WebKit`) iOS'ta
+    /// varsayılan olarak iCloud ve bilgisayar yedeğine giriyordu. Android'de
+    /// bütün uygulama verisi yedekten bilerek çıkarılmış durumda
+    /// (`veri_aktarim_kurallari.xml`); veri yalnız Ayarlar'daki elle dışa
+    /// aktarımla taşınıyor. iOS da aynı kurala uysun diye klasör her açılışta
+    /// yedek dışı işaretleniyor. Klasör henüz yoksa önce oluşturuluyor:
+    /// olmayan bir yola işaret konamıyor ve WebKit onu sonradan açıyor.
+    private func webVerisiniYedektenCikar() {
+        let dosyalar = FileManager.default
+        guard var klasor = dosyalar.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("WebKit", isDirectory: true) else { return }
+        do {
+            try dosyalar.createDirectory(at: klasor, withIntermediateDirectories: true)
+            var degerler = URLResourceValues()
+            degerler.isExcludedFromBackup = true
+            try klasor.setResourceValues(degerler)
+        } catch {
+            // İşaret konamazsa uygulama yine açılmalı; bir sonraki açılışta denenir.
+        }
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

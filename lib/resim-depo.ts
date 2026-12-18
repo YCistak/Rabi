@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { clear, createStore, del, get, keys, promisifyRequest, set, setMany, type UseStore } from 'idb-keyval'
 import { soruResimAnahtarlari } from './yanlis-soru-kaynak'
 import { ANAHTARLAR } from './depo'
+import { yedekResimTuru } from './yedek-sema'
 
 /**
  * Fotoğraf deposu — IndexedDB.
@@ -156,10 +157,14 @@ export async function resimleriDisaAktar(
 export async function resimleriIceAktar(harita: Record<string, string>): Promise<void> {
   const resimler: [string, Blob][] = []
   for (const [id, dataUrl] of Object.entries(harita)) {
-    if (!dataUrl.startsWith('data:')) throw new Error('Yedekte geçersiz fotoğraf adresi.')
+    // Tür, bildirilen MIME'den değil içerikten: Blob yalnız bilinen bir
+    // raster türle saklanıyor (bkz. `yedekResimTuru`).
+    const tur = yedekResimTuru(dataUrl)
+    if (!tur) throw new Error('Yedekte geçersiz fotoğraf adresi.')
     const yanit = await fetch(dataUrl)
     if (!yanit.ok) throw new Error('Yedekteki fotoğraf okunamadı.')
-    resimler.push([id, await yanit.blob()])
+    const ham = await yanit.blob()
+    resimler.push([id, new Blob([ham], { type: tur })])
   }
 
   await depo()('readwrite', async (magaza) => {
