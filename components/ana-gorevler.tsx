@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronRight, Plus } from 'lucide-react'
 import { Kart } from '@/components/ui'
@@ -178,9 +179,7 @@ function GorevKutucugu({ gorev, onde, onSec, className }: {
             <Check size={onde ? 18 : 13} strokeWidth={4} />
           </span>
         ) : (
-          <span className={cn('emoji leading-none', onde ? 'text-[22px]' : 'text-[16px]')}>
-            {KATEGORI_SIMGESI[gorev.kategori]}
-          </span>
+          <KatalogSimgesi anahtar={KATEGORI_SIMGESI[gorev.kategori]} boyut={onde ? 22 : 16} />
         )}
       </span>
       {onde ? (

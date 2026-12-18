@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, ChevronRight, Play, RotateCcw, Shuffle, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { Rabi } from '@/components/maskot/rabi'
 import { BaslikSatiri, Halka } from '@/components/ui'
 import { dersBul } from '@/lib/konu'
@@ -47,7 +47,7 @@ function DersSimgesi({ ders, boyut }: { ders: BankaDersi; boyut: number }) {
       style={{ background: haritaTemasi(program).zemin, width: boyut, height: boyut }}
       aria-hidden
     >
-      <OlcekliEmoji emoji={dersBul(program).ikon} boyut={Math.round(boyut * 0.55)} />
+      <KatalogSimgesi anahtar={dersBul(program).ikon} boyut={Math.round(boyut * 0.55)} />
     </span>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
@@ -579,8 +580,9 @@ function BonusGorunumu({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="flex-none self-center rounded-full bg-warning-soft px-3 py-1 text-[11.5px] font-extrabold text-warning">
-        ⚡ Bonus · {BONUS_SURESI} saniye
+      <p className="flex flex-none items-center gap-1 self-center rounded-full bg-warning-soft px-3 py-1 text-[11.5px] font-extrabold text-warning">
+        <KatalogSimgesi anahtar="⚡" boyut={14} />
+        Bonus · {BONUS_SURESI} saniye
       </p>
 
       <p className="text-center font-display text-[14px] font-extrabold">

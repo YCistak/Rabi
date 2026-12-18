@@ -84,7 +84,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
 - Mod tur öncesi **açılır pencerede** (`ModPenceresi` in `oyun-tanitim.tsx`,
   `ModSecimi`; tasarım `tasarim/oyun-modu-penceresi.html`): üstte oturan Rabi
-  (`tavsan-oturan`), "Oyun modunu seç", 2×2 kart (emoji + ad + tek satır `ozet`),
+  (`tavsan-oturan`), "Oyun modunu seç", 2×2 kart (simge + ad + tek satır `ozet`),
   `sahne-dugme` dilinde "Başla →". Varsayılan Sıradan. Mod bütün oyunlarda ortak,
   saklanır (`ANAHTARLAR.oyunModu`). Kapanış ✕, zemine dokunma, geri tuşu; sormaz.
 - Pencerede yalnız mod (kullanıcı istedi): **zorluk seçimi yok** (anahtar
@@ -100,9 +100,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   seçmez; `OYUN_ADIMLARI`, `BANKA_ADIMLARI` ve `DemoOyun` kodda duruyor ama açılmıyor.
 - Oyun Bankası turu hep **Rahat** (`etkinMod`), ayar adımı yok (`secilebilir`), sayım
   yalnız ilk oyunda (`BankaTuru.ilk`).
-- Mod kartlarında **emoji** (kullanıcı istedi; hizalı kardeşlerde çizgi ikon
-  kuralının bilinçli istisnası). Sıfır Tolerans 🎯 (💀 Rabi'nin havasına sert
-  geliyordu).
+- Mod kartları ve tur içi rozetler aynı simgeyi kullanır. Sıfır Tolerans hedef
+  simgesiyle gösterilir; kurukafa kullanılmaz.
 - Seçim prop değil **bağlamla** iner (`components/tur-ayari-baglami.tsx`); oyunlar
   `useEtkinMod` / `useUyarlananZorluk` çağırır, `etkinMod` ve `uyumBasla` saf kalır.
   `useUyarlananZorluk` hep `BASLANGIC_ZORLUGU`dan başlatır.

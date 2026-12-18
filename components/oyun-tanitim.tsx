@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useEffect, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import type { OyunTanimi } from '@/lib/oyunlar/tanim'
@@ -401,9 +402,7 @@ function OrnekKutusu({ ornek }: { ornek: OyunOrnegi }) {
 function Bilgi({ simge, metin }: { simge: string; metin: string }) {
   return (
     <div className="flex flex-1 items-center gap-2.5 rounded-2xl bg-primary-soft px-3.5 py-3">
-      <span aria-hidden className="emoji text-lg leading-none">
-        {simge}
-      </span>
+      <KatalogSimgesi anahtar={simge} boyut={19} />
       <span className="rakam text-[13.5px] font-bold leading-snug">{metin}</span>
     </div>
   )

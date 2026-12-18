@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { OyunId } from '@/lib/types'
 import { oyunBul, type DersId } from '@/lib/oyunlar/tanim'
@@ -199,8 +200,9 @@ function Baslik() {
       {geri && <GeriDugmesi onClick={geri} />}
       <div className="min-w-0">
         <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
-        <h1 className="mt-1 font-display text-[27px] font-extrabold tracking-tight">
-          Oyun Bankası 🗂️
+        <h1 className="mt-1 flex items-center gap-2 font-display text-[27px] font-extrabold tracking-tight">
+          Oyun Bankası
+          <KatalogSimgesi anahtar="🗂️" boyut={24} />
         </h1>
       </div>
     </header>
