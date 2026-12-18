@@ -93,18 +93,46 @@ export type GorevBildirimPlani = {
   pomodoro: boolean
 }
 
+/** Her görevde doğru duran gövdeler; "Diğer" türü yalnız bunları alır. */
+const GENEL_METINLER = ['Hazırlan, ben buradayım.', 'Az kaldı, hazır ol.'] as const
+
+/**
+ * Masa başı işlerin gövdeleri (deneme, soru, tekrar, ödev). "Diğer" her şey
+ * olabilir: market görevine "Kitabını şimdiden aç" denmesin (kullanıcı istedi).
+ */
+const CALISMA_METINLERI = [
+  ...GENEL_METINLER,
+  'Masanı topla, başlıyoruz.',
+  'Kitabını şimdiden aç.',
+  'Telefonu bırakma vakti yaklaşıyor.',
+  'Suyunu al, yerine geç.',
+] as const
+
+/** Pomodoro'lu görev: dokunuş sayacı başlatıyor, metin onu söylüyor. */
+const POMODORO_METINLERI = [
+  'Dokun, sayacı ben kurayım.',
+  'Dokun, birlikte başlayalım.',
+  'Dokun, süreyi ben tutarım.',
+] as const
+
 /**
  * Bildirim metni — Rabi'nin ağzından, kısa, emojisiz. Başlık görevin adını
  * taşıyor (en çok 24 karakter, `EN_UZUN_GOREV`), gövde ne yapılacağını.
- * Pomodoro'lu görevde dokunuşun sayacı kuracağı söyleniyor.
+ * Gövde görev kimliğinden seçilir: her eşitlemede aynı kalmalı.
  */
-export function gorevBildirimMetni(gorev: Pick<Gorev, 'metin' | 'pomodoro'>): {
+export function gorevBildirimMetni(gorev: Pick<Gorev, 'id' | 'metin' | 'kategori' | 'pomodoro'>): {
   baslik: string
   metin: string
 } {
+  const havuz =
+    gorev.pomodoro === true
+      ? POMODORO_METINLERI
+      : gorev.kategori === 'diger'
+        ? GENEL_METINLER
+        : CALISMA_METINLERI
   return {
     baslik: `${GOREV_ONCE_DAKIKA} dakika sonra: ${gorev.metin}`,
-    metin: gorev.pomodoro === true ? 'Dokun, sayacı ben kurayım.' : 'Hazırlan, ben buradayım.',
+    metin: havuz[gorevBildirimKimligi(gorev.id) % havuz.length],
   }
 }
 

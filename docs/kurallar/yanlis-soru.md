@@ -4,9 +4,15 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
 - Deneme formundaki **"Yanlış soru ekle"** tam ekran **katman** açar, ekran değil:
   başka ekrana geçmek `denemeFormu`nu söker. Kayıttan sonra katman kapanır.
-- Mantık paylaşılır (`components/yanlis-soru-ekle.tsx`: `useYanlisSoruEkleme`,
-  `EklemeFormu`, `FotografDugmeleri`), kopyalanmaz. Yazma sırası: önce blob
-  IndexedDB'ye, sonra liste kaydı.
+  Deneme detayından açılan katman da aynı denemeyi otomatik seçer.
+- Ortak `YanlisSoruEklemeKatmani` çözülmemiş soru ve çözüm için ayrı fotoğraf alır.
+  İkisinden biri yeterli. Çözüm eklemek soruyu otomatik olarak “Çözdüm” yapmaz.
+  Fotoğraflar bir IndexedDB işleminde yazılır; sonra yerel liste kaydı eklenir.
+- Bankadan eklerken kaynak ders veya kayıtlı deneme olarak seçilir; denemeden
+  açıldığında kimlik otomatik bağlanır. Deneme adı ve tarihi kayıtta da saklanır:
+  silinen denemenin veya kaydedilmemiş bir taslağın soruları bankada kalır.
+  Eski bağlantısız kayıtlar Dersler altında görünür. Denemeler görünümünde
+  kayıtlar deneme kimliğine göre gruplanır; ders süzgeci ayrıca çalışır.
 - Ders on çipten seçilir, Kaydet ancak seçilince açılır. **Ders listesi on ders ve
   tek** (`CALISMA_DERSLERI`, `lib/dersler.ts`; Pomodoro, Soru Takibi, yanlış soru):
   Türkçe, Matematik, Fizik, Kimya, Biyoloji, Tarih, Coğrafya, Yabancı Dil, Felsefe,

@@ -68,7 +68,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Dönüşüm rastgele değil.** Aynı yere düşen pozlar `gununPozu` (`lib/maskot.ts`)
   ile günün tarihinden seçilir (gün içinde sabit, `gunun-hali.ts`teki cümle kuralı);
   mola pozları mola metniyle aynı `secim` sayısından. Rastgele seçim her çizimde başka
-  tavşan demekti.
+  tavşan demekti. İstisna: ana sayfadaki Rabi'ye anlat kartı her açılışta sıradaki poza geçer.
 - **Mola zıplamaz**: mola kutlama değil nefes; dört dinlenen poz döner.
 - Kaynaklardaki "esneme yapan" esnemiyor (oturmuş, gülümseyen tavşan); kaynağın adına
   güvenme.

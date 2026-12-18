@@ -5,6 +5,7 @@ import {
   GOREV_RENKLERI,
   bekleyenGorev,
   gununSiraliGorevleri,
+  oneCikanGorevler,
   gunuYerVarMi,
   gorevEkle,
   gorevErtele,
@@ -650,4 +651,19 @@ it('sıfıra yuvarlanan görev süresini belirtilmemiş kabul eder', () => {
     { id: 'kesir', gun: GUN, sure: 0.4 },
     { id: 'bir', gun: GUN, sure: 0.5 },
   ]).map((gorev) => gorev.sure)).toEqual([null, 1])
+})
+
+describe('oneCikanGorevler', () => {
+  const g = (id: string, bitti: boolean) => ({ id, bitti }) as Gorev
+
+  it('bitmemişler önce, yer kalırsa bitenler', () => {
+    const liste = [g('a', true), g('b', false), g('c', false), g('d', false)]
+    expect(oneCikanGorevler(liste, 2).map((x) => x.id)).toEqual(['b', 'c'])
+    expect(oneCikanGorevler(liste.slice(0, 2), 2).map((x) => x.id)).toEqual(['b', 'a'])
+  })
+
+  it('az önce işaretlenen görev yerinde kalır', () => {
+    const liste = [g('a', true), g('b', false), g('c', false)]
+    expect(oneCikanGorevler(liste, 2, 'a').map((x) => x.id)).toEqual(['a', 'b'])
+  })
 })

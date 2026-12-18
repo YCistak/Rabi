@@ -15,7 +15,10 @@
  * kural çizgi ikon diyor; burada istisna, karar kullanıcının.
  */
 
-import { MODLAR, MOD_SIRASI, type OyunModu } from '@/lib/oyunlar/mod'
+import { MODLAR, MOD_SIRASI, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
+import { soruSuresi } from '@/lib/oyunlar/ritim'
+import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
+import type { OyunId } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 /**
@@ -32,14 +35,22 @@ const RENKLER: Record<OyunModu, string> = {
 export function ModSecimi({
   secili,
   onSec,
+  oyunId,
 }: {
   secili: OyunModu
+  oyunId?: OyunId
   onSec: (mod: OyunModu) => void
 }) {
   return (
     <div className="grid grid-cols-2 gap-2.5">
       {MOD_SIRASI.map((mod) => {
         const tanim = MODLAR[mod]
+        const sure = oyunId ? oyunaOzelTurSuresi(oyunId, mod) : undefined
+        const sureOzeti = sure !== undefined ? `${sure} saniye`
+          : oyunId === 'edebiyat' && mod === 'ani-olum' ? `${soruSuresi(oyunId)} saniye/el`
+          : tanim.ozet
+        const ozet = mod === 'turbo' && dilbilgisiOyunuMu(oyunId)
+          ? `${sureOzeti} · 2 şık` : sureOzeti
         const acik = mod === secili
         // Yan dolgu `px-2`: 320 px ekranda kartın içi ~94 px kalıyordu ve tek
         // satır (`whitespace-nowrap`) "Sıfır Tolerans" ~96 px, kenardan taşıyordu.
@@ -69,7 +80,7 @@ export function ModSecimi({
                 !acik && 'text-muted-foreground',
               )}
             >
-              {tanim.ozet}
+              {ozet}
             </span>
           </button>
         )

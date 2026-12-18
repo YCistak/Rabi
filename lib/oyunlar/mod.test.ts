@@ -1,3 +1,4 @@
+import { oyunaOzelTurSuresi } from './mod'
 import { describe, expect, it } from 'vitest'
 import {
   MODLAR,
@@ -112,4 +113,14 @@ describe('elerMi', () => {
   it('banka turu hiçbir modda elemiyor', () => {
     for (const mod of MOD_SIRASI) expect(elerMi(false, true, mod), mod).toBe(false)
   })
+})
+
+it('Edebiyatın yalnızca süreli tur modlarına özel süre verir', () => {
+  expect(oyunaOzelTurSuresi('edebiyat', 'siradan')).toBe(90)
+  expect(oyunaOzelTurSuresi('edebiyat', 'turbo')).toBe(45)
+  expect(oyunaOzelTurSuresi('edebiyat', 'rahat')).toBeUndefined()
+  expect(oyunaOzelTurSuresi('edebiyat', 'ani-olum')).toBeUndefined()
+  expect(oyunaOzelTurSuresi('yazim', 'turbo')).toBe(45)
+  expect(oyunaOzelTurSuresi('cumle-turleri', 'siradan')).toBe(90)
+  expect(oyunaOzelTurSuresi('islem', 'turbo')).toBeUndefined()
 })

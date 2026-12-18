@@ -90,9 +90,26 @@ describe('gorevBildirimMetni', () => {
     expect(`${baslik}${metin}`).not.toMatch(/\p{Extended_Pictographic}/u)
   })
 
-  it('Pomodoro’lu görevde sayaçtan söz ediyor', () => {
-    expect(gorevBildirimMetni(gorev({ pomodoro: true })).metin).toMatch(/sayac/)
-    expect(gorevBildirimMetni(gorev()).metin).not.toMatch(/sayac/)
+  const metinler = (ozel: Partial<Gorev>) =>
+    new Set(Array.from({ length: 200 }, (_, i) => gorevBildirimMetni(gorev({ id: `g${i}`, ...ozel })).metin))
+
+  it('yalnız Pomodoro’lu görev dokunmaya çağırıyor', () => {
+    for (const kategori of ['tekrar', 'diger'] as const) {
+      for (const metin of metinler({ kategori, pomodoro: true })) expect(metin).toMatch(/^Dokun, /)
+      for (const metin of metinler({ kategori })) expect(metin).not.toMatch(/^Dokun/)
+    }
+  })
+
+  it('"Diğer" görevde masa ve kitap cümlesi yok, çalışma görevinde var', () => {
+    expect(metinler({ kategori: 'diger' })).toEqual(new Set(['Hazırlan, ben buradayım.', 'Az kaldı, hazır ol.']))
+    for (const kategori of ['deneme', 'soru', 'tekrar', 'odev'] as const) {
+      expect(metinler({ kategori })).toContain('Kitabını şimdiden aç.')
+      expect(metinler({ kategori })).toContain('Masanı topla, başlıyoruz.')
+    }
+  })
+
+  it('aynı görev her eşitlemede aynı metni alıyor', () => {
+    expect(gorevBildirimMetni(gorev())).toEqual(gorevBildirimMetni(gorev()))
   })
 
   it('24 karakterlik adla başlık kilit ekranına sığıyor', () => {

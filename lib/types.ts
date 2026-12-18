@@ -175,6 +175,12 @@ export type YanlisSoru = {
   tarih: string
   /** IndexedDB'deki fotoğraf anahtarı — görüntünün kendisi burada tutulmaz. */
   resimId: string
+  /** İkinci fotoğraf: soru ve çözüm birlikte eklendiyse. */
+  cozumResimId?: string
+  /** Yalnız çözüm eklendiyse birincil fotoğraf çözüm olarak gösterilir. */
+  yalnizCozum?: true
+  /** Ad ve tarih, deneme silinse veya taslak kaydedilmese de kaybolmaz. */
+  deneme?: Pick<Deneme, 'id' | 'ad' | 'tarih'>
   konu?: string
   not?: string
   cozuldu: boolean
@@ -243,6 +249,10 @@ export type PomodoroSeans = {
   /** Tamamlanan çalışma süresi, dakika. */
   dakika: number
   ders?: string
+  /** Birlikte çalış odası turuysa, tur biterken odada bağlı kişi sayısı (kendin dahil). */
+  kisi?: number
+  /** Odak koruması (uygulama kilidi) açıkken kırılmadan biten çalışma turu. */
+  kilitli?: true
 }
 
 // ---------------------------------------------------------------------------
@@ -267,6 +277,9 @@ export type OyunId =
   | 'antlasma'
   | 'kavram'
   | 'anlatim'
+  | 'cumle-turleri'
+  | 'fiiller'
+  | 'isim-soylu'
   | 'koklu'
   | 'ortak'
   | 'siniflandirma'

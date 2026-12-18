@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   runTransaction,
   serverTimestamp,
   writeBatch,
@@ -14,8 +15,10 @@ import type { BelgeOzeti, BelgeYazimi, BelgeZarfi, BulutDepo } from '../arayuzle
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { dtodanZarfa, zarfiDtoyaCevir } from '../sozlesme/dto'
 import { BELGE_EN_COK, BELGELER_KOLEKSIYONU, KULLANICILAR_KOLEKSIYONU, belgeKimligi } from '../sozlesme/yollar'
+import { kapidanYaz } from '../silme-kapisi'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
+import { silmeAdimi } from './silme-adimi'
 
 /**
  * `BulutDepo`nun Firestore uygulaması (plan §4.1, §5.2). Yol:
@@ -93,7 +96,7 @@ class FirestoreDepo implements BulutDepo {
       if (zarf.boyut > BELGE_EN_COK) return basarisiz('gecersiz', 'Yedek belgesi bulut sınırını aşıyor.')
     }
     const db = firestoreAl()
-    return sarmala(() =>
+    return kapidanYaz(this.uid, () => sarmala(() =>
       runTransaction(
         db,
         async (t) => {
@@ -112,7 +115,7 @@ class FirestoreDepo implements BulutDepo {
         // Çekişmede yeniden deneme anlamsız: okunan sürüm değişmişse zaten çakışma.
         { maxAttempts: 1 },
       ),
-    )
+    ))
   }
 
   listele(): Promise<Sonuc<BelgeOzeti[]>> {
@@ -129,12 +132,14 @@ class FirestoreDepo implements BulutDepo {
 
   tumunuSil(): Promise<Sonuc<void>> {
     return sarmala(async () => {
-      const s = await getDocs(this.koleksiyon())
+      // Sunucudan: `getDocs` bağlantı yokken boş önbelleği döndürür, "silinecek
+      // bir şey yok" sanılıp hesap silinir ve yedek yetim kalırdı.
+      const s = await silmeAdimi(getDocsFromServer(this.koleksiyon()))
       // Toplu silme en çok 500 işlem; parça parça.
       for (let i = 0; i < s.docs.length; i += 400) {
         const b = writeBatch(firestoreAl())
         for (const d of s.docs.slice(i, i + 400)) b.delete(d.ref)
-        await b.commit()
+        await silmeAdimi(b.commit())
       }
     })
   }

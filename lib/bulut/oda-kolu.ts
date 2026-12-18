@@ -19,13 +19,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Haptics, NotificationType } from '@capacitor/haptics'
 import type { ArkadasKaydi } from './arayuzler/arkadas'
-import type { OdaGorunumu, OdaServisi, SayacAsamasi } from './arayuzler/oda'
+import { OdadanCikarilma, type OdaGorunumu, type OdaServisi, type SayacAsamasi, type SureOnerisi } from './arayuzler/oda'
 import { tamam, type Sonuc } from './hata'
 import { anlikServisiAl, arkadasServisiAl, odaServisiAl } from './kablolama'
 import { etkinlikJetonuGecerli, odaBildirimAdresi } from './oda/anlik'
 import type { OdaKimligi } from './oda-davet-kolu'
 import { kapanisGorevleri, vaktiGelenler } from './oda/kapanis-gorevi'
 import { cikarilacaklar, kopukUyeler, sayacHesapla, type SayacGorunumu } from './oda/mantik'
+import { sureOnerisiGuncelMi } from './oda/sure-onerisi'
 import { TurBildirimi, arkaPlanKarari, zilCalsinMi } from './oda/tur-bildirimi'
 import { TurGosterimi, kiminleYaz, turdakiler, type OdaKomutu } from './oda/tur-gosterimi'
 import { kayitKarari, odaSeansKimligi, turKayitlari, type TurKaydi } from './oda/tur-kaydi'
@@ -62,6 +63,8 @@ export type OdaKolu = {
   arkadasYok: boolean
   mesgul: boolean
   bilgi: OdaBilgisi | null
+  cikarilmaBildirimi: string | null
+  cikarilmaBildiriminiKapat: () => void
   /** Odadaki hesap; oda dışında `null`. */
   uid: string | null
   /** Sayacın bu telefonun saatine göre bitişi; işlemiyorsa `null`. */
@@ -79,6 +82,10 @@ export type OdaKolu = {
   sayacBaslat: (asama: SayacAsamasi, dakika: number) => Promise<void>
   sayacDuraklat: () => Promise<void>
   sayacDevam: () => Promise<void>
+  sureOnerileri: SureOnerisi[]
+  sureOner: (dakika: number) => Promise<boolean>
+  sureOnerisiniYanitla: (oneri: SureOnerisi, kabul: boolean) => Promise<void>
+  uyeCikar: (uid: string) => Promise<void>
   /** Sayacı odadaki başka birine bırakır. */
   sahipligiDevret: (uid: string) => Promise<void>
   /** Kilit ekranındaki düğme (`odaKomutuCoz`): uygulama açılınca odada uygulanır. */
@@ -123,6 +130,8 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
   const [simdi, setSimdi] = useState(0)
   const [mesgul, setMesgul] = useState(false)
   const [bilgi, setBilgi] = useState<OdaBilgisi | null>(null)
+  const [cikarilmaBildirimi, setCikarilmaBildirimi] = useState<string | null>(null)
+  const [oneriler, setOneriler] = useState<{ kod: string; deger: SureOnerisi[] } | null>(null)
   const seansIsleyici = useRef(onSeansBitti)
   seansIsleyici.current = onSeansBitti
 
@@ -134,9 +143,15 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
 
   /** Geçmişe yazılan son tur (`kod:surum`). */
   const yazilan = useRef('')
+  /** Son görülen oda: biten turun kaç kişiyle bittiğini (Birlikte odak başarımı) bilmek için. */
+  const sonOda = useRef<OdaGorunumu | null>(null)
+  sonOda.current = oda
   const seansYaz = useCallback((kod: string, surum: number, seans: SeansTaslagi) => {
     yazilan.current = `${kod}:${surum}`
-    seansIsleyici.current({ id: odaSeansKimligi(kod, surum), ...seans })
+    const o = sonOda.current
+    // Uygulama öldürülüp açılınca oda henüz okunmamış olabilir: kişi sayısı bilinmez, alan yazılmaz.
+    const kisi = o && o.kod === kod ? o.uyeler.length : undefined
+    seansIsleyici.current({ id: odaSeansKimligi(kod, surum), ...seans, ...(kisi ? { kisi } : {}) })
   }, [])
 
   const sureDoldu = async (t: { mola: boolean; bitis: number }) => {
@@ -219,6 +234,11 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       const sonuc: { don: TurKaydi | null; bekleyen: boolean } = { don: null, bekleyen: false }
       for (const k of liste) {
         const r = await s.odaOku(k.kod)
+        if (!r.tamam && r.hata instanceof OdadanCikarilma) {
+          turKayitlari.sil(benUid, k.kod)
+          if (!k.ayrildi) setCikarilmaBildirimi(r.hata.message)
+          continue
+        }
         const karar = kayitKarari(k, r.tamam ? r.deger : undefined, r.tamam ? s.sunucuSimdi() : Date.now() + k.saatFarki)
         if (karar.tur === 'bekle') {
           sonuc.bekleyen ||= !k.ayrildi
@@ -267,7 +287,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
       const s = servis.current
       if (!s) return
       dinlemeyiDurdur()
-      dinlemeyiBirak.current = s.odayiDinle(kod, (g) => {
+      dinlemeyiBirak.current = s.odayiDinle(kod, (g, neden) => {
         if (g) {
           setSimdi(saatiOku(s))
           for (const u of g.uyeler) gorulen.current.set(u.uid, u.kullaniciAdi)
@@ -276,6 +296,12 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
           takip.gorunum(kod, g.sayac)
           setOda(g)
           setFaz('odada')
+        } else if (neden) {
+          // Atılan katılımcının hâlâ cihazında duran turu sonradan yazılmasın.
+          takip.gorunum(kod, null)
+          if (odaUid.current) turKayitlari.sil(odaUid.current, kod)
+          setCikarilmaBildirimi(neden.message)
+          void kapat(neden.message)
         } else {
           // Oda silindi ya da iznimiz kalktı.
           void kapat('Oda kapandı.', true)
@@ -342,6 +368,7 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
         }
         const k = await islem(kodAl)
         const r = k?.tamam ? await islem((s) => s.katil(k.deger, 'calisiyor')) : null
+        if (r && !r.tamam && r.hata instanceof OdadanCikarilma) setCikarilmaBildirimi(r.hata.message)
         const s = servis.current
         if (!s) return // bu sırada vazgeçildi
         setSimdi(saatiOku(s))
@@ -416,6 +443,32 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
 
   const kod = oda?.kod ?? null
   const sahipMi = Boolean(oda && uid && oda.sahip === uid)
+
+  useEffect(() => {
+    setOneriler(null)
+    if (!sahipMi || !kod) return
+    return servis.current?.sureOnerileriniDinle(kod, (deger) => setOneriler({ kod, deger }))
+  }, [kod, sahipMi])
+
+  const gecerliOneriler = (sahipMi && oneriler?.kod === kod ? oneriler?.deger ?? [] : []).filter((oneri) =>
+    oda && oneri.uid !== uid && oda.izinli.includes(oneri.uid) && sureOnerisiGuncelMi(oneri, oda.sayac, simdi),
+  )
+  const temizlenenOneriler = useRef(new Set<string>())
+  useEffect(() => {
+    temizlenenOneriler.current.clear()
+  }, [kod, sahipMi])
+  useEffect(() => {
+    const s = servis.current
+    if (!sahipMi || !kod || !oda || !s || !gorunur || oneriler?.kod !== kod) return
+    for (const oneri of oneriler.deger) {
+      if (oneri.uid !== uid && oda.izinli.includes(oneri.uid) && sureOnerisiGuncelMi(oneri, oda.sayac, simdi)) continue
+      if (temizlenenOneriler.current.has(oneri.kimlik)) continue
+      temizlenenOneriler.current.add(oneri.kimlik)
+      void s.sureOnerisiniYanitla(kod, oneri, false).then((sonuc) => {
+        if (!sonuc.tamam && sonuc.hata.kod === 'cevrimdisi') temizlenenOneriler.current.delete(oneri.kimlik)
+      })
+    }
+  }, [sahipMi, kod, oda, gorunur, oneriler, uid, simdi])
 
   // Sunucu saatine göre saniyelik tazeleme (yalnız odadayken).
   useEffect(() => {
@@ -597,10 +650,12 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     sahipMi,
     bekleyenler,
     kopuklar,
-    davetEdilebilir: izinli.size >= ODA_KAPASITESI ? [] : arkadaslar.filter((a) => !izinli.has(a.uid)),
+    davetEdilebilir: izinli.size >= ODA_KAPASITESI ? [] : arkadaslar.filter((a) => !izinli.has(a.uid) && !oda?.atilanlar.includes(a.uid)),
     arkadasYok: arkadaslar.length === 0,
     mesgul,
     bilgi,
+    cikarilmaBildirimi,
+    cikarilmaBildiriminiKapat: () => setCikarilmaBildirimi(null),
     uid,
     bitisZamani,
     odaKur: (kim) =>
@@ -641,6 +696,22 @@ export function useOda(onSeansBitti: (seans: PomodoroSeans) => void): OdaKolu {
     sayacDevam: async () => {
       if (!kod) return
       haberVer(kod, await islem((s) => s.sayacIstegiYap(kod, { tur: 'devam' })))
+    },
+    sureOnerileri: gecerliOneriler,
+    sureOner: async (dakika) => {
+      if (!kod) return false
+      const sonuc = await islem((s) => s.sureOner(kod, sayac.surum, dakika * 60))
+      if (sonuc?.tamam) setBilgi({ tur: 'bilgi', metin: 'Süre önerin gönderildi.' })
+      return sonuc?.tamam ?? false
+    },
+    sureOnerisiniYanitla: async (oneri, kabul) => {
+      if (!kod) return
+      const sonuc = await islem((s) => s.sureOnerisiniYanitla(kod, oneri, kabul))
+      if (kabul) haberVer(kod, sonuc)
+    },
+    uyeCikar: async (hedef) => {
+      if (!kod) return
+      await islem((s) => s.uyeCikar(kod, hedef))
     },
     sahipligiDevret: async (hedef) => {
       if (!kod) return

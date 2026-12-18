@@ -3,7 +3,7 @@
 /**
  * Üstten inen arkadaşlık isteği. Her istek cihazda bir kez iner, yanıtlanmazsa
  * kendiliğinden kalkar ve Arkadaşlar'da bekler. Ne zaman inebileceği:
- * `istekInebilirMi`.
+ * `istekInebilirMi`. Arkadaşlar ekranında (Arkadaş ekle dahil) da iner.
  */
 
 import { useEffect, useState } from 'react'
@@ -16,22 +16,14 @@ import { katmanlariIzle } from '@/lib/geri'
 
 export function IstekKarti({ uid, bekle }: { uid: string; bekle: Omit<Parameters<typeof istekInebilirMi>[0], 'katmanAcik'> }) {
   const istekler = useGelenIstekler(uid)
-  // Oyun, test, deste ve pencerelerin hepsi geri tuşu yığınında.
+  // Oyun, test, deste ve pencerelerin hepsi geri tuşu yığınında (Arkadaşlar'ın tam ekran alt görünümleri hariç).
   const [katmanAcik, setKatmanAcik] = useState(false)
-  useEffect(() => katmanlariIzle((sayi) => setKatmanAcik(sayi > 0)), [])
+  useEffect(() => katmanlariIzle((_sayi, pencere) => setKatmanAcik(pencere > 0)), [])
 
   const [acik, setAcik] = useState<GelenIstek | null>(null)
   const [mesgul, setMesgul] = useState(false)
   const [hata, setHata] = useState<string | null>(null)
   const inebilir = istekInebilirMi({ ...bekle, katmanAcik })
-  const { arkadaslarda } = bekle
-
-  // Arkadaşlar açıkken gelenler orada görüldü.
-  useEffect(() => {
-    if (!arkadaslarda) return
-    setAcik(null)
-    if (istekler.length > 0) gorulenIstekler.ekle(istekler.map(istekAnahtari))
-  }, [arkadaslarda, istekler])
 
   // Geri çekilen ya da başka yerden yanıtlanan istek kalkar, sıradaki iner.
   useEffect(() => {

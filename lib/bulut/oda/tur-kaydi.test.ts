@@ -16,7 +16,7 @@ const sayac = (o: Partial<OdaSayaci> = {}): OdaSayaci => ({
   ...o,
 })
 const kayit = (o: Partial<TurKaydi> = {}): TurKaydi => ({ uid: 'B', kod: 'K', sayac: sayac(), ilkKalan: 1500, ayrildi: false, saatFarki: 0, ...o })
-const oda = (s: OdaSayaci | null): OdaGorunumu => ({ kod: 'K', sahip: 'A', olusturma: T0, izinli: ['A', 'B'], uyeler: [], sayac: s, resimler: {}, kopuklar: {} })
+const oda = (s: OdaSayaci | null): OdaGorunumu => ({ kod: 'K', sahip: 'A', olusturma: T0, izinli: ['A', 'B'], uyeler: [], sayac: s, resimler: {}, kopuklar: {}, atilanlar: [] })
 const duraklatilmis = sayac({ durum: 'duraklatildi', kalanSn: 900, baslangic: T0 + 10 * DK })
 
 describe('öldürülüp açılan uygulamada saklanmış tur', () => {
@@ -27,6 +27,12 @@ describe('öldürülüp açılan uygulamada saklanmış tur', () => {
 
   it('biten tur yazılır', () => {
     expect(kayitKarari(kayit(), oda(sayac()), T0 + 26 * DK)).toMatchObject({ tur: 'bitir', seans: { dakika: 25 } })
+  })
+
+  it('uygulama kapalıyken aynı tur uzarsa geç katılanın kaydı yeni bitişe göre yazılır', () => {
+    const uzayan = sayac({ toplamSn: 1800, kalanSn: 1200, baslangic: T0 + 10 * DK })
+    expect(kayitKarari(kayit({ ilkKalan: 1200 }), oda(uzayan), T0 + 30 * DK))
+      .toMatchObject({ tur: 'bitir', seans: { dakika: 25 } })
   })
 
   it('sahip duraklatıp çıktıysa yazılmaz', () => {

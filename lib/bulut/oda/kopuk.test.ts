@@ -13,7 +13,7 @@ const sayac = (o: Partial<OdaSayaci> = {}): OdaSayaci => ({
 })
 /** A ve B bağlı, C kopuk (T'de koptu). */
 const oda = (o: Partial<OdaGorunumu> = {}): OdaGorunumu => ({
-  kod: 'K', sahip: 'A', olusturma: T, izinli: ['A', 'B', 'C'], uyeler: [uye('A'), uye('B')], sayac: null, resimler: {}, kopuklar: { C: T }, ...o,
+  kod: 'K', sahip: 'A', olusturma: T, izinli: ['A', 'B', 'C'], uyeler: [uye('A'), uye('B')], sayac: null, resimler: {}, kopuklar: { C: T }, atilanlar: [], ...o,
 })
 
 describe('bağlantısı kopan üye', () => {

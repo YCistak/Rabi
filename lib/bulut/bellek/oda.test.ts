@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import type { OdaGorunumu } from '../arayuzler/oda'
+import { describe, expect, it, vi } from 'vitest'
+import { OdadanCikarilma, type OdaGorunumu } from '../arayuzler/oda'
 import { sayacHesapla } from '../oda/mantik'
 import { ODA_KAPASITESI, ODA_OMRU_MS } from '../sozlesme/oda-yollar'
 import type { Sonuc } from '../hata'
@@ -51,6 +51,75 @@ async function ucluOda() {
   await c.katil(kod, 'calisiyor')
   return { ...d, a, b, c, kod }
 }
+
+describe('süre önerileri', () => {
+  it('sahip ve yeni sahip görür; bir katılımcının yenilemesi eski önerinin yerini alır', async () => {
+    const { a, b, c, kod, ilerle } = await ucluOda()
+    const sahipOnerileri = vi.fn()
+    const katilimciOnerileri = vi.fn()
+    a.sureOnerileriniDinle(kod, sahipOnerileri)
+    c.sureOnerileriniDinle(kod, katilimciOnerileri)
+    expect((await b.sureOner(kod, 0, 1800)).tamam).toBe(false)
+    await dg(a.sayacIstegiYap(kod, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 }))
+    const ilk = (await dg(a.odaOku(kod)))!.sayac!
+    expect((await a.sureOner(kod, 1, 1800)).tamam).toBe(false)
+    await dg(b.sureOner(kod, 1, 1800))
+    const eski = sahipOnerileri.mock.lastCall![0][0]
+    await dg(b.sureOner(kod, 1, 2700))
+    expect(sahipOnerileri).toHaveBeenLastCalledWith([expect.objectContaining({ uid: 'B', toplamSn: 2700 })])
+    expect(katilimciOnerileri).toHaveBeenLastCalledWith([])
+    await dg(a.sureOnerisiniYanitla(kod, eski, false))
+    expect((await a.sureOnerisiniYanitla(kod, eski, true)).tamam).toBe(false)
+    await dg(a.sahipligiDevret(kod, 'C'))
+    const oneri = katilimciOnerileri.mock.lastCall![0][0]
+    expect(oneri.uid).toBe('B')
+    expect(sahipOnerileri).toHaveBeenLastCalledWith([])
+    expect((await a.sureOnerisiniYanitla(kod, oneri, true)).tamam).toBe(false)
+    ilerle(60_000)
+    await dg(c.sureOnerisiniYanitla(kod, oneri, true))
+    const sayac = (await dg(b.odaOku(kod)))!.sayac!
+    expect(sayac).toMatchObject({ toplamSn: 2700, kalanSn: 2640, surum: ilk.surum, turBaslangic: ilk.turBaslangic })
+    expect(katilimciOnerileri).toHaveBeenLastCalledWith([])
+  })
+
+  it('iki dakika dolunca veya yeni tur başlayınca eski öneri kabul edilemez', async () => {
+    const { a, b, kod, ilerle } = await ucluOda()
+    const oneriler = vi.fn()
+    a.sureOnerileriniDinle(kod, oneriler)
+    await dg(a.sayacIstegiYap(kod, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 }))
+    await dg(b.sureOner(kod, 1, 1800))
+    ilerle(120_000)
+    expect((await a.sureOnerisiniYanitla(kod, oneriler.mock.lastCall![0][0], true)).tamam).toBe(false)
+    await dg(b.sureOner(kod, 1, 1800))
+    const oneri = oneriler.mock.lastCall![0][0]
+    await dg(a.sayacIstegiYap(kod, { tur: 'baslat', asama: 'mola', toplamSn: 300 }))
+    expect((await a.sureOnerisiniYanitla(kod, oneri, true)).tamam).toBe(false)
+  })
+})
+
+describe('katılımcı çıkarma', () => {
+  it('yalnız sahip çıkarabilir; çıkarılan diğer sahip tarafından da davet edilemez', async () => {
+    const { a, b, c, kod, m } = await ucluOda()
+    m.arkadasYap('B', 'C')
+    const cikarildi = vi.fn()
+    b.odayiDinle(kod, cikarildi)
+    expect((await c.uyeCikar(kod, 'B')).tamam).toBe(false)
+    expect((await a.uyeCikar(kod, 'A')).tamam).toBe(false)
+    await dg(a.sayacIstegiYap(kod, { tur: 'baslat', asama: 'calisma', toplamSn: 1500 }))
+    await dg(b.sureOner(kod, 1, 1800))
+    await dg(a.uyeCikar(kod, 'B'))
+    expect(cikarildi).toHaveBeenLastCalledWith(null, expect.any(OdadanCikarilma))
+    expect(await b.odaOku(kod)).toMatchObject({ tamam: false, hata: expect.any(OdadanCikarilma) })
+    expect((await b.sureOner(kod, 1, 1800)).tamam).toBe(false)
+    expect((await b.durumGuncelle('mola')).tamam).toBe(false)
+    await dg(a.sahipligiDevret(kod, 'C'))
+    expect((await c.davetEt(kod, 'B')).tamam).toBe(false)
+    expect(await b.katil(kod, 'calisiyor')).toMatchObject({ tamam: false, hata: expect.any(OdadanCikarilma) })
+    const oneriler = vi.fn()
+    c.sureOnerileriniDinle(kod, oneriler)
+    expect(oneriler).toHaveBeenLastCalledWith([])
+  })
+})
 
 describe('oda kurma ve davet', () => {
   it('oda kurulur; tekrar çağrı aynı kodu verir (tek oda)', async () => {

@@ -292,3 +292,53 @@ describe('arıza', () => {
     expect((await a.arkadaslar()).tamam).toBe(true)
   })
 })
+
+describe('davet (lib/davet-odulu.ts)', () => {
+  async function ucHesap() {
+    const dunya = new BellekDunya(saat)
+    const [x, n, m] = ['X', 'N', 'M'].map((u) => dunya.servis(u))
+    const px = await x.kullaniciAdiKoy('xavi')
+    await n.kullaniciAdiKoy('nur')
+    await m.kullaniciAdiKoy('mert')
+    if (!px.tamam) throw new Error('kurulum')
+    return { dunya, x, n, m, kodX: px.deger.kod }
+  }
+
+  it('yeni hesap ilk kullandığı kodun sahibini yazar; kabul edilince davet edenin bağı işaretli', async () => {
+    const { dunya, x, n, kodX } = await ucHesap()
+    expect((await n.kodlaIstekGonder(kodX)).tamam).toBe(true)
+    expect(dunya.profiller.get('N')?.davetEden).toBe('X')
+    const gelen = await x.gelenIstekler()
+    expect(gelen.tamam && gelen.deger[0]?.davet).toBe(true)
+    expect((await x.istegiYanitla('N', true)).tamam).toBe(true)
+    const l = await x.arkadaslar()
+    expect(l.tamam && l.deger.map((a) => [a.uid, a.davet])).toEqual([['N', true]])
+    // Davet edilenin tarafında işaret yok: kendi sayısını şişirmez.
+    const ln = await n.arkadaslar()
+    expect(ln.tamam && ln.deger[0]?.davet).toBeUndefined()
+  })
+
+  it('7 gün geçtiyse davet yazılmaz; yazıldıysa ikinci kod değiştirmez', async () => {
+    const { dunya, n, m, x, kodX } = await ucHesap()
+    t += 8 * GUN
+    expect((await n.kodlaIstekGonder(kodX)).tamam).toBe(true)
+    expect(dunya.profiller.get('N')?.davetEden).toBeUndefined()
+    t = Date.UTC(2026, 11, 7, 12)
+    const kodN = dunya.profiller.get('N')!.kod
+    // M önce X'e, sonra N'ye istek gönderir: yalnız ilki (X) yazılır.
+    expect((await m.kodlaIstekGonder(kodX)).tamam).toBe(true)
+    expect((await m.kodlaIstekGonder(kodN)).tamam).toBe(true)
+    expect(dunya.profiller.get('M')?.davetEden).toBe('X')
+    const gelenN = await n.gelenIstekler()
+    expect(gelenN.tamam && gelenN.deger[0]?.davet).toBeUndefined()
+    expect((await x.istegiYanitla('M', true)).tamam).toBe(true)
+  })
+
+  it('ad değişince olusturma ve davet eden korunur', async () => {
+    const { dunya, n, kodX } = await ucHesap()
+    await n.kodlaIstekGonder(kodX)
+    t += 8 * GUN
+    expect((await n.kullaniciAdiKoy('nur2')).tamam).toBe(true)
+    expect(dunya.profiller.get('N')).toMatchObject({ kullaniciAdi: 'nur2', davetEden: 'X', olusturma: Date.UTC(2026, 11, 7, 12) })
+  })
+})

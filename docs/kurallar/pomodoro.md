@@ -107,6 +107,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   Süreler'in hemen altında, hazırlık ekranında.
 - Anahtar kilidi doğrudan açmaz: önce `odak-daveti.tsx`, "İstiyorum" denince kilit;
   izin ekranı yalnız adı yazılı düğmeyle.
+- **Hatırlatma (2026-12-16):** koruma kapalıyken Pomodoro'ya her 3. girişte, günde en
+  fazla bir kez, ayar kartının tepesinde nazik bir kart (Aç · Şimdi değil · Bir daha
+  gösterme). "Aç" korumayı kendisi açmaz, paneli açar (izin akışı yine adı yazılı
+  düğmeyle). Sayaç `lib/odak-hatirlatma.ts`, cihaza özgü yerel kayıt
+  (`rabi-odak-hatirlatma-v1`, buluta gitmez, "Tüm verileri sil" siler). Tur işlerken,
+  ilk girişteki kilit tanıtımı sürerken ve tanıtım turunda çıkmaz.
 - İzin ekranları Rabi'ye en yakın sayfayı açar, olmazsa genele düşer
   (`Izinler.ilkAcilan`): kullanım verisi ve üste çizme `package:` adresiyle,
   Rahatsız Etme önce gizli `NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS` (11+), sonra

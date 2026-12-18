@@ -461,6 +461,7 @@ export function Onay({
   aciklama,
   onayMetni = 'Sil',
   tehlikeli = true,
+  yalnizOnay = false,
   onOnayla,
   onIptal,
 }: {
@@ -474,6 +475,8 @@ export function Onay({
    * yapılan şeyi olduğundan tehlikeli gösterirdi; orada markanın dolgusu.
    */
   tehlikeli?: boolean
+  /** Yalnız bilgi penceresi: "Vazgeç" yok, tek "Tamam" benzeri düğme. */
+  yalnizOnay?: boolean
   onOnayla: () => void
   onIptal: () => void
 }) {
@@ -594,9 +597,11 @@ export function Onay({
         <p id={baslikId} className="font-display text-lg font-extrabold">{baslik}</p>
         <p id={aciklamaId} className="mt-1 text-sm text-muted-foreground">{aciklama}</p>
         <div className="mt-5 flex gap-2">
-          <Buton ref={iptalRef} type="button" bicim="ikincil" className="flex-1" onClick={onIptal}>
-            Vazgeç
-          </Buton>
+          {!yalnizOnay && (
+            <Buton ref={iptalRef} type="button" bicim="ikincil" className="flex-1" onClick={onIptal}>
+              Vazgeç
+            </Buton>
+          )}
           <Buton
             type="button"
             className={cn('flex-1', tehlikeli && 'bg-danger-dolu text-white')}

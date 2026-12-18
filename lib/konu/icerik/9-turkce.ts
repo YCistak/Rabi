@@ -1301,6 +1301,8 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
         'Ünlü daralması',
         '"-yor" eki önündeki a, e ünlüsünü daraltır.\n- bekle-yor → bekliyor\n- anla-yor → anlıyor\n"De-, ye-" fiilleri de daralır: diyor, yiyor',
       ),
+      kart('Ünlü değişmesi', 'Ben → bana, sen → sana.\nYönelme eki alırken kökteki e sesi a olur. Bu, ünlü daralması değildir.'),
+      kart('Ulama ve n–m değişmesi', '- **Ulama:** Son eser, söyleyişte birbirine bağlanır; ayrı yazılır.\n- **n–m:** Çember gibi kimi sözcüklerde b önünde m görülür. Sonbahar buna uymaz.'),
     ], [
       soru('"Kitabı" sözcüğünde ünsüz yumuşaması vardır.', true, 'Sözcük sonundaki "p" ünlüyle başlayan ek alınca "b"ye dönmüş.'),
       soru('Büyük ünlü uyumuna göre bir sözcükte kalın ve ince ünlüler bir arada bulunmaz.', true, 'Alıntı sözcükler bu kurala uymayabilir.'),
@@ -1318,7 +1320,7 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
       soru('"o, ö, u, ü" düz ünlülerdir.', false, 'Bunlar yuvarlak ünlüler; düz ünlüler a, e, ı, i.'),
       sikli('Hangisi sert ünsüzdür?', ['d', 'ş'], 1, '"FıSTıKÇı ŞaHaP" sert ünsüzleri sayar; d yumuşak.'),
       sikli('"Okurken" neden büyük ünlü uyumuna uymaz?', ['-ken eki uyuma girmez', 'Alıntı sözcüktür'], 0, '"Okumak" Türkçe; uyumu bozan ek.'),
-      sikli('"Kalemlik" sözcüğü kaç hecelidir?', ['4', '3'], 1, 'ka-lem-lik: üç ünlü, üç hece.'),
+      sikli('“Sevgiyle anmak” sözünde iki kelime arasında ulama olur mu?', ['Olur', 'Olmaz'], 1, 'Sevgiyle ünlüyle biter. Ulama için ilk sözcük ünsüzle bitmelidir.'),
     ], [
       {
         soru: '"Kitap → kitabı" değişimi hangi ses olayıdır?',
@@ -1375,11 +1377,11 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
       ),
       kart(
         'Unvan, akrabalık, yön adları',
-        '- **Unvan ve akrabalık adı özel adla:** büyük (Mustafa Kemal Paşa, Ayşe Teyze)\n- **Yön adı özel adın parçasıysa:** büyük (Doğu Anadolu)\n- **Yön bildirmek için:** küçük (Anadolu’nun doğusu)',
+        '- **Unvan:** Mustafa Kemal Paşa. Sıradan akrabalık adı küçük: Ayşe teyze.\n- **Yön adı özel adın parçasıysa:** büyük (Doğu Anadolu)\n- **Yön bildirmek için:** küçük (Anadolu’nun doğusu)',
       ),
       kart(
         'Tarih, gün ve ay adları',
-        '- **Belirli tarihte:** büyük harf (29 Ekim 1923 Pazartesi)\n- **Tarih belirtmeyince:** küçük harf ("Her pazartesi toplanırız.")\nRakamla tarih: 29.10.1923 ya da 29/10/1923',
+        '- **Belirli tarihte:** büyük harf (19 Mayıs 1919 Pazartesi)\n- **Tarih belirtmeyince:** küçük harf ("Her pazartesi toplanırız.")\nRakamla tarih: 29.10.1923 ya da 29/10/1923',
       ),
       kart(
         'Birleşik sözcükler',
@@ -1401,6 +1403,7 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
         'Kısaltmalar',
         '- **Büyük harfli kısaltmaya ek:** son harfin okunuşuna göre (TDK’ye, THY’de)\n- **Ölçü kısaltmaları:** nokta almaz (cm, kg).\n- **Küçük harfli kısaltmalar:** noktalı yazılır (vb., bkz., Prof.).',
       ),
+      kart('Düzeltme ve satır sonu', '- **Düzeltme:** Hâl durum, hal sebze-meyve satış yeridir.\n- **Yazıyla sayılar:** On bir, yüz yirmi ayrı yazılır.\n- **Satır sonu:** Sözcük ancak hece sınırından kısa çizgiyle ayrılır.'),
     ], [
       soru('Bağlaç olan "de" ayrı yazılır.', true, 'Cümleden çıkarıldığında anlam bozulmuyorsa bağlaçtır.'),
       soru('Soru eki olan "mi" her zaman ayrı yazılır.', true, 'Kendinden sonra gelen ekler ona bitişik yazılır.'),
@@ -1413,8 +1416,8 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
       soru('"Kaynana" ses düşmesi olduğu için bitişik yazılır.', true, 'Kayın ana.'),
       soru('Büyük harfli kısaltmalara gelen ek, kısaltmanın okunuşuna uyar.', true, 'TDK\'ye: son harf "ke" diye okunuyor.'),
       soru('"Hissetmek" ayrı yazılır.', false, 'His + etmek birleşirken ünsüz türemiş; ses olayı olduğu için bitişik.'),
-      soru('Belirli bir tarih bildiren gün ve ay adları küçük harfle başlar.', false, 'Belirli tarihte büyük harfle başlar: 29 Ekim 1923 Pazartesi.'),
-      sikli('"Masmavi" nasıl yazılır?', ['Ayrı', 'Bitişik'], 1, 'Pekiştirmeler bitişik; ikilemeler ayrı yazılır.'),
+      soru('Belirli bir tarih bildiren gün ve ay adları küçük harfle başlar.', false, 'Belirli tarihte büyük harfle başlar: 19 Mayıs 1919 Pazartesi.'),
+      sikli('“On dört” hangi biçimde yazılır?', ['Ondört', 'On dört'], 1, 'Birden çok sözcükle gösterilen sayılar ayrı yazılır.'),
       sikli('"Anadolu’nun doğusu" ifadesinde "doğu" nasıl yazılır?', ['Büyük harfle', 'Küçük harfle'], 1, 'Özel adın parçası değil, yön bildiriyor.'),
     ], [
       {
@@ -1459,7 +1462,7 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
       ),
       kart(
         'Noktalı virgül',
-        '- İçinde virgül bulunan sıralı cümleleri ayırır.\n- Aynı türden öbekleri gruplar.',
+        '- İçinde virgül bulunan sıralı cümleleri ayırır.\n- Kendi içinde virgülle ayrılmış grupları ayırır.',
       ),
       kart(
         'İki nokta',
@@ -1493,6 +1496,7 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
         'Soru ve ünlem işareti',
         '- **Soru işareti:** soru bildiren cümlenin sonuna konur.\n- **Ünlem:** coşku, korku ve seslenmeden sonra konur.\nAyraç içinde (?) bilinmezlik, (!) alay bildirir.',
       ),
+      kart('Saat, sıra ve ara söz', '- **Saat:** 16.45 örneğinde saat ile dakika arasına nokta gelir.\n- **Sıra:** 3, 5 ve 8. sıralar derken nokta yalnız son sayıya konur.\n- **Ara söz:** İki virgül ya da iki kısa çizgiyle ayrılır.'),
     ], [
       soru('Virgülün yeri cümlenin anlamını değiştirebilir.', true, '"Genç, adama baktı." ile "Genç adama baktı." aynı cümle değil.'),
       soru('İki nokta, açıklama ya da örnek verileceğinde kullanılır.', true, 'Ayrıca alıntıdan önce de konur.'),
@@ -1505,7 +1509,7 @@ export const turkce9 = program('turkce', 9, 'Sözün inceliğinden dilin zenginl
       soru('Üç nokta alıntıda atlama yapıldığını gösterebilir.', true, 'Kaba sözlerin gizlenmesi de.'),
       sikli('Bilinmeyen ya da şüpheli bir bilgiden sonra ayraç içinde hangisi konur?', ['(?)', '(!)'], 0, '(!) alay ya da küçümseme bildirir.'),
       soru('Hitap sözlerinden sonra virgül konur.', true, '"Arkadaşlar, başlıyoruz." gibi.'),
-      soru('Sayılara gelen ekler kesme işaretiyle ayrılmaz.', false, 'Ayrılır: 1923\'te, 5\'inci.'),
+      soru('“5.’inci” yazımında nokta ve kesmeyi birlikte kullanmak doğrudur.', false, '5. veya 5’inci yazılır; sıra sayısında iki gösterim birlikte kullanılmaz.'),
       soru('Eğik çizgi, yan yana yazılan dizeleri ayırmak için kullanılır.', true, 'Adres ve tarih yazımında da kullanılır.'),
       sikli('Diyalogda konuşanın sözünü başlatan işaret?', ['Kısa çizgi', 'Uzun çizgi'], 1, 'Kısa çizgi hece böler, ekleri ayırır.'),
       sikli('Tiyatroda sahne yönergesi hangi işaretle verilir?', ['Ayraç', 'Tırnak'], 0, 'Tırnak alıntıyı gösterir.'),

@@ -58,6 +58,19 @@ describe('ortak turun bitişi', () => {
     expect(kayit.son).toBeNull()
   })
 
+  it('aynı turda öneriyle eklenen süre seansa eklenir ve eski bitişte tur kapanmaz', async () => {
+    const { takip, bitenler, haberler, git } = kur()
+    vi.setSystemTime(T0 + 5 * DK)
+    takip.gorunum('K', sayac())
+    await git(10 * DK)
+    takip.gorunum('K', sayac({ toplamSn: 1800, kalanSn: 1200, baslangic: T0 + 10 * DK }))
+    await git(25 * DK)
+    expect(bitenler).toEqual([])
+    await git(30 * DK)
+    expect(bitenler).toEqual([{ baslangic: new Date(T0).toISOString(), dakika: 25 }])
+    expect(haberler).toEqual([{ mola: false, bitis: T0 + 30 * DK }])
+  })
+
   it('bitmiş tura sonradan katılan sayılmaz; geç katılana kalan süre yazılır', async () => {
     const gec = kur()
     vi.setSystemTime(T0 + 30 * DK)

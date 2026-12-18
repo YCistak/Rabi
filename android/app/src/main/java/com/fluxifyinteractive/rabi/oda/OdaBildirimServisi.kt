@@ -73,13 +73,13 @@ object OdaZili {
             PendingIntent.getActivity(baglam, BILDIRIM_ID, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
         val yapici = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(baglam, kanal) else Notification.Builder(baglam)
-        // Metin `lib/bildirim.ts` › `pomodoroPlanla` ile aynı; biri değişirse öteki de.
+        // Metin `lib/pomodoro-bildirim-metni.ts` listelerinin ilk cümlesi; biri değişirse öteki de.
         val bildirim = yapici
             .setSmallIcon(R.drawable.ic_bildirim)
             .setLargeIcon(BitmapFactory.decodeResource(baglam.resources, R.mipmap.ic_launcher))
             .setColor(Color.parseColor("#D9622F"))
             .setContentTitle(if (mola) "Mola bitti" else "Seans bitti")
-            .setContentText(if (mola) "Hazırsan bir tur daha? 🐰" else "Biraz ara ver. 🐰")
+            .setContentText(if (mola) "Hazırsan bir tur daha?" else "Kalk, biraz su iç.")
             .setAutoCancel(true)
             .apply { if (dokunma != null) setContentIntent(dokunma) }
             .build()

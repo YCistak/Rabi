@@ -36,10 +36,10 @@ final class NotificationService: UNNotificationServiceExtension {
             contentHandler(icerik)
             return
         }
-        // Metin `lib/bildirim.ts` › `pomodoroPlanla` ve `CanliSayacEklentisi` ile aynı.
+        // Metin `lib/pomodoro-bildirim-metni.ts` listelerinin ilk cümlesi; `CanliSayacEklentisi` ile aynı.
         let zil = UNMutableNotificationContent()
         zil.title = mola ? "Mola bitti" : "Seans bitti"
-        zil.body = mola ? "Hazırsan bir tur daha? 🐰" : "Biraz ara ver. 🐰"
+        zil.body = mola ? "Hazırsan bir tur daha?" : "Kalk, biraz su iç."
         zil.sound = .default
         let tetik = UNTimeIntervalNotificationTrigger(timeInterval: kalan, repeats: false)
         merkez.add(UNNotificationRequest(identifier: Self.bildirimKimligi, content: zil, trigger: tetik)) { _ in

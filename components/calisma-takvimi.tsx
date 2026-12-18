@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowDown, ArrowUp, List, Plus, Timer } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, List, Plus, Timer } from 'lucide-react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Buton, Kart } from '@/components/ui'
 import {
@@ -33,10 +33,13 @@ export function CalismaTakvimi({
   gunler,
   bugunIso,
   denemeler,
+  onTumZamanlar,
 }: {
   gunler: readonly TakvimGunu[]
   bugunIso: string
   denemeler: ReadonlyMap<string, { tur: string; net: number }>
+  /** Verilirse karta (güne basmayan her yere) dokununca tüm zamanlar açılır. */
+  onTumZamanlar?: () => void
 }) {
   const [seciliIso, setSeciliIso] = useState(bugunIso)
   const izgara = useRef<HTMLDivElement>(null)
@@ -60,10 +63,27 @@ export function CalismaTakvimi({
   return (
     <section>
       <div className="mb-2.5 flex items-baseline justify-between px-1">
-        <h2 className="text-[17px] font-extrabold">Son 5 hafta</h2>
-        {calisilan > 0 && <span className="rakam text-[13px] font-bold text-muted-foreground">{calisilan} gün çalıştın</span>}
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="text-[17px] font-extrabold whitespace-nowrap">Son 5 hafta</h2>
+          {calisilan > 0 && <span className="rakam truncate text-[13px] font-bold text-muted-foreground">{calisilan} gün çalıştın</span>}
+        </div>
+        {onTumZamanlar && (
+          <button
+            type="button"
+            onClick={onTumZamanlar}
+            className="-my-3 -mr-1 ml-auto flex shrink-0 items-center gap-0.5 px-1 py-3 text-sm font-extrabold text-primary active:opacity-70"
+          >
+            Tüm zamanlar
+            <ChevronRight size={16} strokeWidth={2.6} aria-hidden />
+          </button>
+        )}
       </div>
-      <Kart className="rounded-[22px] px-3.5 pt-3.5 pb-0">
+      <Kart
+        className="rounded-[22px] px-3.5 pt-3.5 pb-0"
+        // Güne (düğmeye) basış yalnız günü seçer; kartın geri kalanı tüm zamanları açar.
+        // Klavye ve ekran okuyucu için ayrıca yukarıdaki "Tüm zamanlar" düğmesi var.
+        onClick={onTumZamanlar ? (e) => { if (!(e.target as HTMLElement).closest('button')) onTumZamanlar() } : undefined}
+      >
         <div className="grid grid-cols-7 gap-1 text-center text-[12.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
           {GUN_KISA.map((g) => (
             <span key={g}>{g}</span>

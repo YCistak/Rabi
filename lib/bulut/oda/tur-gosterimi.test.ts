@@ -60,6 +60,7 @@ describe('kilit ekranındaki ortak sayaç', () => {
       sayac: null,
       resimler: {},
       kopuklar: {},
+      atilanlar: [],
     }
     const gorulen = new Map([['E', 'elif'], ['C', 'can']])
     expect(turdakiler(oda, 'A', gorulen).map((k) => k.ad)).toEqual(['asaf', 'mert07', 'elif'])

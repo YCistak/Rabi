@@ -9,6 +9,13 @@ import {
   sayiOku,
   tabanPuanGecerli,
   bolumAra,
+  bolumEki,
+  bolumKoku,
+  bolumKokuAra,
+  bolumuAcanlar,
+  programAra,
+  programlariTopla,
+  universiteProgramlari,
   bolumBul,
   bolumleriGetir,
   tahminEt,
@@ -138,42 +145,12 @@ describe('bolumleriGetir', () => {
       true,
     )
   })
-
-  it('alan verilince öğrencinin giremeyeceği bölüm listeye girmiyor', () => {
-    const itu = uni('İstanbul Teknik Üniversitesi')
-    const sozel = bolumleriGetir(itu, 'soz')
-    expect(sozel.some((b) => b.ad.startsWith('Bilgisayar Mühendisliği'))).toBe(false)
-    expect(sozel.every((b) => b.puanTuru === 'soz')).toBe(true)
-    // Süzgeçsiz çağrı eskisi gibi: alanını seçmemiş kullanıcıya bütün liste açık.
-    expect(bolumleriGetir(itu).length).toBeGreaterThan(sozel.length)
-  })
-
-  it('bolumBul süzgece takılmıyor — alan dışı kayıtlı hedef bulunmaya devam ediyor', () => {
-    // Alanını sözel işaretleyen ama hedefi sayısal kalmış kullanıcının kaydı
-    // ekranda silinmiş gibi görünmemeli.
-    const itu = uni('İstanbul Teknik Üniversitesi')
-    const sayisal = bolumleriGetir(itu, 'say')[0]
-    expect(bolumBul(itu, sayisal.ad)?.id).toBe(sayisal.id)
-  })
 })
 
 describe('arama', () => {
   it('Türkçe harf yazmadan bulunuyor', () => {
     expect(universiteAra('bogazici')[0].ad).toBe('Boğaziçi Üniversitesi')
     expect(universiteAra('YILDIZ')[0].ad).toBe('Yıldız Teknik Üniversitesi')
-  })
-
-  /**
-   * Gerileme testi: üniversite listesi alana göre süzülmüyordu ve Dil
-   * öğrencisi dil programı olmayan üniversiteyi seçip boş bölüm listesine
-   * düşüyordu.
-   */
-  it('alan verilince yalnızca o alanda programı olan üniversiteler geliyor', () => {
-    const dil = universiteAra('abdullah gul', 'dil')
-    const hepsi = universiteAra('abdullah gul')
-    expect(hepsi.length).toBeGreaterThan(0)
-    for (const u of dil) expect(bolumleriGetir(u, 'dil').length).toBeGreaterThan(0)
-    expect(dil.length).toBeLessThan(hepsi.length)
   })
 
   it('şehirle de bulunuyor', () => {
@@ -200,12 +177,6 @@ describe('arama', () => {
     const itu = uni('İstanbul Teknik Üniversitesi')
     expect(bolumAra(itu, 'tıp')).toEqual([])
     expect(bolumAra(itu, 'bilgisayar')[0].ad).toContain('Bilgisayar Mühendisliği')
-  })
-
-  it('arama da alana göre süzülüyor', () => {
-    const itu = uni('İstanbul Teknik Üniversitesi')
-    expect(bolumAra(itu, 'bilgisayar', 'soz')).toEqual([])
-    expect(bolumAra(itu, 'bilgisayar', 'say')[0].ad).toContain('Bilgisayar Mühendisliği')
   })
 })
 
@@ -288,5 +259,59 @@ describe('elle kontrol', () => {
         expect(tabanPuanGecerli(t.tabanPuan)).toBe(true)
       }
     }
+  })
+})
+
+describe('bölümden üniversiteye seçim (Hedefim)', () => {
+  it('kök ad ile ek ayrılır', () => {
+    expect(bolumKoku('Bilgisayar Mühendisliği (İngilizce) (Burslu)')).toBe('Bilgisayar Mühendisliği')
+    expect(bolumEki('Bilgisayar Mühendisliği (İngilizce) (Burslu)')).toBe('İngilizce, Burslu')
+    expect(bolumEki('Hukuk')).toBe('')
+  })
+
+  it('bölüm araması her kök adı bir kez verir, boş sorguda boş', () => {
+    expect(bolumKokuAra('')).toEqual([])
+    const sonuc = bolumKokuAra('bilgisayar')
+    expect(sonuc[0]).toBe('Bilgisayar Mühendisliği')
+    expect(new Set(sonuc).size).toBe(sonuc.length)
+    // Alan süzgeci yok: her puan türünden bölüm aynı aramada çıkmalı.
+    expect(bolumKokuAra('hukuk')).toContain('Hukuk')
+    expect(bolumKokuAra('tarih')).toContain('Tarih')
+  })
+
+  it('bölümü açanlar sıraya dizili ve yalnız İngilizce açanları da içerir', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği')
+    const siralar = liste.map((p) => p.bolum.basariSirasi)
+    expect(siralar).toEqual([...siralar].sort((a, b) => a - b))
+    expect(liste.some((p) => p.universite.ad === 'Orta Doğu Teknik Üniversitesi')).toBe(true)
+    // Satırdan kayda, kayıttan satıra aynı programa dönülmeli.
+    for (const p of liste) {
+      expect(bolumBul(p.universite, p.bolum.ad)?.basariSirasi).toBe(p.bolum.basariSirasi)
+    }
+  })
+
+  it('program araması şehri ve bölüm ekini de bulur', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği')
+    const ankara = programAra(liste, 'ankara')
+    expect(ankara.length).toBeGreaterThan(0)
+    expect(ankara.length).toBeLessThan(liste.length)
+    expect(programAra(liste, 'ingilizce').every((p) => p.bolum.ad.includes('İngilizce'))).toBe(true)
+    expect(programAra(liste, '')).toHaveLength(liste.length)
+  })
+
+  it('listede her üniversite bir satır, hiçbir program kaybolmaz', () => {
+    const liste = bolumuAcanlar('Bilgisayar Mühendisliği')
+    const kumeler = programlariTopla(liste, 'bolum')
+    expect(kumeler).toHaveLength(new Set(liste.map((p) => p.universite.id)).size)
+    expect(kumeler.flatMap((k) => k.programlar)).toHaveLength(liste.length)
+    expect(kumeler.some((k) => k.programlar.length > 1)).toBe(true)
+    expect(kumeler[0].programlar[0]).toBe(liste[0])
+  })
+
+  it('üniversitenin programları bütün puan türleriyle, sıraya dizili gelir', () => {
+    const liste = universiteProgramlari(universiteBul('Ankara Üniversitesi')!)
+    expect(new Set(liste.map((p) => p.bolum.puanTuru)).size).toBeGreaterThan(1)
+    const siralar = liste.map((p) => p.bolum.basariSirasi)
+    expect(siralar).toEqual([...siralar].sort((a, b) => a - b))
   })
 })

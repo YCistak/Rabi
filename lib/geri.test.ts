@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { katmanKaydet, katmanVarMi, tumKatmanlariKapat, ustKatmaniKapat } from './geri'
+import { katmanKaydet, katmanlariIzle, katmanVarMi, tumKatmanlariKapat, ustKatmaniKapat } from './geri'
 
 const temizlik: Array<() => void> = []
 afterEach(() => {
@@ -27,5 +27,19 @@ describe('tumKatmanlariKapat', () => {
     expect(ustKatmaniKapat()).toBe(true)
     expect(kapandi).toBe(1)
     expect(tumKatmanlariKapat()).toBe(0)
+  })
+})
+
+describe('tam ekran katmanlar', () => {
+  it('pencere sayısına girmez, toplam sayıya girer', () => {
+    const gorulen: Array<[number, number]> = []
+    temizlik.push(katmanlariIzle((s, p) => gorulen.push([s, p])))
+    temizlik.push(katmanKaydet(() => {}, true))
+    expect(gorulen.at(-1)).toEqual([1, 0])
+    temizlik.push(katmanKaydet(() => {}))
+    expect(gorulen.at(-1)).toEqual([2, 1])
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(gorulen.at(-1)).toEqual([0, 0])
   })
 })
