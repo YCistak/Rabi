@@ -1,14 +1,9 @@
 'use client'
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
-import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
+import { AlertCircle, Camera, Check, Info, Pencil } from 'lucide-react'
 import { Alan, BaslikSatiri, Buton, Etiket, GeriBaglami, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
-import {
-  EklemeFormu,
-  FotografDugmeleri,
-  useYanlisSoruEkleme,
-} from '@/components/yanlis-soru-ekle'
-import { useGeriKatmani } from '@/lib/geri'
+import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
 import { net, netYaz, sonucGecerliMi } from '@/lib/hesap'
 import { ALAN_KISA_ADI, secilebilirSablonlar } from '@/lib/sablonlar'
 import {
@@ -337,7 +332,7 @@ export function YeniDenemeEkrani({
   duzenlenen,
   baslangic,
   denemeSayisi,
-  setYanlisSorular,
+  yanlisSorulariKaydet,
   onKaydet,
   onSeviyeDersleriKaydet,
   onVazgec,
@@ -350,7 +345,7 @@ export function YeniDenemeEkrani({
   duzenlenen: Deneme | null
   baslangic?: DenemeBaslangici
   denemeSayisi: number
-  setYanlisSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
+  yanlisSorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
   /** "Dersleri düzenle": seçili sınıfın (11-12'de alanın) seviye tespit dersleri. */
   onSeviyeDersleriKaydet: (sinif: SeviyeSinifi, alan: PuanTuru, dersler: SablonDers[]) => void
   onKaydet: (deneme: Deneme) => boolean
@@ -534,10 +529,7 @@ export function YeniDenemeEkrani({
   */
   const [yanlisAcik, setYanlisAcik] = useState(false)
   const [eklenenYanlis, setEklenenYanlis] = useState(0)
-  const yanlisEkleme = useYanlisSoruEkleme(setYanlisSorular)
-  // Geri tuşu önce ekleme formunu, sonra katmanı kapatmalı.
-  useGeriKatmani(yanlisAcik && yanlisEkleme.bekleyen === null, () => setYanlisAcik(false))
-  useGeriKatmani(yanlisEkleme.bekleyen !== null, yanlisEkleme.vazgec)
+
 
   /*
     Şablon değişince ders listesi değişir, girişler sıfırlanır. Seviye
@@ -1015,61 +1007,15 @@ export function YeniDenemeEkrani({
       </div>
 
       {yanlisAcik && (
-        /* Katman tam ekran ve donuk: altındaki form görünür kalsaydı iki ayrı
-           "kaydet" düğmesi aynı anda ekranda olurdu. */
-        <div className="tam-katman-girisi fixed inset-0 z-50 overflow-y-auto bg-background">
-          <div className="mx-auto max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))]">
-            {yanlisEkleme.gizliGirdi}
-
-            {yanlisEkleme.bekleyen ? (
-              <EklemeFormu
-                onizleme={yanlisEkleme.bekleyen.url}
-                onKaydet={async (bilgi) => {
-                  if (await yanlisEkleme.kaydet(bilgi)) {
-                    setEklenenYanlis((n) => n + 1)
-                    // Katman kapanıyor: deneme formuna dönmek asıl iş, art
-                    // arda çekim isteyen kullanıcı düğmeye yeniden basıyor.
-                    setYanlisAcik(false)
-                  }
-                }}
-                onVazgec={yanlisEkleme.vazgec}
-                hata={yanlisEkleme.hata}
-              />
-            ) : (
-              <>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-display text-xl font-semibold tracking-tight">
-                    Yanlış soru ekle
-                  </h2>
-                  <Buton
-                    bicim="hayalet"
-                    boy="simge"
-                    onClick={() => setYanlisAcik(false)}
-                    aria-label="Kapat"
-                  >
-                    <X size={20} />
-                  </Buton>
-                </div>
-
-                <FotografDugmeleri
-                  onSec={(kaynak) => void yanlisEkleme.fotografAl(kaynak)}
-                  className="mb-3 flex gap-2"
-                />
-
-                {yanlisEkleme.hata && (
-                  <Not tur="tehlike" className="mb-3">
-                    {yanlisEkleme.hata}
-                  </Not>
-                )}
-
-                <Not>
-                  Fotoğraf Yanlış Soru Bankası'na gidiyor. Bu ekranda girdiğin doğru ve
-                  yanlış sayıları silinmiyor.
-                </Not>
-              </>
-            )}
-          </div>
-        </div>
+        <YanlisSoruEklemeKatmani
+          deneme={{ id: denemeKimligi, ad: ad.trim() || `${sablon.ad} ${denemeSayisi + 1}`, tarih: tarih || bugun() }}
+          sorulariKaydet={yanlisSorulariKaydet}
+          onKapat={() => setYanlisAcik(false)}
+          onEklendi={() => {
+            setEklenenYanlis((n) => n + 1)
+            setYanlisAcik(false)
+          }}
+        />
       )}
       </div>
     </div>

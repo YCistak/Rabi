@@ -291,7 +291,7 @@ function RabiUygulamasi() {
     ANAHTARLAR.devamsizlik,
     [],
   )
-  const [yanlisSorular, setYanlisSorular] = useYerelDepo<YanlisSoru[]>(
+  const [yanlisSorular, setYanlisSorular, , yanlisSorulariKaydet] = useYerelDepo<YanlisSoru[]>(
     ANAHTARLAR.yanlisSorular,
     [],
   )
@@ -1212,7 +1212,7 @@ function RabiUygulamasi() {
         duzenlenen={denemeFormu.duzenlenen}
         baslangic={denemeFormu.baslangic}
         denemeSayisi={gorunenDenemeler.length}
-        setYanlisSorular={setYanlisSorular}
+        yanlisSorulariKaydet={yanlisSorulariKaydet}
         onKaydet={denemeKaydet}
         onSeviyeDersleriKaydet={(sinif, alan, dersler) =>
           setSablonlar((kayitli) =>
@@ -1340,7 +1340,7 @@ function RabiUygulamasi() {
               />
             )}
             {ekran === 'yanlis-banka' && (
-              <YanlisBankaEkrani sorular={yanlisSorular} setSorular={setYanlisSorular} />
+              <YanlisBankaEkrani sorular={yanlisSorular} setSorular={setYanlisSorular} sorulariKaydet={yanlisSorulariKaydet} denemeler={denemeler} />
             )}
             {ekran === 'oyun-bankasi' && (
               <OyunBankasiEkrani
@@ -1416,6 +1416,7 @@ function RabiUygulamasi() {
                 sablonlar={sablonlar}
                 ayarlar={ayarlar}
                 hazir={anaTurda || denemelerHazir}
+                yanlisSorulariKaydet={yanlisSorulariKaydet}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
                 onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}

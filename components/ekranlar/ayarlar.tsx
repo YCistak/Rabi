@@ -46,7 +46,7 @@ import {
   resimleriIceAktar,
 } from '@/lib/resim-depo'
 import { yedekResimleriniAyir } from '@/lib/yedek-icerigi'
-import { cizimAnahtari } from '@/lib/cizim'
+import { soruResimAnahtarlari } from '@/lib/yanlis-soru-kaynak'
 import { cihazVerisiniSifirla } from '@/lib/sifirlama'
 import type { BankaKaydi } from '@/lib/oyunlar/banka'
 import type { BilinmeyenKart, KonuIlerlemeleri } from '@/lib/konu/ilerleme'
@@ -254,10 +254,7 @@ export function AyarlarEkrani({
 
   // Soru çizimleri de fotoğraf deposunda; çizimi olmayan anahtar dışa
   // aktarırken ve boyut ölçülürken sessizce atlanıyor.
-  const resimIdleri = yedeklenecek.yanlisSorular.flatMap((s) => [
-    s.resimId,
-    cizimAnahtari(s.resimId),
-  ])
+  const resimIdleri = yedeklenecek.yanlisSorular.flatMap(soruResimAnahtarlari)
 
   // Fotoğrafların toplam boyutu, kullanıcı "fotoğrafları da ekle" derken ne
   // kadar büyük bir dosya çıkacağını bilsin diye önceden ölçülüyor.
