@@ -169,6 +169,8 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
    */
   const canli = useRef(false)
   const ozetHaritasi = useRef(new Map<string, HaftalikOzet>())
+  /** İlk yüklemesi yapılan `uid:ad` (aynı profil için bir kez). */
+  const ilkYukleme = useRef<string | null>(null)
   /** Özete giren yerel kayıt değişince artar: kendi satırım yeniden hesaplansın. */
   const [yerelSurum, setYerelSurum] = useState(0)
 
@@ -235,6 +237,13 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       servis.current = null
       setKullanilabilir(false)
       setProfil(undefined)
+      // Ekran açıkken askıya alınırsa (ya da çıkışta) eski liste ve istek rozeti
+      // kalmasın; engel kalkınca her şey yeniden yüklensin.
+      setArkadaslar([])
+      setIstekler([])
+      setOzetListesi([])
+      ozetHaritasi.current = new Map()
+      ilkYukleme.current = null
       return
     }
     let iptal = false
@@ -339,7 +348,6 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   }, [kullanilabilir, uid])
 
   // Profil hazır olunca (ve hafta değişince) verileri yükle.
-  const ilkYukleme = useRef<string | null>(null)
   useEffect(() => {
     if (!kullanilabilir || !profil || !uid) return
     if (ilkYukleme.current === `${uid}:${profil.kullaniciAdi}`) return
