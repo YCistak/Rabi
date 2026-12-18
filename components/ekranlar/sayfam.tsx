@@ -11,7 +11,7 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { ChartNoAxesColumn, Check, ChevronRight, Lock, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesColumn, Check, ChevronRight, Gift, Lock, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
 import { AltPencere, KodKarti, SeriRozet } from '@/components/ekranlar/arkadaslar'
 import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
 import { CalismaTakvimi, Denemelerim } from '@/components/calisma-takvimi'
@@ -33,7 +33,9 @@ import type { Ayarlar, Deneme, Sablon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { PROFIL_RESIMLERI, profilResmiGecerli, profilResmiYolu, type ProfilResmi } from '@/lib/profil-resmi'
 import { DAVET_ODULU, davetResmiMi } from '@/lib/davet-odulu'
-import { davetResmiYereldeAcikMi } from '@/lib/sosyal-sayac'
+import { davetKoduUret, davetLinki } from '@/lib/davet-linki'
+import { linkiPaylas } from '@/lib/paylas'
+import { davetResmiYereldeAcikMi, useSosyalSayac } from '@/lib/sosyal-sayac'
 
 type Girdi = {
   /** Ayarlar'daki ad; hesap yokken kartta bu yazar. */
@@ -41,6 +43,7 @@ type Girdi = {
   /** Seçili profil resmi (`Ayarlar.profilResmi`); `null` = Rabi'nin kafası. */
   profilResmi: string | null
   onProfilResmi: (r: string | null) => void
+  onDavetKodu: (kod: string) => void
   bugunIso: string
   denemeler: Deneme[]
   sablonlar: Sablon[]
@@ -148,6 +151,7 @@ function Govde({
   onDenemeEkle,
   onDenemeAc,
   onAyarlar,
+  onDavetKodu,
   hesap,
   arkadaslar,
   buluttaki,
@@ -190,6 +194,7 @@ function Govde({
         <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={() => setDenemeYolu('sec')} />
         {arkadaslar}
         <Kart className="rounded-[22px] py-0">
+          {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <DavetSatiri kod={ayarlar.davetKodu} onKod={onDavetKodu} />}
           <Satir Simge={SlidersHorizontal} ad="Ayarlar" onClick={onAyarlar} />
         </Kart>
       </div>
@@ -437,6 +442,32 @@ function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | n
         Kapat
       </button>
     </AltPencere>
+  )
+}
+
+/** Davet linkini paylaşır; kod ilk dokunuşta üretilir. Hesap gerekmez. */
+function DavetSatiri({ kod, onKod }: { kod: string; onKod: (kod: string) => void }) {
+  const { davet } = useSosyalSayac()
+  const [bildiri, setBildiri] = useState<string | null>(null)
+  async function paylas() {
+    const k = kod || davetKoduUret()
+    if (!kod) onKod(k)
+    const r = await linkiPaylas('Rabi’ye davet', 'YKS’ye Rabi ile çalışıyorum, sen de dene:', davetLinki(k))
+    setBildiri(r === 'kopyalandi' ? 'Link kopyalandı' : r === 'hata' ? 'Paylaşılamadı' : null)
+  }
+  return (
+    <Satir
+      Simge={Gift}
+      ad="Rabi’ye davet et"
+      onClick={() => void paylas()}
+      sag={
+        (bildiri || davet > 0) && (
+          <span role="status" className="rakam shrink-0 text-[13px] font-extrabold text-muted-foreground">
+            {bildiri ?? `${davet} kişi açtı`}
+          </span>
+        )
+      }
+    />
   )
 }
 

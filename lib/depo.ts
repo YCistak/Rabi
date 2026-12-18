@@ -10,6 +10,7 @@ import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
+import { davetKoduGecerli } from './davet-linki'
 import type {
   Ayarlar,
   Deneme,
@@ -288,6 +289,7 @@ export const ANAHTARLAR = {
    * türer; yedeğe ve buluta **girmiyor**.
    */
   sosyalSayac: 'rabi-sosyal-sayac',
+  bekleyenArkadas: 'rabi-bekleyen-arkadas',
 } as const
 
 /**
@@ -435,6 +437,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   gorevHatirlatma: true,
   denemePaylas: true,
   profilResmi: null,
+  davetKodu: '',
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -548,6 +551,7 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
     // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
     profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
+    davetKodu: davetKoduGecerli(birlesik.davetKodu) ? birlesik.davetKodu : '',
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,
