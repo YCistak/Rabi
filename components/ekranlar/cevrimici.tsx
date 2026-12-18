@@ -389,7 +389,15 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
   if (!k) return null
 
   // Zorunlu ad değişimi: arkadaş katmanı kapalı olduğundan adım kendi servisiyle çalışır.
-  if (moderasyon.adDegistirmeZorunlu && !moderasyon.askida) return <ZorunluAdDegistir kimlik={kimlik} ad={ad} />
+  // Çıkış ve hesap silme burada da açık: ad seçmek istemeyen hesabını silebilmeli.
+  if (moderasyon.adDegistirmeZorunlu && !moderasyon.askida) {
+    return (
+      <div className="space-y-3">
+        <ZorunluAdDegistir kimlik={kimlik} ad={ad} />
+        <HesapIslemleri kimlik={kimlik} saglayici={k.saglayici} />
+      </div>
+    )
+  }
 
   if (ark.kullanilabilir && ark.profil === null && !profilOkunamadi(ark)) {
     return <KullaniciAdiAdimi kayitliAd={ad} mesgul={ark.mesgul} adKoy={ark.adKoy} />
@@ -436,13 +444,20 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
         {ark.bilgi && !ark.profil && <Not tur="tehlike">{ark.bilgi.metin}</Not>}
       </Kart>
 
-      <div className="space-y-1 pt-2">
-        <div role="status">
-          <Bilgi kimlik={kimlik} />
-        </div>
-        <CikisDugmesi kimlik={kimlik} />
-        <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
+      <HesapIslemleri kimlik={kimlik} saglayici={k.saglayici} />
+    </div>
+  )
+}
+
+/** Hesap ekranının en altı: işlem iletisi, çıkış ve hesabı sil. */
+function HesapIslemleri({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
+  return (
+    <div className="space-y-1 pt-2">
+      <div role="status">
+        <Bilgi kimlik={kimlik} />
       </div>
+      <CikisDugmesi kimlik={kimlik} />
+      <HesapSilme kimlik={kimlik} saglayici={saglayici} />
     </div>
   )
 }
