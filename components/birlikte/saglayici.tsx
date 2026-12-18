@@ -18,6 +18,7 @@ import { UstKart, UstKartAlani } from '@/components/ust-kart'
 import type { OdaDavetiKaydi } from '@/lib/bulut/arayuzler/oda'
 import { davetAnahtari, gosterilecekDavet, katilmaSorusu } from '@/lib/bulut/oda/davet'
 import { useOdaDavetleri, useOdaKimligi } from '@/lib/bulut/oda-davet-kolu'
+import { useModerasyon } from '@/lib/bulut/moderasyon'
 import { useOda, type OdaKolu } from '@/lib/bulut/oda-kolu'
 import { odaKomutuCoz, type OdaKomutu } from '@/lib/bulut/oda/tur-gosterimi'
 import { useUygulamaGorunur } from '@/lib/gorunurluk'
@@ -62,7 +63,9 @@ export function OdaSaglayici({
   children: ReactNode
 }) {
   const oda = useOda(onSeansBitti)
-  const kim = useOdaKimligi(acik)
+  // Askıdaki ya da yeni ad seçmesi istenen hesap odaya giremez; açık oda da kapanır.
+  const moderasyon = useModerasyon()
+  const kim = useOdaKimligi(acik && !moderasyon.cevrimiciEngelli)
   const odada = oda.faz !== 'kapali'
   const davetler = useOdaDavetleri(kim && !odada ? kim.uid : null)
   const [yanitlanan, setYanitlanan] = useState<ReadonlySet<string>>(new Set())

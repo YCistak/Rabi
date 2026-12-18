@@ -111,7 +111,7 @@ class BellekArkadas implements ArkadasServisi {
     return tamam(p ? { ...p } : null)
   }
 
-  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string, zorunluDegisim = false): Promise<Sonuc<Profil>> {
     const h = this.basla()
     if (h) return h
     const k = kullaniciAdiniDogrula(adHam)
@@ -119,8 +119,10 @@ class BellekArkadas implements ArkadasServisi {
     const simdi = this.d.saat()
     this.oku()
     const mevcut = this.d.profiller.get(this.uid)
-    if (mevcut?.kullaniciAdi === k.ad) return tamam({ ...mevcut })
-    if (mevcut) {
+    if (mevcut?.kullaniciAdi === k.ad) {
+      return zorunluDegisim ? basarisiz('gecersiz', 'Yeni bir kullanıcı adı seçmelisin.') : tamam({ ...mevcut })
+    }
+    if (mevcut && !zorunluDegisim) {
       const kalan = adDegisimiKalanMs(mevcut.adDegisim, simdi)
       if (kalan > 0) {
         const gun = Math.ceil(kalan / 86_400_000)
