@@ -116,6 +116,16 @@ export function hedefNeti(durum: NetDurumu, hedefSira: number): HedefNeti {
   return { oturumlar, ulasilir }
 }
 
+/** Bir oturumun kart değerleri; sıfır net farkı zorla bire yuvarlanmaz. */
+export function oturumCubuguDegerleri(oturum: OturumNeti, hedefeYetiyor: boolean) {
+  const simdi = Math.round(oturum.simdi)
+  const yeterli = hedefeYetiyor || oturum.eksik <= 0
+  const gereken = yeterli ? simdi : Math.round(oturum.simdi + oturum.eksik)
+  const yuzde = yeterli ? 100 : oturum.simdi <= 0 ? 0
+    : (oturum.simdi / (oturum.simdi + oturum.eksik)) * 100
+  return { simdi, gereken, eksik: gereken - simdi, yeterli, yuzde }
+}
+
 /** "TYT'ye göre"; iki oturum da varsa "TYT ve AYT'ye göre". */
 export function kapsamYaz(kapsam: Kapsam, tur: PuanTuru): string {
   if (kapsam === 'ikisi') return `TYT ve ${tur === 'dil' ? 'YDT' : 'AYT'}'ye göre`

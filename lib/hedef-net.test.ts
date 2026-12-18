@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hedefNeti, kapsamYaz, tahminiSira, type NetDurumu } from './hedef-net'
+import { hedefNeti, kapsamYaz, oturumCubuguDegerleri, tahminiSira, type NetDurumu } from './hedef-net'
 import { eksikOturumuTamamla, sinavPuani, turTestleri, type Netler } from './puan'
 import { OSYM_TEST_SORU } from './sablonlar'
 
@@ -99,5 +99,25 @@ describe('eksik oturum', () => {
     expect(kapsamYaz('ikisi', 'say')).toBe("TYT ve AYT'ye göre")
     expect(kapsamYaz('ikisi', 'dil')).toBe("TYT ve YDT'ye göre")
     expect(kapsamYaz('tyt', 'say')).toBe("TYT'ye göre")
+  })
+})
+
+describe('oturumCubuguDegerleri', () => {
+  it('TYT tam netken, AYT eksiği olsa da 121 net istemez', () => {
+    const durum: NetDurumu = {
+      ...OGRENCI,
+      netler: { ...AYT, 'tyt-turkce': 40, 'tyt-sosyal': 20, 'tyt-mat': 40, 'tyt-fen': 20 },
+    }
+    expect(tahminiSira(durum)).toBeGreaterThan(1000)
+    const [tyt, ayt] = hedefNeti(durum, 1000).oturumlar
+    expect(oturumCubuguDegerleri(tyt, false)).toEqual({
+      simdi: 120, gereken: 120, eksik: 0, yeterli: true, yuzde: 100,
+    })
+    expect(oturumCubuguDegerleri(ayt, false).eksik).toBeGreaterThan(0)
+  })
+
+  it('aynı tam sayıya yuvarlanan kesirli farkı bir nete yükseltmez', () => {
+    expect(oturumCubuguDegerleri({ ad: 'TYT', simdi: 119.75, eksik: 0.25 }, false))
+      .toMatchObject({ simdi: 120, gereken: 120, eksik: 0, yeterli: false })
   })
 })
