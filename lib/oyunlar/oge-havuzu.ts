@@ -31,6 +31,7 @@ export type OgeTuru =
   | 'belirtisizNesne'
   | 'dolayliTumlec'
   | 'zarfTumleci'
+  | 'cumleDisi'
 
 export type OgeSorusu = {
   /** Vurgulanan ögeden önceki kısım; cümle ögeyle başlıyorsa boş. */
@@ -59,13 +60,14 @@ export const OGE_ADI: Record<OgeTuru, string> = {
   belirtisizNesne: 'Belirtisiz nesne',
   dolayliTumlec: 'Dolaylı tümleç',
   zarfTumleci: 'Zarf tümleci',
+  cumleDisi: 'Cümle dışı unsur',
 }
 
 /** Tur sonunda, yanlış bilinen cümlenin altında görünen kural. */
 export const OGE_ACIKLAMASI: Record<OgeTuru, string> = {
   yuklem:
     'Cümlede iş, oluş ya da yargıyı bildiren ögedir. Önce yüklem bulunur, diğer ögeler ona sorulan sorularla çıkar.',
-  ozne: 'Yükleme “kim, ne” diye sorulunca çıkan, işi yapan ya da olan ögedir.',
+  ozne: 'Yüklemin bildirdiği işi yapan veya yargıya konu olan ögedir. Edilgende işi yapan değil, işten etkilenen sözde özne olabilir.',
   belirtiliNesne:
     'Yükleme “neyi, kimi” sorusunun cevabıdır; belirtme eki (-ı, -i, -u, -ü) alır.',
   belirtisizNesne:
@@ -73,7 +75,8 @@ export const OGE_ACIKLAMASI: Record<OgeTuru, string> = {
   dolayliTumlec:
     'Yükleme “nereye, nerede, nereden” diye sorulunca çıkar; yönelme (-e), bulunma (-de) ya da çıkma (-den) eki alır.',
   zarfTumleci:
-    'Yüklemi “nasıl, ne zaman, ne kadar, niçin” yönüyle tamamlar; hâl eki almaz.',
+    'Yüklemi “nasıl, ne zaman, ne kadar, niçin” yönüyle tamamlar. Ögeyi ekine değil, cümledeki görevine göre değerlendir. Yeni sorularda sınıflandırması tartışmalı kullanımlar ölçülmez.',
+  cumleDisi: 'Bağımsız hitap ve ünlemler yüklemin ögesi değildir. Bunları özne ya da nesne sayma.',
 }
 
 /** Havuzu okunur tutmak için: bir ögeye ait bütün cümleler tek yerde. */
@@ -552,6 +555,24 @@ export const OGE_HAVUZU: readonly OgeSorusu[] = [
     ['Bu haberi ', 'yeni', ' duydum.'],
     ['Odayı ', 'tertemiz', ' toplamış.'],
     ['Adam ', 'derin derin', ' iç çekti.'],
+  ]),
+  ...grup('cumleDisi', 'orta', [
+    ['', 'Sevgili yolcular', ', son istasyona yaklaşıyoruz.'],
+    ['', 'Eyvah', ', anahtarımı içeride unuttum!'],
+    ['', 'Arkadaşlar', ', herkes sırayla konuşsun.'],
+    ['', 'Dinleyiciler', ', birazdan kayda başlayacağız.'],
+    ['', 'Aman', ', çocuklar merdivende koşmasın!'],
+    ['', 'Öğrenciler', ', dosyalarınızı teslim edin.'],
+  ]),
+  ...grup('ozne', 'zor', [
+    ['', 'Dün akşam kıyıda bulunan iki eski kürek', ' müzeye taşındı.'],
+    ['', 'Okulun avlusuna geçen hafta dikilen badem ağacı', ' sonunda çiçek açtı.'],
+    ['', 'Bu masanın altına saklanan küçük kedi', ' biraz önce dışarı çıktı.'],
+  ]),
+  ...grup('yuklem', 'zor', [
+    ['Görevli, yeni gelenlerin listesini ', 'gözden geçirdi', '.'],
+    ['Toplantıdan önce Esra’nın tek isteği ', 'ekiple yeniden konuşmaktı', '.'],
+    ['Bütün gün yorulan ekip, sonunda ', 'rahat bir nefes aldı', '.'],
   ]),
 ] as const
 

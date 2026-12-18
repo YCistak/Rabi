@@ -51,10 +51,13 @@ export function useAsagiKaydirKapat(onKapat: () => void) {
       surukleniyor = false
       fark = 0
       const hedef = olay.target instanceof HTMLElement ? olay.target : null
-      // Sürgüler ve yazı alanları kendi hareketlerini kullanıyor.
+      // Sürgüler ve yazı alanları kendi hareketlerini kullanıyor. Engel yalnız
+      // bu sayfanın içindeyse sayılır: sohbetin görünüm seçicisi, sohbeti
+      // durduran `data-surukleme-yok` zeminin içinde açılan ayrı bir alt sayfa.
+      const engel = hedef?.closest('input, textarea, [data-surukleme-yok]')
       aday =
         olay.touches.length === 1 &&
-        !hedef?.closest('input, textarea, [data-surukleme-yok]') &&
+        !(engel && kutu.contains(engel)) &&
         ustteMi(olay.target)
       baslangicY = olay.touches[0]?.clientY ?? 0
       baslangicZamani = performance.now()

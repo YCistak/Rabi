@@ -10,6 +10,12 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-hesap-kenar: var(--hesap-kenar);
+  --color-google-zemin: var(--google-zemin);
+  --color-google-kenar: var(--google-kenar);
+  --color-google-yazi: var(--google-yazi);
+  --color-apple-zemin: var(--apple-zemin);
+  --color-apple-yazi: var(--apple-yazi);
   --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -139,6 +145,9 @@
   /* Kartlar tasarımda çerçeveyle değil gölgeyle ayrılıyor: kırık beyaz
      zeminin üstünde yüzen beyaz yüzeyler. */
   --shadow-kart: 0 6px 20px rgba(90, 60, 35, 0.07);
+  /* Ana sayfanın üç kartı (telefon): ince çerçeve ve dolgun gölge. */
+  --kenar-ana-kart: #e6ded6;
+  --shadow-ana-kart: 0 4px 14px rgba(90, 60, 35, 0.1);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -229,6 +238,15 @@ body {
   --secili-kenar: transparent;
   --muted-foreground: #6b6764;
   --border: #eae9e6;
+  --hesap-kenar: #858585;
+  /* Giriş düğmeleri: Google ve Apple marka kuralları, temayı izleyen iki takım
+     (bkz. components/giris-dugmeleri.tsx). Google açık: beyaz / #747775 / #1F1F1F;
+     Apple açık: siyah zemin, beyaz logo ve yazı. */
+  --google-zemin: #ffffff;
+  --google-kenar: #747775;
+  --google-yazi: #1f1f1f;
+  --apple-zemin: #000000;
+  --apple-yazi: #ffffff;
   /* Rabi'nin konuşma balonu (Yeni deneme › Dersleri düzenle). Açıkta kart
      gibi beyaz ve kenarlı: turuncumsu `--primary-soft` sayfada sırıtıyordu.
      Koyuda sıcak kahve, kenarsız. */
@@ -287,6 +305,35 @@ body {
   */
   --ters: #1b1a19;
   --ters-yazi: #f8f8f7;
+  /* Sayfam'daki çalışma takvimi: az, orta, çok soru ve üstündeki yazı. */
+  --takvim-1: #eba27a;
+  --takvim-2: #dc7743;
+  --takvim-3: #a8401a;
+  --takvim-yazi: #1b1a19;
+  --takvim-3-yazi: #ffffff;
+  --deneme-cizgi: #f0b697;
+  /* Arkadaş kartında arkadaşın çubukları (yanında seninkiler turuncu). */
+  --karsilastirma-onun: #57514c;
+  /*
+    "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`): arka planlar ve
+    Rabi'nin süslü balonları.
+  */
+  --sohbet-bahce: #f9f8f6;
+  --sohbet-bahce-desen: rgb(27 26 25 / 0.07);
+  --sohbet-defter: #fcfcfa;
+  --sohbet-defter-cizgi: rgb(39 91 145 / 0.09);
+  --sohbet-havuc-balon: #fde6d6;
+  --sohbet-havuc-kenar: #f3b48f;
+  --sohbet-yaprak-balon: #e7f2df;
+  --sohbet-yaprak-kenar: #a9cf98;
+  --sohbet-yaprak: #4f8a3f;
+  --sohbet-not-balon: #fff3b8;
+  --sohbet-not-kenar: #ecd77a;
+  --sohbet-bant: rgb(217 98 47 / 0.28);
+  /* Öğrencinin turuncu balonu: beyaz yazıyla ≥ 4,5 olan en canlı turuncu.
+     `--primary-parlak` (3,7) gövde yazısında okunmuyordu, `--primary-derin`
+     Tuğla balonuyla karışıyordu. */
+  --sohbet-turuncu-balon: #c4501f;
   /*
     Soru Bankası karalamasının mürekkepleri. Tuval `var()` çözemediği için
     çizerken bu değerler okunuyor (`--murekkep-<ad>`). Koyu temada kurşun açık
@@ -519,6 +566,21 @@ body {
   --gorev-kahve: #8a5a3f;
   --gorev-gri: #5d6470;
 
+  /* Görevin dolgusu: üstünde beyaz yazı duruyor (ana sayfadaki kutucuklar).
+     Koyu temada `--gorev-*` yazı için açılıyor, dolgu iki temada da aynı. */
+  --gorev-turuncu-dolgu: #b3491f;
+  --gorev-kirmizi-dolgu: #b23b2b;
+  --gorev-gul-dolgu: #b03a5b;
+  --gorev-mor-dolgu: #6b5ca5;
+  --gorev-lacivert-dolgu: #4a5789;
+  --gorev-mavi-dolgu: #2f6291;
+  --gorev-deniz-dolgu: #3a7480;
+  --gorev-yesil-dolgu: #4f7a4a;
+  --gorev-zeytin-dolgu: #5c7c26;
+  --gorev-hardal-dolgu: #946d20;
+  --gorev-kahve-dolgu: #8a5a3f;
+  --gorev-gri-dolgu: #5d6470;
+
   /* Maskot artık bir görsel (`public/tavsan-yuz.png`); boyanacak bir çizim
      kalmadığı için maskot renk değişkenleri kaldırıldı. */
 
@@ -555,6 +617,13 @@ body {
   --secili-kenar: rgb(255 240 225 / 0.1);
   --muted-foreground: #ab9f94;
   --border: #3a322b;
+  --hesap-kenar: #858585;
+  /* Google koyu: #131314 / #8E918F / #E3E3E3; Apple koyuda ters: beyaz zemin, siyah logo ve yazı. */
+  --google-zemin: #131314;
+  --google-kenar: #8e918f;
+  --google-yazi: #e3e3e3;
+  --apple-zemin: #ffffff;
+  --apple-yazi: #000000;
   --rabi-balon: #3b2519;
   --rabi-balon-kenar: transparent;
   --input: #3a322b;
@@ -584,6 +653,27 @@ body {
   /* Ters balon koyu zeminde açık: tersine çevrilmiş yüzey yine ters kalır. */
   --ters: #f2ebe4;
   --ters-yazi: #1a1612;
+  /* Koyu zeminde yoğun gün parlar, az çalışılan gün zemine yaklaşır. */
+  --takvim-1: #6b3d27;
+  --takvim-2: #a8502a;
+  --takvim-3: #f0935f;
+  --takvim-yazi: #ffffff;
+  --takvim-3-yazi: #1a1612;
+  --deneme-cizgi: #7d4a31;
+  --karsilastirma-onun: #b4aaa1;
+  --sohbet-bahce: #1f1a16;
+  --sohbet-bahce-desen: rgb(242 160 120 / 0.08);
+  --sohbet-defter: #201c18;
+  --sohbet-defter-cizgi: rgb(127 176 255 / 0.08);
+  --sohbet-havuc-balon: #44291b;
+  --sohbet-havuc-kenar: #7a4128;
+  --sohbet-yaprak-balon: #23301e;
+  --sohbet-yaprak-kenar: #3f5e33;
+  --sohbet-yaprak: #7fbf6a;
+  --sohbet-not-balon: #3a331a;
+  --sohbet-not-kenar: #6a5b25;
+  --sohbet-bant: rgb(242 140 98 / 0.3);
+  --sohbet-turuncu-balon: #c4501f;
   --murekkep-kursun: #ece4da;
   --murekkep-kirmizi: #ff7a66;
   --murekkep-mavi: #7fb0ff;
@@ -600,6 +690,8 @@ body {
   --kare-cizgi: rgb(255 236 214 / 0.07);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --kenar-ana-kart: #3f362e;
+  --shadow-ana-kart: 0 4px 14px rgba(0, 0, 0, 0.36);
 
   --geri-cam-zemin: rgba(45, 36, 29, 0.78);
   --geri-cam-kenar: rgba(255, 236, 216, 0.13);
@@ -2309,6 +2401,45 @@ body {
   grid-template-rows: 1fr;
 }
 
+/* Hedef seçme (`components/hedef/katla.tsx`): açılan satır kalıyor, diğerleri
+   katlanıyor. Süre oradaki `SURE` ile aynı. */
+.hedef-katla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 240ms ease;
+}
+
+.hedef-katla[data-acik='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.hedef-katla > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Açık duran kutu kesmesin: kart gölgesi kutunun dışına taşıyor. */
+.hedef-katla[data-acik='true'] > div {
+  overflow: visible;
+  /* `overflow` geçişle geciktirilemiyor; açılış süresince canlandırma kesiyor. */
+  animation: hedefKatlaKes 320ms;
+}
+
+@keyframes hedefKatlaKes {
+  from, to { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hedef-katla {
+    transition: none;
+  }
+}
+
 @media (max-height: 680px) {
   .kapanis {
     --kapanis-halka-boyu: 120px;
@@ -2567,6 +2698,16 @@ body {
   animation: altPencereGirisi 240ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
+/* Üstten inen kart (oda daveti): telefonun bildirimleri gibi ekranın üst kenarından. */
+@keyframes ustPencereGirisi {
+  from { opacity: 0; transform: translateY(-110%); }
+  to { opacity: 1; transform: none; }
+}
+
+.ust-pencere-girisi {
+  animation: ustPencereGirisi 260ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
 /* Alt sayfanın kapanışı (ders seçimi sonrası): girişin tersi, biraz hızlı. */
 @keyframes altPencereCikisi {
   from { opacity: 1; transform: none; }
@@ -2637,6 +2778,7 @@ body {
   .katman-zemin,
   .pencere-girisi,
   .alt-pencere-girisi,
+  .ust-pencere-girisi,
   .alt-pencere-cikisi,
   .katman-zemin-cikisi,
   .tam-katman-girisi,
@@ -2817,6 +2959,22 @@ body {
      Kullanıcı daha saydam istedi; 0,085'ten inceldi, seçili olduğunu artık
      merceğin parlak kenarı da söylüyor. */
   --cam-mercek: rgba(58, 38, 28, 0.055);
+  /* Arkadaki ton henüz örneklenmediyse (ilk kare) ya da örneklenemediyse camın
+     rengi; koyu temada beyaz olmamalı, süt gibi duruyordu. */
+  --cam-ton-varsayilan: 255 255 255;
+  /* Camın üst/alt ışık çizgileri ve sol üstten vuran ışık; koyu temada kısık. */
+  --cam-isik-ust: rgba(255, 255, 255, 0.55);
+  --cam-isik-alt: rgba(255, 255, 255, 0.18);
+  --cam-kenar-alt: rgba(255, 255, 255, 0.35);
+  /* Mercek (dinlenirken ve basılıyken) kenar ışıkları. */
+  --cam-mercek-isik-1: rgba(255, 255, 255, 0.85);
+  --cam-mercek-isik-2: rgba(255, 255, 255, 0.55);
+  --cam-mercek-isik-3: rgba(255, 255, 255, 0.3);
+  --cam-damla-ust: rgba(255, 255, 255, 0.34);
+  --cam-damla-kenar: rgba(255, 255, 255, 1);
+  --cam-damla-kenar-alt: rgba(255, 255, 255, 0.55);
+  --cam-damla-halka: rgba(255, 255, 255, 0.7);
+  --cam-damla-ic: rgba(255, 255, 255, 0.22);
   /* Cam koyu bir yüzeyin üstüne gelince (`data-koyu`): beyaz pus azalıyor,
      yazılar açığa dönüyor. Vurgu amberin açık hâli; koyu zeminde koyu amber
      okunmuyor. */
@@ -2846,14 +3004,14 @@ body {
     üstünde ayrı bir katman — ton tek başına camı düz bir renk levhasına
     çevirirdi. Geçiş yavaş: kaydırırken renk sıçramasın, aksın.
   */
-  background-color: rgb(var(--cam-ton, 255 255 255) / 0.38);
+  background-color: rgb(var(--cam-ton, var(--cam-ton-varsayilan)) / 0.38);
   background-image: linear-gradient(180deg, var(--cam-zemin-ust), var(--cam-zemin-alt));
   transition: background-color 450ms ease;
   -webkit-backdrop-filter: blur(26px) saturate(190%);
   backdrop-filter: blur(26px) saturate(190%);
   box-shadow:
     inset 0 1px 0 var(--cam-parlama),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 var(--cam-kenar-alt),
     0 14px 36px var(--cam-golge),
     0 2px 6px rgba(58, 38, 28, 0.12);
 }
@@ -2865,9 +3023,15 @@ body {
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(120% 90% at 18% -20%, rgba(255, 255, 255, 0.55), transparent 55%),
-    radial-gradient(90% 70% at 100% 120%, rgba(255, 255, 255, 0.18), transparent 60%);
+    radial-gradient(120% 90% at 18% -20%, var(--cam-isik-ust), transparent 55%),
+    radial-gradient(90% 70% at 100% 120%, var(--cam-isik-alt), transparent 60%);
   pointer-events: none;
+}
+/* Koyu temada bu ışık yok: koyu camın sol üstünde süt gibi beyaz bir leke
+   olarak duruyordu (kullanıcı kaldırttı, 2026-12-18). Cam, kenar ışığı ve
+   gölgesiyle yine cam. */
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu::before {
+  content: none;
 }
 
 :root[data-platform='ios'] .alt-menu[data-koyu='true'] {
@@ -2890,6 +3054,27 @@ body {
   --cam-parlama: rgba(255, 255, 255, 0.3);
   --cam-golge: rgba(0, 0, 0, 0.5);
   --cam-mercek: rgba(255, 255, 255, 0.1);
+  --cam-ton-varsayilan: 26 22 18;
+  --cam-isik-ust: rgba(255, 255, 255, 0.13);
+  --cam-isik-alt: rgba(255, 255, 255, 0.04);
+  --cam-kenar-alt: rgba(255, 255, 255, 0.06);
+  --cam-mercek-isik-1: rgba(255, 255, 255, 0.34);
+  --cam-mercek-isik-2: rgba(255, 255, 255, 0.2);
+  --cam-mercek-isik-3: rgba(255, 255, 255, 0.1);
+  --cam-damla-ust: rgba(255, 255, 255, 0.12);
+  --cam-damla-kenar: rgba(255, 255, 255, 0.45);
+  --cam-damla-kenar-alt: rgba(255, 255, 255, 0.18);
+  --cam-damla-halka: rgba(255, 255, 255, 0.28);
+  --cam-damla-ic: rgba(255, 255, 255, 0.06);
+}
+/* Arkası koyu örneklenince (`data-koyu`) açık temanın "koyu yüzey" değerleri
+   koyu temanın kendi değerlerinden daha parlaktı; koyu temada tema değerleri
+   geçerli, mercek de aynı kısıkta. */
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] {
+  background-image: linear-gradient(180deg, var(--cam-zemin-ust), var(--cam-zemin-alt));
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] .alt-menu-mercek {
+  background: var(--cam-mercek);
 }
 :root[data-tema='koyu'][data-platform='ios'] .alt-menu button {
   color: var(--cam-yazi-koyu);
@@ -2932,9 +3117,9 @@ body {
   */
   background: var(--cam-mercek);
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.3);
+    inset 0 1px 0.5px var(--cam-mercek-isik-1),
+    inset 0 0 0 0.5px var(--cam-mercek-isik-2),
+    inset 0 -1px 0.5px var(--cam-mercek-isik-3);
   /*
     Konum ve ölçek JS'ten (`mercekMotoru`, satır içi `transform`): yay
     fiziği, hıza göre jöle esnemesi, bırakışta parmağın hızı. CSS geçişi
@@ -2994,15 +3179,15 @@ body {
 }
 :root[data-platform='ios'] .alt-menu-mercek::after {
   background:
-    radial-gradient(110% 90% at 50% -5%, rgba(255, 255, 255, 0.34), transparent 58%),
+    radial-gradient(110% 90% at 50% -5%, var(--cam-damla-ust), transparent 58%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(120, 90, 70, 0.05));
   -webkit-backdrop-filter: saturate(175%) brightness(1.08);
   backdrop-filter: saturate(175%) brightness(1.08);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-    inset 0 -10px 16px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 1px var(--cam-damla-kenar),
+    inset 0 -1.5px 1px var(--cam-damla-kenar-alt),
+    inset 0 0 0 1px var(--cam-damla-halka),
+    inset 0 -10px 16px var(--cam-damla-ic),
     inset 0 8px 12px rgba(70, 45, 30, 0.07),
     0 10px 24px rgba(58, 38, 28, 0.2),
     0 2px 5px rgba(58, 38, 28, 0.1);
@@ -3013,6 +3198,46 @@ body {
   transition:
     opacity 220ms ease,
     visibility 0s;
+}
+
+/*
+  Koyu tema: mercekte ince parlak çizgi yok. Mercek kayarken `scale` ile
+  yatayda %20–50 esniyor; 0,5–1 px'lik beyaz iç çizgiler de onunla esneyip
+  kalınlaşıyor ve koyu zeminde titreşiyordu (açık temada beyaz üstünde beyaz,
+  görünmüyordu). Mercek burada dolgu ve geniş, bulanık bir iç ışıkla seçiliyor;
+  esneyince bozulacak keskin kenar kalmıyor. Dolgu tek değer (`background-color`):
+  `data-koyu` örneklemesi sayfa kaydıkça değişince mercek rengi zıplamasın.
+  Basılı damlanın beyaz parlaması ve `brightness`ı koyu zeminde bir anda
+  parlıyordu; kısıldı.
+*/
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu-mercek,
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] .alt-menu-mercek {
+  background: none;
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, 0.07),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.12);
+  backface-visibility: hidden;
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-basili] .alt-menu-mercek {
+  background-color: transparent;
+  box-shadow:
+    inset 0 2px 8px rgba(255, 255, 255, 0),
+    inset 0 0 0 0 rgba(255, 255, 255, 0),
+    inset 0 -2px 8px rgba(0, 0, 0, 0);
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu-mercek::after {
+  background:
+    radial-gradient(110% 90% at 50% -5%, rgba(255, 255, 255, 0.13), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.06));
+  -webkit-backdrop-filter: saturate(150%);
+  backdrop-filter: saturate(150%);
+  box-shadow:
+    inset 0 3px 10px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.18),
+    0 10px 24px rgba(0, 0, 0, 0.32);
+  will-change: opacity;
 }
 
 /*
@@ -3068,6 +3293,14 @@ body {
   `--ray`: rayın kapladığı genişlik (iOS'ta kapsül + kenar boşluğu, Android'de
   kenara yapışık yüzey). İçerik sağdan bu kadar içeri çekiliyor.
 */
+/* Boyu kısa telefon (iPhone SE, 360×780): ana sayfa orada da kaydırmadan sığsın. */
+@custom-variant kisa {
+  @media (max-height: 790px) {
+    &:where(:root:not([data-yerlesim='tablet']) *) {
+      @slot;
+    }
+  }
+}
 @custom-variant tablet (&:where(:root[data-yerlesim='tablet'] *));
 @custom-variant yatay (&:where(:root[data-yerlesim='tablet'][data-yon='yatay'] *));
 
@@ -3134,7 +3367,7 @@ body {
   column-span: all;
 }
 /*
-  `gap`li dikey flex yığınlar (Soru Takibi, Devamsızlık): sütun düzeni flex
+  `gap`li dikey flex yığınlar (Soru Takibi): sütun düzeni flex
   kutusunda çalışmıyor, yatayda blok oluyor; aradaki boşluk `gap` yerine
   üst boşlukla veriliyor (aynı 0,875rem).
 */
@@ -3176,6 +3409,10 @@ body {
   border-radius: 26px;
   padding-bottom: 1.5rem;
   box-shadow: 0 24px 60px rgba(27, 26, 25, 0.22);
+}
+/* Sohbetin alt çubuğu pencerenin kenarına oturur; alt dolgu altında boş şerit bırakıyordu. */
+:root[data-yerlesim='tablet'] .tablet-orta-pencere.sohbet-pencere {
+  padding-bottom: 0;
 }
 :root[data-yerlesim='tablet'] .tablet-orta-tutamac {
   display: none;
@@ -3291,26 +3528,10 @@ body {
 }
 
 /*
-  Rabi sohbeti (`components/sesli-giris.tsx`): canlı dikte balonunun sonundaki
-  yanıp sönen imleç, alt çubuktaki ses dalgası ve Rabi'nin "yazıyor" noktaları.
-  Hareket bilgi taşımıyor (metin ve süre zaten görünüyor); `prefers-reduced-motion`
-  altında hepsi durur, imleç ve çubuklar sabit kalır.
+  Rabi sohbeti (`components/sesli-giris.tsx`): alt çubuktaki ses dalgası ve
+  Rabi'nin "yazıyor" noktaları. Hareket bilgi taşımıyor (süre zaten görünüyor);
+  `prefers-reduced-motion` altında hepsi durur, çubuklar sabit kalır.
 */
-@keyframes sohbetImlec {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.sohbet-imlec {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -2px;
-  border-radius: 1px;
-  background: currentColor;
-  animation: sohbetImlec 0.85s steps(1, end) infinite;
-}
 
 @keyframes sohbetDalga {
   from { transform: scaleY(0.4); }
@@ -3330,11 +3551,120 @@ body {
   animation: sohbetNokta 1.2s ease-in-out infinite;
 }
 
+/*
+  "Rabi'ye anlat" sohbet görünümü (`lib/sohbet-gorunumu.ts`). Zemin bütün
+  pencereye verilir; başlık ve alt çubuk yarı saydam yüzeyle üstünde yüzer.
+  Desen `mask` ile çiziliyor: rengi değişkenden gelsin, iki temaya da uysun.
+*/
+.sohbet-zemin-sade {
+  background: var(--card);
+}
+.sohbet-zemin-bahce {
+  background-color: var(--sohbet-bahce);
+}
+.sohbet-zemin-bahce .sohbet-desen {
+  background-color: var(--sohbet-bahce-desen);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 32c5-4 12-4 16 0l-8 26z'/%3E%3Cpath d='M30 46l3 1M28 40l4 1'/%3E%3Cpath d='M32 30l-4-10M32 30l0-11M32 30l5-9'/%3E%3Cpath d='M92 26c6-3 12-3 18 0v22c-6-3-12-3-18 0zM110 26c6-3 12-3 18 0v22c-6-3-12-3-18 0z'/%3E%3Cpath d='M20 128l28-28 7 7-28 28h-7zM44 104l7 7'/%3E%3Cpath d='M108 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Ccircle cx='70' cy='76' r='2'/%3E%3Ccircle cx='138' cy='72' r='2'/%3E%3Ccircle cx='76' cy='138' r='2'/%3E%3Cpath d='M64 12c3 3 3 7 0 10M132 128c-4 1-7 4-7 8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 32c5-4 12-4 16 0l-8 26z'/%3E%3Cpath d='M30 46l3 1M28 40l4 1'/%3E%3Cpath d='M32 30l-4-10M32 30l0-11M32 30l5-9'/%3E%3Cpath d='M92 26c6-3 12-3 18 0v22c-6-3-12-3-18 0zM110 26c6-3 12-3 18 0v22c-6-3-12-3-18 0z'/%3E%3Cpath d='M20 128l28-28 7 7-28 28h-7zM44 104l7 7'/%3E%3Cpath d='M108 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z'/%3E%3Ccircle cx='70' cy='76' r='2'/%3E%3Ccircle cx='138' cy='72' r='2'/%3E%3Ccircle cx='76' cy='138' r='2'/%3E%3Cpath d='M64 12c3 3 3 7 0 10M132 128c-4 1-7 4-7 8'/%3E%3C/svg%3E");
+  -webkit-mask-size: 150px 150px;
+  mask-size: 150px 150px;
+}
+.sohbet-zemin-defter {
+  background-color: var(--sohbet-defter);
+  background-image:
+    linear-gradient(var(--sohbet-defter-cizgi) 1px, transparent 1px),
+    linear-gradient(90deg, var(--sohbet-defter-cizgi) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Başlık ve alt çubuğun yüzen yüzeyi: zemin altından hafifçe görünür. */
+/*
+  Önce düz `--card`: eski WebView `color-mix`i tanımıyor, kural düşünce başlık
+  ve alt çubuk tümüyle saydam kalıyordu. Bulanıklık yalnız iOS'ta: Android'de
+  kaydırırken ve canlı kart değişirken her karede yeniden bulanıklaştırma
+  takıltıyor (alt menüdeki kuralın aynısı, hareket-ve-gecisler.md).
+*/
+.sohbet-yuzey {
+  background: var(--card);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+}
+:root[data-platform='ios'] .sohbet-yuzey {
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.rabi-balon-sade {
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
+.rabi-balon-havuc {
+  background: var(--sohbet-havuc-balon);
+  border: 1.5px solid var(--sohbet-havuc-kenar);
+}
+.rabi-balon-yaprak {
+  background: var(--sohbet-yaprak-balon);
+  border: 1.5px solid var(--sohbet-yaprak-kenar);
+}
+.rabi-balon-not {
+  background: var(--sohbet-not-balon);
+  border: 1px solid var(--sohbet-not-kenar);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sohbet-imlec,
   .ses-dalga,
   .sohbet-nokta {
     animation: none;
+  }
+}
+
+/*
+  Rabi sohbeti — canlı anlama kartı (`components/canli-anlama-karti.tsx`).
+  Yalnız giriş hareketleri: yeni ders çipi aşağıdan kayıp solarak girer,
+  değişen sayı alttan çevrilir (anahtarları sayıyı taşıdığı için yalnız değişen
+  yeniden doğar). Rabi'nin pozları aynı kutuda üst üste, yalnız opaklıkla geçer:
+  konum oynamaz, zıplama yok. Dolgu `backwards`. Hareket azaltılmışsa hepsi
+  anlık (JS tarafı pozu da sabitler).
+*/
+@keyframes canliCipGiris {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.canli-cip-giris {
+  animation: canliCipGiris 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes canliSayiCevir {
+  from { opacity: 0; transform: translateY(60%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.canli-sayi-cevir {
+  animation: canliSayiCevir 260ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+/*
+  Rabi'nin canlı pozları: "önce sol, sonra gel". Giden 160 ms'de söner, gelen
+  100 ms sonra başlayıp 220 ms'de belirir; ikisi yalnız çok soluk anda üst üste
+  biner. 700 ms çapraz solmada iki pozun başı uzun süre birlikte görünüyordu.
+*/
+.canli-poz {
+  opacity: 0;
+  transition: opacity 160ms ease-in;
+}
+.canli-poz[data-gorunur] {
+  opacity: 1;
+  transition: opacity 220ms ease-out 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canli-cip-giris,
+  .canli-sayi-cevir {
+    animation: none;
+  }
+  .canli-poz,
+  .canli-poz[data-gorunur] {
+    transition: none;
   }
 }
 
@@ -3401,4 +3731,16 @@ body {
   .menu-girisi {
     animation: none;
   }
+}
+
+/*
+  Ana sayfanın telefondaki üç kartı (geri sayım, soru hedefi, görevler):
+  beyaz kart kırık beyaz zeminde gölgeyle ayrılmıyor, üçü tek kutu gibi
+  okunuyordu (kullanıcı, 2026-12-18; "Kenar çizgisi" seçildi). Tablette
+  kartlar kahramanın içinde, çerçevesiz kalır. Katmansız: `golge-kart`ın
+  gölgesini ezmesi gerekiyor.
+*/
+:root:not([data-yerlesim='tablet']) .ana-kart {
+  border: 1.5px solid var(--kenar-ana-kart);
+  box-shadow: var(--shadow-ana-kart);
 }

@@ -1,16 +1,11 @@
 'use client'
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
-import { AlertCircle, Camera, Check, Info, Pencil, X } from 'lucide-react'
-import { Alan, Buton, Etiket, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
-import {
-  EklemeFormu,
-  FotografDugmeleri,
-  useYanlisSoruEkleme,
-} from '@/components/yanlis-soru-ekle'
-import { useGeriKatmani } from '@/lib/geri'
-import { katsayiYaz, net, netYaz, sonucGecerliMi } from '@/lib/hesap'
-import { ALAN_KISA_ADI, secilebilirSablonlar, toplamSoru } from '@/lib/sablonlar'
+import { AlertCircle, Camera, Check, Info, Pencil } from 'lucide-react'
+import { Alan, BaslikSatiri, Buton, Etiket, GeriBaglami, Kart, Not, Onay, useKapatmaOnayi } from '@/components/ui'
+import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
+import { net, netYaz, sonucGecerliMi } from '@/lib/hesap'
+import { ALAN_KISA_ADI, secilebilirSablonlar } from '@/lib/sablonlar'
 import {
   alanGerekir,
   hazirSeviyeSablonu,
@@ -336,8 +331,9 @@ export function YeniDenemeEkrani({
   puanTuru,
   duzenlenen,
   baslangic,
+  okutAc = false,
   denemeSayisi,
-  setYanlisSorular,
+  yanlisSorulariKaydet,
   onKaydet,
   onSeviyeDersleriKaydet,
   onVazgec,
@@ -349,13 +345,21 @@ export function YeniDenemeEkrani({
   puanTuru: PuanTuru | null
   duzenlenen: Deneme | null
   baslangic?: DenemeBaslangici
+  /** Sayfam'daki "Okut" yolu: ilk çizimde okutma penceresi açık gelir (yalnız bir kez). */
+  okutAc?: boolean
   denemeSayisi: number
-  setYanlisSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
+  yanlisSorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
   /** "Dersleri düzenle": seçili sınıfın (11-12'de alanın) seviye tespit dersleri. */
   onSeviyeDersleriKaydet: (sinif: SeviyeSinifi, alan: PuanTuru, dersler: SablonDers[]) => void
   onKaydet: (deneme: Deneme) => boolean
   onVazgec: () => void
 }) {
+  // Okutma penceresi yalnız ilk çizimde açık gelir; şablon değişip `DenemeOkut`
+  // yeniden kurulunca (key) tekrar açılmasın.
+  const okutIlk = useRef(okutAc)
+  useEffect(() => {
+    okutIlk.current = false
+  }, [])
   /*
     Seçim listesi sınıfa ve alana göre süzülü (`secilebilirSablonlar`);
     düzenlenen deneme ise şablonunu tam listeden buluyor — 10. sınıfta
@@ -534,10 +538,7 @@ export function YeniDenemeEkrani({
   */
   const [yanlisAcik, setYanlisAcik] = useState(false)
   const [eklenenYanlis, setEklenenYanlis] = useState(0)
-  const yanlisEkleme = useYanlisSoruEkleme(setYanlisSorular)
-  // Geri tuşu önce ekleme formunu, sonra katmanı kapatmalı.
-  useGeriKatmani(yanlisAcik && yanlisEkleme.bekleyen === null, () => setYanlisAcik(false))
-  useGeriKatmani(yanlisEkleme.bekleyen !== null, yanlisEkleme.vazgec)
+
 
   /*
     Şablon değişince ders listesi değişir, girişler sıfırlanır. Seviye
@@ -688,6 +689,8 @@ export function YeniDenemeEkrani({
     else onVazgec()
   }
   useImperativeHandle(kapatmaRef, () => ({ vazgec, onayGerekli: girildi }))
+  // Başlık düğmeyi kendisi çiziyor; kabuğun yedek düğmesi formda yok.
+  const geriBaglami = { geri: vazgec, sahiplen: () => () => {} }
 
   const kaydet = () => {
     if (hataliDers || bosMu || !tarihGecerli) return
@@ -727,20 +730,16 @@ export function YeniDenemeEkrani({
   return (
     <div className="overflow-x-clip">
       {vazgecOnayi.pencere}
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            {duzenlenen ? 'Denemeyi Düzenle' : 'Yeni Deneme'}
-          </h1>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {sablon.ad} · {toplamSoru(sablon)} soru · {katsayiYaz(sablon.yanlisKatsayi)}
-          </p>
-        </div>
-        <Buton bicim="hayalet" boy="simge" onClick={vazgec} aria-label="Vazgeç">
-          <X size={20} />
-        </Buton>
-      </div>
+      {/* Denemeler ekranının başlığıyla birebir aynı (kullanıcı istedi,
+          2026-12-16): form açılınca üst kısım yerinde durur, yalnız altı
+          değişir. Geri, Vazgeç gibi girilmiş bir şey varsa soruyor. */}
+      <GeriBaglami.Provider value={geriBaglami}>
+        <BaslikSatiri arac="deneme" baslik="Denemeler" />
+      </GeriBaglami.Provider>
 
+      {/* Dolgu `backwards`: `both` kalırsa içerideki `fixed` katmanlar ekrana
+          değil bu kutuya göre konumlanır (`globals.css`, `.sayfa-girisi`). */}
+      <div className="alt-pencere-girisi" style={{ animationFillMode: 'backwards' }}>
       {!duzenlenen && (
         <div className="mb-4">
           <Etiket>Deneme türü</Etiket>
@@ -867,7 +866,7 @@ export function YeniDenemeEkrani({
         </div>
       </div>
 
-      <DenemeOkut key={sablon.id} sablon={sablon} onAktar={(okunanlar) => {
+      <DenemeOkut key={sablon.id} sablon={sablon} ilkAcik={okutIlk.current} onAktar={(okunanlar) => {
         const form = guncelOkumaFormu.current
         if (form.sablon.id !== sablon.id) return
         const aktarim = denemeOkumaAktariminiHazirla(okunanlar, form.sablon.dersler.map((d) => d.id), form.gruplar, form.toplu, form.girisler)
@@ -1017,62 +1016,17 @@ export function YeniDenemeEkrani({
       </div>
 
       {yanlisAcik && (
-        /* Katman tam ekran ve donuk: altındaki form görünür kalsaydı iki ayrı
-           "kaydet" düğmesi aynı anda ekranda olurdu. */
-        <div className="tam-katman-girisi fixed inset-0 z-50 overflow-y-auto bg-background">
-          <div className="mx-auto max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))]">
-            {yanlisEkleme.gizliGirdi}
-
-            {yanlisEkleme.bekleyen ? (
-              <EklemeFormu
-                onizleme={yanlisEkleme.bekleyen.url}
-                onKaydet={async (bilgi) => {
-                  if (await yanlisEkleme.kaydet(bilgi)) {
-                    setEklenenYanlis((n) => n + 1)
-                    // Katman kapanıyor: deneme formuna dönmek asıl iş, art
-                    // arda çekim isteyen kullanıcı düğmeye yeniden basıyor.
-                    setYanlisAcik(false)
-                  }
-                }}
-                onVazgec={yanlisEkleme.vazgec}
-                hata={yanlisEkleme.hata}
-              />
-            ) : (
-              <>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-display text-xl font-semibold tracking-tight">
-                    Yanlış soru ekle
-                  </h2>
-                  <Buton
-                    bicim="hayalet"
-                    boy="simge"
-                    onClick={() => setYanlisAcik(false)}
-                    aria-label="Kapat"
-                  >
-                    <X size={20} />
-                  </Buton>
-                </div>
-
-                <FotografDugmeleri
-                  onSec={(kaynak) => void yanlisEkleme.fotografAl(kaynak)}
-                  className="mb-3 flex gap-2"
-                />
-
-                {yanlisEkleme.hata && (
-                  <Not tur="tehlike" className="mb-3">
-                    {yanlisEkleme.hata}
-                  </Not>
-                )}
-
-                <Not>
-                  Fotoğraf Yanlış Soru Bankası'na gidiyor. Bu ekranda girdiğin doğru ve
-                  yanlış sayıları silinmiyor.
-                </Not>
-              </>
-            )}
-          </div>
-        </div>
+        <YanlisSoruEklemeKatmani
+          deneme={{ id: denemeKimligi, ad: ad.trim() || `${sablon.ad} ${denemeSayisi + 1}`, tarih: tarih || bugun() }}
+          sorulariKaydet={yanlisSorulariKaydet}
+          onKapat={() => setYanlisAcik(false)}
+          onEklendi={() => {
+            setEklenenYanlis((n) => n + 1)
+            setYanlisAcik(false)
+          }}
+        />
       )}
+      </div>
     </div>
   )
 }

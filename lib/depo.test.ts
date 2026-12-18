@@ -43,6 +43,8 @@ const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
     hatirlatmaDakikasi: 0,
     bildirimAcik: false,
     gorevHatirlatma: true,
+    denemePaylas: true,
+    profilResmi: null,
     oyunSesi: true,
     oyunMuzigi: true,
   oyunMuzikTuru: 'mod' as const,
@@ -754,4 +756,19 @@ describe('kısmi Pomodoro yedeğini denetimli geri yükleme', () => {
     }), depo)).toThrow('kota')
     expect(bellek).toEqual(onceki)
   })
+})
+
+it('yanlış sorunun iki fotoğrafını, çizimlerini ve deneme bağlantısını yedekten taşır', () => {
+  const soru = {
+    id: 's1', ders: 'Matematik', tarih: '2026-12-17', cozuldu: false,
+    resimId: 'soru', cozumResimId: 'cozum',
+    deneme: { id: 'd1', ad: 'TYT 1', tarih: '2026-12-17' },
+  }
+  const yedek = yedekOlustur({
+    ...bos, yanlisSorular: [soru],
+    resimler: { soru: 'S', cozum: 'Ç', 'soru-cizim': 'SC', 'cozum-cizim': 'ÇC' },
+  })
+  const tasinan = yedekResimleriniAyir(yedek, 'yeni')
+  expect(tasinan.yanlisSorular).toEqual([{ ...soru, resimId: 'yeni-0', cozumResimId: 'yeni-1' }])
+  expect(tasinan.resimler).toEqual({ 'yeni-0': 'S', 'yeni-1': 'Ç', 'yeni-0-cizim': 'SC', 'yeni-1-cizim': 'ÇC' })
 })

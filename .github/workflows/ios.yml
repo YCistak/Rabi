@@ -45,6 +45,11 @@ jobs:
       - name: Web'i statik olarak derle
         run: npm run build
 
+      # Xcode proje dosyası bu kaynağı bekliyor; simülatör CI yalnız derler.
+      - name: Boş Firebase derleme girdisi yaz
+        run: |
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > ios/App/App/GoogleService-Info.plist
+
       # Package.swift'i Mac'in yollarıyla yeniden yazıyor ve `public/`u
       # dolduruyor (ikisi de depoda yok ya da Windows'tan geliyor).
       - name: Capacitor senkronu

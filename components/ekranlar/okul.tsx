@@ -8,8 +8,10 @@ import {
   ILK_SINIF,
   mezunMu,
   netYaz,
+  NOT_EN_COK,
   obpSonucu,
   ORTAOGRETIM_YIL_SAYISI,
+  sayiSuz,
   yilNotuSonrasiElleObp,
   yilSayisiYaz,
   type ObpSonucu,
@@ -205,7 +207,10 @@ function YilSatiri({
         inputMode="decimal"
         value={metin}
         onChange={(e) => {
-          const temiz = e.target.value.replace(/[^0-9,.]/g, '').slice(0, 6)
+          // Sınırı aşan tuş yok sayılıyor: kayıt 100'e kırpılırken ekranda 105
+          // kalması, hesapta kullanılmayan bir sayıyı gösteriyordu.
+          const temiz = sayiSuz(e.target.value, NOT_EN_COK)
+          if (temiz === null) return
           setMetin(temiz)
           onDegis(temiz)
         }}

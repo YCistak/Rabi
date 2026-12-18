@@ -1,5 +1,7 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
+
 import { useEffect, useMemo, useState } from 'react'
 import type {
   OyunId,
@@ -15,6 +17,7 @@ import {
   dersinOyunlari,
   doluDersler,
   istatistikAl,
+  oyunBul,
   type BolumId,
   type BolumTanimi,
   type DersId,
@@ -63,7 +66,8 @@ import { AntlasmaOyunuEkrani } from '@/components/ekranlar/oyun-antlasma'
 import { KavramOyunuEkrani } from '@/components/ekranlar/oyun-kavram'
 import { AnlatimOyunuEkrani } from '@/components/ekranlar/oyun-anlatim'
 import { KokluOyunuEkrani } from '@/components/ekranlar/oyun-koklu'
-import { BiyolojiOyunuEkrani } from '@/components/ekranlar/oyun-biyoloji'
+import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
+import { CoktanSecmeliOyunEkrani } from '@/components/ekranlar/oyun-biyoloji'
 import { HucreOyunuEkrani } from '@/components/ekranlar/oyun-hucre'
 import { SiralaOyunuEkrani } from '@/components/ekranlar/oyun-sirala'
 import { TuzakOyunuEkrani } from '@/components/ekranlar/oyun-tuzak'
@@ -106,6 +110,9 @@ type Aile = { zemin: string; yazi: string; ok: string }
 const BASLIK_SATIRLARI: Record<OyunId, [string, string]> = {
   yazim: ['Yazım', 'Kuralları'],
   noktalama: ['Noktalama', 'İşaretleri'],
+  'cumle-turleri': ['Cümle', 'Türleri'],
+  fiiller: ['Fiiller', ''],
+  'isim-soylu': ['İsim Soylu', 'Sözcükler'],
   ses: ['Ses', 'Olayları'],
   oge: ['Cümlenin', 'Ögeleri'],
   soz: ['Deyimler ve', 'Atasözleri'],
@@ -147,6 +154,7 @@ export function OyunlarEkrani({
   onBankaTuruBitti,
   onGenelTestTuruBitti,
   acilacakDers,
+  haritadanOyun,
   onDersAcildi,
   onOyunAcildi,
   bildir,
@@ -172,6 +180,8 @@ export function OyunlarEkrani({
   onGenelTestTuruBitti: (dogrular: string[], yarim: boolean) => void
   /** Ana sayfadaki ders kutucuğundan gelen ders; sekme onunla açılıyor. */
   acilacakDers: DersId | null
+  /** Harita, katalog ekranını göstermeden mevcut Köklü Sayılar oyununu açar. */
+  haritadanOyun?: { oyun: OyunId; kapat: () => void }
   /** Ders açıldı — istek tüketildi, ikinci çizimde yeniden açılmasın. */
   onDersAcildi: () => void
   /** Bir oyun açıldı — ana sayfadaki kısayol sırası bunu izliyor. */
@@ -184,7 +194,7 @@ export function OyunlarEkrani({
   const [secilenDers, setSecilenDers] = useState<DersId | null>(null)
   /** Açık bölüm; null ise dersin kendi ızgarası görünüyor. */
   const [secilenBolum, setSecilenBolum] = useState<BolumId | null>(null)
-  const acikOyun = bankaTuru?.oyun ?? secilenOyun
+  const acikOyun = bankaTuru?.oyun ?? haritadanOyun?.oyun ?? secilenOyun
 
   /*
     Tur öncesi seçimler. Sahibi burası: kayda yazan ve bağlamı kuran yer tek
@@ -194,7 +204,13 @@ export function OyunlarEkrani({
     anahtar açıklamasında. Oyun başına başlangıç zorluğu da burada saklanıyordu;
     seçim kalkınca anahtarı `ESKI_ANAHTARLAR`a taşındı.
   */
-  const [mod, setMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  const [ortakMod, setOrtakMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  // Türkçe oyunları her açılışta Rahat başlar; manuel seçim diğer dersleri etkilemez.
+  const [turkceMod, setTurkceMod] = useState<OyunModu>('rahat')
+  const turkceOyunu = acikOyun !== null && oyunBul(acikOyun).ders === 'turkce'
+  const mod = turkceOyunu ? turkceMod : ortakMod
+  const setMod = turkceOyunu ? setTurkceMod : setOrtakMod
+  const [turboKayitlari, setTurboKayitlari] = useYerelDepo<OyunKayitlari>(ANAHTARLAR.dilbilgisiTurboKayitlari, {})
 
   /*
     Ana sayfadan gelen ders isteği bir kez tüketiliyor.
@@ -285,7 +301,8 @@ export function OyunlarEkrani({
     */
     if (!modKayitliMi(etkinMod(bankaTuru !== null, mod)) || yarim) return
 
-    setKayitlar((onceki) => ({
+    const setTurKayitlari = dilbilgisiOyunuMu(id) && mod === 'turbo' ? setTurboKayitlari : setKayitlar
+    setTurKayitlari((onceki) => ({
       ...onceki,
       [id]: istatistigiGuncelle(onceki[id], ozet, bugun()),
     }))
@@ -316,6 +333,7 @@ export function OyunlarEkrani({
   // Donanım geri tuşu. Oyun katmanı bunu kaydetmiyordu: oyunun içindeyken geri
   // basmak arkadaki sekmeyi değiştiriyor, oyun açık kalıyordu.
   useGeriKatmani(secilenOyun !== null && bankaTuru === null, () => setSecilenOyun(null))
+  useGeriKatmani(haritadanOyun !== undefined && bankaTuru === null, () => haritadanOyun?.kapat())
   useGeriKatmani(secilenDers !== null, () => dersiKapat())
   // Bölüm katmanı sonra açıldığı için yığında üstte kalıyor: geri tuşu önce
   // bölümü kapatıp dersin ızgarasına dönüyor.
@@ -323,6 +341,7 @@ export function OyunlarEkrani({
 
   const oyunuKapat = () => {
     if (bankaTuru !== null) onBankaTuruBitti()
+    else if (haritadanOyun) haritadanOyun.kapat()
     else setSecilenOyun(null)
   }
 
@@ -395,6 +414,7 @@ export function OyunlarEkrani({
     <GenelTestSaglayici value={bankaTuru === null ? null : { ilk: bankaTuru.ilk === true }}>
     <TurAyariSaglayici value={turAyari}>
     <div>
+      {haritadanOyun === undefined && <>
       <header className="flex items-start gap-3 px-0.5 pt-1">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
@@ -404,10 +424,10 @@ export function OyunlarEkrani({
         {/* Araçlar'daki 🧰 ile aynı kutu ve aynı hiza; başlığın sonuna yapışan
             emoji sekme değiştikçe kayıyordu, sağ üstteki kutu sabit duruyor. */}
         <span
-          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none emoji"
+          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none"
           aria-hidden
         >
-          🎮
+          <KatalogSimgesi anahtar="🎮" />
         </span>
       </header>
 
@@ -459,10 +479,10 @@ export function OyunlarEkrani({
                   )}
                 >
                   <span
-                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-yuzey-saydam text-[21px] leading-none emoji"
+                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-yuzey-saydam text-[21px] leading-none"
                     aria-hidden
                   >
-                    {ders.ikon}
+                    <KatalogSimgesi anahtar={ders.ikon} />
                   </span>
 
                   <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
@@ -477,6 +497,11 @@ export function OyunlarEkrani({
               )
             })}
           </div>
+
+          {/* Sakin bir not: yeni oyunlar geldikçe ızgara kendiliğinden büyüyor. */}
+          <p className="mt-5 px-0.5 text-center text-[12.5px] font-semibold text-muted-foreground">
+            Yakında daha fazla oyun eklenecek
+          </p>
         </>
       ) : (
         <>
@@ -542,6 +567,7 @@ export function OyunlarEkrani({
                     // yüklenseydi ilk cevabın sesi geç gelirdi. Dokunma aynı
                     // zamanda AudioContext'i açan kullanıcı etkileşimi oluyor.
                     sesleriHazirla(sesAcik)
+                    if (kart.oyun.ders === 'turkce') setTurkceMod('rahat')
                     setSecilenOyun(kart.oyun.id)
                   }}
                 />
@@ -550,6 +576,8 @@ export function OyunlarEkrani({
           </div>
         </>
       )}
+
+      </>}
 
       {(acikOyun === 'yazim' || acikOyun === 'noktalama') && (
         <YazimOyunuEkrani
@@ -731,11 +759,11 @@ export function OyunlarEkrani({
           onCik={oyunuKapat}
         />
       )}
-      {/* İki biyoloji çoktan seçmelisi aynı ekranı paylaşıyor; farkları havuz. */}
-      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma') && (
-        <BiyolojiOyunuEkrani
+      {/* Biyoloji ve dil bilgisi oyunları aynı çoktan seçmeli akışı paylaşır. */}
+      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma' || dilbilgisiOyunuMu(acikOyun)) && (
+        <CoktanSecmeliOyunEkrani
           oyunId={acikOyun}
-          istatistik={istatistikAl(kayitlar, acikOyun)}
+          istatistik={istatistikAl(dilbilgisiOyunuMu(acikOyun) && mod === 'turbo' ? turboKayitlari : kayitlar, acikOyun)}
           sesAcik={sesAcik}
           bankaSorulari={bankaSorulari}
           onTurBitti={(ozet, cevaplar, saniye, yarim) => turBitti(acikOyun, ozet, cevaplar, saniye, yarim)}
@@ -963,10 +991,10 @@ export function OyunKarti({
       )}
 
       <span
-        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none emoji"
+        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        {oyun.ikon}
+        <KatalogSimgesi anahtar={oyun.ikon} />
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
@@ -1031,10 +1059,10 @@ function BolumKarti({
       )}
     >
       <span
-        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none emoji"
+        className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        {bolum.ikon}
+        <KatalogSimgesi anahtar={bolum.ikon} />
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>

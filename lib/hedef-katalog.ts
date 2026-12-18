@@ -27,11 +27,11 @@
  */
 
 import { SON_VERI_YILI } from './puan'
-import type { PuanTuru } from './types'
 import { siralamadanPuan } from './siralama'
 import {
   UNIVERSITELER,
   sadelestir,
+  tumProgramlar,
   universiteninBolumleri,
   type Bolum,
   type Universite,
@@ -72,20 +72,11 @@ export function tahminEt(_universite: Universite, bolum: Bolum): Tahmin {
  * artık gerçek programları taşıyor: bir üniversitede listelenen her bölüm o
  * üniversitede gerçekten açık.
  *
- * `alan` verilirse liste öğrencinin **girebileceği** programlara iniyor: sözel
- * öğrenciye Bilgisayar Mühendisliği göstermek, giremeyeceği bir bölümü hedef
- * olarak kaydettirmek demek ve "hedefine ne kadar kaldı" cümlesi orada ölçtüğü
- * şeyi kaybediyor. Süzgeç isteğe bağlı çünkü alan seçmemiş kullanıcı da var
- * (`Ayarlar.puanTuru` `null` olabiliyor) ve alan dışını görmek isteyen de --
- * ekranlar süzgeci kapatan bir anahtar sunuyor.
- *
- * `bolumBul` bu süzgeci **kullanmıyor**: kayıtlı bir hedef alan dışındaysa
- * (alan sonradan değiştiyse ya da eski sürümde seçildiyse) bulunamaz olur ve
- * ekran onu silinmiş gibi gösterirdi.
+ * Alana göre süzgeç yok, bütün bölümler herkese açık (kullanıcı istedi, 2026-12-16).
+ * Alan dışı bir hedefin sırasını karşılaştırmamak Hedef Kartı'nın işi.
  */
-export function bolumleriGetir(universite: Universite, alan: PuanTuru | null = null): Bolum[] {
-  const hepsi = universiteninBolumleri(universite)
-  return alan === null ? hepsi : hepsi.filter((b) => b.puanTuru === alan)
+export function bolumleriGetir(universite: Universite): Bolum[] {
+  return universiteninBolumleri(universite)
 }
 
 /**
@@ -125,28 +116,104 @@ function sirala<T>(kayitlar: readonly T[], sorgu: string, metni: (k: T) => strin
  * gösteriyordu (kullanıcı kaldırttı). Bölüm araması bu kurala uymuyor — bir
  * üniversitenin bölümleri zaten sınırlı ve göz gezdirerek seçiliyor.
  */
-export function universiteAra(sorgu: string, alan: PuanTuru | null = null): Universite[] {
+export function universiteAra(sorgu: string): Universite[] {
   if (sadelestir(sorgu.trim()) === '') return []
-  /*
-    Alan verilmişse o alanda hiç programı olmayan üniversite listeye girmiyor.
-    Bölüm listesi alana göre süzülürken üniversite listesi süzülmüyordu: Dil
-    öğrencisi çoğu üniversiteyi seçip "alanına uyan bölüm bulamadım"
-    çıkmazına düşüyordu. Süzgecin kapısı bölümünkiyle aynı anahtar.
-  */
-  const adaylar =
-    alan === null ? UNIVERSITELER : UNIVERSITELER.filter((u) => bolumleriGetir(u, alan).length > 0)
-  return sirala(adaylar, sorgu, (u) =>
+  return sirala(UNIVERSITELER, sorgu, (u) =>
     u.tur === 'kktc' ? `${u.ad} ${u.sehir} KKTC Kıbrıs` : `${u.ad} ${u.sehir}`,
   ).slice(0, EN_COK_SONUC)
 }
 
-/** Bölüm araması — yalnızca o üniversitenin açtıkları, istenirse alana göre süzülü. */
-export function bolumAra(
-  universite: Universite,
-  sorgu: string,
-  alan: PuanTuru | null = null,
-): Bolum[] {
-  return sirala(bolumleriGetir(universite, alan), sorgu, (b) => b.ad)
+/** Bölüm araması — yalnızca o üniversitenin açtıkları. */
+export function bolumAra(universite: Universite, sorgu: string): Bolum[] {
+  return sirala(bolumleriGetir(universite), sorgu, (b) => b.ad)
+}
+
+/** Bir üniversitedeki bir program; Hedefim'in seçim listesinin satırı. */
+export type Program = { universite: Universite; bolum: Bolum }
+
+/**
+ * Bölüm adının parantezsiz hâli: "Bilgisayar Mühendisliği (İngilizce)" →
+ * "Bilgisayar Mühendisliği". Seçim listesi türleri bir arada gösteriyor; ad
+ * birebir eşleşseydi bölümü arayan öğrenci onu yalnız İngilizce açan ODTÜ ve
+ * Boğaziçi'ni hiç göremezdi.
+ */
+export function bolumKoku(ad: string): string {
+  return ad.replace(/\s*\(.*$/, '').trim()
+}
+
+/** Adın parantezdeki ekleri: "X (İngilizce) (Burslu)" → "İngilizce, Burslu". */
+export function bolumEki(ad: string): string {
+  return [...ad.matchAll(/\(([^)]*)\)/g)].map((e) => e[1]).join(', ')
+}
+
+/**
+ * Bütün katalogda bölüm araması; her kök ad bir kez, çok yerde açılan önde.
+ * Boş sorgu boş liste, gerekçesi `universiteAra`daki gibi.
+ */
+export function bolumKokuAra(sorgu: string): string[] {
+  if (sadelestir(sorgu.trim()) === '') return []
+  const sayilar = new Map<string, number>()
+  for (const { bolum } of tumProgramlar()) {
+    const kok = bolumKoku(bolum.ad)
+    sayilar.set(kok, (sayilar.get(kok) ?? 0) + 1)
+  }
+  const adlar = [...sayilar].sort((a, b) => b[1] - a[1]).map(([ad]) => ad)
+  return sirala(adlar, sorgu, (ad) => ad).slice(0, EN_COK_SONUC)
+}
+
+const sirayaGore = (a: Program, b: Program) => a.bolum.basariSirasi - b.bolum.basariSirasi
+
+/** Bu bölümü (bütün türleriyle) açan programlar, başarı sırası iyi olan önde. */
+export function bolumuAcanlar(kok: string): Program[] {
+  const aranan = sadelestir(kok)
+  return tumProgramlar()
+    .filter(({ bolum }) => sadelestir(bolumKoku(bolum.ad)) === aranan)
+    .sort(sirayaGore)
+}
+
+/** Üniversitenin programları aynı satır biçiminde, başarı sırası iyi olan önde. */
+export function universiteProgramlari(universite: Universite): Program[] {
+  return bolumleriGetir(universite)
+    .map((bolum) => ({ universite, bolum }))
+    .sort(sirayaGore)
+}
+
+export interface ProgramKumesi {
+  id: string
+  programlar: Program[]
+}
+
+/**
+ * Listede her üniversite bir satır: "(Burslu)", "(%50 İndirimli)" türleri aynı adla
+ * alt alta dizilince satırlar birbirinden ayırt edilemiyordu. Üniversitenin kendi
+ * listesinde (`'universite'`) aynı iş bölümün kök adıyla yapılır. Sıra korunur.
+ */
+export function programlariTopla(
+  programlar: readonly Program[],
+  tur: 'bolum' | 'universite',
+): ProgramKumesi[] {
+  const kumeler = new Map<string, Program[]>()
+  for (const p of programlar) {
+    const id = tur === 'bolum' ? p.universite.id : bolumKoku(p.bolum.ad)
+    const kume = kumeler.get(id)
+    if (kume) kume.push(p)
+    else kumeler.set(id, [p])
+  }
+  return [...kumeler].map(([id, liste]) => ({ id, programlar: liste }))
+}
+
+/**
+ * Program listesini üniversite, şehir ya da bölüm adıyla süzer; sıra korunur
+ * (öğrenci listeye başarı sırasına göre göz gezdiriyor).
+ */
+export function programAra(programlar: readonly Program[], sorgu: string): Program[] {
+  const aranan = sadelestir(sorgu.trim())
+  if (aranan === '') return [...programlar]
+  return programlar.filter(({ universite: u, bolum }) =>
+    sadelestir(`${u.ad} ${u.sehir} ${u.tur === 'kktc' ? 'KKTC Kıbrıs' : ''} ${bolum.ad}`).includes(
+      aranan,
+    ),
+  )
 }
 
 /**

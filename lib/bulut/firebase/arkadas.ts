@@ -1,0 +1,595 @@
+import {
+  Timestamp,
+  addDoc,
+  collection,
+  collectionGroup,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  getDocsFromServer,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+  writeBatch,
+  type DocumentData,
+} from 'firebase/firestore'
+import type {
+  ArkadasKaydi,
+  ArkadasServisi,
+  EngelKaydi,
+  GelenIstek,
+  HaftalikOzet,
+  OyunRekoru,
+  OzetGirdisi,
+  Profil,
+} from '../arayuzler/arkadas'
+import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
+import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
+import { kodNormallestir, kodUret } from '../arkadas/kod'
+import { ozetGecerliMi, ozetleriBirlestir } from '../arkadas/ozet-hesap'
+import {
+  ARKADASLAR_KOLEKSIYONU,
+  ENGELLER_KOLEKSIYONU,
+  GELEN_KOLEKSIYONU,
+  HAFTALAR_KOLEKSIYONU,
+  ISTEKLER_KOLEKSIYONU,
+  KODLAR_KOLEKSIYONU,
+  KULLANICI_ADLARI_KOLEKSIYONU,
+  LISTE_KOLEKSIYONU,
+  OZETLER_KOLEKSIYONU,
+  SIKAYETLER_KOLEKSIYONU,
+  SIKAYET_SEBEPLERI,
+  type SikayetSebebi,
+} from '../sozlesme/arkadas-yollar'
+import { denemelerOku, denemelerYaz, gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
+import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
+import { kapidanYaz } from '../silme-kapisi'
+import { firestoreAl } from './baslat'
+import { firebaseHatasiniEsle } from './hata-esle'
+import { silmeAdimi } from './silme-adimi'
+import { profilResmiBicimiGecerli } from '../../profil-resmi'
+import { davetPenceresiAcikMi } from '../../davet-odulu'
+
+/**
+ * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
+ * `sozlesme/arkadas-yollar.ts` ile `firestore.rules`ta tanımlı; Firestore
+ * tipleri (`Timestamp`, hata nesneleri) bu dosyadan dışarı çıkmaz.
+ *
+ * İki yönlü yazımlar (ad ayırma + profil, arkadaşlık kabulü, engelleme) tek
+ * `writeBatch`tir: Rules `getAfter`/`existsAfter` ile bunları birlikte arar.
+ */
+
+/** Arkadaş bağlamında hata eşleme: izin hatası "yetki" (çağıran bağlama göre metni değiştirir). */
+export function arkadasHatasiniEsle(hata: unknown): BulutHatasi {
+  if (hata instanceof BulutHatasi) return hata
+  const kod = String((hata as { code?: unknown })?.code ?? '').toLowerCase()
+  if (kod.includes('permission-denied') || kod.includes('unauthenticated')) {
+    return new BulutHatasi('yetki', 'İşlem yapılamadı. E-postanın doğrulandığından ve bağlantının olduğundan emin ol.', hata)
+  }
+  return firebaseHatasiniEsle(hata)
+}
+
+async function sarmala<T>(is: () => Promise<T>): Promise<Sonuc<T>> {
+  try {
+    return tamam(await is())
+  } catch (hata) {
+    return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+  }
+}
+
+export const ms = (z: unknown): number => (z instanceof Timestamp ? z.toMillis() : typeof (z as { toMillis?: unknown })?.toMillis === 'function' ? (z as Timestamp).toMillis() : 0)
+
+// --- DTO (saf, SDK'sız sınanabilir kısımlar) -----------------------------------
+
+/** Özetin Firestore belgesi (zaman alanları hariç). Günler tek dizge (`arkadas-dto.ts`). */
+export function ozetBelgesi(o: OzetGirdisi, kullaniciAdi: string): Record<string, unknown> {
+  return {
+    kullanici_adi: kullaniciAdi,
+    rozet_sayisi: o.rozetSayisi,
+    seri: o.seri,
+    rekorlar: o.rekorlar.map((r) => ({ o: r.oyun, d: r.dogru })),
+    gunler: gunlerYaz(o.gunler),
+    // Anahtar kapalıysa ya da deneme yoksa alan hiç yazılmaz; belge bütün
+    // olarak değiştiği için eski netler de düşer.
+    ...(o.denemeler && o.denemeler.length > 0 ? { denemeler: denemelerYaz(o.denemeler) } : {}),
+    ...(profilResmiBicimiGecerli(o.resim) ? { resim: o.resim } : {}),
+  }
+}
+
+/** Belgeden özet; `baslangicMs`/`guncellemeMs` adapter'ın zamandan çevirdiği sayılardır. */
+export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, baslangicMs: number, guncellemeMs: number): HaftalikOzet | null {
+  if (typeof d.kullanici_adi !== 'string') return null
+  const rekorlar: OyunRekoru[] = []
+  if (Array.isArray(d.rekorlar)) {
+    for (const r of d.rekorlar as Array<Record<string, unknown>>) {
+      if (typeof r?.o === 'string' && typeof r?.d === 'number') rekorlar.push({ oyun: r.o, dogru: r.d })
+    }
+  }
+  const denemeler = denemelerOku(d.denemeler)
+  return {
+    uid,
+    kullaniciAdi: d.kullanici_adi,
+    haftaKodu,
+    baslangic: baslangicMs,
+    gunler: gunlerOku(d.gunler),
+    rozetSayisi: typeof d.rozet_sayisi === 'number' ? d.rozet_sayisi : 0,
+    seri: typeof d.seri === 'number' ? d.seri : 0,
+    rekorlar,
+    ...(denemeler.length > 0 ? { denemeler } : {}),
+    ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}),
+    guncelleme: guncellemeMs,
+  }
+}
+
+/** Bu oturumda yayındaki kuralın reddettiği isteğe bağlı özet alanları. */
+export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
+
+/**
+ * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
+ * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Önce en yeni alan
+ * (resim) düşer. Düşürülen alan YALNIZ alansız yazım başarılı olursa
+ * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
+ * yazılmaya devam eder, seçim yalnız bu cihazda kalır.
+ *
+ * Alanlar düştüğü hâlde yazım yine reddedilirse sorun alanlarda değildir
+ * (ör. iOS'ta jeton yenilenirken geçici ret, eski ad önbelleği, hafta penceresi);
+ * o zaman hiçbir alan işaretlenmez ve ilk hata döner. Eskiden her `yetki`de
+ * netler oturum boyunca işaretleniyordu: tek bir geçici ret, uygulama
+ * yeniden açılana kadar arkadaşın deneme bölümünü boşaltıyordu.
+ */
+export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
+  let gonderilen = o
+  if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
+  if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
+  const dusenler: Array<keyof ReddedilenAlanlar> = []
+  let ilkHata: unknown
+  for (;;) {
+    try {
+      await yaz(gonderilen)
+      for (const a of dusenler) reddedilen[a] = true
+      return
+    } catch (hata) {
+      if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+      if (ilkHata === undefined) ilkHata = hata
+      if (gonderilen.resim !== undefined) {
+        dusenler.push('resim')
+        gonderilen = resimsiz(gonderilen)
+      } else if (gonderilen.denemeler !== undefined) {
+        dusenler.push('denemeler')
+        gonderilen = netsiz(gonderilen)
+      } else {
+        throw ilkHata
+      }
+    }
+  }
+}
+
+function resimsiz({ resim: _r, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
+}
+
+function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
+  return o
+}
+
+export function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
+  return belgedenOzet(uid, haftaKodu, d, ms(d.baslangic), ms(d.guncelleme))
+}
+
+export function profilDto(uid: string, d: DocumentData): Profil | null {
+  if (typeof d.kullanici_adi !== 'string' || typeof d.kod !== 'string') return null
+  const olusturma = ms(d.olusturma)
+  return {
+    uid,
+    kullaniciAdi: d.kullanici_adi,
+    kod: d.kod,
+    adDegisim: ms(d.ad_degisim),
+    ...(olusturma > 0 ? { olusturma } : {}),
+    ...(typeof d.davet_eden === 'string' && d.davet_eden !== '' ? { davetEden: d.davet_eden } : {}),
+  }
+}
+
+/** Gelen istek belgesi → kayıt. */
+export function istekDto(uid: string, d: DocumentData): GelenIstek {
+  return { uid, kullaniciAdi: String(d.gonderen_adi ?? ''), zaman: ms(d.olusturma), ...(d.davet === true ? { davet: true } : {}) }
+}
+
+/** Listedeki bağ belgesi → kayıt (`davet` yalnız kural korumalı `true` ise). */
+export function arkadasDto(uid: string, d: DocumentData): ArkadasKaydi {
+  return { uid, kullaniciAdi: String(d.ad ?? ''), zaman: ms(d.olusturma), ...(d.davet === true ? { davet: true } : {}) }
+}
+
+// --- Servis ---------------------------------------------------------------------
+
+class FirestoreArkadas implements ArkadasServisi {
+  private profilOnbellegi: Profil | null = null
+  /**
+   * Yayındaki kurallar `denemeler` alanını henüz tanımıyorsa (eski kural) bütün
+   * özet yazımı reddedilir. Bir kez reddedilince bu oturumda alan gönderilmez:
+   * haftalık özet eskisi gibi yazılmaya devam eder.
+   */
+  private readonly reddedilen: ReddedilenAlanlar = { denemeler: false, resim: false }
+
+  constructor(
+    private readonly uid: string,
+    private readonly dogrulanmis: () => boolean,
+    private readonly secenek: ArkadasSecenegi = {},
+  ) {}
+
+  private db() {
+    return firestoreAl()
+  }
+  private kapi(dogrulamaGerek = true): Sonuc<never> | null {
+    if (dogrulamaGerek && !this.dogrulanmis()) {
+      return basarisiz('dogrulanmamis', 'Arkadaşlık özellikleri için e-postanı doğrulaman gerekiyor.')
+    }
+    return null
+  }
+  private profilRef(uid = this.uid) {
+    return doc(this.db(), KULLANICILAR_KOLEKSIYONU, uid)
+  }
+  private listeRef(ana: string, uid: string, diger: string) {
+    return doc(this.db(), ana, uid, LISTE_KOLEKSIYONU, diger)
+  }
+  private istekRef(hedef: string, gonderen: string) {
+    return doc(this.db(), ISTEKLER_KOLEKSIYONU, hedef, GELEN_KOLEKSIYONU, gonderen)
+  }
+
+  /**
+   * Profilin davet alanları ham hâliyle: ad değişikliği profili bütün olarak
+   * yazar, `olusturma` (Timestamp) ve `davet_eden` aynen geri yazılmalı
+   * (kural ikisinin de değişmesine izin vermez).
+   */
+  private profilDavetAlanlari: Record<string, unknown> = {}
+
+  private async kendiProfil(): Promise<Sonuc<Profil | null>> {
+    if (this.profilOnbellegi) return tamam(this.profilOnbellegi)
+    return sarmala(async () => {
+      const s = await getDoc(this.profilRef())
+      const d = s.exists() ? s.data() : null
+      const p = d ? profilDto(this.uid, d) : null
+      this.profilOnbellegi = p
+      this.profilDavetAlanlari = {}
+      if (d && d.olusturma !== undefined) this.profilDavetAlanlari.olusturma = d.olusturma
+      if (d && typeof d.davet_eden === 'string') this.profilDavetAlanlari.davet_eden = d.davet_eden
+      return p
+    })
+  }
+
+  profilOku(): Promise<Sonuc<Profil | null>> {
+    this.profilOnbellegi = null
+    return this.kendiProfil()
+  }
+
+  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    const k = kullaniciAdiniDogrula(adHam)
+    if (!k.tamam) return basarisiz('gecersiz', k.mesaj)
+    const m = await this.profilOku()
+    if (!m.tamam) return m
+    const mevcut = m.deger
+    if (mevcut?.kullaniciAdi === k.ad) return tamam(mevcut)
+    if (mevcut) {
+      const kalan = adDegisimiKalanMs(mevcut.adDegisim, Date.now())
+      if (kalan > 0) {
+        const gun = Math.ceil(kalan / 86_400_000)
+        return basarisiz('adBeklemede', `Adını yakın zamanda değiştirdin. ${gun} gün sonra tekrar değiştirebilirsin.`)
+      }
+    }
+    const alinmis = () => basarisiz<Profil>('adAlinmis', 'Bu kullanıcı adı alınmış. Başka bir ad dene.')
+
+    try {
+      let kod = mevcut?.kod
+      if (!kod) {
+        // Boş bir kod bul (okuma serbest, tek belge); çakışma çok nadir.
+        for (let i = 0; i < 4 && !kod; i++) {
+          const aday = kodUret()
+          if (!(await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, aday))).exists()) kod = aday
+        }
+        if (!kod) return basarisiz('bilinmeyen', 'Arkadaş kodu üretilemedi. Tekrar dene.')
+      }
+      const b = writeBatch(this.db())
+      b.set(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, k.ad), { uid: this.uid, olusturma: serverTimestamp() })
+      if (mevcut) b.delete(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, mevcut.kullaniciAdi))
+      else b.set(doc(this.db(), KODLAR_KOLEKSIYONU, kod), { uid: this.uid, olusturma: serverTimestamp() })
+      b.set(this.profilRef(), {
+        kullanici_adi: k.ad,
+        kod,
+        ad_degisim: serverTimestamp(),
+        sema_surumu: 1,
+        // Yeni profil: açılış anı (davet penceresi, `lib/davet-odulu.ts`). Ad değişince aynen korunur.
+        ...(mevcut ? this.profilDavetAlanlari : { olusturma: serverTimestamp() }),
+      })
+      await b.commit()
+    } catch (hata) {
+      const e = arkadasHatasiniEsle(hata)
+      // Doğrulama ve bekleme ön kontrollerden geçti: izin hatası = ad başkasında (ya da yarışta kapıldı).
+      if (e.kod === 'yetki') return alinmis()
+      return { tamam: false, hata: e }
+    }
+    return this.profilOku().then((p) => (p.tamam && p.deger ? tamam(p.deger) : basarisiz('bilinmeyen', 'Profil okunamadı. Tekrar dene.')))
+  }
+
+  async kodum(): Promise<Sonuc<string>> {
+    const p = await this.kendiProfil()
+    if (!p.tamam) return p
+    return p.deger ? tamam(p.deger.kod) : basarisiz('bulunamadi', 'Önce bir kullanıcı adı seç.')
+  }
+
+  async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    const kod = kodNormallestir(kodHam)
+    if (!kod) return basarisiz('gecersiz', 'Kod 8 karakter olmalı (ör. ABCD-2345).')
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    const ben = m.deger
+    if (!ben) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    const yok = () => basarisiz<void>('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
+    try {
+      const k = await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, kod))
+      const hedef = k.exists() ? (k.data().uid as unknown) : null
+      if (typeof hedef !== 'string') return yok()
+      if (hedef === this.uid) return basarisiz('gecersiz', 'Bu senin kendi kodun.')
+      if ((await getDoc(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, hedef))).exists()) {
+        return basarisiz('zatenVar', 'Bu kişiyle zaten arkadaşsınız.')
+      }
+      if ((await getDoc(this.istekRef(hedef, this.uid))).exists()) return basarisiz('zatenVar', 'Bu kişiye zaten istek gönderdin.')
+      if ((await getDoc(this.istekRef(this.uid, hedef))).exists()) {
+        return basarisiz('zatenVar', 'Bu kişi sana zaten istek göndermiş. İstekler bölümünden kabul edebilirsin.')
+      }
+      const istek = { gonderen_adi: ben.kullaniciAdi, olusturma: serverTimestamp() }
+      // Davet: yeni hesap (pencere içinde, henüz kimse yazılmamış) ilk kullandığı
+      // kodun sahibini profiline aynı yazımda bir kez yazar; istek `davet` taşır.
+      // Kural eskiyse ya da reddederse istek davetsiz gönderilir.
+      let davetYazildi = false
+      if (!ben.davetEden && davetPenceresiAcikMi(ben.olusturma, Date.now())) {
+        try {
+          const b = writeBatch(this.db())
+          b.set(this.istekRef(hedef, this.uid), { ...istek, davet: true })
+          b.update(this.profilRef(), { davet_eden: hedef })
+          await b.commit()
+          davetYazildi = true
+        } catch (hata) {
+          if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+        }
+      }
+      if (davetYazildi) {
+        this.profilOnbellegi = { ...ben, davetEden: hedef }
+        this.profilDavetAlanlari = { ...this.profilDavetAlanlari, davet_eden: hedef }
+      } else {
+        try {
+          await setDoc(this.istekRef(hedef, this.uid), istek)
+        } catch (hata) {
+          // Engel (iki yönde de), silinmiş hesap: hangisi olduğu belli edilmez.
+          if (arkadasHatasiniEsle(hata).kod === 'yetki') return yok()
+          throw hata
+        }
+      }
+      // Yazım sunucuda onaylandı: alıcıya anlık bildirim (beklenmez, hata yutulur).
+      this.secenek.istekGonderildi?.(hedef)
+      return tamamBos()
+    } catch (hata) {
+      return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+    }
+  }
+
+  gelenIstekler(): Promise<Sonuc<GelenIstek[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU))
+      return s.docs
+        .map((d) => istekDto(d.id, d.data()))
+        .filter((i) => i.kullaniciAdi !== '')
+        .sort((a, b) => b.zaman - a.zaman)
+    })
+  }
+
+  async istegiYanitla(uid: string, kabul: boolean): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    if (!kabul) return sarmala(() => deleteDoc(this.istekRef(this.uid, uid)))
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    const ben = m.deger
+    if (!ben) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    try {
+      const s = await getDoc(this.istekRef(this.uid, uid))
+      if (!s.exists()) return basarisiz('bulunamadi', 'İstek bulunamadı (geri çekilmiş olabilir).')
+      const gonderenAdi = String(s.data().gonderen_adi ?? '')
+      const kabulEt = (davet: boolean) => {
+        const b = writeBatch(this.db())
+        // Davetli istekte benim tarafımdaki bağ işaretlenir (kural, gönderenin `davet_eden`i ben miyim diye bakar).
+        b.set(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid), { ad: gonderenAdi, olusturma: serverTimestamp(), ...(davet ? { davet: true } : {}) })
+        b.set(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid), { ad: ben.kullaniciAdi, olusturma: serverTimestamp() })
+        b.delete(this.istekRef(this.uid, uid))
+        return b.commit()
+      }
+      try {
+        const davet = s.data().davet === true
+        try {
+          await kabulEt(davet)
+        } catch (hata) {
+          // Eski kural ya da geçersiz işaret: arkadaşlık davetsiz kurulsun.
+          if (!davet || arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+          await kabulEt(false)
+        }
+      } catch (hata) {
+        if (arkadasHatasiniEsle(hata).kod === 'yetki') {
+          return basarisiz('yetki', 'İstek kabul edilemedi: engel, silinmiş hesap ya da ad değişikliği olabilir. İsteği reddedip yeniden iste.')
+        }
+        throw hata
+      }
+      return tamamBos()
+    } catch (hata) {
+      return { tamam: false, hata: arkadasHatasiniEsle(hata) }
+    }
+  }
+
+  arkadaslar(): Promise<Sonuc<ArkadasKaydi[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      return s.docs
+        .map((d) => arkadasDto(d.id, d.data()))
+        .sort((a, b) => a.kullaniciAdi.localeCompare(b.kullaniciAdi, 'tr'))
+    })
+  }
+
+  arkadasiCikar(uid: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const b = writeBatch(this.db())
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid))
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid))
+      await b.commit()
+    })
+  }
+
+  engelle(uid: string, kullaniciAdi: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    if (uid === this.uid) return Promise.resolve(basarisiz('gecersiz', 'Kendini engelleyemezsin.'))
+    return sarmala(async () => {
+      const b = writeBatch(this.db())
+      b.set(this.listeRef(ENGELLER_KOLEKSIYONU, this.uid, uid), { ad: kullaniciAdi, olusturma: serverTimestamp() })
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid))
+      b.delete(this.listeRef(ARKADASLAR_KOLEKSIYONU, uid, this.uid))
+      b.delete(this.istekRef(this.uid, uid))
+      b.delete(this.istekRef(uid, this.uid))
+      await b.commit()
+    })
+  }
+
+  engeliKaldir(uid: string): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(() => deleteDoc(this.listeRef(ENGELLER_KOLEKSIYONU, this.uid, uid)))
+  }
+
+  engellenenler(): Promise<Sonuc<EngelKaydi[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const s = await getDocs(collection(this.db(), ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      return s.docs.map((d) => ({ uid: d.id, kullaniciAdi: String(d.data().ad ?? ''), zaman: ms(d.data().olusturma) }))
+    })
+  }
+
+  sikayetEt(uid: string, sebep: SikayetSebebi): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    if (uid === this.uid || !(SIKAYET_SEBEPLERI as readonly string[]).includes(sebep)) {
+      return Promise.resolve(basarisiz('gecersiz', 'Şikâyet gönderilemedi.'))
+    }
+    return sarmala(async () => {
+      await addDoc(collection(this.db(), SIKAYETLER_KOLEKSIYONU), { kimden: this.uid, hedef: uid, sebep, zaman: serverTimestamp() })
+    })
+  }
+
+  async ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    if (o.uid !== this.uid || !ozetGecerliMi(o)) return basarisiz('gecersiz', 'Özet geçersiz.')
+    const m = await this.kendiProfil()
+    if (!m.tamam) return m
+    if (!m.deger) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
+    const ad = m.deger.kullaniciAdi
+    return kapidanYaz(this.uid, () => sarmala(async () => {
+      const ref = doc(this.db(), OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU, o.haftaKodu)
+      const eskiBelge = await getDoc(ref)
+      let eski: OzetGirdisi | null = null
+      if (eskiBelge.exists()) {
+        const e = belgedenOzetTam(this.uid, o.haftaKodu, eskiBelge.data())
+        if (e) eski = { uid: e.uid, haftaKodu: e.haftaKodu, baslangic: e.baslangic, gunler: e.gunler, rozetSayisi: e.rozetSayisi, seri: e.seri, rekorlar: e.rekorlar }
+      }
+      const birlesik = ozetleriBirlestir(eski, o)
+      const yaz = (x: OzetGirdisi) =>
+        setDoc(ref, {
+          ...ozetBelgesi(x, ad),
+          baslangic: Timestamp.fromMillis(o.baslangic),
+          guncelleme: serverTimestamp(),
+        })
+      await alanDurerekYaz(birlesik, yaz, this.reddedilen)
+    }))
+  }
+
+  siralamaOku(haftaKodu: string, uidler: string[]): Promise<Sonuc<HaftalikOzet[]>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const sonuc = await Promise.all(
+        uidler.map(async (u) => {
+          try {
+            const s = await getDoc(doc(this.db(), OZETLER_KOLEKSIYONU, u, HAFTALAR_KOLEKSIYONU, haftaKodu))
+            return s.exists() ? belgedenOzetTam(u, haftaKodu, s.data()) : null
+          } catch (hata) {
+            // Arkadaşlığı koparmış ya da engelle kapanmış belge: listede görünmez.
+            if (arkadasHatasiniEsle(hata).kod === 'yetki') return null
+            throw hata
+          }
+        }),
+      )
+      return sonuc.filter((o): o is HaftalikOzet => o !== null)
+    })
+  }
+
+  async hesapVerisiniSil(): Promise<Sonuc<void>> {
+    return sarmala(async () => {
+      const db = this.db()
+      const sil = async (refler: Array<ReturnType<typeof doc>>) => {
+        for (let i = 0; i < refler.length; i += 400) {
+          const b = writeBatch(db)
+          for (const r of refler.slice(i, i + 400)) b.delete(r)
+          await silmeAdimi(b.commit())
+        }
+      }
+      // Okumalar sunucudan: bağlantı yokken boş önbellek "silinecek bir şey yok" sanılmasın.
+      const profil = await silmeAdimi(getDocFromServer(this.profilRef()))
+      const ozetler = await silmeAdimi(getDocsFromServer(collection(db, OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU)))
+      await sil(ozetler.docs.map((d) => d.ref))
+      // Karşı taraftaki bağ da silinir (iki taraf da silebilir).
+      const arkadaslar = await silmeAdimi(getDocsFromServer(collection(db, ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU)))
+      await sil([...arkadaslar.docs.map((d) => d.ref), ...arkadaslar.docs.map((d) => this.listeRef(ARKADASLAR_KOLEKSIYONU, d.id, this.uid))])
+      const engeller = await silmeAdimi(getDocsFromServer(collection(db, ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU)))
+      await sil(engeller.docs.map((d) => d.ref))
+      const gelen = await silmeAdimi(getDocsFromServer(collection(db, ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU)))
+      await sil(gelen.docs.map((d) => d.ref))
+      if (profil.exists()) {
+        const p = profilDto(this.uid, profil.data())
+        // Giden (başkalarına gönderilmiş, bekleyen) istekler: istekler/{hedef}/gelen/{ben}.
+        // Hedefler bilinmediği için koleksiyon grubu sorgusu; kural ve dizin konsolda
+        // yayımlanmamışsa bu adım sessizce atlanır (hesap silme engellenmez).
+        if (p) {
+          try {
+            const giden = await silmeAdimi(getDocsFromServer(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi))))
+            await sil(giden.docs.filter((d) => d.id === this.uid).map((d) => d.ref))
+          } catch {
+            // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
+          }
+        }
+        const refler = [this.profilRef()]
+        if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), doc(db, KODLAR_KOLEKSIYONU, p.kod))
+        await sil(refler)
+      }
+      this.profilOnbellegi = null
+    })
+  }
+}
+
+export type ArkadasSecenegi = {
+  /** İstek belgesi yazılınca çağrılır (anlık bildirim, `kablolama.ts`). */
+  istekGonderildi?: (hedef: string) => void
+}
+
+/** `dogrulanmis`: Rules `dogrulanmis()` ile aynı (e-posta doğrulanmış ya da Google/Apple). */
+export function firebaseArkadasOlustur(uid: string, dogrulanmis: () => boolean, secenek: ArkadasSecenegi = {}): ArkadasServisi {
+  return new FirestoreArkadas(uid, dogrulanmis, secenek)
+}

@@ -1,11 +1,15 @@
 'use client'
 
+import { mevcutSoruResimleri } from './yanlis-soru-kaynak'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { TANITIM_TERCIH_ANAHTARI } from './tanitim-tercih'
+import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
+import { profilResmiBicimiGecerli } from './profil-resmi'
 import type {
   Ayarlar,
   Deneme,
@@ -37,6 +41,7 @@ import { sablonGruplari, TOPLU_GRUPLAR, topluGecerliMi } from './toplu-grup'
 import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
+import { tytSorusuMu } from './oyunlar/tyt-soru'
 import { yeniId } from './utils'
 import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
@@ -62,6 +67,7 @@ import { okumaGecmisiniCoz, type OkumaSeansi } from './konu/okuma-suresi'
 import { kaydiCoz } from './soru-bankasi/mantik'
 import { testleriCoz } from './soru-bankasi/testler'
 import type { SoruBankasiKaydi } from './soru-bankasi/tip'
+import { depoDegisti } from './bulut/senkron/olay'
 
 export const ANAHTARLAR = {
   okunanYeniliklerSurumu: 'rabi-okunan-yenilikler-surumu',
@@ -79,6 +85,7 @@ export const ANAHTARLAR = {
   oyunGecmisi: 'rabi-oyun-gecmisi',
   /** Oyun başına yakın zamanda sorulan soru kimlikleri (`lib/oyunlar/gecmis.ts`). */
   soruGecmisi: 'rabi-soru-gecmisi',
+  tytIlerleme: 'rabi-tyt-ilerleme',
   /** Oyun Bankası — mini oyunlarda karıştırılan sorular. */
   oyunBankasi: 'rabi-oyun-bankasi',
   /**
@@ -111,6 +118,17 @@ export const ANAHTARLAR = {
    * gizli olup olmadığı. Yedeğe **girmiyor**: veri değil, bu cihazdaki görünüm.
    */
   soruBankasiTercihi: 'rabi-soru-bankasi-tercih',
+  /**
+   * "Rabi'ye anlat" sohbetinin arka planı ve balon biçimleri
+   * (`lib/sohbet-gorunumu.ts`, okurken `sohbetGorunumunuCoz`). Yedeğe
+   * **girmiyor**: veri değil, bu cihazdaki görünüm.
+   */
+  sohbetGorunumu: 'rabi-sohbet-gorunumu',
+  /**
+   * Ana sayfadaki "Bugün ne çözdün?" kartında en son görünen tavşanın sırası
+   * (`lib/anlat-pozu.ts`). Yedeğe **girmiyor**: veri değil.
+   */
+  anlatPozu: 'rabi-anlat-pozu',
   /**
    * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
    * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
@@ -206,6 +224,13 @@ export const ANAHTARLAR = {
    */
   bildirimIzni: 'rabi-bildirim-izni',
   /**
+   * Arkadaşlar ekranındaki "bildirimlere izin ver" kartının "Şimdi değil" kaydı
+   * (`{ erteleMs }`: bu zamana kadar gösterilmez).
+   *
+   * Yedeğe **girmiyor**: işletim sisteminin bildirim izni cihaza özgü.
+   */
+  arkadasBildirimKarti: 'rabi-arkadas-bildirim-karti',
+  /**
    * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
    *
    * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına
@@ -238,8 +263,31 @@ export const ANAHTARLAR = {
    * "Turbo sevdim" diyen kullanıcı bunu her oyunda yeniden seçmemeli.
    */
   oyunModu: 'rabi-oyun-modu',
+  // İki şıklı Turbo rekorları normal dört şıklı rekorlardan ayrı, cihazda tutulur.
+  dilbilgisiTurboKayitlari: 'rabi-dilbilgisi-turbo-kayitlari',
   ayarlar: 'rabi-ayarlar',
   sonBildirim: 'rabi-son-bildirim',
+  /**
+   * Çevrimiçi yedeğin senkron durumu: hangi belge hangi sürümde gönderildi,
+   * günlük yazma sayacı, kota duraklaması (`lib/bulut/senkron/durum.ts`).
+   * Yedeğe **girmiyor**: bu cihazın kuyruğu, veri değil. Yalnız bulut bayrağı
+   * açık derlemede ve giriş + rıza sonrasında yazılır.
+   */
+  bulutSenkron: 'rabi-bulut-senkron',
+  /**
+   * Soru Bankası günlük sayacı: tarih → o gün ilk kez cevaplanan soru
+   * (`lib/bulut/arkadas/soru-sayaci.ts`). Soru Bankası kaydı tarih tutmadığı
+   * için yalnız arkadaş özeti bunu okur. Yalnız bulut bayrağı açık derlemede
+   * yazılır. Yedeğe ve buluta **girmiyor**: cihaza özgü, özet belgesi
+   * başka cihazın sayısıyla `max` alınarak birleşir.
+   */
+  soruSayaci: 'rabi-soru-sayaci',
+  /**
+   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
+   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
+   * türer; yedeğe ve buluta **girmiyor**.
+   */
+  sosyalSayac: 'rabi-sosyal-sayac',
 } as const
 
 /**
@@ -385,6 +433,8 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   hatirlatmaDakikasi: 0,
   bildirimAcik: false,
   gorevHatirlatma: true,
+  denemePaylas: true,
+  profilResmi: null,
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -493,6 +543,11 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Alan gelmeden önceki kurulumlarda yok: varsayılan açık, yalnızca açıkça
     // kapatılmışsa kapalı.
     gorevHatirlatma: birlesik.gorevHatirlatma !== false,
+    // Alan Sayfam'la geldi: eski kurulumda yok, yalnız açıkça kapatılmışsa kapalı.
+    denemePaylas: birlesik.denemePaylas !== false,
+    // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
+    // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
+    profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,
@@ -520,7 +575,11 @@ function yaz<T>(anahtar: string, deger: T) {
     localStorage.setItem(anahtar, JSON.stringify(deger))
   } catch {
     // kota dolu / gizli sekme — sessizce geç, uygulama çalışmaya devam etsin
+    return
   }
+  // Bulut yedeğine tek temas noktası (plan §8.4). Bayrak kapalı derlemede
+  // gövdesi boş; açıkken yalnız "bu anahtar değişti" der, bulutu beklemez.
+  depoDegisti(anahtar)
 }
 
 /**
@@ -599,6 +658,7 @@ export function paylasilanDepoyuGuncelle<T>(
   if (deger === onceki) return { deger, degisti: false }
   try {
     localStorage.setItem(anahtar, JSON.stringify(deger))
+    depoDegisti(anahtar)
     return { deger, degisti: true }
   } catch {
     return { deger: onceki, degisti: false }
@@ -902,6 +962,9 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       if (typeof k?.id !== 'string') return false
       const s = k.soru as BankaSorusu | undefined
       if (!s) return false
+      if ((s.oyun === 'yazim' || s.oyun === 'noktalama') && s.tyt !== undefined) {
+        return tytSorusuMu(s.tyt) && s.dogru === s.tyt.dogru && s.yanlis === s.tyt.metin
+      }
       if (s.oyun === 'yazim') return typeof s.dogru === 'string' && typeof s.yanlis === 'string'
       if (s.oyun === 'noktalama')
         return (
@@ -966,6 +1029,14 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
           s.sayi > 1 &&
           !Number.isInteger(Math.sqrt(s.sayi))
         )
+      if (s.oyun === 'cumle-turleri' || s.oyun === 'fiiller' || s.oyun === 'isim-soylu') {
+        const soru = s.dilbilgisi
+        const dolu = (deger: unknown) => typeof deger === 'string' && deger.trim().length > 0
+        return !!soru && [soru.soru, soru.dogru, soru.aciklama].every(dolu) &&
+          (soru.zorluk === 'kolay' || soru.zorluk === 'orta' || soru.zorluk === 'zor') &&
+          Array.isArray(soru.celdiriciler) && soru.celdiriciler.length === 3 &&
+          soru.celdiriciler.every(dolu) && new Set([soru.dogru, ...soru.celdiriciler]).size === 4
+      }
       // Şıklar kayıttan yeniden kuruluyor; eksik çeldirici üç şıklı bir soru
       // demek olurdu.
       if (s.oyun === 'ortak' || s.oyun === 'siniflandirma')
@@ -1088,7 +1159,13 @@ export function yedegiUygula(
   yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
   yazim(
     ANAHTARLAR.yanlisSorular,
-    yedek.yanlisSorular.filter((s) => gelenResimler.has(s.resimId)),
+    yedek.yanlisSorular.flatMap((s) => {
+      if (!s) return []
+      const kalan = mevcutSoruResimleri(s, (id) => gelenResimler.has(id))
+      if (!kalan) return []
+      const { cozumResimId: _cozum, yalnizCozum: _yalniz, ...diger } = s
+      return [{ ...diger, ...kalan }]
+    }),
   )
 }
 /** Başarısız yazımı gizleme; önceki değerleri mümkünse geri yükle. */
@@ -1129,7 +1206,7 @@ export function yedegiDenetimliUygula(
 /** Geri yüklemede elenen yanlış soru sayısı — kullanıcıya söylemek için. */
 export function elenenSoruSayisi(yedek: Yedek): number {
   const gelen = new Set(Object.keys(yedek.resimler ?? {}))
-  return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
+  return yedek.yanlisSorular.filter((s) => !s || !mevcutSoruResimleri(s, (id) => gelen.has(id))).length
 }
 
 /** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */
@@ -1143,7 +1220,7 @@ export function veriSilmeIsleminiHazirla(
     içinde tanımlı; burada
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
-  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI]
+  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis', HATIRLATMA_ANAHTARI]
   const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)

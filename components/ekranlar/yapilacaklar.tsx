@@ -632,7 +632,7 @@ function EylemSatiri({
  * çerçeveyle işaretleniyor: pasif bir düğmenin yanında sebebi yazmayan ekran
  * kullanıcıyı formda kilitler (AGENTS.md, "Boş kutuyla ilerlenmiyor").
  */
-function EklemeSayfasi({
+export function EklemeSayfasi({
   duzenlenen,
   gunEtiketi,
   onKapat,

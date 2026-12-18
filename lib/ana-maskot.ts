@@ -13,7 +13,6 @@
  * 1. Pomodoro çalışma turu işliyor → laptopta çalışan. Kullanıcı şu an tam
  *    olarak bunu yapıyor; başka her bilgiden daha taze.
  * 2. Pomodoro molası işliyor → kahve içen.
- * 3. Devamsızlık hakkı aşıldı → üzgün.
  * 4. Sınav günü → bağdaş kurmuş, sakin. `gunun-hali.ts` o gün soru sayısından
  *    bağımsız olarak "dinlen" diyor; tavşan da çalışmıyor.
  * 5. Aylık özet açılmayı bekliyor → megafonla konuşan. Açılış gününde, özet
@@ -73,7 +72,6 @@ export type AnaMaskotGirdisi = {
   kalanGun: number
   /** İşleyen bir Pomodoro aşaması; duraklatılmışsa ya da yoksa null. */
   pomodoro: PomodoroHali
-  devamsizlikAsildi: boolean
   /** Aylık özet açılmayı bekliyor (açılış günü, henüz açılmadı). */
   ozetHazir: boolean
   /** En yeni denemenin tarihi; hiç deneme yoksa null. */
@@ -93,7 +91,6 @@ export type AnaMaskotGirdisi = {
 export type MaskotKurali =
   | 'pomodoro'
   | 'mola'
-  | 'devamsizlik'
   | 'sinav-gunu'
   | 'ozet'
   | 'deneme'
@@ -186,9 +183,6 @@ export function anaMaskot(g: AnaMaskotGirdisi): AnaMaskot {
   }
   if (g.pomodoro === 'mola') {
     return { kural: 'mola', poz: 'kahveli', durum: 'normal', etiket: 'molada, kahvesini içiyor' }
-  }
-  if (g.devamsizlikAsildi) {
-    return { kural: 'devamsizlik', poz: 'uzgun', durum: 'uzgun', etiket: 'üzgün, devamsızlık hakkın aşıldı' }
   }
   if (g.kalanGun === 0) {
     return { kural: 'sinav-gunu', poz: 'bagdas', durum: 'normal', etiket: 'sınav günü, sakin' }

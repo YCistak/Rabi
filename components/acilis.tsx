@@ -30,7 +30,6 @@ import { cn } from '@/lib/utils'
  * böylece görünmüyor; farklı olsaydı açılışta bir renk sıçraması olurdu.
  * Hepsini birlikte değiştir. Tema ilk karede `layout.tsx` betiğinde çözülüyor.
  */
-const ZEMIN = 'var(--background)'
 
 /**
  * Ekranın ömrü (ms) — tasarımın kendi süresi.
@@ -213,10 +212,9 @@ export function Acilis({ onBitti }: { onBitti: () => void }) {
       // kullanıcı daha uygulamayı görmeden sekme değiştirirdi. `touch-none`,
       // aynı şeyi kaydırma/yakınlaştırma için yapıyor.
       className={cn(
-        'acilis-katman fixed inset-0 z-[60] touch-none overflow-hidden select-none',
+        'acilis-katman fixed inset-0 z-[60] touch-none overflow-hidden bg-background select-none',
         !basladi && 'acilis-bekliyor',
       )}
-      style={{ backgroundColor: ZEMIN }}
       // Ekranın ömrünü bitiren olay katmanın kendi sönüşünün bitişi. Makaraların
       // olayları da buraya kabarıyor; hedef ve ad denetimi onları eliyor.
       onAnimationEnd={(olay) => {
@@ -293,7 +291,7 @@ export const GECIS_SOLMA_SURESI = 420
  * anda ortaya ışınlanıp sol üste kayıyor" diye okundu — hazırlanıyor
  * ekranında tavşan ortada değil, belirdiği yer ondan kopuktu — ve kullanıcı
  * uçuş yerine solma istedi (iOS ve Android). Örtü ekranın zemin rengi
- * (`ZEMIN`), yani geçiş bir renk sıçraması değil, kurulumun yumuşakça ana
+ * olduğu için geçiş bir renk sıçraması değil, kurulumun yumuşakça ana
  * sayfaya dönüşmesi. Ana sayfanın maskotu bu sırada gizli değil: örtü
  * sönerken yerinde beliriyor.
  *
@@ -302,9 +300,8 @@ export const GECIS_SOLMA_SURESI = 420
 export function KurulumGecisi({ soluyor }: { soluyor: boolean }) {
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-[60]"
+      className="pointer-events-none fixed inset-0 z-[60] bg-background"
       style={{
-        backgroundColor: ZEMIN,
         opacity: soluyor ? 0 : 1,
         transition: `opacity ${GECIS_SOLMA_SURESI}ms ease-out`,
       }}

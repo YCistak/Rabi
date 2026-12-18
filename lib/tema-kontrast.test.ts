@@ -66,6 +66,14 @@ const CIFTLER: [string, string, number][] = [
   [BEYAZ, '--success-dolu', 4.5],
   [BEYAZ, '--danger-dolu', 4.5],
   [BEYAZ, '--warning-dolu', 3],
+  // "Rabi'ye anlat" sohbet görünümü: Rabi balonlarında yazı ve saat.
+  ...['--muted', '--sohbet-havuc-balon', '--sohbet-yaprak-balon', '--sohbet-not-balon'].flatMap(
+    (balon): [string, string, number][] => [
+      ['--foreground', balon, 4.5],
+      ['--muted-foreground', balon, 4.5],
+    ],
+  ),
+  [BEYAZ, '--sohbet-turuncu-balon', 4.5],
   ...DERSLER.flatMap((d): [string, string, number][] => [
     [`--konu-${d}-koyu`, `--konu-${d}`, 4.5],
     [`--konu-${d}-koyu`, '--card', 4.5],
@@ -76,6 +84,7 @@ const CIFTLER: [string, string, number][] = [
   ...AILELER.map((a): [string, string, number] => [`--${a}-koyu`, `--${a}`, 3]),
   ...AYARLAR.map((a): [string, string, number] => [`--ayar-${a}-koyu`, `--ayar-${a}`, 4.5]),
   ...GOREVLER.map((g): [string, string, number] => [`--gorev-${g}`, '--card', 4.5]),
+  ...GOREVLER.map((g): [string, string, number] => [BEYAZ, `--gorev-${g}-dolgu`, 4.5]),
   // Soru Bankası karalaması: mürekkep sayfa zemininde ve kartta (şık) okunmalı.
   // Vurgulayıcı yazı değil, yazının arkasındaki yarı saydam zemin: aşağıda ayrı ölçülür.
   ...['kursun', 'kirmizi', 'mavi', 'yesil'].flatMap((m): [string, string, number][] => [

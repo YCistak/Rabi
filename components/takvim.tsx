@@ -46,7 +46,7 @@ type GunSecimi = {
   bugunIso: string
   isaretler: Map<string, GunIsareti>
   /**
-   * Bu günden sonrası seçilemez. Soru Takibi ve Devamsızlık `bugunIso` veriyor:
+   * Bu günden sonrası seçilemez. Soru Takibi `bugunIso` veriyor:
    * olmamış bir güne kayıt girilemez.
    */
   enGecIso?: string

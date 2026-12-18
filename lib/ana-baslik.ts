@@ -63,8 +63,6 @@ function kuralCumlesi(maskot: AnaMaskot, g: AnaMaskotGirdisi, b: Baglam): string
         'Moladasın; biraz dinlen, sonra kaldığın yerden devam.',
         'Mola zamanı; su iç, gözlerini dinlendir.',
       ])
-    case 'devamsizlik':
-      return 'Devamsızlık sınırını aştın; kalan okul günlerini kaçırmamaya çalış.'
     case 'sinav-gunu':
       return sinavCumlesi(b)
     case 'ozet':

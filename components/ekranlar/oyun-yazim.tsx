@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
-import { Check, X } from 'lucide-react'
+import { ANAHTARLAR, usePaylasilanYerelDepo } from '@/lib/depo'
+import { TYT_YAZIM_VERI } from '@/lib/oyunlar/tyt-yazim-veri'
+import { TYT_NOKTALAMA_VERI } from '@/lib/oyunlar/tyt-noktalama-veri'
+import {
+  satirdanTyt, tytIlerle, tytSirasi, tytSorusuMu, tytUstalik, type TytIlerleme,
+} from '@/lib/oyunlar/tyt-soru'
 import type { OyunIstatistigi } from '@/lib/types'
 import type { YazimKurali, YazimSorusu } from '@/lib/oyunlar/yazim-havuzu'
 import { KURAL_ACIKLAMASI, KURAL_ADI } from '@/lib/oyunlar/yazim-havuzu'
@@ -14,9 +19,8 @@ import {
   type NoktalamaKurali,
 } from '@/lib/oyunlar/noktalama-havuzu'
 import {
-  havuzlariSec,
+  tytdenSoru,
   turHazirla,
-  type Havuzlar,
   type OyunSorusu,
   type Sik,
   type SoruIcerigi,
@@ -34,27 +38,22 @@ import {
   bankaKimligi,
   noktalamadanBanka,
   yazimdanBanka,
+  tytdenBanka,
   type BankaCevabi,
   type BankaKaydi,
 } from '@/lib/oyunlar/banka'
 import {
   elerMi,
-  type Zorluk as ZorlukSeviyesi,
   soruSuresi,
-  zorluktaSuz,
-  akisUret,
-  akisUzunlugu,
-  tekAkis,
-  type SoruAkisi,
 } from '@/lib/oyunlar/ritim'
-import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
+import { modKayitliMi, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useTurSayaci } from '@/lib/oyunlar/tur-sayaci'
-import { useEtkinMod, useUyarlananZorluk } from '@/components/tur-ayari-baglami'
+import { useEtkinMod } from '@/components/tur-ayari-baglami'
 import type { BildirimKolu } from '@/components/hata-bildir'
 import { oyunBul } from '@/lib/oyunlar/tanim'
 import { oyunSesiCal } from '@/lib/oyunlar/oyun-sesi'
 import { useGeriKatmani } from '@/lib/geri'
-import { cn } from '@/lib/utils'
+import { bugun, cn } from '@/lib/utils'
 import { Rabi, type MaskotDurumu } from '@/components/maskot/rabi'
 import { OyunSikki, sikHali } from '@/components/oyun-sikki'
 import {
@@ -98,18 +97,29 @@ type Sonuc = { ozet: TurOzeti<SoruIcerigi>; paslar: boolean[]; yeniRekor: boolea
 /** Bu ekranı paylaşan iki oyun; kimlik aynı zamanda sorulan soru türü. */
 type YaziOyunu = 'yazim' | 'noktalama'
 
+const TYT = {
+  yazim: TYT_YAZIM_VERI.map(satirdanTyt),
+  noktalama: TYT_NOKTALAMA_VERI.map(satirdanTyt),
+}
+const BOS_ILERLEME: TytIlerleme = {}
+
 /**
  * Banka kayıtlarından tur havuzları.
  *
  * Kayıt ekranda göstermek için gereken her şeyi taşıyor, tek eksik oyunun
  * beklediği biçim. Açık oyunun dışındaki kayıtlar eleniyor.
  */
-function bankaHavuzlari(kayitlar: readonly BankaKaydi[], oyunId: YaziOyunu): Havuzlar {
+function bankadanTur(kayitlar: readonly BankaKaydi[], oyunId: YaziOyunu): OyunSorusu[] {
+  const tyt: OyunSorusu[] = []
   const yazim: YazimSorusu[] = []
   const noktalama: NoktalamaSorusu[] = []
 
   for (const kayit of kayitlar) {
     if (kayit.soru.oyun !== oyunId) continue
+    if (kayit.soru.tyt !== undefined) {
+      if (tytSorusuMu(kayit.soru.tyt)) tyt.push(tytdenSoru(oyunId, kayit.soru.tyt))
+      continue
+    }
     if (kayit.soru.oyun === 'noktalama') {
       noktalama.push({
         cumle: kayit.soru.yanlis,
@@ -131,37 +141,16 @@ function bankaHavuzlari(kayitlar: readonly BankaKaydi[], oyunId: YaziOyunu): Hav
     }
   }
 
-  return { yazim, noktalama }
-}
-
-/** Açık oyunun havuzunu tek bir zorluğa indirir; öteki türün havuzu boş. */
-function zorluktaHavuz(oyunId: YaziOyunu, zorluk: ZorlukSeviyesi): Havuzlar {
-  const tumu = havuzlariSec([oyunId])
-  return {
-    yazim: zorluktaSuz(tumu.yazim, zorluk),
-    noktalama: zorluktaSuz(tumu.noktalama, zorluk),
-  }
+  return [...tyt, ...turHazirla({ yazim, noktalama })]
 }
 
 /** Cevabı bankanın anladığı biçime çevirir. */
 function bankayaCevir(icerik: SoruIcerigi) {
+  if (icerik.tur === 'tyt') return tytdenBanka(icerik.oyun, icerik.soru)
   return icerik.tur === 'yazim' ? yazimdanBanka(icerik.soru) : noktalamadanBanka(icerik.soru)
 }
 
-/**
- * Yazım Ustası ve Noktalama İşaretleri — iki mini oyun, tek ekran.
- *
- * Yazım Ustası'nda iki yazılıştan doğrusu seçiliyor, Noktalama'da cümlede
- * yanlış kullanılmış işaret bulunuyor. Bir süre tek oyundular ve sorular
- * harmanlanıyordu; ayrıldılar ama ekran ortak kaldı — kabuk, sayaç, şık ve tur
- * sonu ikisinde birebir aynı, farkı `soru.tur` zaten çiziyor. Kopyalansaydı
- * iki ekran zamanla birbirinden ayrışırdı.
- *
- * Oynarken kelimenin **kuralı yazılmıyor**. Yazılıyordu ve cevabı ele veriyordu:
- * "Bitişik yazılır" notunun altında biri ayrı biri bitişik iki şık varsa okumaya
- * bile gerek kalmıyordu. Kural, tur bitince yanlışların listesinde çıkıyor —
- * öğretmesi gereken yer orası.
- */
+// İki oyunda da yeni TYT havuzu kullanılır; eski banka kayıtları çözülebilir.
 export function YazimOyunuEkrani({
   oyunId,
   istatistik,
@@ -196,20 +185,20 @@ export function YazimOyunuEkrani({
   const [asama, setAsama] = useState<Asama>('tanitim')
   const [yardimAcik, setYardimAcik] = useState(false)
 
-  const [sorular, setSorular] = useState<SoruAkisi<OyunSorusu>>(tekAkis([]))
+  const [sorular, setSorular] = useState<OyunSorusu[]>([])
   const [sira, setSira] = useState(0)
   const [cevaplar, setCevaplar] = useState<Cevap<SoruIcerigi>[]>([])
   const [geriBildirim, setGeriBildirim] = useState<GeriBildirim | null>(null)
   /** Turu ne bitirdi — tur sonu ekranı süreyi ve yanlışı ayrı söylüyor. */
   const [elendi, setElendi] = useState<Eleme>(false)
 
-  /*
-    Zorluk seçilmiyor, turun içinde kayıyor (`lib/oyunlar/uyum.ts`).
-
-    Tur ortadan başlıyor; ardışık doğrular seviyeyi yükseltiyor, ardışık
-    yanlışlar düşürüyor ve bunun hiçbiri ekranda yazmıyor.
-  */
-  const { zorluk, kaydet: zorlukKaydet, sifirla: zorluguSifirla } = useUyarlananZorluk()
+  const [ilerleme, ilerlemeyiGuncelle] =
+    usePaylasilanYerelDepo<TytIlerleme>(ANAHTARLAR.tytIlerleme, BOS_ILERLEME)
+  const gecerliIlerleme = ilerleme && typeof ilerleme === 'object' ? ilerleme : BOS_ILERLEME
+  const ustalik = useMemo(() => tytUstalik(TYT[oyunId], gecerliIlerleme), [oyunId, gecerliIlerleme])
+  const soruBasligi = useRef<HTMLParagraphElement>(null)
+  const tytGeriBildirim = useRef<HTMLDivElement>(null)
+  const secimKilidi = useRef(false)
   /** Yardım açıkken sayaç duruyor. */
   const [duraklatilan, setDuraklatilan] = useState(false)
   /**
@@ -223,11 +212,7 @@ export function YazimOyunuEkrani({
   const [sonuc, setSonuc] = useState<Sonuc | null>(null)
 
   /** Banka turunda havuz bankadaki kayıtlar; normal turda oyunun kendi havuzu. */
-  const bankaHavuzu = useMemo(
-    () => bankaHavuzlari(bankaSorulari, oyunId),
-    [bankaSorulari, oyunId],
-  )
-  const bankaTuru = bankaHavuzu.yazim.length + bankaHavuzu.noktalama.length > 0
+  const bankaTuru = bankaSorulari.length > 0
   // Seçilen mod (tanıtımın ayar adımı); banka turu seçimi dinlemiyor.
   const gecerliMod = useEtkinMod(bankaTuru)
 
@@ -251,29 +236,17 @@ export function YazimOyunuEkrani({
    *  tetiklenirse istatistik iki kat sayılırdı. */
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   const turBaslat = useCallback(() => {
     turBasiRekor.current = istatistik.enIyiDogru
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
-    // Banka turunda zorluk yok: sorular kullanıcının kendi yanlışları. Normal
-    // turda üç seviyenin üçü de kuruluyor, sıradaki soru uyumun o anki
-    // şeridinden geliyor.
-    setSorular(
-      bankaTuru
-        ? tekAkis(turHazirla(bankaHavuzu))
-        : akisUret((seviye) =>
-            turHazirla(zorluktaHavuz(oyunId, seviye), Math.random, {
-              gorulenler,
-              yazim: (s) => bankaKimligi(yazimdanBanka(s)),
-              noktalama: (s) => bankaKimligi(noktalamadanBanka(s)),
-            }),
-          ),
-    )
-    zorluguSifirla()
+    secimKilidi.current = false
+    setSorular(bankaTuru
+      ? bankadanTur(bankaSorulari, oyunId)
+      : tytSirasi(oyunId, TYT[oyunId], gorulenler, gecerliIlerleme, Math.random, bugun())
+          .map((soru) => tytdenSoru(oyunId, soru)))
     setSira(0)
     setCevaplar([])
     setGeriBildirim(null)
@@ -281,7 +254,7 @@ export function YazimOyunuEkrani({
     setElendi(false)
     setDuraklatilan(false)
     setAsama('oynaniyor')
-  }, [bankaHavuzu, bankaTuru, gorulenler, istatistik.enIyiDogru, oyunId, zorluguSifirla])
+  }, [bankaSorulari, bankaTuru, gecerliIlerleme, gorulenler, istatistik.enIyiDogru, oyunId])
 
   const turBitir = useCallback(
     (verilenler: Cevap<SoruIcerigi>[], yarim = false) => {
@@ -317,9 +290,8 @@ export function YazimOyunuEkrani({
   // Havuz tükenirse tur süre dolmadan biter; yoksa ekranda soru kalmaz ve sayaç
   // boşa işlerdi. Banka turunda bu sık oluyor: banka birkaç soruluk olabilir.
   useEffect(() => {
-    const uzunluk = akisUzunlugu(sorular)
-    if (asama !== 'oynaniyor' || uzunluk === 0) return
-    if (sira >= uzunluk) turBitir(cevaplarRef.current)
+    if (asama !== 'oynaniyor') return
+    if (sira >= sorular.length) turBitir(cevaplarRef.current)
   }, [asama, sira, sorular, turBitir])
 
   useEffect(() => () => {
@@ -336,72 +308,81 @@ export function YazimOyunuEkrani({
     ).catch(() => {})
   }
 
-  const soru = sorular[zorluk][sira]
+  const soru = sorular[sira]
+
+  useEffect(() => {
+    soruBasligi.current?.scrollIntoView({ block: 'nearest' })
+  }, [soru])
+  useEffect(() => {
+    if (geriBildirim?.icerik.tur === 'tyt') tytGeriBildirim.current?.scrollIntoView({ block: 'nearest' })
+  }, [geriBildirim])
+
+  const ilkCevabiKaydet = (icerik: SoruIcerigi, dogruMu: boolean) => {
+    if (icerik.tur === 'tyt' && !bankaTuru) {
+      const tarih = bugun()
+      ilerlemeyiGuncelle((onceki) => tytIlerle(onceki && typeof onceki === 'object' ? onceki : BOS_ILERLEME, icerik.soru, tarih, dogruMu, TYT[oyunId]))
+    }
+  }
 
   /** Ekrandaki soruyu bankanın ve tur özetinin anladığı biçime çevirir. */
   const icerikAl = (s: OyunSorusu): SoruIcerigi =>
-    s.tur === 'yazim' ? { tur: 'yazim', soru: s.soru } : { tur: 'noktalama', soru: s.soru }
+    s.tur === 'tyt' ? { tur: 'tyt', oyun: s.oyun, soru: s.soru }
+      : s.tur === 'yazim' ? { tur: 'yazim', soru: s.soru }
+      : { tur: 'noktalama', soru: s.soru }
 
-  /**
-   * Cevaptan sonraki geçiş.
-   *
-   * Sıfır Tolerans'de yanlış cevap turu bitiriyor (banka turu hariç). Bekleme süresi
-   * doğruda da yanlışta da aynı: doğrusunu okumadan ekranın değişmesi,
-   * elenirken bile öğretmeyi bırakmak olurdu.
-   */
   const ilerle = (dogruMu: boolean, pas = false) => {
-    zamanlayiciRef.current = setTimeout(() => {
-      setGeriBildirim(null)
-      /*
-        Zorluk **ilerlerken** güncelleniyor, cevap verilirken değil.
+    if (bittiRef.current || !secimKilidi.current) return
+    secimKilidi.current = false
+    setGeriBildirim(null)
+    if (!pas && elerMi(dogruMu, bankaTuru, gecerliMod)) {
+      setElendi('yanlis')
+      turBitir(cevaplarRef.current)
+    } else {
+      setSira((s) => s + 1)
+    }
+  }
 
-        Sıradaki soru `sorular[zorluk][sira]` ile okunuyor; seviye cevap
-        anında kaysaydı ekrandaki soru, oyuncu geri bildirimi okurken
-        değişirdi. İkisi aynı karede güncellenince değişen tek şey bir
-        sonraki soru oluyor.
-      */
-      // Pas bedelsiz: zorluğu düşürmüyor, Sıfır Tolerans'ta turu bitirmiyor.
-      if (!pas) zorlukKaydet(dogruMu)
-      if (!pas && elerMi(dogruMu, bankaTuru, gecerliMod)) {
-        setElendi('yanlis')
-        turBitir(cevaplarRef.current)
-      } else {
-        setSira((s) => s + 1)
-      }
-    }, CEVAP_BEKLEMESI)
+  const eskiSoruysaIlerle = (icerik: SoruIcerigi, dogruMu: boolean, pas = false) => {
+    if (icerik.tur !== 'tyt') zamanlayiciRef.current = setTimeout(() => ilerle(dogruMu, pas), CEVAP_BEKLEMESI)
   }
 
   const cevapla = (sik: Sik) => {
     // Geri bildirim gösterilirken ikinci dokunuş yok sayılıyor.
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilidi.current || geriBildirim !== null || !soru) return
 
     const dogruMu = sik.dogruMu
+    secimKilidi.current = true
     const icerik = icerikAl(soru)
     setCevaplar((onceki) => [...onceki, { soru: icerik, dogruMu }])
     setGeriBildirim({ secilenMetin: sik.metin, dogruMu, pas: false, icerik })
+    ilkCevabiKaydet(icerik, dogruMu)
     geriBildir(dogruMu)
-    ilerle(dogruMu)
+    eskiSoruysaIlerle(icerik, dogruMu)
   }
 
   /** Süre dolması cevap vermemekle aynı: yanlış sayılıyor ve turu bitiriyor. */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilidi.current || geriBildirim !== null || !soru) return
+    secimKilidi.current = true
     const icerik = icerikAl(soru)
     setCevaplar((onceki) => [...onceki, { soru: icerik, dogruMu: false }])
     setGeriBildirim({ secilenMetin: null, dogruMu: false, pas: false, icerik })
+    ilkCevabiKaydet(icerik, false)
     geriBildir(false)
-    ilerle(false)
+    eskiSoruysaIlerle(icerik, false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asama, geriBildirim, soru])
 
   /** Pas hakkı: doğrusu gösterilip geçiliyor; yanlış sesi ve titreşimi yok. */
   const pasGec = () => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || secimKilidi.current || geriBildirim !== null || !soru) return
     if (kalanPas(cevaplarRef.current) <= 0) return
+    secimKilidi.current = true
     const icerik = icerikAl(soru)
     setCevaplar((onceki) => [...onceki, { soru: icerik, dogruMu: false, pas: true }])
     setGeriBildirim({ secilenMetin: null, dogruMu: false, pas: true, icerik })
-    ilerle(false, true)
+    ilkCevabiKaydet(icerik, false)
+    eskiSoruysaIlerle(icerik, false, true)
   }
 
   /** Tur saati bitti: yanlış değil, tur biter. */
@@ -429,13 +410,16 @@ export function YazimOyunuEkrani({
     onCik()
   }
 
+  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, turdanCik)
+
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
+    turSuresi: oyunaOzelTurSuresi(oyunId, gecerliMod),
     turNo,
     yanlisSayisi: yanlisSayisi(cevaplar),
     onTurBitti: turSuresiDoldu,
     aktif: asama === 'oynaniyor' && geriBildirim === null && !duraklatilan && soru !== undefined,
-    sure: soruSuresi(oyunId),
+    sure: soru?.tur === 'tyt' ? 50 : soruSuresi(oyunId),
     anahtar: sira,
     onBitti: sureDoldu,
   })
@@ -493,15 +477,22 @@ export function YazimOyunuEkrani({
             onTekrar={turBaslat}
             onCik={onCik}
             bildir={bildir}
+            ustalik={bankaTuru ? undefined : ustalik}
           />
         ) : (
           asama === 'oynaniyor' &&
           soru && (
             <>
               <div className="flex flex-1 flex-col justify-center gap-3.5 py-3">
-                <div className="grid place-items-center">
-                  <Rabi durum={maskotDurumu} poz="yapboz" boyut={96} />
-                </div>
+                {soru.tur === 'tyt' ? (
+                  <p ref={soruBasligi} className="golge-kart whitespace-pre-line rounded-2xl bg-card px-4 py-3 font-display text-[15px] font-bold leading-snug">
+                    {soru.soru.metin}
+                  </p>
+                ) : (
+                  <div className="grid place-items-center">
+                    <Rabi durum={maskotDurumu} poz="yapboz" boyut={96} />
+                  </div>
+                )}
 
                 {/* Noktalamada cümlenin kendisi sorunun bir parçası; şıklar
                     yalnızca işaret gösterdiği için cümle okunmadan cevaplanamaz. */}
@@ -511,16 +502,16 @@ export function YazimOyunuEkrani({
                   </p>
                 )}
 
-                <p className="text-center font-display text-[15px] font-extrabold">
-                  {soru.tur === 'yazim'
-                    ? 'Doğru yazılışı seç'
-                    : 'Yanlış kullanılan işareti seç'}
-                </p>
+                {soru.tur !== 'tyt' && (
+                  <p className="text-center font-display text-[15px] font-extrabold">
+                    {soru.tur === 'yazim' ? 'Doğru yazılışı seç' : 'Yanlış kullanılan işareti seç'}
+                  </p>
+                )}
 
                 <div
                   className={cn(
                     'gap-2.5',
-                    soru.tur === 'yazim' ? 'flex flex-col' : 'grid grid-cols-2',
+                    soru.tur === 'noktalama' ? 'grid grid-cols-2' : 'flex flex-col',
                   )}
                 >
                   {soru.siklar.map((sik, i) => (
@@ -528,6 +519,7 @@ export function YazimOyunuEkrani({
                       key={sik.metin}
                       sik={sik}
                       sira={i}
+                      uzun={soru.tur === 'tyt'}
                       geriBildirim={geriBildirim}
                       onSec={() => cevapla(sik)}
                     />
@@ -535,7 +527,20 @@ export function YazimOyunuEkrani({
                 </div>
               </div>
 
-              {geriBildirim && <CevapBildirimi geriBildirim={geriBildirim} />}
+              {geriBildirim && (
+                <div ref={tytGeriBildirim} className="shrink-0">
+                  <CevapBildirimi geriBildirim={geriBildirim} />
+                  {geriBildirim.icerik.tur === 'tyt' && (
+                    <button type="button"
+                      className="mt-2 min-h-11 w-full rounded-2xl bg-primary-derin px-4 py-2.5 font-display text-sm font-extrabold text-primary-foreground"
+                      onClick={() => ilerle(geriBildirim.dogruMu, geriBildirim.pas)}>
+                      {!geriBildirim.pas && elerMi(geriBildirim.dogruMu, bankaTuru, gecerliMod)
+                        ? 'Sonucu gör'
+                        : sira + 1 >= sorular.length ? 'Turu bitir' : 'Sonraki soru'}
+                    </button>
+                  )}
+                </div>
+              )}
             </>
           )
         )}
@@ -558,6 +563,18 @@ export function YazimOyunuEkrani({
 function CevapBildirimi({ geriBildirim }: { geriBildirim: GeriBildirim }) {
   const { dogruMu, pas, icerik } = geriBildirim
   const baslik = pas ? 'Pas geçtin' : dogruMu ? 'Aynen böyle!' : 'Olmadı'
+
+  if (icerik.tur === 'tyt') {
+    return (
+      <div className="golge-kart shrink-0 rounded-2xl bg-card px-4 py-3" role="status">
+        <b className={cn('block text-sm', dogruMu ? 'text-success' : 'text-foreground')}>{baslik}</b>
+        <p className="mt-1 text-sm font-semibold leading-relaxed">
+          {!dogruMu && <><strong>Aranan seçenek:</strong> {icerik.soru.dogru}<br /></>}
+          {icerik.soru.aciklama}
+        </p>
+      </div>
+    )
+  }
 
   if (icerik.tur === 'yazim') {
     return (
@@ -590,11 +607,13 @@ function CevapBildirimi({ geriBildirim }: { geriBildirim: GeriBildirim }) {
 function SikDugmesi({
   sik,
   sira,
+  uzun,
   geriBildirim,
   onSec,
 }: {
   sik: Sik
   sira: number
+  uzun: boolean
   geriBildirim: GeriBildirim | null
   onSec: () => void
 }) {
@@ -602,8 +621,9 @@ function SikDugmesi({
   const hal = sikHali(acikta, acikta && geriBildirim.secilenMetin === sik.metin, sik.dogruMu)
 
   return (
-    <OyunSikki sira={sira} hal={hal} onSec={onSec} className="min-h-[62px] py-3 text-lg">
-      <span className="flex flex-col items-center">
+    <OyunSikki sira={sira} hal={hal} onSec={onSec} className={uzun ? 'min-h-12 py-2 text-sm' : 'min-h-[62px] py-3 text-lg'}
+      icerikClassName={uzun ? 'text-left' : undefined}>
+      <span className={cn('flex flex-col', uzun ? 'items-start' : 'items-center')}>
         {/* İşaret büyük, adı altında: tek başına bir “;” küçük ekranda “,” ile
             karışıyor, ad da işareti okumadan seçmeyi engellemiyor. */}
         <span className={cn('break-words', sik.altYazi && 'text-[28px] leading-[1.1]')}>
@@ -625,6 +645,7 @@ function SonucGorunumu({
   onTekrar,
   onCik,
   bildir,
+  ustalik,
 }: {
   oyunId: YaziOyunu
   sonuc: Sonuc
@@ -635,6 +656,7 @@ function SonucGorunumu({
   onTekrar: () => void
   onCik: () => void
   bildir: BildirimKolu
+  ustalik?: ReturnType<typeof tytUstalik>
 }) {
   const { ozet, paslar, yeniRekor } = sonuc
   const gorunen = ozet.yanlislar.slice(0, EN_COK_YANLIS)
@@ -661,16 +683,33 @@ function SonucGorunumu({
       onTekrar={onTekrar}
       onCik={onCik}
     >
+      {ustalik && (
+        <details className="golge-kart shrink-0 rounded-2xl bg-card px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-extrabold">Konu ustalığı · {ustalik.filter((u) => u.tamam).length}/{ustalik.length}</summary>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Her konuda 2 farklı gün, günde 4 soru ve en az %75 doğruluk. Yeni sorular biterse, bir hafta önce çözdüklerin yeniden sayılabilir.
+          </p>
+          <ul className="mt-2 space-y-1">
+            {ustalik.map((u) => <li key={u.kural}>{u.kural}: {u.tamam ? 'Tamamlandı' : `${u.basariliGun}/2 gün`}</li>)}
+          </ul>
+        </details>
+      )}
       {ozet.yanlislar.length > 0 && (
         <div className="flex flex-none flex-col gap-2">
           {gorunen.map((yanlis, sira) => (
             <YanlisKarti
-              key={`${yanlis.tur === 'yazim' ? yanlis.soru.dogru : yanlis.soru.cumle}-${sira}`}
+              key={`${bankaKimligi(bankayaCevir(yanlis))}-${sira}`}
               oyunId={oyunId}
               soru={bankayaCevir(yanlis)}
               bildir={bildir}
             >
-              {yanlis.tur === 'yazim' ? (
+              {yanlis.tur === 'tyt' ? (
+                <div className="text-xs leading-relaxed">
+                  <p className="whitespace-pre-line font-bold">{yanlis.soru.metin}</p>
+                  <p className="mt-1"><strong>Aranan seçenek:</strong> {yanlis.soru.dogru}</p>
+                  <p className="mt-1 text-muted-foreground">{yanlis.soru.aciklama}</p>
+                </div>
+              ) : yanlis.tur === 'yazim' ? (
                 <YazimYanlisi soru={yanlis.soru} pas={paslar[sira]} />
               ) : (
                 <NoktalamaYanlisi soru={yanlis.soru} pas={paslar[sira]} />

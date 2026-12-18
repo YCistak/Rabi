@@ -20,6 +20,16 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   dakika). Okul notu rozetinde "Okul Notları ekranından…"
   yönlendirme notu kaldırıldı (kullanıcı istedi, 2026-10), geri getirme.
 
+- 2026-12-16 eklenen on başarım (öneri: `Ai_Output/rabi/planlar/2026-12-16/basarim-onerisi.md`):
+  davet, birlikte odak, arkadaş, hafta sonu, geri dönüş, gün doğmadan, kaynak
+  bitirici, dönemin çalışkanı, odak koruması, yanlışla yüzleşen. Yeni veri yalnız
+  pomodoro seansında: `kisi` (oda turu biterken odadaki kişi) ve `kilitli` (odak
+  koruması açıkken biten tur); geriye dönük sayılmaz. Arkadaş ve davet sayısı
+  buluttaki listeden `rabi-sosyal-sayac`a yazılır (`lib/sosyal-sayac.ts`).
+- **Davet ödülü tek dosyada:** `lib/davet-odulu.ts` (kademeler, eşikler, açılan
+  profil resmi `rabi-13`, metinler, 7 günlük pencere). Ödül değişecekse yalnız
+  orası değişir; pencere günü `firestore.rules`ta da yazılı (`davetYeni`).
+
 ## Seviye, havuç, mağaza yok
 
 Üçü silindi; eski anahtarlar `ESKI_ANAHTARLAR`ta. Geri getirme: veriler elle

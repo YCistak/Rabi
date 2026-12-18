@@ -31,6 +31,7 @@ export type BozuklukTuru =
   | 'tamlama'
   | 'ek'
   | 'uyum'
+  | 'eylemsi'
 
 export type AnlatimSorusu = {
   /** Ekranda büyük yazılan bozuk cümle. */
@@ -62,6 +63,7 @@ export const BOZUKLUK_ADI: Record<BozuklukTuru, string> = {
   tamlama: 'Tamlama yanlışlığı',
   ek: 'Ek yanlışlığı',
   uyum: 'Özne–yüklem uyumsuzluğu',
+  eylemsi: 'Eylemsi (fiilimsi) eksikliği',
 }
 
 /** Tur sonunda, yanlış bilinen cümlenin altında görünen kural. */
@@ -85,7 +87,8 @@ export const BOZUKLUK_ACIKLAMASI: Record<BozuklukTuru, string> = {
     'Tamlamada ortak kullanılan sözcük tamlayanların ikisine birden uymuyor; tamlama eksik ya da yanlış kurulmuş.',
   ek: 'Sözcüğün alması gereken ek eksik ya da yanlış; ögeler birbirine bağlanamıyor.',
   uyum:
-    'Yüklem, öznenin tekilliğine/çoğulluğuna ya da kişisine uymuyor. Cansız varlıklar ve hayvanlar özne olduğunda yüklem tekil kalır.',
+    'Yüklem, öznenin tekilliğine/çoğulluğuna ya da kişisine uymuyor. İnsan dışı çoğul öznelerde, kişileştirme yoksa yüklem genellikle tekil kullanılır.',
+  eylemsi: 'Ortak düşünülen fiilimsi iki parçayla da uyuşmaz; eksik parçaya anlamına uygun fiilimsi eklenir.',
 }
 
 /**
@@ -275,6 +278,12 @@ export const ANLATIM_HAVUZU: readonly AnlatimSorusu[] = [
     ['Kuşlar gökyüzünde uçuyorlar.', 'Kuşlar gökyüzünde uçuyor.'],
     ['Öğrencilerin hepsi sınava girdiler.', 'Öğrencilerin hepsi sınava girdi.', 'orta'],
     ['Masalar salona taşındılar.', 'Masalar salona taşındı.'],
+  ]),
+  ...grup('eylemsi', 'zor', [
+    ['Akşamları radyo ve kitap okumayı severim.', 'Akşamları radyo dinlemeyi ve kitap okumayı severim.'],
+    ['Bu projede röportaj ve fotoğraf çekmeyi öğreneceğiz.', 'Bu projede röportaj yapmayı ve fotoğraf çekmeyi öğreneceğiz.'],
+    ['Yaz boyunca mektup ve karikatür çizmeyi düşünüyorum.', 'Yaz boyunca mektup yazmayı ve karikatür çizmeyi düşünüyorum.'],
+    ['Bahçede ip ve müzik dinlemeyi seviyoruz.', 'Bahçede ip atlamayı ve müzik dinlemeyi seviyoruz.'],
   ]),
 ]
 

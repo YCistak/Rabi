@@ -1,6 +1,6 @@
 'use client'
 
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { KARTLAR, type Ekran, type KartRengi, type KartTanimi } from '@/lib/gezinme'
 import { cn } from '@/lib/utils'
 
@@ -31,7 +31,7 @@ const RENK_SINIFI: Record<KartRengi, string> = {
  * yaradığını söylüyor. "Okul" tek başına takvim mi not mu belli etmiyordu.
  *
  * `renk` bölümün bütün simge dairelerinin rengi: aynı bölümdeki araçlar aynı
- * renkte duruyor (Okul Notları ile Devamsızlık ikisi de sarı). Kartın kendi
+ * renkte duruyor (Okul Notları sarı). Kartın kendi
  * `renk`i ana sayfadaki kutucuklarda kullanılmaya devam ediyor.
  */
 const BOLUMLER: { baslik: string; ipucu: string; renk: KartRengi; kartlar: Ekran[] }[] = [
@@ -47,7 +47,7 @@ const BOLUMLER: { baslik: string; ipucu: string; renk: KartRengi; kartlar: Ekran
     renk: 'lavanta',
     kartlar: ['deneme', 'siralama', 'istatistik'],
   },
-  { baslik: 'Okul', ipucu: 'Dönem takibi', renk: 'krem', kartlar: ['okul', 'devamsizlik'] },
+  { baslik: 'Okul', ipucu: 'Dönem takibi', renk: 'krem', kartlar: ['okul'] },
   {
     baslik: 'Motivasyon',
     ipucu: 'Devam etme sebebin',
@@ -103,7 +103,7 @@ export function KartMenusu({
           className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart"
           aria-hidden
         >
-          <OlcekliEmoji emoji="🧰" boyut={22} />
+          <KatalogSimgesi anahtar="🧰" />
         </span>
       </header>
 
@@ -176,7 +176,7 @@ function AracSatiri({
         )}
         aria-hidden
       >
-        <OlcekliEmoji emoji={ikon} boyut={22} />
+        <KatalogSimgesi anahtar={ikon} />
       </span>
 
       <span className="min-w-0 flex-1">

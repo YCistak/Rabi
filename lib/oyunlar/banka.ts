@@ -11,6 +11,7 @@
  * yeni soru eklendiğinde bütün banka kayarrdı.
  */
 
+import { tytKimligi, type TytOyun, type TytSoru } from './tyt-soru'
 import type { OyunId } from '../types'
 import { ANTLASMA_HAVUZU } from './antlasma-havuzu'
 import { ACI_KURALI_ADI, aciGecmisKimligi, type AciSorusu } from './aci'
@@ -49,9 +50,12 @@ import { TUR_ADI as TEPKIME_TURU_ADI } from './tepkime-havuzu'
  */
 export const BANKA_SINIRI = 100
 
+import type { DilbilgisiOyunId } from './dilbilgisi-havuzu'
+
 export type BankaSorusu =
   | {
       oyun: 'yazim'
+      tyt?: TytSoru
       dogru: string
       yanlis: string
       kural: string
@@ -63,6 +67,7 @@ export type BankaSorusu =
   */
   | {
       oyun: 'noktalama'
+      tyt?: TytSoru
       /** Cümlenin doğru hâli. */
       dogru: string
       /** Hatalı cümle — sorunun kendisi. */
@@ -128,6 +133,7 @@ export type BankaSorusu =
    * gerekiyor ve şıklar soruya ait, ortak bir listeden gelmiyor.
    */
   | { oyun: 'ortak' | 'siniflandirma'; biyoloji: BiyolojiSorusu }
+  | { oyun: DilbilgisiOyunId; dilbilgisi: BiyolojiSorusu }
   /*
     Kayıt havuz satırının kopyası, ama okunurken havuzdaki güncel hâli
     kullanılıyor (`kayittanSoru`). Tip `HucreKaydi`: ipuçlu kart döneminden
@@ -220,6 +226,13 @@ export type BankaCevabi = {
 // Dönüştürücüler burada, oyun dosyalarında değil: banka üç oyunun da soru
 // şeklini bilmek zorunda, ama oyunların bankayı bilmesine gerek yok.
 // ---------------------------------------------------------------------------
+
+/** Yeni bağlam sorusunu tüm şıklarıyla sakla; eski kayıtların biçimi değişmez. */
+export function tytdenBanka(oyun: TytOyun, tyt: TytSoru): BankaSorusu {
+  const icerik = { tyt, dogru: tyt.dogru, yanlis: tyt.metin, kural: tyt.kural }
+  if (oyun === 'yazim') return { oyun, ...icerik }
+  return { oyun, ...icerik, isaretler: { yanlis: 'virgul', dogru: 'nokta' } }
+}
 
 export function yazimdanBanka(soru: {
   dogru: string
@@ -346,6 +359,10 @@ export function biyolojidenBanka(
   return { oyun, biyoloji: soru }
 }
 
+export function dilbilgisindenBanka(oyun: DilbilgisiOyunId, soru: BiyolojiSorusu): BankaSorusu {
+  return { oyun, dilbilgisi: soru }
+}
+
 export function hucredenBanka(soru: OrganelSorusu): BankaSorusu {
   return { oyun: 'hucre', hucre: soru }
 }
@@ -387,9 +404,9 @@ export function trigdenBanka(soru: TrigSorusu): BankaSorusu {
 export function bankaKimligi(soru: BankaSorusu): string {
   switch (soru.oyun) {
     case 'yazim':
-      return `yazim:${soru.dogru}`
+      return soru.tyt ? tytKimligi(soru.oyun, soru.tyt.id) : `yazim:${soru.dogru}`
     case 'noktalama':
-      return `noktalama:${soru.dogru}`
+      return soru.tyt ? tytKimligi(soru.oyun, soru.tyt.id) : `noktalama:${soru.dogru}`
     case 'islem':
       return `islem:${soru.metin}`
     case 'edebiyat':
@@ -436,6 +453,10 @@ export function bankaKimligi(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return `${soru.oyun}:${soru.biyoloji.soru}`
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return `${soru.oyun}:${soru.dilbilgisi.soru}`
     case 'hucre':
       return `hucre:${soru.hucre.organel}`
     // Olay adları sıralanarak birleşiyor: aynı beş olay farklı karışık düzenle
@@ -501,6 +522,10 @@ export function bankaSorusuMetni(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return soru.biyoloji.soru
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return soru.dilbilgisi.soru
     // Havuzdaki güncel soru; havuzdan düşmüş eski bir kaydın elinde yalnızca
     // ipuçları varsa sonuncusu — cevabı en çok anlatan o.
     case 'hucre': {
@@ -595,6 +620,10 @@ export function bankaCevabiMetni(soru: BankaSorusu): string {
     case 'ortak':
     case 'siniflandirma':
       return soru.biyoloji.dogru
+    case 'cumle-turleri':
+    case 'fiiller':
+    case 'isim-soylu':
+      return soru.dilbilgisi.dogru
     case 'hucre':
       return soru.hucre.organel
     case 'sirala':
@@ -686,10 +715,14 @@ function eskiNoktalamaMi(soru: BankaSorusu): boolean {
  * gerek yok" diye okuyabilsin).
  */
 export function eskiNoktalamayiTasi(banka: BankaKaydi[]): BankaKaydi[] {
-  if (!banka.some((k) => eskiNoktalamaMi(k.soru))) return banka
+  const iptal = (soru: BankaSorusu) =>
+    (soru.oyun === 'noktalama' || eskiNoktalamaMi(soru)) &&
+    'kural' in soru && soru.kural === 'noktali-virgul-cumle'
+  if (!banka.some((k) => eskiNoktalamaMi(k.soru) || iptal(k.soru))) return banka
 
   const harita = new Map<string, BankaKaydi>()
   for (const kayit of banka) {
+    if (iptal(kayit.soru)) continue
     let yeni = kayit
     if (eskiNoktalamaMi(kayit.soru)) {
       const eski = kayit.soru as Extract<BankaSorusu, { oyun: 'yazim' }> & {
@@ -752,6 +785,9 @@ export function testiIsle(
 const BOS_DAGILIM: Record<OyunId, number> = {
   yazim: 0,
   noktalama: 0,
+  'cumle-turleri': 0,
+  fiiller: 0,
+  'isim-soylu': 0,
   ses: 0,
   oge: 0,
   soz: 0,

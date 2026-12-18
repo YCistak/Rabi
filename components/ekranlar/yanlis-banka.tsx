@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Images,
+  ImagePlus,
   Pencil,
   RotateCcw,
   Shuffle,
@@ -34,11 +35,8 @@ import {
   CizimliFotograf,
   useSoruCizimi,
 } from '@/components/soru-cizimi'
-import {
-  EklemeFormu,
-  FotografDugmeleri,
-  useYanlisSoruEkleme,
-} from '@/components/yanlis-soru-ekle'
+import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
+import { kaynaklaSuz, kayitliSoruDenemesi, soruDenemesi, soruResimAnahtarlari, type SoruDenemesi, type SoruKaynagi } from '@/lib/yanlis-soru-kaynak'
 import { useGeriKatmani } from '@/lib/geri'
 import { tarihYaz } from '@/lib/hesap'
 import { bugun, cn } from '@/lib/utils'
@@ -48,9 +46,13 @@ import { Rabi } from '@/components/maskot/rabi'
 export function YanlisBankaEkrani({
   sorular,
   setSorular,
+  sorulariKaydet,
+  denemeler,
 }: {
   sorular: YanlisSoru[]
+  denemeler: SoruDenemesi[]
   setSorular: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => void
+  sorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
 }) {
   const [sekme, setSekme] = useState<BankaSekmesi>('bekleyen')
   const [dersSuzgec, setDersSuzgec] = useState('')
@@ -61,22 +63,49 @@ export function YanlisBankaEkrani({
   // Çizim kaydedilince küçük karelerin çizimi yeniden okuması için sayaç:
   // anahtar değişmediği için `useResimUrl` kendiliğinden haberdar olmuyor.
   const [cizimSurumu, setCizimSurumu] = useState(0)
-  const { bekleyen, hata, fotografAl, kaydet, vazgec, gizliGirdi } =
-    useYanlisSoruEkleme(setSorular)
-
-  const ozet = useMemo(() => bankaOzeti(sorular), [sorular])
+  const [eklemeAcik, setEklemeAcik] = useState(false)
+  const [kaynak, setKaynak] = useState<SoruKaynagi>('hepsi')
+  const [denemeSuzgec, setDenemeSuzgec] = useState('')
+  const kaynaktakiler = useMemo(() => kaynaklaSuz(sorular, kaynak), [sorular, kaynak])
+  const denemeSecenekleri = useMemo(() => {
+    const adlar = new Map(denemeler.map((d) => [d.id, d]))
+    const secenekler = new Map<string, SoruDenemesi>()
+    for (const soru of kaynaktakiler) {
+      const kayit = kayitliSoruDenemesi(soru)
+      if (kayit) secenekler.set(kayit.id, adlar.get(kayit.id) ?? kayit)
+    }
+    return [...secenekler.values()].sort((a, b) => b.tarih.localeCompare(a.tarih))
+  }, [kaynaktakiler, denemeler])
+  const seciliDeneme = denemeSecenekleri.some((d) => d.id === denemeSuzgec) ? denemeSuzgec : ''
+  const suzulmus = useMemo(() => kaynak === 'deneme' && seciliDeneme
+    ? kaynaktakiler.filter((s) => s.deneme?.id === seciliDeneme)
+    : kaynaktakiler, [kaynak, kaynaktakiler, seciliDeneme])
+  const ozet = useMemo(() => bankaOzeti(suzulmus), [suzulmus])
   const sekmedekiler = useMemo(
-    () => sorular.filter((s) => (sekme === 'cozulen' ? s.cozuldu : !s.cozuldu)),
-    [sorular, sekme],
+    () => suzulmus.filter((s) => (sekme === 'cozulen' ? s.cozuldu : !s.cozuldu)),
+    [suzulmus, sekme],
   )
   const dersler = useMemo(() => derslereGore(sekmedekiler), [sekmedekiler])
   const seciliDers = gecerliDers(dersSuzgec, dersler)
   const liste = useMemo(
-    () => bankaSuz(sorular, { sekme, ders: seciliDers }),
-    [sorular, sekme, seciliDers],
+    () => bankaSuz(suzulmus, { sekme, ders: seciliDers }),
+    [suzulmus, sekme, seciliDers],
   )
   const bugunIso = bugun()
-  const gruplar = useMemo(() => tarihGruplari(liste, bugunIso), [liste, bugunIso])
+  const gruplar = useMemo(() => {
+    if (kaynak !== 'deneme') return tarihGruplari(liste, bugunIso).map((g) => ({ ...g, id: g.baslik }))
+    const sorularaGore = new Map<string, YanlisSoru[]>()
+    for (const soru of liste) {
+      if (!soru.deneme) continue
+      const grup = sorularaGore.get(soru.deneme.id)
+      if (grup) grup.push(soru)
+      else sorularaGore.set(soru.deneme.id, [soru])
+    }
+    return denemeSecenekleri.flatMap((d) => {
+      const eslesen = sorularaGore.get(d.id)
+      return eslesen ? [{ id: d.id, baslik: `${d.ad} · ${tarihYaz(d.tarih)}`, sorular: eslesen }] : []
+    })
+  }, [liste, bugunIso, kaynak, denemeSecenekleri])
   const tekrardaki = tekrar ? sorular.find((s) => s.id === tekrar.sira[tekrar.konum]) : undefined
   const acik = tekrardaki ?? sorular.find((s) => s.id === acikId) ?? null
 
@@ -97,16 +126,13 @@ export function YanlisBankaEkrani({
     setTekrar(null)
   }
 
-  // Geri tuşu önce görüntüleyiciyi, sonra kaydedilmeyi bekleyen fotoğrafı
-  // kapatmalı; ikisi de bu ekranın içinde açılan katmanlar.
   useGeriKatmani(acik !== null, kapat)
-  useGeriKatmani(bekleyen !== null, vazgec)
 
   // Kayıt silinip blob'u kalmış fotoğrafları bir kez temizle. Silme işleminin
   // ortasında uygulama kapanırsa öksüz blob kalabiliyor.
   useEffect(() => {
     // Çizimler de aynı depoda; listede olmasalardı öksüz sayılıp silinirlerdi.
-    void oksuzResimleriSil(sorular.flatMap((s) => [s.resimId, cizimAnahtari(s.resimId)]))
+    void oksuzResimleriSil(sorular.flatMap(soruResimAnahtarlari))
     // Yalnızca ekran ilk açıldığında: her değişimde çalışsa, kaydedilmeyi
     // bekleyen fotoğrafı da öksüz sayıp silerdi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,8 +140,10 @@ export function YanlisBankaEkrani({
 
   const sil = (soru: YanlisSoru) => {
     setSorular((onceki) => onceki.filter((s) => s.id !== soru.id))
-    void resimSil(soru.resimId)
-    void resimSil(cizimAnahtari(soru.resimId))
+    const digerAnahtarlar = new Set(sorular.filter((s) => s.id !== soru.id).flatMap(soruResimAnahtarlari))
+    for (const id of soruResimAnahtarlari(soru)) {
+      if (!digerAnahtarlar.has(id)) void resimSil(id)
+    }
     if (tekrar) tekrarIlerle()
     else setAcikId(null)
   }
@@ -132,36 +160,29 @@ export function YanlisBankaEkrani({
     )
   }
 
-  if (bekleyen) {
-    return (
-      <EklemeFormu
-        onizleme={bekleyen.url}
-        onKaydet={async (bilgi) => {
-          // Kaydedilen soru "bekleyen" sekmesine düşüyor; kullanıcı çözdükleri
-          // sekmesindeyken eklerse yeni kartı hiç göremezdi.
-          if (await kaydet(bilgi)) setSekme('bekleyen')
-        }}
-        onVazgec={vazgec}
-        hata={hata}
-      />
-    )
-  }
-
   return (
     <div>
       <BaslikSatiri arac="yanlis-banka" baslik="Yanlış Soru Bankası" />
 
-      {gizliGirdi}
-
-      <FotografDugmeleri onSec={(kaynak) => void fotografAl(kaynak)} className="mb-4 flex gap-2" />
-
-      {hata && (
-        <Not tur="tehlike" className="mb-3">
-          {hata}
-        </Not>
+      <Buton className="mb-4 w-full" onClick={() => setEklemeAcik(true)}>
+        <ImagePlus size={18} aria-hidden /> Yanlış soru ekle
+      </Buton>
+      {eklemeAcik && (
+        <YanlisSoruEklemeKatmani
+          denemeler={denemeler}
+          sorulariKaydet={sorulariKaydet}
+          onKapat={() => setEklemeAcik(false)}
+          onEklendi={() => {
+            setSekme('bekleyen')
+            setKaynak('hepsi')
+            setDersSuzgec('')
+            setDenemeSuzgec('')
+            setEklemeAcik(false)
+          }}
+        />
       )}
 
-      {ozet.toplam === 0 ? (
+      {sorular.length === 0 ? (
         <BosDurum
           simge={<Rabi durum="normal" poz="buyutecli" boyut={96} />}
           baslik="Banka boş"
@@ -169,6 +190,24 @@ export function YanlisBankaEkrani({
         />
       ) : (
         <>
+          <div role="group" aria-label="Soru kaynağı" className="mb-3 flex gap-1 rounded-[14px] bg-muted p-1">
+            {([['hepsi', 'Tümü'], ['ders', 'Dersler'], ['deneme', 'Denemeler']] as const).map(([k, ad]) => (
+              <button key={k} type="button" aria-pressed={kaynak === k}
+                className={cn('min-h-10 flex-1 rounded-[11px] px-2 text-sm font-extrabold',
+                  kaynak === k ? 'bg-secili text-primary ring-1 ring-secili-kenar' : 'text-muted-foreground')}
+                onClick={() => { setKaynak(k); setDenemeSuzgec(''); setDersSuzgec('') }}>
+                {ad}
+              </button>
+            ))}
+          </div>
+          {kaynak === 'deneme' && denemeSecenekleri.length > 1 && (
+            <select aria-label="Denemeye göre süz" value={seciliDeneme}
+              onChange={(e) => { setDenemeSuzgec(e.target.value); setDersSuzgec('') }}
+              className="mb-3 min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm">
+              <option value="">Tüm denemeler</option>
+              {denemeSecenekleri.map((d) => <option key={d.id} value={d.id}>{d.ad} · {tarihYaz(d.tarih)}</option>)}
+            </select>
+          )}
           <div className="mb-3 flex gap-1 rounded-[14px] bg-muted p-1" role="group" aria-label="Soru durumu">
             <SegmentDugmesi
               secili={sekme === 'bekleyen'}
@@ -190,20 +229,20 @@ export function YanlisBankaEkrani({
             <DersCipleri
               dersler={dersler}
               secili={seciliDers}
-              tumuSayi={liste.length}
+              tumuSayi={sekmedekiler.length}
               onSec={setDersSuzgec}
             />
           )}
 
           {liste.length === 0 ? (
             <Not>
-              {sekme === 'cozulen'
+              {suzulmus.length === 0 ? 'Bu kaynaktan henüz soru eklenmedi.' : sekme === 'cozulen'
                 ? 'Henüz çözdüğün soru yok. Bir soruyu açıp “Çözdüm” dersen buraya taşınır.'
                 : 'Bu sekmede soru kalmadı — hepsini çözmüşsün.'}
             </Not>
           ) : (
             gruplar.map((grup) => (
-              <section key={grup.baslik} className="mb-4">
+              <section key={grup.id} className="mb-4">
                 <div className="mx-0.5 mb-2 flex items-baseline justify-between">
                   <h2 className="text-[13px] font-extrabold">{grup.baslik}</h2>
                   <p className="rakam text-xs font-bold text-muted-foreground">
@@ -249,6 +288,7 @@ export function YanlisBankaEkrani({
         <Goruntuleyici
           key={acik.id}
           soru={acik}
+          deneme={soruDenemesi(acik, denemeler)}
           tekrar={tekrar ? { konum: tekrar.konum, toplam: tekrar.sira.length } : undefined}
           onKapat={kapat}
           onGec={tekrarIlerle}
@@ -488,6 +528,7 @@ function Kucuk({
 /** Tam ekran görüntüleyici. */
 function Goruntuleyici({
   soru,
+  deneme,
   tekrar,
   onKapat,
   onGec,
@@ -496,6 +537,7 @@ function Goruntuleyici({
   onCizimKaydedildi,
 }: {
   soru: YanlisSoru
+  deneme?: SoruDenemesi
   onCizimKaydedildi: () => void
   /** Karışık tekrar sürüyorsa kaçıncı soruda olunduğu. */
   tekrar?: { konum: number; toplam: number }
@@ -504,9 +546,11 @@ function Goruntuleyici({
   onCozuldu: () => void
   onSil: () => void
 }) {
-  const url = useResimUrl(soru.resimId)
+  const [cozumAcik, setCozumAcik] = useState(false)
+  const resimId = cozumAcik && soru.cozumResimId ? soru.cozumResimId : soru.resimId
+  const url = useResimUrl(resimId)
   const [silmeAcik, setSilmeAcik] = useState(false)
-  const cizim = useSoruCizimi(soru.resimId, onCizimKaydedildi)
+  const cizim = useSoruCizimi(resimId, onCizimKaydedildi)
   // Geri tuşu çizimi kaydedip çizimden çıkıyor, atmıyor: yanlışlıkla
   // basılan geri, çizilen her şeyi sessizce silerdi. Atmak için "Vazgeç" var.
   useGeriKatmani(cizim.ciziyor, () => void cizim.kaydet())
@@ -527,6 +571,7 @@ function Goruntuleyici({
             {tarihYaz(soru.tarih)}
             {soru.konu ? ` · ${soru.konu}` : ''}
           </p>
+          {deneme && <p className="truncate text-xs text-white/80">Deneme: {deneme.ad}</p>}
         </div>
         {/* Çizerken kapatma yok: çıkışın iki yolu Vazgeç ve Kaydet, araç
             çubuğunun hemen üstünde. */}
@@ -542,12 +587,22 @@ function Goruntuleyici({
         )}
       </div>
 
+      {!cizim.ciziyor && soru.cozumResimId && (
+        <div role="group" aria-label="Fotoğraf türü" className="flex w-full max-w-md gap-2 px-4 pb-2">
+          <Buton className="flex-1" bicim={cozumAcik ? 'ikincil' : 'birincil'} aria-pressed={!cozumAcik}
+            onClick={() => setCozumAcik(false)}>Soru</Buton>
+          <Buton className="flex-1" bicim={cozumAcik ? 'birincil' : 'ikincil'} aria-pressed={cozumAcik}
+            onClick={() => setCozumAcik(true)}>Çözüm</Buton>
+        </div>
+      )}
+      {soru.yalnizCozum && <p className="w-full max-w-md px-4 pb-2 text-sm text-white/80">Çözümlü fotoğraf</p>}
+
       <div className={cn(
         'relative flex min-h-0 w-full max-w-md flex-1 items-center justify-center px-3',
         cizim.kaydediliyor && 'pointer-events-none',
       )}>
         {url ? (
-          <CizimliFotograf url={url} alt={soru.konu ?? soru.ders} cizim={cizim.yuzey} />
+          <CizimliFotograf key={resimId} url={url} alt={cozumAcik || soru.yalnizCozum ? `${soru.ders} çözümü` : soru.konu ?? soru.ders} cizim={cizim.yuzey} />
         ) : (
           <p className="text-sm text-white/60">Fotoğraf yüklenemedi.</p>
         )}
@@ -639,12 +694,10 @@ function Goruntuleyici({
       <Onay
         acik={silmeAcik}
         baslik="Soru silinsin mi?"
-        aciklama="Fotoğraf ve notu kalıcı olarak silinir."
+        aciklama="Fotoğraflar ve not kalıcı olarak silinir."
         onOnayla={onSil}
         onIptal={() => setSilmeAcik(false)}
       />
     </div>
   )
 }
-
-/** Fotoğraf çekildikten sonra ders/konu/not sorulan adım. */

@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { hatirlatmaIptal, hatirlatmaPlanla } from './bildirim'
 import { gunlukToplam } from './hesap'
-import type { GunlukKayit } from './types'
+import { gunKaydir } from './utils'
+import type { GunlukKayit, YanlisSoru } from './types'
 
 export function useGunlukHatirlatma({
   hazir,
@@ -13,6 +14,8 @@ export function useGunlukHatirlatma({
   dakika,
   bugunIso,
   gunlukKayitlar,
+  yanlisSorular,
+  denemeVar,
 }: {
   hazir: boolean
   acik: boolean
@@ -21,6 +24,8 @@ export function useGunlukHatirlatma({
   dakika: number
   bugunIso: string
   gunlukKayitlar: GunlukKayit[]
+  yanlisSorular: YanlisSoru[]
+  denemeVar: boolean
 }) {
   useEffect(() => {
     if (!hazir) return
@@ -34,6 +39,13 @@ export function useGunlukHatirlatma({
       saat,
       dakika,
       bugunGirdiVar: gunlukToplam(gunlukKayitlar, bugunIso) > 0,
+      baglam: {
+        calisilanGunler: [gunKaydir(bugunIso, -1), bugunIso].filter(
+          (gun) => gunlukToplam(gunlukKayitlar, gun) > 0,
+        ),
+        yanlisGunleri: yanlisSorular.filter((soru) => !soru.cozuldu).map((soru) => soru.tarih),
+        denemeVar,
+      },
     })
-  }, [hazir, acik, gorunur, saat, dakika, bugunIso, gunlukKayitlar])
+  }, [hazir, acik, gorunur, saat, dakika, bugunIso, gunlukKayitlar, yanlisSorular, denemeVar])
 }

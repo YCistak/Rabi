@@ -16,7 +16,6 @@ const temel: AnaMaskotGirdisi = {
   gunlukKayitlar: [],
   kalanGun: 200,
   pomodoro: null,
-  devamsizlikAsildi: false,
   ozetHazir: false,
   sonDenemeTarihi: null,
   konuBitti: false,
@@ -70,11 +69,9 @@ describe('anaMaskot', () => {
   it('pomodoro her şeyin önünde', () => {
     expect(poz({ pomodoro: 'calisma', gunlukKayitlar: [gun(BUGUN, 80)] })).toBe('laptoplu')
     expect(poz({ pomodoro: 'mola', saat: 23 })).toBe('kahveli')
-    expect(poz({ pomodoro: 'calisma', devamsizlikAsildi: true })).toBe('laptoplu')
   })
 
-  it('devamsızlık aşıldıysa üzgün, sınav günü sakin', () => {
-    expect(poz({ devamsizlikAsildi: true, gunlukKayitlar: [gun(BUGUN, 80)] })).toBe('uzgun')
+  it('sınav günü sakin', () => {
     expect(poz({ kalanGun: 0, gunlukKayitlar: [gun(BUGUN, 80)] })).toBe('bagdas')
   })
 
@@ -158,7 +155,6 @@ describe('anaMaskot', () => {
       { gunlukKayitlar: [gun(BUGUN, 60)] },
       { pomodoro: 'calisma' },
       { pomodoro: 'mola' },
-      { devamsizlikAsildi: true },
       { kalanGun: 0 },
       { ozetHazir: true },
       { sonDenemeTarihi: BUGUN },

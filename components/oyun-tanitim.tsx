@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, X } from 'lucide-react'
 import type { OyunTanimi } from '@/lib/oyunlar/tanim'
 import type { OyunId } from '@/lib/types'
-import { MODLAR, type OyunModu } from '@/lib/oyunlar/mod'
+import { MODLAR, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
+import { soruSuresi } from '@/lib/oyunlar/ritim'
 import { ANAHTARLAR, useYerelDepo } from '@/lib/depo'
 import { vurgulariAyir } from '@/lib/metin'
 import { useGeriKatmani } from '@/lib/geri'
@@ -132,6 +133,7 @@ export function OyunTanitim({
   if (secimVar) {
     return <ModPenceresi
       demoVeri={demoVeri}
+      oyunId={oyun.id}
       mod={mod}
       setMod={setMod}
       onDevam={() => { onSayimBasladi?.(); setSayiliyor(true) }}
@@ -170,7 +172,7 @@ export function OyunTanitim({
           {/* Seçilen modun süresi turun kuralı: çip "60 saniyen var" diyor.
               Banka turunda seçim yok ve çip o turun gerçek modunu yazıyor. */}
           <div className="mt-3 flex gap-2">
-            <Bilgi simge="⏱️" metin={MODLAR[mod].ozet} />
+            <Bilgi simge="⏱️" metin={sureOzeti(oyun.id, mod)} />
             {rekor > 0 && <Bilgi simge="🏆" metin={`Rekorun ${rekor} doğru`} />}
           </div>
         </div>
@@ -216,12 +218,14 @@ export function OyunTanitim({
  */
 function ModPenceresi({
   demoVeri = false,
+  oyunId,
   mod,
   setMod,
   onDevam,
   onKapat,
 }: {
   demoVeri?: boolean
+  oyunId: OyunId
   mod: OyunModu
   setMod: (mod: OyunModu) => void
   onDevam: () => void
@@ -261,7 +265,7 @@ function ModPenceresi({
         </h2>
 
         <div data-tanitim={demoVeri ? 'demo-zorluk' : undefined} className="mt-5">
-          <ModSecimi secili={mod} onSec={setMod} />
+          <ModSecimi secili={mod} onSec={setMod} oyunId={oyunId} />
         </div>
 
         {/* Konu sahnesindeki karar düğmelerinin dili (`sahne-dugme`): altta
@@ -431,4 +435,10 @@ function Vurgulu({ metin }: { metin: string }) {
       )}
     </>
   )
+}
+
+function sureOzeti(oyunId: OyunId, mod: OyunModu): string {
+  if (oyunId === 'edebiyat' && mod === 'ani-olum') return `${soruSuresi(oyunId)} saniye/el`
+  const sure = oyunaOzelTurSuresi(oyunId, mod)
+  return sure === undefined ? MODLAR[mod].ozet : `${sure} saniye`
 }
