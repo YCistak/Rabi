@@ -14,7 +14,7 @@ import {
   type TakvimGunu,
 } from '@/lib/calisma-takvimi'
 import { GUN_ADLARI, GUN_KISA, gunSirasi } from '@/lib/hafta-karti'
-import { dakikaYaz, gunAyYaz, tamYaz } from '@/lib/ozet'
+import { AY_ADLARI, dakikaYaz, gunAyYaz, tamYaz } from '@/lib/ozet'
 import { cn, tariheCevir } from '@/lib/utils'
 
 const TON_SINIFI = [
@@ -28,7 +28,7 @@ const OKLAR: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -
 
 const gunAdi = (iso: string) => `${gunAyYaz(iso)} ${GUN_ADLARI[gunSirasi(iso)]}`
 
-/** Son beş haftanın yoğunluğu ve seçili günün ayrıntısı. */
+/** İçinde bulunulan ayın yoğunluğu ve seçili günün ayrıntısı. */
 export function CalismaTakvimi({
   gunler,
   bugunIso,
@@ -51,10 +51,11 @@ export function CalismaTakvimi({
   if (!secili) return null
   const seciliIso = secili.iso
   const seciliDeneme = denemeler.get(seciliIso)
-  const aralik = `${kisaTarih(gunler[0]!.iso, bugunIso)} – ${kisaTarih(bugunIso, bugunIso)}`
+  const tarih = tariheCevir(bugunIso)
+  const ay = `${AY_ADLARI[tarih.getMonth()]} ${tarih.getFullYear()}`
   const denemeVar = gecmis.some((g) => denemeler.has(g.iso))
 
-  // Takvim tek Tab durağı; günler arasında oklarla gezilir (35 durak olurdu).
+  // Takvim tek Tab durağı; günler arasında oklarla gezilir (ayın her günü ayrı durak olmaz).
   const okla = (e: KeyboardEvent) => {
     const adim = OKLAR[e.key]
     if (adim === undefined) return
@@ -79,7 +80,7 @@ export function CalismaTakvimi({
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-[17px] leading-tight font-extrabold tracking-tight">Çalışma Takvimi</h2>
-            <p className="rakam mt-0.5 text-[11px] leading-tight font-bold text-muted-foreground">{aralik}</p>
+            <p className="rakam mt-0.5 text-[11px] leading-tight font-bold text-muted-foreground">{ay}</p>
           </div>
           {onTumZamanlar && (
             <button
@@ -94,7 +95,7 @@ export function CalismaTakvimi({
         </div>
 
         <div className="mt-4 mb-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-extrabold tracking-wide text-muted-foreground">SON 5 HAFTA</span>
+          <span className="text-[11px] font-extrabold tracking-wide text-muted-foreground">BU AY</span>
           <span className="rakam rounded-full bg-primary-soft px-2.5 py-1 text-[11px] leading-none font-extrabold text-primary">
             {calisilan} gün çalıştın
           </span>
@@ -102,7 +103,7 @@ export function CalismaTakvimi({
         <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
           {GUN_KISA.map((g) => <span key={g}>{g}</span>)}
         </div>
-        <div ref={izgara} role="group" aria-label="Son 5 haftanın günleri" onKeyDown={okla} className="mt-1 grid grid-cols-7 gap-1">
+        <div ref={izgara} role="group" aria-label={`${ay} günleri`} onKeyDown={okla} className="mt-1 grid grid-cols-7 gap-1">
           {gunler.map((g, i) => {
             const deneme = !g.gelecek && denemeler.get(g.iso)
             const aktif = g.iso === seciliIso
@@ -111,6 +112,7 @@ export function CalismaTakvimi({
               <button
                 key={g.iso}
                 type="button"
+                style={i === 0 ? { gridColumnStart: gunSirasi(g.iso) + 1 } : undefined}
                 disabled={g.gelecek}
                 aria-pressed={aktif}
                 aria-current={bugun ? 'date' : undefined}
@@ -182,7 +184,7 @@ export function CalismaTakvimi({
   )
 }
 
-/** Tür tür son net ve gidişat; takvimin beş haftasına bağlı değil. */
+/** Tür tür son net ve gidişat; takvimin ayına bağlı değil. */
 export function Denemelerim({
   gidisatlar,
   bugunIso,

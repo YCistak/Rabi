@@ -4,7 +4,7 @@ import { AY_ADLARI } from './ozet'
 import { tariheYaz } from './utils'
 
 /**
- * Sayfam'daki "Son 5 hafta" kartına dokununca açılan tüm zamanlar görünümü.
+ * Sayfam'daki "Çalışma Takvimi" kartına dokununca açılan tüm zamanlar görünümü.
  * Yeni okuma yok: takvimin zaten kullandığı yerel veriden (`yerelOzetVerisiniOku`)
  * hesaplanır, günlük "soru" tanımı takvimle aynı (Soru Takibi + Soru Bankası,
  * `hafta-karti.ts`), süre Pomodoro dakikasıdır.

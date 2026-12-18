@@ -19,17 +19,24 @@ const deneme = (id: string, tarih: string, dogru: number, ek: Partial<Deneme> = 
 })
 
 describe('takvimGunleri', () => {
-  it('pazartesiden başlar, son satır bu hafta, sonraki günler gelecek', () => {
-    const g = takvimGunleri(bos(), BUGUN, bosHafta)
-    expect(g).toHaveLength(35)
-    expect([g[0]!.iso, g[28]!.iso, g[34]!.iso]).toEqual(['2026-11-09', '2026-12-07', '2026-12-13'])
-    expect(g.filter((x) => x.gelecek).map((x) => x.iso)).toEqual(['2026-12-11', '2026-12-12', '2026-12-13'])
+  it.each([
+    ['2026-12-10', '2026-12-01', '2026-12-31', 31],
+    ['2024-02-01', '2024-02-01', '2024-02-29', 29],
+    ['2026-02-28', '2026-02-01', '2026-02-28', 28],
+    ['2027-01-01', '2027-01-01', '2027-01-31', 31],
+    ['2026-04-15', '2026-04-01', '2026-04-30', 30],
+  ])('%s: yalnız o ayın günlerini üretir', (bugun, ilk, son, uzunluk) => {
+    const g = takvimGunleri(bos(), bugun, bosHafta)
+    expect(g).toHaveLength(uzunluk)
+    expect([g[0]?.iso, g.at(-1)?.iso]).toEqual([ilk, son])
+    expect(g.find((x) => x.iso === bugun)?.gelecek).toBe(false)
+    expect(g.filter((x) => x.gelecek)).toHaveLength(uzunluk - Number(bugun.slice(-2)))
   })
-  it('eski haftalar yerel kayıttan, bu hafta verilen (bulutla birleşmiş) günlerden', () => {
-    const veri = { ...bos(), soruSayaci: { '2026-11-10': 20, '2026-12-07': 5 } }
+  it('eski haftalar yerel kayıttan, bu hafta birleşik sayılardan gelir', () => {
+    const veri = { ...bos(), soruSayaci: { '2026-11-30': 90, '2026-12-01': 20, '2026-12-07': 5 } }
     const g = takvimGunleri(veri, BUGUN, [{ soru: 40, sure: 25 }, ...bosHafta.slice(1)])
-    expect(g[1]).toMatchObject({ iso: '2026-11-10', soru: 20 })
-    expect(g[28]).toMatchObject({ iso: '2026-12-07', soru: 40, sure: 25 })
+    expect(g[0]).toMatchObject({ iso: '2026-12-01', soru: 20 })
+    expect(g[6]).toMatchObject({ iso: '2026-12-07', soru: 40, sure: 25 })
   })
 })
 

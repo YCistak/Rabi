@@ -33,17 +33,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Sayfam** (kullanıcı istedi, 2026-12-10) alt menünün son sekmesi; **Ayarlar** onun
   altından açılan alt ekran, sekme değil. Yasal ve Öneri ekranlarından geri Ayarlar'a döner
   (`ustEkran`, `lib/gezinme.ts`; geri tuşu, düğme ve kaydırma aynı işlevi kullanır). Sıra:
-  hesap kartı (seri, rozet), "Son 5 hafta" takvimi, "Denemelerim", Arkadaşlar / Haftalık
+  hesap kartı (seri, rozet), "Çalışma Takvimi", "Denemelerim", Arkadaşlar / Haftalık
   sıralama, Ayarlar. Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak
   kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
-  - Çalışma Takvimi (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin
-    kendi beş haftasına göre. Deneme, günün çalışma rengini kapatmaz; baklava işareti
+  - Çalışma Takvimi (`lib/calisma-takvimi.ts`): içinde bulunulan takvim ayı, ton öğrencinin
+    kendi ayına göre. Deneme, günün çalışma rengini kapatmaz; baklava işareti
     ve netiyle ayrılır (aynı gün ikiyse son girilen). Bugün nokta, seçili gün çerçeve
     ile gösterilir. Gelecekteki gün seçilmez ve yoğunluğu etkilemez.
   - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
-  - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
-    hafta yalnız bu cihazın kaydı.
+  - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Bu hafta dışındaki günler
+    yalnız bu cihazın kaydı.
   - **Arkadaş kartı** (5. tur tasarımı, 2026-12-10): üstte profil resmi ya da harf, @ad, seri/rozet ve "Birlikte
     çalış" (odayı kurar, o arkadaşı davet eder); Çıkar / Şikâyet et / Engelle "⋯" menüsünde.
     "Bu hafta" ikinizin günlerini yan yana çizer (`KarsilastirmaKarti`; arkadaş koyu, sen

@@ -1,39 +1,34 @@
 import { haftaKodu, haftalikOzetHesapla, type YerelOzetVerisi } from './bulut/arkadas/ozet-hesap'
 import type { PaylasilanDeneme } from './bulut/arayuzler/arkadas'
 import { TUR_ADLARI } from './deneme-liste'
-import { haftaGunleriniCikar, type HaftaGunu } from './hafta-karti'
+import { gunSirasi, haftaGunleriniCikar, type HaftaGunu } from './hafta-karti'
 import { denemeOzeti, netYaz, trendSerisi, yuvarla } from './hesap'
 import { AY_ADLARI } from './ozet'
 import type { Deneme, Sablon } from './types'
 import { gunKaydir, tariheCevir } from './utils'
 
-/**
- * Sayfam'daki çalışma takvimi ve altındaki deneme gidişatı.
- *
- * Takvim ayı değil son beş hafta: ayın başında ekran boş kalırdı. Deneme
- * gidişatı takvimden bağımsız: her hafta denemeye girmeyen öğrencinin son neti
- * takvimin dışında kalsa da görünmeli (kullanıcı istedi, 2026-12-10).
- */
-export const TAKVIM_HAFTASI = 5
+/** Deneme gidişatı takvimden bağımsızdır. */
 export const GIDISAT_DENEMESI = 6
 
 export type TakvimGunu = HaftaGunu & { iso: string; gelecek: boolean }
 
-/**
- * Pazartesiden başlayan 35 gün, son satır bu hafta. Sayılar sıralamanın
- * özetinden (`hafta-karti.ts`teki gerekçe). `buHafta`: buluttakiyle
- * birleştirilmiş bu hafta.
- */
+/** İçinde bulunulan ayın günleri. Bu haftanın birleşik sayıları korunur. */
 export function takvimGunleri(veri: YerelOzetVerisi, bugunIso: string, buHafta: readonly HaftaGunu[]): TakvimGunu[] {
+  const ilk = bugunIso.slice(0, 7) + '-01'
+  const tarih = tariheCevir(ilk)
+  const uzunluk = new Date(tarih.getFullYear(), tarih.getMonth() + 1, 0).getDate()
   const pazartesi = haftaKodu(bugunIso)
-  return Array.from({ length: TAKVIM_HAFTASI }, (_, h) => {
-    const kod = gunKaydir(pazartesi, (h - TAKVIM_HAFTASI + 1) * 7)
-    const gunler = kod === pazartesi ? buHafta : haftaGunleriniCikar(haftalikOzetHesapla(veri, kod, '').gunler)
-    return gunler.map((g, i) => {
-      const iso = gunKaydir(kod, i)
-      return { ...g, iso, gelecek: iso > bugunIso }
-    })
-  }).flat()
+  const haftalar = new Map([[pazartesi, buHafta]])
+  return Array.from({ length: uzunluk }, (_, i) => {
+    const iso = gunKaydir(ilk, i)
+    const kod = haftaKodu(iso)
+    let gunler = haftalar.get(kod)
+    if (!gunler) {
+      gunler = haftaGunleriniCikar(haftalikOzetHesapla(veri, kod, '').gunler)
+      haftalar.set(kod, gunler)
+    }
+    return { ...(gunler[gunSirasi(iso)] ?? { soru: 0, sure: 0 }), iso, gelecek: iso > bugunIso }
+  })
 }
 
 /** Soru ya da süre kaydı olan gün. */
@@ -42,7 +37,7 @@ export const calisildiMi = (g: HaftaGunu): boolean => g.soru > 0 || g.sure > 0
 export type Ton = 0 | 1 | 2 | 3
 
 /**
- * Takvim kutularının tonu: soru çözülen günler öğrencinin kendi beş haftasına
+ * Takvim kutularının tonu: soru çözülen günler öğrencinin kendi ayına
  * göre azdan çoğa üçe bölünür. En çoğa oranlanmıyor: tek bir deneme kampı günü
  * öteki bütün günleri soluk bırakırdı. Yalnız süresi olan gün en açık ton.
  */

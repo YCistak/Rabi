@@ -27,7 +27,7 @@ describe('tüm zamanlar', () => {
     expect(t.aylar[0]!.kod).toBe('2026-07')
   })
 
-  it('son 5 haftanın dışındaki kayıtları da toplar', () => {
+  it('takvim ayının dışındaki kayıtları da toplar', () => {
     const t = tumZamanlariHesapla(
       {
         ...bos,

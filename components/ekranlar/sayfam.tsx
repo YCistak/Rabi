@@ -260,7 +260,7 @@ function DenemeYoluSecici({ onSec, onKapat }: { onSec: (yol: 'anlat' | 'okut' | 
   )
 }
 
-/** "Son 5 hafta" kartından açılan tüm zamanlar özeti; yerel veriden, yeni okuma yok. */
+/** "Çalışma Takvimi" kartından açılan tüm zamanlar özeti; yerel veriden, yeni okuma yok. */
 function TumZamanlarPenceresi({ veri, bugunIso, onKapat }: { veri: Parameters<typeof tumZamanlariHesapla>[0]; bugunIso: string; onKapat: () => void }) {
   const t = useMemo(() => tumZamanlariHesapla(veri, bugunIso), [veri, bugunIso])
   const enCok = Math.max(1, ...t.aylar.map((a) => a.soru))
