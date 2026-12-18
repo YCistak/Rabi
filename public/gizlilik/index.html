@@ -454,6 +454,7 @@
       arkadaş eklemek için <b>arkadaş kodu</b> (8 karakter) gerekir; kodu bilen seni arkadaşlık isteğiyle bulabilir.</li>
   <li><b>Arkadaşlık:</b> arkadaş listen, gönderilen/gelen istekler (gönderenin kullanıcı adı ve tarih) ve engellediklerin
       (kullanıcı adı ve tarih; yalnız sen görürsün). Serbest metin ya da sohbet yoktur.</li>
+  <li><b>Moderasyon kaydı:</b> Kullanıcı Sözleşmesi'ni ihlal edersen geliştirici hesabına bir kayıt yazabilir (<code>kullanicilar/{hesap kimliğin}/moderasyon/durum</code>, Firestore). İçeriği (hepsi isteğe bağlı): uyarı metni ve tarihi, kullanıcı adını yeniden seçmen için verilen tarih, hesabın askıda olup olmadığı ve askı nedeni. Kaydı yalnız sen okuyabilirsin (uygulama uyarıyı ve askı bilgisini sana gösterir); uygulama bu kaydı yazamaz ya da silemez, geliştirici elle yazar. <b>Askıdaysa</b> arkadaşlar, arkadaşlık istekleri, haftalık özet, oda ve oda davetleri kapanır (oda kapatmayı uygulama yapar; sunucu kuralı yalnız Firestore tarafındakileri engeller). Bulut yedeği, çıkış yapma ve hesabı silme açık kalır. Kullanıcı adını yeniden seçmen istenirse yeni adı seçene kadar aynı özellikler kapalıdır; çıkış ve hesap silme yine açıktır. Kayıt için bir saklama süresi belirlenmedi.</li>
   <li><b>Hesap oluşturma tarihi:</b> profilin açıldığı an sunucu saatiyle profil kaydına yazılır; yalnız sen okuyabilirsin. Davetin yeni hesaplarda geçerli olup olmadığı bununla anlaşılır.</li>
   <li><b>Davet:</b> yeni hesap, profilini açtıktan sonraki 7 gün içinde birinin arkadaş koduyla arkadaşlık isteği gönderirse o kişinin hesap kimliği (<code>davet_eden</code>) kendi profil kaydına bir kez yazılır; yalnız sen okuyabilirsin. İsteği kabul eden kişi, kendi arkadaş listesindeki o kaydı &ldquo;davet&rdquo; diye işaretler; davet sayın, senin cihazında bu işaretli arkadaşların sayısıdır (ayrı bir sayaç sunucuda tutulmaz). Rozet ve profil resmi ödüllerinde kullanılır.</li>
   <li><b>Şikâyet:</b> birini şikâyet edersen şikâyet eden hesap kimliği, şikâyet edilen hesap kimliği, sabit
@@ -513,7 +514,7 @@
 <h3>Ortak turda anlık bildirim (cihaz jetonları)</h3>
 <p>
   Kilitli telefonda ortak turun (duraklat, sürdür, yeni tur) ve sana gelen arkadaşlık isteğinin haberinin ulaşması için bir anlık bildirim hizmeti kullanılır.
-  Bu özellik yalnız cihazında bildirim izni verdiysen ve bildirim hizmeti etkinleştirilmiş bir sürümde çalışır; hizmet etkinleştirilmeden önce hiçbir jeton yazılmaz ve işleyiciye hiçbir şey gönderilmez.
+  Bu özellik yalnız cihazında bildirim izni verdiysen ve bildirim özelliğinin bulunduğu bir sürümde çalışır; bu özelliğin bulunmadığı sürümlerde hiçbir jeton yazılmaz ve işleyiciye hiçbir şey gönderilmez.
 </p>
 <ul>
   <li><b>Oda jetonu:</b> odaya girince cihazının bildirim jetonu (Firebase Cloud Messaging; iPhone'da ayrıca canlı etkinlik jetonu),
@@ -532,7 +533,7 @@
       haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da; davet işaretleri dahil), gelen ve gönderilen istekler, engel listen, oda ve davet
       kayıtların, cihaz jetonun ve hesabın silinir. Apple ile girişte Apple'a erişim yetkisi de iptal edilir; bunun için yeniden giriş istenir. Bu iptal yapılamazsa hesap yine silinir ve Apple bağlantısını iPhone'da <b>Ayarlar &rsaquo; [adın] &rsaquo; Apple ile Giriş Yap &rsaquo; Rabi</b> yolundan kendin kaldırman gerekir.
       Telefondaki yerel verilerin silinmez (Ayarlar → Tüm veriyi sil ayrıdır).</li>
-  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Seni davet eden ya da senin davet ettiğin kişinin profilinde yazılı hesap kimliği, o kişi kendi hesabını silene kadar kalabilir.</li>
+  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Hakkında yazılmış bir moderasyon kaydı varsa uygulamadan hesap silmek onu <b>kendiliğinden silmez</b>; kayıt hesap kimliğinle kalabilir (uygulama bu kaydı silemez, geliştirici elle temizler). Silinmesini istersen §8'deki adrese yaz; ayrıca bir saklama süresi belirlemedik. Seni davet eden ya da senin davet ettiğin kişinin profilinde yazılı hesap kimliği, o kişi kendi hesabını silene kadar kalabilir.</li>
   <li><b>Silme tamamlanmayabilir:</b> bulut yedeğin ya da profil ve arkadaşlık verilerin silinemezse (ör. bağlantı koptu) hesabın silinmez; uygulama bunu sana bildirir ve yeniden denemeni ister. Oda kayıtların ve cihaz jetonun ise en iyi çabayla silinir; silinemezse hesap yine silinir, oda kaydı en geç 12 saatte kalkar, jeton ise geçersizleşince işleyici tarafından silinir.
       Rabi'nin sunucuda otomatik bir temizlik hizmeti yoktur. Yarım kalan bir silme için §8'deki adrese yazabilirsin.</li>
   <li><b>Süreler:</b> hesap, yedek ve haftalık özetler sen silene kadar; oda verisi (oda jetonları, süre önerileri ve çıkarılan üye kaydı dahil) en çok 12 saat; arkadaşlık isteği cihaz jetonu çıkış yapana ya da hesabı silene kadar.</li>
