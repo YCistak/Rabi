@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aytAdaylari, enYeni, tahminUret, tytAdaylari } from './tahmin'
+import { aytAdaylari, enYeni, guncelTahmin, tahminUret, tytAdaylari } from './tahmin'
 import { HAZIR_SABLONLAR, sablonBul } from './sablonlar'
 import type { Deneme } from './types'
 
@@ -69,7 +69,7 @@ describe('tahminUret', () => {
     expect(t.sinavPuani).toBeLessThan(500)
     expect(t.yerlestirmePuani).toBeCloseTo(t.sinavPuani + 475 * 0.12, 1)
     expect(t.siralama.yillar).toHaveLength(3)
-    expect(t.aytVar).toBe(true)
+    expect(t.kapsam).toBe('ikisi')
   })
 
   it('gerçek formatlı denemede oranlama yapılmaz', () => {
@@ -98,8 +98,6 @@ describe('tahminUret', () => {
     expect(ikili.netler['ayt-mat']).toBe(yalniz.netler['ayt-mat'])
     expect(ikili.netler['ayt-edebiyat']).toBe(yalniz.netler['ayt-edebiyat'])
 
-    // TYT eklendiği için puan yalnızca yükselmeli
-    expect(ikili.sinavPuani).toBeGreaterThan(yalniz.sinavPuani)
   })
 
   it('aynı deneme iki tarafta da seçilebilir', () => {
@@ -107,9 +105,11 @@ describe('tahminUret', () => {
     expect(t.netler['ayt-mat']).toBeCloseTo(28, 1)
   })
 
-  it('AYT seçilmezse bayrak düşer', () => {
+  it('AYT seçilmezse kapsam TYT, AYT netleri uydurulup listeye yazılmaz', () => {
     const t = tahminUret({ ...temel, tytDenemesi, aytDenemesi: undefined })!
-    expect(t.aytVar).toBe(false)
+    expect(t.kapsam).toBe('tyt')
+    expect(t.netler['ayt-mat']).toBeUndefined()
+    expect(t.siralama.enKotu).not.toBeNull()
   })
 })
 
@@ -145,7 +145,7 @@ describe('aday listeleri', () => {
   it('AYT testi içeren denemeler AYT listesinde', () => {
     const liste = aytAdaylari(denemeler, sablonlar).map((d) => d.id)
     expect(liste).toContain('ayt1')
-    expect(liste).toContain('okul1')
+    expect(liste).not.toContain('okul1')
     expect(liste).not.toContain('tyt1')
   })
 
@@ -171,6 +171,28 @@ describe('aday listeleri', () => {
   it('en yeni deneme tarihe göre seçilir', () => {
     expect(enYeni(denemeler)?.id).toBe('okul1')
     expect(enYeni([])).toBeUndefined()
+  })
+})
+
+describe('seviye tespit sıralamaya katılmaz', () => {
+  const seviyeler = HAZIR_SABLONLAR.filter((s) => s.tur === 'okul')
+
+  it('hiçbir seviye tespit şablonu iki listeye de girmez', () => {
+    expect(seviyeler.length).toBeGreaterThan(5)
+    for (const sablon of seviyeler) {
+      const d = { ...okulDenemesi, sablonId: sablon.id }
+      expect(tytAdaylari([d], sablonlar), sablon.id).toEqual([])
+      for (const tur of [null, 'say', 'ea', 'soz', 'dil'] as const) {
+        expect(aytAdaylari([d], sablonlar, tur), sablon.id).toEqual([])
+      }
+    }
+  })
+
+  it('yalnız seviye tespit varsa tahmin yok, TYT ile birlikteyse tahmin TYT\'ninki', () => {
+    expect(guncelTahmin([okulDenemesi], sablonlar, [], 'ea', 475)).toBeNull()
+    const birlikte = guncelTahmin([tytDenemesi, okulDenemesi], sablonlar, [], 'ea', 475)
+    expect(birlikte).toEqual(guncelTahmin([tytDenemesi], sablonlar, [], 'ea', 475))
+    expect(birlikte!.kapsam).toBe('tyt')
   })
 })
 

@@ -84,6 +84,7 @@ const CIFTLER: [string, string, number][] = [
   ...AILELER.map((a): [string, string, number] => [`--${a}-koyu`, `--${a}`, 3]),
   ...AYARLAR.map((a): [string, string, number] => [`--ayar-${a}-koyu`, `--ayar-${a}`, 4.5]),
   ...GOREVLER.map((g): [string, string, number] => [`--gorev-${g}`, '--card', 4.5]),
+  ...GOREVLER.map((g): [string, string, number] => [BEYAZ, `--gorev-${g}-dolgu`, 4.5]),
   // Soru Bankası karalaması: mürekkep sayfa zemininde ve kartta (şık) okunmalı.
   // Vurgulayıcı yazı değil, yazının arkasındaki yarı saydam zemin: aşağıda ayrı ölçülür.
   ...['kursun', 'kirmizi', 'mavi', 'yesil'].flatMap((m): [string, string, number][] => [

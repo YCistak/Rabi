@@ -122,6 +122,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
     yuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
     geriYuklemedeBirlestir: (y, b) => oyunGecmisiniBirlestir(y, b, OYUN_GECMIS_SINIRI),
   },
+  tytIlerleme: gitmez('TYT mini oyunlarının bu cihazdaki konu ustalığı.'),
   soruGecmisi: gitmez('Oyunlarda yakın zamanda sorulanlar; geçici tekrar önleme listesi.'),
   oyunBankasi: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', geriYuklemedeBirlestir: listeBirlesimi() },
   bankaDusen: {
@@ -141,6 +142,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   // Yıldızlar yedeğe de henüz girmiyor (depo.ts yorumu); bulut eşlemesi yedek biçimiyle birlikte ayrı bir işte.
   soruBankasiYildizlari: gitmez('Henüz yedeğe de girmiyor; yedek biçimi genişletilince bulut eşlemesi ayrıca kararlaştırılacak.'),
   sohbetGorunumu: gitmez(CIHAZA_OZGU),
+  anlatPozu: gitmez(CIHAZA_OZGU),
   okunanYeniliklerSurumu: gitmez('Bu cihazda hangi "Yenilikler" sürümünün okunduğu.'),
   konuSecimi: gitmez(CIHAZA_OZGU),
   ozetGorulen: gitmez('Hangi ay özetinin bu cihazda gösterildiği.'),
@@ -166,6 +168,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   notlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('gun'), geriYuklemedeBirlestir: listeBirlesimi() },
   tanitimGizli: gitmez(CIHAZA_OZGU),
   oyunModu: gitmez(CIHAZA_OZGU),
+  dilbilgisiTurboKayitlari: gitmez(CIHAZA_OZGU),
   ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: ayarlariBirlestir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),

@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { clear, createStore, del, get, keys, promisifyRequest, set, type UseStore } from 'idb-keyval'
-import { cizimAnahtari } from './cizim'
+import { clear, createStore, del, get, keys, promisifyRequest, set, setMany, type UseStore } from 'idb-keyval'
+import { soruResimAnahtarlari } from './yanlis-soru-kaynak'
 import { ANAHTARLAR } from './depo'
 
 /**
@@ -30,6 +30,10 @@ function depo(): UseStore {
 
 export async function resimYaz(id: string, blob: Blob): Promise<void> {
   await set(id, blob, depo())
+}
+
+export async function soruResimleriniYaz(resimler: [string, Blob][]): Promise<void> {
+  await setMany(resimler, depo())
 }
 
 export async function resimOku(id: string): Promise<Blob | undefined> {
@@ -63,8 +67,7 @@ export async function oksuzResimleriSil(kullanilanIdler: string[]): Promise<numb
     if (!Array.isArray(sorular)) return 0
     for (const soru of sorular) {
       if (typeof soru?.resimId !== 'string') return 0
-      kullanilan.add(soru.resimId)
-      kullanilan.add(cizimAnahtari(soru.resimId))
+      for (const id of soruResimAnahtarlari(soru)) kullanilan.add(id)
     }
   } catch {
     return 0

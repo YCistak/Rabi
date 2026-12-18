@@ -1,3 +1,4 @@
+import { mevcutSoruResimleri, soruFotografKimlikleri } from '../../yanlis-soru-kaynak'
 import { createStore, set, type UseStore } from 'idb-keyval'
 import { yedegiDenetimliUygula, yedegiDogrula } from '../../depo'
 import type { YanlisSoru } from '../../types'
@@ -72,11 +73,12 @@ export function yerelUygulayiciOlustur(b: YerelUygulamaBagimliliklari): GeriYukl
     const yedek = dogrulama.yedek
 
     const sorular: YanlisSoru[] = yedek.yanlisSorular
-    const varOlanlar = await Promise.all(sorular.map((s) => (s?.resimId ? b.resimVarMi(s.resimId) : false)))
-    // `yedegiUygula` yalnız `resimler` anahtarlarına bakıyor; içerik yazılmıyor.
-    yedek.resimler = Object.fromEntries(sorular.filter((_, i) => varOlanlar[i]).map((s) => [s.resimId, 'data:,']))
+    const idler = [...new Set(sorular.flatMap((s) => s ? soruFotografKimlikleri(s) : []))]
+    const mevcut = new Set((await Promise.all(idler.map(async (id) => (await b.resimVarMi(id)) ? id : null))).filter((id) => id !== null))
+    // Yalnız cihazda bulunan fotoğrafların anahtarları; görüntü değeri yazılmaz.
+    yedek.resimler = Object.fromEntries([...mevcut].map((id) => [id, 'data:,']))
     yedegiDenetimliUygula(yedek, b.saklama)
-    return { elenenYanlisSoru: varOlanlar.filter((v) => !v).length }
+    return { elenenYanlisSoru: sorular.filter((s) => !s || !mevcutSoruResimleri(s, (id) => mevcut.has(id))).length }
   }
 }
 

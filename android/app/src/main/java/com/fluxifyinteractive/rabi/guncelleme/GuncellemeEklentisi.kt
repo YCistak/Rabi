@@ -137,8 +137,17 @@ class GuncellemeEklentisi : Plugin() {
     /** Kullanıcı "Yeniden başlat" dedi: indirilen paket kuruluyor, uygulama yeniden açılıyor. */
     @PluginMethod
     fun tamamla(cagri: PluginCall) {
-        runCatching { yonetici.completeUpdate() }
-        cagri.resolve()
+        fun sonucuBildir(baslatildi: Boolean) {
+            val sonuc = JSObject()
+            sonuc.put("baslatildi", baslatildi)
+            cagri.resolve(sonuc)
+        }
+        runCatching {
+            yonetici.completeUpdate()
+                .addOnSuccessListener { sonucuBildir(true) }
+                .addOnFailureListener { sonucuBildir(false) }
+                .addOnCanceledListener { sonucuBildir(false) }
+        }.onFailure { sonucuBildir(false) }
     }
 
     override fun handleOnDestroy() {

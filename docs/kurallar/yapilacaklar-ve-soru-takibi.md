@@ -48,7 +48,9 @@ listesi**.
   yeniden kurar. Kimlik görev kimliğinden FNV özeti — Pomodoro (1), günlük
   hatırlatma (2–8), odak servisi (4211) aralık dışında kalmalı. Geçmiş an
   planlanmaz (Android hemen gösterir); 00:00–00:04 önceki güne düşer. iOS 64
-  bekleyen sınırı için en çok `GOREV_BILDIRIM_EN_COK`. Metin emojisiz. Dokunuş:
+  bekleyen sınırı için en çok `GOREV_BILDIRIM_EN_COK`. Metin emojisiz, görev
+  kimliğinden seçilir (eşitlemede değişmesin); "Diğer" türü masa/kitap cümlesi almaz
+  (kullanıcı istedi). Dokunuş:
   kayıtta Pomodoro'lu ve bitmemişse `pomodoroIstegi`, değilse Yapılacaklar. İzin
   saat girilince formda sorulur, açılışta değil; red → saatin altında not. Ayar
   `Ayarlar.gorevHatirlatma` (varsayılan açık), günlük hatırlatmadan bağımsız.

@@ -41,6 +41,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   parçacığı ~300 ms meşgul, rAF'teki mercek havada donuyordu. `onDegis` bu yüzden
   animasyon başladıktan bir boyama sonra çağrılır. Merceğe ve simgelere CSS
   `transform` geçişi ekleme.
+  Koyu temada mercekte ince parlak çizgi yok (dolgu + bulanık iç ışık): `scale` ile
+  esneyince keskin çizgi kalınlaşıp koyu zeminde titriyordu. Koyu temada kapsülün sol üst ışığı (`::before`) da yok (kullanıcı
+  kaldırttı: beyaz leke gibi duruyordu).
 - Platform `<html data-platform>`e `layout.tsx` betiğinde yazılır (ilk kare cam
   olsun), `AppShell` yedek. Cam kuralları katman dışında (Tailwind'i ezsin).
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, ChevronDown, FileSpreadsheet, Mic, Palette, Pause, Trash2, X } from 'lucide-react'
 import type { Ayarlar, PuanTuru, Sablon, SoruKaydi, TopluGrup } from '@/lib/types'
 import { ALAN_KISA_ADI, secilebilirSablonlar } from '@/lib/sablonlar'
@@ -96,7 +96,10 @@ const YAZIYOR_SURESI_MS = 450
 /** Listenin sonuna bu kadar yakınsa yeni mesajda aşağı kaydırılır; daha yukarıdaysa kullanıcı okuyordur. */
 const SONA_YAKIN_PX = 96
 
-/** Yazı kutusu 1–4 satır büyür: 4 × 22px satır + 22px iç boşluk (tek satırda 44px düğmelerle hizalı). */
+/**
+ * Yazı kutusu 1–4 satır büyür: 4 × 22px satır + 22px iç boşluk (tek satırda 44px düğmelerle hizalı).
+ * Kutunun `max-h-[110px]` sınıfıyla birlikte değişir.
+ */
 const YAZI_KUTUSU_EN_YUKSEK_PX = 110
 
 const DALGA_BOYLARI = [8, 16, 24, 14, 28, 19, 26, 12, 22, 17, 25, 15, 20, 11, 18, 9]
@@ -165,6 +168,11 @@ function denemedenBaslangic(deneme: SesliDeneme): DenemeBaslangici {
   }
 }
 
+/** Tarayıcı yazı kutusunu içeriğe göre kendisi büyütebiliyor mu (`field-sizing: content`). */
+function alanBoyuDesteklenirMi(): boolean {
+  return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content')
+}
+
 function hareketAzaltilmisMi(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -218,6 +226,8 @@ type TemelProps = {
   gunEtiketi?: string
   kayitHatasi?: string
   hedefeKalan?: number | null
+  /** Pencere mikrofon düğmesinden açıldı: ikinci dokunuş beklemeden dinlemeye başlar. */
+  hemenDinle?: boolean
   onKapat: () => void
 }
 
@@ -243,6 +253,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     gunEtiketi,
     kayitHatasi,
     hedefeKalan = null,
+    hemenDinle = false,
     onKapat,
     onSorulariKaydet,
     onDenemeAc,
@@ -326,7 +337,9 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
   )
   const gorunum = sohbetGorunumunuCoz(gorunumHam)
   const [seciciAcik, setSeciciAcik] = useState(false)
-  const gorunurAlan = useGorunurAlan()
+  /** Katmanın kendisi: görünür alan değişince yeri aynı karede yazılır (`useGorunurAlan`). */
+  const katmanRef = useRef<HTMLDivElement | null>(null)
+  const gorunurAlan = useGorunurAlan(katmanRef)
 
   const seciliSablonIdRef = useRef<string | null>(seciliSablonId)
   seciliSablonIdRef.current = seciliSablonId
@@ -899,12 +912,22 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     kullaniciKaydirdiRef.current = true
   }
 
-  // Yazı kutusu içeriğe göre 1–4 satır büyür, sonra kendi içinde kayar.
-  useEffect(() => {
+  /*
+    Yazı kutusu içeriğe göre 1–4 satır büyür, sonra kendi içinde kayar. Büyümeyi
+    tarayıcı kendisi yapar (`field-sizing: content`): yazılan harf ve yeni satır
+    aynı düzende yerleşir. Eskiden her tuşta yükseklik `auto`ya çökertilip
+    yeniden ölçülüyordu; satır atlarken kutu önce eski boyda kendi içinde
+    kayıp sonra büyüyordu, imleç yazarken bir an geri sıçrıyordu.
+    `field-sizing` olmayan eski motorda (eski WebView/iOS) aynı ölçüm çizimden
+    önce yapılır ve kutunun kaydırması korunur.
+  */
+  useLayoutEffect(() => {
     const kutu = yaziKutusuRef.current
-    if (!kutu) return
+    if (!kutu || alanBoyuDesteklenirMi()) return
+    const kaydirma = kutu.scrollTop
     kutu.style.height = 'auto'
     kutu.style.height = `${Math.min(kutu.scrollHeight, YAZI_KUTUSU_EN_YUKSEK_PX)}px`
+    kutu.scrollTop = kaydirma
   }, [yazi, durum.dinleme])
 
   /*
@@ -1041,6 +1064,18 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
     setDurum((o) => ({ ...o, dinleme: 'bitiriliyor' }))
     oturumRef.current?.durdur()
   }
+
+  // Zamanlayıcı şart: geliştirme kipinde React etkiyi söküp yeniden kuruyor, ilk
+  // kurulumda açılan mikrofon o sökmede kapanırdı. Yalnız açılışta çalışır.
+  const acilistaDinleRef = useRef(hemenDinle ? dinlemeyiBaslat : null)
+  useEffect(() => {
+    const zamanlayici = window.setTimeout(() => {
+      const baslat = acilistaDinleRef.current
+      acilistaDinleRef.current = null
+      void baslat?.()
+    }, 0)
+    return () => window.clearTimeout(zamanlayici)
+  }, [])
 
   /*
     Uygulama arka plana geçince (ana ekran, bildirim, gelen arama) dinleme
@@ -1212,6 +1247,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
 
   return (
     <div
+      ref={katmanRef}
       className="katman-zemin tablet-orta-zemin fixed inset-x-0 z-50 flex items-end justify-center bg-black/40"
       // Katman görünür alana oturur: klavye açıkken pencere klavyenin üstünde biter (`useGorunurAlan`).
       style={
@@ -1818,7 +1854,7 @@ export function SesliGirisSayfasi(props: SesliGirisSayfasiProps) {
                 placeholder={turSecilmedi ? 'Önce deneme türünü seç' : 'Yaz ya da konuş'}
                 aria-label="Mesaj"
                 className={cn(
-                  'min-w-0 flex-1 resize-none bg-transparent py-[11px] text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground',
+                  'field-sizing-content max-h-[110px] min-h-[44px] min-w-0 flex-1 resize-none bg-transparent py-[11px] text-[15px] leading-[22px] text-foreground outline-none placeholder:text-muted-foreground',
                   turSecilmedi && 'cursor-not-allowed opacity-50',
                 )}
               />

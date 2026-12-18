@@ -59,11 +59,11 @@ export const KURAL_ADI: Record<YazimKurali, string> = {
 
 /** Sonuç ekranında, yanlış bilinen kelimenin altında görünen kısa kural. */
 export const KURAL_ACIKLAMASI: Record<YazimKurali, string> = {
-  ses: 'Kelime söylendiği gibi değil, kökündeki sesle yazılır.',
+  ses: 'Sözcüğün yazımı, söyleyişte duyulan biçimden farklı olabilir; yerleşik yazılışını sözlükten kontrol et.',
   yabanci: 'Yabancı kökenli kelimeler Türkçedeki yerleşmiş biçimiyle yazılır.',
-  bitisik: 'Birleşince anlam kaydığı için tek kelime hâlinde yazılır.',
-  ayri: 'Anlam kayması yok; kelimeler ayrı ayrı yazılır.',
-  duzeltme: 'Uzun okunan ünlü, düzeltme işaretiyle (â, î, û) yazılır.',
+  bitisik: 'Anlam değişmesi veya birleşme sırasında ses değişmesi bazı sözcüklerin bitişik yazılmasını gerektirir.',
+  ayri: 'Bu birleşik söz ayrı yazılır; birleşik sözlerin yazımı, yapısına ve kılavuzdaki grubuna bağlıdır.',
+  duzeltme: 'Düzeltme işareti anlam ayrımı, bazı ünsüzlerin ince okunuşu veya nispet eki için kullanılabilir.',
   'de-da': 'Bağlaç olan “de/da” ayrı, hâl eki olan “-de/-da” bitişik yazılır.',
   ki: 'Bağlaç olan “ki” ayrı yazılır; “-ki” eki ve kalıplaşmışlar bitişiktir.',
   'soru-eki': 'Soru eki “mi” her zaman ayrı yazılır, kendinden sonrakiyle birleşir.',

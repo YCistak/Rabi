@@ -1,29 +1,27 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronRight, Target } from 'lucide-react'
-import type { Ayarlar, GunlukKayit, Hedef } from '@/lib/types'
-import { gunOzeti, kayitHaritasi } from '@/lib/hesap'
-import { bugun, cn, tariheCevir, yediGunlukSerit } from '@/lib/utils'
-import { gunlukHedefMesaji } from '@/lib/gunluk-hedef-mesaji'
+import type { Ayarlar, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
+import { dersToplamlari, gunOzeti } from '@/lib/hesap'
+import { dersRengi } from '@/lib/banka'
+import { bugun, cn } from '@/lib/utils'
+import { gunuYerVarMi, type Gorev, type GorevDuzeni } from '@/lib/yapilacaklar'
 import { siraYaz } from '@/lib/siralama'
 import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
 import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
-import { Halka, Kart, kartGirisi, Not } from '@/components/ui'
+import { Halka, Kart, kartGirisi, Onay } from '@/components/ui'
+import { AnaGorevler } from '@/components/ana-gorevler'
+import { EklemeSayfasi } from '@/components/ekranlar/yapilacaklar'
+import { AnlatCubugu } from '@/components/anlat-cubugu'
 import { GeriSayim } from '@/components/geri-sayim'
+import { SesliGirisSayfasi } from '@/components/sesli-giris'
 import { Rabi } from '@/components/maskot/rabi'
 import { type PomodoroHali } from '@/lib/ana-maskot'
 import { anaBaslik } from '@/lib/ana-baslik'
 import { geriSayim } from '@/lib/sinav-tarihi'
-
-/**
- * `getDay()` sırasına göre kısa gün adları. `toLocaleDateString` yerine sabit
- * liste kullanılıyor: statik dışa aktarımda cihazın yereli farklıysa
- * kısaltmalar değişir ve yedi kutucuğun genişliği bozulurdu.
- */
-const GUN_ADLARI = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 
 /** Kutucuk yüzleri — `KARTLAR`'daki aile adları tema değişkenlerine bağlanıyor. */
 const KUTUCUK_RENGI: Record<KartRengi, string> = {
@@ -63,6 +61,7 @@ export function AnaSayfa({
   gunlukKayitlar,
   hedef,
   guncelSiralama,
+  siralamaNotu,
   bekleyenYanlis,
   sonDenemeTarihi,
   ozetHazir,
@@ -74,6 +73,12 @@ export function AnaSayfa({
   onKartAc,
   onDahaGit,
   onOyunlaraGit,
+  sablonlar,
+  onSoruEkle,
+  gorevler,
+  onGorevIsaretle,
+  onGorevEkle,
+  gorevIzniIste,
   pomodoro,
   konuBitti,
   gorevlerBitti,
@@ -83,6 +88,8 @@ export function AnaSayfa({
   hedef: Hedef | null
   /** Son denemelerden çıkan tahmini sıralama; deneme yoksa null. */
   guncelSiralama: number | null
+  /** Sıra tek oturuma dayanıyorsa "TYT'ye göre"; iki oturum da varsa `null`. */
+  siralamaNotu: string | null
   /** Yanlış soru bankasında henüz çözülmemiş soru sayısı — günün hâli kartı için. */
   bekleyenYanlis: number
   /** En yeni denemenin tarihi; yoksa null. Günün hâli kartı için. */
@@ -116,7 +123,7 @@ export function AnaSayfa({
   sonAraclar: string[]
   sonOyunlar: string[]
   onKartAc: (ekran: Ekran) => void
-  /** "Araçlar" bölümünün "Tümü" bağlantısı — kart menüsü sekmesini açar. */
+  /** "Araçlar" kutusunun sağındaki ok — kart menüsü sekmesini açar. */
   onDahaGit: () => void
   /**
    * Oyunlar sekmesini açar; ders verilirse doğrudan o dersin ızgarasıyla.
@@ -125,8 +132,27 @@ export function AnaSayfa({
    * sekmenin başına düşen kullanıcı aynı seçimi bir kez daha yapıyordu.
    */
   onOyunlaraGit: (ders?: DersId) => void
+  /** Sohbetin çözücüsü deneme adlarını tanısın diye. */
+  sablonlar: Sablon[]
+  /** Sohbette onaylanan soruları bugüne ekler; tanıtım turunda yok, kart açılmaz. */
+  onSoruEkle?: (sorular: SoruKaydi[]) => void
+  gorevler: Gorev[]
+  /** Tanıtım turunda yok. */
+  onGorevIsaretle?: (id: string) => void
+  /** Formdaki görevi bugüne yazar; yazılamadıysa `false`. Tanıtım turunda yok. */
+  onGorevEkle?: (duzen: GorevDuzeni) => boolean
+  /** Saat girilince bildirim izni; ayar kapalıysa yok. */
+  gorevIzniIste?: () => Promise<boolean | null>
 }) {
   const tarih = bugun()
+
+  const [sohbet, setSohbet] = useState<'yaz' | 'konus' | null>(null)
+  const sohbetAc = (kip: 'yaz' | 'konus') => {
+    if (onSoruEkle) setSohbet(kip)
+  }
+
+  const [gorevFormu, setGorevFormu] = useState(false)
+  const [gorevHatasi, setGorevHatasi] = useState(false)
 
   const gosterilenAraclar = useMemo(
     () => kisayollar(KARTLAR, sonAraclar),
@@ -149,24 +175,11 @@ export function AnaSayfa({
     [gunlukKayitlar, tarih],
   )
 
-  // Yedi günlük şerit diğer takvimlerle aynı şekilde bugünü ortalar.
-  const gunler = useMemo(() => {
-    const harita = kayitHaritasi(gunlukKayitlar)
-    return yediGunlukSerit(tarih).map((iso) => {
-      const gun = tariheCevir(iso)
-      return {
-        iso,
-        ad: GUN_ADLARI[gun.getDay()],
-        // Hedef sıfırsa "tutturdu" demek anlamsız; kutucuklar boş kalır.
-        tuttu: ayarlar.gunlukHedef > 0 && gunOzeti(harita.get(iso)).toplam >= ayarlar.gunlukHedef,
-        bugunMu: iso === tarih,
-        // Gelecek günler boş kalıyor ama "tutturamadın" gibi durmamalı.
-        gelecekMi: iso > tarih,
-      }
-    })
-  }, [gunlukKayitlar, ayarlar.gunlukHedef, tarih])
+  const bugunkuDersler = useMemo(
+    () => dersToplamlari(gunlukKayitlar.find((k) => k.tarih === tarih)),
+    [gunlukKayitlar, tarih],
+  )
 
-  const tamamlanan = gunler.filter((g) => g.tuttu).length
   const kalanGun = geriSayim(tarih, ayarlar.buYilSinif).kalanGun
   /*
     Başlıktaki tavşan günü gösteriyor: kayıt yoksa geriniyor, çalışılıyorsa
@@ -189,10 +202,11 @@ export function AnaSayfa({
   })
 
   return (
-    /*
+    <>
+    {/*
       Tablet düzeni (`tablet:`, telefonda hiçbiri eşleşmiyor): iki sütunlu
       ızgara. Üstte enine "Bugün" kahraman kartı (selam; altında yan yana
-      geri sayım + hedef ve günlük hedef halkası + hafta), altında Araçlar
+      geri sayım + hedef ve günlük hedef halkası + soru girme çubuğu), altında Araçlar
       ve Oyunlar, her biri dört kutucuk tek satır: yatayda yan yana,
       dikeyde alt alta (yan yana 310 piksele sıkışıp adlar kırılıyordu). Boylar
       telefondakine yakın; geniş ekran büyük yazıyla değil sütunla doluyor.
@@ -200,22 +214,22 @@ export function AnaSayfa({
       uzuyordu ve yazılar büyütülmüştü: kutucuklar ve halka devasa duruyordu
       (kullanıcı: "her şey kafam kadar").
 
-      Telefonda iki sarmalayıcı `space-y-3.5` taşıyor: dıştaki aralığı
-      ikisinin arasına, içteki kendi kartlarının arasına koyuyor; dizilim ve
-      aralıklar eski tek yığınla piksel piksel aynı.
-    */
+      Telefonda sayfa kaydırmadan sığıyor (kullanıcı istedi): aralıklar
+      kısa telefonda dar (`kisa:`). İçteki sarmalayıcı `gap`
+      kullanıyor; `space-y` gizli bölüm için de boşluk bırakıyordu.
+    */}
     <div
       className={cn(
-        'space-y-3.5 tablet:grid tablet:gap-x-5 tablet:gap-y-6 tablet:space-y-0 yatay:grid-cols-2',
+        'flex min-h-[calc(100dvh-6.25rem-var(--guvenli-ust)-var(--guvenli-alt))] flex-col gap-2 kisa:gap-1.5 tablet:grid tablet:min-h-0 tablet:gap-x-5 tablet:gap-y-4 yatay:grid-cols-2',
       )}
     >
       {ozetHazir && <OzetDaveti onAc={onOzetAc} />}
 
       {/* Kahraman: tablette enine tek kart, içindeki kartlar düzleşiyor;
           geri sayım ile günlük hedef yan yana. */}
-      <div className="ana-kahraman space-y-3.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
+      <div className="ana-kahraman space-y-3.5 kisa:space-y-2 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
       {/* Selamlama — tasarımda ad sorulmuyor, kurulumda ad adımı yok. */}
-      <header className="flex items-center gap-2.5 pt-2 pr-0.5 pb-1 pl-2 tablet:col-span-2 tablet:p-0 tablet:pl-1">
+      <header className="-mt-1.5 flex items-center gap-2.5 pr-0.5 pb-1 pl-2 tablet:mt-0 tablet:col-span-2 tablet:p-0 tablet:pl-1">
         {/* `key`: poz değişince öğe yeniden kuruluyor ve kısa bir solmayla
             geliyor (`ana-maskot-gecis`). Yerinde src değiştirmek bir kare
             boş görsel bırakıyordu. Poz tam boy ve kesilmiyor: bir süre 58
@@ -232,7 +246,7 @@ export function AnaSayfa({
             kendi genişliğindeydi; boşluk eşitlendi ama poz değişince yazı
             kayıyordu, kullanıcı sabit yuvayı seçti. Megafonlu gibi geniş pozlar
             yuvadan birkaç piksel taşıyor, `pl-2` onu karşılıyor. */}
-        <span key={maskot.poz} className="ana-maskot-gecis -mx-2.5 shrink-0">
+        <span key={maskot.poz} className="ana-maskot-gecis -mx-2.5 flex shrink-0 kisa:-my-1.5 kisa:[zoom:.9]">
           <Rabi durum={maskot.durum} poz={maskot.poz} etiket={maskot.etiket} boyut={84} />
         </span>
         <div className="min-w-0 flex-1">
@@ -258,30 +272,29 @@ export function AnaSayfa({
           görünür yerinde. Kalan gün, sayfadaki her sayının bağlamı. Hedef
           özeti kartın içine, geri sayımın altına giriyor: ikisi de aynı soruya
           bakıyor, ayrı kartlarda dururken aralarındaki bağ kayboluyordu. */}
-      <GeriSayim tarih={tarih} sinif={ayarlar.buYilSinif} kahraman>
-        <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} onAc={() => onKartAc('hedef')} />
+      <GeriSayim tarih={tarih} sinif={ayarlar.buYilSinif} kahraman className="ana-kart">
+        <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} siralamaNotu={siralamaNotu} onAc={() => onKartAc('hedef')} />
       </GeriSayim>
 
-      {/* Günlük hedef. Yedi günlük seri buranın altında, ayrı kart değil: seri
-          "bugünkü hedefi tutturdun mu"nun yedi günlük hâli, ayrı kartta
-          dururken iki ayrı ölçü gibi okunuyordu. */}
-      <Kart data-tanitim="gunluk-hedef" className="px-4 py-4 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
+      {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
+          yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
+          yok (kullanıcı kaldırttı, 2026-12-17). */}
+      <Kart data-tanitim="gunluk-hedef" className="ana-kart px-4 py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
-            tamamı değil yalnızca bu satır — altındaki hafta şeridi yedi günü
-            anlatıyor, ona basan kullanıcı bugünkü ekrana gitmeyi beklemiyor. */}
+            tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
         <button
           type="button"
           onClick={() => onKartAc('soru')}
-          className="flex w-full items-center gap-4 text-left tablet:gap-5 tablet:px-1"
+          className="flex w-full items-center gap-4 text-left yatay:gap-5 yatay:px-1"
         >
           {/* Halkanın içinde hedef ("/300") yazmıyor: hedef zaten yanda,
               "300 hedefin var" cümlesinde geçiyordu ve iki kez yazılınca göz
               hangisinin bugünkü sayı olduğunu ayırt edemiyordu. */}
-          {/* Tablette halka `zoom` ile biraz büyüyor (78 → ~94 px): boyutu
+          {/* Yatay tablette halka `zoom` ile biraz büyüyor (78 → ~94 px): boyutu
               piksel olarak `Halka`ya gidiyor, telefondaki 78 değişmesin. Bir
               süre 1,9 kattı, kartın yarısını kaplıyordu. */}
-          <span className="tablet:[zoom:1.2]">
+          <span className="yatay:[zoom:1.2]">
           <Halka deger={bugunku.toplam} hedef={ayarlar.gunlukHedef} boyut={78} kalinlik={8}>
             <span className="rakam font-display text-[23px] leading-none font-extrabold">
               {bugunku.toplam}
@@ -311,6 +324,9 @@ export function AnaSayfa({
               Hedef sıfırsa payda yazılmıyor — "12/0" bölme değil bozukluk gibi
               duruyor.
 
+              Altında günden güne değişen bir teşvik cümlesi de vardı; kullanıcı
+              kaldırttı (2026-12-17).
+
               Sayının ardındaki "soru" da kalktı: hemen üstünde "Bugünkü soru
               hedefin" yazıyor ve birimi ikinci kez söylemek kesiri okumayı
               yavaşlatıyordu.
@@ -323,134 +339,187 @@ export function AnaSayfa({
                 </span>
               )}
             </span>
-            <span className="block text-[11.5px] leading-snug font-semibold text-muted-foreground tablet:mt-0.5 tablet:text-[12.5px]">
-              {gunlukHedefMesaji(bugunku.toplam, ayarlar.gunlukHedef, tarih)}
-            </span>
+            {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. En çok
+                iki ders, gerisi tek satırda sayıyla; satır Soru Takibi'ni açıyor,
+                hepsi orada. Tavşan sağ altta durduğu için genişlik sınırlı. */}
+            {bugunkuDersler.slice(0, 2).map(({ ders, toplam }, sira) => {
+              const aile = dersRengi(ders)
+              return (
+                <span key={ders} className="flex max-w-[165px] items-center gap-1.5 text-[12px] leading-[16px] font-bold text-muted-foreground max-[359px]:max-w-[92px]">
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-full bg-muted-foreground"
+                    style={aile ? { background: `var(--konu-${aile}-dolgu)` } : undefined}
+                  />
+                  <span className="rakam text-foreground">{toplam}</span>
+                  <span className="truncate">{ders}</span>
+                  {sira === 1 && bugunkuDersler.length > 2 && (
+                    <span className="shrink-0 font-extrabold text-primary">
+                      +{bugunkuDersler.length - 2}<span className="max-[359px]:hidden"> ders</span>
+                      <span className="max-[389px]:hidden"> daha</span>
+                    </span>
+                  )}
+                </span>
+              )
+            })}
           </span>
         </button>
 
-        {/* Haftanın günleri. Kutucuk değil hap: gün adı okunabilsin diye —
-            daire içinde "Cmt" sığmıyordu, adı altına yazınca da satır iki kat
-            yer kaplıyordu. */}
-        <ul
-          aria-label={`Bu hafta ${tamamlanan} günde hedef tuttu`}
-          className="mt-3 flex gap-1.5 tablet:mt-4 tablet:gap-2"
-        >
-          {gunler.map((gun) => (
-            <li key={gun.iso} className="flex-1">
-              <span
-                aria-label={`${gun.ad}: ${
-                  gun.gelecekMi ? 'henüz gelmedi' : gun.tuttu ? 'hedef tuttu' : 'hedef tutmadı'
-                }`}
-                className={cn(
-                  'grid h-7 place-items-center rounded-full text-[11.5px] font-extrabold tablet:h-8 tablet:text-[12px]',
-                  gun.bugunMu
-                    ? 'bg-primary-derin text-primary-foreground'
-                    : gun.tuttu
-                      ? 'bg-primary-soft text-primary'
-                      : gun.gelecekMi
-                        ? 'bg-muted/60 text-muted-foreground/60'
-                        : 'bg-muted text-muted-foreground',
-                )}
-              >
-                {gun.ad}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <AnlatCubugu onYaz={() => sohbetAc('yaz')} onKonus={() => sohbetAc('konus')} />
       </Kart>
       </div>
 
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
-          dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="space-y-3.5 tablet:contents tablet:space-y-0">
+          dikeyde alt alta; özet iki sütunu birden kaplıyor. */}
+      <div className="-mb-1 mt-1.5 flex flex-1 flex-col gap-2 kisa:mt-0 kisa:gap-1.5 tablet:contents">
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}
-      {/* Araçlar ve Oyunlar aynı biçimde: başlık + "Tümü", altında tek bir
-          kutunun içinde dört yüz. Araçlar bir ara başlıksız ve kutusuz
-          duruyordu; iki bölüm yan yana iki ayrı tasarım gibi okunuyordu. */}
-      <Bolum baslik="Araçlar 🧰" onTumu={onDahaGit}>
-        {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
-          <Kutucuk
-            key={id}
-            ad={ad}
-            ikon={ikon}
-            renk={KUTUCUK_RENGI[renk]}
-            sira={sira}
-            onSec={() => onKartAc(id)}
-          />
-        ))}
-      </Bolum>
+      {/* Soru hedefinin hemen altında: ikisi birlikte "bugün" (kullanıcı istedi). */}
+      <AnaGorevler
+        gorevler={gorevler}
+        tarih={tarih}
+        onIsaretle={onGorevIsaretle}
+        onEkle={() => {
+          // Gün doluysa form kaydedemezdi; listeyi gösteren ekran açılıyor.
+          if (onGorevEkle && gunuYerVarMi(gorevler, tarih)) setGorevFormu(true)
+          else onKartAc('notlar')
+        }}
+        onTumu={() => onKartAc('notlar')}
+      />
 
-      {/* Kutucuklar oyunları değil dersleri gösteriyor: adları kısa, dokunuşun
-          karşılığı da tam olarak o dersin ızgarası (bkz. `DERS_RENGI`). */}
-      <Bolum baslik="Oyunlar 🎮" onTumu={() => onOyunlaraGit()}>
-        {gosterilenDersler.map((ders, sira) => (
-          <Kutucuk
-            key={ders.id}
-            ad={ders.ad}
-            ikon={ders.ikon}
-            renk={DERS_RENGI[ders.id]}
-            sira={sira}
-            onSec={() => onOyunlaraGit(ders.id)}
-          />
-        ))}
-      </Bolum>
+      {/* Yalnız tablette: telefonda sayfa kaydırmadan sığmıyordu ve ikisi de alt
+          menüde zaten var (kullanıcı kaldırttı). Kutucuklar oyunları değil dersleri
+          gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
+          ızgarası (bkz. `DERS_RENGI`). */}
+      <div className="hidden tablet:contents">
+        <Bolum baslik="Araçlar 🧰" tumuEtiketi="Bütün araçlar" onTumu={onDahaGit}>
+          {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
+            <Kutucuk
+              key={id}
+              ad={ad}
+              ikon={ikon}
+              renk={KUTUCUK_RENGI[renk]}
+              sira={sira}
+              onSec={() => onKartAc(id)}
+            />
+          ))}
+        </Bolum>
+
+        <Bolum baslik="Oyunlar 🎮" tumuEtiketi="Bütün oyunlar" onTumu={() => onOyunlaraGit()}>
+          {gosterilenDersler.map((ders, sira) => (
+            <Kutucuk
+              key={ders.id}
+              ad={ders.ad}
+              ikon={ders.ikon}
+              renk={DERS_RENGI[ders.id]}
+              sira={sira}
+              onSec={() => onOyunlaraGit(ders.id)}
+            />
+          ))}
+        </Bolum>
+      </div>
 
       {/* Özet beklemiyorken kart en altta ve pasif: ne zaman geleceğini söylüyor. */}
       {AYLIK_OZET_ACIK && !ozetHazir && <OzetBekliyor tarih={sonrakiOzet} yetersiz={ozetYetersiz} />}
       </div>
     </div>
+
+      {gorevFormu && onGorevEkle && (
+        <EklemeSayfasi
+          gunEtiketi="Bugün"
+          gorevIzniIste={gorevIzniIste}
+          onKapat={() => setGorevFormu(false)}
+          onKaydet={(duzen) => {
+            setGorevFormu(false)
+            setGorevHatasi(!onGorevEkle(duzen))
+          }}
+        />
+      )}
+      <Onay
+        acik={gorevHatasi}
+        baslik="Görev eklenemedi"
+        aciklama="Kayıt yapılamadı. Yapılacaklar ekranından tekrar deneyebilirsin."
+        onayMetni="Yapılacaklar'ı aç"
+        tehlikeli={false}
+        onOnayla={() => onKartAc('notlar')}
+        onIptal={() => setGorevHatasi(false)}
+      />
+
+      {/* Izgaranın dışında: `space-y` sabit katmana da üst boşluk veriyordu. */}
+      {sohbet && onSoruEkle && (
+        <SesliGirisSayfasi
+          kip="soru"
+          hemenDinle={sohbet === 'konus'}
+          sablonlar={sablonlar}
+          ayarlar={ayarlar}
+          gunEtiketi="Bugün"
+          hedefeKalan={
+            ayarlar.gunlukHedef > 0 ? Math.max(0, ayarlar.gunlukHedef - bugunku.toplam) : null
+          }
+          onKapat={() => setSohbet(null)}
+          onSorulariKaydet={(sorular) => {
+            if (sorular.length === 0) return false
+            onSoruEkle(sorular)
+            return true
+          }}
+        />
+      )}
+    </>
   )
 }
 
-/** Kısayol bölümü: üstte başlık + "Tümü", altında dört yüzü tutan tek kutu. */
+/**
+ * Kısayol bölümü: üstte başlık, altında kutucukları tutan tek kutu. Kutunun
+ * sağ kenarındaki ok devamı olduğunu söylüyor ve bütün listeyi açıyor. Başlığın
+ * yanında "Tümü →" yazıyordu; bölümler yan yana gelince iki kez okunuyordu,
+ * kullanıcı kaldırttı.
+ */
 function Bolum({
   baslik,
+  tumuEtiketi,
   onTumu,
   children,
 }: {
   baslik: string
+  /** Okun ekran okuyucudaki adı. */
+  tumuEtiketi: string
   onTumu: () => void
   children: React.ReactNode
 }) {
   return (
-    <section className="tablet:flex tablet:flex-col">
+    <section className="flex min-w-0 flex-col">
       {/* Başlığın altında bir ara açıklama satırı vardı ("Çalışmanı takip
           et"); kaldırıldı. Ana sayfada üst üste üç bölüm var ve her birinin
           altındaki ikinci satır, kutucukların kendisini aşağı itiyordu —
           asıl okunacak şey kutucuklar. */}
-      <div className="mb-2 flex items-start justify-between gap-3 px-1">
-        <div>
-          <h2 className="font-display text-base font-extrabold tracking-tight">{baslik}</h2>
-        </div>
-        <TumuBaglantisi onSec={onTumu} />
-      </div>
+      <h2 className="mb-1.5 px-1 font-display text-base font-extrabold tracking-tight whitespace-nowrap tablet:mb-2">
+        {baslik}
+      </h2>
       {/* Kutucukları kullanıcının seçtiği bir "Düzenle" penceresi vardı; kalıcı
-          olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Dört yüz yalnızca
+          olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Kutucuklar yalnızca
           son kullanılanlardan geliyor: sıralamayı kullanan belirliyor, ayrıca
           kurulacak bir tercih yok. */}
       {/* Tablette de dört kutucuk tek satır, telefondaki gibi. Bir süre 2×2
           ve kartın boyunu dolduruyordu; kutucuklar telefonun üç katı
           büyüyordu. */}
-      <Kart className="px-2.5 py-3.5 tablet:flex-1 tablet:px-3 tablet:py-4">
-        <div className="grid grid-cols-4 gap-2 tablet:gap-3">{children}</div>
+      <Kart className="flex flex-1 items-stretch py-2 pr-0.5 pl-1.5 tablet:py-4 tablet:pr-1 tablet:pl-3">
+        <div className="grid min-w-0 flex-1 grid-cols-2 gap-0.5 tablet:grid-cols-4 tablet:gap-3">{children}</div>
+        {/* Dokunma alanı kutunun boyu ve kenarı kadar: ince ok tek başına zor tutulur. */}
+        <button
+          type="button"
+          onClick={onTumu}
+          aria-label={tumuEtiketi}
+          className="relative -my-2 ml-1 grid w-6 shrink-0 place-items-center rounded-r-[inherit] text-primary transition active:opacity-60 focus-visible:outline-2 focus-visible:outline-ring tablet:-my-4 tablet:w-11"
+        >
+          {/* Kutucuklarla oku ayıran çizgi; üstte ve altta kutunun kenarına
+              değmiyor (kullanıcı istedi). */}
+          <span aria-hidden className="absolute inset-y-4 left-0 border-l-[1.5px] border-foreground" />
+          <ChevronRight size={20} strokeWidth={2.8} aria-hidden />
+        </button>
       </Kart>
     </section>
-  )
-}
-
-function TumuBaglantisi({ onSec }: { onSec: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSec}
-      className="shrink-0 rounded-lg px-1.5 py-0.5 text-[13px] font-extrabold text-primary transition active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      Tümü →
-    </button>
   )
 }
 
@@ -486,8 +555,10 @@ function Kutucuk({
       onClick={onSec}
       style={giris.style}
       className={cn(
-        'flex flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 transition active:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        'flex flex-col items-center gap-1.5 rounded-2xl px-0.5 py-1 transition active:brightness-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'tablet:gap-2',
+        // Telefonda iki kutucuk; öteki ikisi yalnız tabletin geniş satırında.
+        sira >= 2 && 'hidden tablet:flex',
         giris.className,
       )}
     >
@@ -495,13 +566,13 @@ function Kutucuk({
           telefonda küçülüyor. Üst sınır olmasaydı geniş ekranda dört kocaman
           kare olurdu. */}
       <span
-        className={cn('grid aspect-square w-full max-w-[64px] place-items-center rounded-[18px]', renk)}
+        className={cn('grid aspect-square w-full max-w-[54px] place-items-center rounded-[17px] tablet:max-w-[64px] tablet:rounded-[18px]', renk)}
       >
         <span className="emoji text-[26px] leading-none" aria-hidden>
           {ikon}
         </span>
       </span>
-      <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground tablet:text-[12.5px]">
+      <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground max-[359px]:text-[9.5px] tablet:text-[12.5px]">
         {ad}
       </span>
     </button>
@@ -594,10 +665,13 @@ function OzetBekliyor({ tarih, yetersiz }: { tarih: string; yetersiz: boolean })
 function HedefOzeti({
   hedef,
   guncelSiralama,
+  siralamaNotu,
   onAc,
 }: {
   hedef: Hedef | null
   guncelSiralama: number | null
+  /** Sıra tek oturuma dayanıyorsa "TYT'ye göre"; iki oturum da varsa `null`. */
+  siralamaNotu: string | null
   onAc: () => void
 }) {
   const uzaklik =
@@ -648,7 +722,7 @@ function HedefOzeti({
             <>
               <span className="block text-[13px] font-extrabold text-success">Hedefindesin</span>
               <span className="block text-[10.5px] font-semibold text-muted-foreground">
-                tahmini sıralamana göre
+                {siralamaNotu ?? 'tahmini sıralamana göre'}
               </span>
             </>
           ) : (
@@ -657,7 +731,7 @@ function HedefOzeti({
                 {siraYaz(uzaklik)}
               </span>
               <span className="block text-[10.5px] font-semibold text-muted-foreground">
-                sıra uzakta
+                {siralamaNotu ? `sıra, ${siralamaNotu}` : 'sıra uzakta'}
               </span>
             </>
           )}

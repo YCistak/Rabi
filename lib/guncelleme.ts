@@ -31,7 +31,7 @@ export type GuncellemeDurumu = 'indiriliyor' | 'indirildi' | 'kuruluyor' | 'kuru
 type GuncellemeEklentisi = {
   kontrol(): Promise<{ var: boolean; indirildi: boolean }>
   baslat(): Promise<void>
-  tamamla(): Promise<void>
+  tamamla(): Promise<{ baslatildi: boolean }>
   addListener(
     olay: 'durum',
     dinleyici: (veri: { durum: GuncellemeDurumu }) => void,
@@ -42,7 +42,7 @@ type GuncellemeEklentisi = {
 const sahte: GuncellemeEklentisi = {
   kontrol: async () => ({ var: false, indirildi: false }),
   baslat: async () => {},
-  tamamla: async () => {},
+  tamamla: async () => ({ baslatildi: false }),
   addListener: async () => ({ remove: async () => {} }),
 }
 
@@ -121,12 +121,13 @@ export async function guncellemeyiBaslat(): Promise<void> {
 }
 
 /** "Yeniden başlat": indirilen paket kurulur, uygulama yeniden açılır. */
-export async function guncellemeyiTamamla(): Promise<void> {
-  if (!destekleniyor()) return
+export async function guncellemeyiTamamla(): Promise<boolean> {
+  if (!destekleniyor()) return false
   try {
-    await eklenti.tamamla()
+    const sonuc = await eklenti.tamamla()
+    return sonuc?.baslatildi === true
   } catch {
-    // Kurulamazsa bir sonraki açılışta yeniden sorulur.
+    return false
   }
 }
 

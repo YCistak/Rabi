@@ -39,6 +39,7 @@ import {
 import type { DersId } from '@/lib/oyunlar/tanim'
 import { sablonlariBirlestir } from '@/lib/sablonlar'
 import { seviyeDersleriniKaydet } from '@/lib/seviye-tespit'
+import { kapsamYaz } from '@/lib/hedef-net'
 import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
 import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
@@ -98,6 +99,7 @@ import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
+import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { PomodoroEkrani, type PomodoroDurumu } from '@/components/ekranlar/pomodoro'
@@ -107,7 +109,7 @@ import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
 import { useSosyalSayac } from '@/lib/sosyal-sayac'
-import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevEkle, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
@@ -233,6 +235,11 @@ function RabiUygulamasi() {
   const [sonOyunlar, setSonOyunlar] = useYerelDepo<string[]>(ANAHTARLAR.sonOyunlar, [])
   /** Ana sayfadan seçilen ders — Oyunlar sekmesi açılırken onun ızgarasına giriyor. */
   const [acilacakDers, setAcilacakDers] = useState<DersId | null>(null)
+  // Harita yerinde kalır; konu oyununun kapanması sınıfı veya kaydırmayı sıfırlamaz.
+  const [haritadanAcilanOyun, setHaritadanAcilanOyun] = useState<OyunId | null>(null)
+  useEffect(() => {
+    if (sekme !== 'harita') setHaritadanAcilanOyun(null)
+  }, [sekme])
   /*
     Ders kutucuğundan açılan ders. Oyunlar turunun demo adımlarında
     `OyunlarEkrani` yerine `DemoOyun` çiziliyor ve ekranın seçili dersi
@@ -287,7 +294,7 @@ function RabiUygulamasi() {
     ANAHTARLAR.okulYillari,
     [],
   )
-  const [gunlukKayitlar, setGunlukKayitlar, gunlukHazir] = useYerelDepo<GunlukKayit[]>(
+  const [gunlukKayitlar, setGunlukKayitlar, gunlukHazir, gunlukKaydiKalicilastir] = useYerelDepo<GunlukKayit[]>(
     ANAHTARLAR.gunlukKayitlar,
     [],
   )
@@ -296,7 +303,7 @@ function RabiUygulamasi() {
     ANAHTARLAR.devamsizlik,
     [],
   )
-  const [yanlisSorular, setYanlisSorular] = useYerelDepo<YanlisSoru[]>(
+  const [yanlisSorular, setYanlisSorular, , yanlisSorulariKaydet] = useYerelDepo<YanlisSoru[]>(
     ANAHTARLAR.yanlisSorular,
     [],
   )
@@ -686,7 +693,15 @@ function RabiUygulamasi() {
   )
   const tahmin = guncelTahmin(denemeler, sablonlar, obpYillari, ayarlar.puanTuru, ayarlar.elleObp)
   const guncelSiralama = tahmin?.siralama.enKotu ?? null
-  const diplomaNotu = obpHesapla(obpYillari, ayarlar.elleObp)?.diplomaNotu ?? null
+  const obpSonucu = obpHesapla(obpYillari, ayarlar.elleObp)
+  const diplomaNotu = obpSonucu?.diplomaNotu ?? null
+  // Hedefim'in "kaç net kaldı" hesabı; `tahmin`le aynı netler ve aynı OBP.
+  const netDurumu =
+    tahmin && ayarlar.puanTuru
+      ? { tur: ayarlar.puanTuru, netler: tahmin.netler, obp: obpSonucu?.obp ?? null, kapsam: tahmin.kapsam }
+      : null
+  const siralamaNotu =
+    netDurumu && netDurumu.kapsam !== 'ikisi' ? kapsamYaz(netDurumu.kapsam, netDurumu.tur) : null
 
   // ---- Açılış ekranı ----
   const acilisiKapat = useCallback(() => setAcilisBitti(true), [])
@@ -955,6 +970,8 @@ function RabiUygulamasi() {
     dakika: ayarlar.hatirlatmaDakikasi,
     bugunIso,
     gunlukKayitlar,
+    yanlisSorular,
+    denemeVar: denemeler.length > 0,
   })
 
   // ---- Görev hatırlatmaları (saatten 5 dk önce) ----
@@ -1088,6 +1105,12 @@ function RabiUygulamasi() {
     dibindeyken açılan sekme de dibinden açılıyordu.
   */
   const formAcik = denemeFormu !== null
+  // Formdan dönen sayfa giriş hareketi yapmaz: başlık formdakiyle aynı, kayarsa
+  // üst kısım oynamış görünür. `SayfaGecisi` bunu yalnız kurulurken okuyor.
+  const formdanDonuldu = useRef(false)
+  useEffect(() => {
+    formdanDonuldu.current = formAcik
+  }, [formAcik])
   useYerlesimEtkisi(() => {
     window.scrollTo(0, 0)
   }, [sekme, ekran, formAcik])
@@ -1219,7 +1242,9 @@ function RabiUygulamasi() {
       }}
     />
   ) : denemeFormu !== null ? (
-    <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-[40rem] tablet:px-8">
+    <div className="mx-auto en-az-ekran max-w-md px-4 pt-[calc(1.25rem+var(--guvenli-ust))] pb-[calc(2rem+var(--guvenli-alt))] tablet:max-w-none tablet:pt-[calc(1.75rem+var(--guvenli-ust))] tablet:pr-[calc(var(--ray)+var(--guvenli-sag)+2rem)] tablet:pl-[calc(2rem+var(--guvenli-sol))]">
+      {/* Kenar boşlukları alt ekranlarınkiyle aynı: başlık Denemeler'dekinin tam yerinde dursun. */}
+      <div className="tablet:mx-auto tablet:max-w-[40rem]">
       <YeniDenemeEkrani
         kapatmaRef={denemeKapatmaRef}
         sablonlar={sablonlar}
@@ -1230,7 +1255,7 @@ function RabiUygulamasi() {
         baslangic={denemeFormu.baslangic}
         okutAc={denemeFormu.okutAc}
         denemeSayisi={gorunenDenemeler.length}
-        setYanlisSorular={setYanlisSorular}
+        yanlisSorulariKaydet={yanlisSorulariKaydet}
         onKaydet={denemeKaydet}
         onSeviyeDersleriKaydet={(sinif, alan, dersler) =>
           setSablonlar((kayitli) =>
@@ -1239,6 +1264,7 @@ function RabiUygulamasi() {
         }
         onVazgec={() => setDenemeFormu(null)}
       />
+      </div>
     </div>
   ) : (
   /*
@@ -1304,7 +1330,7 @@ function RabiUygulamasi() {
         key={ekran ?? `sekme:${sekme}`}
         anahtar={ekran ?? `sekme:${sekme}`}
         ileri={ekran !== null}
-        sabit={genelTest !== null}
+        sabit={genelTest !== null || formdanDonuldu.current}
         yavas={tanitim.tanitimdaMi}
         sure={tanitim.animasyon.gecisMs}
         genis={GENIS_SAYFALAR.has(ekran ?? `sekme:${sekme}`)}
@@ -1348,12 +1374,16 @@ function RabiUygulamasi() {
               <HedefEkrani
                 hedef={hedef}
                 setHedef={setHedef}
+                ad={ayarlar.ad}
+                sinif={ayarlar.buYilSinif}
+                bugunIso={bugunIso}
                 varsayilanTur={ayarlar.puanTuru}
-                guncelSiralama={guncelSiralama}
+                netDurumu={netDurumu}
+                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
               />
             )}
             {ekran === 'yanlis-banka' && (
-              <YanlisBankaEkrani sorular={yanlisSorular} setSorular={setYanlisSorular} />
+              <YanlisBankaEkrani sorular={yanlisSorular} setSorular={setYanlisSorular} sorulariKaydet={yanlisSorulariKaydet} denemeler={denemeler} />
             )}
             {ekran === 'oyun-bankasi' && (
               <OyunBankasiEkrani
@@ -1414,6 +1444,10 @@ function RabiUygulamasi() {
               <SoruTakibiEkrani
                 kayitlar={anaTurda ? tanitim.demo.soruKayitlari : gunlukKayitlar}
                 setKayitlar={anaTurda ? (g) => tanitim.demoGuncelle('soruKayitlari', g, 'soru') : setGunlukKayitlar}
+                kaydiKalicilastir={anaTurda ? (g) => {
+                  tanitim.demoGuncelle('soruKayitlari', g, 'soru')
+                  return true
+                } : gunlukKaydiKalicilastir}
                 ayarlar={ayarlar}
                 sablonlar={sablonlar}
                 tanitim={anaTurda ? turFormu('soru-form', 'soru-ekle') : undefined}
@@ -1425,6 +1459,7 @@ function RabiUygulamasi() {
                 sablonlar={sablonlar}
                 ayarlar={ayarlar}
                 hazir={anaTurda || denemelerHazir}
+                yanlisSorulariKaydet={yanlisSorulariKaydet}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
                 onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}
@@ -1541,6 +1576,7 @@ function RabiUygulamasi() {
                 gunlukKayitlar={gunlukKayitlar}
                 hedef={hedef}
                 guncelSiralama={guncelSiralama}
+                siralamaNotu={siralamaNotu}
                 bekleyenYanlis={yanlisSorular.filter((s) => !s.cozuldu).length}
                 sonDenemeTarihi={enYeniDenemeTarihi}
                 ozetHazir={ozetHazir}
@@ -1559,6 +1595,23 @@ function RabiUygulamasi() {
                 }
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
+                sablonlar={sablonlar}
+                onSoruEkle={
+                  anaTurda
+                    ? undefined
+                    : (sorular) => setGunlukKayitlar((o) => guneSoruEkle(o, bugun(), sorular))
+                }
+                gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
+                onGorevIsaretle={
+                  anaTurda ? undefined : (id) => setGorevler((o) => gorevIsaretle(gorevleriNormalize(o), id))
+                }
+                onGorevEkle={
+                  anaTurda
+                    ? undefined
+                    : (duzen) =>
+                        setGorevler((o) => gorevEkle(gorevleriNormalize(o), { id: yeniId(), gun: bugun(), ...duzen }) ?? o)
+                }
+                gorevIzniIste={ayarlar.gorevHatirlatma ? gorevIzniIste : undefined}
                 onDahaGit={() => setSekme('daha')}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin
@@ -1568,7 +1621,7 @@ function RabiUygulamasi() {
                 }}
               />
             )}
-            {sekme === 'oyunlar' && (tanitim.adim && ['zorluk', 'oyun-baslat', 'soru-bir', 'sonuc'].includes(tanitim.adim.kimlik) ? <DemoOyun bildir={hataBildirimi} /> : (
+            {(sekme === 'oyunlar' || (sekme === 'harita' && haritadanAcilanOyun !== null)) && (tanitim.adim && ['zorluk', 'oyun-baslat', 'soru-bir', 'sonuc'].includes(tanitim.adim.kimlik) ? <DemoOyun bildir={hataBildirimi} /> : (
               <OyunlarEkrani
                 tanitimKarti={tanitim.adim?.kimlik === 'demo-ac' ? <DemoOyunKarti /> : undefined}
                 kayitlar={oyunlar}
@@ -1594,6 +1647,9 @@ function RabiUygulamasi() {
                   else setGenelTest(sonraki)
                 }}
                 acilacakDers={acilacakDers}
+                haritadanOyun={sekme === 'harita' && haritadanAcilanOyun !== null
+                  ? { oyun: haritadanAcilanOyun, kapat: () => setHaritadanAcilanOyun(null) }
+                  : undefined}
                 onDersAcildi={() => { oyunlarDersiRef.current = acilacakDers; setAcilacakDers(null) }}
                 onOyunAcildi={oyunAcildi}
                 bildir={hataBildirimi}
@@ -1607,6 +1663,7 @@ function RabiUygulamasi() {
                 ilerlemeler={konuIlerleme}
                 setIlerlemeler={setKonuIlerleme}
                 onOkumaSeansi={(seans) => setOkumaGecmisi((onceki) => okumaSeansiEkle(onceki, seans))}
+                onKokluOyunuAc={() => setHaritadanAcilanOyun('koklu')}
                 sesAcik={ayarlar.oyunSesi}
               />
             )}

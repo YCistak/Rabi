@@ -1,0 +1,58 @@
+import { createElement } from 'react'
+
+const cizimler: Readonly<Record<string, string>> = {
+  '🧰': 'toolbox',
+  '🎮': 'gamepad',
+  '⏱️': 'timer',
+  '🗒️': 'notebook',
+  '✏️': 'pencil',
+  '📝': 'report',
+  '📸': 'folder-x',
+  '📅': 'calendar',
+  '📈': 'podium',
+  '🎓': 'graduation',
+  '🎯': 'target',
+  '🏅': 'rosette',
+  '📊': 'chart',
+  '📘': 'books',
+  '✍️': 'book',
+  '🧮': 'calculator',
+  '🗺️': 'map',
+  '🏛️': 'column',
+  '🧬': 'leaf',
+  '🧪': 'flask',
+  '📐': 'ruler',
+  '❗': 'messages',
+  '🔤': 'messages',
+  '🧩': 'gamepad',
+  '💬': 'messages',
+  '➗': 'calculator',
+  '📏': 'ruler',
+  '🔺': 'ruler',
+  '📚': 'book',
+  '🌍': 'globe',
+  '⛰️': 'globe',
+  '📜': 'column',
+  '🧭': 'globe',
+  '🚧': 'messages',
+  '🔢': 'calculator',
+  '🌱': 'leaf',
+  '🔬': 'leaf',
+  '🧫': 'leaf',
+  '⏳': 'timer',
+  '🪤': 'calculator',
+  '⚛️': 'flask',
+  '⚗️': 'flask',
+  '🔥': 'flask',
+}
+
+export function KatalogSimgesi({ anahtar }: { anahtar: string }) {
+  const cizim = Object.prototype.hasOwnProperty.call(cizimler, anahtar) ? cizimler[anahtar] : 'toolbox'
+  return createElement('img', {
+    src: '/simgeler/arac-oyun/' + cizim + '.webp',
+    width: 28,
+    height: 28,
+    alt: '',
+    'aria-hidden': true,
+  })
+}

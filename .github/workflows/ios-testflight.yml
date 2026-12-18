@@ -28,6 +28,11 @@ on:
         description: 'Cihazın developer portalındaki adı'
         required: false
         default: 'Test iPhone'
+      bulut_acik:
+        description: 'Bulut (hesap/oda) ve oda bildirimi AÇIK derle (yalnız elle TestFlight)'
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   testflight:
@@ -60,16 +65,17 @@ jobs:
 
       - name: Web'i statik olarak derle
         env:
-          NEXT_PUBLIC_BULUT_ACIK: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_BULUT_ACIK || '' }}
-          NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_PROJE_KIMLIGI || '' }}
-          NEXT_PUBLIC_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_API_ANAHTARI || '' }}
-          NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_UYGULAMA_KIMLIGI || '' }}
-          NEXT_PUBLIC_FIREBASE_YETKILI_ALAN: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_YETKILI_ALAN || '' }}
-          NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_FIREBASE_VERITABANI_ADRESI || '' }}
-          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI || '' }}
-          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_API_ANAHTARI || '' }}
+          NEXT_PUBLIC_BULUT_ACIK: ${{ github.ref_type == 'tag' && vars.RABI_YAYIN_BULUT_ACIK || (github.event.inputs.bulut_acik == 'true' && '1' || '') }}
+          NEXT_PUBLIC_FIREBASE_PROJE_KIMLIGI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_API_ANAHTARI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_FIREBASE_API_ANAHTARI || '' }}
+          NEXT_PUBLIC_FIREBASE_UYGULAMA_KIMLIGI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_FIREBASE_UYGULAMA_KIMLIGI || '' }}
+          NEXT_PUBLIC_FIREBASE_YETKILI_ALAN: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_FIREBASE_YETKILI_ALAN || '' }}
+          NEXT_PUBLIC_FIREBASE_VERITABANI_ADRESI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_FIREBASE_VERITABANI_ADRESI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI || '' }}
+          NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_GERI_BILDIRIM_FIREBASE_API_ANAHTARI || '' }}
+          NEXT_PUBLIC_ODA_BILDIRIM_ADRESI: ${{ (github.ref_type == 'tag' || github.event.inputs.bulut_acik == 'true') && vars.RABI_YAYIN_ODA_BILDIRIM_ADRESI || '' }}
         run: |
-          if [ "$GITHUB_REF_TYPE" = tag ] && { [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI" ] || [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI" ]; }; then
+          if { [ "$GITHUB_REF_TYPE" = tag ] || [ "$NEXT_PUBLIC_BULUT_ACIK" = 1 ]; } && { [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_PROJE_KIMLIGI" ] || [ -z "$NEXT_PUBLIC_GERI_BILDIRIM_FIREBASE_API_ANAHTARI" ]; }; then
             echo '::error::Yayın için geri bildirim Firebase değişkenlerini ayarlayın.'
             exit 1
           fi
@@ -228,6 +234,13 @@ jobs:
               eksik=1
             fi
           done
+          # Oda bildirimi: uygulama aps-environment taşımalı, bildirim eklentisi pakette olmalı.
+          if codesign -d --entitlements :- "$uygulama" 2>/dev/null | grep -q "aps-environment"; then
+            echo "✓ aps-environment (uygulama)"
+          else
+            echo "::error::Uygulama aps-environment (push) yetkisi taşımıyor"; eksik=1
+          fi
+          [ -d "$uygulama"/PlugIns/BildirimEklentisi.appex ] || { echo "::error::BildirimEklentisi.appex pakette yok"; eksik=1; }
           ls "$uygulama"/PlugIns/ | grep -q appex || { echo "::error::Eklentiler pakette yok"; eksik=1; }
           exit $eksik
 

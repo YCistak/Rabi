@@ -66,18 +66,48 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   uydurma: boşluk eşitlenir ama poz değişince yazı kayar (denendi, geri alındı).
   Etiket duruma özel (`Rabi.etiket`: "geriniyor, bugün henüz kayıt yok",
   "Pomodoro turunda çalışıyor"); `durum` ayrı, ruh hâlini taşır.
-- **Dört kutucuk** (Araçlar, Oyunlar) en son kullanılan başta (`lib/son-kullanilan.ts`).
-  Sabitleme/"Düzenle" yok (kaldırıldı, anahtarları `ESKI_ANAHTARLAR`ta). Oyun
-  kutucukları **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` →
-  `acilacakDers`, `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir
-  (`oyunlarinDersleri`).
-- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda DOM aynı, piksel farkı
-  yok — iki sarmalayıcı da `space-y-3.5` taşıyor): üstte enine "Bugün" kahraman kartı
+- **Rabi'ye anlat çubuğu** (`components/anlat-cubugu.tsx`) "Bugünkü soru hedefin" kartının
+  **içinde**, halkanın altında; ayrı kart ve "Bugün ne çözdün?" başlığı yok (kullanıcı
+  istedi, 2026-12-17). Çubuk Soru Takibi'ndeki sohbeti `soru`
+  kipinde açar, mikrofon `hemenDinle` ile dinleyerek; kayıt `guneSoruEkle` (`lib/soru-girisi.ts`)
+  ile bugüne eklenir. Tavşanın yalnız **başı ve omzu** görünür, çubuğun arkasından bakar.
+  Altı poz ve örnek cümlesi (`lib/anlat-pozu.ts`) ana sayfa her açıldığında ve uygulamaya
+  dönünce **sırayla** değişir (kullanıcı istedi; `gununPozu` kuralının istisnası).
+  Tanıtım turunda açılmaz. Sohbet katmanı `space-y` kabının dışında durur (üst boşluk alıyordu).
+- **Haftanın günleri ve soru hedefi kartındaki teşvik cümlesi yok** (kullanıcı kaldırttı, 2026-12-17); geri getirmeden sor.
+- **Bugünkü görevlerin kartı** (`components/ana-gorevler.tsx`), soru hedefi ile Araçlar/Oyunlar
+  arasında: en çok dört görev (`oneCikanGorevler`: bitmemişler önce). Sıradaki görev solda büyük,
+  ötekiler sağda küçük kutucuk; hepsi **dolu renkte** ve beyaz yazılı (`--gorev-<renk>-dolgu`),
+  biten soluyor (kullanıcı seçti, 2026-12-17). Kutucuğa basınca görev biter, simgenin yerine tik
+  gelir ve görev kısa süre yerinde kalır. "+" Yapılacaklar'ın formunu (`EklemeSayfasi`) açar.
+- **Soru hedefi kartında** en çok çözülen iki ders (`dersToplamlari`) ve fazlası
+  için "+N ders daha" yazar; o gün kayıt yoksa ikisi de yok. "45 kaldı"
+  yazısı ve çubuktaki ses dalgası yok (kullanıcı kaldırttı).
+- **Telefonda ana sayfa kaydırmadan sığar** (kullanıcı istedi, 2026-12-17). Bu yüzden
+  **Araçlar ve Oyunlar telefonda yok**, yalnız tablette; ikisi de alt menüde. Geri getirme,
+  yeni kart eklerken önce ölç: iPhone 14–16 (üst 47–59, alt 34 piksel güvenli alanla), 360×780,
+  iPhone SE. Kısa telefonda `kisa:` varyantı (üç görev).
+- **Görevlerin altı boş kalır** (kullanıcı istedi, 2026-12-18): orada önce dört araç kısayolu,
+  sonra son deneme neti, sonra çevrilen bilgi kartı vardı; üçünü de kullanıcı beğenmedi.
+  Sorulmadan yeni bir şey konmaz.
+- **Üç kart çerçeveyle ayrılır** (telefon; kullanıcı "Kenar çizgisi"ni seçti, 2026-12-18): geri
+  sayım, soru hedefi ve görevler `ana-kart` (`globals.css`): ince `--kenar-ana-kart` çerçeve,
+  `--shadow-ana-kart` gölge, aralar 14 px (kısa telefonda 8). Yalnız gölgeyle üçü tek kutu
+  gibi okunuyordu. Koyu zemin, bölüm başlıkları ve renkli şerit denendi, seçilmedi.
+- **Görev kartı boşken de aynı boyda** (kullanıcı istedi); boşluk doldurmak için de uzatma.
+- **Araçlar ve Oyunlar** (tablet): dörder kutucuk, en son kullanılan başta
+  (`lib/son-kullanilan.ts`). Sabitleme/"Düzenle" ve "Tümü" yazısı yok. Oyun kutucukları
+  **dersi** gösterir (ders rengi), dokunuş `onOyunlaraGit(ders)` → `acilacakDers`,
+  `oyunlar.tsx`te bir kez tüketilir. Ders geçmişi oyunlardan türetilir (`oyunlarinDersleri`).
+- **Araçlar/Oyunlar oku** (tablet) kutucuklardan kısa bir dikey çizgiyle ayrılır, çizgi kutunun
+  üstüne ve altına değmez. Okun arkasında daire ya da griye solan zemin yok (kullanıcı kaldırttı).
+- **"Kaldığın konu" satırı yok** (denendi, kullanıcı kaldırttı, 2026-12-17).
+- **Tablet düzeni** (yalnız `tablet:` / `yatay:`; telefonda Araçlar/Oyunlar gizli): üstte enine "Bugün" kahraman kartı
   (`ana-kahraman`: selam; altında yan yana `GeriSayim kahraman` + hedef ve günlük hedef
-  halkası + hafta), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
+  halkası + soru girme çubuğu), altında Araçlar ve Oyunlar — yatayda yan yana, dikeyde alt alta;
   her birinde dört kutucuk tek satır, telefondaki kutucuğun aynısı. İçerik
   `SayfaGecisi`nin 60rem sınırında ortalı; ekran boyunu doldurmaz.
-  **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka `zoom` 1,2):
+  **Boylar telefona yakın kalır** (başlık 25 px, geri sayım 46 px, halka yatayda `zoom` 1,2):
   bir süre ızgara ekran boyunu dolduruyor, kartlar uzuyor, yazılar 30–72 px'e, halka
   1,9 kata büyüyordu ve `body` zoom'u (1,2) üstüne biniyordu; kullanıcı "her şey
   kafam kadar" dedi (2026-10-29). Geniş ekran büyük yazıyla değil sütunla doldurulur.

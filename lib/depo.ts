@@ -1,5 +1,7 @@
 'use client'
 
+import { mevcutSoruResimleri } from './yanlis-soru-kaynak'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
@@ -39,6 +41,7 @@ import { sablonGruplari, TOPLU_GRUPLAR, topluGecerliMi } from './toplu-grup'
 import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
+import { tytSorusuMu } from './oyunlar/tyt-soru'
 import { yeniId } from './utils'
 import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
@@ -66,6 +69,7 @@ export const ANAHTARLAR = {
   oyunGecmisi: 'rabi-oyun-gecmisi',
   /** Oyun başına yakın zamanda sorulan soru kimlikleri (`lib/oyunlar/gecmis.ts`). */
   soruGecmisi: 'rabi-soru-gecmisi',
+  tytIlerleme: 'rabi-tyt-ilerleme',
   /** Oyun Bankası — mini oyunlarda karıştırılan sorular. */
   oyunBankasi: 'rabi-oyun-bankasi',
   /**
@@ -104,6 +108,11 @@ export const ANAHTARLAR = {
    * **girmiyor**: veri değil, bu cihazdaki görünüm.
    */
   sohbetGorunumu: 'rabi-sohbet-gorunumu',
+  /**
+   * Ana sayfadaki "Bugün ne çözdün?" kartında en son görünen tavşanın sırası
+   * (`lib/anlat-pozu.ts`). Yedeğe **girmiyor**: veri değil.
+   */
+  anlatPozu: 'rabi-anlat-pozu',
   /**
    * Soru Bankası'nda yarım bırakılan testler: konu#test → seçilen/elenen şıklar,
    * şüpheli ve pas işaretleri, soru başına süre (`lib/soru-bankasi/oturum-kaydi.ts`,
@@ -238,6 +247,8 @@ export const ANAHTARLAR = {
    * "Turbo sevdim" diyen kullanıcı bunu her oyunda yeniden seçmemeli.
    */
   oyunModu: 'rabi-oyun-modu',
+  // İki şıklı Turbo rekorları normal dört şıklı rekorlardan ayrı, cihazda tutulur.
+  dilbilgisiTurboKayitlari: 'rabi-dilbilgisi-turbo-kayitlari',
   ayarlar: 'rabi-ayarlar',
   sonBildirim: 'rabi-son-bildirim',
   /**
@@ -932,6 +943,9 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       if (typeof k?.id !== 'string') return false
       const s = k.soru as BankaSorusu | undefined
       if (!s) return false
+      if ((s.oyun === 'yazim' || s.oyun === 'noktalama') && s.tyt !== undefined) {
+        return tytSorusuMu(s.tyt) && s.dogru === s.tyt.dogru && s.yanlis === s.tyt.metin
+      }
       if (s.oyun === 'yazim') return typeof s.dogru === 'string' && typeof s.yanlis === 'string'
       if (s.oyun === 'noktalama')
         return (
@@ -996,6 +1010,14 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
           s.sayi > 1 &&
           !Number.isInteger(Math.sqrt(s.sayi))
         )
+      if (s.oyun === 'cumle-turleri' || s.oyun === 'fiiller' || s.oyun === 'isim-soylu') {
+        const soru = s.dilbilgisi
+        const dolu = (deger: unknown) => typeof deger === 'string' && deger.trim().length > 0
+        return !!soru && [soru.soru, soru.dogru, soru.aciklama].every(dolu) &&
+          (soru.zorluk === 'kolay' || soru.zorluk === 'orta' || soru.zorluk === 'zor') &&
+          Array.isArray(soru.celdiriciler) && soru.celdiriciler.length === 3 &&
+          soru.celdiriciler.every(dolu) && new Set([soru.dogru, ...soru.celdiriciler]).size === 4
+      }
       // Şıklar kayıttan yeniden kuruluyor; eksik çeldirici üç şıklı bir soru
       // demek olurdu.
       if (s.oyun === 'ortak' || s.oyun === 'siniflandirma')
@@ -1114,7 +1136,13 @@ export function yedegiUygula(
   yazim(ANAHTARLAR.ayarlar, yedek.ayarlar)
   yazim(
     ANAHTARLAR.yanlisSorular,
-    yedek.yanlisSorular.filter((s) => gelenResimler.has(s.resimId)),
+    yedek.yanlisSorular.flatMap((s) => {
+      if (!s) return []
+      const kalan = mevcutSoruResimleri(s, (id) => gelenResimler.has(id))
+      if (!kalan) return []
+      const { cozumResimId: _cozum, yalnizCozum: _yalniz, ...diger } = s
+      return [{ ...diger, ...kalan }]
+    }),
   )
 }
 /** Başarısız yazımı gizleme; önceki değerleri mümkünse geri yükle. */
@@ -1155,7 +1183,7 @@ export function yedegiDenetimliUygula(
 /** Geri yüklemede elenen yanlış soru sayısı — kullanıcıya söylemek için. */
 export function elenenSoruSayisi(yedek: Yedek): number {
   const gelen = new Set(Object.keys(yedek.resimler ?? {}))
-  return yedek.yanlisSorular.filter((s) => !s || !gelen.has(s.resimId)).length
+  return yedek.yanlisSorular.filter((s) => !s || !mevcutSoruResimleri(s, (id) => gelen.has(id))).length
 }
 
 /** Silmeden önce yerel depoya erişimi ve sıfırlama kapsamını denetle. */

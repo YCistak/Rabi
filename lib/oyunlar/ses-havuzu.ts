@@ -22,7 +22,34 @@
 
 import type { Zorluk } from './ritim'
 
+export type UnluUyumu = 'ikiUyum' | 'yalnizBuyukUyum' | 'yalnizKucukUyum' | 'uyumYok'
+export const UYUM_SECENEKLERI: readonly UnluUyumu[] = ['ikiUyum', 'yalnizBuyukUyum', 'yalnizKucukUyum', 'uyumYok']
+
+export function uyumSorusuMu(olay: string): olay is UnluUyumu {
+  return UYUM_SECENEKLERI.some((uyum) => uyum === olay)
+}
+
+/** Yalnız yazılı ünlü dizisi değerlendirilir; tek ünlülü örnek kullanılmaz. */
+export function unluUyumu(kelime: string): UnluUyumu {
+  const unluler = kelime.toLocaleLowerCase('tr').match(/[aeıioöuü]/g) ?? []
+  const kalin = (u: string) => 'aıou'.includes(u)
+  const [ilk, ...devami] = unluler
+  if (!ilk) return 'ikiUyum'
+  const buyuk = devami.every((u) => kalin(u) === kalin(ilk))
+  let onceki = ilk
+  const kucuk = devami.every((u) => {
+    const sonuc = ('aeıi'.includes(onceki) ? 'aeıi' : 'aueü').includes(u)
+    onceki = u
+    return sonuc
+  })
+  return buyuk ? (kucuk ? 'ikiUyum' : 'yalnizBuyukUyum') : (kucuk ? 'yalnizKucukUyum' : 'uyumYok')
+}
+
 export type SesOlayi =
+  | UnluUyumu
+  | 'unluDegisimi'
+  | 'ulama'
+  | 'nMDegisimi'
   | 'yumusama'
   | 'benzesme'
   | 'unluDusmesi'
@@ -65,16 +92,23 @@ export const OLAY_ADI: Record<SesOlayi, string> = {
   unluTuremesi: 'Ünlü türemesi',
   kaynastirma: 'Kaynaştırma',
   unsuzDusmesi: 'Ünsüz düşmesi',
+  unluDegisimi: 'Ünlü değişimi',
+  ulama: 'Ulama',
+  nMDegisimi: 'n → m değişimi',
+  ikiUyum: 'İki uyuma da uyar',
+  yalnizBuyukUyum: 'Yalnız büyük ünlü uyumuna uyar',
+  yalnizKucukUyum: 'Yalnız küçük ünlü uyumuna uyar',
+  uyumYok: 'İki uyuma da uymaz',
 }
 
 /** Tur sonunda, yanlış bilinen sözcüğün altında görünen kural. */
 export const OLAY_ACIKLAMASI: Record<SesOlayi, string> = {
   yumusama:
-    'Sonu p, ç, t, k ile biten sözcük ünlüyle başlayan ek alınca bu sesler b, c, d, ğ/g olur.',
+    'Sonu p, ç, t, k ile biten bazı sözcükler ünlüyle başlayan ek alınca bu sesler b, c, d, ğ/g olur.',
   benzesme:
     'Sert ünsüzle (f, s, t, k, ç, ş, h, p) biten sözcüğe gelen ekin c, d, g sesi ç, t, k olur.',
   unluDusmesi:
-    'İki heceli sözcük ünlüyle başlayan ek alınca ikinci hecedeki dar ünlü düşer.',
+    'Bazı sözcükler ünlüyle başlayan ek alınca ikinci hecedeki dar ünlüyü kaybeder; kimi birleşmelerde de ünlü düşer.',
   unluDaralmasi:
     'Sonu a, e ile biten fiil “-yor” eki alınca bu ünlü ı, i, u, ü olarak daralır.',
   unsuzTuremesi:
@@ -84,7 +118,14 @@ export const OLAY_ACIKLAMASI: Record<SesOlayi, string> = {
   kaynastirma:
     'İki ünlü yan yana gelmesin diye araya y, ş, s, n kaynaştırma ünsüzlerinden biri girer.',
   unsuzDusmesi:
-    'Sonu k ile biten sözcük küçültme eki ya da “-l-” alınca bu k düşer.',
+    'Sonu k ile biten bazı sözcüklerde küçültme eki ya da “-l-” gelince k düşer.',
+  unluDegisimi: '“Ben” ve “sen” yönelme eki alınca kökteki e sesi a olur.',
+  ulama: 'Arada durak yoksa bir sözcüğün son ünsüzü, sonraki sözcüğün ilk ünlüsüyle bir hece gibi söylenir. Yazım değişmez.',
+  nMDegisimi: 'Bazı yerleşik sözcüklerde b’den hemen önceki n, m’ye dönüşmüştür. Bu, bütün n+b dizilerine uygulanacak bir yazım kuralı değildir.',
+  ikiUyum: 'Ünlüler kalınlık-incelik bakımından aynıdır. Düz ünlüyü düz; yuvarlak ünlüyü a, e, u ya da ü izler.',
+  yalnizBuyukUyum: 'Ünlüler aynı kalınlık-incelik grubunda. Ancak düz-yuvarlak ünlülerin dizilişi küçük ünlü uyumuna uymuyor.',
+  yalnizKucukUyum: 'Düz-yuvarlak dizilişi uyumlu, ama sözcükte kalın ve ince ünlüler bir arada.',
+  uyumYok: 'Hem kalınlık-incelik grubu değişiyor hem de küçük ünlü uyumuna aykırı bir ikili var.',
 }
 
 /**
@@ -597,6 +638,20 @@ export const SES_HAVUZU: readonly SesSorusu[] = [
     ['alçalış', 'alçak + l + ış', 'zor'],
     ['küçülüş', 'küçük + l + üş', 'zor'],
   ]),
+  ...grup('unluDegisimi', 'orta', [['bana', 'ben + e → bana'], ['sana', 'sen + e → sana']]),
+  ...grup('ulama', 'orta', [
+    ['sessiz oda', 'sessiz‿oda'], ['küçük ada', 'küçük‿ada'], ['temiz örtü', 'temiz‿örtü'],
+    ['açık alan', 'açık‿alan'], ['dar avlu', 'dar‿avlu'], ['uzun ömür', 'uzun‿ömür'],
+    ['sakin akşam', 'sakin‿akşam'], ['serin esinti', 'serin‿esinti'],
+  ]),
+  ...grup('nMDegisimi', 'orta', [
+    ['pembe', 'penbe → pembe'], ['çember', 'çenber → çember'], ['tombul', 'tonbul → tombul'],
+    ['cambaz', 'canbaz → cambaz'], ['sümbül', 'sünbül → sümbül'],
+  ]),
+  ...['kırlangıç', 'gölge', 'uzun', 'bilezik', 'kavun', 'müzik', 'balon', 'çamur',
+    'kalem', 'elma', 'anne', 'kardeş', 'otobüs', 'televizyon', 'mikrofon', 'glikoz', 'stüdyo'].map((kelime): SesSorusu => ({
+      kelime, olay: unluUyumu(kelime), olusum: (kelime.match(/[aeıioöuü]/g) ?? []).join(' → '), zorluk: 'orta',
+    })),
 ] as const
 
 export const SES_BOYUTU = SES_HAVUZU.length

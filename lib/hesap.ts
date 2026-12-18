@@ -23,15 +23,6 @@ export function net(dogru: number, yanlis: number, yanlisKatsayi = 4): number {
   return yuvarla(dogru - yanlis / yanlisKatsayi)
 }
 
-/**
- * Şablonun yanlış cezasını okunur biçimde yazar: "4 yanlış 1 doğruyu götürür".
- * Katsayı 0 veya altındaysa net = doğru olur, yani yanlışın cezası yoktur.
- */
-export function katsayiYaz(yanlisKatsayi: number): string {
-  if (yanlisKatsayi <= 0) return 'yanlış net düşürmez'
-  return `${netYaz(yanlisKatsayi, yanlisKatsayi % 1 === 0 ? 0 : 2)} yanlış 1 doğruyu götürür`
-}
-
 /** Netleri "12,25" gibi Türkçe biçimde yazar. */
 export function netYaz(deger: number, basamak = 2): string {
   return deger.toLocaleString('tr-TR', {
@@ -249,6 +240,29 @@ export function osymNetleri(deneme: Deneme, sablon: Sablon): Partial<Record<Osym
 /** Yönetmelik: puan hesaplarında bölme işlemi virgülden sonra dört basamak yürütülür. */
 const MEB_BASAMAK = 4
 
+/** Yıl sonu notunun tavanı: notlar yüz üzerinden. */
+export const NOT_EN_COK = 100
+/** OBP'nin tavanı: diploma notunun beş katı, yani 500 üzerinden. */
+export const OBP_EN_COK = 500
+
+/**
+ * Sayı alanına yazılanı süzer; eksi ya da sınırı aşan giriş **kabul edilmiyor**.
+ *
+ * `null` dönmesi "bu tuşu yok say" demek: 100'lük bir alana 105 yazılınca
+ * sayıyı sessizce 100'e çevirmek, kullanıcının yazdığından başka bir şey
+ * kaydetmek olurdu — tuş hiç işlenmiyor ve alanda 10 kalıyor. Yapıştırılan
+ * "-85" de aynı sebeple 85'e çevrilmiyor.
+ *
+ * Yarım yazımlar (`82,`) geçiyor: onlar geçersiz değil, henüz bitmemiş.
+ */
+export function sayiSuz(ham: string, enCok: number): string | null {
+  if (/[-−–]/.test(ham)) return null
+  const temiz = ham.replace(/[^0-9,.]/g, '').slice(0, 6)
+  if (temiz === '' || temiz === ',' || temiz === '.') return temiz
+  const sayi = Number(temiz.replace(',', '.'))
+  return Number.isFinite(sayi) && sayi <= enCok ? temiz : null
+}
+
 /** Ortaöğretim dört yıldır; diploma notu bu dört yılın ortalamasıdır (MADDE 65). */
 export const ORTAOGRETIM_YIL_SAYISI = 4
 
@@ -458,6 +472,18 @@ export function gunOzeti(kayit: GunlukKayit | undefined): GunOzeti {
   bos.bos = Math.max(0, bos.toplam - bos.dogru - bos.yanlis)
   bos.net = net(bos.dogru, bos.yanlis)
   return bos
+}
+
+/** Bir günün soruları ders ders, çoktan aza; sorusu olmayan ders yok. */
+export function dersToplamlari(kayit: GunlukKayit | undefined): { ders: string; toplam: number }[] {
+  const toplamlar = new Map<string, number>()
+  for (const { ders, toplam } of kayit?.kayitlar ?? []) {
+    toplamlar.set(ders, (toplamlar.get(ders) ?? 0) + toplam)
+  }
+  return [...toplamlar]
+    .map(([ders, toplam]) => ({ ders, toplam }))
+    .filter((d) => d.toplam > 0)
+    .sort((a, b) => b.toplam - a.toplam)
 }
 
 /** Tek bir ders satırının boş sayısı — girişin hemen altında gösterilir. */
