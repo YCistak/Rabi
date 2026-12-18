@@ -2382,6 +2382,45 @@ body {
   grid-template-rows: 1fr;
 }
 
+/* Hedef seçme (`components/hedef/katla.tsx`): açılan satır kalıyor, diğerleri
+   katlanıyor. Süre oradaki `SURE` ile aynı. */
+.hedef-katla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 240ms ease;
+}
+
+.hedef-katla[data-acik='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.hedef-katla > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Açık duran kutu kesmesin: kart gölgesi kutunun dışına taşıyor. */
+.hedef-katla[data-acik='true'] > div {
+  overflow: visible;
+  /* `overflow` geçişle geciktirilemiyor; açılış süresince canlandırma kesiyor. */
+  animation: hedefKatlaKes 320ms;
+}
+
+@keyframes hedefKatlaKes {
+  from, to { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hedef-katla {
+    transition: none;
+  }
+}
+
 @media (max-height: 680px) {
   .kapanis {
     --kapanis-halka-boyu: 120px;
