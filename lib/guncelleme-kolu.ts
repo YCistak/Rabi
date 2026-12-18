@@ -84,7 +84,10 @@ export function useGuncelleme(): GuncellemeKolu {
 
   const onYenidenBaslat = useCallback(() => {
     setHal('kuruluyor')
-    void guncellemeyiTamamla()
+    void guncellemeyiTamamla().then((baslatildi) => {
+      // Play çağrısı kurulum başlamadan reddedilirse paket tekrar denenebilir.
+      if (!baslatildi) setHal((onceki) => onceki === 'kuruluyor' ? 'indirildi' : onceki)
+    })
   }, [])
 
   const onKapat = useCallback(() => setHal('kapali'), [])
