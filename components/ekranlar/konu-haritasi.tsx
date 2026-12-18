@@ -72,6 +72,8 @@ import {
 } from '@/lib/konu/sinif-sekmesi'
 import { bugun, cn } from '@/lib/utils'
 import { useGeriKatmani } from '@/lib/geri'
+import { Gamepad2 } from 'lucide-react'
+import { sesleriHazirla } from '@/lib/oyunlar/oyun-sesi'
 import { Kart, Onay } from '@/components/ui'
 import { TanitimBaglami } from '@/components/tanitim/tanitim-baglami'
 import { Rabi } from '@/components/maskot/rabi'
@@ -286,6 +288,7 @@ export function KonuHaritasiEkrani({
   ilerlemeler,
   setIlerlemeler,
   onOkumaSeansi,
+  onKokluOyunuAc,
   sesAcik,
 }: {
   secim: { ders: KonuDersId; sinif: HaritaSinifi }
@@ -296,6 +299,7 @@ export function KonuHaritasiEkrani({
   setIlerlemeler: (guncelle: (onceki: KonuIlerlemeleri) => KonuIlerlemeleri) => void
   /** Deste kapanınca geçen süre buraya yazılıyor; kayıt `AppShell`de. */
   onOkumaSeansi: (seans: OkumaSeansi) => void
+  onKokluOyunuAc: () => void
   /** Ayarlar'daki oyun sesi; destedeki hızlı kontrol de ona uyuyor. */
   sesAcik: boolean
 }) {
@@ -608,6 +612,14 @@ export function KonuHaritasiEkrani({
           ilerlemeler={ilerlemeler}
           onKapat={() => setSayfa(null)}
           onKilidiAc={() => setKilitOnayi(sayfa.basamak.konu)}
+          onKokluOyunuAc={secim.ders === 'matematik' &&
+            (sayfa.basamak.konu.id === 'mat9-uslu-koklu' || sayfa.basamak.konu.id === 'mat10-karekok')
+              ? () => {
+                  sesleriHazirla(sesAcik)
+                  setSayfa(null)
+                  onKokluOyunuAc()
+                }
+              : undefined}
           onBasla={() => {
             const { konu, temaAdi } = sayfa.basamak
             setSayfa(null)
@@ -1236,6 +1248,7 @@ function KonuKarti({
   onKapat,
   onKilidiAc,
   onBasla,
+  onKokluOyunuAc,
 }: {
   basamak: Basamak
   bolum: { sira: number; biten: number; toplam: number }
@@ -1245,6 +1258,7 @@ function KonuKarti({
   onKapat: () => void
   onKilidiAc: () => void
   onBasla: () => void
+  onKokluOyunuAc?: () => void
 }) {
   useGeriKatmani(true, onKapat)
 
@@ -1460,6 +1474,12 @@ function KonuKarti({
           >
             {dugme}
           </button>
+          {onKokluOyunuAc && (
+            <button type="button" onClick={onKokluOyunuAc}
+              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] border border-border bg-muted px-3 py-2 text-sm font-extrabold text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <Gamepad2 size={17} aria-hidden /> Köklü Sayılar
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -1,7 +1,6 @@
 import type {
   Deneme,
   DersSonuc,
-  Devamsizlik,
   OkulYili,
   GunlukKayit,
   OsymTest,
@@ -22,15 +21,6 @@ export function yuvarla(sayi: number, basamak = 2): number {
 export function net(dogru: number, yanlis: number, yanlisKatsayi = 4): number {
   if (yanlisKatsayi <= 0) return yuvarla(dogru)
   return yuvarla(dogru - yanlis / yanlisKatsayi)
-}
-
-/**
- * Şablonun yanlış cezasını okunur biçimde yazar: "4 yanlış 1 doğruyu götürür".
- * Katsayı 0 veya altındaysa net = doğru olur, yani yanlışın cezası yoktur.
- */
-export function katsayiYaz(yanlisKatsayi: number): string {
-  if (yanlisKatsayi <= 0) return 'yanlış net düşürmez'
-  return `${netYaz(yanlisKatsayi, yanlisKatsayi % 1 === 0 ? 0 : 2)} yanlış 1 doğruyu götürür`
 }
 
 /** Netleri "12,25" gibi Türkçe biçimde yazar. */
@@ -250,6 +240,29 @@ export function osymNetleri(deneme: Deneme, sablon: Sablon): Partial<Record<Osym
 /** Yönetmelik: puan hesaplarında bölme işlemi virgülden sonra dört basamak yürütülür. */
 const MEB_BASAMAK = 4
 
+/** Yıl sonu notunun tavanı: notlar yüz üzerinden. */
+export const NOT_EN_COK = 100
+/** OBP'nin tavanı: diploma notunun beş katı, yani 500 üzerinden. */
+export const OBP_EN_COK = 500
+
+/**
+ * Sayı alanına yazılanı süzer; eksi ya da sınırı aşan giriş **kabul edilmiyor**.
+ *
+ * `null` dönmesi "bu tuşu yok say" demek: 100'lük bir alana 105 yazılınca
+ * sayıyı sessizce 100'e çevirmek, kullanıcının yazdığından başka bir şey
+ * kaydetmek olurdu — tuş hiç işlenmiyor ve alanda 10 kalıyor. Yapıştırılan
+ * "-85" de aynı sebeple 85'e çevrilmiyor.
+ *
+ * Yarım yazımlar (`82,`) geçiyor: onlar geçersiz değil, henüz bitmemiş.
+ */
+export function sayiSuz(ham: string, enCok: number): string | null {
+  if (/[-−–]/.test(ham)) return null
+  const temiz = ham.replace(/[^0-9,.]/g, '').slice(0, 6)
+  if (temiz === '' || temiz === ',' || temiz === '.') return temiz
+  const sayi = Number(temiz.replace(',', '.'))
+  return Number.isFinite(sayi) && sayi <= enCok ? temiz : null
+}
+
 /** Ortaöğretim dört yıldır; diploma notu bu dört yılın ortalamasıdır (MADDE 65). */
 export const ORTAOGRETIM_YIL_SAYISI = 4
 
@@ -461,6 +474,18 @@ export function gunOzeti(kayit: GunlukKayit | undefined): GunOzeti {
   return bos
 }
 
+/** Bir günün soruları ders ders, çoktan aza; sorusu olmayan ders yok. */
+export function dersToplamlari(kayit: GunlukKayit | undefined): { ders: string; toplam: number }[] {
+  const toplamlar = new Map<string, number>()
+  for (const { ders, toplam } of kayit?.kayitlar ?? []) {
+    toplamlar.set(ders, (toplamlar.get(ders) ?? 0) + toplam)
+  }
+  return [...toplamlar]
+    .map(([ders, toplam]) => ({ ders, toplam }))
+    .filter((d) => d.toplam > 0)
+    .sort((a, b) => b.toplam - a.toplam)
+}
+
 /** Tek bir ders satırının boş sayısı — girişin hemen altında gösterilir. */
 export function bosSayisi(satir: { toplam: number; dogru: number; yanlis: number }): number {
   return Math.max(0, satir.toplam - satir.dogru - satir.yanlis)
@@ -512,13 +537,6 @@ export function hedefSerisi(kayitlar: GunlukKayit[], hedef: number, bugunIso: st
   }
   return seri
 }
-
-// ---------------------------------------------------------------------------
-// Devamsızlık
-// MEB Ortaöğretim Kurumları Yönetmeliği MADDE 36: özürsüz devamsızlık 10 gün,
-// özürlü + özürsüz toplam 30 günü geçemez. Özürlüye ayrı sabit sınır yok; onun
-// payı toplamdan özürsüz kullanılanın çıkarılmasıyla kalır.
-// ---------------------------------------------------------------------------
 
 /**
  * Şimdiye kadarki **en uzun** kesintisiz hedef serisi.
@@ -583,82 +601,4 @@ export function enUzunYukselis(denemeler: Deneme[], sablonlar: Sablon[]): number
   }
 
   return enIyi
-}
-
-/** Özürsüz devamsızlık sınırı — MEB Ortaöğretim Kurumları Yönetmeliği Madde 36. */
-export const OZURSUZ_SINIR = 10
-/**
- * Özürlü ve özürsüz birlikte en fazla 30 gün (Madde 36).
- *
- * Özürlünün kendine ait sabit sınırı yok: özürlü çubuğunun sınırı
- * `TOPLAM_SINIR - kullanılan özürsüz gün`, yani her özürsüz gün özürlü hakkını
- * da düşürür.
- */
-export const TOPLAM_SINIR = 30
-
-/** Uyarının sarıya döndüğü oran — sınırın %70'i. */
-export const DEVAMSIZLIK_UYARI_ORANI = 0.7
-
-export type DevamsizlikOzeti = {
-  ozurlu: number
-  ozursuz: number
-  /** Özürsüz devamsızlıktan kalan gün. */
-  ozursuzKalan: number
-  /** Özürlü çubuğunun sınırı: `TOPLAM_SINIR` - kullanılan özürsüz gün. */
-  ozurluSinir: number
-  /** Özürlü devamsızlıktan kalan gün (toplamdan kalanla aynı). */
-  ozurluKalan: number
-  /** Toplam devamsızlıktan (özürlü + özürsüz) kalan gün. */
-  toplamKalan: number
-  /** Herhangi bir sınır aşıldı mı. */
-  asildi: boolean
-  /** Sınıra yaklaşıldı mı (henüz aşılmadı). */
-  uyari: boolean
-}
-
-/**
- * Bir ders yılına düşen devamsızlık kayıtları.
- *
- * Hak her ders yılında sıfırlanıyor; geçmiş yılların kaydı listede durur ama
- * sayaca girmez. Süzgeç tek yerde: ana sayfa bir süre bütün yılları sayıyordu
- * ve eylülde, geçen yılın devamsızlığı yüzünden yeni yıla "hakkını aştın"
- * uyarısıyla başlanıyordu — devamsızlık ekranı ise doğru sayıyı gösteriyordu.
- */
-export function dersYilininKayitlari(
-  kayitlar: Devamsizlik[],
-  dersYili: number = egitimYili(),
-): Devamsizlik[] {
-  return kayitlar.filter((k) => egitimYili(tariheCevir(k.tarih)) === dersYili)
-}
-
-export function devamsizlikOzeti(kayitlar: Devamsizlik[]): DevamsizlikOzeti {
-  let ozurlu = 0
-  let ozursuz = 0
-
-  for (const kayit of kayitlar) {
-    const gun = kayit.yarimGun ? 0.5 : 1
-    if (kayit.tur === 'ozurlu') ozurlu += gun
-    else ozursuz += gun
-  }
-
-  const toplam = ozurlu + ozursuz
-  const ozursuzKalan = yuvarla(OZURSUZ_SINIR - ozursuz, 1)
-  const ozurluSinir = yuvarla(TOPLAM_SINIR - ozursuz, 1)
-  const ozurluKalan = yuvarla(ozurluSinir - ozurlu, 1)
-  const toplamKalan = yuvarla(TOPLAM_SINIR - toplam, 1)
-  const asildi = ozursuzKalan < 0 || toplamKalan < 0
-
-  return {
-    ozurlu: yuvarla(ozurlu, 1),
-    ozursuz: yuvarla(ozursuz, 1),
-    ozursuzKalan,
-    ozurluSinir,
-    ozurluKalan,
-    toplamKalan,
-    asildi,
-    uyari:
-      !asildi &&
-      (toplam >= TOPLAM_SINIR * DEVAMSIZLIK_UYARI_ORANI ||
-        ozursuz >= OZURSUZ_SINIR * DEVAMSIZLIK_UYARI_ORANI),
-  }
 }

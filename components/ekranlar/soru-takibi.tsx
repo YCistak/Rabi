@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { CalendarDays, MessageCircle, Plus, X } from 'lucide-react'
 import type { Ayarlar, GunlukKayit, Sablon, SoruKaydi } from '@/lib/types'
 import { bosSayisi, gunOzeti } from '@/lib/hesap'
-import { calismaSirasi, sadelestir } from '@/lib/dersler'
+import { calismaSirasi } from '@/lib/dersler'
+import { soruGirisleriniBirlestir } from '@/lib/soru-girisi'
 import { HAZIR_SABLONLAR } from '@/lib/sablonlar'
 import { useGeriKatmani } from '@/lib/geri'
 import { bosSifir, herhangiDolu } from '@/lib/bos-sifir'
@@ -36,39 +37,6 @@ export function sayiya(ham: string): string {
 }
 
 /**
- * Yeni soru girişlerini günün mevcut satırlarına ekler; aynı ders varsa
- * sayıları üstüne toplar. Hem "Soru ekle" hem "Rabi'ye anlat" kaydı aynı
- * birleştirme kuralını kullanır.
- */
-export function soruGirisleriniBirlestir(
-  mevcut: SoruKaydi[],
-  eklenenler: readonly SoruKaydi[],
-): SoruKaydi[] {
-  let sonuc = mevcut
-  for (const giris of eklenenler) {
-    const i = sonuc.findIndex((s) => sadelestir(s.ders) === sadelestir(giris.ders))
-    if (i === -1) {
-      sonuc = [
-        ...sonuc,
-        { ders: giris.ders, toplam: giris.toplam, dogru: giris.dogru, yanlis: giris.yanlis },
-      ]
-    } else {
-      sonuc = sonuc.map((s, j) =>
-        j === i
-          ? {
-              ...s,
-              toplam: s.toplam + giris.toplam,
-              dogru: s.dogru + giris.dogru,
-              yanlis: s.yanlis + giris.yanlis,
-            }
-          : s,
-      )
-    }
-  }
-  return sonuc
-}
-
-/**
  * Soru Takibi (`tasarim/soru-takibi.dc.html`).
  *
  * Ekranın omurgası üç kart: günün halkası ve dört sayısı, seçili günün
@@ -80,6 +48,7 @@ export function soruGirisleriniBirlestir(
 export function SoruTakibiEkrani({
   kayitlar,
   setKayitlar,
+  kaydiKalicilastir,
   ayarlar,
   sablonlar = HAZIR_SABLONLAR,
   onDenemeAc,
@@ -87,6 +56,7 @@ export function SoruTakibiEkrani({
 }: {
   kayitlar: GunlukKayit[]
   setKayitlar: (guncelleyici: GunlukKayit[] | ((onceki: GunlukKayit[]) => GunlukKayit[])) => void
+  kaydiKalicilastir: (guncelleyici: (onceki: GunlukKayit[]) => GunlukKayit[]) => boolean
   ayarlar: Ayarlar
   sablonlar?: Sablon[]
   onDenemeAc?: (baslangic: DenemeBaslangici) => void
@@ -162,8 +132,8 @@ export function SoruTakibiEkrani({
     // Yeni giriş için dakika kontrolünü bekleme; satır düzenlemesi ise
     // ekranda görülen güne bağlı kalmalı.
     const hedefGun = yeniGiris && secilenGun === null ? guncelGun : secili
-    if (hedefGun !== guncelGun && hedefGun !== gunKaydir(guncelGun, -1)) return false
-    setKayitlar((onceki) => {
+    if (hedefGun !== guncelGun && hedefGun !== gunKaydir(guncelGun, -1)) return 'tarih' as const
+    const guncelle = (onceki: GunlukKayit[]) => {
       const mevcut = onceki.find((k) => k.tarih === hedefGun)
       const yeniSatirlar = degistir(mevcut?.kayitlar ?? [])
       const digerleri = onceki.filter((k) => k.tarih !== hedefGun)
@@ -171,9 +141,18 @@ export function SoruTakibiEkrani({
       return [...digerleri, { tarih: hedefGun, kayitlar: yeniSatirlar }].sort((a, b) =>
         a.tarih.localeCompare(b.tarih),
       )
-    })
-    return true
+    }
+    // Yeni girişin formunu ancak yazma başarıyla tamamlandığında kapat.
+    if (yeniGiris) return kaydiKalicilastir(guncelle) ? 'tamam' as const : 'depo' as const
+    setKayitlar(guncelle)
+    return 'tamam' as const
   }
+
+  const girisHatasi = (neden: 'tarih' | 'depo') => setKayitHatasi(
+    neden === 'tarih'
+      ? 'Bu tarih artık düzenlenemiyor. Girdiğin sayılar kaydedilmedi.'
+      : 'Girdiğin sayılar bu cihaza kaydedilemedi. Tekrar dene.',
+  )
 
   const soyle = (metin: string) => {
     setMesaj(metin)
@@ -191,8 +170,8 @@ export function SoruTakibiEkrani({
       (satirlar) => soruGirisleriniBirlestir(satirlar, [{ ders, toplam, dogru, yanlis }]),
       true,
     )
-    if (!kaydedildi) {
-      setKayitHatasi('Bu tarih artık düzenlenemiyor. Girdiğin sayılar kaydedilmedi.')
+    if (kaydedildi !== 'tamam') {
+      girisHatasi(kaydedildi)
       return
     }
     setSayfaAcik(false)
@@ -200,8 +179,9 @@ export function SoruTakibiEkrani({
 
   const sesliSorulariKaydet = (eklenenler: SoruKaydi[]) => {
     if (eklenenler.length === 0) return false
-    if (!gunuGuncelle((satirlar) => soruGirisleriniBirlestir(satirlar, eklenenler), true)) {
-      setKayitHatasi('Bu tarih artık düzenlenemiyor. Girdiğin sayılar kaydedilmedi.')
+    const kaydedildi = gunuGuncelle((satirlar) => soruGirisleriniBirlestir(satirlar, eklenenler), true)
+    if (kaydedildi !== 'tamam') {
+      girisHatasi(kaydedildi)
       return false
     }
     soyle(`${eklenenler.length} ders eklendi`)

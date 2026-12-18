@@ -29,7 +29,10 @@ vi.mock('@capacitor/local-notifications', () => ({
   },
 }))
 
-const secenekler = { hazir: true, acik: true, saat: 20, dakika: 30, bugunIso: '2026-12-07', gunlukKayitlar: [] }
+const secenekler = {
+  hazir: true, acik: true, saat: 20, dakika: 30, bugunIso: '2026-12-07',
+  gunlukKayitlar: [], yanlisSorular: [], denemeVar: false,
+}
 
 beforeEach(() => {
   react.onceki = undefined

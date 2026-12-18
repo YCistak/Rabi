@@ -16,10 +16,18 @@ reddedildi.
 - **Live Activity sayaç:** köprü `lib/canli-sayac.ts`, Pomodoro onu `lib/odak-kilidi.ts`
   üzerinden çağırır; yerli `ios/App/App/CanliSayacEklentisi.swift`, çizim
   `ios/App/KilitSayaci` (iOS 16.2+), önizleme `tasarim/ios-kilit-sayaci.html`.
-  `PomodoroEtkinligi.swift` iki hedefte derlenir. Sayı `Text(timerInterval:)` ile akar;
+  `PomodoroEtkinligi.swift` iki hedefte derlenir. Ortak tur aynı etkinlikte `ContentState.oda`
+  (isteğe bağlı kalmalı: eski etkinlik çözülsün); düğmeleri niyet değil `Link`. Görünüm tek başına turunkiyle aynı, yalnız `Odadakiler` eklenir. Dairelerde profil resmi: eklenti web dosyasına erişemez, PNG'ler `KilitSayaci/ProfilResimleri.xcassets`te ve **yalnız** `scripts/profil-resmi-uret.mjs` üretir (elle ekleme); kimlik `ContentState.oda.resimler`le (isteğe bağlı) gelir, yoksa ya da katalogda değilse harf. Sayı `Text(timerInterval:)` ile akar;
   bayatlama tarihi bitiş. Düğmeler iOS 17 (`LiveActivityIntent`): sayacı dondurur,
   kalkanı ve zili yönetir, sonra `pomodoroKomutu`. Zil metni `lib/bildirim.ts` ve
   `CanliSayacEklentisi.swift`te iki kez yazılı. Eklenti Screen Time'a dokunmaz.
+- **Ortak tur anlık bildirimi** (bayrak `NEXT_PUBLIC_ODA_BILDIRIM_ADRESI`): oda kartı
+  `anlik` ile push jetonlu başlar (`CanliSayac.baslat`, jetonsuz kart değiştirilir;
+  yetki yoksa jetonsuz düşer), jeton `etkinlikJetonu` olayıyla web'e gider.
+  `ios/App/BildirimEklentisi` (Notification Service Extension) Worker'ın
+  "@ad sayacı duraklattı" bildiriminde yerel zili ("1") iptal eder, işleyen turda
+  yenisini kurar; zil metni burada üçüncü kez yazılı. Push yetkisi `App.entitlements`
+  (`aps-environment`), APNs kaydı `AppDelegate` → Firebase Messaging eklentisi.
 - **Odak kilidi Screen Time ile** ("Family Controls (Distribution)" yetkisi; uygulama,
   `OdakIzleyici`, `KalkanGorunumu` için ayrı onaylı). Yeni eklenti kimliği için ayrı
   başvuru **ve** portalda Identifiers › Additional Capabilities › Family Controls

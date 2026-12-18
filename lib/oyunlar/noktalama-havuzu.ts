@@ -119,11 +119,11 @@ export const NOKTALAMA_ACIKLAMASI: Record<NoktalamaKurali, string> = {
     'Cümle içinde virgüllerle ayrılmış tür veya takımları birbirinden ayırmak için noktalı virgül konur.',
   'uc-nokta-eksiltme': 'Anlam bakımından tamamlanmamış cümlelerin sonuna üç nokta konur.',
   'noktali-virgul-cumle':
-    'Bağımsız cümleler virgülle değil noktalı virgülle ayrılır; özellikle ikinci cümle “ancak, fakat, ama, oysa” gibi bir bağlaçla başlıyorsa.',
-  'zarf-fiil-virgul': 'Zarf-fiil ekleriyle kurulmuş sözlerden sonra virgül konmaz.',
+    'Ögeleri arasında virgül bulunan sıralı cümleler noktalı virgülle ayrılır.',
+  'zarf-fiil-virgul': 'Tek zarf-fiilden sonra virgül konmaz; art arda gelen zarf-fiilleri ayırmak için konur.',
   'sart-eki-virgul': 'Şart ekinden (-se, -sa) sonra virgül konmaz.',
   'kesme-cins-isim':
-    'Cins isimlere getirilen çekim ekleri kesme işaretiyle ayrılmaz; kesme yalnızca özel adlarda kullanılır.',
+    'Cins isimlere getirilen çekim ekleri kesme işaretiyle ayrılmaz.',
 }
 
 export type NoktalamaSorusu = {
@@ -1702,65 +1702,6 @@ export const NOKTALAMA_HAVUZU: NoktalamaSorusu[] = [
   ]),
 
   // -------------------------------------------------------------------------
-  // “ama, fakat, ancak, çünkü, yoksa…” bağlaçlarından önce noktalı virgül
-  // Bu bağlaçlar iki bağımsız cümleyi birbirine bağlar; aralarındaki duraklama
-  // virgülün taşıyabileceğinden büyük. Düzeltme noktalı virgül eklediği için
-  // çeldirici asla noktalı virgül seçilmedi.
-  // -------------------------------------------------------------------------
-  ...grup('noktali-virgul-cumle', 'orta', [
-    [
-      'Çok çalıştı, ancak istediği sonucu alamadı.',
-      'Çok çalıştı; ancak istediği sonucu alamadı.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Kar yağıyordu, fakat kimse üşümüyordu.',
-      'Kar yağıyordu; fakat kimse üşümüyordu.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Bugün dışarı çıkmadım, çünkü hava çok soğuktu.',
-      'Bugün dışarı çıkmadım; çünkü hava çok soğuktu.',
-      'virgul',
-      'nokta',
-    ],
-    ['Elif’i aradım, ama telefonunu açmadı.', 'Elif’i aradım; ama telefonunu açmadı.', 'virgul', 'kesme'],
-    [
-      'Acele etmelisin, yoksa ilk otobüsü kaçıracaksın.',
-      'Acele etmelisin; yoksa ilk otobüsü kaçıracaksın.',
-      'virgul',
-      'nokta',
-    ],
-    ['Sen de haklısın, ama bu işi böyle bitiremeyiz!', 'Sen de haklısın; ama bu işi böyle bitiremeyiz!', 'virgul', 'unlem'],
-    [
-      'Konular bitti, öyleyse deneme çözmeye başlayalım mı?',
-      'Konular bitti; öyleyse deneme çözmeye başlayalım mı?',
-      'virgul',
-      'soru',
-    ],
-    [
-      'Yağmur bardaktan boşanıyordu, lakin maç yine de oynandı.',
-      'Yağmur bardaktan boşanıyordu; lakin maç yine de oynandı.',
-      'virgul',
-      'nokta',
-    ],
-    [
-      'Ali “Ben gelmiyorum.” dedi, bundan dolayı planı değiştirdik.',
-      'Ali “Ben gelmiyorum.” dedi; bundan dolayı planı değiştirdik.',
-      'virgul',
-      'tirnak',
-    ],
-    [
-      'Tercih listesini hazırladık, ancak son karar (aile toplantısında) verilecek.',
-      'Tercih listesini hazırladık; ancak son karar (aile toplantısında) verilecek.',
-      'virgul',
-      'parantez',
-    ],
-  ]),
-
-  // -------------------------------------------------------------------------
   // Cins isme gelen çekim eki kesmeyle ayrılmaz
   // Kesme özel ada mahsus; “müdür, kitap, okul” cins isim olduğu için ek doğrudan
   // yazılır. Tabela ve duyurularda çok görülen hata olduğundan ayrı grup edildi.
@@ -1896,6 +1837,136 @@ export const NOKTALAMA_HAVUZU: NoktalamaSorusu[] = [
       'Elif’in neden erken çıktığını sonradan öğrendim.',
       'soru',
       'kesme',
+    ],
+  ]),
+
+  // -------------------------------------------------------------------------
+  // Zor noktalama soruları (2026-12-16) — yalnız TDK Yazım Kılavuzu'nda açık
+  // kuralı olan durumlar: kurum adı ve yapım ekinde kesme, cins isimde kesme,
+  // soru anlamı taşımayan cümlede soru işareti, tür/takım ayıran noktalı virgül.
+  // -------------------------------------------------------------------------
+  ...grup('kesme-kurum', 'zor', [
+    [
+      'Türkiye İş Bankası’nda hesap açtırdım, dekontu da aldım.',
+      'Türkiye İş Bankasında hesap açtırdım, dekontu da aldım.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Devlet Su İşleri’nin yeni barajı açıldı!',
+      'Devlet Su İşlerinin yeni barajı açıldı!',
+      'kesme',
+      'unlem',
+    ],
+    [
+      'Orman Genel Müdürlüğü’nün fidan dağıtımı bu hafta başlıyor mu?',
+      'Orman Genel Müdürlüğünün fidan dağıtımı bu hafta başlıyor mu?',
+      'kesme',
+      'soru',
+    ],
+    [
+      'Sağlık Bakanlığı’ndan randevu aldım (sonuçları haftaya verecekler).',
+      'Sağlık Bakanlığından randevu aldım (sonuçları haftaya verecekler).',
+      'kesme',
+      'parantez',
+    ],
+    [
+      'Boğaziçi Üniversitesi’ne başvurmak için kimlik, transkript ve fotoğraf gerekiyor.',
+      'Boğaziçi Üniversitesine başvurmak için kimlik, transkript ve fotoğraf gerekiyor.',
+      'kesme',
+      'virgul',
+    ],
+  ]),
+  ...grup('kesme-yapim-eki', 'zor', [
+    [
+      'Atatürk’çü bir öğretmenimiz vardı, hepimiz çok severdik.',
+      'Atatürkçü bir öğretmenimiz vardı, hepimiz çok severdik.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Anadolu’lu bir ailenin çocuğuydu; hikâyesi bizi etkiledi.',
+      'Anadolulu bir ailenin çocuğuydu; hikâyesi bizi etkiledi.',
+      'kesme',
+      'noktali-virgul',
+    ],
+    [
+      'Türk’çe sınavında kaç soru çıktı?',
+      'Türkçe sınavında kaç soru çıktı?',
+      'kesme',
+      'soru',
+    ],
+    [
+      'İngiliz’ce kelime ezberlemek için kart yaptım!',
+      'İngilizce kelime ezberlemek için kart yaptım!',
+      'kesme',
+      'unlem',
+    ],
+  ]),
+  ...grup('kesme-cins-isim', 'zor', [
+    [
+      'Babam’a uzun bir mektup yazdım ama cevap gelmedi…',
+      'Babama uzun bir mektup yazdım ama cevap gelmedi…',
+      'kesme',
+      'uc-nokta',
+    ],
+    [
+      'Çocuk’lar bahçede oynuyor, bense ders çalışıyorum.',
+      'Çocuklar bahçede oynuyor, bense ders çalışıyorum.',
+      'kesme',
+      'virgul',
+    ],
+    [
+      'Arkadaş’ın kalemi masada kalmış; ona verelim mi?',
+      'Arkadaşın kalemi masada kalmış; ona verelim mi?',
+      'kesme',
+      'noktali-virgul',
+    ],
+  ]),
+  ...grup('soru-anlami', 'zor', [
+    [
+      'Hangi bölümü seçeceğimi hâlâ bilmiyorum, çok kararsızım?',
+      'Hangi bölümü seçeceğimi hâlâ bilmiyorum, çok kararsızım.',
+      'soru',
+      'virgul',
+    ],
+    [
+      'Annem Elif’in sınavının kaçta başladığını sordu?',
+      'Annem Elif’in sınavının kaçta başladığını sordu.',
+      'soru',
+      'kesme',
+    ],
+    [
+      'Kimin ne kadar çalıştığını bilmem; sınav günü anlaşılır?',
+      'Kimin ne kadar çalıştığını bilmem; sınav günü anlaşılır.',
+      'soru',
+      'noktali-virgul',
+    ],
+    [
+      'Ne güzel bir gün: dışarıda hava mis gibi?',
+      'Ne güzel bir gün: dışarıda hava mis gibi!',
+      'soru',
+      'iki-nokta',
+    ],
+  ]),
+  ...grup('noktali-virgul-tur', 'zor', [
+    [
+      'Bahçede güller, laleler, sümbüller: sebze bölümünde domatesler, biberler yetişiyor.',
+      'Bahçede güller, laleler, sümbüller; sebze bölümünde domatesler, biberler yetişiyor.',
+      'iki-nokta',
+      'virgul',
+    ],
+    [
+      'Sonbaharda elma, armut, ayva - yazın kiraz, vişne, çilek olgunlaşır.',
+      'Sonbaharda elma, armut, ayva; yazın kiraz, vişne, çilek olgunlaşır.',
+      'kisa-cizgi',
+      'virgul',
+    ],
+    [
+      'Spor salonunda halter, güreş, boks… yüzme havuzunda serbest, kurbağalama, sırtüstü yapılıyor.',
+      'Spor salonunda halter, güreş, boks; yüzme havuzunda serbest, kurbağalama, sırtüstü yapılıyor.',
+      'uc-nokta',
+      'virgul',
     ],
   ]),
 ]

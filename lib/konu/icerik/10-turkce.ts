@@ -1,4 +1,5 @@
 import { kart, konu, program, sikli, soru, tema } from '../tip'
+import { turkce10CumleKonulari } from './10-turkce-cumle'
 
 /**
  * 10. sınıf Türk Dili ve Edebiyatı — Maarif Modeli.
@@ -432,7 +433,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
       ),
       kart(
         'Sıfat ve isim tamlaması',
-        '- **Sıfat tamlaması:** sıfat + isim (kırmızı elma)\n- **Belirtili isim tamlaması:** iki ek de var (okulun bahçesi)\n- **Belirtisiz:** yalnız sondaki ek (okul bahçesi)\n- **Takısız:** ek yok (demir kapı)',
+        '- **Sıfat tamlaması:** sıfat + isim (kırmızı elma)\n- **Belirtili isim tamlaması:** iki ek de var (okulun bahçesi)\n- **Belirtisiz:** yalnız sondaki ek (okul bahçesi)\n- **Zincirleme:** bir tamlama öge olur (okulun bahçe kapısı)',
       ),
       kart(
         'Zamir (adıl)',
@@ -456,7 +457,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
       ),
       kart(
         'Edat, bağlaç, ünlem',
-        '- **Edat:** tek başına anlamsız, sözcükler arası ilgi kurar.\n- **Bağlaç:** bağlar; çıkarılınca anlam bozulmaz.\n- **Ünlem:** duygu bildirir.',
+        '- **Edat:** tek başına anlamsız, sözcükler arası ilgi kurar.\n- **Bağlaç:** sözcükler veya yargılar arasında ilişki kurar.\n- **Ünlem:** duygu bildirir.',
       ),
       kart(
         'Tür göreve göre değişir',
@@ -468,6 +469,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
         'Zarf mı sıfat mı testi',
         '- **"Hızlı araba":** araba nasıl? → sıfat\n- **"Hızlı koştu":** nasıl koştu? → zarf\nAynı sözcük, bağlandığı şeye göre tür değiştirir.',
       ),
+      kart('Zincirleme tamlama ve iyelik', '- **Tamlama:** Okulun bahçe kapısı sözünde bir tamlama diğerinin içinde.\n- **İyelik:** Defterim sözünde -im, defterin ait olduğu kişiyi bildirir.\n- **İlgi zamiri:** Benimki sözündeki -ki, bir adın yerini tutar.'),
     ], [
       soru('Bir sözcüğün türü, cümledeki görevine göre değişebilir.', true, '"Güzel" kimi cümlede sıfat, kimi cümlede zarf olabiliyor.'),
       soru('Sıfatlar isimden önce gelerek onu niteler ya da belirtir.', true, 'İsim olmadan sıfat da olmaz.'),
@@ -478,10 +480,10 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
       sikli('Fiili etkileyen sözcük?', ['Sıfat', 'Zarf'], 1, 'Sıfat isme bağlanır.'),
       sikli('"gibi, kadar, için" hangi türdendir?', ['Zamir', 'Edat'], 1, 'Tek başına anlamları yok; sözcükler arasında ilgi kurarlar.'),
       sikli('"Sürü" sözcüğü hangi tür isimdir?', ['Topluluk ismi', 'Soyut isim'], 0, 'Tekil biçimde bir topluluğu karşılıyor; somut bir varlık.'),
-      sikli('"ve, fakat, ama" sözcükleri hangi türdendir?', ['Bağlaç', 'Edat'], 0, 'Sözcükleri ya da cümleleri bağlarlar; çıkarılınca anlam bozulmaz.'),
+      sikli('"ve, fakat, ama" sözcükleri hangi türdendir?', ['Bağlaç', 'Edat'], 0, 'Sözcükler ya da yargılar arasında ilişki kurarlar.'),
       soru('"Benim kalemim kırık, seninki sağlam." cümlesindeki -ki, ilgi zamiridir.', true, '"Seninki" = senin kalemin; -ki "kalem" isminin yerini tutuyor.'),
       soru('"Okulun bahçesi" belirtisiz isim tamlamasıdır.', false, 'İki ek de var (-un, -si): belirtili isim tamlaması.'),
-      soru('"İkişer" sözcüğü üleştirme sayı sıfatıdır.', true, 'Eşit paylaştırmayı bildirir.'),
+      soru('“Komşunun mutfak penceresi” zincirleme isim tamlamasıdır.', true, 'Mutfak penceresi tamlaması, başka bir isim tamlamasında ögedir.'),
       sikli('"Yarın gelir" cümlesinde "yarın" hangi zarftır?', ['Zaman zarfı', 'Durum zarfı'], 0, '"Ne zaman?" sorusuna cevap veriyor.'),
       sikli('"Kendi" hangi zamir türüdür?', ['İşaret zamiri', 'Dönüşlülük zamiri'], 1, 'Kişi zamirlerinin dönüşlü biçimi.'),
     ], [
@@ -567,7 +569,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
       ),
       kart(
         'Fiilimsi',
-        'Fiilden türer ama cümlede isim, sıfat ya da zarf görevi görür.\nFiilimsi bulunan cümle **birleşik cümledir**.',
+        'Fiilden türer ama cümlede isim, sıfat ya da zarf görevi görür.\nGeleneksel sınıflamada fiilimsinin yan yargı kurduğu cümle **girişik birleşiktir**.',
       ),
       kart(
         'Üç fiilimsi',
@@ -579,6 +581,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
         undefined,
         { not: '-ma/-ış/-mak isim-fiil (koşma, geliş); -an/-acak/-dık/-mış sıfat-fiil (koşan, gelecek); -ip/-ken/-erek zarf-fiil.' },
       ),
+      kart('Oldurgan ve ettirgen çatı', '- **Oldurgan:** Geçişsiz fiil nesne alır hâle gelir: Gemi battı → Gemiyi batırdı.\n- **Ettirgen:** İş başkasına yaptırılır: Metni yazdı → Metni yazdırdı.'),
     ], [
       soru('Ek fiil, isim soylu sözcükleri yüklem yapar.', true, '"Öğrenciydi" örneğinde yüklemi kuran ek fiil.'),
       soru('Fiilimsiler cümlede isim, sıfat ya da zarf görevinde kullanılır.', true, 'Fiil kökünden türerler ama fiil gibi çekimlenmezler.'),
@@ -588,14 +591,14 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
       sikli('"Okuyacaksın" fiilinde hangi kip var?', ['Gelecek zaman', 'Gereklilik'], 0, '-acak gelecek zaman eki; bir haber kipi.'),
       sikli('"Geliyordu" fiili hangi zamanlıdır?', ['Birleşik zamanlı', 'Basit zamanlı'], 0, 'Şimdiki zaman + ek fiilin hikâyesi; ek fiilin ikinci işi birleşik zaman kurmak.'),
       sikli('"-arak, -ken, -ince" ekleri hangi fiilimsiyi kurar?', ['Zarf-fiil', 'İsim-fiil'], 0, 'İsim-fiil -ma, -ış, -mak.'),
-      sikli('Fiilimsi bulunan cümle nasıl cümledir?', ['Basit', 'Birleşik'], 1, 'Yan cümle.'),
+      sikli('Geleneksel sınıflamada fiilimsili yan yargı hangi yapıdır?', ['Tek yüklemli', 'Girişik birleşik'], 1, 'Fiilimsi, ana yargıya bağlı bir yan yargı kurar.'),
       sikli('Çatı hangi cümlelerde aranır?', ['Bütün cümlelerde', 'Yüklemi fiil olanlarda'], 1, 'İsim cümlesinde çatı yok.'),
       soru('"-an, -acak, -mış" ekleri sıfat-fiil kurar.', true, '-dık, -ası, -maz da.'),
       soru('"Sararmak" bir oluş fiilidir.', true, 'Kendiliğinden, zamanla gerçekleşir.'),
       soru('"Uyumak" bir iş fiilidir.', false, 'Nesne almaz ve özne kendi yapar: durum fiili.'),
       soru('"Geldim" fiilindeki kişi eki iyelik kökenlidir.', true, '-dı ve -sa eklerinden sonra iyelik kökenli ekler gelir.'),
       soru('"Selamlaştılar" fiili ettirgen çatılıdır.', false, 'İş karşılıklı yapılıyor: işteş çatı (-ş).'),
-      sikli('"Geliyormuş" hangi birleşik zamandır?', ['Hikâye', 'Rivayet'], 1, 'Hikâye -dı ile kurulur: geliyordu.'),
+      sikli('“Gezgin sandalı yüzdürdü.” cümlesinde nesneye göre çatı nedir?', ['Ettirgen', 'Oldurgan'], 1, 'Geçişsiz yüzmek fiili -dür ekiyle nesne alır hâle gelir.'),
       sikli('"Yazdırdı" fiilinin çatısı?', ['Dönüşlü', 'Ettirgen'], 1, 'İş başkasına yaptırılıyor.'),
     ], [
       {
@@ -1001,5 +1004,7 @@ export const turkce10 = program('turkce', 10, 'Sözün ezgisinden nesillerin mir
         kart: 2,
       },
     ]),
+    // Sona eklenir: mevcut temaların ve konuların kilit sırası aynı kalır.
+    ...turkce10CumleKonulari,
   ]),
 ])

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OLAYLAR, SIK_SAYISI, siklariKur, turHazirla } from './ses'
-import { OLAY_ACIKLAMASI, OLAY_ADI, SES_HAVUZU, type SesSorusu } from './ses-havuzu'
+import { OLAY_ACIKLAMASI, OLAY_ADI, SES_HAVUZU, unluUyumu, uyumSorusuMu, type SesSorusu } from './ses-havuzu'
 
 const soru = (kelime: string, olay: SesSorusu['olay']): SesSorusu => ({
   kelime,
@@ -91,4 +91,14 @@ describe('havuz', () => {
       expect(s.olusum.length, s.kelime).toBeGreaterThan(2)
     }
   })
+})
+
+it('ünlü uyumu seçeneklerini ses olaylarıyla karıştırmaz', () => {
+  expect(unluUyumu('kırlangıç')).toBe('ikiUyum')
+  expect(unluUyumu('kavun')).toBe('yalnizBuyukUyum')
+  expect(unluUyumu('kalem')).toBe('yalnizKucukUyum')
+  expect(unluUyumu('otobüs')).toBe('uyumYok')
+  for (const { soru, siklar } of turHazirla()) {
+    expect(siklar.every((s) => uyumSorusuMu(s.deger) === uyumSorusuMu(soru.olay))).toBe(true)
+  }
 })

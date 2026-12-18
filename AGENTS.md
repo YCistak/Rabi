@@ -67,7 +67,7 @@ paralel ajanlara dağıtılır. Kullanıcı başka bir şey söylemedikçe:
 ## Mimari
 
 - **Sunucu yok.** Statik export; her şey istemcide çalışır. Dış servise çıkma, veri
-  toplamaya çalışma. Yalnızca beş istisna var, genişletme (ayrıntı:
+  toplamaya çalışma. Yalnızca beş istisna var (altıncısı, bayrağı kapalı çevrimiçi hesap, ag-ve-gizlilik.md'de), genişletme (ayrıntı:
   [ag-ve-gizlilik.md](docs/kurallar/ag-ve-gizlilik.md)):
   1. hatalı soru + öneri/hata bildirimi → Firestore (`lib/hata-gonder.ts`),
   2. çökme raporu → Crashlytics (`lib/cokme.ts`, `CokmeRaporu.kt`), her seferinde sorulur,
@@ -136,7 +136,9 @@ ekleme (iki kez uygulanır).
 ## Doğruluk
 
 Puan ve sıralama hesabı **tahmindir** ve arayüzde her zaman böyle sunulur. Tahmini
-kesin sayı gibi gösteren bir arayüz yazma; uyarıyı kapatılabilir yapma.
+kesin sayı gibi gösteren bir arayüz yazma; uyarıyı kapatılabilir yapma. Sıralama
+Hesapla'da uyarı ve ÖSYM notu kutudaki (i) penceresinde (`components/bilgi.tsx`,
+kullanıcı istedi, 2026-12-16); sayıların etiketi "tahmini" demeyi sürdürür.
 
 ## Derleme
 

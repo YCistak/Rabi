@@ -126,6 +126,11 @@ export function gorevRengi(renk: GorevRengi): string {
   return `var(--gorev-${renk})`
 }
 
+/** Üstünde beyaz yazı duran dolgu; yazı tonu koyu temada açıldığı için ayrı. */
+export function gorevDolgusu(renk: GorevRengi): string {
+  return `var(--gorev-${renk}-dolgu)`
+}
+
 export type Gorev = {
   id: string
   /** Tek satıra sığan iş adı; en çok `EN_UZUN_GOREV` karakter. */
@@ -419,6 +424,19 @@ export function gununSiraliGorevleri(gorevler: readonly Gorev[], gun: string): G
       }
       return Number(b.yildiz) - Number(a.yildiz)
     })
+}
+
+/**
+ * Ana sayfadaki kısa liste: önce bitmemişler, yer kalırsa bitenler; ikisi de
+ * kendi sırasında. `tutulan` az önce işaretlenen görev, sırası henüz değişmiyor.
+ */
+export function oneCikanGorevler(
+  sirali: readonly Gorev[],
+  enCok: number,
+  tutulan: string | null = null,
+): Gorev[] {
+  const sonda = (g: Gorev) => g.bitti && g.id !== tutulan
+  return [...sirali.filter((g) => !sonda(g)), ...sirali.filter(sonda)].slice(0, enCok)
 }
 
 /** O gün yer kaldı mı. */

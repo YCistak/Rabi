@@ -1,4 +1,4 @@
-import { tariheYaz } from './utils'
+import { gunKaydir, tariheYaz } from './utils'
 
 /**
  * Günlük hatırlatmanın saf mantığı — ne zaman ve ne yazacağı.
@@ -9,42 +9,155 @@ import { tariheYaz } from './utils'
  * bugünkü düşüyor, sıradakiler yerinde kalıyor.
  */
 
+export type HatirlatmaMesaji = {
+  baslik: string
+  metin: string
+  /** Hatırlatma saati bundan erkense kullanılmaz ("Akşam oldu" öğlen gelmesin). */
+  enErken?: number
+  /** Haftanın günleri, `Date.getDay()` (0 pazar). */
+  gunler?: readonly number[]
+  /** Aylar, 1–12. */
+  aylar?: readonly number[]
+  /** Bildirimin düştüğü günden önceki gün soru girilmiş olmalı. */
+  dunCalisti?: true
+  /** Önceki gün eklenmiş, hâlâ çözülmemiş yanlış olmalı. */
+  dunkuYanlis?: true
+  /** Yanlış defterinde en az bu kadar çözülmemiş soru olmalı. */
+  enAzYanlis?: number
+  /** En az bir kayıtlı deneme olmalı. */
+  denemeVar?: true
+}
+
+/** Metnin söylediği şeyin doğru olup olmadığını denetlemeye yeten kayıt özeti. */
+export type HatirlatmaBaglami = {
+  calisilanGunler: readonly string[]
+  /** Çözülmemiş her yanlışın eklendiği gün; soru başına bir öğe. */
+  yanlisGunleri: readonly string[]
+  denemeVar: boolean
+}
+
+const BOS_BAGLAM: HatirlatmaBaglami = { calisilanGunler: [], yanlisGunleri: [], denemeVar: false }
+
 /**
- * Mesaj havuzu — Rabi'nin ağzından. Her gün aynısını okumak sıkıcı olurdu.
+ * Mesaj havuzu. Cümleleri kullanıcı tek tek seçti (2026-12-16); emojisiz.
  *
  * Metinler **kısa**: bildirim ekranın tepesinden iner ve birkaç saniyede
  * okunup geçilir. Uzun cümleler iOS'ta iki satırda kesiliyor, kilit ekranında
  * yarısı "…" ile bitiyordu. Başlık en çok 24, metin en çok 40 karakter;
  * `hatirlatma.test.ts` ikisini de denetliyor.
+ *
+ * Güne, saate ya da kayda dair bir şey söyleyen cümle koşul taşır: koşulsuz
+ * kalsaydı hiç çalışmamış kullanıcıya "Dün çalıştın" derdik.
  */
-export const HATIRLATMA_MESAJLARI: { baslik: string; metin: string }[] = [
-  { baslik: 'Bugün soru yok', metin: 'Bir 20’lik çözelim mi? 🐰' },
-  { baslik: 'Rabi bekliyor', metin: 'Az bir şey de olur. 🥕' },
-  { baslik: 'Defteri açalım mı?', metin: 'On dakika yeter. 🐰' },
-  { baslik: 'Günü boş geçirme', metin: 'Kısa bir tur, seri bozulmasın. 🌿' },
-  { baslik: 'Bir soru bile sayılır', metin: 'Başlamak en zor kısmı. 🐰' },
-  { baslik: 'Rabi kulak kesildi', metin: 'Bir soru at da duyayım. 🐰' },
-  { baslik: 'Yarınki sen izliyor', metin: 'Bugünkü soru sınavda tanıdık gelir. 🌱' },
-  { baslik: 'Havuç kaçıyor!', metin: 'Yirmi soru yeter. 🥕' },
-  { baslik: 'Sıralaman bekliyor', metin: 'Her soru bir basamak. 📈' },
-  { baslik: 'Zor olan başlamak', metin: 'İlk soruyu çöz, gerisi gelir. 🐰' },
-  { baslik: 'On dakikan var mı?', metin: 'Tek soruyla da olur. ⏱️' },
-  { baslik: 'Bugünü boş bırakma', metin: 'Alışkanlık bir günde bozulur. 🌿' },
-  { baslik: 'Bir tura ne dersin?', metin: 'Oyunlarda kısa bir tekrar. 🎮' },
-  { baslik: 'Dünkü sen güveniyor', metin: 'Onu haklı çıkaralım mı? 🐰' },
-  { baslik: 'Yanlışların bekliyor', metin: 'Bankaya bir göz at. 📒' },
-  { baslik: 'Küçük ama her gün', metin: 'Günde 20 soru, ayda 600. 🥕' },
-  { baslik: 'Rabi patisini uzattı', metin: 'Bir tur, sonra dinlen. 🐾' },
+export const HATIRLATMA_MESAJLARI: readonly HatirlatmaMesaji[] = [
+  // Sade
+  { baslik: 'Bugün çalıştın mı?', metin: 'Bir test çöz, günü kapat.' },
+  { baslik: '20 soru, 20 dakika', metin: 'Hadi başlayalım.' },
+  { baslik: 'Masaya beş dakika', metin: 'Sonra bırakmak istersen bırak.' },
+  { baslik: 'Hızlı bir tekrar?', metin: 'Dünkü konuyu tazeleyelim.' },
+  { baslik: 'Kısa bir oturum', metin: 'Kafanı da toparlar.' },
+  // Seri ve alışkanlık
+  { baslik: 'Dün çalıştın', metin: 'Bugün de bırakma.', dunCalisti: true },
+  { baslik: 'Zinciri koparma', metin: 'Küçük bir halka yeter.' },
+  { baslik: 'Her gün biraz', metin: 'Az ama hiç bırakmadan.' },
+  { baslik: 'Boş gün kalmasın', metin: 'Beş soru da olur.' },
+  // Hedef ve YKS
+  { baslik: 'Hedefin aklında mı?', metin: 'Bugün ona bir adım at.' },
+  { baslik: 'Haziran yaklaşıyor', metin: 'Bugünkü soru o güne yatırım.', aylar: [3, 4, 5] },
+  // Esprili
+  { baslik: 'Kaydırmaya ara ver', metin: 'Birkaç soru kaydır.' },
+  { baslik: 'Kim demiş zor diye?', metin: 'Bir tane çöz, gör.' },
+  { baslik: 'Beş dakikalık iş', metin: 'Söz, uzatmıyorum.' },
+  // Yanlışlar ve tekrar
+  { baslik: 'Dünkü yanlış', metin: 'Bugün tekrar dener misin?', dunkuYanlis: true },
+  { baslik: 'Yanlış defterin dolu', metin: 'Üç tanesine göz at.', enAzYanlis: 3 },
+  { baslik: 'Bir oyun turu?', metin: 'Eğlenerek tekrar edelim.' },
+  { baslik: 'Unutmadan bak', metin: 'Bugün bakarsan kalıcı olur.' },
+  // Akşam ve yorgun günler
+  { baslik: 'Gün bitmeden', metin: 'Bir test sığar.', enErken: 17 },
+  { baslik: 'Akşam oldu', metin: 'Kısa bir tur atalım mı?', enErken: 18 },
+  { baslik: 'Yatmadan önce', metin: 'On soru, sonra uyku.', enErken: 21 },
+  { baslik: 'Günün son çağrısı', metin: 'Bugün için bir şey yap.', enErken: 20 },
+  { baslik: 'Haftaya güzel başla', metin: 'İlk testi bugün çöz.', gunler: [1] },
+  { baslik: 'Mola uzadı', metin: 'Masaya dönme vakti.' },
+  { baslik: 'Yarına bırakma', metin: 'Bugün bir test yeter.' },
+  // Özgüven
+  { baslik: 'Yavaş da olsa ilerle', metin: 'Durmamak yeter.' },
+  { baslik: 'Küçük adım, büyük yol', metin: 'İlk adım bugün.' },
+  { baslik: 'Başarabilirsin', metin: 'Önce bir soru, sonra gerisi.' },
+  { baslik: 'Bugün senin günün', metin: 'Bir testle başla.' },
+  { baslik: 'Hedefe bir adım', metin: 'Bugünkü payını al.' },
+  { baslik: 'Bugün de denedin mi?', metin: 'Denemek yeter.' },
+  { baslik: 'Kusursuz olması gerekmez', metin: 'Yeter ki başla.' },
+  // Sakin ve yumuşak
+  { baslik: 'Stres normal', metin: 'Bir soru çözünce azalır.' },
+  { baslik: 'Derin bir nefes', metin: 'Sonra tek bir soru.' },
+  { baslik: 'Acele etme', metin: 'Sakin sakin bir test.' },
+  { baslik: 'Panik yok', metin: 'Planın var, Rabi var.' },
+  { baslik: 'Bugün sadece bugün', metin: 'Yarını düşünme, başla.' },
+  // Soru bankası
+  { baslik: 'Soru Bankası açık', metin: 'Yeni bir test seni bekliyor.' },
+  { baslik: 'Fizik testi?', metin: 'Bugün bir tane çözelim.' },
+  { baslik: 'Kimya zamanı', metin: 'Kısa bir test yeter.' },
+  { baslik: 'Biyoloji tekrarı', metin: 'Bir test, on beş dakika.' },
+  { baslik: 'Coğrafya testi', metin: 'Haritayı bir de sorularla gör.' },
+  { baslik: 'Edebiyat bekliyor', metin: 'Bir test, birkaç dakika.' },
+  { baslik: 'Sorular hazır', metin: 'Sen de hazır mısın?' },
+  { baslik: 'Bugünkü test', metin: 'Konuyu kafana yerleştirir.' },
+  // Oyunlar
+  { baslik: 'Oyun vakti', metin: 'Kısa bir tur, hızlı tekrar.' },
+  { baslik: 'Eğlenerek çalış', metin: 'Oyunlarda yeni bir tur.' },
+  { baslik: 'Ders arası oyun', metin: 'Hem dinlen hem tekrar et.' },
+  // Denemeler
+  { baslik: 'Netlerini gir', metin: 'Denemeyi kaydetmeyi unutma.' },
+  { baslik: 'Hafta sonu denemesi', metin: 'Sabah kafa açıkken çöz.', gunler: [5, 6] },
+  { baslik: 'TYT denemesi?', metin: 'Bu hafta bir tane çöz.' },
+  { baslik: 'Netler nasıl gidiyor?', metin: 'Son denemene göz at.', denemeVar: true },
+  { baslik: 'Bir branş denemesi', metin: 'Kısa ama işe yarar.' },
+  { baslik: 'Deneme takvimi', metin: 'Bu haftaki denemeni planla.', gunler: [1, 2, 3] },
+  { baslik: 'Ufak bir deneme', metin: 'Bir ders, yirmi dakika.' },
 ]
 
+function mesajUygunMu(mesaj: HatirlatmaMesaji, zaman: Date, baglam: HatirlatmaBaglami): boolean {
+  const dun = gunKaydir(tariheYaz(zaman), -1)
+  return (
+    (mesaj.enErken === undefined || zaman.getHours() >= mesaj.enErken) &&
+    (!mesaj.gunler || mesaj.gunler.includes(zaman.getDay())) &&
+    (!mesaj.aylar || mesaj.aylar.includes(zaman.getMonth() + 1)) &&
+    (!mesaj.dunCalisti || baglam.calisilanGunler.includes(dun)) &&
+    (!mesaj.dunkuYanlis || baglam.yanlisGunleri.includes(dun)) &&
+    (mesaj.enAzYanlis === undefined || baglam.yanlisGunleri.length >= mesaj.enAzYanlis) &&
+    (!mesaj.denemeVar || baglam.denemeVar)
+  )
+}
+
 /**
- * Tarihe göre sabit mesaj seçer. Rastgele seçilseydi aynı gün içinde yeniden
- * planlandığında bildirim metni değişirdi.
+ * Ardışık günlerin havuzdaki uzaklığı. Havuz boyuyla (55) ortak böleni yok,
+ * yani sıra bütün havuzu dolaşır; komşu cümleler aynı türden olduğu için de
+ * birer birer gitmez. 6, denenen adımlar içinde koşullu cümleler atlanınca
+ * aynı bildirimi en geç tekrarlayanlardan (en az 9 gün sonra). Havuz değişirse
+ * yeniden seçilir; test haftalık tekrarı yakalar.
  */
-export function hatirlatmaMesaji(isoTarih: string): { baslik: string; metin: string } {
-  let toplam = 0
-  for (const harf of isoTarih) toplam = (toplam * 31 + harf.charCodeAt(0)) % 100000
-  return HATIRLATMA_MESAJLARI[toplam % HATIRLATMA_MESAJLARI.length]
+const HAVUZ_ADIMI = 6
+
+/**
+ * Bildirimin düştüğü güne göre sabit mesaj seçer. Rastgele seçilseydi aynı gün
+ * içinde yeniden planlandığında bildirim metni değişirdi. Sıradaki cümlenin
+ * koşulu tutmuyorsa ondan sonraki ilk uygun cümleye geçilir.
+ */
+export function hatirlatmaMesaji(
+  zaman: Date,
+  baglam: HatirlatmaBaglami = BOS_BAGLAM,
+): { baslik: string; metin: string } {
+  const gunSirasi = Math.round(Date.UTC(zaman.getFullYear(), zaman.getMonth(), zaman.getDate()) / 86_400_000)
+  const boy = HATIRLATMA_MESAJLARI.length
+  const ilk = (gunSirasi * HAVUZ_ADIMI) % boy
+  for (let i = 0; i < boy; i++) {
+    const mesaj = HATIRLATMA_MESAJLARI[(ilk + i) % boy]
+    if (mesajUygunMu(mesaj, zaman, baglam)) return { baslik: mesaj.baslik, metin: mesaj.metin }
+  }
+  // Havuzda koşulsuz cümle olduğu sürece buraya düşülmez.
+  return HATIRLATMA_MESAJLARI[0]
 }
 
 /**
@@ -119,9 +232,10 @@ export function hatirlatmaPlani(
   saat: number,
   dakika: number,
   bugunGirdiVar: boolean,
+  baglam?: HatirlatmaBaglami,
 ): { zaman: Date; baslik: string; metin: string } {
   const zaman = sonrakiHatirlatma(simdi, saat, dakika, bugunGirdiVar)
-  return { zaman, ...hatirlatmaMesaji(tariheYaz(zaman)) }
+  return { zaman, ...hatirlatmaMesaji(zaman, baglam) }
 }
 
 /**
@@ -149,10 +263,11 @@ export function hatirlatmaPlanlari(
   dakika: number,
   bugunGirdiVar: boolean,
   gunSayisi = PLANLANAN_GUN,
+  baglam?: HatirlatmaBaglami,
 ): { zaman: Date; baslik: string; metin: string }[] {
   const ilkGun = ilkHatirlatmaGunu(simdi, saat, dakika, bugunGirdiVar)
   return Array.from({ length: gunSayisi }, (_, i) => {
     const zaman = hatirlatmaZamani(simdi, saat, dakika, ilkGun + i)
-    return { zaman, ...hatirlatmaMesaji(tariheYaz(zaman)) }
+    return { zaman, ...hatirlatmaMesaji(zaman, baglam) }
   })
 }

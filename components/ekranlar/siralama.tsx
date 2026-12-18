@@ -1,11 +1,13 @@
 'use client'
 
 import { useId, useMemo, useState } from 'react'
-import { ChevronDown, TriangleAlert } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import type { Ayarlar, Deneme, OkulYili, Sablon } from '@/lib/types'
 import { netYaz, tarihYaz } from '@/lib/hesap'
 import { bantYaz, siraYaz } from '@/lib/siralama'
+import { kapsamYaz } from '@/lib/hedef-net'
 import { aytAdaylari, enYeni, obpHesapla, tahminUret, tytAdaylari } from '@/lib/tahmin'
+import { BilgiDugmesi, BilgiPenceresi } from '@/components/bilgi'
 import { BaslikSatiri, BosDurum, Deger, Kart, Not, Etiket } from '@/components/ui'
 import { Rabi } from '@/components/maskot/rabi'
 
@@ -22,13 +24,14 @@ export function SiralamaEkrani({
 }) {
   const tur = ayarlar.puanTuru
 
-  // TYT ve AYT ayrı denemelerden geliyor; seviye tespit sınavı ikisini de kapsadığı
-  // için her iki listede de görünür.
+  // TYT ve AYT ayrı denemelerden geliyor; seviye tespit iki listede de yok.
   const tytListesi = useMemo(() => tytAdaylari(denemeler, sablonlar), [denemeler, sablonlar])
   const aytListesi = useMemo(() => aytAdaylari(denemeler, sablonlar, tur), [denemeler, sablonlar, tur])
 
   const [tytId, setTytId] = useState<string>(() => enYeni(tytListesi)?.id ?? '')
   const [aytId, setAytId] = useState<string>(() => enYeni(aytListesi)?.id ?? '')
+
+  const [bilgiAcik, setBilgiAcik] = useState(false)
 
   const obpSonucu = useMemo(
     () => obpHesapla(okulYillari, ayarlar.elleObp),
@@ -90,6 +93,17 @@ export function SiralamaEkrani({
   return (
     <div>
       <BaslikSatiri arac="siralama" baslik="Sıralama Hesapla" />
+      <BilgiPenceresi acik={bilgiAcik} baslik="Bu sayılar hakkında" onKapat={() => setBilgiAcik(false)}>
+        <p>
+          <strong className="text-foreground">Bu bir tahmindir.</strong>{bant !== null && ' Tek bir sayıya değil, banda bak.'}
+        </p>
+        {/* ÖSYM adı kaynak olarak geçiyor, marka olarak değil; bağlantısızlık
+            cümlesi bunun karşılığı, Hedefim ekranında da var. */}
+        <p>
+          Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık yayınlarından
+          derlenmiştir.
+        </p>
+      </BilgiPenceresi>
 
       <Kart className="mb-3 space-y-3">
         <DenemeSecici
@@ -121,20 +135,20 @@ export function SiralamaEkrani({
       </Kart>
 
       {tahmin === null ? (
-        <Not tur="uyari">Hesap için en az bir deneme seç.</Not>
+        <Not tur="uyari">Hesap için bir TYT ya da {tur === 'dil' ? 'YDT' : 'AYT'} denemesi gerekiyor. Seviye tespit sınavı sıralamaya katılmaz.</Not>
       ) : (
         <>
-          {!tahmin.aytVar && (
+          {tahmin.kapsam !== 'ikisi' && (
             <Not tur="uyari" className="mb-3">
-              {tur === 'dil' ? 'YDT' : 'AYT'} denemesi seçmedin. O testlerin netleri boş
-              sayıldığı için puan gerçekte olacağından çok düşük çıkar — sonucu ciddiye alma.
+              Sonuç yalnız {kapsamYaz(tahmin.kapsam, tur)}: öteki sınavda da aynı seviyede
+              olduğunu varsaydım. Onun da denemesini ekle, sıran netleşsin.
             </Not>
           )}
 
           <div className="mb-3 grid grid-cols-2 gap-3">
             <Deger etiket="Tahmini sınav puanı" deger={netYaz(tahmin.sinavPuani)} />
             <Deger
-              etiket="Yerleştirme puanı"
+              etiket="Tahmini yerleştirme"
               deger={netYaz(tahmin.yerlestirmePuani)}
               vurgu
               altNot={obpSonucu ? 'OBP dahil' : 'OBP hariç'}
@@ -142,7 +156,13 @@ export function SiralamaEkrani({
           </div>
 
           <Kart className="mb-3">
-            <p className="mb-3 font-medium">Tahmini sıralama</p>
+            {/* Tahmin ve ÖSYM notu (i)'de; altta iki kutu hâlinde duruyordu, ekranı
+                karıştırıyordu (kullanıcı istedi, 2026-12-16). Başlıkta değil:
+                emojinin yanında "Sıralama Hesapla"yı iki satıra bölüyordu. */}
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="font-medium">Tahmini sıralama</p>
+              <BilgiDugmesi etiket="Bu sayılar hakkında" onClick={() => setBilgiAcik(true)} className="-my-2.5 -mr-3" />
+            </div>
             <ul className="space-y-2">
               {tahmin.siralama.yillar.map((yil) => (
                 <li key={yil.yil} className="flex items-baseline justify-between gap-2">
@@ -169,26 +189,6 @@ export function SiralamaEkrani({
             </div>
           </Kart>
 
-          {/* Uzun açıklamalar kaldırıldı; ekranın altı bir paragraf duvarıydı.
-              Uyarının kendisi kalıyor ve kapatılamıyor — hesap bir tahmin ve
-              ekran onu kesin bir sayı gibi göstermemeli. */}
-          <Not tur="uyari">
-            <span className="flex items-start gap-2">
-              <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
-              <span>
-                <strong>Bu bir tahmindir.</strong>{bant !== null && ' Tek bir sayıya değil, banda bak.'}
-              </span>
-            </span>
-          </Not>
-
-          {/* ÖSYM adı burada kaynak olarak geçiyor, marka olarak değil; kaynağı
-              yazmamak sayıları Rabi üretmiş gibi gösterirdi. Bağlantısızlık
-              cümlesi bunun karşılığı ve adın geçtiği her ekranda duruyor --
-              Hedefim ekranında da aynısı var. */}
-          <Not className="mt-2">
-            Rabi ÖSYM ile bağlantılı değildir; sayılar ÖSYM'nin herkese açık
-            yayınlarından derlenmiştir.
-          </Not>
         </>
       )}
     </div>

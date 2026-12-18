@@ -10,7 +10,7 @@
  * O yüzden kural moda taşındı:
  *
  * - **Sıradan** turun kendi saati var (60 sn). Yanlış turu bitirmiyor, süreden
- *   götürüyor. Varsayılan ve bütün oyunlarda aynı — rekorlar ancak ortak bir
+ *   götürüyor. Genel varsayılan; oyuna özel süreler aşağıda tanımlanır. Rekorlar ortak bir
  *   ölçüde karşılaştırılabilir.
  * - **Turbo** aynı tur, yarı süre. Ayrı bir oyun değil, aynı oyunun sıkıştırılmış
  *   hâli; ölçtüğü şey bilgi değil, bilginin ne kadar hazır olduğu.
@@ -27,17 +27,19 @@
  * ancak oynayarak öğreneceği iki soru birden (mod ve zorluk) çıkıyor ve ikisi
  * de "Başla"yı bir ekran öteye itiyordu. O sorun seçimin kendisinde değil
  * **zorunluluğunda**: seçim artık varsayılanıyla geliyor (`VARSAYILAN_MOD`),
- * hiçbir şeye dokunmayan kullanıcı Sıradan turu oynuyor ve adım tek dokunuşla
+ * hiçbir şeye dokunmayan kullanıcı varsayılan turu oynuyor ve adım tek dokunuşla
  * geçiliyor.
  *
- * Seçim bütün oyunlarda ortak ve saklanıyor (`ANAHTARLAR.oyunModu`): mod turun
+ * Genel seçim ortak ve saklanıyor (`ANAHTARLAR.oyunModu`): mod turun
  * nasıl işleyeceğini söylüyor, oyunun ne sorduğunu değil — "Turbo sevdim"
  * diyen kullanıcı bunu her oyunda yeniden seçmemeli. Zorluk ise oyun başına
  * ayrı, çünkü o oyunun sorduğu şeye ait.
  *
- * Tek istisna Oyun Bankası turu (`etkinMod`): seçim orada sorulmuyor.
+ * Türkçe oyunları Rahat açılır. Oyun Bankası turunda (`etkinMod`) seçim sorulmaz.
  */
 
+import type { OyunId } from '../types'
+import { oyunBul } from './tanim'
 import { TUR_SURESI, YANLIS_CEZASI } from './tur'
 
 export type OyunModu = 'siradan' | 'turbo' | 'ani-olum' | 'rahat'
@@ -125,6 +127,14 @@ export const MODLAR = {
 export const MOD_SIRASI: readonly OyunModu[] = ['siradan', 'turbo', 'ani-olum', 'rahat']
 
 export const VARSAYILAN_MOD: OyunModu = 'siradan'
+
+/** Türkçe sorularında metni ve seçenekleri okumak için daha uzun tur. */
+export function oyunaOzelTurSuresi(oyun: OyunId, mod: OyunModu): number | undefined {
+  if (oyunBul(oyun).ders !== 'turkce') return undefined
+  if (mod === 'siradan') return 90
+  if (mod === 'turbo') return 45
+  return undefined
+}
 
 export function modTanimi(mod: OyunModu): ModTanimi {
   return MODLAR[mod]

@@ -110,7 +110,8 @@ describe('soruSuresi', () => {
     for (const oyun of OYUNLAR) {
       const sure = SORU_SURESI[oyun.id]
       expect(sure).toBeGreaterThanOrEqual(8)
-      expect(sure, oyun.id).toBeLessThanOrEqual(EL_SURELI.includes(oyun.id) ? 60 : 30)
+      const ustSinir = EL_SURELI.includes(oyun.id) ? 60 : oyun.ders === 'turkce' ? 45 : 30
+      expect(sure, oyun.id).toBeLessThanOrEqual(ustSinir)
     }
   })
 

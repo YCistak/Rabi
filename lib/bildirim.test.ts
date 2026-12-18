@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { hatirlatmaIptal, hatirlatmaPlanla } from './bildirim'
+import { hatirlatmaIptal, hatirlatmaPlanla, izinDurumu } from './bildirim'
 
 const yerli = vi.hoisted(() => ({
   izin: vi.fn<() => Promise<{ display: string }>>(),
@@ -71,5 +71,20 @@ describe('günlük hatırlatma sırası', () => {
     bitir()
     await Promise.all([plan, kapat])
     expect(sira).toEqual(['iptal', 'planla', 'iptal'])
+  })
+})
+
+describe('izinDurumu', () => {
+  it('işletim sistemi durumunu sadelestirir', async () => {
+    yerli.izin.mockResolvedValue({ display: 'granted' })
+    expect(await izinDurumu()).toBe('verildi')
+    yerli.izin.mockResolvedValue({ display: 'denied' })
+    expect(await izinDurumu()).toBe('reddedildi')
+    yerli.izin.mockResolvedValue({ display: 'prompt' })
+    expect(await izinDurumu()).toBe('sorulabilir')
+    yerli.izin.mockResolvedValue({ display: 'prompt-with-rationale' })
+    expect(await izinDurumu()).toBe('sorulabilir')
+    yerli.izin.mockRejectedValue(new Error('x'))
+    expect(await izinDurumu()).toBe('yok')
   })
 })

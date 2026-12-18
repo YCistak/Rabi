@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 import type { OyunIstatistigi } from '@/lib/types'
-import type { SesOlayi, SesSorusu } from '@/lib/oyunlar/ses-havuzu'
+import { uyumSorusuMu, type SesOlayi, type SesSorusu } from '@/lib/oyunlar/ses-havuzu'
 import { SES_HAVUZU, OLAY_ACIKLAMASI, OLAY_ADI } from '@/lib/oyunlar/ses-havuzu'
 import { turHazirla, type SesOyunSorusu, type SesSikki } from '@/lib/oyunlar/ses'
 import {
@@ -27,7 +27,7 @@ import {
   tekAkis,
   type SoruAkisi,
 } from '@/lib/oyunlar/ritim'
-import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
+import { modKayitliMi, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useTurSayaci } from '@/lib/oyunlar/tur-sayaci'
 import { useEtkinMod, useUyarlananZorluk } from '@/components/tur-ayari-baglami'
 import type { BildirimKolu } from '@/components/hata-bildir'
@@ -343,6 +343,7 @@ export function SesOyunuEkrani({
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
+    turSuresi: oyunaOzelTurSuresi('ses', gecerliMod),
     turNo,
     yanlisSayisi: yanlisSayisi(cevaplar),
     onTurBitti: turSuresiDoldu,
@@ -424,7 +425,9 @@ export function SesOyunuEkrani({
                 </div>
 
                 <p className="text-center font-display text-[14px] font-extrabold">
-                  Hangi ses olayı var?
+                  {uyumSorusuMu(soru.soru.olay)
+                    ? 'Bu sözcüğün ünlü dizisi hangi uyuma uyar?'
+                    : 'Hangi ses olayı var?'}
                 </p>
 
                 <div className="flex flex-col gap-2">

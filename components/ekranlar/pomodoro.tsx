@@ -13,6 +13,7 @@ import {
   SkipForward,
   Sun,
   X,
+  Users,
 } from 'lucide-react'
 import type { PomodoroAyar, PomodoroSeans } from '@/lib/types'
 import {
@@ -25,6 +26,7 @@ import {
   type Asama,
 } from '@/lib/pomodoro'
 import { SesCalar } from '@/lib/ses'
+import { hatirlatmaGirisi, hatirlatmaOku, hatirlatmaSustur, hatirlatmaYaz } from '@/lib/odak-hatirlatma'
 import { calismaSirasi } from '@/lib/dersler'
 import { DersSeridi, SecimKutusu } from '@/components/ders-seridi'
 import {
@@ -52,7 +54,7 @@ import { OdakKurulum } from '@/components/ekranlar/odak-kurulum'
 import { OdakAyarlari } from '@/components/odak/odak-ayarlari'
 import { IosOdakAyarlari } from '@/components/odak/ios-odak-ayarlari'
 import { iosMu } from '@/lib/platform'
-import { cn, yeniId } from '@/lib/utils'
+import { bugun, cn, yeniId } from '@/lib/utils'
 import { Anahtar, BaslikSatiri, Buton, GeriDugmesi, Kart, Not, Onay } from '@/components/ui'
 
 export function PomodoroEkrani({
@@ -64,6 +66,7 @@ export function PomodoroEkrani({
   gorunur = true,
   onDurum,
   onArkaPlan,
+  onBirlikte,
   baslatIstegi = null,
 }: {
   ayar: PomodoroAyar
@@ -86,6 +89,8 @@ export function PomodoroEkrani({
    * çıkılıyor, tur sürüyor. Verilmezse eski davranış (duraklat).
    */
   onArkaPlan?: () => void
+  /** "Birlikte çalış": arkadaşlarla ortak sayaç. Bulut bayrağı kapalıyken verilmez, düğme çıkmaz. */
+  onBirlikte?: () => void
   /**
    * Yapılacaklar'dan "Pomodoro ile başlat": ekran açılınca çalışma turu
    * kendiliğinden başlıyor. `dakika` görevin süresi; `null` ise ayardaki
@@ -157,6 +162,12 @@ export function PomodoroEkrani({
 
   const calarRef = useRef<SesCalar | null>(null)
   const baslangicRef = useRef<string | null>(null)
+  /**
+   * Bu çalışma turu odak koruması açıkken mi başladı (Odak koruması sadık
+   * başarımı). Kilit kırılırsa tur başa sarıyor, yani biten turda kilit
+   * kırılmamıştır; kilit kurulamazsa (iOS izni) `false`a döner.
+   */
+  const kilitliTurRef = useRef(false)
 
   // Provada süre ÖSYM'nin, ayarların değil.
   const toplamDakika = prova
@@ -229,7 +240,9 @@ export function PomodoroEkrani({
         baslangic: baslangicRef.current ?? new Date().toISOString(),
         dakika: gorevDakikasi ?? ayar.calisma,
         ders: ders ?? undefined,
+        ...(kilitliTurRef.current ? { kilitli: true as const } : {}),
       })
+      kilitliTurRef.current = false
       setGorevDakikasi(null)
       const yeniAsama = sonrakiAsama('calisma', tur, ayar)
       setAsama(yeniAsama)
@@ -348,6 +361,7 @@ export function PomodoroEkrani({
     const korumaliTur = asama === 'calisma'
     const kilitIstendi = korumaliTur && ayar.odakKilidi
     const deneme = ++kilitDenemesi.current
+    kilitliTurRef.current = kilitIstendi && !prova
     setKilitHatasiBitisi(null)
     void odakKilidiniBaslat(
       kilitIstendi ? ayar.kilitliUygulamalar : [],
@@ -363,6 +377,7 @@ export function PomodoroEkrani({
       toplamDakika * 60,
       asama !== 'calisma',
     ).then((kilitlendi) => {
+      if (kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) kilitliTurRef.current = false
       if (iosMu() && kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) {
         setKilitHatasiBitisi(bitis)
       }
@@ -585,6 +600,35 @@ export function PomodoroEkrani({
   // İlk girişteki odak kilidi tanıtımı ekranın yerine geçiyor; sayaç onun
   // arkasında görünmeden işlemesin diye istek tanıtım kapanana kadar bekliyor.
   const kurulumBekliyor = kurulumAcik || (odakKilidiDesteklenir() && !ayar.kilitTanitimiGoruldu)
+
+  /*
+    Odak koruması hatırlatması (`lib/odak-hatirlatma.ts`): koruma kapalıyken her 3.
+    girişte, günde en fazla bir kez, hazırlık ekranında nazik bir kart. Tur
+    işlerken, ilk girişteki kilit tanıtımı sürerken ve tanıtım turunda çıkmaz.
+    Giriş = ekranın görünür olması; ekran açık kaldıkça bir kez sayılır.
+  */
+  const [hatirlatmaAcik, setHatirlatmaAcik] = useState(false)
+  const girisSayildi = useRef(false)
+  useEffect(() => {
+    if (!gorunur) {
+      girisSayildi.current = false
+      setHatirlatmaAcik(false)
+      return
+    }
+    if (girisSayildi.current) return
+    girisSayildi.current = true
+    if (demoVeri || !odakKorumasiVar() || ayar.odakKilidi || turIcinde || kurulumBekliyor) return
+    const { goster, yeni } = hatirlatmaGirisi(hatirlatmaOku(), bugun())
+    hatirlatmaYaz(yeni)
+    if (goster) setHatirlatmaAcik(true)
+    // Yalnızca ekran görünür olunca; ayar ve sayaç değişimi girişi yeniden saymasın.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gorunur])
+  const hatirlatmaGorunur = hatirlatmaAcik && !turIcinde && !ayar.odakKilidi
+  const hatirlatmayiSustur = () => {
+    hatirlatmaYaz(hatirlatmaSustur(hatirlatmaOku()))
+    setHatirlatmaAcik(false)
+  }
   useEffect(() => {
     if (!baslatIstegi || demoVeri || kurulumBekliyor || islenenIstek.current === baslatIstegi.kimlik) return
     islenenIstek.current = baslatIstegi.kimlik
@@ -786,6 +830,36 @@ export function PomodoroEkrani({
       )}
 
       <Kart data-tanitim="pomodoro-ayarlar" className="mb-3 p-0 tablet:@min-[42rem]:col-start-2 tablet:@min-[42rem]:row-start-6">
+        {hatirlatmaGorunur && (
+          <div role="note" className="acilir-giris border-b border-border px-4 py-3.5">
+            <p className="text-[14px] font-extrabold leading-tight">Odak korumasını açalım mı?</p>
+            <p className="mt-1 text-[12.5px] leading-snug font-medium text-muted-foreground">
+              Açıkken çalışma turunda telefona kaçmak zorlaşır; tur gerçekten çalışma turu olur.
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <Buton
+                boy="kucuk"
+                onClick={() => {
+                  setHatirlatmaAcik(false)
+                  setKorumaPaneli(true)
+                }}
+              >
+                Aç
+              </Buton>
+              <Buton bicim="ikincil" boy="kucuk" onClick={() => setHatirlatmaAcik(false)}>
+                Şimdi değil
+              </Buton>
+              <button
+                type="button"
+                onClick={hatirlatmayiSustur}
+                className="ml-auto text-[12px] font-bold text-muted-foreground underline-offset-2 active:underline"
+              >
+                Bir daha gösterme
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Süreler provada yok: o turda kullanılmıyorlar ve kilitli bir satır,
             kullanılıyormuş izlenimi verirdi. Ayarlar kaybolmuyor, prova
             kapatılınca aynı değerlerle geri geliyor. */}
@@ -875,10 +949,19 @@ export function PomodoroEkrani({
         data-yuzen
         className="sticky bottom-[calc(4.5rem+var(--guvenli-alt))] -mx-4 bg-background/95 px-4 pt-2 pb-3 tablet:bottom-[calc(0.5rem+var(--guvenli-alt))] tablet:@min-[42rem]:col-start-1 tablet:@min-[42rem]:row-start-8 tablet:@min-[42rem]:mx-0 tablet:@min-[42rem]:px-0"
       >
-        <Buton className="h-[52px] w-full rounded-2xl text-[17px]" onClick={baslat}>
-          <Play size={20} fill="currentColor" aria-hidden />
-          {turIcinde ? 'Devam et' : 'Başlat'}
-        </Buton>
+        <div className="flex gap-2.5">
+          {/* Yalnız tur döngüsü başlamadan: odaya girmek süren turu silerdi. Provada da yok, ortak sayaç kitapçık saymıyor. */}
+          {onBirlikte && !canli && prova === null && (
+            <Buton bicim="ikincil" className="h-[52px] shrink-0 rounded-2xl px-4" onClick={onBirlikte}>
+              <Users size={18} aria-hidden />
+              Birlikte çalış
+            </Buton>
+          )}
+          <Buton className="h-[52px] min-w-0 flex-1 rounded-2xl text-[17px]" onClick={baslat}>
+            <Play size={20} fill="currentColor" aria-hidden />
+            {turIcinde ? 'Devam et' : 'Başlat'}
+          </Buton>
+        </div>
       </div>
     </div>
 
@@ -1123,7 +1206,7 @@ function SahneDugmesi({
 }
 
 /** Bitiş saati "19.42" biçiminde — tasarımın yazımı, `toLocaleTimeString` değil. */
-function saatYaz(zaman: number): string {
+export function saatYaz(zaman: number): string {
   const t = new Date(zaman)
   return `${String(t.getHours()).padStart(2, '0')}.${String(t.getMinutes()).padStart(2, '0')}`
 }
@@ -1234,7 +1317,7 @@ function Cekmece({
   )
 }
 
-function Sayac({
+export function Sayac({
   kalan,
   oran,
   mola,

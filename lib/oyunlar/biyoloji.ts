@@ -64,8 +64,10 @@ export function soruKur(
 export function siklariKur(
   soru: BiyolojiSorusu,
   rastgele: () => number = Math.random,
+  ikiSikli = false,
 ): BiyolojiSikki[] {
-  return karistir([soru.dogru, ...soru.celdiriciler], rastgele).map((metin) => ({
+  const celdiriciler = ikiSikli ? soru.celdiriciler.slice(0, 1) : soru.celdiriciler
+  return karistir([soru.dogru, ...celdiriciler], rastgele).map((metin) => ({
     deger: metin,
     metin,
     dogruMu: metin === soru.dogru,
@@ -83,7 +85,8 @@ export function turHazirla(
   havuz: readonly BiyolojiSorusu[],
   rastgele: () => number = Math.random,
   karistirilsin = true,
+  ikiSikli = false,
 ): BiyolojiOyunSorusu[] {
   const sira = karistirilsin ? karistir(havuz, rastgele) : havuz
-  return sira.map((soru) => ({ soru, siklar: siklariKur(soru, rastgele) }))
+  return sira.map((soru) => ({ soru, siklar: siklariKur(soru, rastgele, ikiSikli) }))
 }
