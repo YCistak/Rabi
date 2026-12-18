@@ -99,6 +99,7 @@ import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
+import { ModerasyonKatmani } from '@/components/moderasyon-katmani'
 import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
@@ -1733,6 +1734,9 @@ function RabiUygulamasi() {
     <>
       {icerik}
       {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
+        <ModerasyonKatmani acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi} ad={ayarlar.ad} />
+      )}
       {pomodoroKalici &&
         // Odadayken bir an bile kurulmasın: sökülürken ortak turun bildirimini iptal ederdi.
         ((ekran === 'pomodoro' && !odada) || pomodoroDurumu?.canli === true) &&

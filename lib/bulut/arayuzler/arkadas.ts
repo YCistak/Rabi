@@ -98,8 +98,11 @@ export interface ProfilServisi {
    * HAM girdidir; `kullaniciAdiniDogrula` ile doğrulanıp katlanır. Hata
    * kodları: `gecersiz` (biçim/filtre), `adAlinmis`, `adBeklemede`,
    * `dogrulanmamis`, `cevrimdisi`…
+   *
+   * `zorunluDegisim`: yönetici ad değişimi istedi (moderasyon). Bekleme süresi
+   * aranmaz (Rules aynı istisnayı verir) ve mevcut adın aynısı kabul edilmez.
    */
-  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>>
+  kullaniciAdiKoy(ad: string, zorunluDegisim?: boolean): Promise<Sonuc<Profil>>
 }
 
 export interface ArkadasServisi extends ProfilServisi {

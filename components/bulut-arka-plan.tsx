@@ -2,6 +2,7 @@
 
 import { useBulutArkaPlan } from '@/lib/bulut/yedek-kolu'
 import { useOzetYayini } from '@/lib/bulut/arkadas-arka-plan'
+import { useModerasyonOkuyucu } from '@/lib/bulut/moderasyon-arka-plan'
 
 /**
  * Bulut yedeğinin ve arkadaş özetinin arka plan başlatıcısı: hiçbir şey
@@ -13,6 +14,7 @@ import { useOzetYayini } from '@/lib/bulut/arkadas-arka-plan'
  */
 export function BulutArkaPlan({ kurulumTamam }: { kurulumTamam: boolean }) {
   useBulutArkaPlan(kurulumTamam)
+  useModerasyonOkuyucu(kurulumTamam)
   useOzetYayini()
   return null
 }
