@@ -11,6 +11,7 @@
  * yeni soru eklendiğinde bütün banka kayarrdı.
  */
 
+import { tytKimligi, type TytOyun, type TytSoru } from './tyt-soru'
 import type { OyunId } from '../types'
 import { ANTLASMA_HAVUZU } from './antlasma-havuzu'
 import { ACI_KURALI_ADI, aciGecmisKimligi, type AciSorusu } from './aci'
@@ -52,6 +53,7 @@ export const BANKA_SINIRI = 100
 export type BankaSorusu =
   | {
       oyun: 'yazim'
+      tyt?: TytSoru
       dogru: string
       yanlis: string
       kural: string
@@ -63,6 +65,7 @@ export type BankaSorusu =
   */
   | {
       oyun: 'noktalama'
+      tyt?: TytSoru
       /** Cümlenin doğru hâli. */
       dogru: string
       /** Hatalı cümle — sorunun kendisi. */
@@ -220,6 +223,13 @@ export type BankaCevabi = {
 // Dönüştürücüler burada, oyun dosyalarında değil: banka üç oyunun da soru
 // şeklini bilmek zorunda, ama oyunların bankayı bilmesine gerek yok.
 // ---------------------------------------------------------------------------
+
+/** Yeni bağlam sorusunu tüm şıklarıyla sakla; eski kayıtların biçimi değişmez. */
+export function tytdenBanka(oyun: TytOyun, tyt: TytSoru): BankaSorusu {
+  const icerik = { tyt, dogru: tyt.dogru, yanlis: tyt.metin, kural: tyt.kural }
+  if (oyun === 'yazim') return { oyun, ...icerik }
+  return { oyun, ...icerik, isaretler: { yanlis: 'virgul', dogru: 'nokta' } }
+}
 
 export function yazimdanBanka(soru: {
   dogru: string
@@ -387,9 +397,9 @@ export function trigdenBanka(soru: TrigSorusu): BankaSorusu {
 export function bankaKimligi(soru: BankaSorusu): string {
   switch (soru.oyun) {
     case 'yazim':
-      return `yazim:${soru.dogru}`
+      return soru.tyt ? tytKimligi(soru.oyun, soru.tyt.id) : `yazim:${soru.dogru}`
     case 'noktalama':
-      return `noktalama:${soru.dogru}`
+      return soru.tyt ? tytKimligi(soru.oyun, soru.tyt.id) : `noktalama:${soru.dogru}`
     case 'islem':
       return `islem:${soru.metin}`
     case 'edebiyat':
@@ -686,10 +696,14 @@ function eskiNoktalamaMi(soru: BankaSorusu): boolean {
  * gerek yok" diye okuyabilsin).
  */
 export function eskiNoktalamayiTasi(banka: BankaKaydi[]): BankaKaydi[] {
-  if (!banka.some((k) => eskiNoktalamaMi(k.soru))) return banka
+  const iptal = (soru: BankaSorusu) =>
+    (soru.oyun === 'noktalama' || eskiNoktalamaMi(soru)) &&
+    'kural' in soru && soru.kural === 'noktali-virgul-cumle'
+  if (!banka.some((k) => eskiNoktalamaMi(k.soru) || iptal(k.soru))) return banka
 
   const harita = new Map<string, BankaKaydi>()
   for (const kayit of banka) {
+    if (iptal(kayit.soru)) continue
     let yeni = kayit
     if (eskiNoktalamaMi(kayit.soru)) {
       const eski = kayit.soru as Extract<BankaSorusu, { oyun: 'yazim' }> & {

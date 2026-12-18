@@ -40,6 +40,7 @@ import { sablonGruplari, TOPLU_GRUPLAR, topluGecerliMi } from './toplu-grup'
 import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
+import { tytSorusuMu } from './oyunlar/tyt-soru'
 import { yeniId } from './utils'
 import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
@@ -67,6 +68,7 @@ export const ANAHTARLAR = {
   oyunGecmisi: 'rabi-oyun-gecmisi',
   /** Oyun başına yakın zamanda sorulan soru kimlikleri (`lib/oyunlar/gecmis.ts`). */
   soruGecmisi: 'rabi-soru-gecmisi',
+  tytIlerleme: 'rabi-tyt-ilerleme',
   /** Oyun Bankası — mini oyunlarda karıştırılan sorular. */
   oyunBankasi: 'rabi-oyun-bankasi',
   /**
@@ -925,6 +927,9 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       if (typeof k?.id !== 'string') return false
       const s = k.soru as BankaSorusu | undefined
       if (!s) return false
+      if ((s.oyun === 'yazim' || s.oyun === 'noktalama') && s.tyt !== undefined) {
+        return tytSorusuMu(s.tyt) && s.dogru === s.tyt.dogru && s.yanlis === s.tyt.metin
+      }
       if (s.oyun === 'yazim') return typeof s.dogru === 'string' && typeof s.yanlis === 'string'
       if (s.oyun === 'noktalama')
         return (
