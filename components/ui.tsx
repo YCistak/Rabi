@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
@@ -172,10 +173,10 @@ export function Etiket({ className, ...props }: React.ComponentProps<'label'>) {
 }
 
 /**
- * Araç ekranının sağ üstündeki emoji kutusu.
+ * Araç ekranının sağ üstündeki simge kutusu.
  *
  * İlk kez İstatistik'in yeni tasarımında geldi; bütün araçlara yayıldı ki
- * ekran, açıldığı kutucukla aynı yüzü taşısın. Emoji `KARTLAR`dan okunuyor —
+ * ekran, açıldığı kutucukla aynı yüzü taşısın. Simge `KARTLAR`dan okunuyor —
  * elle yazılsaydı kutucuk değişince başlık eski simgede kalırdı.
  */
 export function AracSimgesi({ arac }: { arac: Ekran }) {
@@ -184,9 +185,9 @@ export function AracSimgesi({ arac }: { arac: Ekran }) {
   return (
     <span
       aria-hidden
-      className="emoji grid size-11 shrink-0 place-items-center rounded-[15px] bg-primary-soft text-xl"
+      className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-primary-soft text-primary"
     >
-      {ikon}
+      <KatalogSimgesi anahtar={ikon} />
     </span>
   )
 }
@@ -263,7 +264,7 @@ export function BaslikSatiri({
   /** Başlık yalnız ekran okuyucuya: sayfanın kendi büyük başlığı var (arkadaş kartı). */
   gizli?: boolean
   /**
-   * Araç ekranıysa sağa o aracın emojisi konur (`sag` verilmemişse). Araç
+   * Araç ekranıysa sağa o aracın simgesi konur (`sag` verilmemişse). Araç
    * başlığında `ortala` yok sayılıyor — bkz. aşağıdaki not.
    */
   arac?: Ekran
@@ -275,11 +276,11 @@ export function BaslikSatiri({
   ortala?: boolean
 }) {
   /*
-    Araç ekranlarının başlığı tek düzende: solda başlık, sağda emoji kutusu,
+    Araç ekranlarının başlığı tek düzende: solda başlık, sağda simge kutusu,
     ikisi dikeyde aynı eksende. Başlığın altında açıklama satırı yok — bir
     süre her araç kendi alt yazısını taşıyordu ("2026-2027 ders yılı",
     "3 görev bekliyor"…) ve kullanıcı kaldırılmasını istedi: yazının boyu
-    ekrandan ekrana değiştiği için başlıklar emojinin karşısında her araçta
+    ekrandan ekrana değiştiği için başlıklar simgenin karşısında her araçta
     başka yükseklikte duruyordu. Denemeler bir süre ortalıydı; o da sola
     geçti, sekmeler arasında gidip gelirken başlık yerinden oynamasın.
 
@@ -288,7 +289,7 @@ export function BaslikSatiri({
     süre taşıyordu). Kullanıcı istedi — başlık zaten ekranın ne olduğunu
     söylüyor, alt yazı yalnızca içeriği aşağı itiyordu.
 
-    Başlığın boyu emoji kutusuna göre (44 piksel kutu, 26 piksel yazı): satır
+    Başlığın boyu simge kutusuna göre (44 piksel kutu, 26 piksel yazı): satır
     yüksekliği kutunun kendisi, yani başlık kutunun tam karşısında duruyor.
   */
   /*

@@ -117,13 +117,13 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   (`haritaDersAdi`, kullanıcı istedi, 2026-10); kimlik `turkce` kalır.
 - **Sınıf ve ders tek kart + alt pencere** (kullanıcı seçti, 2026-10;
   `components/konu/harita-secimi.tsx`, tasarım "Tek başlık + alt sayfa"): patikanın
-  üstünde yalnız "10. sınıf · Kimya" kartı (ders emojisi, ilerleme, turuncu ok);
+  üstünde yalnız "10. sınıf · Kimya" kartı (ders simgesi, ilerleme, turuncu ok);
   basınca alttan pencere. Pencerede önce `SINIF` (seçili turuncu dolgu, yüzde =
   sınıfın ders ortalaması `sinifOrtalamasi`), sonra o sınıfın dersleri gri grupta
   beyaz satırlar; seçili ders turuncu kenar + `--primary-soft`. Derse basınca seçim ~300 ms vurgulu kalır, sonra pencere 200 ms animasyonla kapanır; bu sürede dokunuşlar yutulur (ghost click). Sınıfa basmak yalnız
   listeyi değiştirir, seçim derse basınca biter; bakılan sınıfta seçili ders yoksa
-  `pencereBilgisi` satırı. **"sen" işareti yok** (kullanıcı kaldırttı). Emojiler
-  `OlcekliEmoji` ile (kullanıcı istedi; hizalı satırda ham emoji telefona göre kayar).
+  `pencereBilgisi` satırı. **"sen" işareti yok** (kullanıcı kaldırttı). Ders simgeleri
+  `KatalogSimgesi` ile çizilir; bu sayede cihazın yazı tipi hizayı değiştirmez.
 - **Pasif sınıf** (`sinifPasifMi`: hiçbir dersi yazılmamış sınıf) pencerede **hiç
   listelenmez** (kullanıcı istedi, 2026-10: "Yakında" rozeti App Store incelemesinde
   yarım özellik gibi duruyordu); dersi yazılınca kendiliğinden görünür. 12, 8 dersle (2018 programı) `KONU_SINIFLARI`na girdi ve

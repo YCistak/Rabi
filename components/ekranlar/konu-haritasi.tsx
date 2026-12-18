@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useContext, useEffect, useMemo, useState, type ComponentType } from 'react'
 import {
   Atom,
@@ -505,7 +506,7 @@ export function KonuHaritasiEkrani({
     <div className="space-y-4">
       {/*
         Başlık Araçlar ve Oyunlar sekmeleriyle aynı kalıpta: "RABİ" üst yazısı,
-        büyük sekme adı, sağ üstte emoji kutusu. Bir süre burada "9. sınıf
+        büyük sekme adı, sağ üstte simge kutusu. Bir süre burada "9. sınıf
         Türkçe / 2. konu sırada / ★ 1/16" satırı duruyordu; kaldırıldı —
         program adı altındaki kartta, sıradaki konu haritadaki halkada,
         bitenlerin sayısı bölüm bantlarında zaten yazıyor. Sekme olunca
@@ -517,10 +518,10 @@ export function KonuHaritasiEkrani({
           <h1 className="mt-1 font-display text-[27px] font-extrabold tracking-tight">Harita</h1>
         </div>
         <span
-          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none emoji"
+          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart"
           aria-hidden
         >
-          🗺️
+          <KatalogSimgesi anahtar="🗺️" />
         </span>
       </header>
       <SecimKarti
