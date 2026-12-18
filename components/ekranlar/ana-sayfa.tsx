@@ -233,7 +233,7 @@ export function AnaSayfa({
 
       {/* Kahraman: tablette enine tek kart, içindeki kartlar düzleşiyor;
           geri sayım ile günlük hedef yan yana. */}
-      <div className="ana-kahraman space-y-2 kisa:space-y-1.5 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
+      <div className="ana-kahraman space-y-3.5 kisa:space-y-2 tablet:col-span-full tablet:grid tablet:grid-cols-2 tablet:gap-x-5 tablet:gap-y-4 tablet:space-y-0 tablet:rounded-[28px] tablet:bg-card tablet:p-5 tablet:shadow-[var(--shadow-kart)]">
       {/* Selamlama — tasarımda ad sorulmuyor, kurulumda ad adımı yok. */}
       <header className="-mt-1.5 flex items-center gap-2.5 pr-0.5 pb-1 pl-2 tablet:mt-0 tablet:col-span-2 tablet:p-0 tablet:pl-1">
         {/* `key`: poz değişince öğe yeniden kuruluyor ve kısa bir solmayla
@@ -278,14 +278,14 @@ export function AnaSayfa({
           görünür yerinde. Kalan gün, sayfadaki her sayının bağlamı. Hedef
           özeti kartın içine, geri sayımın altına giriyor: ikisi de aynı soruya
           bakıyor, ayrı kartlarda dururken aralarındaki bağ kayboluyordu. */}
-      <GeriSayim tarih={tarih} sinif={ayarlar.buYilSinif} kahraman>
+      <GeriSayim tarih={tarih} sinif={ayarlar.buYilSinif} kahraman className="ana-kart">
         <HedefOzeti hedef={hedef} guncelSiralama={guncelSiralama} onAc={() => onKartAc('hedef')} />
       </GeriSayim>
 
       {/* Günlük hedef ve altında soru girme çubuğu, tek kartta: çözdüğünü
           yazdığın yer ile dolan halka aynı iş. Haftanın günleri burada
           yok (kullanıcı kaldırttı, 2026-12-17). */}
-      <Kart data-tanitim="gunluk-hedef" className="px-4 py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
+      <Kart data-tanitim="gunluk-hedef" className="ana-kart px-4 py-2.5 tablet:flex tablet:flex-col tablet:justify-center tablet:rounded-[22px] tablet:bg-background/70 tablet:p-4">
         {/* Halka ve yanındaki satır tıklanabilir: karttaki sayı "bugün kaç soru
             çözdün" ve o sayıyı büyütmenin tek yolu soru takibi ekranı. Kartın
             tamamı değil yalnızca bu satır: altındaki çubuk sohbeti açıyor. */}
@@ -378,7 +378,7 @@ export function AnaSayfa({
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
           dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
-      <div className="-mb-1 flex flex-1 flex-col gap-2 kisa:gap-1.5 tablet:contents">
+      <div className="-mb-1 mt-1.5 flex flex-1 flex-col gap-2 kisa:mt-0 kisa:gap-1.5 tablet:contents">
       {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
       {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
         <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">

@@ -140,6 +140,9 @@
   /* Kartlar tasarımda çerçeveyle değil gölgeyle ayrılıyor: kırık beyaz
      zeminin üstünde yüzen beyaz yüzeyler. */
   --shadow-kart: 0 6px 20px rgba(90, 60, 35, 0.07);
+  /* Ana sayfanın üç kartı (telefon): ince çerçeve ve dolgun gölge. */
+  --kenar-ana-kart: #e6ded6;
+  --shadow-ana-kart: 0 4px 14px rgba(90, 60, 35, 0.1);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -668,6 +671,8 @@ body {
   --kare-cizgi: rgb(255 236 214 / 0.07);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --kenar-ana-kart: #3f362e;
+  --shadow-ana-kart: 0 4px 14px rgba(0, 0, 0, 0.36);
 
   --geri-cam-zemin: rgba(45, 36, 29, 0.78);
   --geri-cam-kenar: rgba(255, 236, 216, 0.13);
@@ -3627,3 +3632,14 @@ body {
   }
 }
 
+/*
+  Ana sayfanın telefondaki üç kartı (geri sayım, soru hedefi, görevler):
+  beyaz kart kırık beyaz zeminde gölgeyle ayrılmıyor, üçü tek kutu gibi
+  okunuyordu (kullanıcı, 2026-12-18; "Kenar çizgisi" seçildi). Tablette
+  kartlar kahramanın içinde, çerçevesiz kalır. Katmansız: `golge-kart`ın
+  gölgesini ezmesi gerekiyor.
+*/
+:root:not([data-yerlesim='tablet']) .ana-kart {
+  border: 1.5px solid var(--kenar-ana-kart);
+  box-shadow: var(--shadow-ana-kart);
+}

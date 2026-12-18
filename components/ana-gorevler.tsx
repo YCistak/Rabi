@@ -90,7 +90,7 @@ export function AnaGorevler(ozellikler: Ozellikler) {
   const { bugunku, kalan, gosterilen, isaretle } = useBugunkuGorevler(ozellikler)
 
   return (
-    <Kart className="p-2.5 tablet:col-span-full tablet:p-4">
+    <Kart className="ana-kart p-2.5 tablet:col-span-full tablet:p-4">
       <div className="mb-1.5 flex items-center gap-2 pl-1">
         <button type="button" onClick={onTumu} className="flex min-w-0 flex-1 items-center gap-1 text-left transition active:opacity-70">
           <span className="truncate font-display text-base leading-tight font-extrabold tracking-tight tablet:text-[17px]">

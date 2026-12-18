@@ -91,6 +91,10 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 - **Görevlerin altı boş kalır** (kullanıcı istedi, 2026-12-18): orada önce dört araç kısayolu,
   sonra son deneme neti, sonra çevrilen bilgi kartı vardı; üçünü de kullanıcı beğenmedi.
   Sorulmadan yeni bir şey konmaz.
+- **Üç kart çerçeveyle ayrılır** (telefon; kullanıcı "Kenar çizgisi"ni seçti, 2026-12-18): geri
+  sayım, soru hedefi ve görevler `ana-kart` (`globals.css`): ince `--kenar-ana-kart` çerçeve,
+  `--shadow-ana-kart` gölge, aralar 14 px (kısa telefonda 8). Yalnız gölgeyle üçü tek kutu
+  gibi okunuyordu. Koyu zemin, bölüm başlıkları ve renkli şerit denendi, seçilmedi.
 - **Görev kartı boşken de aynı boyda** (kullanıcı istedi); boşluk doldurmak için de uzatma.
 - **Araçlar ve Oyunlar** (tablet): dörder kutucuk, en son kullanılan başta
   (`lib/son-kullanilan.ts`). Sabitleme/"Düzenle" ve "Tümü" yazısı yok. Oyun kutucukları
