@@ -14,9 +14,9 @@ import { Capacitor } from '@capacitor/core'
 import type { KimlikSaglayici, Kullanici } from './arayuzler/kimlik'
 import type { Sonuc } from './hata'
 import { kabulKaydet } from './riza'
-import { hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
+import { cevrimiciVeriSilici, hesabiSilVeTemizle, yenidenGirisIslevi } from './hesap-silme'
 import { yerelRizaDeposu } from './yerel-riza'
-import { arkadasServisiAl, bulutDepoAl, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
+import { arkadasServisiAl, bulutDepoAl, istekJetonunuSil, kimlikSaglayiciAl, odaServisiAl } from './kablolama'
 import { yayinDurumunuSifirla } from './arkadas/yayinci'
 import { resimOnbelleginiTemizle } from '../profil-resmi-onbellek'
 import { yerelProfilIpucu } from './yerel-profil'
@@ -63,6 +63,10 @@ export type KimlikKolu = {
   /** Silme `yenidenGirisGerek` ile durdu; ekran "yeniden giriş yap ve sil" sunar. */
   yenidenGirisGerek: boolean
 }
+
+/** Apple token iptali başarısız olduğunda (hesap yine de silinmiştir) gösterilen not. */
+export const APPLE_BAGLANTI_NOTU =
+  'Hesabın silindi. Apple bağlantısını tamamen kaldırmak için: Ayarlar › [adın] › Apple ile Giriş Yap › Rabi › Apple Kimliğini Kullanmayı Durdur.'
 
 /** Doğrulama e-postasını art arda göndermeye karşı bekleme (sn). */
 export const DOGRULAMA_BEKLEME_SN = 60
@@ -241,6 +245,9 @@ export function useKimlik(): KimlikKolu {
       if (!sonuc.deger) setBilgi({ tur: 'bilgi', metin: 'E-posta henüz doğrulanmamış. Bağlantıya dokunduktan sonra tekrar dene.' })
     },
     cikisYap: async () => {
+      // Çıkıştan önce (kimlik jetonu gerekir): bu cihaza o hesabın istek bildirimi gitmesin.
+      const once = saglayici.current?.mevcut()
+      if (once) await istekJetonunuSil(once.uid)
       await calistir((s) => s.cikisYap())
       resimOnbelleginiTemizle()
       // Çıkıştan sonra arka plan senkronu durur; kuyruk durumu yeniden giriş için kalır.
@@ -258,22 +265,22 @@ export function useKimlik(): KimlikKolu {
         const yeniden = k.saglayici === 'apple' || zorunluYenidenGiris ? yenidenGirisIslevi(s, k.saglayici) : null
         // Bulut yedeği ve arkadaş verisi (profil, ad, kod, özetler, bağlar, engeller)
         // taze girişten sonra, hesaptan önce silinir.
-        const bulutuSil = async () => {
-          const depo = await bulutDepoAl(k.uid)
-          const yedek = depo ? await depo.tumunuSil() : tamamBos()
-          if (!yedek.tamam) return yedek
-          const arkadas = await arkadasServisiAl(k.uid, () => true)
-          const arkadasSonucu = arkadas ? await arkadas.hesapVerisiniSil() : tamamBos()
-          if (!arkadasSonucu.tamam) return arkadasSonucu
-          await odaVerisiniSil(k.uid)
-          return arkadasSonucu
-        }
-        const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), bulutuSil)
+        const silici = cevrimiciVeriSilici(
+          k.uid,
+          [
+            async () => (await bulutDepoAl(k.uid))?.tumunuSil() ?? tamamBos(),
+            async () => (await arkadasServisiAl(k.uid, () => true))?.hesapVerisiniSil() ?? tamamBos(),
+          ],
+          [() => odaVerisiniSil(k.uid), () => istekJetonunuSil(k.uid)],
+        )
+        const sonuc = await hesabiSilVeTemizle(s, yerelRizaDeposu, yeniden ?? (async () => {}), silici.sil)
+        if (!sonuc.tamam) silici.yazimlariSurdur()
         if (sonuc.tamam) {
           senkronDurumunuSil()
           yerelProfilIpucu.sil(k.uid)
           yayinDurumunuSifirla(k.uid)
           resimOnbelleginiTemizle()
+          if (sonuc.deger.appleBaglantisiKaldirilamadi) setBilgi({ tur: 'bilgi', metin: APPLE_BAGLANTI_NOTU })
           return true
         }
         if (sonuc.hata.kod === 'yenidenGirisGerek') setYenidenGirisGerek(true)

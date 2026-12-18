@@ -55,7 +55,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   sonra), yoklama (ilk cevaptan sonra), Pomodoro "Turu bitir" (başlamış turda).
 - `useKapatmaOnayi` (`components/ui.tsx`) ile, yalnız girilmiş/değişmiş bir şey
   varken soranlar (`girildi ? sor(kapat) : kapat()`): Yeni/Düzenlenen Deneme, Soru
-  Takibi, Yapılacaklar ve Devamsızlık formları, hata bildirimi, deneme okutma.
+  Takibi, Yapılacaklar formları, hata bildirimi, deneme okutma.
 - Bilgi pencereleri sormaz: konu kartı, istatistik, aylık özet, Ayarlar yedeği,
   yanlış soru ayrıntısı, güncelleme şeridi.
 - Kapsam yalnız ✕ düğmeleri: geri oku, geri tuşu, kenardan kaydırma, aşağı çekerek

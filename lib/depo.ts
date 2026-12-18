@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ANA_TUR_SURUM_ANAHTARI, TUR_ANAHTARLARI } from './tanitim'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { TANITIM_TERCIH_ANAHTARI } from './tanitim-tercih'
+import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
@@ -207,6 +208,13 @@ export const ANAHTARLAR = {
    */
   bildirimIzni: 'rabi-bildirim-izni',
   /**
+   * Arkadaşlar ekranındaki "bildirimlere izin ver" kartının "Şimdi değil" kaydı
+   * (`{ erteleMs }`: bu zamana kadar gösterilmez).
+   *
+   * Yedeğe **girmiyor**: işletim sisteminin bildirim izni cihaza özgü.
+   */
+  arkadasBildirimKarti: 'rabi-arkadas-bildirim-karti',
+  /**
    * Mağaza değerlendirme isteğinin bu cihazdaki açılış sayacı.
    *
    * Yedeğe **girmiyor**: değerlendirme isteği cihaz ve mağaza hesabına
@@ -258,6 +266,12 @@ export const ANAHTARLAR = {
    * başka cihazın sayısıyla `max` alınarak birleşir.
    */
   soruSayaci: 'rabi-soru-sayaci',
+  /**
+   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
+   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
+   * türer; yedeğe ve buluta **girmiyor**.
+   */
+  sosyalSayac: 'rabi-sosyal-sayac',
 } as const
 
 /**
@@ -1183,7 +1197,7 @@ export function veriSilmeIsleminiHazirla(
     içinde tanımlı; burada
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
-  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis']
+  const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis', HATIRLATMA_ANAHTARI]
   const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)

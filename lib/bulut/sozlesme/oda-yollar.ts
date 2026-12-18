@@ -9,6 +9,10 @@ import { KOD_ALFABESI } from './arkadas-yollar'
 // --- Realtime Database yolları ---------------------------------------------
 /** `odalar/{kod}`: sahip, olusturma, izinli, uyeler, sayac. */
 export const ODALAR_YOLU = 'odalar'
+export const ODA_ATILAN = 'atilan'
+export const ODA_SURE_ONERILERI_YOLU = 'odaSureOnerileri'
+export const ODA_SURE_KABULLERI_YOLU = 'odaSureKabulleri'
+export const SURE_ONERISI_OMRU_MS = 2 * 60 * 1000
 /** `odalar/{kod}/resim/{uid}` = üyenin profil resmi kimliği (biçim `PROFIL_RESMI_DESENI`). */
 export const ODA_RESIM = 'resim'
 /**

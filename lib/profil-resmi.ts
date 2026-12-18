@@ -23,6 +23,8 @@ export const PROFIL_RESIMLERI = [
   { kimlik: 'rabi-10', ad: 'Megafonlu Rabi' },
   { kimlik: 'rabi-11', ad: 'Büyüteçli Rabi' },
   { kimlik: 'rabi-12', ad: 'Uyuyan Rabi' },
+  // Yalnız davetle açılır (`lib/davet-odulu.ts`); seçici kilitli gösterir.
+  { kimlik: 'rabi-13', ad: 'Davetçi Rabi' },
 ] as const
 
 export type ProfilResmi = (typeof PROFIL_RESIMLERI)[number]['kimlik']

@@ -80,6 +80,16 @@ describe('rozetDurumu', () => {
       oyunHatasiz: 0,
       oyunDogru: 0,
       oyunSerisi: 0,
+      davetSayisi: 0,
+      arkadasSayisi: 0,
+      birlikteTur: 0,
+      haftaSonu: 0,
+      geriDonus: false,
+      sabahGunu: 0,
+      kaynakBitti: 0,
+      enIyiAyGunu: 0,
+      odakKorumaTuru: 0,
+      enIyiAyCozum: 0,
     })
   })
 

@@ -1,4 +1,4 @@
-# Realtime Database kuralları (Çalışma Odası, Faz 3)
+# Realtime Database kuralları (Çalışma Odası)
 
 `database.rules.json` yalnız depoda durur; **dağıtılmaz** (`firebase deploy` yok).
 Konsolda Realtime Database oluşturulup kurallar elle yapıştırılana kadar oda
@@ -17,8 +17,11 @@ odalar/{kod}
   sayac          durum, asama, toplam_sn, kalan_sn, baslangic, tur_baslangic, surum
   resim/{uid}    profil resmi kimliği (^rabi-[0-9]{2}$); yalnız kendisi yazar, en iyi çaba
   kopuk/{uid}    bağlantının koptuğu an (onDisconnect yazar, dönen/çıkan siler)
+  atilan/{uid}   sahip tarafından çıkarılma anı (sunucu zamanı)
   kapanis        kopuklar beklenirken boş bırakılan odanın silinebilir anı
 sahipOda/{uid}   = kod                                       # tek oda; hesap silme/temizlik için
+odaSureOnerileri/{kod}/{uid}  toplamSn, surum, zaman, kimlik
+odaSureKabulleri/{kod}        uid, kimlik, baslangic          # yalnız kural denetimi
 ```
 
 ## Tasarım kararları
@@ -38,6 +41,21 @@ sahipOda/{uid}   = kod                                       # tek oda; hesap si
   `u0..u5` anahtarlarını kabul eder, yedinci slot yazılamaz.
 - **Yalnız sahip sayacı yazar** (ve bağlı olmalı); süre/sürüm/zaman alanları
   doğrulanır, `baslangic` sunucu saatidir (`now`), istemci saatine güvenilmez.
+- **Süre önerileri yalnız bağlı sahibe görünür.** Oda kökünün okuma izni alt
+  alanlara da geçtiği için öneriler ayrı köktedir. Bağlı katılımcının UID'si
+  başına tek öneri tutulur. Yeni öneri eskisini değiştirir. Kabul, önerinin
+  kimliğini ve sayaç başlangıcını ayrı bir özel kayıtta doğrular, süreyi
+  günceller ve öneriyi aynı yazımda siler. Kural, iki dakikası dolmuş öneriyi
+  veya bitmiş ya da değişmiş bir tura ait öneriyi kabul ettirmez. Bağlı sahip
+  geçersiz öneri kayıtlarını temizler ve önerileri reddedebilir. Yeni istemci
+  odayı, önerileri ve kabul kaydını aynı yazımda siler. Eski istemcinin oda
+  silme izni sürer. Dış kayıtlar kaldıysa oda yokken temizlenebilir ve bu
+  kayıtlar temizlenene kadar aynı kodla yeni oda açılamaz.
+- **Oda sahibi katılımcıyı çıkarabilir.** İzin slotları, üyelik, kopukluk,
+  profil resmi, öneri ve bildirim jetonu tek yazımda silinir. Atılma kaydı
+  oda silinene kadar saklanır. Çıkarılan kullanıcı kendi kaydını okuyabilir.
+  Odayı okuyamaz, oda veya jeton verisine yazamaz ve davetle de yeniden izin alamaz.
+  Eski odalarda atılma kaydı bulunmadığında mevcut erişim kuralları geçerlidir.
 - **Bağlantısı kopan üye:** girerken `onDisconnect` ile `kopuk/{uid}`e sunucu
   saati yazdırır; öteki üyeler onu kırmızı halkayla "Bağlantısı koptu" görür.
   10 dakika (`KOPUK_BEKLEME_MS`; tur işliyorsa turun bitişinden) içinde

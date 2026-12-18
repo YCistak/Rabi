@@ -53,3 +53,6 @@ Yol haritası ve kalan işler: [koyu-tema-plani.md](../koyu-tema-plani.md).
     `.default`. Açılış ekranı telefonun modunu izler: farklı tema seçende soğuk
     açılışta bir kesir an telefonun rengi görünür (bilinen sınır).
   - Cam menü koyu temada hep koyu cam (`--cam-*` koyu takımı).
+- **Cam alt menü koyuda (2026-12-16):** iOS camının beyaz ışık çizgileri, varsayılan
+  ton (`--cam-ton-varsayilan`) ve mercek kenarları değişkenlerde; koyu takım hepsini
+  kısar. Yeni cam yüzeyi beyaz `rgba`yı doğrudan yazma, bu değişkenlerden oku.

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { isle, type Ortam } from './index'
+import { ISTEK_TAZELIK_MS, isle, type Ortam } from './index'
 import { _anahtarOnbelleginiSifirla, _erisimOnbelleginiSifirla, b64urlYaz } from './jeton'
-import { odaIletileri, type HamOda } from './mesaj'
+import { istekIletisi, odaIletileri, type HamOda } from './mesaj'
 
 const PROJE = 'rabi-test'
 const T = 1_800_000_000_000
@@ -89,7 +89,7 @@ describe('Worker isteği', () => {
     return `${govde}.${b64urlYaz(new Uint8Array(imza))}`
   }
 
-  function sahteAg(veri: { oda: HamOda | null }) {
+  function sahteAg(veri: { oda: HamOda | null; istek?: { ad: string; zaman: number } | null; cihaz?: unknown; fcm404?: boolean }) {
     const istekler: Array<{ url: string; yontem: string; govde?: string }> = []
     const ag = (async (girdi: RequestInfo | URL, secenek?: RequestInit) => {
       const url = String(girdi)
@@ -98,6 +98,12 @@ describe('Worker isteği', () => {
       if (url.includes('/jwk/')) return json({ keys: [jwk] })
       if (url.includes('oauth2')) return json({ access_token: 'erisim', expires_in: 3600 })
       if (url.endsWith(`odalar/${KOD}.json`)) return json(veri.oda)
+      if (url.includes('firestore.googleapis.com')) {
+        if (!veri.istek) return json({ error: {} }, 404)
+        return json({ fields: { gonderen_adi: { stringValue: veri.istek.ad }, olusturma: { timestampValue: new Date(veri.istek.zaman).toISOString() } } })
+      }
+      if (url.includes('cihazJetonlari/') && !secenek?.method) return json(veri.cihaz ?? null)
+      if (url.includes('fcm.googleapis.com') && veri.fcm404 !== undefined) return veri.fcm404 ? json({}, 404) : json({ name: 'm' })
       if (url.endsWith(`odaJetonlari/${KOD}.json`) && !secenek?.method) return json(jetonlar)
       if (url.includes('fcm.googleapis.com')) return JSON.parse(secenek!.body as string).message.token === 'fC' ? json({}, 404) : json({ name: 'm' })
       return json(null)
@@ -152,5 +158,61 @@ describe('Worker isteği', () => {
     expect(istekler.some((i) => i.yontem === 'DELETE' && i.url.endsWith(`odaJetonlari/${KOD}/C.json`))).toBe(true)
     const ikinci = await isle(istek(await kimlikJetonu({ sub: 'A' })), ortam(), ag, () => T + 1000)
     expect(await ikinci.json()).toEqual({ gonderilen: 0, tekrar: true })
+  })
+
+  const istekIstegi = (jeton: string | null, govde: unknown = { hedef: 'B' }) =>
+    new Request('https://w.test/istek-gonderildi', {
+      method: 'POST',
+      headers: { origin: 'capacitor://localhost', ...(jeton ? { authorization: `Bearer ${jeton}` } : {}) },
+      body: JSON.stringify(govde),
+    })
+
+  it('arkadaşlık isteği: belge gönderenin jetonuyla okunur, alıcıya bir kez bildirilir', async () => {
+    const { ag, istekler } = sahteAg({ oda: null, istek: { ad: 'ayse', zaman: T - 5000 }, cihaz: { platform: 'android', fcm: 'fB' }, fcm404: false })
+    const j = await kimlikJetonu({ sub: 'A' })
+    const y = await isle(istekIstegi(j), ortam(), ag, () => T)
+    expect(await y.json()).toEqual({ gonderilen: 1 })
+    const belge = istekler.find((i) => i.url.includes('firestore.googleapis.com'))!
+    expect(belge.url).toContain(`projects/${PROJE}/databases/(default)/documents/istekler/B/gelen/A`)
+    const fcm = istekler.filter((i) => i.url.includes('fcm'))
+    expect(fcm).toHaveLength(1)
+    expect(JSON.parse(fcm[0]!.govde!).message.notification.body).toBe('@ayse seni arkadaş olarak eklemek istiyor')
+    const ikinci = await isle(istekIstegi(j), ortam(), ag, () => T + 1000)
+    expect(await ikinci.json()).toEqual({ gonderilen: 0, tekrar: true })
+  })
+
+  it('arkadaşlık isteği: belge yok 404, eski istek 409, kendine ya da bozuk hedef 400, jetonsuz 401', async () => {
+    const j = await kimlikJetonu({ sub: 'A' })
+    expect((await isle(istekIstegi(j), ortam(), sahteAg({ oda: null, istek: null }).ag, () => T)).status).toBe(404)
+    const eski = sahteAg({ oda: null, istek: { ad: 'ayse', zaman: T - ISTEK_TAZELIK_MS - 1 }, cihaz: { platform: 'ios', fcm: 'f' } })
+    expect((await isle(istekIstegi(j), ortam(), eski.ag, () => T)).status).toBe(409)
+    expect(eski.istekler.some((i) => i.url.includes('fcm'))).toBe(false)
+    const ag = sahteAg({ oda: null }).ag
+    expect((await isle(istekIstegi(j, { hedef: 'A' }), ortam(), ag, () => T)).status).toBe(400)
+    expect((await isle(istekIstegi(j, { hedef: '../x' }), ortam(), ag, () => T)).status).toBe(400)
+    expect((await isle(istekIstegi(null), ortam(), ag, () => T)).status).toBe(401)
+  })
+
+  it('arkadaşlık isteği: alıcının jetonu yoksa gönderilmez; geçersiz jeton silinir', async () => {
+    const j = await kimlikJetonu({ sub: 'A' })
+    const yok = sahteAg({ oda: null, istek: { ad: 'ayse', zaman: T - 100 }, cihaz: null })
+    expect(await (await isle(istekIstegi(j), ortam(), yok.ag, () => T)).json()).toEqual({ gonderilen: 0 })
+    const gecersiz = sahteAg({ oda: null, istek: { ad: 'ayse', zaman: T - 200 }, cihaz: { platform: 'ios', fcm: 'fB' }, fcm404: true })
+    expect(await (await isle(istekIstegi(j), ortam(), gecersiz.ag, () => T)).json()).toEqual({ gonderilen: 0 })
+    expect(gecersiz.istekler.some((i) => i.yontem === 'DELETE' && i.url.endsWith('cihazJetonlari/B.json'))).toBe(true)
+  })
+})
+
+describe('arkadaşlık isteği iletisi', () => {
+  it('iOS görünür uyarı, Android bildirim + veri; bozuk ad ya da platformda yok', () => {
+    const ios = istekIletisi({ platform: 'ios', fcm: 'f1' }, 'ayse') as Record<string, any>
+    expect(ios.apns.payload.aps.alert).toEqual({ title: 'Rabi', body: '@ayse seni arkadaş olarak eklemek istiyor' })
+    expect(ios.data).toEqual({ rabi: 'istek' })
+    expect(ios.apns.payload.aps['mutable-content']).toBeUndefined()
+    const android = istekIletisi({ platform: 'android', fcm: 'f2' }, 'ayse') as Record<string, any>
+    expect(android).toMatchObject({ token: 'f2', notification: { title: 'Rabi' }, android: { priority: 'HIGH' } })
+    expect(istekIletisi({ platform: 'web', fcm: 'f' }, 'ayse')).toBeNull()
+    expect(istekIletisi({ platform: 'ios', fcm: 'f' }, 'Büyük Ad')).toBeNull()
+    expect(istekIletisi(null, 'ayse')).toBeNull()
   })
 })

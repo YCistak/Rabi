@@ -58,6 +58,26 @@ const listeBirlesimi = (kimlik: (k: unknown) => string = varsayilanKimlik) => (y
 /** Tekil: geri yüklemede buluttaki kazanır (boşsa bu cihazdaki kalır). */
 const bulutKazanir = (yerel: unknown, bulut: unknown) => (bulut === null || bulut === undefined ? yerel : bulut)
 
+/**
+ * Bu cihaza özgü ayar alanları: buluttan gelen değer yereldekini ezmez.
+ * Tema ve ses tercihi her telefonda ayrı, bildirim izni cihaz başına verilir.
+ * Yerelde alan yoksa buluttaki kalır.
+ */
+export const CIHAZA_OZGU_AYARLAR = ['tema', 'bildirimAcik', 'oyunSesi', 'oyunMuzigi', 'oyunMuzikTuru'] as const
+
+export function ayarlariBirlestir(yerel: unknown, bulut: unknown): unknown {
+  const nesne = (d: unknown) => (typeof d === 'object' && d !== null && !Array.isArray(d) ? (d as Record<string, unknown>) : null)
+  const y = nesne(yerel)
+  const b = nesne(bulut)
+  if (!b) return yerel
+  if (!y) return bulut
+  const sonuc: Record<string, unknown> = { ...b }
+  for (const ad of CIHAZA_OZGU_AYARLAR) if (y[ad] !== undefined) sonuc[ad] = y[ad]
+  // Bu cihazda kurulum bittiyse buluttaki "bitmedi" onu kuruluma geri sokmasın.
+  if (y.kurulumTamamlandi === true) sonuc.kurulumTamamlandi = true
+  return sonuc
+}
+
 const gitmez = (neden: string): Gitmez => ({ bulutaGider: false, neden })
 
 const CIHAZA_OZGU = 'Bu cihazdaki görünüm/tercih; başka telefona taşınmaz (depo.ts yorumu).'
@@ -142,16 +162,18 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   geriBildirimler: gitmez('Gönderim kuyruğu; başka cihazda kopya bildirim açardı.'),
   cihazKimligi: gitmez('Cihaz adı; cihaz başına.'),
   bildirimIzni: gitmez('Rıza cihaz başına verilir.'),
+  arkadasBildirimKarti: gitmez('Bildirim izni kartının ertelemesi; işletim sistemi izni cihaza özgü.'),
   degerlendirme: gitmez('Mağaza değerlendirme sayacı; cihaz ve mağaza hesabına özgü.'),
   // Yapılacaklar (anahtar adı eski tahtadan). Görevin günü `gun`.
   notlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('gun'), geriYuklemedeBirlestir: listeBirlesimi() },
   tanitimGizli: gitmez(CIHAZA_OZGU),
   oyunModu: gitmez(CIHAZA_OZGU),
   dilbilgisiTurboKayitlari: gitmez(CIHAZA_OZGU),
-  ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
+  ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: ayarlariBirlestir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
   soruSayaci: gitmez('Arkadaş özeti için bu cihazın günlük Soru Bankası sayacı; özet belgesi max ile birleşir.'),
+  sosyalSayac: gitmez('Buluttaki arkadaş listesinden türer (arkadaş ve davet sayısı); her cihaz kendi okur.'),
   }
 }
 

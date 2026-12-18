@@ -62,6 +62,13 @@ describe('arkadaş kuralları sabitlerle uyumlu', () => {
     expect(AD_DESENI.source).toContain('{1,18}')
   })
 
+  it('uygulamadaki tüm oyun kimlikleri kuraldaki rekor desenine uyar', () => {
+    const m = kurallar.match(/r\[i\]\.o\.matches\('([^']+)'\)/)
+    expect(m).not.toBeNull()
+    const desen = new RegExp(m![1])
+    for (const o of OYUNLAR) expect(desen.test(o.id), o.id).toBe(true)
+  })
+
   it('ad değiştirme beklemesi kuralda aynı gün sayısıdır', () => {
     expect(kurallar).toContain(`duration.value(${AD_DEGISIM_BEKLEME_GUN}, 'd')`)
   })

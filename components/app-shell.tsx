@@ -54,6 +54,7 @@ import {
 import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
+import { yenilemeKapisi } from '@/lib/bulut/senkron/yenileme-kapisi'
 import type { SoruGecmisi } from '@/lib/oyunlar/gecmis'
 import { bekleyenSayisi } from '@/lib/hata-bildirimi'
 import { useHataBildirimi } from '@/lib/hata-kuyrugu'
@@ -63,6 +64,7 @@ import { CokmeSorusu } from '@/components/cokme-sorusu'
 import { cokmeTanitimKarari } from '@/lib/cokme-tanitim'
 import { useGuncelleme } from '@/lib/guncelleme-kolu'
 import { GuncellemeSeridi } from '@/components/guncelleme-seridi'
+import { CevrimdisiPenceresi } from '@/components/cevrimdisi-penceresi'
 import { acilistaDegerlendirmeyiYokla } from '@/lib/degerlendirme-istegi'
 import { YeniliklerPenceresi } from '@/components/yenilikler-penceresi'
 import { YENILIKLER_SURUMU, YENILIKLER_YAYINDA } from '@/lib/yenilikler'
@@ -80,6 +82,8 @@ import { Acilis, GECIS_SOLMA_SURESI, GECIS_SURESI, KurulumGecisi } from '@/compo
 import { GeriBaglami, GeriDugmesi } from '@/components/ui'
 import { BottomNav } from '@/components/bottom-nav'
 import { Kurulum } from '@/components/kurulum'
+import { CikisUyarisi } from '@/components/cikis-uyarisi'
+import { cikisKarari } from '@/lib/cikis-uyarisi'
 import { AnaSayfa } from '@/components/ekranlar/ana-sayfa'
 import { KartMenusu } from '@/components/ekranlar/kart-menusu'
 import { DenemelerEkrani } from '@/components/ekranlar/denemeler'
@@ -98,13 +102,13 @@ import { BulutArkaPlan } from '@/components/bulut-arka-plan'
 import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
-import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
 import { PomodoroEkrani, type PomodoroDurumu } from '@/components/ekranlar/pomodoro'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
 import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
+import { useSosyalSayac } from '@/lib/sosyal-sayac'
 import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevEkle, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
@@ -218,6 +222,8 @@ function RabiUygulamasi() {
   const [denemeFormu, setDenemeFormu] = useState<{
     duzenlenen: Deneme | null
     baslangic?: DenemeBaslangici
+    /** Sayfam → Deneme ekle → "Okut": form açılır açılmaz kâğıt okutma penceresi de açılır. */
+    okutAc?: boolean
   } | null>(null)
 
   const denemeKapatmaRef = useRef<{ vazgec: () => void; onayGerekli: boolean }>(null)
@@ -292,7 +298,8 @@ function RabiUygulamasi() {
     ANAHTARLAR.gunlukKayitlar,
     [],
   )
-  const [devamsizlik, setDevamsizlik] = useYerelDepo<Devamsizlik[]>(
+  // Devamsızlık ekranı kaldırıldı; kayıt yalnız yedek ve bulut eşzamanı için okunuyor, silinmez.
+  const [devamsizlik] = useYerelDepo<Devamsizlik[]>(
     ANAHTARLAR.devamsizlik,
     [],
   )
@@ -504,6 +511,11 @@ function RabiUygulamasi() {
    * biliyor (bkz. acilis.tsx → `useBaslangic`).
    */
   const [acilisBitti, setAcilisBitti] = useState(false)
+  /** Kurulum ekranının "bir adım geri" işleyicisi (geri tuşu için). */
+  const kurulumGeriRef = useRef<(() => boolean) | null>(null)
+  const sonCikisUyarisiRef = useRef<number | null>(null)
+  const [cikisUyarisi, setCikisUyarisi] = useState(false)
+  const cikisUyarisiniKapat = useCallback(() => setCikisUyarisi(false), [])
   /**
    * Kurulum bitince tavşanın başlığa uçuşu. Açılış ekranıyla aynı üç adım:
    * uçuyor → soluyor → yok. Ortadaki adım olmadan katman bir anda kalkıyor ve
@@ -735,6 +747,14 @@ function RabiUygulamasi() {
   // Yeni kullanıcıya ana turdan önce "Tanıtım ister misin?" (`lib/tanitim-tercih.ts`).
   // Tur ile aynı anda çıkabileceği koşullarda: kurulum ve açılış bitti, çökme sorusu yok.
   const tanitimSorusuAcik = ayarlarHazir && ayarlar.kurulumTamamlandi && acilisBitti && gecis === 'yok' && turBaslayabilir && tanitim.baslangic === 'sor' && !tanitim.tanitimdaMi
+  // Bulut birleştirmesinin sayfa yenilemesi kurulum, açılış ve tanıtım bitene kadar bekler
+  // (`lib/bulut/senkron/yenileme-kapisi.ts`); yoksa tur ortasında açılış yeniden oynuyordu.
+  const yenilemeMesgul = !ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok'
+    || tanitim.tanitimdaMi || tanitim.kapanisSuruyor || tanitim.baslangic === null
+    || tanitim.baslangic === 'ana-tur' || tanitim.baslangic === 'sor'
+  useEffect(() => {
+    yenilemeKapisi.mesguliyet(yenilemeMesgul)
+  }, [yenilemeMesgul])
 
   /* Kurulum sürerken açılış sayılmıyor; ilk iş iki pencereyle karşılamamak için
      mağaza isteği ana ekrana dönüldükten sonra yapılır. */
@@ -845,6 +865,7 @@ function RabiUygulamasi() {
   ])
 
   // ---- Rozetler ----
+  const sosyalSayac = useSosyalSayac()
   const ilerleme = useMemo(
     () =>
       rozetDurumu({
@@ -860,6 +881,8 @@ function RabiUygulamasi() {
         bankaBoyutu: oyunBankasi.length,
         haritaIlerleme: konuIlerleme,
         okumaGecmisi,
+        kaynaklar,
+        sosyal: sosyalSayac,
       }),
     [
       denemeler,
@@ -874,6 +897,8 @@ function RabiUygulamasi() {
       oyunBankasi.length,
       konuIlerleme,
       okumaGecmisi,
+      kaynaklar,
+      sosyalSayac,
     ],
   )
 
@@ -1031,6 +1056,8 @@ function RabiUygulamasi() {
     // En içteki katmandan dışa doğru: ekranın kendi açtığı katman (fotoğraf
     // görüntüleyici, onay kutusu) → form → alt ekran → ana sekme → çıkış.
     if (ustKatmaniKapat()) return true
+    // Kurulum sürüyorsa geri tuşu önceki adıma döner; ilk adımda false verir.
+    if (ayarlarHazir && !ayarlar.kurulumTamamlandi) return kurulumGeriRef.current?.() ?? false
     // Genel test tam ekran bir katman; geri tuşu önce onu kapatmalı, yoksa
     // test açıkken geri basmak arkadaki sekmeyi değiştirirdi. O ana kadar
     // doğru bilinenler yine de bankadan düşüyor.
@@ -1051,7 +1078,7 @@ function RabiUygulamasi() {
       return true
     }
     return false
-  }, [cokmeSoruAcik, cokmeyiGonderme, genelTest, genelTestiBitir, denemeFormu, ekran, sekme, tanitim.tanitimdaMi, tanitim.rehberGizli, tanitim.adim, tanitim.oncekiAdimaDon])
+  }, [ayarlarHazir, ayarlar.kurulumTamamlandi, cokmeSoruAcik, cokmeyiGonderme, genelTest, genelTestiBitir, denemeFormu, ekran, sekme, tanitim.tanitimdaMi, tanitim.rehberGizli, tanitim.adim, tanitim.oncekiAdimaDon])
 
   /**
    * Açılışta kapanmış bir turdan artakalanları temizler.
@@ -1091,7 +1118,16 @@ function RabiUygulamasi() {
   // Android donanım geri tuşu
   useEffect(() => {
     const dinleyici = CapacitorApp.addListener('backButton', () => {
-      if (!geriGit()) void CapacitorApp.exitApp()
+      if (geriGit()) return
+      // Gidecek yer kalmadı (kurulumun ilk adımı ya da ana sayfa): hemen
+      // kapanmıyor, ilk basışta uyarıp ikincisinde çıkıyor.
+      const simdi = Date.now()
+      if (cikisKarari(simdi, sonCikisUyarisiRef.current) === 'cik') {
+        void CapacitorApp.exitApp()
+        return
+      }
+      sonCikisUyarisiRef.current = simdi
+      setCikisUyarisi(true)
     })
     return () => {
       void dinleyici.then((d) => d.remove())
@@ -1184,6 +1220,7 @@ function RabiUygulamasi() {
     <div className="en-az-ekran" aria-busy="true" />
   ) : !ayarlar.kurulumTamamlandi ? (
     <Kurulum
+      geriRef={kurulumGeriRef}
       onBitir={({ ayarlar: secimler, okulYillari: girilenler, hedef: secilenHedef }) => {
         // İlk kurulum bu sürümle yapıldıysa özellikler kullanıcıya güncelleme olarak sunulmaz.
         if (YENILIKLER_YAYINDA) yeniliklerOkundu()
@@ -1216,6 +1253,7 @@ function RabiUygulamasi() {
         puanTuru={ayarlar.puanTuru}
         duzenlenen={denemeFormu.duzenlenen}
         baslangic={denemeFormu.baslangic}
+        okutAc={denemeFormu.okutAc}
         denemeSayisi={gorunenDenemeler.length}
         yanlisSorulariKaydet={yanlisSorulariKaydet}
         onKaydet={denemeKaydet}
@@ -1436,24 +1474,7 @@ function RabiUygulamasi() {
               />
             )}
             {ekran === 'rozetler' && (
-              <RozetlerEkrani
-                denemeler={denemeler}
-                sablonlar={sablonlar}
-                gunlukKayitlar={gunlukKayitlar}
-                gunlukHedef={ayarlar.gunlukHedef}
-                diplomaNotu={diplomaNotu}
-                pomodoroGecmis={pomodoroGecmis}
-                yanlisSorular={yanlisSorular}
-                oyunlar={oyunlar}
-                bankaDusen={bankaDusen}
-                bankaBoyutu={oyunBankasi.length}
-                haritaIlerleme={konuIlerleme}
-                okumaGecmisi={okumaGecmisi}
-                kazanilmis={rozetler}
-              />
-            )}
-            {ekran === 'devamsizlik' && (
-              <DevamsizlikEkrani kayitlar={devamsizlik} setKayitlar={setDevamsizlik} />
+              <RozetlerEkrani durum={ilerleme} kazanilmis={rozetler} gunlukHedef={ayarlar.gunlukHedef} />
             )}
             {ekran === 'istatistik' && (
               <IstatistikEkrani
@@ -1553,7 +1574,6 @@ function RabiUygulamasi() {
               <AnaSayfa
                 ayarlar={ayarlar}
                 gunlukKayitlar={gunlukKayitlar}
-                devamsizlik={devamsizlik}
                 hedef={hedef}
                 guncelSiralama={guncelSiralama}
                 siralamaNotu={siralamaNotu}
@@ -1657,7 +1677,9 @@ function RabiUygulamasi() {
                 denemeler={denemeler}
                 sablonlar={sablonlar}
                 onDenemeler={() => setEkran('deneme')}
-                onDenemeEkle={() => setDenemeFormu({ duzenlenen: null })}
+                ayarlar={ayarlar}
+                onDenemeEkle={(okutAc) => setDenemeFormu({ duzenlenen: null, okutAc })}
+                onDenemeAc={(baslangic) => setDenemeFormu({ duzenlenen: null, baslangic })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}
                 onArkadaslar={() => setEkran('arkadaslar')}
@@ -1759,11 +1781,14 @@ function RabiUygulamasi() {
         />
       )}
       {acilisKatmani}
+      <CikisUyarisi gorunur={cikisUyarisi} onBitti={cikisUyarisiniKapat} />
       {yeniliklerAcik && !cokme.soruAcik && <YeniliklerPenceresi onKapat={yeniliklerKapat} />}
       <CokmeSorusu kol={cokme} />
       {/* Şerit açılış bitip kurulum tamamlanınca: kurulumun ortasına inen bir
           "güncelle" şeridi, ilk açılışta kullanıcıya iki iş birden verirdi. */}
       {acilisBitti && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && <GuncellemeSeridi kol={guncelleme} />}
+      {/* Açılış bitince ve tanıtım dışında: açılış örtüsünün altında kalmasın. */}
+      {acilisBitti && !tanitim.tanitimdaMi && <CevrimdisiPenceresi />}
       {gecis !== 'yok' && <KurulumGecisi soluyor={gecis === 'soluyor'} />}
     </>
   )
@@ -1775,7 +1800,6 @@ function RabiUygulamasi() {
       ekranda={ekran === 'birlikte' && denemeFormu === null}
       saatGizli={genelTest !== null}
       mesguliyet={{ turCanli: pomodoroDurumu?.canli === true, formAcik: denemeFormu !== null, testAcik: genelTest !== null }}
-      arkadaslarda={ekran === 'arkadaslar' && denemeFormu === null}
       onOdada={setOdada}
       onAc={() => {
         setDenemeFormu(null)
@@ -1811,7 +1835,6 @@ const GENIS_SAYFALAR: ReadonlySet<string> = new Set([
   'sekme:oyunlar',
   'ayarlar',
   'soru',
-  'devamsizlik',
   'notlar',
   // Girişte iki sütun, konuda test ızgarası (`components/soru-bankasi/`).
   'soru-bankasi',

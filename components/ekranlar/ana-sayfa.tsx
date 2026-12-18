@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ChevronRight, Target } from 'lucide-react'
-import type { Ayarlar, Devamsizlik, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
-import { dersYilininKayitlari, dersToplamlari, devamsizlikOzeti, gunOzeti } from '@/lib/hesap'
+import { ChevronRight, Target } from 'lucide-react'
+import type { Ayarlar, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
+import { dersToplamlari, gunOzeti } from '@/lib/hesap'
 import { dersRengi } from '@/lib/banka'
 import { bugun, cn } from '@/lib/utils'
 import { gunuYerVarMi, type Gorev, type GorevDuzeni } from '@/lib/yapilacaklar'
@@ -12,7 +12,7 @@ import { AYLIK_OZET_ACIK, AYLIK_OZET_EN_AZ_ETKIN_GUN, gunDe } from '@/lib/ozet'
 import { KARTLAR, type Ekran, type KartRengi } from '@/lib/gezinme'
 import { kisayollar } from '@/lib/son-kullanilan'
 import { doluDersler, oyunlarinDersleri, type DersId } from '@/lib/oyunlar/tanim'
-import { Halka, Kart, kartGirisi, Not, Onay } from '@/components/ui'
+import { Halka, Kart, kartGirisi, Onay } from '@/components/ui'
 import { AnaGorevler } from '@/components/ana-gorevler'
 import { EklemeSayfasi } from '@/components/ekranlar/yapilacaklar'
 import { AnlatCubugu } from '@/components/anlat-cubugu'
@@ -59,7 +59,6 @@ const DERS_RENGI: Record<DersId, string> = {
 export function AnaSayfa({
   ayarlar,
   gunlukKayitlar,
-  devamsizlik,
   hedef,
   guncelSiralama,
   siralamaNotu,
@@ -86,7 +85,6 @@ export function AnaSayfa({
 }: {
   ayarlar: Ayarlar
   gunlukKayitlar: GunlukKayit[]
-  devamsizlik: Devamsizlik[]
   hedef: Hedef | null
   /** Son denemelerden çıkan tahmini sıralama; deneme yoksa null. */
   guncelSiralama: number | null
@@ -182,12 +180,6 @@ export function AnaSayfa({
     [gunlukKayitlar, tarih],
   )
 
-  // Yalnızca bu ders yılı: hak her eylülde sıfırlanıyor (devamsızlık ekranıyla aynı süzgeç).
-  const devamsizlikDurumu = useMemo(
-    () => devamsizlikOzeti(dersYilininKayitlari(devamsizlik)),
-    [devamsizlik],
-  )
-
   const kalanGun = geriSayim(tarih, ayarlar.buYilSinif).kalanGun
   /*
     Başlıktaki tavşan günü gösteriyor: kayıt yoksa geriniyor, çalışılıyorsa
@@ -202,7 +194,6 @@ export function AnaSayfa({
     gunlukKayitlar,
     kalanGun,
     pomodoro,
-    devamsizlikAsildi: devamsizlikDurumu.asildi,
     ozetHazir,
     sonDenemeTarihi,
     konuBitti,
@@ -380,22 +371,8 @@ export function AnaSayfa({
 
       {/* Kahramanın altı: tablette sarmalayıcı ızgaraya karışıyor
           (`contents`), Araçlar ile Oyunlar yatayda yan yana (aynı boyda),
-          dikeyde alt alta; uyarı ve özet iki sütunu birden kaplıyor. */}
+          dikeyde alt alta; özet iki sütunu birden kaplıyor. */}
       <div className="-mb-1 mt-1.5 flex flex-1 flex-col gap-2 kisa:mt-0 kisa:gap-1.5 tablet:contents">
-      {/* Devamsızlık uyarısı — yalnızca gerektiğinde görünür */}
-      {(devamsizlikDurumu.asildi || devamsizlikDurumu.uyari) && (
-        <Not tur={devamsizlikDurumu.asildi ? 'tehlike' : 'uyari'} className="tablet:col-span-full">
-          <span className="flex items-start gap-2">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              {devamsizlikDurumu.asildi
-                ? 'Devamsızlık hakkını aştın. Okul rehberliğiyle görüşmen gerekebilir.'
-                : `Devamsızlık sınırına yaklaştın: özürlü ${devamsizlikDurumu.ozurluKalan}, özürsüz ${devamsizlikDurumu.ozursuzKalan} gün hakkın kaldı.`}
-            </span>
-          </span>
-        </Not>
-      )}
-
       {/* Ders haritasının ana sayfada girişi yok: alt menüde kendi sekmesi
           (Harita) var. Bir süre burada "Bilgi Kartları" başlıklı bir kart
           duruyordu; iki kapı aynı yere açılıyordu. */}
