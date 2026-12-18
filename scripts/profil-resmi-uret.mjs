@@ -21,8 +21,12 @@
  * karenin kenarı (kutunun boyuna oranla). Böylece kaynak yeniden kesilse de
  * oranlar geçerli kalıyor.
  *
- * Çıktı 192×192 (96 piksellik en büyük dairenin iki katı), saydam zeminli
- * WebP. Dairenin zemin rengini uygulama veriyor.
+ * Kırpım daire için ayarlanıyor (resim `rounded-full` ile kesiliyor): kulak
+ * uçları köşeye değil dairenin içine düşmeli, gövde alttan kesilebilir.
+ * Yatay pozda (uyuyan) `boyut` 1'i aşar: bütün gövde daireye girer.
+ *
+ * Çıktı 192×192 (96 piksellik en büyük dairenin iki katı), zemini basılı
+ * WebP (bkz. `ZEMINLER`).
  *
  * ## iOS kilit ekranı ve Dynamic Island
  *
@@ -44,20 +48,20 @@ import sharp from 'sharp'
  * bu kimlik duruyor. Yeni resim sona yeni numarayla eklenir.
  */
 const PROFIL_RESIMLERI = [
-  { kimlik: 'rabi-01', kaynak: 'kafası gözüken maskot.png', x: 0.5, y: 0.52, boyut: 1.04 },
-  { kimlik: 'rabi-02', kaynak: 'selam veren maskot.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-03', kaynak: 'kahve içen maskot.png', x: 0.5, y: 0.36, boyut: 0.7 },
-  { kimlik: 'rabi-04', kaynak: 'kupa kaldıran maskot.png', x: 0.5, y: 0.34, boyut: 0.7 },
-  { kimlik: 'rabi-05', kaynak: 'kitap okuyan maskot.png', x: 0.5, y: 0.38, boyut: 0.72 },
-  { kimlik: 'rabi-06', kaynak: 'düşünen maskot.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-07', kaynak: 'kahkaha atan.png', x: 0.5, y: 0.36, boyut: 0.7 },
-  { kimlik: 'rabi-08', kaynak: 'dürbünle bakan.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-09', kaynak: 'fotoğraf çeken.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-10', kaynak: 'megafonla konuşan.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-11', kaynak: 'büyüteçle inceleyen.png', x: 0.5, y: 0.34, boyut: 0.66 },
-  { kimlik: 'rabi-12', kaynak: 'kıvrılıp uyuyan.png', x: 0.5, y: 0.5, boyut: 1.0 },
+  { kimlik: 'rabi-01', kaynak: 'kafası gözüken maskot.png', x: 0.5, y: 0.44, boyut: 1.12, zemin: 'turuncu' },
+  { kimlik: 'rabi-02', kaynak: 'selam veren maskot.png', x: 0.5, y: 0.32, boyut: 0.8, zemin: 'gok' },
+  { kimlik: 'rabi-03', kaynak: 'kahve içen maskot.png', x: 0.5, y: 0.32, boyut: 0.8, zemin: 'kahve' },
+  { kimlik: 'rabi-04', kaynak: 'kupa kaldıran maskot.png', x: 0.5, y: 0.37, boyut: 0.92, zemin: 'mor' },
+  { kimlik: 'rabi-05', kaynak: 'kitap okuyan maskot.png', x: 0.5, y: 0.34, boyut: 0.8, zemin: 'yesil' },
+  { kimlik: 'rabi-06', kaynak: 'düşünen maskot.png', x: 0.5, y: 0.32, boyut: 0.8, zemin: 'turkuaz' },
+  { kimlik: 'rabi-07', kaynak: 'kahkaha atan.png', x: 0.5, y: 0.35, boyut: 0.9, zemin: 'sari' },
+  { kimlik: 'rabi-08', kaynak: 'dürbünle bakan.png', x: 0.5, y: 0.33, boyut: 0.86, zemin: 'gok' },
+  { kimlik: 'rabi-09', kaynak: 'fotoğraf çeken.png', x: 0.5, y: 0.33, boyut: 0.86, zemin: 'mercan' },
+  { kimlik: 'rabi-10', kaynak: 'megafonla konuşan.png', x: 0.5, y: 0.33, boyut: 0.86, zemin: 'turuncu' },
+  { kimlik: 'rabi-11', kaynak: 'büyüteçle inceleyen.png', x: 0.5, y: 0.33, boyut: 0.86, zemin: 'yesil' },
+  { kimlik: 'rabi-12', kaynak: 'kıvrılıp uyuyan.png', x: 0.5, y: 0.52, boyut: 1.46, zemin: 'gece' },
   // Davetle açılır (`lib/davet-odulu.ts`): kucak açan poz, eller kırpıma girsin diye geniş.
-  { kimlik: 'rabi-13', kaynak: 'kucak açan.png', x: 0.5, y: 0.4, boyut: 0.78 },
+  { kimlik: 'rabi-13', kaynak: 'kucak açan.png', x: 0.5, y: 0.36, boyut: 0.86, zemin: 'mercan' },
 ]
 
 const kok = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -73,6 +77,41 @@ const IOS_OLCEKLER = [
 ]
 const KUTU_ALFA = 8
 
+/**
+ * Zemin: her resmin kendi yumuşak degradesi (üstte açık, altta koyu) ve başın
+ * arkasında hafif bir aydınlık. Düz turuncu daire sıkıcı bulundu (kullanıcı,
+ * 2026-12-18). Tonlar marka turuncusu ve ders paletinin orta doygunluktaki
+ * hâlleri: krem tavşan hem açık hem koyu temada zeminden ayrılsın diye ne
+ * pastel ne koyu. Zemin resmin içine basılıyor; uygulamanın verdiği daire
+ * rengi artık görünmüyor (iOS kilit ekranı da aynı zemini alıyor).
+ */
+const ZEMINLER = {
+  turuncu: ['#F6B48C', '#D9622F'],
+  mercan: ['#F7AFA3', '#D8695A'],
+  sari: ['#F8D77E', '#DE9F2C'],
+  yesil: ['#A9DDB0', '#4E9F68'],
+  turkuaz: ['#9EDBD6', '#3B9C9A'],
+  gok: ['#A9CDF2', '#4C82C7'],
+  mor: ['#C9B2EE', '#8565C4'],
+  kahve: ['#E3C3A2', '#A36D45'],
+  gece: ['#9FA8DA', '#4A4F8F'],
+}
+
+function zeminSvg(ad) {
+  const [acik, koyu] = ZEMINLER[ad]
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${CIKTI}" height="${CIKTI}">
+  <defs>
+    <linearGradient id="d" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="${acik}"/><stop offset="1" stop-color="${koyu}"/>
+    </linearGradient>
+    <radialGradient id="i" cx="0.5" cy="0.42" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.38"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#d)"/><rect width="100%" height="100%" fill="url(#i)"/>
+</svg>`)
+}
+
 function kutuBul(rgba, en, boy) {
   let [sol, ust, sag, alt] = [en, boy, -1, -1]
   for (let y = 0; y < boy; y++) {
@@ -87,7 +126,7 @@ function kutuBul(rgba, en, boy) {
   return { sol, ust, en: sag - sol + 1, boy: alt - ust + 1 }
 }
 
-async function uret({ kimlik, kaynak, x, y, boyut }) {
+async function uret({ kimlik, kaynak, x, y, boyut, zemin }) {
   const yol = join(kaynakKlasoru, kaynak)
   const { data, info } = await sharp(yol).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const kutu = kutuBul(data, info.width, info.height)
@@ -111,14 +150,16 @@ async function uret({ kimlik, kaynak, x, y, boyut }) {
     .extend({ ...pay, background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .toBuffer()
 
-  const kare = await sharp(genis)
+  const kesik = await sharp(genis)
     .extract({ left: sol + pay.left, top: ust + pay.top, width: kenar, height: kenar })
+    .resize(CIKTI, CIKTI, { kernel: 'lanczos3' })
     .toBuffer()
+  const kare = await sharp(zeminSvg(zemin)).composite([{ input: kesik }]).png().toBuffer()
 
   const cikis = join(cikisKlasoru, `${kimlik}.webp`)
   await sharp(kare)
     .resize(CIKTI, CIKTI, { kernel: 'lanczos3' })
-    .webp({ quality: 82, alphaQuality: 90, effort: 6 })
+    .webp({ quality: 84, effort: 6 })
     .toFile(cikis)
 
   // iOS eklentisinin kataloğu: aynı kare, küçük PNG.

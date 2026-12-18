@@ -38,6 +38,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
   - Takvim (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin kendi beş
     haftasına göre. Deneme günü ters renk ve netiyle; aynı gün ikiyse son girilen.
+  - **Sayfam düzeni (kullanıcı istedi, 2026-12-18):**
+    - Hesap kartının altında **rozet vitrini**: kazanılmış rozetlerden en çok 3'ü
+      (`Ayarlar.sergilenenRozetler`, `lib/rozet-vitrini.ts`); yalnız bu cihazda, arkadaşlara gitmez.
+    - Denemelerim: başlıkta "+ Ekle" zeminli küçük kutu; satır etiketi "TYT ilerleyişi"
+      ("Son TYT" grafiği anlatmıyordu); çizgide **son 5 deneme** (`GIDISAT_DENEMESI`).
+      "Netlerim arkadaşlarıma görünsün" anahtarı (`denemePaylas`) Denemelerim kartının
+      altında, hesap açıkken; Arkadaşlar ekranında değil.
+    - "Deneme ekle" Sayfam'da ve Araçlar → Denemeler'de aynı üç yollu pencere
+      (`components/deneme-yolu-secici.tsx`); Denemeler'deki ayrı "Rabi'ye anlat" düğmesi yok.
+      Ana turda form doğrudan açılır.
+    - Sosyal bölümünde ve Arkadaşlar ekranında **arkadaşlık kodu kutusu yok**; kod yalnız
+      "Arkadaş ekle"nin içinde (2026-12-16'daki "kod hep görünsün" kararı geri alındı).
+    - Arkadaşlar: "Arkadaş ekle" ve kırmızı zeminli "Engellediklerim" yan yana, hep en
+      üstte; liste ya da "Henüz arkadaşın yok" altlarında.
+    - Haftalık sıralamada "Seri" ölçüsü yok (Soru, Süre, Oyun, Rozet).
+    - Hesap ekranında Çıkış yap ve Hesabı sil yan yana iki dikdörtgen kutu; ad düğmesi
+      kutulu "Adını değiştir".
   - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
   - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört
@@ -56,7 +73,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     bayraktan bağımsız.
   - **Profil resmi** (kullanıcı istedi, 2026-12-10): fotoğraf yükleme **yok**; Rabi'nin 12 baş
     kırpımından biri (`lib/profil-resmi.ts`, `public/profil/rabi-NN.webp`, 192 px, üretici
-    `scripts/profil-resmi-uret.mjs`). Hesap kartındaki daireye dokununca ızgara açılır,
+    `scripts/profil-resmi-uret.mjs`; zemin resme basılı, her pozda ayrı renkli degrade, kulaklar
+    dairenin içinde kalacak kırpım — düz turuncu daireyi kullanıcı beğenmedi, 2026-12-18). Hesap kartındaki daireye dokununca ızgara açılır,
     dokunulan seçilir (Kaydet yok); ilk kutu varsayılana (Rabi'nin kafası / harf) döner.
     Kurulumda sorulmaz. `Ayarlar.profilResmi`, bayrak kapalıyken de yerelde çalışır.
     Arkadaşlara yalnız **kimlik** gider (haftalık özette isteğe bağlı `resim`; kural biçimi
@@ -86,7 +104,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   ("bulsun" değil: ad ile arama yok, yalnız kod). Alan kayıtlı addan `adOnerisi` ile dolu
   gelir. Kurulumda "Sonra seçerim" var (ağsız kapan olmasın); Hesap'ta yeniden sorulur.
   Görsel dil (kullanıcı istedi, 2026-12-09): uzun Not paragrafı yok, bilgi bir kez, tek
-  birincil eylem, çıkış/hesabı sil en altta sakin. Spam satırı yalnız doğrulama kartında.
+  birincil eylem, çıkış/hesabı sil en altta yan yana iki kutu (2026-12-18). Spam satırı yalnız doğrulama kartında.
 - **Kurulum sonu "uygulaman hazır" ekranı** (`kurulum-hazir.tsx`, kutucuklar
   `lib/kurulum-hazir.ts`). Dolan çubuk/sayaç yok (kullanıcı kaldırttı); ekran
   kendiliğinden kalkmaz, `onBitir` "Başlayalım"da. Altı kutucuk, her birinin alt

@@ -10,6 +10,7 @@ import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
+import { VITRIN_EN_COK } from './rozet-vitrini'
 import type {
   Ayarlar,
   Deneme,
@@ -435,6 +436,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   gorevHatirlatma: true,
   denemePaylas: true,
   profilResmi: null,
+  sergilenenRozetler: [],
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -548,6 +550,10 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
     // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
     profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
+    // Kimlik listesi denetlenmiyor (sonraki sürümün rozeti silinmesin); yalnız biçim ve sayı.
+    sergilenenRozetler: Array.isArray(birlesik.sergilenenRozetler)
+      ? [...new Set(birlesik.sergilenenRozetler.filter((x): x is string => typeof x === 'string'))].slice(0, VITRIN_EN_COK)
+      : [],
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,

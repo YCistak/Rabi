@@ -441,6 +441,12 @@ export type Ayarlar = {
    * seçilmediyse `null` (harf dairesi). Arkadaşlara haftalık özetle gider.
    */
   profilResmi: string | null
+  /**
+   * Sayfam'daki hesap kartında sergilenen rozetler (kullanıcı istedi,
+   * 2026-12-18): kazanılmış rozet kimlikleri, en çok `VITRIN_EN_COK`, seçim sırasıyla.
+   * Yalnız bu cihazda görünür; arkadaşlara gitmez.
+   */
+  sergilenenRozetler: string[]
   /** Mini oyunlarda doğru/yanlış/bitiş ses efektleri. */
   oyunSesi: boolean
   /** Eski "Mini oyun müziği" anahtarı. Müzik kaldırıldı; alan yedek uyumluluğu için duruyor, okunmuyor. */
