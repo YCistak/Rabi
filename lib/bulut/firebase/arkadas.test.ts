@@ -127,16 +127,11 @@ describe('geçici ret netleri oturum boyunca düşürmez', () => {
   })
 })
 
-describe('davet alanlarının DTO\'su', () => {
+describe('eski sürümün davet alanları', () => {
   const zaman = (ms: number) => ({ toMillis: () => ms })
-  it('profil: olusturma ve davet eden varsa okunur, eski profilde yok', () => {
-    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5) })).toEqual({ uid: 'u', kullaniciAdi: 'a', kod: 'K', adDegisim: 5 })
-    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5), olusturma: zaman(3), davet_eden: 'X' })).toMatchObject({ olusturma: 3, davetEden: 'X' })
-  })
-  it('bağ ve istek: yalnız davet === true işaret sayılır', () => {
-    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
-    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: 'evet' })).not.toHaveProperty('davet')
-    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
-    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1) })).not.toHaveProperty('davet')
+  it('okunur ama kayda geçmez (davet artık linkle sayılıyor)', () => {
+    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5), olusturma: zaman(3), davet_eden: 'X' })).toEqual({ uid: 'u', kullaniciAdi: 'a', kod: 'K', adDegisim: 5 })
+    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: true })).toEqual({ uid: 'n', kullaniciAdi: 'nur', zaman: 1 })
+    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1), davet: true })).toEqual({ uid: 'n', kullaniciAdi: 'nur', zaman: 1 })
   })
 })

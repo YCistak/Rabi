@@ -6,12 +6,15 @@ import type { SosyalSayac } from './rozetler'
 import { davetResmiAcikMi } from './davet-odulu'
 
 /**
- * Arkadaş ve kabul edilmiş davet sayısı — başarımların sosyal ölçüsü.
+ * Arkadaş sayısı ve davet linkini açan kişi sayısı — başarımların sosyal ölçüsü.
  *
- * Kaynak buluttaki arkadaş listesi (`useArkadas` her liste gelişinde yazar);
- * başarım denetimi `AppShell`de ve liste orada yok, bu yüzden son bilinen
- * sayı cihazda tutulur. Rozet kalıcı olduğu için sayının sonradan düşmesi
- * (arkadaş çıkarma) kazanılmışı geri almaz.
+ * İki ayrı kaynak: arkadaş sayısı buluttaki listeden (`useArkadas`), davet
+ * sayısı link sitesinden (`lib/davet-sayisi.ts`). Başarım denetimi `AppShell`de
+ * ve ikisi de orada yok, bu yüzden son bilinen sayılar cihazda tutulur. Rozet
+ * kalıcı olduğu için sayının sonradan düşmesi kazanılmışı geri almaz.
+ *
+ * Kayıttaki alan `linkAcilis`: eski `davet` alanı arkadaş koduyla sayılmıştı,
+ * yeni eşiklere karışmasın diye okunmaz.
  */
 
 const BOS: SosyalSayac = { arkadas: 0, davet: 0 }
@@ -22,25 +25,24 @@ const sayi = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >
 export function sosyalSayaciCoz(ham: unknown): SosyalSayac {
   if (typeof ham !== 'object' || ham === null) return BOS
   const h = ham as Record<string, unknown>
-  return { arkadas: sayi(h.arkadas), davet: sayi(h.davet) }
+  return { arkadas: sayi(h.arkadas), davet: sayi(h.linkAcilis) }
 }
 
 export function sosyalSayaciOku(): SosyalSayac {
   return sosyalSayaciCoz(depo.oku<unknown>(ANAHTARLAR.sosyalSayac, null))
 }
 
-/** Arkadaş listesinden: kaç arkadaş, kaçı benim davetimle geldi. */
-export function sosyalSayaciHesapla(liste: readonly { davet?: boolean }[]): SosyalSayac {
-  return { arkadas: liste.length, davet: liste.filter((a) => a.davet === true).length }
-}
-
 /** Değiştiyse yazar ve `useSosyalSayac` kullananlara haber verir. */
-export function sosyalSayaciYaz(s: SosyalSayac): void {
+function yaz(degisen: Partial<SosyalSayac>): void {
   const eski = sosyalSayaciOku()
+  const s = { ...eski, ...degisen }
   if (eski.arkadas === s.arkadas && eski.davet === s.davet) return
-  depo.yaz(ANAHTARLAR.sosyalSayac, s)
+  depo.yaz(ANAHTARLAR.sosyalSayac, { arkadas: s.arkadas, linkAcilis: s.davet })
   for (const fn of dinleyiciler) fn(s)
 }
+
+export const arkadasSayisiniYaz = (arkadas: number): void => yaz({ arkadas })
+export const davetSayisiniYaz = (davet: number): void => yaz({ davet })
 
 export function useSosyalSayac(): SosyalSayac {
   const [s, setS] = useState<SosyalSayac>(BOS)

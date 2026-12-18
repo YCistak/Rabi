@@ -18,7 +18,7 @@ export function firebaseIstekleriDinle(uid: string, fn: (istekler: GelenIstek[] 
       for (const d of s.docs) {
         const v = d.data()
         if (typeof v.gonderen_adi !== 'string' || v.gonderen_adi === '' || !(v.olusturma instanceof Timestamp)) continue
-        liste.push({ uid: d.id, kullaniciAdi: v.gonderen_adi, zaman: v.olusturma.toMillis(), ...(v.davet === true ? { davet: true } : {}) })
+        liste.push({ uid: d.id, kullaniciAdi: v.gonderen_adi, zaman: v.olusturma.toMillis() })
       }
       fn(liste)
     },

@@ -360,7 +360,10 @@ describe('hesap silme (gerçek istemci kodu, emülatörde)', () => {
     istemci.db = hesap('A').firestore()
     const s = firebaseArkadasOlustur('A', () => true)
     expect(await s.kullaniciAdiKoy('yeni_ad')).toMatchObject({ tamam: false })
-    expect(await s.kullaniciAdiKoy('yeni_ad', true)).toMatchObject({ tamam: true, deger: { kullaniciAdi: 'yeni_ad', davetEden: 'X' } })
+    expect(await s.kullaniciAdiKoy('yeni_ad', true)).toMatchObject({ tamam: true, deger: { kullaniciAdi: 'yeni_ad' } })
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      expect((await getDoc(doc(c.firestore(), 'kullanicilar', 'A'))).get('davet_eden')).toBe('X')
+    })
   })
 })
 
