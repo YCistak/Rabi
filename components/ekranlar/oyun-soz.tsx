@@ -27,7 +27,7 @@ import {
   tekAkis,
   type SoruAkisi,
 } from '@/lib/oyunlar/ritim'
-import { modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
+import { modKayitliMi, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { useTurSayaci } from '@/lib/oyunlar/tur-sayaci'
 import { useEtkinMod, useUyarlananZorluk } from '@/components/tur-ayari-baglami'
 import type { BildirimKolu } from '@/components/hata-bildir'
@@ -342,6 +342,7 @@ export function SozOyunuEkrani({
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
+    turSuresi: oyunaOzelTurSuresi('soz', gecerliMod),
     turNo,
     yanlisSayisi: yanlisSayisi(cevaplar),
     onTurBitti: turSuresiDoldu,

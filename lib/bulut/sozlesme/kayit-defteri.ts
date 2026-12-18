@@ -147,6 +147,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   notlar: { bulutaGider: true, semaSurumu: 1, bicim: 'liste', tarih: alan('gun'), geriYuklemedeBirlestir: listeBirlesimi() },
   tanitimGizli: gitmez(CIHAZA_OZGU),
   oyunModu: gitmez(CIHAZA_OZGU),
+  dilbilgisiTurboKayitlari: gitmez(CIHAZA_OZGU),
   ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: bulutKazanir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),

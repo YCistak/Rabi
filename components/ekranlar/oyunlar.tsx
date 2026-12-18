@@ -17,6 +17,7 @@ import {
   dersinOyunlari,
   doluDersler,
   istatistikAl,
+  oyunBul,
   type BolumId,
   type BolumTanimi,
   type DersId,
@@ -65,7 +66,8 @@ import { AntlasmaOyunuEkrani } from '@/components/ekranlar/oyun-antlasma'
 import { KavramOyunuEkrani } from '@/components/ekranlar/oyun-kavram'
 import { AnlatimOyunuEkrani } from '@/components/ekranlar/oyun-anlatim'
 import { KokluOyunuEkrani } from '@/components/ekranlar/oyun-koklu'
-import { BiyolojiOyunuEkrani } from '@/components/ekranlar/oyun-biyoloji'
+import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
+import { CoktanSecmeliOyunEkrani } from '@/components/ekranlar/oyun-biyoloji'
 import { HucreOyunuEkrani } from '@/components/ekranlar/oyun-hucre'
 import { SiralaOyunuEkrani } from '@/components/ekranlar/oyun-sirala'
 import { TuzakOyunuEkrani } from '@/components/ekranlar/oyun-tuzak'
@@ -108,6 +110,9 @@ type Aile = { zemin: string; yazi: string; ok: string }
 const BASLIK_SATIRLARI: Record<OyunId, [string, string]> = {
   yazim: ['Yazım', 'Kuralları'],
   noktalama: ['Noktalama', 'İşaretleri'],
+  'cumle-turleri': ['Cümle', 'Türleri'],
+  fiiller: ['Fiiller', ''],
+  'isim-soylu': ['İsim Soylu', 'Sözcükler'],
   ses: ['Ses', 'Olayları'],
   oge: ['Cümlenin', 'Ögeleri'],
   soz: ['Deyimler ve', 'Atasözleri'],
@@ -196,7 +201,13 @@ export function OyunlarEkrani({
     anahtar açıklamasında. Oyun başına başlangıç zorluğu da burada saklanıyordu;
     seçim kalkınca anahtarı `ESKI_ANAHTARLAR`a taşındı.
   */
-  const [mod, setMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  const [ortakMod, setOrtakMod] = useYerelDepo<OyunModu>(ANAHTARLAR.oyunModu, VARSAYILAN_MOD)
+  // Türkçe oyunları her açılışta Rahat başlar; manuel seçim diğer dersleri etkilemez.
+  const [turkceMod, setTurkceMod] = useState<OyunModu>('rahat')
+  const turkceOyunu = acikOyun !== null && oyunBul(acikOyun).ders === 'turkce'
+  const mod = turkceOyunu ? turkceMod : ortakMod
+  const setMod = turkceOyunu ? setTurkceMod : setOrtakMod
+  const [turboKayitlari, setTurboKayitlari] = useYerelDepo<OyunKayitlari>(ANAHTARLAR.dilbilgisiTurboKayitlari, {})
 
   /*
     Ana sayfadan gelen ders isteği bir kez tüketiliyor.
@@ -287,7 +298,8 @@ export function OyunlarEkrani({
     */
     if (!modKayitliMi(etkinMod(bankaTuru !== null, mod)) || yarim) return
 
-    setKayitlar((onceki) => ({
+    const setTurKayitlari = dilbilgisiOyunuMu(id) && mod === 'turbo' ? setTurboKayitlari : setKayitlar
+    setTurKayitlari((onceki) => ({
       ...onceki,
       [id]: istatistigiGuncelle(onceki[id], ozet, bugun()),
     }))
@@ -544,6 +556,7 @@ export function OyunlarEkrani({
                     // yüklenseydi ilk cevabın sesi geç gelirdi. Dokunma aynı
                     // zamanda AudioContext'i açan kullanıcı etkileşimi oluyor.
                     sesleriHazirla(sesAcik)
+                    if (kart.oyun.ders === 'turkce') setTurkceMod('rahat')
                     setSecilenOyun(kart.oyun.id)
                   }}
                 />
@@ -733,11 +746,11 @@ export function OyunlarEkrani({
           onCik={oyunuKapat}
         />
       )}
-      {/* İki biyoloji çoktan seçmelisi aynı ekranı paylaşıyor; farkları havuz. */}
-      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma') && (
-        <BiyolojiOyunuEkrani
+      {/* Biyoloji ve dil bilgisi oyunları aynı çoktan seçmeli akışı paylaşır. */}
+      {(acikOyun === 'ortak' || acikOyun === 'siniflandirma' || dilbilgisiOyunuMu(acikOyun)) && (
+        <CoktanSecmeliOyunEkrani
           oyunId={acikOyun}
-          istatistik={istatistikAl(kayitlar, acikOyun)}
+          istatistik={istatistikAl(dilbilgisiOyunuMu(acikOyun) && mod === 'turbo' ? turboKayitlari : kayitlar, acikOyun)}
           sesAcik={sesAcik}
           bankaSorulari={bankaSorulari}
           onTurBitti={(ozet, cevaplar, saniye, yarim) => turBitti(acikOyun, ozet, cevaplar, saniye, yarim)}

@@ -65,6 +65,7 @@ export const REKOR_EN_SAYI = 3
 export const OYUN_KIMLIKLERI_KURAL = [
   'yazim', 'noktalama', 'islem', 'edebiyat', 'ses', 'oge', 'soz', 'bolunme', 'aci', 'ucgen',
   'harita', 'iklim', 'izohips', 'antlasma', 'kavram', 'anlatim', 'koklu', 'ortak',
+  'cumle-turleri', 'fiiller', 'isim-soylu',
   'siniflandirma', 'hucre', 'sirala', 'tuzak', 'periyodik', 'formul', 'tepkime', 'trigonometri',
 ] as const
 
