@@ -36,8 +36,10 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   hesap kartı (seri, rozet), "Son 5 hafta" takvimi, "Denemelerim", Arkadaşlar / Haftalık
   sıralama, Ayarlar. Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak
   kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
-  - Takvim (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin kendi beş
-    haftasına göre. Deneme günü ters renk ve netiyle; aynı gün ikiyse son girilen.
+  - Çalışma Takvimi (`lib/calisma-takvimi.ts`): pazartesi başlayan 35 gün, ton öğrencinin
+    kendi beş haftasına göre. Deneme, günün çalışma rengini kapatmaz; baklava işareti
+    ve netiyle ayrılır (aynı gün ikiyse son girilen). Bugün nokta, seçili gün çerçeve
+    ile gösterilir. Gelecekteki gün seçilmez ve yoğunluğu etkilemez.
   - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
   - Sayılar sıralamanın özetinden (`haftalikOzetHesapla`), ayrı toplam yazılmaz. Önceki dört

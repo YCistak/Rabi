@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowDown, ArrowUp, ChevronRight, List, Plus, Timer } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarDays, ChevronRight, List, Plus, Timer } from 'lucide-react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Buton, Kart } from '@/components/ui'
 import {
@@ -28,7 +28,7 @@ const OKLAR: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -
 
 const gunAdi = (iso: string) => `${gunAyYaz(iso)} ${GUN_ADLARI[gunSirasi(iso)]}`
 
-/** Son beş haftanın günleri; güne dokununca o günün sorusu ve süresi altta. */
+/** Son beş haftanın yoğunluğu ve seçili günün ayrıntısı. */
 export function CalismaTakvimi({
   gunler,
   bugunIso,
@@ -41,12 +41,18 @@ export function CalismaTakvimi({
   /** Verilirse karta (güne basmayan her yere) dokununca tüm zamanlar açılır. */
   onTumZamanlar?: () => void
 }) {
-  const [seciliIso, setSeciliIso] = useState(bugunIso)
+  const [secim, setSecim] = useState(bugunIso)
   const izgara = useRef<HTMLDivElement>(null)
-  const tonlar = gunTonlari(gunler)
-  const calisilan = gunler.filter(calisildiMi).length
-  const secili = gunler.find((g) => g.iso === seciliIso)!
+  const gecmis = gunler.filter((g) => !g.gelecek)
+  const tonlar = gunTonlari(gecmis)
+  const calisilan = gecmis.filter(calisildiMi).length
+  // Gece yarısında aralık değiştiğinde seçili gün dışarı düşebilir.
+  const secili = gecmis.find((g) => g.iso === secim) ?? gecmis.at(-1)
+  if (!secili) return null
+  const seciliIso = secili.iso
   const seciliDeneme = denemeler.get(seciliIso)
+  const aralik = `${kisaTarih(gunler[0]!.iso, bugunIso)} – ${kisaTarih(bugunIso, bugunIso)}`
+  const denemeVar = gecmis.some((g) => denemeler.has(g.iso))
 
   // Takvim tek Tab durağı; günler arasında oklarla gezilir (35 durak olurdu).
   const okla = (e: KeyboardEvent) => {
@@ -56,67 +62,79 @@ export function CalismaTakvimi({
     const hedef = gunler.findIndex((g) => g.iso === seciliIso) + adim
     const gun = gunler[hedef]
     if (!gun || gun.gelecek) return
-    setSeciliIso(gun.iso)
+    setSecim(gun.iso)
     izgara.current?.querySelectorAll('button')[hedef]?.focus()
   }
 
   return (
-    <section>
-      <div className="mb-2.5 flex items-baseline justify-between px-1">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="text-[17px] font-extrabold whitespace-nowrap">Son 5 hafta</h2>
-          {calisilan > 0 && <span className="rakam truncate text-[13px] font-bold text-muted-foreground">{calisilan} gün çalıştın</span>}
-        </div>
-        {onTumZamanlar && (
-          <button
-            type="button"
-            onClick={onTumZamanlar}
-            className="-my-3 -mr-1 ml-auto flex shrink-0 items-center gap-0.5 px-1 py-3 text-sm font-extrabold text-primary active:opacity-70"
-          >
-            Tüm zamanlar
-            <ChevronRight size={16} strokeWidth={2.6} aria-hidden />
-          </button>
-        )}
-      </div>
+    <section aria-label="Çalışma Takvimi">
       <Kart
-        className="rounded-[22px] px-3.5 pt-3.5 pb-0"
-        // Güne (düğmeye) basış yalnız günü seçer; kartın geri kalanı tüm zamanları açar.
-        // Klavye ve ekran okuyucu için ayrıca yukarıdaki "Tüm zamanlar" düğmesi var.
-        onClick={onTumZamanlar ? (e) => { if (!(e.target as HTMLElement).closest('button')) onTumZamanlar() } : undefined}
+        className="rounded-[24px] p-3.5 tablet:p-4"
+        // Güne basış yalnız günü seçer; kartın geri kalanı tüm zamanları açar.
+        onClick={onTumZamanlar ? (e) => { if (!(e.target as Element).closest('button')) onTumZamanlar() } : undefined}
       >
-        <div className="grid grid-cols-7 gap-1 text-center text-[12.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
-          {GUN_KISA.map((g) => (
-            <span key={g}>{g}</span>
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-primary-soft text-primary" aria-hidden>
+            <CalendarDays size={21} strokeWidth={2.2} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[17px] leading-tight font-extrabold tracking-tight">Çalışma Takvimi</h2>
+            <p className="rakam mt-0.5 text-[11px] leading-tight font-bold text-muted-foreground">{aralik}</p>
+          </div>
+          {onTumZamanlar && (
+            <button
+              type="button"
+              onClick={onTumZamanlar}
+              className="flex min-h-11 shrink-0 items-center gap-px rounded-xl pl-1.5 text-[11.5px] font-extrabold text-primary outline-none active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+            >
+              Tüm zamanlar
+              <ChevronRight size={14} strokeWidth={2.6} aria-hidden />
+            </button>
+          )}
         </div>
-        <div ref={izgara} role="group" aria-label="Son 5 haftanın günleri" onKeyDown={okla} className="mt-1.5 grid grid-cols-7 gap-1">
+
+        <div className="mt-4 mb-2 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-extrabold tracking-wide text-muted-foreground">SON 5 HAFTA</span>
+          <span className="rakam rounded-full bg-primary-soft px-2.5 py-1 text-[11px] leading-none font-extrabold text-primary">
+            {calisilan} gün çalıştın
+          </span>
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
+          {GUN_KISA.map((g) => <span key={g}>{g}</span>)}
+        </div>
+        <div ref={izgara} role="group" aria-label="Son 5 haftanın günleri" onKeyDown={okla} className="mt-1 grid grid-cols-7 gap-1">
           {gunler.map((g, i) => {
-            const deneme = denemeler.get(g.iso)
+            const deneme = !g.gelecek && denemeler.get(g.iso)
             const aktif = g.iso === seciliIso
+            const bugun = g.iso === bugunIso
             return (
               <button
                 key={g.iso}
                 type="button"
                 disabled={g.gelecek}
                 aria-pressed={aktif}
-                aria-current={g.iso === bugunIso ? 'date' : undefined}
+                aria-current={bugun ? 'date' : undefined}
                 aria-label={
                   g.gelecek
                     ? gunAdi(g.iso)
                     : `${gunAdi(g.iso)}, ${tamYaz(g.soru)} soru, ${dakikaYaz(g.sure)}${deneme ? `, ${deneme.tur} ${netKisa(deneme.net)} net` : ''}`
                 }
                 tabIndex={aktif ? 0 : -1}
-                onClick={() => setSeciliIso(g.iso)}
+                onClick={() => setSecim(g.iso)}
                 className={cn(
-                  'rakam flex h-[46px] min-w-0 flex-col items-center justify-center rounded-[12px] text-[13.5px] leading-[15px] font-bold outline-none',
-                  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
-                  g.gelecek ? 'text-muted-foreground' : deneme ? 'bg-ters text-ters-yazi' : TON_SINIFI[tonlar[i]!],
-                  aktif && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
+                  'rakam relative flex h-11 min-w-0 flex-col items-center justify-center rounded-[10px] border border-transparent text-[13px] leading-none font-extrabold outline-none',
+                  'enabled:active:scale-[.94] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+                  g.gelecek
+                    ? 'border-dashed border-border text-muted-foreground opacity-60'
+                    : TON_SINIFI[tonlar[i] ?? 0],
+                  aktif && 'border-primary ring-1 ring-inset ring-primary',
                 )}
               >
-                <span className={cn(deneme && !g.gelecek && 'text-[11.5px]')}>{tariheCevir(g.iso).getDate()}</span>
-                {deneme && !g.gelecek && (
-                  <span className={cn('leading-[17px] font-black tracking-tight', netKisa(deneme.net).length > 5 && 'text-[11.5px]')}>
+                {bugun && <span aria-hidden className="absolute top-1 right-1 size-1 rounded-full bg-current" />}
+                <span className={deneme ? 'text-[10px]' : undefined}>{tariheCevir(g.iso).getDate()}</span>
+                {deneme && (
+                  <span className="mt-0.5 max-w-full truncate px-0.5 text-[10px] leading-[13px] font-black tracking-tight">
+                    <span className="mr-0.5 inline-block size-[5px] rotate-45 rounded-[1px] bg-current" aria-hidden />
                     {netKisa(deneme.net)}
                   </span>
                 )}
@@ -124,34 +142,40 @@ export function CalismaTakvimi({
             )
           })}
         </div>
-        <div className="mt-3 flex items-center gap-1 text-[13.5px] leading-[18px] font-bold text-muted-foreground" aria-hidden>
-          <span className="mr-[3px]">Az soru</span>
-          <span className="size-3.5 rounded bg-(--takvim-1)" />
-          <span className="size-3.5 rounded bg-(--takvim-2)" />
-          <span className="size-3.5 rounded bg-(--takvim-3)" />
-          <span className="ml-[3px]">Çok</span>
-          {gunler.some((g) => !g.gelecek && denemeler.has(g.iso)) && (
-            <>
-              <span className="ml-auto size-3.5 rounded bg-ters" />
-              <span className="ml-[3px]">Deneme neti</span>
-            </>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[10.5px] leading-4 font-bold text-muted-foreground" role="group" aria-label="Yoğunluk göstergesi">
+          <span>Az soru</span>
+          {TON_SINIFI.map((ton) => <span key={ton} aria-hidden className={cn('size-2.5 rounded-[3px]', ton)} />)}
+          <span>Çok</span>
+          {denemeVar && (
+            <span className="ml-auto inline-flex items-center gap-1.5">
+              <span className="size-[6px] rotate-45 rounded-[1px] bg-current" aria-hidden />
+              Deneme neti
+            </span>
           )}
         </div>
-        <div className="mt-3.5 flex min-h-[52px] flex-wrap items-center justify-between gap-x-3 border-t border-border py-2">
-          <span className="text-[13.5px] leading-[18px] font-bold text-muted-foreground">
-            {gunAdi(seciliIso)}
-            {seciliDeneme && ` · ${seciliDeneme.tur}`}
-          </span>
-          <span className="rakam ml-auto flex gap-3.5 text-[15px] font-extrabold whitespace-nowrap">
-            <span className="flex items-center gap-[7px]">
-              <List size={18} strokeWidth={2.2} className="text-primary" aria-hidden />
+
+        <div className="mt-3 rounded-[15px] bg-primary-soft px-3 py-2.5" aria-live="polite">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+            <p className="text-[12px] leading-4 font-extrabold text-primary">
+              {seciliIso === bugunIso && 'Bugün · '}{gunAdi(seciliIso)}
+            </p>
+            {seciliDeneme && (
+              <span className="rakam text-[11px] font-bold text-primary">
+                {seciliDeneme.tur} · {netKisa(seciliDeneme.net)} net
+              </span>
+            )}
+          </div>
+          <div className="rakam mt-1.5 grid grid-cols-2 gap-2 border-t border-primary/20 pt-1.5 text-[13px] font-extrabold">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <List size={15} strokeWidth={2.2} className="shrink-0 text-primary" aria-hidden />
               {tamYaz(secili.soru)} soru
             </span>
-            <span className="flex items-center gap-[7px]">
-              <Timer size={18} strokeWidth={2.2} className="text-primary" aria-hidden />
+            <span className="flex min-w-0 items-center gap-1.5 border-l border-primary/20 pl-2">
+              <Timer size={15} strokeWidth={2.2} className="shrink-0 text-primary" aria-hidden />
               {dakikaYaz(secili.sure)}
             </span>
-          </span>
+          </div>
         </div>
       </Kart>
     </section>
