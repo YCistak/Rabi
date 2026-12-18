@@ -6,7 +6,9 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
+  getDocsFromServer,
   query,
   serverTimestamp,
   setDoc,
@@ -44,8 +46,10 @@ import {
 } from '../sozlesme/arkadas-yollar'
 import { denemelerOku, denemelerYaz, gunlerOku, gunlerYaz } from '../sozlesme/arkadas-dto'
 import { KULLANICILAR_KOLEKSIYONU } from '../sozlesme/yollar'
+import { kapidanYaz } from '../silme-kapisi'
 import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
+import { silmeAdimi } from './silme-adimi'
 import { profilResmiBicimiGecerli } from '../../profil-resmi'
 import { davetPenceresiAcikMi } from '../../davet-odulu'
 
@@ -498,7 +502,7 @@ class FirestoreArkadas implements ArkadasServisi {
     if (!m.tamam) return m
     if (!m.deger) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
     const ad = m.deger.kullaniciAdi
-    return sarmala(async () => {
+    return kapidanYaz(this.uid, () => sarmala(async () => {
       const ref = doc(this.db(), OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU, o.haftaKodu)
       const eskiBelge = await getDoc(ref)
       let eski: OzetGirdisi | null = null
@@ -514,7 +518,7 @@ class FirestoreArkadas implements ArkadasServisi {
           guncelleme: serverTimestamp(),
         })
       await alanDurerekYaz(birlesik, yaz, this.reddedilen)
-    })
+    }))
   }
 
   siralamaOku(haftaKodu: string, uidler: string[]): Promise<Sonuc<HaftalikOzet[]>> {
@@ -544,18 +548,19 @@ class FirestoreArkadas implements ArkadasServisi {
         for (let i = 0; i < refler.length; i += 400) {
           const b = writeBatch(db)
           for (const r of refler.slice(i, i + 400)) b.delete(r)
-          await b.commit()
+          await silmeAdimi(b.commit())
         }
       }
-      const profil = await getDoc(this.profilRef())
-      const ozetler = await getDocs(collection(db, OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU))
+      // Okumalar sunucudan: bağlantı yokken boş önbellek "silinecek bir şey yok" sanılmasın.
+      const profil = await silmeAdimi(getDocFromServer(this.profilRef()))
+      const ozetler = await silmeAdimi(getDocsFromServer(collection(db, OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU)))
       await sil(ozetler.docs.map((d) => d.ref))
       // Karşı taraftaki bağ da silinir (iki taraf da silebilir).
-      const arkadaslar = await getDocs(collection(db, ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      const arkadaslar = await silmeAdimi(getDocsFromServer(collection(db, ARKADASLAR_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU)))
       await sil([...arkadaslar.docs.map((d) => d.ref), ...arkadaslar.docs.map((d) => this.listeRef(ARKADASLAR_KOLEKSIYONU, d.id, this.uid))])
-      const engeller = await getDocs(collection(db, ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU))
+      const engeller = await silmeAdimi(getDocsFromServer(collection(db, ENGELLER_KOLEKSIYONU, this.uid, LISTE_KOLEKSIYONU)))
       await sil(engeller.docs.map((d) => d.ref))
-      const gelen = await getDocs(collection(db, ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU))
+      const gelen = await silmeAdimi(getDocsFromServer(collection(db, ISTEKLER_KOLEKSIYONU, this.uid, GELEN_KOLEKSIYONU)))
       await sil(gelen.docs.map((d) => d.ref))
       if (profil.exists()) {
         const p = profilDto(this.uid, profil.data())
@@ -564,7 +569,7 @@ class FirestoreArkadas implements ArkadasServisi {
         // yayımlanmamışsa bu adım sessizce atlanır (hesap silme engellenmez).
         if (p) {
           try {
-            const giden = await getDocs(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi)))
+            const giden = await silmeAdimi(getDocsFromServer(query(collectionGroup(db, GELEN_KOLEKSIYONU), where('gonderen_adi', '==', p.kullaniciAdi))))
             await sil(giden.docs.filter((d) => d.id === this.uid).map((d) => d.ref))
           } catch {
             // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
