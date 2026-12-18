@@ -1,11 +1,6 @@
 'use client'
 
 import { KatalogSimgesi } from '@/components/katalog-simgesi'
-import { Atom, Languages } from 'lucide-react'
-import { KONU_DERSLERI, type KonuDersId } from '@/lib/konu'
-import { haritaDersOyunlari } from '@/lib/oyunlar/harita/index'
-import type { HaritaOyunu } from '@/lib/oyunlar/harita/tip'
-import { HaritaMiniOyun } from '@/components/ekranlar/harita-mini-oyun'
 
 import { useEffect, useMemo, useState } from 'react'
 import type {
@@ -17,9 +12,10 @@ import {
   bolumBul,
   bolumsuzOyunlar,
   bolumunOyunlari,
+  dersBul,
   dersinBolumleri,
   dersinOyunlari,
-  DERSLER,
+  doluDersler,
   istatistikAl,
   oyunBul,
   type BolumId,
@@ -96,20 +92,13 @@ import { izgaraSutunu, useYerlesim } from '@/lib/yerlesim'
  * olan Türkçe burada da hardal. Sınıflar Tailwind'in taramasına takılsın
  * diye tam yazılı.
  */
-const AILE: Record<KonuDersId, Aile> = {
+const AILE: Record<DersId, Aile> = {
   turkce: { zemin: 'bg-konu-turkce', yazi: 'text-konu-turkce-koyu', ok: 'bg-konu-turkce-ok' },
   matematik: { zemin: 'bg-konu-matematik', yazi: 'text-konu-matematik-koyu', ok: 'bg-konu-matematik-ok' },
   cografya: { zemin: 'bg-konu-cografya', yazi: 'text-konu-cografya-koyu', ok: 'bg-konu-cografya-ok' },
   tarih: { zemin: 'bg-konu-tarih', yazi: 'text-konu-tarih-koyu', ok: 'bg-konu-tarih-ok' },
   biyoloji: { zemin: 'bg-konu-biyoloji', yazi: 'text-konu-biyoloji-koyu', ok: 'bg-konu-biyoloji-ok' },
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu', ok: 'bg-konu-kimya-ok' },
-  fizik: { zemin: 'bg-konu-fizik', yazi: 'text-konu-fizik-koyu', ok: 'bg-konu-fizik-ok' },
-  ingilizce: { zemin: 'bg-konu-ingilizce', yazi: 'text-konu-ingilizce-koyu', ok: 'bg-konu-ingilizce-ok' },
-}
-
-const HARITA_OYUN_SIMGELERI: Record<KonuDersId, string> = {
-  turkce: '✍️', matematik: '🧮', cografya: '🗺️', tarih: '🏛️',
-  biyoloji: '🧬', kimya: '🧪', fizik: '📐', ingilizce: '💬',
 }
 
 /** Ders ızgarasındaki tek hücre: ya bir oyun ya da bir bölüm kapağı. */
@@ -191,7 +180,7 @@ export function OyunlarEkrani({
   onGenelTestTuruBitti: (dogrular: string[], yarim: boolean) => void
   /** Ana sayfadaki ders kutucuğundan gelen ders; sekme onunla açılıyor. */
   acilacakDers: DersId | null
-  /** Haritadaki müfredat konusundan, katalog ekranını göstermeden açılan eski oyun. */
+  /** Harita, katalog ekranını göstermeden mevcut Köklü Sayılar oyununu açar. */
   haritadanOyun?: { oyun: OyunId; kapat: () => void }
   /** Ders açıldı — istek tüketildi, ikinci çizimde yeniden açılmasın. */
   onDersAcildi: () => void
@@ -202,11 +191,7 @@ export function OyunlarEkrani({
 }) {
   const [secilenOyun, setSecilenOyun] = useState<OyunId | null>(null)
   /** Açık kategori; null ise ders ızgarası görünüyor. */
-  const [secilenDers, setSecilenDers] = useState<KonuDersId | null>(null)
-  const [haritaOyunu, setHaritaOyunu] = useState<HaritaOyunu | null>(null)
-  const eskiDers = DERSLER.find((d) => d.id === secilenDers)
-  const haritaOyunlari = secilenDers === null ? [] : haritaDersOyunlari(secilenDers)
-  const tumDersler = [...DERSLER, ...KONU_DERSLERI.filter((d) => !DERSLER.some((eski) => eski.id === d.id))]
+  const [secilenDers, setSecilenDers] = useState<DersId | null>(null)
   /** Açık bölüm; null ise dersin kendi ızgarası görünüyor. */
   const [secilenBolum, setSecilenBolum] = useState<BolumId | null>(null)
   const acikOyun = bankaTuru?.oyun ?? haritadanOyun?.oyun ?? secilenOyun
@@ -394,13 +379,13 @@ export function OyunlarEkrani({
    * Bölümün içindeyken yalnızca o bölümün oyunları listeleniyor.
    */
   const kartlar: Kart[] =
-    !eskiDers
+    secilenDers === null
       ? []
       : secilenBolum !== null
         ? bolumunOyunlari(secilenBolum).map((oyun) => ({ tip: 'oyun' as const, oyun }))
         : [
-            ...bolumsuzOyunlar(eskiDers.id).map((oyun) => ({ tip: 'oyun' as const, oyun })),
-            ...dersinBolumleri(eskiDers.id).map((bolum) => ({ tip: 'bolum' as const, bolum })),
+            ...bolumsuzOyunlar(secilenDers).map((oyun) => ({ tip: 'oyun' as const, oyun })),
+            ...dersinBolumleri(secilenDers).map((bolum) => ({ tip: 'bolum' as const, bolum })),
           ]
 
   /*
@@ -464,10 +449,9 @@ export function OyunlarEkrani({
 
           <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
             {tanitimKarti}
-            {tumDersler.map((ders, sira, liste) => {
+            {doluDersler().map((ders, sira, liste) => {
               const aile = AILE[ders.id]
-              const klasik = DERSLER.find((d) => d.id === ders.id)
-              const sayi = (klasik ? dersinOyunlari(klasik.id).length : 0) + haritaDersOyunlari(ders.id).length
+              const oyunlar = dersinOyunlari(ders.id)
               // Tek sayıda ders varsa sonuncusu iki sütunu kaplıyor; yoksa
               // ızgarada yanı boş bir kart kalıyordu.
               const genis = (liste.length + (tanitimKarti ? 1 : 0)) % sutun === 1 && sira === liste.length - 1
@@ -498,7 +482,7 @@ export function OyunlarEkrani({
                     className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-yuzey-saydam text-[21px] leading-none"
                     aria-hidden
                   >
-                    {ders.id === 'fizik' ? <Atom size={21} /> : ders.id === 'ingilizce' ? <Languages size={21} /> : <KatalogSimgesi anahtar={ders.ikon} />}
+                    <KatalogSimgesi anahtar={ders.ikon} />
                   </span>
 
                   <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
@@ -506,7 +490,7 @@ export function OyunlarEkrani({
                       {ders.ad}
                     </span>
                     <span className={cn('mt-1.5 block text-[11.5px] font-bold', aile.yazi)}>
-                      {sayi} oyun
+                      {oyunlar.length} oyun
                     </span>
                   </span>
                 </button>
@@ -535,7 +519,7 @@ export function OyunlarEkrani({
               <GeriSimgesi />
             </button>
             <h2 className="font-display text-lg font-extrabold tracking-tight">
-              {secilenBolum === null ? tumDersler.find((d) => d.id === secilenDers)?.ad : bolumBul(secilenBolum).ad}
+              {secilenBolum === null ? dersBul(secilenDers).ad : bolumBul(secilenBolum).ad}
             </h2>
           </div>
 
@@ -585,25 +569,6 @@ export function OyunlarEkrani({
               )
             })}
           </div>
-          {secilenBolum === null && haritaOyunlari.length > 0 && (
-            <section className={kartlar.length > 0 ? 'mt-5' : undefined} aria-labelledby="harita-oyunlari-baslik">
-              <h3 id="harita-oyunlari-baslik" className="mb-2 px-0.5 font-display text-base font-extrabold">Ders Haritası Oyunları</h3>
-              <div className="grid grid-cols-2 gap-3 tablet:grid-cols-3 yatay:grid-cols-4">
-                {haritaOyunlari.map((oyun, sira, liste) => (
-                  <OyunKartiGorunumu
-                    key={oyun.id}
-                    ikon={<KatalogSimgesi anahtar={HARITA_OYUN_SIMGELERI[oyun.ders]} />}
-                    baslik={[oyun.ad]}
-                    aile={acikAile}
-                    rekor={0}
-                    sira={sira}
-                    genis={liste.length % sutun === 1 && sira === liste.length - 1}
-                    onAc={() => { sesleriHazirla(sesAcik); setHaritaOyunu(oyun) }}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
         </>
       )}
 
@@ -879,7 +844,6 @@ export function OyunlarEkrani({
           onCik={oyunuKapat}
         />
       )}
-      {haritaOyunu && <HaritaMiniOyun oyun={haritaOyunu} sesAcik={sesAcik} onKapat={() => setHaritaOyunu(null)} />}
     </div>
     </TurAyariSaglayici>
     </GenelTestSaglayici>
@@ -966,24 +930,18 @@ function BankaSatiri({
  * (`DemoOyunKarti`): turda gösterilen kart gerçek oyun kartından ayrı
  * yazılınca kart yeniden tasarlandığında turda eski görünüm kalıyordu.
  */
-export function OyunKarti({ oyun, baslik = BASLIK_SATIRLARI[oyun.id], aile = AILE[oyun.ders], ...props }: Omit<
-  React.ComponentProps<typeof OyunKartiGorunumu>, 'ikon' | 'baslik' | 'aile'
-> & { oyun: OyunTanimi; baslik?: readonly [string, string]; aile?: Aile }) {
-  return <OyunKartiGorunumu {...props} ikon={<KatalogSimgesi anahtar={oyun.ikon} />} baslik={baslik} aile={aile} />
-}
-
-function OyunKartiGorunumu({
-  ikon,
-  aile,
+export function OyunKarti({
+  oyun,
+  aile = AILE[oyun.ders],
   rekor,
   genis,
   sira,
   onAc,
-  baslik,
+  baslik = BASLIK_SATIRLARI[oyun.id],
   tanitimHedefi,
 }: {
-  ikon: React.ReactNode
-  aile: Aile
+  oyun: OyunTanimi
+  aile?: Aile
   rekor: number
   /** İki sütunu birden kaplayan yatay hâl. */
   genis: boolean
@@ -991,7 +949,7 @@ function OyunKartiGorunumu({
   sira: number
   onAc: () => void
   /** Kartın iki satırlık başlığı; tanıtım kartı oyunun adını değil kendi adını yazıyor. */
-  baslik: readonly [string, string?]
+  baslik?: readonly [string, string]
   /** Tanıtım rehberinin aydınlattığı hedef (`data-tanitim`). */
   tanitimHedefi?: string
 }) {
@@ -1031,13 +989,14 @@ function OyunKartiGorunumu({
         className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-[15px] bg-yuzey-saydam text-[23px] leading-none"
         aria-hidden
       >
-        {ikon}
+        <KatalogSimgesi anahtar={oyun.ikon} />
       </span>
 
       <span className={cn('min-w-0', genis ? 'flex-1' : 'mt-2.5')}>
         <span className="block font-display text-[16.5px] font-extrabold leading-[1.15] tracking-tight text-foreground">
           {ustSatir}
-          {altSatir && <>{genis ? ' ' : <br />}{altSatir}</>}
+          {genis ? ' ' : <br />}
+          {altSatir}
         </span>
       </span>
 

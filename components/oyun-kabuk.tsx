@@ -5,7 +5,7 @@ import { Check, HelpCircle, SkipForward, Trophy, X } from 'lucide-react'
 import { sureUyarisi } from '@/lib/oyunlar/oyun-sesi'
 import { GeriSayim } from '@/components/oyun-geri-sayim'
 import type { OyunId } from '@/lib/types'
-import { oyunBul } from '@/lib/oyunlar/tanim'
+import { oyunBul, type DersId } from '@/lib/oyunlar/tanim'
 import { sureOrani } from '@/lib/oyunlar/tur'
 import { MODLAR, modKayitliMi, type OyunModu } from '@/lib/oyunlar/mod'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,6 @@ import { Halka, kartGirisi, Onay } from '@/components/ui'
 import { Rabi, type MaskotDurumu } from '@/components/maskot/rabi'
 import { BildirimDugmesi, type BildirimKolu } from '@/components/hata-bildir'
 import type { BankaSorusu } from '@/lib/oyunlar/banka'
-import type { KonuDersId } from '@/lib/konu/tip'
 import { dersVurgusu } from '@/components/ders-renkleri'
 
 /**
@@ -36,7 +35,7 @@ import { dersVurgusu } from '@/components/ders-renkleri'
  * sekmesindeki kart, tur sonu ekranı ve Oyun Bankası aynı üçlüyü kullanıyor.
  */
 const DERS_AILESI: Record<
-  KonuDersId,
+  DersId,
   { zemin: string; yazi: string; dolgu: string; kenar: string; degisken: string }
 > = {
   turkce: {
@@ -74,20 +73,6 @@ const DERS_AILESI: Record<
     kenar: 'border-l-konu-biyoloji-koyu',
     degisken: 'var(--konu-biyoloji-koyu)',
   },
-  fizik: {
-    zemin: 'bg-konu-fizik',
-    yazi: 'text-konu-fizik-koyu',
-    dolgu: 'bg-konu-fizik-dolgu',
-    kenar: 'border-l-konu-fizik-koyu',
-    degisken: 'var(--konu-fizik-koyu)',
-  },
-  ingilizce: {
-    zemin: 'bg-konu-ingilizce',
-    yazi: 'text-konu-ingilizce-koyu',
-    dolgu: 'bg-konu-ingilizce-dolgu',
-    kenar: 'border-l-konu-ingilizce-koyu',
-    degisken: 'var(--konu-ingilizce-koyu)',
-  },
   kimya: {
     zemin: 'bg-konu-kimya',
     yazi: 'text-konu-kimya-koyu',
@@ -96,8 +81,6 @@ const DERS_AILESI: Record<
     degisken: 'var(--konu-kimya-koyu)',
   },
 }
-
-type OyunAileSecimi = { oyunId: OyunId; ders?: never } | { ders: KonuDersId; oyunId?: never }
 
 function oyunAilesi(oyunId: OyunId) {
   return DERS_AILESI[oyunBul(oyunId).ders]
@@ -148,8 +131,6 @@ export type SayacBilgisi = {
    * sütun ise yanlış bilgi olurdu.
    */
   puan?: number
-  gorevSayisi?: number
-  kesintisiz?: boolean
 }
 
 /**
@@ -234,8 +215,6 @@ function useTurEfektleri(sayac: SayacBilgisi | null) {
 
 export function OyunKabugu({
   oyunId,
-  ders,
-  cikisOnayi,
   tanitimBosluk = false,
   tanitimSayacHedefi,
   baslik,
@@ -252,20 +231,17 @@ export function OyunKabugu({
   pas?: PasBilgisi
   tanitimBosluk?: boolean
   tanitimSayacHedefi?: string
-  cikisOnayi?: { acik: boolean; ayarla: (acik: boolean) => void }
+  oyunId: OyunId
   baslik: string
   /** Sonuç ekranında `null` — orada süre ve sayaçların yeri yok. */
   sayac: SayacBilgisi | null
   onCik: () => void
   onYardim: () => void
   children: React.ReactNode
-} & OyunAileSecimi) {
-  const dersId = oyunId === undefined ? ders : oyunBul(oyunId).ders
-  const aile = DERS_AILESI[dersId]
+}) {
+  const aile = oyunAilesi(oyunId)
   const { sarsiliyor, baski } = useTurEfektleri(sayac)
-  const [yerelCikis, setYerelCikis] = useState(false)
-  const cikisSoruluyor = cikisOnayi?.acik ?? yerelCikis
-  const setCikisSoruluyor = cikisOnayi?.ayarla ?? setYerelCikis
+  const [cikisSoruluyor, setCikisSoruluyor] = useState(false)
 
   return (
     <div
@@ -273,7 +249,7 @@ export function OyunKabugu({
         'fixed inset-0 z-50 flex flex-col transition-colors duration-300',
         aile.zemin,
       )}
-      style={dersVurgusu(dersId)}
+      style={dersVurgusu(oyunBul(oyunId).ders)}
     >
       {/*
         Çarpı doğrudan çıkmıyor, önce soruyor: yanlışlıkla dokunulan çarpı
@@ -301,7 +277,7 @@ export function OyunKabugu({
         <div className="flex flex-none items-center gap-2">
           <YuvarlakDugme
             etiket="Oyundan çık"
-            onClick={() => (sayac && !sayac.kesintisiz ? setCikisSoruluyor(true) : onCik())}
+            onClick={() => (sayac ? setCikisSoruluyor(true) : onCik())}
           >
             <X size={17} aria-hidden />
           </YuvarlakDugme>
@@ -322,7 +298,7 @@ export function OyunKabugu({
           <SeriRozeti seri={sayac?.seri ?? 0} gorunur={sayac !== null} />
         </div>
 
-        {sayac && sayac.toplam <= 0 && !sayac.kesintisiz && <ModSeridi mod={sayac.mod} />}
+        {sayac && sayac.toplam <= 0 && <ModSeridi mod={sayac.mod} />}
 
         {sayac && sayac.toplam > 0 && (
           <div data-tanitim={tanitimSayacHedefi}>
@@ -431,13 +407,7 @@ function SayacSeridi({ sayac, pas }: { sayac: SayacBilgisi; pas?: PasBilgisi }) 
         {sayac.puan !== undefined && (
           <Sayac deger={sayac.puan} etiket="Puan" renk="text-primary" />
         )}
-        {sayac.kesintisiz ? (
-          <Sayac deger={sayac.sira} etiket="Soru" />
-        ) : sayac.gorevSayisi === undefined ? (
-          <Sayac deger={sayac.rekor} etiket="Rekor" />
-        ) : (
-          <Sayac deger={`${sayac.sira}/${sayac.gorevSayisi}`} etiket="Soru" />
-        )}
+        <Sayac deger={sayac.rekor} etiket="Rekor" />
       </div>
       {pas && <PasDugmesi pas={pas} />}
     </div>
@@ -573,7 +543,7 @@ function SeriRozeti({ seri, gorunur }: { seri: number; gorunur: boolean }) {
   )
 }
 
-function Sayac({ deger, etiket, renk }: { deger: number | string; etiket: string; renk?: string }) {
+function Sayac({ deger, etiket, renk }: { deger: number; etiket: string; renk?: string }) {
   return (
     <div className="text-center">
       <span
@@ -694,8 +664,6 @@ export function rekorCumlesi(
  */
 export function TurSonu({
   oyunId,
-  ders,
-  pratik = false,
   dogru,
   yanlis,
   enIyiSeri,
@@ -714,7 +682,7 @@ export function TurSonu({
   tanitimHedefi,
 }: {
   tanitimHedefi?: string
-  pratik?: boolean
+  oyunId: OyunId
   dogru: number
   yanlis: number
   enIyiSeri: number
@@ -746,8 +714,8 @@ export function TurSonu({
   onTekrar: () => void
   onCik: () => void
   children?: React.ReactNode
-} & OyunAileSecimi) {
-  const aile = oyunId === undefined ? DERS_AILESI[ders] : oyunAilesi(oyunId)
+}) {
+  const aile = oyunAilesi(oyunId)
   const { dolu, cizgi } = olcekOranlari(dogru, rekor)
   /*
     "Tekrar" turu hemen açmıyor: tanıtımdaki "Başla" gibi önce 3 · 2 · 1
@@ -837,17 +805,15 @@ export function TurSonu({
             <span className="ml-1.5 text-[15px] font-bold text-muted-foreground">doğru</span>
           </b>
 
-          {!pratik && (
-            <span
-              className={cn(
-                'flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-extrabold',
-                yeniRekor ? 'bg-warning-dolu text-white' : 'bg-warning-soft text-warning',
-              )}
-            >
-              <Trophy size={13} aria-hidden />
-              {yeniRekor ? `+${dogru - rekor} rekor` : rekor > 0 ? `Rekor ${rekor}` : 'İlk turun'}
-            </span>
-          )}
+          <span
+            className={cn(
+              'flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-extrabold',
+              yeniRekor ? 'bg-warning-dolu text-white' : 'bg-warning-soft text-warning',
+            )}
+          >
+            <Trophy size={13} aria-hidden />
+            {yeniRekor ? `+${dogru - rekor} rekor` : rekor > 0 ? `Rekor ${rekor}` : 'İlk turun'}
+          </span>
         </div>
 
         <div className="relative mt-3 h-2.5 rounded-full bg-muted">

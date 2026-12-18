@@ -73,10 +73,7 @@ import {
 import { bugun, cn } from '@/lib/utils'
 import { useGeriKatmani } from '@/lib/geri'
 import { Gamepad2 } from 'lucide-react'
-import { HaritaMiniOyun } from '@/components/ekranlar/harita-mini-oyun'
-import { haritaKonuOyunlari } from '@/lib/oyunlar/harita/index'
 import { sesleriHazirla } from '@/lib/oyunlar/oyun-sesi'
-import type { HaritaOyunu } from '@/lib/oyunlar/harita/tip'
 import { Kart, Onay } from '@/components/ui'
 import { TanitimBaglami } from '@/components/tanitim/tanitim-baglami'
 import { Rabi } from '@/components/maskot/rabi'
@@ -340,7 +337,6 @@ export function KonuHaritasiEkrani({
   } | null>(null)
   /** Kilidi açılmak istenen konu — "emin misin" onayı bunu bekliyor. */
   const [kilitOnayi, setKilitOnayi] = useState<Konu | null>(null)
-  const [miniOyun, setMiniOyun] = useState<{ oyun: HaritaOyunu; konuAdi: string } | null>(null)
   /*
     Sınıf ve ders seçimi alttan açılan pencerede (`SecimPenceresi`); üstte
     yalnız seçimi söyleyen tek kart duruyor ki patika ilk ekrandan başlasın.
@@ -616,7 +612,6 @@ export function KonuHaritasiEkrani({
           ilerlemeler={ilerlemeler}
           onKapat={() => setSayfa(null)}
           onKilidiAc={() => setKilitOnayi(sayfa.basamak.konu)}
-          miniOyunlar={haritaKonuOyunlari(secim.ders, sayfa.basamak.konu.id)}
           onKokluOyunuAc={secim.ders === 'matematik' &&
             (sayfa.basamak.konu.id === 'mat9-uslu-koklu' || sayfa.basamak.konu.id === 'mat10-karekok')
               ? () => {
@@ -625,11 +620,6 @@ export function KonuHaritasiEkrani({
                   onKokluOyunuAc()
                 }
               : undefined}
-          onMiniOyun={(oyun) => {
-            sesleriHazirla(sesAcik)
-            setMiniOyun({ oyun, konuAdi: sayfa.basamak.konu.ad })
-            setSayfa(null)
-          }}
           onBasla={() => {
             const { konu, temaAdi } = sayfa.basamak
             setSayfa(null)
@@ -656,7 +646,6 @@ export function KonuHaritasiEkrani({
       />
 
       {sahneKatmani}
-      {miniOyun && <HaritaMiniOyun oyun={miniOyun.oyun} konuAdi={miniOyun.konuAdi} sesAcik={sesAcik} onKapat={() => setMiniOyun(null)} />}
     </div>
   )
 }
@@ -1259,8 +1248,6 @@ function KonuKarti({
   onKapat,
   onKilidiAc,
   onBasla,
-  miniOyunlar,
-  onMiniOyun,
   onKokluOyunuAc,
 }: {
   basamak: Basamak
@@ -1271,8 +1258,6 @@ function KonuKarti({
   onKapat: () => void
   onKilidiAc: () => void
   onBasla: () => void
-  miniOyunlar: readonly HaritaOyunu[]
-  onMiniOyun: (oyun: HaritaOyunu) => void
   onKokluOyunuAc?: () => void
 }) {
   useGeriKatmani(true, onKapat)
@@ -1495,12 +1480,6 @@ function KonuKarti({
               <Gamepad2 size={17} aria-hidden /> Köklü Sayılar
             </button>
           )}
-          {miniOyunlar.map((oyun) => (
-            <button key={oyun.id} type="button" onClick={() => onMiniOyun(oyun)}
-              className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] border border-border bg-muted px-3 py-2 text-sm font-extrabold text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-              <Gamepad2 size={17} aria-hidden /> {oyun.ad}
-            </button>
-          ))}
         </div>
       </div>
     </div>
