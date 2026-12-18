@@ -101,6 +101,11 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
   `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
   (eklentinin peer aralığı 13'ü dışlıyor).
+- **Hesap silme:** Apple girişi her zaman `skipNativeAuth: true`; token iptali REST ile
+  (`accounts:revokeToken`, `firebase/kimlik.ts`), eklentinin `revokeAccessToken`ı yerli oturum
+  yoksa asılı kalır. Silmedeki her Firestore çağrısı `silmeAdimi` ile süreli ve okumalar
+  `...FromServer`: `getDocs` çevrimdışıyken boş döner, veri yetim kalırdı. Buluta arka planda
+  yazan yeni bir iş `kapidanYaz`dan (`silme-kapisi.ts`) geçmeli; yoksa silinen belgeyi geri yazar.
 - **E-posta alan adı denetimi (DNS-over-HTTPS):** "Hesap aç"ta `createUser`dan önce
   `lib/bulut/eposta-alan-adi.ts` Cloudflare'e (`cloudflare-dns.com/dns-query`) alan adının
   MX, yoksa A kaydını sorar. **Yalnız `@` sonrası alan adı** gider, e-posta asla; 4 sn zaman
