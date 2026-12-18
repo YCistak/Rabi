@@ -88,11 +88,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   **Araçlar ve Oyunlar telefonda yok**, yalnız tablette; ikisi de alt menüde. Geri getirme,
   yeni kart eklerken önce ölç: iPhone 14–16 (üst 47–59, alt 34 piksel güvenli alanla), 360×780,
   iPhone SE. Kısa telefonda `kisa:` varyantı (üç görev).
-- **Bilgi kartı** (`components/bilgi-karti.tsx`, bilgiler `lib/bilgi-kartlari.ts`): görevlerin
-  altında, tablette yok. Basınca cevap döner, yine basınca sıradaki; gün değişince başka kartla
-  açılır. Boyu alt menüye kalan yer kadar (ekran ölçüsü koşulu koyma, bilgisayar penceresinde
-  kaybolur): yer yoksa hiç, darken tek satır. Beş bilgilik deneme takımı. Burada önce dört araç
-  kısayolu, sonra son deneme neti vardı; ikisini de kullanıcı beğenmedi (2026-12-17).
+- **Görevlerin altı boş kalır** (kullanıcı istedi, 2026-12-18): orada önce dört araç kısayolu,
+  sonra son deneme neti, sonra çevrilen bilgi kartı vardı; üçünü de kullanıcı beğenmedi.
+  Sorulmadan yeni bir şey konmaz.
 - **Görev kartı boşken de aynı boyda** (kullanıcı istedi); boşluk doldurmak için de uzatma.
 - **Araçlar ve Oyunlar** (tablet): dörder kutucuk, en son kullanılan başta
   (`lib/son-kullanilan.ts`). Sabitleme/"Düzenle" ve "Tümü" yazısı yok. Oyun kutucukları

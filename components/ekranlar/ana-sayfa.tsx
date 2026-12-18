@@ -16,7 +16,6 @@ import { Halka, Kart, kartGirisi, Not, Onay } from '@/components/ui'
 import { AnaGorevler } from '@/components/ana-gorevler'
 import { EklemeSayfasi } from '@/components/ekranlar/yapilacaklar'
 import { AnlatCubugu } from '@/components/anlat-cubugu'
-import { BilgiKarti } from '@/components/bilgi-karti'
 import { GeriSayim } from '@/components/geri-sayim'
 import { SesliGirisSayfasi } from '@/components/sesli-giris'
 import { Rabi } from '@/components/maskot/rabi'
@@ -409,9 +408,6 @@ export function AnaSayfa({
         }}
         onTumu={() => onKartAc('notlar')}
       />
-
-      {/* Telefonda görevlerin altında kalan yer. Sayfayı uzatmıyor: yer yoksa çizilmiyor. */}
-      <BilgiKarti tarih={tarih} />
 
       {/* Yalnız tablette: telefonda sayfa kaydırmadan sığmıyordu ve ikisi de alt
           menüde zaten var (kullanıcı kaldırttı). Kutucuklar oyunları değil dersleri
