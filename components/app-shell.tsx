@@ -1747,7 +1747,7 @@ function RabiUygulamasi() {
       )}
       {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
         <ArkadasLinkiKatmani
-          acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && genelTest === null && denemeFormu === null}
+          acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && !tanitimSorusuAcik && genelTest === null && denemeFormu === null}
           hesapEkraninda={ekran === 'hesap'}
           onHesap={() => setEkran('hesap')}
         />

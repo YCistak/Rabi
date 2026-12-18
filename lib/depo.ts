@@ -284,11 +284,12 @@ export const ANAHTARLAR = {
    */
   soruSayaci: 'rabi-soru-sayaci',
   /**
-   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
-   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
-   * türer; yedeğe ve buluta **girmiyor**.
+   * Arkadaş sayısı ve davet linkini açan kişi sayısı (`lib/sosyal-sayac.ts`):
+   * başarımlar çevrimdışıyken de son bilineni görsün. Arkadaş listesinden ve
+   * link sitesinden okunur; yedeğe ve buluta **girmiyor**.
    */
   sosyalSayac: 'rabi-sosyal-sayac',
+  /** Dokunulan arkadaş linki (`lib/bekleyen-arkadas.ts`); kart kapanınca silinir. */
   bekleyenArkadas: 'rabi-bekleyen-arkadas',
 } as const
 
