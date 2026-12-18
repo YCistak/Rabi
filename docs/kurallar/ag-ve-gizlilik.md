@@ -191,4 +191,3 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
 - Sayfam'da profil kartının üstünde küçük "Çevrimdışı" ibaresi. Çevrimiçi gerektiren düğmeler
   (arkadaş ekle, istek gönder/kabul/reddet/engelle, Birlikte çalış, oda kur, davet, yenile, giriş) `disabled`.
   Yeni bir çevrimiçi düğme eklenirse `useCevrimici()` ile pasifleştirilmeli.
-

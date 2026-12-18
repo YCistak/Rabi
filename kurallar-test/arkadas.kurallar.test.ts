@@ -441,6 +441,14 @@ describe('haftalık özet', () => {
     await assertFails(setDoc(ozetRef(a, 'A', 'bu-hafta'), ozet()))
   })
 
+  it('tireli oyun kimliği (cumle-turleri, isim-soylu) kabul; büyük harf ve boşluk ret', async () => {
+    await ikiProfil()
+    const a = hesap('A')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet({ rekorlar: [{ o: 'cumle-turleri', d: 7 }, { o: 'isim-soylu', d: 3 }] })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ rekorlar: [{ o: 'Islem', d: 7 }] })))
+    await assertFails(setDoc(ozetRef(a, 'A'), ozet({ rekorlar: [{ o: 'cumle turleri', d: 7 }] })))
+  })
+
   it('yalnız kabul edilmiş arkadaş okur; yabancı ve engellenen okuyamaz', async () => {
     await arkadasYap()
     await tohumla('C', 'cem', KOD_C)

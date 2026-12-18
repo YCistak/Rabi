@@ -381,7 +381,7 @@ service cloud.firestore {
     function rekorGecerli(r, i) {
       return r.size() <= i
         || (r[i] is map && r[i].keys().hasOnly(['o', 'd'])
-            && r[i].o is string && r[i].o.matches('^[a-z]{3,20}$')
+            && r[i].o is string && r[i].o.matches('^[a-z-]{3,20}$')
             && r[i].d is int && r[i].d >= 0 && r[i].d <= 1000);
     }
 
