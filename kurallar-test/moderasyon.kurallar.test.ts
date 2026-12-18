@@ -14,6 +14,7 @@ const istemci = vi.hoisted(() => ({ db: null as unknown }))
 vi.mock('../lib/bulut/firebase/baslat', () => ({ firestoreAl: () => istemci.db }))
 
 import { firebaseArkadasOlustur } from '../lib/bulut/firebase/arkadas'
+import { haftalikOzetHesapla } from '../lib/bulut/arkadas/ozet-hesap'
 import { firebaseDepoOlustur } from '../lib/bulut/firebase/depo'
 
 /**
@@ -347,6 +348,42 @@ describe('hesap silme (gerçek istemci kodu, emülatörde)', () => {
       expect(await var_('istekler', 'A', 'gelen', 'D')).toBe(false)
       expect(await var_('istekler', 'E', 'gelen', 'A')).toBe(false)
       expect(await var_('kullanicilar', 'A', 'moderasyon', 'durum')).toBe(true)
+    })
+  })
+
+  it('kod kartı: eski kod tamamlanır, ad ve resim izlenir, hesapla birlikte silinir', async () => {
+    await tohumla('A', 'ayse', KOD_A)
+    await tohumla('B', 'berk', KOD_B)
+    const ozetYaz = (resim?: string) => {
+      const a = new Date()
+      a.setHours(0, 0, 0, 0)
+      a.setDate(a.getDate() - ((a.getDay() + 6) % 7))
+      const iso = `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, '0')}-${String(a.getDate()).padStart(2, '0')}`
+      const o = haftalikOzetHesapla({ gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 0, gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false, profilResmi: resim ?? null }, iso, 'A')
+      istemci.db = hesap('A').firestore()
+      return s.ozetYaz(o)
+    }
+    const s = firebaseArkadasOlustur('A', () => true)
+    const gor = () => {
+      istemci.db = hesap('B').firestore()
+      return firebaseArkadasOlustur('B', () => true).kodKarti(KOD_A)
+    }
+    expect(await gor()).toEqual({ tamam: true, deger: { uid: 'A' } })
+    expect(await ozetYaz('rabi-07')).toMatchObject({ tamam: true })
+    expect(await gor()).toEqual({ tamam: true, deger: { uid: 'A', kullaniciAdi: 'ayse', resim: 'rabi-07' } })
+    istemci.db = hesap('A').firestore()
+    expect(await s.kullaniciAdiKoy('ayse_yeni')).toMatchObject({ tamam: true })
+    expect(await gor()).toEqual({ tamam: true, deger: { uid: 'A', kullaniciAdi: 'ayse_yeni', resim: 'rabi-07' } })
+    expect(await ozetYaz()).toMatchObject({ tamam: true })
+    expect(await gor()).toEqual({ tamam: true, deger: { uid: 'A', kullaniciAdi: 'ayse_yeni' } })
+
+    await moderasyonYaz('A', { askida: true })
+    expect(await gor()).toMatchObject({ tamam: false, hata: { kod: 'yetki', message: 'Bu hesaba şu anda istek gönderilemiyor.' } })
+    istemci.db = hesap('A').firestore()
+    expect(await s.hesapVerisiniSil()).toMatchObject({ tamam: true })
+    expect(await gor()).toMatchObject({ tamam: false, hata: { kod: 'bulunamadi' } })
+    await ortam.withSecurityRulesDisabled(async (c) => {
+      expect((await getDoc(doc(c.firestore(), 'kodlar', KOD_A))).exists()).toBe(false)
     })
   })
 

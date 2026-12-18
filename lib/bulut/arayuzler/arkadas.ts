@@ -31,6 +31,15 @@ export interface GelenIstek {
   zaman: number
 }
 
+/** Arkadaş kodunun sahibi, istek göndermeden önce gösterilecek kadarıyla. */
+export interface KodKarti {
+  uid: string
+  /** Eski sürümün açtığı, henüz tamamlanmamış kodda yok. */
+  kullaniciAdi?: string
+  /** Profil resmi kimliği; seçilmediyse yok. */
+  resim?: string
+}
+
 export interface EngelKaydi {
   uid: string
   kullaniciAdi: string
@@ -100,6 +109,10 @@ export interface ProfilServisi {
 export interface ArkadasServisi extends ProfilServisi {
   /** Arkadaş kodu: sunucuya gitmeden profilden (`profilOku`) bilinir; kolaylık işlevi. */
   kodum(): Promise<Sonuc<string>>
+  /**
+   * Kodun sahibi. `bulunamadi`: kod yok ya da hesap silinmiş; `yetki`: hesap askıda.
+   */
+  kodKarti(kod: string): Promise<Sonuc<KodKarti>>
   /** `kod` kullanıcının yazdığı HAM metindir (tire/boşluk/küçük harf olabilir). */
   kodlaIstekGonder(kod: string): Promise<Sonuc<void>>
   gelenIstekler(): Promise<Sonuc<GelenIstek[]>>
@@ -117,6 +130,7 @@ export interface ArkadasServisi extends ProfilServisi {
   /**
    * Kendi haftalık özetini yazar; buluttaki aynı haftanın özetiyle gün gün
    * `max` alınarak birleştirilir (başka cihaz/oturum düşük sayıyla ezmesin).
+   * Ardından arkadaş kodunun kartındaki ad ve resim buna eşitlenir.
    */
   ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>>
   /**

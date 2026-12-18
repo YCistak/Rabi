@@ -151,7 +151,8 @@ service cloud.firestore {
     //     profil belgesiyle AYNI yazımda (batch) alır, eski ad aynı yazımda
     //     bırakılır; bir hesap en çok bir ad tutar. Okuma KAPALI: ad -> uid
     //     araması olmasın (18 altı yalnız arkadaş koduyla eklenir).
-    //   - kodlar/{kod}: arkadaş kodu -> uid; tek belge get, liste yok.
+    //   - kodlar/{kod}: arkadaş kodu -> uid; tek belge get, liste yok. İsteğe bağlı
+    //     `ad` ve `resim`, arkadaş linkinin kartında görünür (aşağıda).
     //   - istekler/{hedef}/gelen/{gonderen}: istek; engel ve zaten-arkadaş denetli.
     //   - arkadaslar/{uid}/liste/{diger}: iki yönlü bağ, karşılıklı ve tek yazımda
     //     (existsAfter), yalnız bekleyen istek varken kurulur.
@@ -311,13 +312,30 @@ service cloud.firestore {
       allow delete: if sahibi(resource.data.uid);
     }
 
+    // Kod belgesindeki kart alanları isteğe bağlı: eski istemci yazmaz. `ad`
+    // yalnız sahibin bu yazımdan SONRAKİ kullanıcı adı olabilir; başkasının
+    // adıyla istek toplanamasın. Eski istemci adını değiştirince burada eski ad
+    // kalabilir; yeni istemci özet yayınında düzeltir.
+    function kodBelgesiGecerli(v, uid) {
+      return v.keys().hasOnly(['uid', 'olusturma', 'ad', 'resim'])
+        && v.keys().hasAll(['uid', 'olusturma'])
+        && (!('ad' in v) || v.ad == getAfter(profilYolu(uid)).data.kullanici_adi)
+        && resimGecerli(v);
+    }
+
     match /kodlar/{kod} {
-      allow get: if dogrulanmis();
-      allow list, update: if false;
+      // Askıdaki hesabın kartı (adı, resmi) kimseye gösterilmez.
+      allow get: if dogrulanmis()
+        && (resource == null || sahibi(resource.data.uid) || !askida(resource.data.uid));
+      allow list: if false;
+      // Yalnız sahibi, yalnız kart alanları: kod başka hesaba geçemez.
+      allow update: if sahibi(resource.data.uid) && dogrulanmis() && girisYontemiGecerli()
+        && kodBelgesiGecerli(request.resource.data, request.auth.uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.olusturma == resource.data.olusturma;
       allow create: if dogrulanmis() && girisYontemiGecerli()
         && kod.matches('^[A-HJ-NP-Z2-9]{8}$')
-        && request.resource.data.keys().hasOnly(['uid', 'olusturma'])
-        && request.resource.data.keys().hasAll(['uid', 'olusturma'])
+        && kodBelgesiGecerli(request.resource.data, request.auth.uid)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.olusturma == request.time
         && getAfter(profilYolu(request.auth.uid)).data.kod == kod;

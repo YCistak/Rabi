@@ -4,6 +4,7 @@ import {
   collection,
   collectionGroup,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocFromServer,
@@ -12,6 +13,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
   writeBatch,
   type DocumentData,
@@ -22,6 +24,7 @@ import type {
   EngelKaydi,
   GelenIstek,
   HaftalikOzet,
+  KodKarti,
   OyunRekoru,
   OzetGirdisi,
   Profil,
@@ -230,6 +233,9 @@ class FirestoreArkadas implements ArkadasServisi {
   private listeRef(ana: string, uid: string, diger: string) {
     return doc(this.db(), ana, uid, LISTE_KOLEKSIYONU, diger)
   }
+  private kodRef(kod: string) {
+    return doc(this.db(), KODLAR_KOLEKSIYONU, kod)
+  }
   private istekRef(hedef: string, gonderen: string) {
     return doc(this.db(), ISTEKLER_KOLEKSIYONU, hedef, GELEN_KOLEKSIYONU, gonderen)
   }
@@ -287,23 +293,36 @@ class FirestoreArkadas implements ArkadasServisi {
         // Boş bir kod bul (okuma serbest, tek belge); çakışma çok nadir.
         for (let i = 0; i < 4 && !kod; i++) {
           const aday = kodUret()
-          if (!(await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, aday))).exists()) kod = aday
+          if (!(await getDoc(this.kodRef(aday))).exists()) kod = aday
         }
         if (!kod) return basarisiz('bilinmeyen', 'Arkadaş kodu üretilemedi. Tekrar dene.')
       }
-      const b = writeBatch(this.db())
-      b.set(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, k.ad), { uid: this.uid, olusturma: serverTimestamp() })
-      if (mevcut) b.delete(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, mevcut.kullaniciAdi))
-      else b.set(doc(this.db(), KODLAR_KOLEKSIYONU, kod), { uid: this.uid, olusturma: serverTimestamp() })
-      b.set(this.profilRef(), {
-        kullanici_adi: k.ad,
-        kod,
-        ad_degisim: serverTimestamp(),
-        sema_surumu: 1,
-        // Yeni profil: açılış anı. Ad değişince aynen korunur.
-        ...(mevcut ? this.sabitProfilAlanlari : { olusturma: serverTimestamp() }),
-      })
-      await b.commit()
+      const kodRef = this.kodRef(kod)
+      const yaz = (kartli: boolean) => {
+        const b = writeBatch(this.db())
+        b.set(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, k.ad), { uid: this.uid, olusturma: serverTimestamp() })
+        if (mevcut) {
+          b.delete(doc(this.db(), KULLANICI_ADLARI_KOLEKSIYONU, mevcut.kullaniciAdi))
+          // Linkin kartında eski ad bir an bile kalmasın.
+          if (kartli) b.update(kodRef, { ad: k.ad })
+        } else b.set(kodRef, { uid: this.uid, olusturma: serverTimestamp(), ...(kartli ? { ad: k.ad } : {}) })
+        b.set(this.profilRef(), {
+          kullanici_adi: k.ad,
+          kod,
+          ad_degisim: serverTimestamp(),
+          sema_surumu: 1,
+          // Yeni profil: açılış anı. Ad değişince aynen korunur.
+          ...(mevcut ? this.sabitProfilAlanlari : { olusturma: serverTimestamp() }),
+        })
+        return b.commit()
+      }
+      try {
+        await yaz(true)
+      } catch (hata) {
+        // Yayındaki kural kart alanlarını henüz tanımıyor olabilir: ad seçimi bozulmasın.
+        if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+        await yaz(false)
+      }
     } catch (hata) {
       const e = arkadasHatasiniEsle(hata)
       // Doğrulama ve bekleme ön kontrollerden geçti: izin hatası = ad başkasında (ya da yarışta kapıldı).
@@ -319,6 +338,50 @@ class FirestoreArkadas implements ArkadasServisi {
     return p.deger ? tamam(p.deger.kod) : basarisiz('bulunamadi', 'Önce bir kullanıcı adı seç.')
   }
 
+  async kodKarti(kodHam: string): Promise<Sonuc<KodKarti>> {
+    const kapi = this.kapi()
+    if (kapi) return kapi
+    const kod = kodNormallestir(kodHam)
+    if (!kod) return basarisiz('gecersiz', 'Kod 8 karakter olmalı (ör. ABCD-2345).')
+    try {
+      const s = await getDoc(this.kodRef(kod))
+      const d = s.exists() ? s.data() : null
+      if (typeof d?.uid !== 'string') return basarisiz('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
+      return tamam({
+        uid: d.uid,
+        ...(typeof d.ad === 'string' && d.ad !== '' ? { kullaniciAdi: d.ad } : {}),
+        ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}),
+      })
+    } catch (hata) {
+      const e = arkadasHatasiniEsle(hata)
+      return e.kod === 'yetki' ? basarisiz('yetki', 'Bu hesaba şu anda istek gönderilemiyor.') : { tamam: false, hata: e }
+    }
+  }
+
+  /** Son eşitlenen kart (`ad|resim`): oturumda bir okuma yeter. */
+  private esitlenenKart: string | null = null
+
+  /**
+   * Arkadaş kodunun kartını (ad, resim) güncel tutar. Eski sürümün açtığı kodu
+   * tamamlar, eski sürümde değişmiş adı düzeltir. Özetten ayrı yazım: kural
+   * eskiyse ya da ağ koparsa özet etkilenmez, sonraki yayın yeniden dener.
+   */
+  private async kodKartiniEsitle(p: Profil, resim: string | undefined): Promise<void> {
+    const imza = `${p.kullaniciAdi}|${resim ?? ''}`
+    if (this.esitlenenKart === imza) return
+    try {
+      const s = await getDoc(this.kodRef(p.kod))
+      if (!s.exists()) return
+      const d = s.data()
+      if (d.ad !== p.kullaniciAdi || d.resim !== resim) {
+        await updateDoc(this.kodRef(p.kod), { ad: p.kullaniciAdi, resim: resim ?? deleteField() })
+      }
+      this.esitlenenKart = imza
+    } catch {
+      // Kart eksikse link kodu gösterir; kullanıcıya söylenecek bir şey yok.
+    }
+  }
+
   async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
     const kapi = this.kapi()
     if (kapi) return kapi
@@ -330,9 +393,9 @@ class FirestoreArkadas implements ArkadasServisi {
     if (!ben) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
     const yok = () => basarisiz<void>('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
     try {
-      const k = await getDoc(doc(this.db(), KODLAR_KOLEKSIYONU, kod))
-      const hedef = k.exists() ? (k.data().uid as unknown) : null
-      if (typeof hedef !== 'string') return yok()
+      const k = await this.kodKarti(kod)
+      if (!k.tamam) return k
+      const hedef = k.deger.uid
       if (hedef === this.uid) return basarisiz('gecersiz', 'Bu senin kendi kodun.')
       if ((await getDoc(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, hedef))).exists()) {
         return basarisiz('zatenVar', 'Bu kişiyle zaten arkadaşsınız.')
@@ -468,7 +531,8 @@ class FirestoreArkadas implements ArkadasServisi {
     const m = await this.kendiProfil()
     if (!m.tamam) return m
     if (!m.deger) return basarisiz('gecersiz', 'Önce bir kullanıcı adı seçmelisin.')
-    const ad = m.deger.kullaniciAdi
+    const profil = m.deger
+    const ad = profil.kullaniciAdi
     return kapidanYaz(this.uid, () => sarmala(async () => {
       const ref = doc(this.db(), OZETLER_KOLEKSIYONU, this.uid, HAFTALAR_KOLEKSIYONU, o.haftaKodu)
       const eskiBelge = await getDoc(ref)
@@ -485,6 +549,7 @@ class FirestoreArkadas implements ArkadasServisi {
           guncelleme: serverTimestamp(),
         })
       await alanDurerekYaz(birlesik, yaz, this.reddedilen)
+      await this.kodKartiniEsitle(profil, profilResmiBicimiGecerli(o.resim) ? o.resim : undefined)
     }))
   }
 
@@ -543,7 +608,7 @@ class FirestoreArkadas implements ArkadasServisi {
           }
         }
         const refler = [this.profilRef()]
-        if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), doc(db, KODLAR_KOLEKSIYONU, p.kod))
+        if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), this.kodRef(p.kod))
         await sil(refler)
       }
       this.profilOnbellegi = null

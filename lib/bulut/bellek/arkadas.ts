@@ -4,6 +4,7 @@ import type {
   EngelKaydi,
   GelenIstek,
   HaftalikOzet,
+  KodKarti,
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
@@ -41,6 +42,8 @@ export class BellekDunya {
   readonly profiller = new Map<string, Profil>()
   readonly adlar = new Map<string, string>()
   readonly kodlar = new Map<string, string>()
+  /** uid → kod kartındaki resim. */
+  readonly kodResimleri = new Map<string, string>()
   /** hedef → gönderen → istek. */
   readonly istekler = new Map<string, Map<string, Zamanli>>()
   readonly arkadaslar = new Map<string, Map<string, Zamanli>>()
@@ -152,6 +155,18 @@ class BellekArkadas implements ArkadasServisi {
     const p = await this.profilOku()
     if (!p.tamam) return p
     return p.deger ? tamam(p.deger.kod) : basarisiz('bulunamadi', 'Önce bir kullanıcı adı seç.')
+  }
+
+  async kodKarti(kodHam: string): Promise<Sonuc<KodKarti>> {
+    const h = this.basla()
+    if (h) return h
+    const kod = kodNormallestir(kodHam)
+    this.oku()
+    const uid = kod ? this.d.kodlar.get(kod) : undefined
+    if (!uid) return basarisiz('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
+    const kullaniciAdi = this.d.profiller.get(uid)?.kullaniciAdi
+    const resim = this.d.kodResimleri.get(uid)
+    return tamam({ uid, ...(kullaniciAdi ? { kullaniciAdi } : {}), ...(resim ? { resim } : {}) })
   }
 
   async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
@@ -292,6 +307,8 @@ class BellekArkadas implements ArkadasServisi {
     const birlesik = ozetleriBirlestir(eski, o)
     this.d.ozetler.set(anahtar, { ...birlesik, kullaniciAdi: ben.kullaniciAdi, guncelleme: this.d.saat() })
     this.yaz()
+    if (o.resim) this.d.kodResimleri.set(this.uid, o.resim)
+    else this.d.kodResimleri.delete(this.uid)
     return tamamBos()
   }
 

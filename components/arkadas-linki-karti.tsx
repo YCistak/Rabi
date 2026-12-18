@@ -4,19 +4,20 @@
  * Arkadaş linkine dokununca çıkan kart: tek iş "İstek gönder". İstek yalnız bu
  * düğmeyle gider, linke dokunmak tek başına bir şey göndermez.
  *
- * Arkadaşın adı ve resmi yazmıyor: `firestore.rules` koddan yalnız uid
- * okutuyor, ad arkadaşlık kurulunca görünür. Linkin içine yazılmış bir ada
- * güvenilmez, başkasının adıyla istek toplanabilirdi.
+ * Ad ve resim arkadaşın kod belgesinden gelir; kural, adın gerçekten o hesabın
+ * kullanıcı adı olmasını ister. Linkin içine ad yazılmaz: başkasının adıyla
+ * istek toplanabilirdi. Eski sürümdeki arkadaşın kodunda ad yoksa kod görünür.
  *
  * Davet linki (`/d/`) uygulamayı yalnız açar; burada alınır ve bırakılır.
  */
 
 import { useEffect, useState } from 'react'
-import { AltPencere } from '@/components/ekranlar/arkadaslar'
+import { AltPencere, HarfDairesi } from '@/components/ekranlar/arkadaslar'
 import { Rabi } from '@/components/maskot/rabi'
 import { Buton, Not } from '@/components/ui'
 import { kartDurumu, yenidenDenenir } from '@/lib/arkadas-linki-karti'
 import { bekleyenArkadas, type BekleyenArkadas } from '@/lib/bekleyen-arkadas'
+import type { KodKarti } from '@/lib/bulut/arayuzler/arkadas'
 import { kodGoster } from '@/lib/bulut/arkadas/kod'
 import { arkadasServisiAl } from '@/lib/bulut/kablolama'
 import { useKimlik } from '@/lib/bulut/kimlik-kolu'
@@ -69,23 +70,32 @@ function LinkKarti({ kayit, onKapat, onHesap }: { kayit: BekleyenArkadas; onKapa
   const uid = kimlik.kullanici?.uid ?? null
   const dogrulandi = kimlik.cevrimiciKullanilabilir
   const [kendiKodum, setKendiKodum] = useState<string | null | undefined>(undefined)
+  const [kisi, setKisi] = useState<KodKarti | 'yok' | 'kapali' | Record<string, never> | undefined>(undefined)
   const [mesgul, setMesgul] = useState(false)
   const [sonuc, setSonuc] = useState<{ tur: 'bilgi' | 'tehlike'; metin: string; bitti: boolean } | null>(null)
 
   useEffect(() => {
     setKendiKodum(undefined)
+    setKisi(undefined)
     if (!uid || !dogrulandi || !cevrimici) return
     let iptal = false
-    void arkadasServisiAl(uid, () => true)
-      .then((s) => s?.profilOku())
-      .then((p) => {
-        if (!iptal) setKendiKodum(p?.tamam ? (p.deger?.kod ?? null) : 'hata')
-      })
-      .catch(() => !iptal && setKendiKodum('hata'))
+    void (async () => {
+      const s = await arkadasServisiAl(uid, () => true)
+      const p = await s?.profilOku()
+      if (iptal) return
+      const kendi = p?.tamam ? (p.deger?.kod ?? null) : 'hata'
+      setKendiKodum(kendi)
+      if (!s || kendi === null || kendi === 'hata' || kendi === kayit.kod) return
+      const k = await s.kodKarti(kayit.kod)
+      if (iptal) return
+      if (k.tamam) setKisi(k.deger)
+      // Ad okunamadıysa kart kodla açılır; istek yine gönderilebilir.
+      else setKisi(k.hata.kod === 'bulunamadi' ? 'yok' : k.hata.kod === 'yetki' ? 'kapali' : {})
+    })().catch(() => !iptal && setKendiKodum('hata'))
     return () => {
       iptal = true
     }
-  }, [uid, dogrulandi, cevrimici])
+  }, [uid, dogrulandi, cevrimici, kayit.kod])
 
   const durum = kartDurumu({
     cevrimici,
@@ -96,7 +106,9 @@ function LinkKarti({ kayit, onKapat, onHesap }: { kayit: BekleyenArkadas; onKapa
     yeniAdGerek: moderasyon.adDegistirmeZorunlu,
     kendiKodum,
     linkKodu: kayit.kod,
+    kisi,
   })
+  const arkadas = typeof kisi === 'object' && 'kullaniciAdi' in kisi ? (kisi as KodKarti) : null
   // "Hesap aç"tan sonra kart her açılışta yeniden sormaz, hesap hazır olunca gelir.
   if (kayit.hesapBekliyor && (durum.tur === 'hesap' || durum.tur === 'bekle' || !cevrimici)) return null
 
@@ -123,14 +135,18 @@ function LinkKarti({ kayit, onKapat, onHesap }: { kayit: BekleyenArkadas; onKapa
       <AltPencere etiket="Arkadaşlık isteği" onKapat={onKapat}>
         <div className="space-y-3 px-2 pb-1 text-center">
           <div className="flex justify-center">
-            <Rabi poz="kucak-acan" boyut={120} />
+            {arkadas?.kullaniciAdi ? (
+              <HarfDairesi ad={arkadas.kullaniciAdi} resim={arkadas.resim} className="size-24 text-[38px]" />
+            ) : (
+              <Rabi poz="kucak-acan" boyut={120} />
+            )}
           </div>
           <div>
-            <h2 className="text-[21px] font-extrabold">Arkadaş olun</h2>
-            <p className="rakam mt-0.5 text-[15px] font-bold tracking-[0.06em] text-muted-foreground">{kodGoster(kayit.kod)}</p>
+            <h2 className="text-[21px] font-extrabold break-words">{arkadas?.kullaniciAdi ? `@${arkadas.kullaniciAdi}` : 'Arkadaş olun'}</h2>
+            {!arkadas?.kullaniciAdi && <p className="rakam mt-0.5 text-[15px] font-bold tracking-[0.06em] text-muted-foreground">{kodGoster(kayit.kod)}</p>}
           </div>
           {durum.tur === 'gonder' && !sonuc && (
-            <p className="text-[15px] font-semibold text-balance text-muted-foreground">Linkini açtığın arkadaşına istek gönder. Kabul edince birbirinizin çalışmasını görürsünüz.</p>
+            <p className="text-[15px] font-semibold text-balance text-muted-foreground">Kabul edince birbirinizin çalışmasını görürsünüz.</p>
           )}
           {(durum.tur === 'bilgi' || durum.tur === 'hesap') && !sonuc && <p className="text-[15px] font-semibold text-balance text-muted-foreground">{durum.metin}</p>}
           <div role="status">{sonuc && <Not tur={sonuc.tur}>{sonuc.metin}</Not>}</div>

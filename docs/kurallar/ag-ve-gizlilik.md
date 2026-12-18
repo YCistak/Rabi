@@ -197,7 +197,9 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   saymaz (mesaj uygulamalarının link önizlemesi); CORS yalnız uygulamanın kökenlerine açık.
 - İki link: `/d/<davet kodu>` sayılır, `/a/<arkadaş kodu>` istek kartını açar ve sayılmaz. Uygulama
   yüklüyse ikisi de uygulamayı açar (`/d/` ek ekran açmaz). Linke dokunmak kendiliğinden istek
-  göndermez; kart `components/arkadas-linki-karti.tsx`. Kartta ad yok: kural koddan yalnız uid okutur.
+  göndermez; kart `components/arkadas-linki-karti.tsx`.
+- Kart arkadaşın **kullanıcı adını ve profil resmini** gösterir: kodu (linki) bilen her doğrulanmış
+  hesap bu ikisini okur, başka profil bilgisi okumaz. Ad linkin içine yazılmaz, siteye de gitmez.
 - Adresi açan olaylar yalnız `lib/uygulama-linki.ts`ten dinlenir: iOS soğuk açılıştaki adresi ilk
   `appUrlOpen` dinleyicisine verir, ikinci dinleyici onu kaçırır.
 

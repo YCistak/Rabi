@@ -36,7 +36,7 @@ import { adliRekorlar } from '@/lib/bulut/arkadas/rekor-adi'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
 import { bugun, cn } from '@/lib/utils'
 import { BEN, useProfilResmi } from '@/lib/profil-resmi-onbellek'
-import { profilResmiYolu } from '@/lib/profil-resmi'
+import { profilResmiGecerli, profilResmiYolu } from '@/lib/profil-resmi'
 
 const HAFTALAR = [
   { deger: 'bu', ad: 'Bu hafta' },
@@ -67,10 +67,11 @@ type Kisi = { uid: string; ad: string }
  * Profil resmi (Rabi pozu) ya da yoksa adın baş harfi; `ben` kendi satırını
  * ayırır ve kendi resmimi gösterir. Arkadaşın resmi `uid` ile, haftalık
  * özetinden öğrenilmiş önbellekten (`lib/profil-resmi-onbellek.ts`) gelir;
- * bilinmiyorsa harf.
+ * bilinmiyorsa harf. `resim`: henüz arkadaş olmayan birinin resmi (link kartı).
  */
-export function HarfDairesi({ ad, uid, ben = false, className }: { ad: string; uid?: string | null; ben?: boolean; className?: string }) {
-  const resim = useProfilResmi(ben ? BEN : uid)
+export function HarfDairesi({ ad, uid, ben = false, resim: verilen, className }: { ad: string; uid?: string | null; ben?: boolean; resim?: string; className?: string }) {
+  const bilinen = useProfilResmi(ben ? BEN : uid)
+  const resim = profilResmiGecerli(verilen) ? verilen : bilinen
   return (
     <span
       aria-hidden

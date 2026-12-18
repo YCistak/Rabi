@@ -3,7 +3,7 @@ import { kartDurumu, yenidenDenenir, type KartGirdisi } from './arkadas-linki-ka
 import { bekleyenArkadas } from './bekleyen-arkadas'
 
 const tam: KartGirdisi = {
-  cevrimici: true, oturumHazir: true, hesapVar: true, dogrulandi: true, askida: false, yeniAdGerek: false, kendiKodum: 'KLMN2345', linkKodu: 'ABCD2345',
+  cevrimici: true, oturumHazir: true, hesapVar: true, dogrulandi: true, askida: false, yeniAdGerek: false, kendiKodum: 'KLMN2345', linkKodu: 'ABCD2345', kisi: {},
 }
 
 describe('arkadaş linki kartı', () => {
@@ -18,7 +18,10 @@ describe('arkadaş linki kartı', () => {
     ['profil okunuyor', { kendiKodum: undefined }, 'bekle'],
     ['kullanıcı adı yok', { kendiKodum: null }, 'hesap'],
     ['profil okunamadı', { kendiKodum: 'hata' }, 'bilgi'],
-    ['kendi linki', { kendiKodum: 'ABCD2345' }, 'bilgi'],
+    ['kendi linki', { kendiKodum: 'ABCD2345', kisi: undefined }, 'bilgi'],
+    ['arkadaş okunuyor', { kisi: undefined }, 'bekle'],
+    ['silinmiş hesap', { kisi: 'yok' }, 'bilgi'],
+    ['askıdaki arkadaş', { kisi: 'kapali' }, 'bilgi'],
   ])('%s', (_ad, g, tur) => expect(kartDurumu({ ...tam, ...g }).tur).toBe(tur))
 
   it('kesin cevapta düğme kalkar, ağ hatasında yeniden denenir', () => {
