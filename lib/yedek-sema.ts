@@ -182,13 +182,27 @@ export function yanlisSoruCoz(ham: unknown): YanlisSoru | null {
     resimId: ham.resimId,
     cozuldu: ham.cozuldu === true,
   }
-  return istege(soru, ham, { konu: metinMi, not: metinMi, cozulmeTarihi: metinMi })
+  istege(soru, ham, {
+    konu: metinMi,
+    not: metinMi,
+    cozulmeTarihi: metinMi,
+    // İkinci fotoğraf (çözüm): atılırsa geri yüklemede çözüm fotoğrafı kaybolur.
+    cozumResimId: (d) => metinMi(d) && d !== '',
+  })
+  if (ham.yalnizCozum === true) soru.yalnizCozum = true
+  // Deneme bağlantısı: `kayitliSoruDenemesi` ile aynı koşul (id, ad, tarih metin).
+  if (nesneMi(ham.deneme) && metinMi(ham.deneme.id) && ham.deneme.id !== '' && metinMi(ham.deneme.ad) && metinMi(ham.deneme.tarih)) {
+    soru.deneme = { id: ham.deneme.id, ad: ham.deneme.ad, tarih: ham.deneme.tarih }
+  }
+  return soru
 }
 
 export function pomodoroSeansCoz(ham: unknown): PomodoroSeans | null {
   if (!nesneMi(ham) || !metinMi(ham.id) || !metinMi(ham.baslangic) || !sayiMi(ham.dakika)) return null
   const seans: PomodoroSeans = { id: ham.id, baslangic: ham.baslangic, dakika: ham.dakika }
-  return istege(seans, ham, { ders: metinMi })
+  istege(seans, ham, { ders: metinMi, kisi: sayiMi })
+  if (ham.kilitli === true) seans.kilitli = true
+  return seans
 }
 
 // ---------------------------------------------------------------------------
@@ -288,7 +302,7 @@ export function hedefCoz(ham: unknown): Hedef | null {
 /**
  * Ayarlardaki her alanı varsayılanın tipine göre süzer: tipi tutmayan alan
  * düşürülür, `ayarlariNormalize` onu varsayılanla doldurur. Varsayılanı
- * `null` olan alanlar (ör. `puanTuru`, `elleObp`) kendi kurallarıyla
+ * `null` olan alanlar (`puanTuru`, `elleObp`, `profilResmi`) kendi kurallarıyla
  * denetleniyor; bilinmeyen alanlar alınmıyor.
  */
 export function ayarlariSuz(ham: Ham, varsayilan: Ayarlar): Partial<Ayarlar> {
@@ -298,6 +312,10 @@ export function ayarlariSuz(ham: Ham, varsayilan: Ayarlar): Partial<Ayarlar> {
     if (deger === undefined) continue
     if (alan === 'puanTuru') {
       if (deger === null || PUAN_TURLERI.includes(deger as PuanTuru)) temiz[alan] = deger
+      continue
+    }
+    if (alan === 'profilResmi') {
+      if (deger === null || metinMi(deger)) temiz[alan] = deger
       continue
     }
     if (alan === 'elleObp') {

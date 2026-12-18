@@ -112,6 +112,47 @@ describe('yedek alan doğrulaması', () => {
   })
 })
 
+describe('güncel tam yedeğin gidiş-dönüşü', () => {
+  const tam: Yedek = {
+    ...yedekOlustur(bos),
+    yanlisSorular: [{
+      id: 'y1', ders: 'mat', tarih: '2026-12-01', resimId: 'r1', cozumResimId: 'r2',
+      deneme: { id: 'd1', ad: 'Deneme 1', tarih: '2026-11-30' }, konu: 'Sayılar', not: 'n', cozuldu: true, cozulmeTarihi: '2026-12-02',
+    }, {
+      id: 'y2', ders: 'fiz', tarih: '2026-12-01', resimId: 'r3', yalnizCozum: true, cozuldu: false,
+    }],
+    pomodoroGecmis: [{ id: 'p1', baslangic: '2026-12-01T10:00:00.000Z', dakika: 25, ders: 'mat', kisi: 3, kilitli: true }],
+    rozetler: [{ rozetId: 'davetci-1', tarih: '2026-12-01' }],
+    oyunlar: { fiiller: { enIyiDogru: 5, enIyiSeri: 3, oynananTur: 2, toplamDogru: 9, toplamYanlis: 1, hatasizTur: 1, sonTarih: '2026-12-01' } },
+    oyunGecmisi: [{ tarih: '2026-12-01', oyun: 'isim-soylu', saniye: 40, dogru: 8, yanlis: 2, hatasiz: false }],
+    hedef: { universite: 'ODTÜ', bolum: 'Bilgisayar', puanTuru: 'say', tabanPuan: 500.5, basariSirasi: 1200 },
+    ayarlar: { ...VARSAYILAN_AYARLAR, profilResmi: 'rabi-13', denemePaylas: false },
+  }
+
+  it('yeni alanlar geri yüklemede silinmez', () => {
+    const sonuc = yedegiDogrula(JSON.stringify(tam))
+    if ('hata' in sonuc) throw new Error(sonuc.hata)
+    const y = sonuc.yedek
+    expect(y.yanlisSorular).toEqual(tam.yanlisSorular)
+    expect(y.pomodoroGecmis).toEqual(tam.pomodoroGecmis)
+    expect(y.rozetler).toEqual(tam.rozetler)
+    expect(y.oyunlar.fiiller).toEqual(tam.oyunlar.fiiller)
+    expect(y.oyunGecmisi).toEqual(tam.oyunGecmisi)
+    expect(y.hedef).toEqual(tam.hedef)
+    expect(y.ayarlar.profilResmi).toBe('rabi-13')
+    expect(y.ayarlar.denemePaylas).toBe(false)
+  })
+
+  it('bu alanların hiçbiri olmayan eski sürüm yedeği de kabul edilir', () => {
+    const eski = yedekOlustur(bos) as Record<string, unknown>
+    const { profilResmi: _p, denemePaylas: _d, ...eskiAyarlar } = VARSAYILAN_AYARLAR
+    eski.ayarlar = eskiAyarlar
+    eski.yanlisSorular = [{ id: 'e', ders: 'mat', tarih: '2026-01-01', resimId: 'r', cozuldu: false }]
+    const sonuc = yedegiDogrula(JSON.stringify(eski))
+    expect('hata' in sonuc).toBe(false)
+  })
+})
+
 describe('yedekResimTuru', () => {
   it('türü içerikten bulur', () => {
     expect(yedekResimTuru('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ')).toBe('image/jpeg')
