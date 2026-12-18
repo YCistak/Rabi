@@ -22,6 +22,7 @@ import { Rabi } from '@/components/maskot/rabi'
 import { type PomodoroHali } from '@/lib/ana-maskot'
 import { anaBaslik } from '@/lib/ana-baslik'
 import { geriSayim } from '@/lib/sinav-tarihi'
+import { bosGunCumlesi } from '@/lib/bos-gun'
 
 /** Kutucuk yüzleri — `KARTLAR`'daki aile adları tema değişkenlerine bağlanıyor. */
 const KUTUCUK_RENGI: Record<KartRengi, string> = {
@@ -174,6 +175,8 @@ export function AnaSayfa({
     () => gunOzeti(gunlukKayitlar.find((k) => k.tarih === tarih)),
     [gunlukKayitlar, tarih],
   )
+
+  const bosGun = bosGunCumlesi(tarih, bugunku.toplam)
 
   const bugunkuDersler = useMemo(
     () => dersToplamlari(gunlukKayitlar.find((k) => k.tarih === tarih)),
@@ -339,6 +342,14 @@ export function AnaSayfa({
                 </span>
               )}
             </span>
+            {/* Bugün hiç soru yoksa kesirin altı boş kalıyordu; günden güne
+                dönen kısa bir cümle (`lib/bos-gun.ts`, kullanıcı istedi
+                2026-12-18). Soru girilince ders satırları yerini alır. */}
+            {bosGun && (
+              <span className="block max-w-[165px] text-[12px] leading-[16px] font-bold text-muted-foreground max-[359px]:max-w-[120px]">
+                {bosGun}
+              </span>
+            )}
             {/* Sağ yanı boş kalıyordu: sayının hangi derslerden geldiği. En çok
                 iki ders, gerisi tek satırda sayıyla; satır Soru Takibi'ni açıyor,
                 hepsi orada. Tavşan sağ altta durduğu için genişlik sınırlı. */}
