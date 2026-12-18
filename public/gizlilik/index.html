@@ -454,6 +454,8 @@
       arkadaş eklemek için <b>arkadaş kodu</b> (8 karakter) gerekir; kodu bilen seni arkadaşlık isteğiyle bulabilir.</li>
   <li><b>Arkadaşlık:</b> arkadaş listen, gönderilen/gelen istekler (gönderenin kullanıcı adı ve tarih) ve engellediklerin
       (kullanıcı adı ve tarih; yalnız sen görürsün). Serbest metin ya da sohbet yoktur.</li>
+  <li><b>Hesap oluşturma tarihi:</b> profilin açıldığı an sunucu saatiyle profil kaydına yazılır; yalnız sen okuyabilirsin. Davetin yeni hesaplarda geçerli olup olmadığı bununla anlaşılır.</li>
+  <li><b>Davet:</b> yeni hesap, profilini açtıktan sonraki 7 gün içinde birinin arkadaş koduyla arkadaşlık isteği gönderirse o kişinin hesap kimliği (<code>davet_eden</code>) kendi profil kaydına bir kez yazılır; yalnız sen okuyabilirsin. İsteği kabul eden kişi, kendi arkadaş listesindeki o kaydı &ldquo;davet&rdquo; diye işaretler; davet sayın, senin cihazında bu işaretli arkadaşların sayısıdır (ayrı bir sayaç sunucuda tutulmaz). Rozet ve profil resmi ödüllerinde kullanılır.</li>
   <li><b>Şikâyet:</b> birini şikâyet edersen şikâyet eden hesap kimliği, şikâyet edilen hesap kimliği, sabit
       seçeneklerden biri (rahatsız edici, sahte, uygunsuz ad, diğer) ve zaman kaydedilir. Bu kayıtlara yalnız geliştirici erişir
       (bkz. §8: hesap silinse de güvenlik amacıyla kalabilir).</li>
@@ -504,17 +506,20 @@
       uzun kalabilir ama 12 saati geçen odaya kimse katılamaz.</li>
   <li><b>Oda daveti</b> (Firestore): gönderenin hesap kimliği ve kullanıcı adı, oda kodu ve zaman; davet edilen kişi görür,
       davet edilen ya da gönderen siler.</li>
+  <li><b>Süre önerileri ve kabulleri:</b> odadaki bir üye ortak sayaç için yeni bir süre önerirse önerilen süre, sayaç sürüm numarası, zaman ve rastgele bir öneri kimliği kaydedilir; öneriyi yalnız oda sahibi okur, kabul eder ya da reddeder (reddedince ya da kabul edince silinir; kabul sonrası kısa bir kabul kaydı kalır). Bu kayıtlar oda silinince, en geç oda ömrü (12 saat) kadar sonra silinir.</li>
+  <li><b>Odadan çıkarılan üye kaydı:</b> oda sahibi bir üyeyi odadan çıkarırsa o üyenin hesap kimliği ve zaman damgası odaya yazılır; çıkarılan kişi o odaya bir daha giremez, kayıt oda silinince silinir (en geç 12 saat).</li>
 </ul>
 
 <h3>Ortak turda anlık bildirim (cihaz jetonları)</h3>
 <p>
-  Kilitli telefonda ortak turun (duraklat, sürdür, yeni tur) haberinin ulaşması için bir anlık bildirim hizmeti kullanılır.
-  Bu özellik ayrı bir ayarla açılır ve yalnız etkinleştirildiği sürümden itibaren geçerlidir.
+  Kilitli telefonda ortak turun (duraklat, sürdür, yeni tur) ve sana gelen arkadaşlık isteğinin haberinin ulaşması için bir anlık bildirim hizmeti kullanılır.
+  Bu özellik yalnız cihazında bildirim izni verdiysen ve bildirim hizmeti etkinleştirilmiş bir sürümde çalışır; hizmet etkinleştirilmeden önce hiçbir jeton yazılmaz ve işleyiciye hiçbir şey gönderilmez.
 </p>
 <ul>
-  <li><b>Cihaz jetonu:</b> odaya girince cihazının bildirim jetonu (Firebase Cloud Messaging; iPhone'da ayrıca canlı etkinlik jetonu),
+  <li><b>Oda jetonu:</b> odaya girince cihazının bildirim jetonu (Firebase Cloud Messaging; iPhone'da ayrıca canlı etkinlik jetonu),
       platformun (iPhone/Android) ve kullanıcı adın odaya özel bir yere yazılır. Bu yeri istemciler okuyamaz;
-      <b>yalnız tur boyunca</b> durur, çıkınca ya da oda bitince silinir.</li>
+      odadan çıkınca, odadan çıkarılınca ya da oda silinince silinir (en geç oda ömrü, 12 saat).</li>
+  <li><b>Arkadaşlık isteği için cihaz jetonu:</b> giriş yaptıysan ve bildirim izni verdiysen cihazının bildirim jetonu (Firebase Cloud Messaging) ve platformun (iPhone/Android) hesabına bağlı tek bir yere yazılır (<code>cihazJetonlari</code>; kullanıcı adın yazılmaz); sana arkadaşlık isteği geldiğini bildirmek için kullanılır. Bu yeri istemciler okuyamaz. Tur ya da oda ile sınırlı değildir: çıkış yapınca ve hesabını silince silinir; bildirim servisi jetonu geçersiz bulursa işleyici de siler. Jeton değişmedikçe yeniden yazılmaz. İstek gönderilince gönderenin uygulaması işleyiciye alıcının hesap kimliğini ve oturum jetonunu gönderir; işleyici bunu saklamaz.</li>
   <li><b>İşleyici:</b> sahip sayacı değiştirince uygulaman, oda kodunu ve oturum (kimlik) jetonunu Rabi'nin kullandığı
       <b>Cloudflare Workers</b> işleyicisine gönderir. İşleyici oturumu doğrular, odayı okur, bildirimi Google'ın Firebase Cloud
       Messaging hizmetine iletir; iPhone'da bildirim Apple'ın bildirim servisi (APNs) üzerinden size ulaşır. İşleyici hiçbir şey
@@ -523,14 +528,14 @@
 
 <h3>Saklama ve silme (hesaplı kullanım)</h3>
 <ul>
-  <li><b>Hesabı sil:</b> <b>Sayfam → hesap kartı → Hesabı sil</b> yoluyla hesabını silebilirsin; uygulamaya erişemiyorsan e-postayla da isteyebilirsin (bkz. <a href="hesap-sil.html">Hesabı sil</a> sayfası). Silince bulut yedeğin, profilin, kullanıcı adın, arkadaş kodun,
-      haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da), gelen ve gönderilen istekler, engel listen, oda ve davet
-      kayıtların ve hesabın silinir. Apple ile girişte Apple'a erişim yetkisi de iptal edilir; bunun için yeniden giriş istenir.
+  <li><b>Hesabı sil:</b> <b>Sayfam → hesap kartı → Hesabı sil</b> yoluyla hesabını silebilirsin; uygulamaya erişemiyorsan e-postayla da isteyebilirsin (bkz. <a href="hesap-sil.html">Hesabı sil</a> sayfası). Silme uygulamada <b>hemen</b> yapılır, bekleme süresi yoktur. Silince bulut yedeğin, profilin (oluşturma tarihin ve davet eden bilgisi dahil), kullanıcı adın, arkadaş kodun,
+      haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da; davet işaretleri dahil), gelen ve gönderilen istekler, engel listen, oda ve davet
+      kayıtların, cihaz jetonun ve hesabın silinir. Apple ile girişte Apple'a erişim yetkisi de iptal edilir; bunun için yeniden giriş istenir. Bu iptal yapılamazsa hesap yine silinir ve Apple bağlantısını iPhone'da <b>Ayarlar &rsaquo; [adın] &rsaquo; Apple ile Giriş Yap &rsaquo; Rabi</b> yolundan kendin kaldırman gerekir.
       Telefondaki yerel verilerin silinmez (Ayarlar → Tüm veriyi sil ayrıdır).</li>
-  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir.</li>
-  <li><b>Silme tamamlanmayabilir:</b> bağlantı kesilirse silme yarım kalabilir; uygulama bunu sana bildirir ve yeniden denemeni ister.
+  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Seni davet eden ya da senin davet ettiğin kişinin profilinde yazılı hesap kimliği, o kişi kendi hesabını silene kadar kalabilir.</li>
+  <li><b>Silme tamamlanmayabilir:</b> bulut yedeğin ya da profil ve arkadaşlık verilerin silinemezse (ör. bağlantı koptu) hesabın silinmez; uygulama bunu sana bildirir ve yeniden denemeni ister. Oda kayıtların ve cihaz jetonun ise en iyi çabayla silinir; silinemezse hesap yine silinir, oda kaydı en geç 12 saatte kalkar, jeton ise geçersizleşince işleyici tarafından silinir.
       Rabi'nin sunucuda otomatik bir temizlik hizmeti yoktur. Yarım kalan bir silme için §8'deki adrese yazabilirsin.</li>
-  <li><b>Süreler:</b> hesap, yedek ve haftalık özetler sen silene kadar; oda verisi en çok 12 saat; cihaz jetonları tur boyunca.</li>
+  <li><b>Süreler:</b> hesap, yedek ve haftalık özetler sen silene kadar; oda verisi (oda jetonları, süre önerileri ve çıkarılan üye kaydı dahil) en çok 12 saat; arkadaşlık isteği cihaz jetonu çıkış yapana ya da hesabı silene kadar.</li>
 </ul>
 
 <h2>5. İzinler ve neden isteniyor</h2>
