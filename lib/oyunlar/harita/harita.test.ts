@@ -117,6 +117,11 @@ describe('Harita mini oyunları', () => {
       expect(turCozulduMu({ ...tur, ...tur.tersCeviri }, { ...BOS, secilen: tur.tersCeviri.dogru })).toBe(true)
       expect(tur.tersCeviri.parcalar.some((p) => p.id === tur.tersCeviri?.dogru[0])).toBe(true)
     }
+    const just = havuz.find((tur) => tur.tur === 'sec' && tur.baglam === 'just')
+    if (just?.tur !== 'sec') throw new Error('just sorusu bulunamadı.')
+    expect(just.dogru).toEqual(['az önce'])
+    expect(just.parcalar.map((parca) => parca.ad)).toContain('belki')
+    expect(just.parcalar.map((parca) => parca.ad)).not.toContain('yalnızca')
     expect(new Set(havuz.map((t) => t.kimlik)).size).toBe(10_000)
     expect(havuz.every((t) => t.tur === 'sec' && t.parcalar.length === 4)).toBe(true)
     const ilkYuz = new Set(havuz.slice(0, 100))

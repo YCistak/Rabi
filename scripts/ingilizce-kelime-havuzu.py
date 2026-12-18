@@ -130,6 +130,7 @@ def build(freq, dictionary, out):
     for i, (_, _, pos) in enumerate(selected):
         by_pos[pos].append(i)
     offsets = {idx: n for vals in by_pos.values() for n, idx in enumerate(vals)}
+    indeksler = {en: i for i, (en, _, _) in enumerate(selected)}
     rng = random.Random(1244)
     data = []
     for i, (en, tr, pos) in enumerate(selected):
@@ -146,6 +147,11 @@ def build(freq, dictionary, out):
                 if len(picks) == 3:
                     break
         assert len(picks) == 3, en
+        # Bağlam yokken just hem “az önce” hem de “yalnızca” olabilir.
+        if en == "just" and "only" in indeksler and indeksler["only"] in picks:
+            yedek = indeksler["maybe"]
+            assert yedek not in picks and selected[yedek][1] == "belki"
+            picks[picks.index(indeksler["only"])] = yedek
         data.append([en, tr, *picks])
     out.mkdir(parents=True, exist_ok=True)
     for i in range(10):
