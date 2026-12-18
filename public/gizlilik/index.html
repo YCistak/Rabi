@@ -113,7 +113,7 @@
 <p class="ust">
   Uygulama: <b>Rabi</b> (<code>com.fluxifyinteractive.rabi</code>) &middot;
   Geliştirici: <b>Fluxify Interactive</b><br>
-  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 7 Aralık 2026
+  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 13 Aralık 2026
 </p>
 
 <p>
@@ -123,23 +123,23 @@
 </p>
 
 <div class="kutu">
-  <p><b>Kısaca:</b> Rabi'nin sunucusu yok. Denemelerin, notların, fotoğrafların, puanların ve
-  adın <b>telefonunda kalır</b>. Kullanıcı seçimine bağlı dört ağ işlemi vardır:
+  <p><b>Kısaca:</b> Rabi'nin veri saklayan bir sunucusu yok. Denemelerin, notların, fotoğrafların, puanların ve
+  adın <b>telefonunda kalır</b>; hesap açmazsan böyle kalmaya devam eder. Hesapsız kullanımda kullanıcı seçimine bağlı dört ağ işlemi vardır:
   <b>(1)</b> hatalı bir soruyu bildirmen,
   <b>(2)</b> Android'de uygulama çöktükten sonra çökme kaydını göndermeyi seçmen, <b>(3)</b> Ayarlar'daki
   &ldquo;Öneri ve hata bildir&rdquo; ekranından bize bir mesaj yazıp göndermen, <b>(4)</b> Soru Takibi'nde
   gününü sesle anlattığında konuşmanın telefonunun konuşma tanıma servisi (Google / Apple) tarafından
   yazıya çevrilmesi (bkz. §4d). Uygulama açılırken mağazadaki güncellemeler Android'de
   Google Play, iPhone'da App Store üzerinden otomatik kontrol edilir (bkz. §4b). Üçüncü açılışta mağazanın kendi değerlendirme penceresi bir kez çıkabilir;
-  verdiğin puanı Rabi görmez (bkz. §4c). Reklam yok, analiz (analytics) yok, hesap yok, giriş yok.</p>
+  verdiğin puanı Rabi görmez (bkz. §4c). Bunlara ek olarak <b>isteğe bağlı bir çevrimiçi hesap</b> açabilirsin: yedekleme, arkadaş ekleme, arkadaşlarınla haftalık özet karşılaştırması ve ortak çalışma odası için. Hesap açmadan hiçbirinin verisi gönderilmez; ayrıntı §4e'de. Reklam yok, analiz (analytics) yok.</p>
 </div>
 
 <h2>1. Telefonunda kalan veriler</h2>
 
 <p>
   Rabi'nin oluşturduğu ve kullandığı verinin neredeyse tamamı yalnızca telefonunda,
-  uygulamanın kendi özel alanında (tarayıcı deposu ve IndexedDB) durur. Bu veriler hiçbir
-  sunucuya gönderilmez; Fluxify Interactive bunları göremez.
+  uygulamanın kendi özel alanında (tarayıcı deposu ve IndexedDB) durur. Çevrimiçi hesap açıp yedeklemeyi kullanmadıkça bu veriler hiçbir
+  sunucuya gönderilmez; Fluxify Interactive bunları göremez. Hesap açarsan hangilerinin buluta yedeklendiği §4e'de yazılıdır.
 </p>
 
 <div class="sar">
@@ -417,6 +417,128 @@
   (normal elle girişle tamamen aynı yerel kayıt, bkz. §1).
 </p>
 
+<h2>4e. Çevrimiçi hesap ve özellikler (isteğe bağlı)</h2>
+
+<p>
+  Rabi'nin temel özellikleri hesapsız ve internetsiz çalışır. İstersen çevrimiçi hesap açarak
+  yedekleme, arkadaş ekleme, arkadaşlarınla haftalık özet karşılaştırması ve ortak çalışma odasını
+  kullanabilirsin. Hesap açmak tamamen isteğe bağlıdır; hesap açmadan bu bölümdeki hiçbir veri
+  telefonundan çıkmaz. Hesap, giriş ekranının altındaki &ldquo;Devam ederek Kullanıcı
+  Sözleşmesi'ni ve Gizlilik Politikası'nı kabul etmiş olursun&rdquo; satırıyla açılır. Bu bölümdeki özellikler
+  Rabi'nin çevrimiçi sürümünde bulunur; Rabi bunların hiçbiri için reklam, profil çıkarma, analiz
+  veya satış amacıyla veri kullanmaz.
+</p>
+
+<h3>Hesap ve giriş</h3>
+<ul>
+  <li><b>Hesap bilgisi:</b> e-posta adresin, Firebase Authentication'ın verdiği hesap kimliği (uid) ve
+      giriş yöntemin (e-posta ve şifre, Google ya da iPhone'da Apple). Şifreni Google'ın Firebase
+      hizmeti saklar; biz düz şifreni göremeyiz. Apple'da &ldquo;e-postamı gizle&rdquo;
+      seçersen Apple'ın verdiği röle adresi kullanılır. Rabi, Google veya Apple hesabının adını ve
+      fotoğrafını kendi kayıtlarına almaz; giriş hizmeti sağlayıcıdan gelen temel profil bilgisini
+      kendi kayıt defterinde ayrıca tutabilir.</li>
+  <li><b>E-posta adresi doğrulama:</b> e-postayla hesap açarken Rabi, adresin alan adının
+      (<code>@</code> işaretinden sonraki kısım) gerçekten var olup olmadığını Cloudflare'in herkese açık DNS
+      hizmetine (<code>cloudflare-dns.com</code>) sorar. Giden tek şey alan adıdır; e-posta adresinin kendisi bu sorguya
+      eklenmez. Her ağ isteğinde olduğu gibi Cloudflare bağlantının IP adresini görür.
+      Giriş yaparken ya da şifre sıfırlarken bu sorgu yapılmaz. E-postanı doğrulamadıkça arkadaş,
+      oda ve sıralama özellikleri kapalı kalır.</li>
+  <li><b>Yaş:</b> Rabi yaş ya da doğum tarihi sormaz ve saklamaz (bkz. §9). Kabul kaydın (sürüm ve tarih) telefonunda tutulur,
+      buluta yazılmaz.</li>
+</ul>
+
+<h3>Profil ve arkadaşlar</h3>
+<ul>
+  <li><b>Kullanıcı adı:</b> sen seçersin (3-20 karakter: küçük harf, rakam, <code>_</code>, <code>.</code>). Arkadaşların
+      ve oda üyeleri bu adı görür; gerçek adını yazma. Yedi günde bir değiştirilebilir. Adla arama yoktur:
+      arkadaş eklemek için <b>arkadaş kodu</b> (8 karakter) gerekir; kodu bilen seni arkadaşlık isteğiyle bulabilir.</li>
+  <li><b>Arkadaşlık:</b> arkadaş listen, gönderilen/gelen istekler (gönderenin kullanıcı adı ve tarih) ve engellediklerin
+      (kullanıcı adı ve tarih; yalnız sen görürsün). Serbest metin ya da sohbet yoktur.</li>
+  <li><b>Moderasyon kaydı:</b> Kullanıcı Sözleşmesi'ni ihlal edersen geliştirici hesabına bir kayıt yazabilir (<code>kullanicilar/{hesap kimliğin}/moderasyon/durum</code>, Firestore). İçeriği (hepsi isteğe bağlı): uyarı metni ve tarihi, kullanıcı adını yeniden seçmen için verilen tarih, hesabın askıda olup olmadığı ve askı nedeni. Kaydı yalnız sen okuyabilirsin (uygulama uyarıyı ve askı bilgisini sana gösterir); uygulama bu kaydı yazamaz ya da silemez, geliştirici elle yazar. <b>Askıdaysa</b> arkadaşlar, arkadaşlık istekleri, haftalık özet, oda ve oda davetleri kapanır (oda kapatmayı uygulama yapar; sunucu kuralı yalnız Firestore tarafındakileri engeller). Bulut yedeği, çıkış yapma ve hesabı silme açık kalır. Kullanıcı adını yeniden seçmen istenirse yeni adı seçene kadar aynı özellikler kapalıdır; çıkış ve hesap silme yine açıktır. Kayıt için bir saklama süresi belirlenmedi.</li>
+  <li><b>Hesap oluşturma tarihi:</b> profilin açıldığı an sunucu saatiyle profil kaydına yazılır; yalnız sen okuyabilirsin. Davetin yeni hesaplarda geçerli olup olmadığı bununla anlaşılır.</li>
+  <li><b>Davet:</b> yeni hesap, profilini açtıktan sonraki 7 gün içinde birinin arkadaş koduyla arkadaşlık isteği gönderirse o kişinin hesap kimliği (<code>davet_eden</code>) kendi profil kaydına bir kez yazılır; yalnız sen okuyabilirsin. İsteği kabul eden kişi, kendi arkadaş listesindeki o kaydı &ldquo;davet&rdquo; diye işaretler; davet sayın, senin cihazında bu işaretli arkadaşların sayısıdır (ayrı bir sayaç sunucuda tutulmaz). Rozet ve profil resmi ödüllerinde kullanılır.</li>
+  <li><b>Şikâyet:</b> birini şikâyet edersen şikâyet eden hesap kimliği, şikâyet edilen hesap kimliği, sabit
+      seçeneklerden biri (rahatsız edici, sahte, uygunsuz ad, diğer) ve zaman kaydedilir. Bu kayıtlara yalnız geliştirici erişir
+      (bkz. §8: hesap silinse de güvenlik amacıyla kalabilir).</li>
+</ul>
+
+<h3>Arkadaşlarına görünen veriler</h3>
+<p>
+  Haftalık özetin, <b>yalnız kabul edilmiş arkadaşların</b> görebileceği biçimde Firestore'da durur. İçeriği:
+</p>
+<ul>
+  <li>kullanıcı adın;</li>
+  <li>hafta başlangıcı ve her gün için yedi sayı: Soru Takibi'nde girilen soru, Soru Bankası'nda cevaplanan soru, oyunlarda cevaplanan soru,
+      Pomodoro dakikası, Pomodoro turu sayısı, oyun turu sayısı ve oyunda geçen süre;</li>
+  <li>seri günü sayın, rozet sayın ve en çok üç mini oyun rekorun;</li>
+  <li><b>profil resmin:</b> yalnız Rabi'nin hazır resimlerinden seçtiğin resmin kimliği (örn. <code>rabi-03</code>). Fotoğraf
+      yüklenmez, kendi fotoğrafın hiçbir yere gitmez;</li>
+  <li><b>deneme netlerin:</b> son en çok 6 TYT ve 6 AYT denemenin yalnızca <b>toplam neti ve tarihi</b>. Ders netleri,
+      deneme adı ve yayınevi gitmez. Bu, Arkadaşlar ekranındaki <b>&ldquo;Deneme netlerim&rdquo;</b> anahtarıyla
+      kapatılır (varsayılan açıktır); kapattığında bir sonraki özet yazımında netler özetten çıkar.</li>
+</ul>
+<p>
+  Bu bilgileri kabul ettiğin arkadaşların okuyabilir; arkadaşın olmayan hiçbir kullanıcı okuyamaz.
+  Haftalık özet yalnız arkadaş özelliği açıkken ve uygulama çalışırken yazılır.
+</p>
+
+<h3>Bulut yedeği</h3>
+<p>
+  Hesap açıp giriş yaptığında verin <b>otomatik olarak</b> hesabına yedeklenir (elle yedekle/geri yükle düğmesi yoktur).
+  Yeni telefonda aynı hesapla girince bulutaki yedek geri yüklenir. Yedeğe giren veriler: denemeler ve özel deneme
+  şablonları, okul yılları, günlük kayıtlar, devamsızlık, yanlış soru <b>kayıtları</b> (ders, konu, not; fotoğrafı değil),
+  Pomodoro ayarı ve geçmişi, hedef, rozetler, mini oyun rekorları ve geçmişi, Oyun Bankası, konu ilerlemesi, bilinmeyen kartlar,
+  kaynak takibi, Soru Bankası ve testleri, aylık özetler, okuma geçmişi, yapılacaklar notları ve ayarlar (ad, sınıf, alan ve
+  tercihlerin). <b>Yedeğe girmeyenler:</b> fotoğraflar ve çizimler, yasal kabul kaydı, cihaz adı, bildirim izinleri ve kuyrukları,
+  hata/öneri gönderim kuyruğu ve cihaza özgü görünüm tercihleri. Yedeği yalnız sen okuyabilirsin; arkadaşların okuyamaz.
+  Ücretsiz altyapının günlük kotası dolarsa yedek ertesi güne kalır.
+</p>
+
+<h3>Çalışma odası (birlikte çalış)</h3>
+<ul>
+  <li><b>Oda verisi</b> (Firebase Realtime Database): oda kodu, odayı kuran ve katılabilecek hesap kimlikleri (en çok 6 kişi),
+      üyelerin kullanıcı adı, &ldquo;çalışıyor / mola&rdquo; durumu, katılma zamanı, profil resim kimliği, ortak sayacın
+      durumu (aşama, süre, başlangıç zamanı) ve <b>bağlantı durumu</b>. Oda verisini yalnız o odadaki hesaplar okuyabilir.</li>
+  <li><b>Bağlantı durumu:</b> bağlantısı kopan üyenin yanında kırmızı halka ve &ldquo;Bağlantısı koptu&rdquo; yazar.
+      Kopuk üye, çalışan bir turda turun bitiminden, değilse kopmasından <b>10 dakika sonra</b> odadan otomatik
+      çıkarılır; bu çıkarmayı odadaki öteki üyelerin uygulaması yapar.</li>
+  <li><b>Oda ömrü:</b> oda en çok <b>12 saat</b> yaşar; son kişi çıkınca ya da süre dolunca silinir. Sunucuda zamanlayıcı
+      yoktur, silmeyi odadaki uygulamalar yapar; bu yüzden herkes uygulamayı kapatıp bir daha açmazsa kayıt 12 saatten
+      uzun kalabilir ama 12 saati geçen odaya kimse katılamaz.</li>
+  <li><b>Oda daveti</b> (Firestore): gönderenin hesap kimliği ve kullanıcı adı, oda kodu ve zaman; davet edilen kişi görür,
+      davet edilen ya da gönderen siler.</li>
+  <li><b>Süre önerileri ve kabulleri:</b> odadaki bir üye ortak sayaç için yeni bir süre önerirse önerilen süre, sayaç sürüm numarası, zaman ve rastgele bir öneri kimliği kaydedilir; öneriyi yalnız oda sahibi okur, kabul eder ya da reddeder (reddedince ya da kabul edince silinir; kabul sonrası kısa bir kabul kaydı kalır). Bu kayıtlar oda silinince, en geç oda ömrü (12 saat) kadar sonra silinir.</li>
+  <li><b>Odadan çıkarılan üye kaydı:</b> oda sahibi bir üyeyi odadan çıkarırsa o üyenin hesap kimliği ve zaman damgası odaya yazılır; çıkarılan kişi o odaya bir daha giremez, kayıt oda silinince silinir (en geç 12 saat).</li>
+</ul>
+
+<h3>Ortak turda anlık bildirim (cihaz jetonları)</h3>
+<p>
+  Kilitli telefonda ortak turun (duraklat, sürdür, yeni tur) ve sana gelen arkadaşlık isteğinin haberinin ulaşması için bir anlık bildirim hizmeti kullanılır.
+  Bu özellik yalnız cihazında bildirim izni verdiysen ve bildirim özelliğinin bulunduğu bir sürümde çalışır; bu özelliğin bulunmadığı sürümlerde hiçbir jeton yazılmaz ve işleyiciye hiçbir şey gönderilmez.
+</p>
+<ul>
+  <li><b>Oda jetonu:</b> odaya girince cihazının bildirim jetonu (Firebase Cloud Messaging; iPhone'da ayrıca canlı etkinlik jetonu),
+      platformun (iPhone/Android) ve kullanıcı adın odaya özel bir yere yazılır. Bu yeri istemciler okuyamaz;
+      odadan çıkınca, odadan çıkarılınca ya da oda silinince silinir (en geç oda ömrü, 12 saat).</li>
+  <li><b>Arkadaşlık isteği için cihaz jetonu:</b> giriş yaptıysan ve bildirim izni verdiysen cihazının bildirim jetonu (Firebase Cloud Messaging) ve platformun (iPhone/Android) hesabına bağlı tek bir yere yazılır (<code>cihazJetonlari</code>; kullanıcı adın yazılmaz); sana arkadaşlık isteği geldiğini bildirmek için kullanılır. Bu yeri istemciler okuyamaz. Tur ya da oda ile sınırlı değildir: çıkış yapınca ve hesabını silince silinir; bildirim servisi jetonu geçersiz bulursa işleyici de siler. Jeton değişmedikçe yeniden yazılmaz. İstek gönderilince gönderenin uygulaması işleyiciye alıcının hesap kimliğini ve oturum jetonunu gönderir; işleyici bunu saklamaz.</li>
+  <li><b>İşleyici:</b> sahip sayacı değiştirince uygulaman, oda kodunu ve oturum (kimlik) jetonunu Rabi'nin kullandığı
+      <b>Cloudflare Workers</b> işleyicisine gönderir. İşleyici oturumu doğrular, odayı okur, bildirimi Google'ın Firebase Cloud
+      Messaging hizmetine iletir; iPhone'da bildirim Apple'ın bildirim servisi (APNs) üzerinden size ulaşır. İşleyici hiçbir şey
+      saklamaz ve kayıt tutmaz; Cloudflare, her ağ isteğinde olduğu gibi isteğin IP adresini görür.</li>
+</ul>
+
+<h3>Saklama ve silme (hesaplı kullanım)</h3>
+<ul>
+  <li><b>Hesabı sil:</b> <b>Sayfam → hesap kartı → Hesabı sil</b> yoluyla hesabını silebilirsin; uygulamaya erişemiyorsan e-postayla da isteyebilirsin (bkz. <a href="hesap-sil.html">Hesabı sil</a> sayfası). Silme uygulamada <b>hemen</b> yapılır, bekleme süresi yoktur. Silince bulut yedeğin, profilin (oluşturma tarihin ve davet eden bilgisi dahil), kullanıcı adın, arkadaş kodun,
+      haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da; davet işaretleri dahil), gelen ve gönderilen istekler, engel listen, oda ve davet
+      kayıtların, cihaz jetonun ve hesabın silinir. Apple ile girişte Apple'a erişim yetkisi de iptal edilir; bunun için yeniden giriş istenir. Bu iptal yapılamazsa hesap yine silinir ve Apple bağlantısını iPhone'da <b>Ayarlar &rsaquo; [adın] &rsaquo; Apple ile Giriş Yap &rsaquo; Rabi</b> yolundan kendin kaldırman gerekir.
+      Telefondaki yerel verilerin silinmez (Ayarlar → Tüm veriyi sil ayrıdır).</li>
+  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Hakkında yazılmış bir moderasyon kaydı varsa uygulamadan hesap silmek onu <b>kendiliğinden silmez</b>; kayıt hesap kimliğinle kalabilir (uygulama bu kaydı silemez, geliştirici elle temizler). Silinmesini istersen §8'deki adrese yaz; ayrıca bir saklama süresi belirlemedik. Seni davet eden ya da senin davet ettiğin kişinin profilinde yazılı hesap kimliği, o kişi kendi hesabını silene kadar kalabilir.</li>
+  <li><b>Silme tamamlanmayabilir:</b> bulut yedeğin ya da profil ve arkadaşlık verilerin silinemezse (ör. bağlantı koptu) hesabın silinmez; uygulama bunu sana bildirir ve yeniden denemeni ister. Oda kayıtların ve cihaz jetonun ise en iyi çabayla silinir; silinemezse hesap yine silinir, oda kaydı en geç 12 saatte kalkar, jeton ise geçersizleşince işleyici tarafından silinir.
+      Rabi'nin sunucuda otomatik bir temizlik hizmeti yoktur. Yarım kalan bir silme için §8'deki adrese yazabilirsin.</li>
+  <li><b>Süreler:</b> hesap, yedek ve haftalık özetler sen silene kadar; oda verisi (oda jetonları, süre önerileri ve çıkarılan üye kaydı dahil) en çok 12 saat; arkadaşlık isteği cihaz jetonu çıkış yapana ya da hesabı silene kadar.</li>
+</ul>
+
 <h2>5. İzinler ve neden isteniyor</h2>
 
 <div class="sar">
@@ -478,12 +600,22 @@
 
 <h2>6. Üçüncü taraflar</h2>
 
-<p>Rabi'nin veritabanı ve hata kaydı amacıyla veri gönderdiği tek şirket Google'dır (Firebase projesi altında):</p>
+<p>Rabi'nin veritabanı, giriş ve hata kaydı amacıyla veri gönderdiği şirket Google'dır (Firebase projesi altında):</p>
 <ul>
   <li><b>Firebase Cloud Firestore</b> — hatalı soru bildirimlerinin ve öneri/hata
       mesajlarının kaydedildiği yer (§3 ve §4a).</li>
   <li><b>Firebase Crashlytics</b> — gönderdiğin çökme raporlarının toplandığı yer (§4).</li>
+  <li><b>Firebase Authentication</b> — çevrimiçi hesap ve girişin (e-posta ve şifre, Google, Apple) yürütüldüğü yer (§4e).</li>
+  <li><b>Cloud Firestore</b> (hesaplı kullanımda) — profil, arkadaşlık, haftalık özet, bulut yedeği ve oda davetleri (§4e).</li>
+  <li><b>Firebase Realtime Database</b> — çalışma odası verisi ve cihaz jetonları (§4e).</li>
+  <li><b>Firebase Cloud Messaging</b> — ortak turda anlık bildirim iletimi (§4e).</li>
 </ul>
+<p>
+  Giriş için Google veya Apple'ı seçersen o şirketin giriş hizmeti de devreye girer. iPhone'da anlık bildirimler Apple'ın
+  bildirim servisi (APNs) üzerinden iletilir. Ayrıca iki hizmet sağlayıcı daha vardır:
+  <b>Cloudflare</b> (e-posta alan adı denetimi için herkese açık DNS hizmeti ve ortak tur bildirimini ileten işleyici; her ikisinde de
+  yalnız §4e'de yazılanlar gider).
+</p>
 <p>
   Sesli giriş özelliğinde (§4d) konuşmanın yazıya çevrilmesi için telefonundaki işletim
   sisteminin kendi ses tanıma hizmeti (Android'de Google LLC, iPhone'da Apple Inc.) kullanılır.
@@ -497,7 +629,8 @@
   bildirim, mesaj ya da çökme raporu yurt dışına aktarılmış olur. Ne gönderileceği
   ekranda gösterilir. Soru bildirimlerinde gönderme izni, öneri ve hata mesajlarında
   &ldquo;Gönder&rdquo; seçimin ve çökme kayıtlarında her seferinde verdiğin onay kullanılır
-  (6698 sayılı KVKK md. 9; bkz. §3, §4 ve §4a).
+  (6698 sayılı KVKK md. 9; bkz. §3, §4 ve §4a). Çevrimiçi hesap, yedek, arkadaşlık ve çalışma odası verileri de Firebase'in
+  Türkiye dışındaki sunucularında tutulur; bu aktarım hesap açıp kabul etmene dayanır (bkz. §4e). Cloudflare ve Apple (APNs) altyapısı da Türkiye dışındadır.
   Sesli girişte konuşmanın yazıya çevrilmesi de işletim sisteminin (Google / Apple) bulut
   altyapısına aktarılabilir; bu da yalnızca mikrofona basıp konuştuğunda gerçekleşir.
 </p>
@@ -510,7 +643,7 @@
 <p>
   Rabi'de <b>reklam ağı yoktur</b>, <b>kullanım analizi (analytics) aracı yoktur</b>,
   <b>reklam kimliği okunmaz</b> ve davranışını izleyen başka bir araç bulunmaz. Hiçbir veri satılmaz,
-  kiralanmaz veya pazarlama amacıyla paylaşılmaz. Uygulamada hesap, giriş veya üyelik yoktur.
+  kiralanmaz veya pazarlama amacıyla paylaşılmaz. Hesap açmak isteğe bağlıdır; açmazsan hiçbir hesap verisi oluşmaz.
 </p>
 
 <h2>7. Güvenlik</h2>
@@ -555,20 +688,20 @@
 
 <div class="kutu">
   <p><b>Silme talebi için:</b> <a href="mailto:fluxifyinteractive@gmail.com">fluxifyinteractive@gmail.com</a>
-  adresine yaz, konuya &ldquo;Rabi veri silme&rdquo; yaz. Rabi'de hesap olmadığı için
-  silinecek bir hesabın yoktur; silinebilecek tek şey yukarıdaki üç kayıt türüdür.</p>
+  adresine yaz, konuya &ldquo;Rabi veri silme&rdquo; yaz. Çevrimiçi hesabın varsa onu uygulamadan (Sayfam → hesap kartı → Hesabı sil) kendin
+  silebilirsin (adımlar: <a href="hesap-sil.html">Hesabı sil</a> sayfası, bkz. §4e); hesapsız kullanımda silinebilecek şey yukarıdaki üç kayıt türüdür.</p>
 </div>
 
 <h2>9. Çocuklar ve gençler</h2>
 <p>
   Rabi lise öğrencileri için tasarlandı ve 13 yaşından küçüklere yönelik değildir. Rabi
-  kimseden ad, e-posta, telefon, konum veya doğum tarihi <b>istemez</b>; hesap açtırmaz,
+  kimseden telefon, konum veya doğum tarihi <b>istemez</b>; hesap açmayı zorunlu kılmaz (isteğe bağlı hesapta e-posta ve kullanıcı adı alınır, bkz. §4e),
   reklam göstermez, kullanıcı profili çıkarmaz ve kimseyi izlemez. Kurulumda sana hitap
   etmek için bir ad sorulur; gerçek adın olmak zorunda değildir, takma ad yazabilirsin ve
   yazdığın ad telefondan çıkmaz.
 </p>
 <p>
-  <b>18 yaşından küçüksen bildirim ya da mesaj göndermeden önce velinden izin al.</b>
+  <b>18 yaşından küçüksen bildirim ya da mesaj göndermeden, çevrimiçi hesap açmadan ve arkadaş eklemeden önce velinden izin al.</b> Rabi yaş doğrulaması yapmaz; kabul beyanına dayanır. Kullanıcı adı herkese görünen bir addır: gerçek adını, telefonunu ya da kişisel bilgini yazma.
 </p>
 <p>
   Veli veya vasiysen ve çocuğuna ait bir kaydın silinmesini istiyorsan §8'deki adrese
@@ -586,7 +719,9 @@
   dayanarak işlenir (KVKK md. 5/1); yurt dışına aktarım da aynı açık rızaya dayanır (KVKK md. 9, bkz. §6).
   Rızanı her zaman geri alabilirsin: onay vermediğinde hiçbir şey gitmez, daha önce gönderdiklerinin
   silinmesini de §8'deki adresten isteyebilirsin (sesli girişte ise Rabi sunucularında hiçbir ses veya metin
-  tutulmaz).
+  tutulmaz). Çevrimiçi hesap ve özellikleri (§4e) de hesabı açıp giriş ekranındaki kabul satırıyla devam etmen, arkadaş
+  özelliklerinde ayrıca arkadaşlık isteğini kabul etmen ve odaya katılman üzerinden, aynı açık rızana dayanır; hesabını silerek
+  ya da &ldquo;Deneme netlerim&rdquo; gibi anahtarları kapatarak rızanı geri alabilirsin.
 </p>
 <p>
   6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 11 kapsamında şu haklara
@@ -612,9 +747,9 @@
   yazabilirsin; talebin en geç <b>30 gün</b> içinde sonuçlandırılır.
 </p>
 <p>
-  Rabi ad, e-posta veya hesap bilgisi toplamadığı için, bize ulaşan kayıtların hangisinin
+  Hesapsız kullanımda Rabi ad, e-posta veya hesap bilgisi toplamadığı için, bize ulaşan kayıtların hangisinin
   sana ait olduğunu kendiliğimizden bulamıyoruz; talebinde bildirimi yaptığın yaklaşık
-  tarihi ve soruları ya da mesajı belirtirsen kaydı bulup silebiliriz.
+  tarihi ve soruları ya da mesajı belirtirsen kaydı bulup silebiliriz. Çevrimiçi hesabın varsa talebinde hesabının e-posta adresini ya da kullanıcı adını yaz.
 </p>
 
 <h2>11. Bu politikadaki değişiklikler</h2>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesabı sil — Rabi</title>
+<meta name="description" content="Rabi çevrimiçi hesabını nasıl silersin: uygulama içinden adımlar, e-postayla silme isteği, hangi veriler silinir, hangileri ne kadar kalır.">
+<style>
+  :root {
+    /*
+      Renkler uygulamanın kendi temasından (`app/globals.css`) alındı ve
+      **koyu tema bloğu bilerek yok**: AGENTS.md "tek tema var" diyor; sayfa
+      uygulamadan tarayıcıya açılıyor ve uygulamayla aynı görünmeli.
+    */
+    color-scheme: light;
+    --zemin: #f8f8f7;
+    --metin: #1b1a19;
+    --soluk: #6b6764;
+    --cizgi: #eae9e6;
+    --kutu: #ffffff;
+    --vurgu: #b3491f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 5rem;
+    background: var(--zemin);
+    color: var(--metin);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 44rem; margin: 0 auto; }
+  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .35rem; letter-spacing: -.01em; }
+  h2 {
+    font-size: 1.18rem;
+    margin: 2.6rem 0 .7rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--cizgi);
+    letter-spacing: -.005em;
+  }
+  h3 { font-size: 1rem; margin: 1.6rem 0 .4rem; }
+  p, li { color: var(--metin); }
+  ul, ol { padding-left: 1.35rem; }
+  li { margin: .3rem 0; }
+  .ust { color: var(--soluk); font-size: .92rem; margin: 0 0 2rem; }
+  .kutu {
+    background: var(--kutu);
+    border: 1px solid var(--cizgi);
+    border-radius: .75rem;
+    padding: 1rem 1.15rem;
+    margin: 1.2rem 0;
+  }
+  .kutu > :first-child { margin-top: 0; }
+  .kutu > :last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .94rem; }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--cizgi); }
+  th { font-weight: 700; color: var(--soluk); font-size: .84rem; text-transform: uppercase; letter-spacing: .04em; }
+  .sar { overflow-x: auto; }
+  a { color: var(--vurgu); }
+  code {
+    background: var(--kutu);
+    border: 1px solid var(--cizgi);
+    border-radius: .3rem;
+    padding: .1rem .3rem;
+    font-size: .9em;
+  }
+  /*
+    Sekme şeridi: iki belge (gizlilik politikası ve kullanıcı sözleşmesi) ayrı
+    sayfalarda duruyor, alt alta değil. Kök adres **gizlilik politikası olarak
+    kalmak zorunda** — Play Console'a verilen bağlantı o ve Google'ın istediği
+    şey bağlantının doğrudan politikaya açılması. Sözleşme `sozlesme.html`de;
+    buradaki şerit yalnızca aralarında geçiş sağlıyor.
+  */
+  .sekmeler {
+    display: flex;
+    gap: .4rem;
+    margin: 0 0 1.6rem;
+    border-bottom: 1px solid var(--cizgi);
+  }
+  .sekmeler a {
+    padding: .55rem .9rem;
+    font-size: .95rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--soluk);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .sekmeler a:hover { color: var(--metin); }
+  /* Açık olan sekme bağlantı değil: kendine giden bir bağlantı tıklanacak
+     bir şey gibi durur ama hiçbir yere gitmez. */
+  .sekmeler span {
+    padding: .55rem .9rem;
+    font-size: .95rem;
+    font-weight: 800;
+    color: var(--vurgu);
+    border-bottom: 2px solid var(--vurgu);
+    margin-bottom: -1px;
+  }
+  footer { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--cizgi); color: var(--soluk); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+
+<nav class="sekmeler" aria-label="Belgeler">
+  <a href="veri-ozeti.html">Cihazından ne çıkıyor?</a>
+  <a href="./">Gizlilik Politikası</a>
+  <a href="sozlesme.html">Kullanıcı Sözleşmesi</a>
+</nav>
+
+<h1>Rabi — Hesabı sil</h1>
+<p class="ust">
+  Uygulama: <b>Rabi</b> (<code>com.fluxifyinteractive.rabi</code>) &middot;
+  Geliştirici: <b>Fluxify Interactive</b><br>
+  Son güncelleme: <b>13 Aralık 2026</b>
+</p>
+
+<p>
+  Bu sayfa, Rabi&rsquo;nin <b>isteğe bağlı çevrimiçi hesabını</b> ve hesaba bağlı verilerini nasıl sildirebileceğini anlatır.
+  Hesap açmadıysan Rabi sende hesap verisi tutmaz; yalnızca telefonundaki veriler vardır (aşağıda &ldquo;Telefondaki veriler&rdquo;).
+</p>
+
+<h2>1. Uygulamanın içinden sil</h2>
+
+<div class="kutu">
+  <ol>
+    <li>Rabi&rsquo;yi aç ve alt çubuktaki <b>Sayfam</b> sekmesine git.</li>
+    <li>En üstteki <b>hesap kartına</b> dokun (kartta <code>@kullanıcıadın</code> yazar).</li>
+    <li>Açılan Hesap ekranının en altında <b>Hesabı sil</b> düğmesine dokun.</li>
+    <li>Çıkan uyarıyı oku, yine <b>Hesabı sil</b>&rsquo;e dokun ve son pencerede onayla (e-posta hesabında <b>Evet, sil</b>, Google ve Apple hesabında <b>Sil</b>).</li>
+  </ol>
+</div>
+
+<p>Uygulamadan silme <b>hemen</b> yapılır; onayladığında bekleme süresi yoktur.</p>
+
+<ul>
+  <li>Güvenlik için önce <b>yeniden giriş</b> istenebilir: Google ile girdiysen &ldquo;Yeniden giriş yap ve sil&rdquo; düğmesi çıkar;
+      e-posta ve parolayla girdiysen çıkış yapıp tekrar girmen, sonra silmeyi denemen gerekir; iPhone&rsquo;da Apple ile girdiysen
+      son kez Apple ile giriş yapman istenir ve Rabi&rsquo;ye verdiğin Apple erişimi de iptal edilir. Bu iptal yapılamazsa hesabın yine silinir; uygulama bunu söyler ve Apple bağlantısını iPhone&rsquo;unda kendin kaldırman gerekir: <b>Ayarlar &rsaquo; [adın] &rsaquo; Apple ile Giriş Yap &rsaquo; Rabi &rsaquo; Apple Kimliğini Kullanmayı Durdur</b>.</li>
+  <li>E-postanı henüz doğrulamadıysan aynı <b>Hesabı sil</b> düğmesi doğrulama ekranının altında da durur.</li>
+  <li>Bulut yedeğin ya da profil ve arkadaşlık verilerin silinemezse (ör. bağlantı koptu) <b>hesabın silinmez</b>; uygulama hata gösterir, yeniden dene. Oda kayıtların ve bildirim jetonun ise en iyi çabayla silinir; onlar silinemese bile hesap silinir. Sorun sürerse aşağıdaki e-posta adresine yaz.</li>
+</ul>
+
+<h2>2. Uygulamaya erişemiyorsan e-postayla iste</h2>
+
+<div class="kutu">
+  <p>
+    Telefonuna, uygulamaya ya da hesabına giremiyorsan (uygulamayı sildin, telefon kayboldu, şifreni unuttun)
+    <a href="mailto:fluxifyinteractive@gmail.com?subject=Rabi%20hesap%20silme">fluxifyinteractive@gmail.com</a>
+    adresine yaz, konuya <b>&ldquo;Rabi hesap silme&rdquo;</b> yaz.
+  </p>
+  <p>
+    Mesajda <b>hesabının e-posta adresini ve kullanıcı adını</b> belirt. Hesabın senin olduğunu doğrulamak için hesabın
+    e-posta adresinden yazmanı ya da sana ait olduğunu gösteren bilgiyi istersek sağlamanı bekleriz. Talebini en geç
+    <b>30 gün</b> içinde sonuçlandırır ve sonucu sana yazarız.
+  </p>
+</div>
+
+<h2>3. Hangi veriler silinir</h2>
+
+<p>Hesabı silince şunlar silinir:</p>
+<ul>
+  <li>hesabın (e-posta adresin, giriş yöntemin ve hesap kimliğin);</li>
+  <li>buluttaki otomatik yedeğin;</li>
+  <li>profilin, kullanıcı adın, arkadaş kodun ve profil resmi seçimin;</li>
+  <li>hesabının oluşturulma tarihi ve seni davet eden kişinin hesap kimliği (profilinde durur);</li>
+  <li>arkadaşlarına görünen haftalık özetlerin (deneme netlerin dahil);</li>
+  <li>arkadaşlık bağların (karşı taraftaki kayıt da), gelen ve gönderilen arkadaşlık isteklerin ve engel listen (davet ettiğin arkadaşların işareti de arkadaş kayıtlarınla birlikte gider);</li>
+  <li>kurduğun ya da katıldığın çalışma odası kayıtların, oda davetlerin ve odadaki süre önerilerin;</li>
+  <li>arkadaşlık isteği bildirimi için kayıtlı cihaz jetonun.</li>
+</ul>
+
+<h2>4. Neler kalır, ne kadar süre</h2>
+
+<div class="sar">
+<table>
+  <tr><th>Ne</th><th>Ne kadar kalır</th></tr>
+  <tr><td>Verdiğin <b>şikâyet kayıtları</b> (şikâyet eden ve edilen hesap kimliği, seçilen neden, zaman)</td><td>Güvenlik amacıyla hesap silinse de kalabilir. Silinmesini istersen yukarıdaki adrese yaz; ayrıca bir saklama süresi belirlemedik.</td></tr>
+  <tr><td>Hakkında yazılmış <b>moderasyon kaydı</b> varsa (uyarı, ad değişimi tarihi, askı ve nedeni)</td><td>Hesabı uygulamadan silmek bu kaydı kendiliğinden silmez; hesap kimliğinle kalabilir (uygulama bu kaydı silemez, geliştirici elle temizler). Silinmesini istersen yukarıdaki adrese yaz; ayrıca bir saklama süresi belirlemedik. Hesabın askıdayken de çıkış yapabilir ve hesabını silebilirsin.</td></tr>
+  <tr><td><b>Telefondaki</b> Rabi verilerin (denemeler, notlar, fotoğraflar…)</td><td>Hesabı silmek bunları silmez; telefonunda kalır. Silmek için uygulamada <b>Ayarlar &rarr; Tüm veriyi sil</b>ini kullan ya da uygulamayı kaldır.</td></tr>
+  <tr><td>Giriş sağlayıcın (Google, Apple) tarafındaki kayıtlar</td><td>Bunlar Rabi&rsquo;nin değil, sağlayıcının hesabındadır; onlar için sağlayıcının kendi ayarlarını kullan.</td></tr>
+  <tr><td>Hesap silme sırasında yarım kalan işlem</td><td>Bağlantı koptuysa bazı kayıtlar silinmemiş olabilir; uygulama sana bildirir. Tamamlanmadıysa yukarıdaki adrese yaz.</td></tr>
+</table>
+</div>
+
+<p>
+  Çalışma odası verisi hesap silinmese bile en çok 12 saat tutulur. Hesapsız kullanımdaki hata bildirimi, çökme
+  raporu ve öneri kayıtlarını sildirmek için de aynı adrese yazabilirsin; ayrıntı: <a href="./">Gizlilik Politikası</a> §8.
+</p>
+
+<h2>5. Başka bir şey</h2>
+
+<p>
+  Rabi&rsquo;de yalnızca bulut yedeğini silip hesabı tutmak için ayrı bir düğme yoktur; hesapta tutulan veri hesabın silinmesiyle birlikte gider.
+  Verinin nasıl işlendiği: <a href="./">Gizlilik Politikası</a> (§4e) ve <a href="veri-ozeti.html">Cihazından ne çıkıyor?</a>.
+</p>
+
+<footer>
+  Bu sayfa Rabi uygulamasının hesap silme adresidir. Güncelleme: 13 Aralık 2026.
+  <a href="./">Gizlilik Politikası</a> &middot; <a href="sozlesme.html">Kullanıcı Sözleşmesi</a>
+</footer>
+
+</main>
+</body>
+</html>

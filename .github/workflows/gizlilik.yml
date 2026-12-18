@@ -4,8 +4,8 @@ name: Gizlilik politikasını yayınla
 # düzenlenemez bir HTML adreste durmasını istiyor. Adres:
 # https://ycistak.github.io/Rabi/
 #
-# Yayınlanan site üç sayfa: `index.html` (gizlilik politikası — adresi
-# değişmez, Play'de kayıtlı), `sozlesme.html`, `veri-ozeti.html`. Aşağıdaki
+# Yayınlanan site dört sayfa: `index.html` (gizlilik politikası — adresi
+# değişmez, Play'de kayıtlı), `sozlesme.html`, `veri-ozeti.html`, `hesap-sil.html`. Aşağıdaki
 # iş deponun geri kalanını değil `public/gizlilik/` klasörünü yüklüyor. Pages'i
 # "master dalı + /docs klasörü" ile açmak daha kısa olurdu ama o zaman
 # `docs/ekran` altındaki ekran görüntüleri de yayına girerdi.
@@ -48,7 +48,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          # Klasörün tamamı yükleniyor: index, sozlesme, veri-ozeti.
+          # Klasörün tamamı yükleniyor: index, sozlesme, veri-ozeti, hesap-sil.
           path: public/gizlilik
 
       - id: dagitim
