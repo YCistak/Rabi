@@ -1,14 +1,15 @@
 import type { HesapSilmeSonucu, KimlikSaglayici } from './arayuzler/kimlik'
 import type { RizaDeposu } from './arayuzler/riza'
-import { basarisiz, type Sonuc } from './hata'
+import { basarisiz, tamamBos, type Sonuc } from './hata'
+import { surenYazimlariBekle, yazimlariDurdur } from './silme-kapisi'
 
 /**
  * Hesabı siler, ardından yalnız yerel çevrimiçi durumunu (yasal kabul kaydı) temizler.
  * Sıra önemli: silme başarısızsa kayıt yerinde kalır (hesap hâlâ var). Kullanıcının
  * uygulama verileri (denemeler, görevler…) bu işlevin kapsamında DEĞİLDİR.
  *
- * `yenidenGiris`: Apple'da `girisYap('apple', { yerliOturumla: true })` olmalı (token
- * iptali için taze yetki kodu ve yerli oturum gerekir); girişin başarısızlığı fırlatılarak bildirilir.
+ * `yenidenGiris`: Apple'da `girisYap('apple')` olmalı (token iptali için taze yetki
+ * kodu gerekir); girişin başarısızlığı fırlatılarak bildirilir.
  */
 export async function hesabiSilVeTemizle(
   kimlik: KimlikSaglayici,
@@ -24,6 +25,38 @@ export async function hesabiSilVeTemizle(
   return sonuc
 }
 
+/** Silme başlarken süren arka plan yazımının bitmesi için en çok beklenecek süre (ms). */
+export const SUREN_YAZIM_BEKLEME_MS = 10_000
+
+/**
+ * Hesaptan önce silinecek çevrimiçi veriler, sırayla. `zorunlu` adımlardan biri
+ * başarısızsa durur ve hata döner (hesap silinmez, veri yetim kalmaz);
+ * `enIyiCaba` adımları sonucu etkilemez ama her biri kendi süresini sınırlamalıdır.
+ *
+ * Başlarken arka plan yazımları durur. Başarıda kapalı kalır (hesap birazdan
+ * silinecek); silme sonunda başarısızsa `yazimlariSurdur` ile yeniden açılır.
+ */
+export function cevrimiciVeriSilici(
+  uid: string,
+  zorunlu: Array<() => Promise<Sonuc<void>>>,
+  enIyiCaba: Array<() => Promise<void>>,
+): { sil: () => Promise<Sonuc<void>>; yazimlariSurdur: () => void } {
+  let ac: (() => void) | null = null
+  return {
+    sil: async () => {
+      ac = yazimlariDurdur(uid)
+      await surenYazimlariBekle(uid, SUREN_YAZIM_BEKLEME_MS)
+      for (const adim of zorunlu) {
+        const s = await adim()
+        if (!s.tamam) return s
+      }
+      for (const adim of enIyiCaba) await adim()
+      return tamamBos()
+    },
+    yazimlariSurdur: () => ac?.(),
+  }
+}
+
 /** Sağlayıcıya uygun yeniden giriş: e-posta hesabında parola sorulmadığı için yok. */
 export function yenidenGirisIslevi(
   kimlik: KimlikSaglayici,
@@ -31,8 +64,7 @@ export function yenidenGirisIslevi(
 ): (() => Promise<void>) | null {
   if (saglayici === 'eposta') return null
   return async () => {
-    // Apple'da yerli oturum açılır: token iptali onu kullanır.
-    const s = await kimlik.girisYap(saglayici, { yerliOturumla: saglayici === 'apple' })
+    const s = await kimlik.girisYap(saglayici)
     if (!s.tamam) throw s.hata
   }
 }

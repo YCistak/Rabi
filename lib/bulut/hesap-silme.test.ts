@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BellekKimlik } from './bellek/kimlik'
 import { BellekRizaDeposu } from './bellek/riza'
-import { hesabiSilVeTemizle, yenidenGirisAciklamasi, yenidenGirisIslevi } from './hesap-silme'
+import { SUREN_YAZIM_BEKLEME_MS, cevrimiciVeriSilici, hesabiSilVeTemizle, yenidenGirisAciklamasi, yenidenGirisIslevi } from './hesap-silme'
+import { basarisiz, tamamBos } from './hata'
+import { kapidanYaz } from './silme-kapisi'
 import { silmeHataMetni } from './kimlik-kolu'
 import { kabulKaydet } from './riza'
 
@@ -56,15 +58,6 @@ describe('hesap silme sırası', () => {
     expect(!sonuc.tamam && sonuc.hata.kod).toBe('yetki')
   })
 
-  it('yeniden giriş yalnız Apple için yerli oturum ister', async () => {
-    const kimlik = new BellekKimlik()
-    const girisYap = vi.spyOn(kimlik, 'girisYap')
-    await yenidenGirisIslevi(kimlik, 'apple')!()
-    await yenidenGirisIslevi(kimlik, 'google')!()
-    expect(girisYap).toHaveBeenNthCalledWith(1, 'apple', { yerliOturumla: true })
-    expect(girisYap).toHaveBeenNthCalledWith(2, 'google', { yerliOturumla: false })
-  })
-
   it('e-posta hesabında yeniden giriş işlevi yoktur; Türkçe hata metinleri', () => {
     expect(yenidenGirisIslevi(new BellekKimlik(), 'eposta')).toBeNull()
     expect(silmeHataMetni('yenidenGirisGerek', 'x')).toContain('yeniden giriş')
@@ -106,6 +99,56 @@ describe('hesap silmede bulut yedeği', () => {
     expect(sonuc.tamam).toBe(false)
     expect(kimlik.mevcut()?.uid).toBe(uid)
     expect(depo.oku(uid)).not.toBeNull()
+  })
+})
+
+describe('çevrimiçi veri silici ve arka plan yazımları', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('silme sürerken ve başarıdan sonra arka plan yazımı başlamaz', async () => {
+    const yaz = vi.fn(async () => tamamBos())
+    const ara: boolean[] = []
+    const s = cevrimiciVeriSilici('kapi-1', [async () => tamamBos()], [
+      async () => void ara.push((await kapidanYaz('kapi-1', yaz)).tamam),
+    ])
+    expect((await s.sil()).tamam).toBe(true)
+    expect((await kapidanYaz('kapi-1', yaz)).tamam).toBe(false)
+    expect(ara).toEqual([false])
+    expect(yaz).not.toHaveBeenCalled()
+    // Başka hesabın yazımı etkilenmez.
+    expect((await kapidanYaz('baska', yaz)).tamam).toBe(true)
+  })
+
+  it('önceden başlamış yazım bitmeden silme başlamaz', async () => {
+    const sira: string[] = []
+    let bitir = () => {}
+    const yazim = kapidanYaz('kapi-2', async () => {
+      await new Promise<void>((coz) => (bitir = coz))
+      sira.push('yazim')
+      return tamamBos()
+    })
+    const is = cevrimiciVeriSilici('kapi-2', [async () => (sira.push('sil'), tamamBos())], []).sil()
+    await Promise.resolve()
+    bitir()
+    await Promise.all([yazim, is])
+    expect(sira).toEqual(['yazim', 'sil'])
+  })
+
+  it('önceki yazım asılıysa en çok SUREN_YAZIM_BEKLEME_MS beklenir', async () => {
+    vi.useFakeTimers()
+    void kapidanYaz('kapi-3', () => new Promise(() => {}))
+    const is = cevrimiciVeriSilici('kapi-3', [async () => tamamBos()], []).sil()
+    await vi.advanceTimersByTimeAsync(SUREN_YAZIM_BEKLEME_MS)
+    expect((await is).tamam).toBe(true)
+  })
+
+  it('zorunlu adım başarısızsa durur; yazımlar sürdürülünce yeniden geçer', async () => {
+    const sonraki = vi.fn(async () => tamamBos())
+    const s = cevrimiciVeriSilici('kapi-4', [async () => basarisiz('cevrimdisi', 'yok'), sonraki], [])
+    expect((await s.sil()).tamam).toBe(false)
+    expect(sonraki).not.toHaveBeenCalled()
+    s.yazimlariSurdur()
+    expect((await kapidanYaz('kapi-4', async () => tamamBos())).tamam).toBe(true)
   })
 })
 
