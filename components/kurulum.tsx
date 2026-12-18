@@ -879,7 +879,6 @@ export function Kurulum({
           isaretli={notlarSonra}
           onDegis={setNotlarSonra}
           etiket="Notlarımı daha sonra gireceğim"
-          alt="Okulum ekranından sonradan girebilirsin; OBP tahmini o zaman açılır."
         />
       )}
 
@@ -921,7 +920,8 @@ function SonraSec({
   isaretli: boolean
   onDegis: (deger: boolean) => void
   etiket: string
-  alt: string
+  /** Notlar adımında yok: kullanıcı yalnız etiketi istedi (2026-12-18). */
+  alt?: string
 }) {
   return (
     <label
@@ -938,7 +938,7 @@ function SonraSec({
       />
       <span className="min-w-0">
         <span className="block text-sm font-semibold">{etiket}</span>
-        <span className="block text-xs text-muted-foreground">{alt}</span>
+        {alt && <span className="block text-xs text-muted-foreground">{alt}</span>}
       </span>
     </label>
   )

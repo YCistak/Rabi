@@ -23,6 +23,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   4–7 aynı anda tutarsa günden güne dönüşümlü. Cümle günün tarihinden türeyen sayıyla
   seçilir (gün içinde sabit). Ders adına ek getirilmez. Günlük hedef sıfırsa cümle
   yok; sınav günü dinlenme cümlesi; kayıt yoksa "henüz soru kaydın yok".
+- **Bugün hiç soru yoksa** "Bugünkü soru hedefin" kartında kesrin altına kısa bir
+  cümle (`lib/bos-gun.ts`, kullanıcı istedi 2026-12-18): sekiz cümle günden güne döner,
+  gün içinde sabit. Soru girilince kaybolur, yerini ders satırları alır.
 - **Başlıktaki tavşan günü gösterir** (kullanıcı istedi). Karar `lib/ana-maskot.ts`
   (saf, testli; saat ana sayfadan gelir). Sıralı, ilk tutan kazanır:
 
