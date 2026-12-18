@@ -67,6 +67,16 @@ describe('senkron motoru', () => {
     expect(depo.yazmaSayisi).toBe(once)
   })
 
+  it('bulutta silinmiş belgeyi yeniden oluşturur (hesap silmede `silme-kapisi.ts` bu yüzden var)', async () => {
+    const { motor, depo, yerel } = kurulum({ yerel: { [ANAHTARLAR.ayarlar]: { ad: 'A' } } })
+    await motor.gonder()
+    await depo.tumunuSil()
+    yerel.ayarla(ANAHTARLAR.ayarlar, { ad: 'B' })
+    motor.degisti(ANAHTARLAR.ayarlar)
+    await motor.gonder()
+    expect(icerik(depo, 'ayarlar')).toEqual({ ad: 'B' })
+  })
+
   it('büyüyen listeler yıla bölünür; yalnız değişen yılın belgesi yazılır', async () => {
     const { motor, depo, yerel } = kurulum({
       yerel: { [ANAHTARLAR.pomodoroGecmis]: [seans('a', '2025-12-31T20:00:00Z'), seans('b', '2026-01-02T08:00:00Z')] },

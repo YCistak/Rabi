@@ -12,8 +12,9 @@ import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-a
 import { kodNormallestir, kodUret, type RastgeleKaynagi } from '../arkadas/kod'
 import { ozetGecerliMi, ozetleriBirlestir } from '../arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi, SIKAYET_SEBEPLERI } from '../sozlesme/arkadas-yollar'
+import { davetPenceresiAcikMi } from '../../davet-odulu'
 
-type Zamanli = { kullaniciAdi: string; zaman: number }
+type Zamanli = { kullaniciAdi: string; zaman: number; davet?: boolean }
 
 export type BellekKullaniciSecenegi = {
   /** Rules `dogrulanmis()`: e-postası doğrulanmış ya da Google/Apple. */
@@ -110,7 +111,7 @@ class BellekArkadas implements ArkadasServisi {
     return tamam(p ? { ...p } : null)
   }
 
-  async kullaniciAdiKoy(adHam: string): Promise<Sonuc<Profil>> {
+  async kullaniciAdiKoy(adHam: string, zorunluDegisim = false): Promise<Sonuc<Profil>> {
     const h = this.basla()
     if (h) return h
     const k = kullaniciAdiniDogrula(adHam)
@@ -118,8 +119,10 @@ class BellekArkadas implements ArkadasServisi {
     const simdi = this.d.saat()
     this.oku()
     const mevcut = this.d.profiller.get(this.uid)
-    if (mevcut?.kullaniciAdi === k.ad) return tamam({ ...mevcut })
-    if (mevcut) {
+    if (mevcut?.kullaniciAdi === k.ad) {
+      return zorunluDegisim ? basarisiz('gecersiz', 'Yeni bir kullanıcı adı seçmelisin.') : tamam({ ...mevcut })
+    }
+    if (mevcut && !zorunluDegisim) {
       const kalan = adDegisimiKalanMs(mevcut.adDegisim, simdi)
       if (kalan > 0) {
         const gun = Math.ceil(kalan / 86_400_000)
@@ -140,7 +143,8 @@ class BellekArkadas implements ArkadasServisi {
     }
     if (mevcut) this.d.adlar.delete(mevcut.kullaniciAdi)
     this.d.adlar.set(k.ad, this.uid)
-    const profil: Profil = { uid: this.uid, kullaniciAdi: k.ad, kod, adDegisim: simdi }
+    // Yeni profilde `olusturma` (davet penceresi); ad değişince eski alanlar korunur.
+    const profil: Profil = mevcut ? { ...mevcut, kullaniciAdi: k.ad, adDegisim: simdi } : { uid: this.uid, kullaniciAdi: k.ad, kod, adDegisim: simdi, olusturma: simdi }
     this.d.profiller.set(this.uid, profil)
     this.yaz(3)
     return tamam({ ...profil })
@@ -176,7 +180,13 @@ class BellekArkadas implements ArkadasServisi {
     if (this.d.istekler.get(this.uid)?.has(hedef)) {
       return basarisiz('zatenVar', 'Bu kişi sana zaten istek göndermiş. İstekler bölümünden kabul edebilirsin.')
     }
-    this.d.alt(this.d.istekler, hedef).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman: this.d.saat() })
+    // Davet: yeni hesap (pencere içinde) ilk kullandığı kodun sahibini bir kez yazar.
+    const davet = !ben.davetEden && davetPenceresiAcikMi(ben.olusturma, this.d.saat())
+    if (davet) {
+      ben.davetEden = hedef
+      this.yaz()
+    }
+    this.d.alt(this.d.istekler, hedef).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman: this.d.saat(), ...(davet ? { davet: true } : {}) })
     this.yaz()
     return tamamBos()
   }
@@ -214,7 +224,9 @@ class BellekArkadas implements ArkadasServisi {
       return basarisiz('gecersiz', `En çok ${ARKADAS_EN_COK} arkadaş ekleyebilirsin.`)
     }
     const zaman = this.d.saat()
-    this.d.alt(this.d.arkadaslar, this.uid).set(uid, { kullaniciAdi: o.kullaniciAdi, zaman })
+    // Kuralın aynısı: işaret yalnız karşı tarafın `davetEden`i bensem.
+    const davet = istek.davet === true && o.davetEden === this.uid
+    this.d.alt(this.d.arkadaslar, this.uid).set(uid, { kullaniciAdi: o.kullaniciAdi, zaman, ...(davet ? { davet: true } : {}) })
     this.d.alt(this.d.arkadaslar, uid).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman })
     gelen?.delete(uid)
     this.yaz(3)

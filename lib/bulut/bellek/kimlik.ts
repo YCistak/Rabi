@@ -1,5 +1,5 @@
 import { BulutHatasi, basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
-import type { KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
+import type { HesapSilmeSonucu, KimlikSaglayici, Kullanici, Saglayici } from '../arayuzler/kimlik'
 
 type Hesap = { uid: string; eposta: string; parola: string | null; saglayici: Saglayici; dogrulandi: boolean; olusturma: number }
 
@@ -139,7 +139,10 @@ export class BellekKimlik implements KimlikSaglayici {
     return tamamBos()
   }
 
-  async hesabiSil(yenidenGiris: () => Promise<void>, onceSil?: () => Promise<Sonuc<void>>): Promise<Sonuc<void>> {
+  async hesabiSil(
+    yenidenGiris: () => Promise<void>,
+    onceSil?: () => Promise<Sonuc<void>>,
+  ): Promise<Sonuc<HesapSilmeSonucu>> {
     const hata = this.basla()
     if (hata) return hata
     if (!this.oturum) return basarisiz('yetki', 'Oturum yok.')
@@ -159,7 +162,7 @@ export class BellekKimlik implements KimlikSaglayici {
     this.hesaplar.delete(silinecek)
     this.oturum = null
     this.bildir()
-    return tamamBos()
+    return tamam({ appleBaglantisiKaldirilamadi: false })
   }
 
   /** Test yardımcısı: e-posta doğrulama bağlantısına tıklanmış gibi davranır. */

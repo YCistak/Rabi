@@ -1,4 +1,4 @@
-import type { Sonuc } from '../hata'
+import { BulutHatasi, type Sonuc } from '../hata'
 import type { OdaJetonu } from '../oda/anlik'
 
 /**
@@ -15,6 +15,14 @@ import type { OdaJetonu } from '../oda/anlik'
 export type OdaDurumu = 'calisiyor' | 'mola'
 export type SayacDurumu = 'calisiyor' | 'duraklatildi'
 export type SayacAsamasi = 'calisma' | 'mola'
+
+export const ODADAN_CIKARILMA_METNI = 'Odadan çıkarıldın'
+
+export class OdadanCikarilma extends BulutHatasi {
+  constructor() {
+    super('yetki', ODADAN_CIKARILMA_METNI)
+  }
+}
 
 export interface OdaUyesi {
   uid: string
@@ -61,6 +69,16 @@ export interface OdaGorunumu {
    * `uyeler`de olmayan kişi gerçekten kopuktur; geri gelen kaydını siler.
    */
   kopuklar: Record<string, number>
+  /** Bu oda açık kaldıkça yeniden davet edilemeyecek hesaplar. */
+  atilanlar: string[]
+}
+
+export interface SureOnerisi {
+  uid: string
+  kimlik: string
+  toplamSn: number
+  surum: number
+  zaman: number
 }
 
 export interface OdaDavetiKaydi {
@@ -122,13 +140,21 @@ export interface OdaServisi {
   jetonYaz(odaKodu: string, jeton: OdaJetonu): Promise<Sonuc<void>>
   durumGuncelle(d: OdaDurumu): Promise<Sonuc<void>>
   /** Oda yoksa `fn(null)`. Dönen işlev aboneliği keser. Sahip devri burada kendiliğinden yapılır. */
-  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void
+  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null, neden?: OdadanCikarilma) => void): () => void
   /** Odanın son hâli, odaya girmeden; oda yoksa ya da izin kalktıysa `null`. */
   odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>>
   /** Yalnız sahip, odada bağlı bir üyeye. Sayaç olduğu gibi sürer. */
   sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>>
   /** Yalnız sahip. */
   sayacIstegiYap(odaKodu: string, istek: SayacIstegi): Promise<Sonuc<void>>
+  /** Bağlı katılımcının mevcut tur için tek süre önerisi. */
+  sureOner(odaKodu: string, surum: number, toplamSn: number): Promise<Sonuc<void>>
+  /** Önerilere yalnız o anda sayacı yöneten kişi abone olabilir. */
+  sureOnerileriniDinle(odaKodu: string, fn: (oneriler: SureOnerisi[]) => void): () => void
+  /** Yalnız yönetici; gördüğü öneriyi yanıtlar. Yenisi onun yerine geçebilir. */
+  sureOnerisiniYanitla(odaKodu: string, oneri: SureOnerisi, kabul: boolean): Promise<Sonuc<void>>
+  /** Üyenin iznini alır ve oda silinene kadar tekrar katılmasını engeller. */
+  uyeCikar(odaKodu: string, uid: string): Promise<Sonuc<void>>
   /**
    * Odadan tamamen çıkar (izin de gider; dönmek için yeni davet gerekir). Son
    * çıkan odayı ve davetlerini siler; sahip ayrılırsa en eski üye devralır. Tur

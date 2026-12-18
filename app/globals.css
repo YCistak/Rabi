@@ -11,6 +11,11 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-hesap-kenar: var(--hesap-kenar);
+  --color-google-zemin: var(--google-zemin);
+  --color-google-kenar: var(--google-kenar);
+  --color-google-yazi: var(--google-yazi);
+  --color-apple-zemin: var(--apple-zemin);
+  --color-apple-yazi: var(--apple-yazi);
   --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -234,6 +239,14 @@ body {
   --muted-foreground: #6b6764;
   --border: #eae9e6;
   --hesap-kenar: #858585;
+  /* Giriş düğmeleri: Google ve Apple marka kuralları, temayı izleyen iki takım
+     (bkz. components/giris-dugmeleri.tsx). Google açık: beyaz / #747775 / #1F1F1F;
+     Apple açık: siyah zemin, beyaz logo ve yazı. */
+  --google-zemin: #ffffff;
+  --google-kenar: #747775;
+  --google-yazi: #1f1f1f;
+  --apple-zemin: #000000;
+  --apple-yazi: #ffffff;
   /* Rabi'nin konuşma balonu (Yeni deneme › Dersleri düzenle). Açıkta kart
      gibi beyaz ve kenarlı: turuncumsu `--primary-soft` sayfada sırıtıyordu.
      Koyuda sıcak kahve, kenarsız. */
@@ -605,6 +618,12 @@ body {
   --muted-foreground: #ab9f94;
   --border: #3a322b;
   --hesap-kenar: #858585;
+  /* Google koyu: #131314 / #8E918F / #E3E3E3; Apple koyuda ters: beyaz zemin, siyah logo ve yazı. */
+  --google-zemin: #131314;
+  --google-kenar: #8e918f;
+  --google-yazi: #e3e3e3;
+  --apple-zemin: #ffffff;
+  --apple-yazi: #000000;
   --rabi-balon: #3b2519;
   --rabi-balon-kenar: transparent;
   --input: #3a322b;
@@ -2940,6 +2959,22 @@ body {
      Kullanıcı daha saydam istedi; 0,085'ten inceldi, seçili olduğunu artık
      merceğin parlak kenarı da söylüyor. */
   --cam-mercek: rgba(58, 38, 28, 0.055);
+  /* Arkadaki ton henüz örneklenmediyse (ilk kare) ya da örneklenemediyse camın
+     rengi; koyu temada beyaz olmamalı, süt gibi duruyordu. */
+  --cam-ton-varsayilan: 255 255 255;
+  /* Camın üst/alt ışık çizgileri ve sol üstten vuran ışık; koyu temada kısık. */
+  --cam-isik-ust: rgba(255, 255, 255, 0.55);
+  --cam-isik-alt: rgba(255, 255, 255, 0.18);
+  --cam-kenar-alt: rgba(255, 255, 255, 0.35);
+  /* Mercek (dinlenirken ve basılıyken) kenar ışıkları. */
+  --cam-mercek-isik-1: rgba(255, 255, 255, 0.85);
+  --cam-mercek-isik-2: rgba(255, 255, 255, 0.55);
+  --cam-mercek-isik-3: rgba(255, 255, 255, 0.3);
+  --cam-damla-ust: rgba(255, 255, 255, 0.34);
+  --cam-damla-kenar: rgba(255, 255, 255, 1);
+  --cam-damla-kenar-alt: rgba(255, 255, 255, 0.55);
+  --cam-damla-halka: rgba(255, 255, 255, 0.7);
+  --cam-damla-ic: rgba(255, 255, 255, 0.22);
   /* Cam koyu bir yüzeyin üstüne gelince (`data-koyu`): beyaz pus azalıyor,
      yazılar açığa dönüyor. Vurgu amberin açık hâli; koyu zeminde koyu amber
      okunmuyor. */
@@ -2969,14 +3004,14 @@ body {
     üstünde ayrı bir katman — ton tek başına camı düz bir renk levhasına
     çevirirdi. Geçiş yavaş: kaydırırken renk sıçramasın, aksın.
   */
-  background-color: rgb(var(--cam-ton, 255 255 255) / 0.38);
+  background-color: rgb(var(--cam-ton, var(--cam-ton-varsayilan)) / 0.38);
   background-image: linear-gradient(180deg, var(--cam-zemin-ust), var(--cam-zemin-alt));
   transition: background-color 450ms ease;
   -webkit-backdrop-filter: blur(26px) saturate(190%);
   backdrop-filter: blur(26px) saturate(190%);
   box-shadow:
     inset 0 1px 0 var(--cam-parlama),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 var(--cam-kenar-alt),
     0 14px 36px var(--cam-golge),
     0 2px 6px rgba(58, 38, 28, 0.12);
 }
@@ -2988,8 +3023,8 @@ body {
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(120% 90% at 18% -20%, rgba(255, 255, 255, 0.55), transparent 55%),
-    radial-gradient(90% 70% at 100% 120%, rgba(255, 255, 255, 0.18), transparent 60%);
+    radial-gradient(120% 90% at 18% -20%, var(--cam-isik-ust), transparent 55%),
+    radial-gradient(90% 70% at 100% 120%, var(--cam-isik-alt), transparent 60%);
   pointer-events: none;
 }
 /* Koyu temada bu ışık yok: koyu camın sol üstünde süt gibi beyaz bir leke
@@ -3019,6 +3054,27 @@ body {
   --cam-parlama: rgba(255, 255, 255, 0.3);
   --cam-golge: rgba(0, 0, 0, 0.5);
   --cam-mercek: rgba(255, 255, 255, 0.1);
+  --cam-ton-varsayilan: 26 22 18;
+  --cam-isik-ust: rgba(255, 255, 255, 0.13);
+  --cam-isik-alt: rgba(255, 255, 255, 0.04);
+  --cam-kenar-alt: rgba(255, 255, 255, 0.06);
+  --cam-mercek-isik-1: rgba(255, 255, 255, 0.34);
+  --cam-mercek-isik-2: rgba(255, 255, 255, 0.2);
+  --cam-mercek-isik-3: rgba(255, 255, 255, 0.1);
+  --cam-damla-ust: rgba(255, 255, 255, 0.12);
+  --cam-damla-kenar: rgba(255, 255, 255, 0.45);
+  --cam-damla-kenar-alt: rgba(255, 255, 255, 0.18);
+  --cam-damla-halka: rgba(255, 255, 255, 0.28);
+  --cam-damla-ic: rgba(255, 255, 255, 0.06);
+}
+/* Arkası koyu örneklenince (`data-koyu`) açık temanın "koyu yüzey" değerleri
+   koyu temanın kendi değerlerinden daha parlaktı; koyu temada tema değerleri
+   geçerli, mercek de aynı kısıkta. */
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] {
+  background-image: linear-gradient(180deg, var(--cam-zemin-ust), var(--cam-zemin-alt));
+}
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu[data-koyu='true'] .alt-menu-mercek {
+  background: var(--cam-mercek);
 }
 :root[data-tema='koyu'][data-platform='ios'] .alt-menu button {
   color: var(--cam-yazi-koyu);
@@ -3061,9 +3117,9 @@ body {
   */
   background: var(--cam-mercek);
   box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0.5px rgba(255, 255, 255, 0.3);
+    inset 0 1px 0.5px var(--cam-mercek-isik-1),
+    inset 0 0 0 0.5px var(--cam-mercek-isik-2),
+    inset 0 -1px 0.5px var(--cam-mercek-isik-3);
   /*
     Konum ve ölçek JS'ten (`mercekMotoru`, satır içi `transform`): yay
     fiziği, hıza göre jöle esnemesi, bırakışta parmağın hızı. CSS geçişi
@@ -3123,15 +3179,15 @@ body {
 }
 :root[data-platform='ios'] .alt-menu-mercek::after {
   background:
-    radial-gradient(110% 90% at 50% -5%, rgba(255, 255, 255, 0.34), transparent 58%),
+    radial-gradient(110% 90% at 50% -5%, var(--cam-damla-ust), transparent 58%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 55%, rgba(120, 90, 70, 0.05));
   -webkit-backdrop-filter: saturate(175%) brightness(1.08);
   backdrop-filter: saturate(175%) brightness(1.08);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -1.5px 1px rgba(255, 255, 255, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.7),
-    inset 0 -10px 16px rgba(255, 255, 255, 0.22),
+    inset 0 1.5px 1px var(--cam-damla-kenar),
+    inset 0 -1.5px 1px var(--cam-damla-kenar-alt),
+    inset 0 0 0 1px var(--cam-damla-halka),
+    inset 0 -10px 16px var(--cam-damla-ic),
     inset 0 8px 12px rgba(70, 45, 30, 0.07),
     0 10px 24px rgba(58, 38, 28, 0.2),
     0 2px 5px rgba(58, 38, 28, 0.1);
@@ -3311,7 +3367,7 @@ body {
   column-span: all;
 }
 /*
-  `gap`li dikey flex yığınlar (Soru Takibi, Devamsızlık): sütun düzeni flex
+  `gap`li dikey flex yığınlar (Soru Takibi): sütun düzeni flex
   kutusunda çalışmıyor, yatayda blok oluyor; aradaki boşluk `gap` yerine
   üst boşlukla veriliyor (aynı 0,875rem).
 */

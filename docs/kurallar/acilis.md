@@ -27,3 +27,7 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   tercihi izler.
 - Kurulumdan ana sayfaya geçiş uçmaz, **soluyor** (`KurulumGecisi`). Uçuşu geri
   getirirsen varış noktası **ölçülür**, yazılmaz.
+- **Android geri tuşu (2026-12-16):** kurulumda önceki adıma döner (`Kurulum` →
+  `geriRef`); ilk adımda ya da ana sayfada gidecek yer kalmayınca hemen çıkmaz:
+  "Çıkmak için tekrar bas" uyarısı, 2 sn içinde ikinci basış çıkar
+  (`lib/cikis-uyarisi.ts`, `components/cikis-uyarisi.tsx`).

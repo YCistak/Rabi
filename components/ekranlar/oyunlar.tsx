@@ -497,6 +497,11 @@ export function OyunlarEkrani({
               )
             })}
           </div>
+
+          {/* Sakin bir not: yeni oyunlar geldikçe ızgara kendiliğinden büyüyor. */}
+          <p className="mt-5 px-0.5 text-center text-[12.5px] font-semibold text-muted-foreground">
+            Yakında daha fazla oyun eklenecek
+          </p>
         </>
       ) : (
         <>

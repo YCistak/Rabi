@@ -31,24 +31,23 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
 
   | Sıra | Koşul | Poz |
   | --- | --- | --- |
-  | 1 | Pomodoro çalışma turu işliyor | `laptoplu` |
-  | 2 | Pomodoro molası işliyor | `kahveli` |
-  | 3 | Devamsızlık hakkı aşıldı | `uzgun` |
-  | 4 | Sınav günü | `bagdas` |
-  | 5 | Aylık özet açılmayı bekliyor | `megafonlu` |
-  | 6 | Bugünün tarihli deneme var | `damgali` |
-  | 7 | Bugün bir konu anlatımı bitti | `tahtali` |
-  | 8 | Günlük hedef tuttu | `kahkaha` / `elleri-belde` / `kucak-acan` / `laptoplu` (günden güne) |
-  | 9 | Bugünün görevleri var ve hepsi işaretli | `cantali` |
-  | 10 | Bugün kayıt var, öncesinde 3+ boş gün | `selamlayan` |
-  | 11 | Bugün başlandı, hedefte değil | `yazan` / `okuyan` (günden güne) |
-  | 12 | Kayıt yok, gece (22:00–04:59) | `gerinen` |
-  | 13 | Kayıt yok, sabah (05:00–10:59) | `gerinen`, hafta sonu `bitkili` |
-  | 14 | Kayıt yok, seri kırılmak üzere | `elleri-belde` |
-  | 15 | Kayıt yok, bankada 10+ çözülmemiş yanlış | `buyutecli` |
-  | 16 | Kayıt yok, sınava ≤ 30 gün | `saatli` |
-  | 17 | Kayıt yok, akşam (18:00–21:59) | `dusunen` |
-  | 18 | Kayıt yok | `gerinen` |
+  | 9 | Pomodoro çalışma turu işliyor | `laptoplu` |
+  | 10 | Pomodoro molası işliyor | `kahveli` |
+  | 11 | Sınav günü | `bagdas` |
+  | 12 | Aylık özet açılmayı bekliyor | `megafonlu` |
+  | 13 | Bugünün tarihli deneme var | `damgali` |
+  | 14 | Bugün bir konu anlatımı bitti | `tahtali` |
+  | 15 | Günlük hedef tuttu | `kahkaha` / `elleri-belde` / `kucak-acan` / `laptoplu` (günden güne) |
+  | 16 | Bugünün görevleri var ve hepsi işaretli | `cantali` |
+  | 17 | Bugün kayıt var, öncesinde 3+ boş gün | `selamlayan` |
+  | 18 | Bugün başlandı, hedefte değil | `yazan` / `okuyan` (günden güne) |
+  | 19 | Kayıt yok, gece (22:00–04:59) | `gerinen` |
+  | 20 | Kayıt yok, sabah (05:00–10:59) | `gerinen`, hafta sonu `bitkili` |
+  | 21 | Kayıt yok, seri kırılmak üzere | `elleri-belde` |
+  | 22 | Kayıt yok, bankada 10+ çözülmemiş yanlış | `buyutecli` |
+  | 23 | Kayıt yok, sınava ≤ 30 gün | `saatli` |
+  | 24 | Kayıt yok, akşam (18:00–21:59) | `dusunen` |
+  | 25 | Kayıt yok | `gerinen` |
 
   5–7, 9–10, 13'ün hafta sonu kolu ve 15–17 kullanıcının seçimi (2026-10); akşam
   `dusunen` (kaynaktaki "esneyen" esnemiyor). Sabah uyumaz, gerinir: sabah uyuyan

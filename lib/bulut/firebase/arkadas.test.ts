@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { haftalikOzetHesapla } from '../arkadas/ozet-hesap'
-import { alanDurerekYaz, arkadasHatasiniEsle, belgedenOzet, ozetBelgesi, type ReddedilenAlanlar } from './arkadas'
+import { alanDurerekYaz, arkadasDto, arkadasHatasiniEsle, belgedenOzet, istekDto, ozetBelgesi, profilDto, type ReddedilenAlanlar } from './arkadas'
 import type { OzetGirdisi } from '../arayuzler/arkadas'
 
 const girdi = haftalikOzetHesapla(
@@ -103,5 +103,40 @@ describe('eski kural yayındayken özet yazımı', () => {
     const ag = Object.assign(new Error('ağ'), { code: 'unavailable' })
     await expect(alanDurerekYaz(tam, () => Promise.reject(ag), { denemeler: false, resim: false })).rejects.toBe(ag)
     await expect(alanDurerekYaz(girdi, () => Promise.reject(yetkiYok), { denemeler: false, resim: false })).rejects.toBe(yetkiYok)
+  })
+})
+
+describe('geçici ret netleri oturum boyunca düşürmez', () => {
+  const yetkiYok = Object.assign(new Error('izin yok'), { code: 'permission-denied' })
+  const tam: OzetGirdisi = { ...girdi, denemeler: [{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.5 }] }], resim: 'rabi-07' }
+
+  it('alanlar düştüğü hâlde yine reddedilirse hiçbir alan işaretlenmez; sonraki yazım netleri gönderir', async () => {
+    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
+    await expect(alanDurerekYaz(tam, () => Promise.reject(yetkiYok), r)).rejects.toBe(yetkiYok)
+    expect(r).toEqual({ denemeler: false, resim: false })
+    const yazilan: OzetGirdisi[] = []
+    await alanDurerekYaz(tam, async (x) => void yazilan.push(x), r)
+    expect(yazilan).toEqual([tam])
+  })
+
+  it('yalnız netsiz yazım geçerse netler işaretlenir', async () => {
+    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
+    const kural = (x: OzetGirdisi) => (x.denemeler !== undefined ? Promise.reject(yetkiYok) : Promise.resolve())
+    await alanDurerekYaz(tam, kural, r)
+    expect(r).toEqual({ denemeler: true, resim: true })
+  })
+})
+
+describe('davet alanlarının DTO\'su', () => {
+  const zaman = (ms: number) => ({ toMillis: () => ms })
+  it('profil: olusturma ve davet eden varsa okunur, eski profilde yok', () => {
+    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5) })).toEqual({ uid: 'u', kullaniciAdi: 'a', kod: 'K', adDegisim: 5 })
+    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5), olusturma: zaman(3), davet_eden: 'X' })).toMatchObject({ olusturma: 3, davetEden: 'X' })
+  })
+  it('bağ ve istek: yalnız davet === true işaret sayılır', () => {
+    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
+    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: 'evet' })).not.toHaveProperty('davet')
+    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
+    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1) })).not.toHaveProperty('davet')
   })
 })

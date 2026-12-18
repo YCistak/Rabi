@@ -44,6 +44,11 @@ export function yenisindenOnceBittiMi(eski: OdaSayaci, yeni: OdaSayaci): boolean
   return eski.durum === 'calisiyor' && turBitisi(eski) <= yeni.turBaslangic + SAAT_PAYI_MS
 }
 
+/** Süre önerisi aynı turu değiştirir; ilk katılıştan önce geçen süre sabit kalır. */
+export function kalanSureyiUyarla(ilkKalan: number, eski: OdaSayaci, yeni: OdaSayaci): number {
+  return Math.max(0, ilkKalan + yeni.toplamSn - eski.toplamSn)
+}
+
 export class TurTakibi {
   private son: Kayit | null = null
   /** `kod:surum` → tur ilk görüldüğünde kalan saniye. */
@@ -80,6 +85,11 @@ export class TurTakibi {
     // Uzaktayken yeni tur başlatılmış: önceki, yenisi başlamadan dolduysa bitmiştir.
     if (onceki && sayac && onceki.kod === kod && sayac.surum > onceki.sayac.surum) {
       if (yenisindenOnceBittiMi(onceki.sayac, sayac)) this.bitir(onceki)
+    }
+    if (onceki && sayac && onceki.kod === kod && sayac.surum === onceki.sayac.surum && sayac.toplamSn !== onceki.sayac.toplamSn) {
+      const kimlik = anahtar(onceki)
+      const ilkKalan = this.izlenen.get(kimlik)
+      if (ilkKalan !== undefined) this.izlenen.set(kimlik, kalanSureyiUyarla(ilkKalan, onceki.sayac, sayac))
     }
     this.son = sayac ? { kod, sayac } : null
     this.tik()

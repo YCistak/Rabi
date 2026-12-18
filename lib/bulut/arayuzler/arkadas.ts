@@ -15,6 +15,10 @@ export interface Profil {
   kod: string
   /** Adın en son konduğu/değiştiği an (epoch ms). */
   adDegisim: number
+  /** Profilin açıldığı an (epoch ms); eski profillerde yok (davet edilmiş sayılamaz). */
+  olusturma?: number
+  /** Bu hesabı davet eden (kodunu kullandığı) hesabın uid'i; bir kez yazılır (`lib/davet-odulu.ts`). */
+  davetEden?: string
 }
 
 export interface ArkadasKaydi {
@@ -23,12 +27,16 @@ export interface ArkadasKaydi {
   kullaniciAdi: string
   /** Epoch ms. */
   zaman: number
+  /** Bu kişiyi ben davet ettim (kural korumalı işaret; davet sayısı bunlardan). */
+  davet?: boolean
 }
 
 export interface GelenIstek {
   uid: string
   kullaniciAdi: string
   zaman: number
+  /** Gönderen beni davet edeni olarak yazdı: kabul edersem bağ `davet` işaretli kurulur. */
+  davet?: boolean
 }
 
 export interface EngelKaydi {
@@ -90,8 +98,11 @@ export interface ProfilServisi {
    * HAM girdidir; `kullaniciAdiniDogrula` ile doğrulanıp katlanır. Hata
    * kodları: `gecersiz` (biçim/filtre), `adAlinmis`, `adBeklemede`,
    * `dogrulanmamis`, `cevrimdisi`…
+   *
+   * `zorunluDegisim`: yönetici ad değişimi istedi (moderasyon). Bekleme süresi
+   * aranmaz (Rules aynı istisnayı verir) ve mevcut adın aynısı kabul edilmez.
    */
-  kullaniciAdiKoy(ad: string): Promise<Sonuc<Profil>>
+  kullaniciAdiKoy(ad: string, zorunluDegisim?: boolean): Promise<Sonuc<Profil>>
 }
 
 export interface ArkadasServisi extends ProfilServisi {

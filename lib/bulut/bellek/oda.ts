@@ -6,11 +6,14 @@ import type {
   OdaServisi,
   OdaUyesi,
   SayacIstegi,
+  SureOnerisi,
 } from '../arayuzler/oda'
+import { OdadanCikarilma } from '../arayuzler/oda'
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import { kapanisAni, kopukSonAni, odaBayatMi, odaKoduUret, sahipDevralmaliMi, sayacGecisi, sonCikanSilerMi, uyeleriSirala } from '../oda/mantik'
 import { ODA_KAPASITESI } from '../sozlesme/oda-yollar'
 import type { OdaJetonu } from '../oda/anlik'
+import { sayacSuresiniDegistir, sureOnerisiGuncelMi, sureOnerisiKimligiUret } from '../oda/sure-onerisi'
 
 type Uye = { kullaniciAdi: string; durum: OdaDurumu; katilma: number }
 type Oda = {
@@ -21,6 +24,8 @@ type Oda = {
   sayac: OdaSayaci | null
   resimler: Map<string, string>
   kopuklar: Map<string, number>
+  atilanlar: Set<string>
+  oneriler: Map<string, SureOnerisi>
   /** Kopuklar beklenirken boş bırakıldı: bu andan sonra kodu bilen siler. */
   kapanis: number | null
 }
@@ -119,6 +124,7 @@ export class BellekOdaMerkezi {
       sayac: o.sayac ? { ...o.sayac } : null,
       resimler: Object.fromEntries(o.resimler),
       kopuklar: Object.fromEntries(o.kopuklar),
+      atilanlar: [...o.atilanlar],
     }
   }
 
@@ -221,6 +227,8 @@ class BellekOda implements OdaServisi {
       sayac: null,
       resimler: new Map(),
       kopuklar: new Map(),
+      atilanlar: new Set(),
+      oneriler: new Map(),
       kapanis: null,
     })
     this.m.sahipOda.set(this.uid, kod)
@@ -233,6 +241,7 @@ class BellekOda implements OdaServisi {
     const o = this.m.odalar.get(odaKodu)
     if (!o) return basarisiz('bulunamadi', 'Oda bulunamadı.')
     if (o.sahip !== this.uid) return basarisiz('yetki', 'Yalnız oda sahibi davet edebilir.')
+    if (o.atilanlar.has(uid)) return basarisiz('yetki', 'Bu arkadaş bu odaya yeniden davet edilemez.')
     if (!this.m.arkadasMi(this.uid, uid)) return basarisiz('yetki', 'Yalnız arkadaşlarını davet edebilirsin.')
     if (o.izinli.has(uid)) return basarisiz('zatenVar', 'Bu arkadaşın zaten davetli.')
     if (o.izinli.size >= ODA_KAPASITESI) return basarisiz('kota', `Oda en çok ${ODA_KAPASITESI} kişilik.`)
@@ -284,6 +293,7 @@ class BellekOda implements OdaServisi {
       this.m.davetler.get(this.uid)?.delete(odaKodu)
       return basarisiz('bulunamadi', 'Oda artık yok.')
     }
+    if (o.atilanlar.has(this.uid)) return { tamam: false, hata: new OdadanCikarilma() }
     if (!o.izinli.has(this.uid)) return basarisiz('yetki', 'Bu odaya davetli değilsin.')
     if (this.kod && this.kod !== odaKodu) await this.ayril()
     o.uyeler.set(this.uid, { kullaniciAdi: this.ad, durum, katilma: this.m.saat() })
@@ -301,7 +311,7 @@ class BellekOda implements OdaServisi {
   resmimiBildir(resim: string | null): void {
     this.resim = resim
     const o = this.kod ? this.m.odalar.get(this.kod) : undefined
-    if (!o || !this.kod) return
+    if (!o?.izinli.has(this.uid) || !this.kod) return
     if (resim) o.resimler.set(this.uid, resim)
     else o.resimler.delete(this.uid)
     this.m.bildir(this.kod)
@@ -326,10 +336,15 @@ class BellekOda implements OdaServisi {
     return tamamBos()
   }
 
-  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null) => void): () => void {
+  odayiDinle(odaKodu: string, fn: (o: OdaGorunumu | null, neden?: OdadanCikarilma) => void): () => void {
     const yay = () => {
       if (this.m.kopukMu(this.uid)) return
       const g = this.m.gorunum(odaKodu)
+      if (g?.atilanlar.includes(this.uid)) {
+        if (this.kod === odaKodu) this.kod = null
+        fn(null, new OdadanCikarilma())
+        return
+      }
       // Sahip devri: sahip bağlı değilse en eski bağlı üye devralır (RTDB adapter'ıyla aynı karar).
       if (g && this.bagli && sahipDevralmaliMi(g, this.uid)) {
         const o = this.m.odalar.get(odaKodu)!
@@ -347,7 +362,9 @@ class BellekOda implements OdaServisi {
 
   async odaOku(odaKodu: string): Promise<Sonuc<OdaGorunumu | null>> {
     if (this.m.cevrimdisi) return basarisiz('cevrimdisi', 'Bağlantı yok.')
-    return tamam(this.m.odalar.get(odaKodu)?.izinli.has(this.uid) ? this.m.gorunum(odaKodu) : null)
+    const o = this.m.odalar.get(odaKodu)
+    if (o?.atilanlar.has(this.uid)) return { tamam: false, hata: new OdadanCikarilma() }
+    return tamam(o?.izinli.has(this.uid) ? this.m.gorunum(odaKodu) : null)
   }
 
   async sahipligiDevret(odaKodu: string, uid: string): Promise<Sonuc<void>> {
@@ -379,6 +396,78 @@ class BellekOda implements OdaServisi {
     return tamamBos()
   }
 
+  async sureOner(odaKodu: string, surum: number, toplamSn: number): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const o = this.m.odalar.get(odaKodu)
+    if (!o || o.sahip === this.uid || !o.uyeler.has(this.uid)) {
+      return basarisiz('yetki', 'Yalnız odadaki katılımcılar süre önerebilir.')
+    }
+    const zaman = this.m.saat()
+    const sonuc = sayacSuresiniDegistir(o.sayac, surum, toplamSn, zaman)
+    if (!sonuc.tamam) return sonuc
+    o.oneriler.set(this.uid, { uid: this.uid, toplamSn, surum, zaman, kimlik: sureOnerisiKimligiUret() })
+    this.m.bildir(odaKodu)
+    return tamamBos()
+  }
+
+  sureOnerileriniDinle(odaKodu: string, fn: (oneriler: SureOnerisi[]) => void): () => void {
+    const yay = () => {
+      const o = this.m.odalar.get(odaKodu)
+      fn(o?.sahip === this.uid && o.uyeler.has(this.uid) ? [...o.oneriler.values()] : [])
+    }
+    const birak = this.m.dinle(odaKodu, yay)
+    yay()
+    return birak
+  }
+
+  async sureOnerisiniYanitla(odaKodu: string, oneri: SureOnerisi, kabul: boolean): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const o = this.m.odalar.get(odaKodu)
+    if (!o || o.sahip !== this.uid || !o.uyeler.has(this.uid)) {
+      return basarisiz('yetki', 'Öneriyi yalnız sayacı yöneten kişi yanıtlayabilir.')
+    }
+    const guncel = o.oneriler.get(oneri.uid)
+    if (!guncel || oneri.kimlik !== guncel.kimlik) {
+      return kabul ? basarisiz('cakisma', 'Bu öneri değişti.') : tamamBos()
+    }
+    if (kabul) {
+      const simdi = this.m.saat()
+      if (!sureOnerisiGuncelMi(guncel, o.sayac, simdi) || !o.izinli.has(guncel.uid) || guncel.uid === this.uid) {
+        return basarisiz('cakisma', 'Bu öneri artık geçerli değil.')
+      }
+      const g = sayacSuresiniDegistir(o.sayac, guncel.surum, guncel.toplamSn, simdi)
+      if (!g.tamam) return g
+      o.sayac = g.deger
+    }
+    o.oneriler.delete(oneri.uid)
+    this.m.bildir(odaKodu)
+    return tamamBos()
+  }
+
+  async uyeCikar(odaKodu: string, uid: string): Promise<Sonuc<void>> {
+    const k = this.kapi()
+    if (k) return k
+    const o = this.m.odalar.get(odaKodu)
+    if (!o || o.sahip !== this.uid || !o.uyeler.has(this.uid) || uid === this.uid) {
+      return basarisiz('yetki', 'Katılımcıları yalnız oda sahibi çıkarabilir.')
+    }
+    if (!o.izinli.has(uid) || (!o.uyeler.has(uid) && !o.kopuklar.has(uid))) {
+      return basarisiz('bulunamadi', 'Bu katılımcı artık odada değil.')
+    }
+    o.atilanlar.add(uid)
+    o.izinli.delete(uid)
+    o.uyeler.delete(uid)
+    o.kopuklar.delete(uid)
+    o.resimler.delete(uid)
+    o.oneriler.delete(uid)
+    this.m.jetonlar.delete(`${odaKodu}/${uid}`)
+    this.m.davetler.get(uid)?.delete(odaKodu)
+    this.m.bildir(odaKodu)
+    return tamamBos()
+  }
+
   async ayril(): Promise<Sonuc<void>> {
     const kod = this.kod
     if (!kod) return tamamBos()
@@ -388,7 +477,7 @@ class BellekOda implements OdaServisi {
 
   async birak(kod: string): Promise<Sonuc<void>> {
     const o = this.m.odalar.get(kod)
-    if (!o) return tamamBos()
+    if (!o || o.atilanlar.has(this.uid)) return tamamBos()
     o.uyeler.delete(this.uid)
     o.kopuklar.delete(this.uid)
     this.m.jetonlar.delete(`${kod}/${this.uid}`)

@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   title: 'Rabi — YKS Çalışma Asistanı',
   description:
     'Pomodoro, günlük soru takibi, deneme netleri, OBP ve tahmini YKS sıralaması. ' +
-    'Devamsızlık sayacı, yanlış soru bankası ve rozetlerle tek uygulamada.',
+    'Yanlış soru bankası ve rozetlerle tek uygulamada.',
   manifest: '/manifest.json',
   icons: {
     icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],

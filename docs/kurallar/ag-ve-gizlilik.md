@@ -101,6 +101,11 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   içinde** import edilir; `lib/bulut/mimari.test.ts` bunu zorlar. Uygulama kodu yalnız
   `lib/bulut/arayuzler/` ve `kimlik-kolu.ts`'yi bilir. `firebase` paketi 12.x'te kalır
   (eklentinin peer aralığı 13'ü dışlıyor).
+- **Hesap silme:** Apple girişi her zaman `skipNativeAuth: true`; token iptali REST ile
+  (`accounts:revokeToken`, `firebase/kimlik.ts`), eklentinin `revokeAccessToken`ı yerli oturum
+  yoksa asılı kalır. Silmedeki her Firestore çağrısı `silmeAdimi` ile süreli ve okumalar
+  `...FromServer`: `getDocs` çevrimdışıyken boş döner, veri yetim kalırdı. Buluta arka planda
+  yazan yeni bir iş `kapidanYaz`dan (`silme-kapisi.ts`) geçmeli; yoksa silinen belgeyi geri yazar.
 - **E-posta alan adı denetimi (DNS-over-HTTPS):** "Hesap aç"ta `createUser`dan önce
   `lib/bulut/eposta-alan-adi.ts` Cloudflare'e (`cloudflare-dns.com/dns-query`) alan adının
   MX, yoksa A kaydını sorar. **Yalnız `@` sonrası alan adı** gider, e-posta asla; 4 sn zaman
@@ -154,6 +159,32 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
   metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
   Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
+  **Moderasyon** (sözleşme §6; `lib/bulut/moderasyon*.ts`, `components/moderasyon-katmani.tsx`):
+  ayrı yönetim paneli yok; yönetici Firebase konsolunda `kullanicilar/{uid}/moderasyon/durum`
+  belgesine alan yazar (`uyari` + `uyari_tarihi`, `ad_degistir_tarihi`, `askida` + `askida_nedeni`).
+  Kullanıcı belgeyi yalnız OKUR (açılışta bir kez, 30 dk üstü aradan dönünce yenilenir); Rules
+  istemciye yazma/silme vermez. İstemci yönetici alanını silemez: zorunlu ad değişimi
+  "profildeki `ad_degisim` < `ad_degistir_tarihi`" ile hesaplanır, yeni ad seçilince kendiliğinden
+  biter; bu durumda Rules 7 günlük ad bekleme süresini aramaz. Askıda ya da ad değişimi
+  beklerken Rules istek, arkadaşlık kabulü, haftalık özet (yazma ve arkadaşça okuma) ve oda
+  daveti yazımını reddeder; istemci arkadaş katmanını kurmaz, özet yayınlamaz, odaya girmez.
+  Çevrimdışı özellikler, kendi bulut yedeği, çıkış ve hesap silme açık kalır; hesap silinince
+  moderasyon belgesi (istemci silemez) yetim kalır, konsoldan temizlenir. Arkadaşlık isteği
+  bildiriminin cihaz jetonu askı okunduktan sonra yazılır, engelli hesapta silinir. **Sınır:** Realtime
+  Database kuralı Firestore'a bakamaz; askıdaki hesabın RTDB'de kendi odasını kurması kuralla
+  engellenmez (davet yolu kapalı olduğu için odaya kimse çağrılamaz). Yeni moderasyon alanı
+  eklenirse `lib/bulut/sozlesme/moderasyon.ts` ve `firestore.rules` birlikte değişir.
+  Bayrak kapalıyken hiçbiri çalışmaz. Yönetici kılavuzu: `Ai_Output/rabi/belgeler/2026-12-14/moderasyon-kullanimi.md`.
+  **Arkadaşlık isteği anlık bildirimi** (aynı bayrak/adres; `lib/bulut/arkadas/istek-anlik.ts`):
+  profili olan, doğrulanmış hesapta bildirim izni varsa FCM jetonu `cihazJetonlari/{uid}`
+  (RTDB, REST; istemciler okuyamaz) yoluna yazılır, değişmedikçe yeniden yazılmaz, çıkışta
+  ve hesap silmede silinir. İstek gönderilince Worker'a (`POST /istek-gonderildi`) alıcının
+  uid'i + kimlik jetonu gider; Worker istek belgesini gönderenin jetonuyla okur, 10 dk'dan
+  eskiyse göndermez, "@ad seni arkadaş olarak eklemek istiyor" iletir. Gizlilik metni ve
+  beyanlar oda bildirimiyle aynı maddede (cihaz jetonu) güncellenir.
+  **Arkadaş listesi ve haftalık özet dinleyicileri** (`firebase/arkadas-dinle.ts`): yalnız
+  Arkadaşlar/Sayfam açıkken; liste + bu haftanın özet belgeleri (arkadaş sayısı + 1).
+  Özet yerel veri değişince ~20 sn içinde, en sık dakikada bir yazılır (`arkadas/yayin-plani.ts`).
 
 ## Yasal metinler
 
@@ -165,3 +196,14 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
 - **Gizlilik adresi değişmez** (`YASAL_SITE` Play Console'da kayıtlı); `index.html`
   yerinden oynamaz.
 - Bağlantılar düz `<a target="_blank">` (Capacitor sistem tarayıcısına verir).
+
+## Çevrimdışı davranışı (2026-12-16)
+
+- Ağ durumunun tek kaynağı `lib/cevrimici.ts` › `useCevrimici()` (`navigator.onLine` + `online`/`offline`
+  olayları; yeni bağımlılık yok). Sürekli üst şerit **yok** (kullanıcı kaldırttı, ekranı daraltıyordu).
+- Bağlantı gidince ya da uygulama çevrimdışı açılınca **bir kez** `components/cevrimdisi-penceresi.tsx`
+  açılır ("Tamam"); aynı çevrimdışı dönemde yeniden çıkmaz, bağlantı gelip yeniden giderse bir kez daha
+  çıkar (karar `cevrimdisiPenceresiAcilsin`, testli). Açılış bitmeden ve tanıtım turunda açılmaz.
+- Sayfam'da profil kartının üstünde küçük "Çevrimdışı" ibaresi. Çevrimiçi gerektiren düğmeler
+  (arkadaş ekle, istek gönder/kabul/reddet/engelle, Birlikte çalış, oda kur, davet, yenile, giriş) `disabled`.
+  Yeni bir çevrimiçi düğme eklenirse `useCevrimici()` ile pasifleştirilmeli.

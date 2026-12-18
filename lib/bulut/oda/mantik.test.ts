@@ -76,6 +76,7 @@ describe('sahip devri', () => {
     sayac: null,
     resimler: {},
     kopuklar: {},
+    atilanlar: [],
   })
 
   it('sahip bağlıysa kimse devralmaz', () => {

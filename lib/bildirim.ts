@@ -47,6 +47,24 @@ export async function izinIste(): Promise<boolean> {
   }
 }
 
+export type BildirimIzniDurumu = 'verildi' | 'sorulabilir' | 'reddedildi' | 'yok'
+
+/**
+ * İzin durumunu sormadan okur. `sorulabilir`: henüz istenmemiş; `reddedildi`:
+ * kalıcı ret sayılır; `yok`: eklenti yok (tarayıcı) ya da okunamadı.
+ */
+export async function izinDurumu(): Promise<BildirimIzniDurumu> {
+  if (!eklentiVar()) return 'yok'
+  try {
+    const d = (await LocalNotifications.checkPermissions()).display
+    if (d === 'granted') return 'verildi'
+    if (d === 'denied') return 'reddedildi'
+    return 'sorulabilir'
+  } catch {
+    return 'yok'
+  }
+}
+
 export async function izinVarMi(): Promise<boolean> {
   if (!eklentiVar()) return false
   try {
