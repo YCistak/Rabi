@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowDown, ArrowUp, CalendarDays, ChevronRight, List, Plus, Timer } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, List, Plus, Timer } from 'lucide-react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Buton, Kart } from '@/components/ui'
 import {
@@ -18,7 +18,7 @@ import { AY_ADLARI, dakikaYaz, gunAyYaz, tamYaz } from '@/lib/ozet'
 import { cn, tariheCevir } from '@/lib/utils'
 
 const TON_SINIFI = [
-  'bg-muted text-muted-foreground',
+  'bg-transparent text-foreground',
   'bg-(--takvim-1) text-(--takvim-yazi)',
   'bg-(--takvim-2) text-(--takvim-yazi)',
   'bg-(--takvim-3) text-(--takvim-3-yazi)',
@@ -52,7 +52,8 @@ export function CalismaTakvimi({
   const seciliIso = secili.iso
   const seciliDeneme = denemeler.get(seciliIso)
   const tarih = tariheCevir(bugunIso)
-  const ay = `${AY_ADLARI[tarih.getMonth()]} ${tarih.getFullYear()}`
+  const ay = AY_ADLARI[tarih.getMonth()]
+  const yil = tarih.getFullYear()
   const denemeVar = gecmis.some((g) => denemeler.has(g.iso))
 
   // Takvim tek Tab durağı; günler arasında oklarla gezilir (ayın her günü ayrı durak olmaz).
@@ -74,19 +75,13 @@ export function CalismaTakvimi({
         // Güne basış yalnız günü seçer; kartın geri kalanı tüm zamanları açar.
         onClick={onTumZamanlar ? (e) => { if (!(e.target as Element).closest('button')) onTumZamanlar() } : undefined}
       >
-        <div className="flex items-center gap-2">
-          <span className="grid size-10 shrink-0 place-items-center rounded-[13px] bg-primary-soft text-primary" aria-hidden>
-            <CalendarDays size={21} strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-display text-[17px] leading-tight font-extrabold tracking-tight">Çalışma Takvimi</h2>
-            <p className="rakam mt-0.5 text-[11px] leading-tight font-bold text-muted-foreground">{ay}</p>
-          </div>
+        <div className="flex items-center justify-between gap-1">
+          <h2 className="text-[13px] leading-tight font-extrabold text-muted-foreground">Çalışma takvimi</h2>
           {onTumZamanlar && (
             <button
               type="button"
               onClick={onTumZamanlar}
-              className="flex min-h-11 shrink-0 items-center gap-px rounded-xl pl-1.5 text-[11.5px] font-extrabold text-primary outline-none active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+              className="-my-2 flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl pl-1.5 text-xs font-extrabold text-primary outline-none active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
             >
               Tüm zamanlar
               <ChevronRight size={14} strokeWidth={2.6} aria-hidden />
@@ -94,16 +89,18 @@ export function CalismaTakvimi({
           )}
         </div>
 
-        <div className="mt-4 mb-2 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-extrabold tracking-wide text-muted-foreground">BU AY</span>
-          <span className="rakam rounded-full bg-primary-soft px-2.5 py-1 text-[11px] leading-none font-extrabold text-primary">
-            {calisilan} gün çalıştın
-          </span>
+        <div className="mt-3 mb-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <p className="font-display text-[24px] leading-none font-black tracking-tight">
+            {ay} <span className="rakam text-[12px] font-extrabold tracking-normal text-muted-foreground">{yil}</span>
+          </p>
+          <p className="rakam text-[11px] font-bold text-muted-foreground">
+            <span className="font-black text-primary">{calisilan}</span> gün çalıştın
+          </p>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[10.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
+        <div className="grid grid-cols-7 gap-1 border-b border-border pb-1 text-center text-[10.5px] leading-4 font-extrabold text-muted-foreground" aria-hidden>
           {GUN_KISA.map((g) => <span key={g}>{g}</span>)}
         </div>
-        <div ref={izgara} role="group" aria-label={`${ay} günleri`} onKeyDown={okla} className="mt-1 grid grid-cols-7 gap-1">
+        <div ref={izgara} role="group" aria-label={`${ay} ${yil} günleri`} onKeyDown={okla} className="mt-1 grid grid-cols-7 gap-1">
           {gunler.map((g, i) => {
             const deneme = !g.gelecek && denemeler.get(g.iso)
             const aktif = g.iso === seciliIso
@@ -124,22 +121,17 @@ export function CalismaTakvimi({
                 tabIndex={aktif ? 0 : -1}
                 onClick={() => setSecim(g.iso)}
                 className={cn(
-                  'rakam relative flex h-11 min-w-0 flex-col items-center justify-center rounded-[10px] border border-transparent text-[13px] leading-none font-extrabold outline-none',
+                  'rakam relative grid h-10 min-w-0 place-items-center rounded-[9px] border border-transparent text-[13px] leading-none font-extrabold outline-none',
                   'enabled:active:scale-[.94] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
                   g.gelecek
-                    ? 'border-dashed border-border text-muted-foreground opacity-60'
+                    ? 'text-muted-foreground opacity-60'
                     : TON_SINIFI[tonlar[i] ?? 0],
-                  aktif && 'border-primary ring-1 ring-inset ring-primary',
+                  aktif && 'border-current ring-1 ring-inset ring-current',
                 )}
               >
-                {bugun && <span aria-hidden className="absolute top-1 right-1 size-1 rounded-full bg-current" />}
-                <span className={deneme ? 'text-[10px]' : undefined}>{tariheCevir(g.iso).getDate()}</span>
-                {deneme && (
-                  <span className="mt-0.5 max-w-full truncate px-0.5 text-[10px] leading-[13px] font-black tracking-tight">
-                    <span className="mr-0.5 inline-block size-[5px] rotate-45 rounded-[1px] bg-current" aria-hidden />
-                    {netKisa(deneme.net)}
-                  </span>
-                )}
+                {bugun && <span aria-hidden className="absolute top-1 right-1.5 size-1 rounded-full bg-current" />}
+                <span>{tariheCevir(g.iso).getDate()}</span>
+                {deneme && <span className="absolute bottom-1 size-[4px] rotate-45 rounded-[1px] bg-current" aria-hidden />}
               </button>
             )
           })}
@@ -147,17 +139,17 @@ export function CalismaTakvimi({
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-1 gap-y-1 text-[10.5px] leading-4 font-bold text-muted-foreground" role="group" aria-label="Yoğunluk göstergesi">
           <span>Az soru</span>
-          {TON_SINIFI.map((ton) => <span key={ton} aria-hidden className={cn('size-2.5 rounded-[3px]', ton)} />)}
+          {TON_SINIFI.slice(1).map((ton) => <span key={ton} aria-hidden className={cn('size-2 rounded-[2px]', ton)} />)}
           <span>Çok</span>
           {denemeVar && (
             <span className="ml-auto inline-flex items-center gap-1.5">
               <span className="size-[6px] rotate-45 rounded-[1px] bg-current" aria-hidden />
-              Deneme neti
+              Deneme
             </span>
           )}
         </div>
 
-        <div className="mt-3 rounded-[15px] bg-primary-soft px-3 py-2.5" aria-live="polite">
+        <div className="mt-2.5 border-t border-border pt-2.5" aria-live="polite">
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
             <p className="text-[12px] leading-4 font-extrabold text-primary">
               {seciliIso === bugunIso && 'Bugün · '}{gunAdi(seciliIso)}
@@ -168,12 +160,12 @@ export function CalismaTakvimi({
               </span>
             )}
           </div>
-          <div className="rakam mt-1.5 grid grid-cols-2 gap-2 border-t border-primary/20 pt-1.5 text-[13px] font-extrabold">
+          <div className="rakam mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-extrabold">
             <span className="flex min-w-0 items-center gap-1.5">
               <List size={15} strokeWidth={2.2} className="shrink-0 text-primary" aria-hidden />
               {tamYaz(secili.soru)} soru
             </span>
-            <span className="flex min-w-0 items-center gap-1.5 border-l border-primary/20 pl-2">
+            <span className="flex min-w-0 items-center gap-1.5">
               <Timer size={15} strokeWidth={2.2} className="shrink-0 text-primary" aria-hidden />
               {dakikaYaz(secili.sure)}
             </span>

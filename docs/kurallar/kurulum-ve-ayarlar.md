@@ -37,8 +37,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   sıralama, Ayarlar. Sayı kutuları ızgarası geri gelmez (kullanıcı reddetti). Bayrak
   kapalıyken hesap girişi ve arkadaş satırları yok, gerisi çalışır.
   - Çalışma Takvimi (`lib/calisma-takvimi.ts`): içinde bulunulan takvim ayı, ton öğrencinin
-    kendi ayına göre. Deneme, günün çalışma rengini kapatmaz; baklava işareti
-    ve netiyle ayrılır (aynı gün ikiyse son girilen). Bugün nokta, seçili gün çerçeve
+    kendi ayına göre. Deneme, günün çalışma rengini kapatmaz; baklava işaretiyle
+    ayrılır, neti günün ayrıntısında görünür (aynı gün ikiyse son girilen). Bugün nokta, seçili gün çerçeve
     ile gösterilir. Gelecekteki gün seçilmez ve yoğunluğu etkilemez.
   - "Denemelerim" takvimden **bağımsız**: her hafta denemeye girmeyenin son neti de görünür,
     kaç ay önce olursa olsun. "Uzun süredir deneme yok" uyarısı yazılmaz.
