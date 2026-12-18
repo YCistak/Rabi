@@ -2972,6 +2972,12 @@ body {
     radial-gradient(90% 70% at 100% 120%, rgba(255, 255, 255, 0.18), transparent 60%);
   pointer-events: none;
 }
+/* Koyu temada bu ışık yok: koyu camın sol üstünde süt gibi beyaz bir leke
+   olarak duruyordu (kullanıcı kaldırttı, 2026-12-18). Cam, kenar ışığı ve
+   gölgesiyle yine cam. */
+:root[data-tema='koyu'][data-platform='ios'] .alt-menu::before {
+  content: none;
+}
 
 :root[data-platform='ios'] .alt-menu[data-koyu='true'] {
   background-image: linear-gradient(180deg, var(--cam-zemin-ust-koyu), var(--cam-zemin-alt-koyu));
