@@ -69,7 +69,7 @@ export function GeriSayim({
     <section data-tanitim="sinav-hedefi"
       aria-label={`${sayim.takvim.yil} YKS geri sayımı`}
       className={cn(
-        'golge-kart overflow-hidden rounded-[26px] p-3.5',
+        'golge-kart overflow-hidden rounded-[26px] p-3',
         doluKart ? 'bg-ikincil-dolu text-white' : 'bg-card text-card-foreground',
         kahraman && 'tablet:flex tablet:flex-col tablet:rounded-[22px]',
         kahraman && !doluKart && 'tablet:bg-transparent tablet:p-1 tablet:shadow-none',
@@ -83,54 +83,38 @@ export function GeriSayim({
       {/* Oturum adı ("· TYT") kaldırıldı: TYT ile AYT aynı hafta sonunda, gün
           sayısı bir gün oynuyor; satırda TYT yazması "AYT'ye kaç gün var"
           diye ikinci bir soru doğuruyordu. */}
-      <span
-        className={cn(
-          'block text-[12.5px] font-bold',
-          doluKart ? 'text-white/85' : 'text-muted-foreground',
-        )}
-      >
-        {sayim.takvim.yil} YKS
-      </span>
-
-      {/* Sayının kendisi. Sınav günü sayı yerine "Bugün" yazıyor: "0 gün kaldı"
-          hem tuhaf okunuyor hem de o sabah söylenecek şey bu değil. */}
-      {/* Sayı, "gün kaldı" ve tarih tek satırda. Tarih ayrı satırdayken kartın
-          yarısını üç satırlık bir bilgi bloğu kaplıyordu; asıl okunacak şey
-          büyük sayı, gerisi onun eki. */}
-      <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
-        {sinavGunu ? (
-          <span className="font-display text-[40px] leading-none font-extrabold">Bugün!</span>
-        ) : (
-          <>
-            <span className={cn('rakam font-display text-[38px] leading-none font-extrabold tracking-tight', kahraman && 'tablet:text-[46px] tablet:tracking-[-0.02em]')}>
-              {sayim.kalanGun}
+      {/* Büyük sayı, yanında iki kısa satır. Yıl üstte kendi satırındaydı;
+          ana sayfa kaydırmadan sığsın diye tarihin yanına indi. Sınav günü sayı
+          yerine "Bugün" yazıyor: "0 gün kaldı" o sabah söylenecek şey değil. */}
+      <p className="flex items-center gap-x-2.5">
+        <span className={cn('rakam font-display text-[38px] leading-none font-extrabold tracking-tight', kahraman && 'tablet:text-[46px] tablet:tracking-[-0.02em]')}>
+          {sinavGunu ? 'Bugün!' : sayim.kalanGun}
+        </span>
+        <span className="min-w-0">
+          {!sinavGunu && (
+            <span className={cn('block font-display text-base leading-tight font-extrabold', kahraman && 'tablet:text-[18px]')}>
+              gün kaldı
             </span>
-            {/* Nokta ayracı "gün kaldı"nın ucunda, tarihin başında değil:
-                satır sarınca baştaki nokta alt satırda tek başına kalıyordu. */}
-            <span className={cn('font-display text-base font-extrabold', kahraman && 'tablet:text-[18px]')}>gün kaldı ·</span>
-            <span
-              className={cn(
-                'text-[13px] font-semibold',
-                kahraman && 'tablet:text-[14px]',
-                doluKart ? 'text-white/85' : 'text-muted-foreground',
-              )}
-            >
-              {/* ÖSYM tarihi açıklamadan önce buradaki gün hesapla bulunuyor
-                  (`sayim.tahmini`) ve bir süre yanında "(tahmini)" yazıyordu.
-                  Parantez kaldırıldı: satır "19 Haziran 2027 (tahmini)" diye
-                  okununca kartın asıl işi olan sayı ikinci plana düşüyordu.
-                  Bayrak duruyor — geri yazmak isteyen buradan bakar. */}
-              {sinavTarihiYaz(sayim.sinavTarihi)}
-            </span>
-          </>
-        )}
+          )}
+          {/* ÖSYM tarihi açıklamadan önce gün hesapla bulunuyor (`sayim.tahmini`);
+              yanındaki "(tahmini)" kaldırıldı, asıl sayı ikinci plana düşüyordu. */}
+          <span
+            className={cn(
+              'block text-[12.5px] leading-tight font-semibold',
+              kahraman && 'tablet:text-[14px]',
+              doluKart ? 'text-white/85' : 'text-muted-foreground',
+            )}
+          >
+            {sayim.takvim.yil} YKS · {sinavTarihiYaz(sayim.sinavTarihi)}
+          </span>
+        </span>
       </p>
 
       {/* Hazırlığın çubuğu (11. sınıfta iki yıllık): geri sayım sayısı tek başına "ne kadar yol
           aldım" sorusunu cevaplamıyordu. */}
       {!doluKart && (
         <div
-          className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+          className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted"
           role="progressbar"
           aria-valuenow={yuzde}
           aria-valuemin={0}
@@ -159,7 +143,7 @@ export function GeriSayim({
       {children && (
         <div
           className={cn(
-            'mt-2.5 rounded-[18px] p-2.5',
+            'mt-2 rounded-[18px] p-2',
             kahraman && 'tablet:mt-4 tablet:p-3',
             doluKart ? 'bg-white/15' : 'bg-background',
           )}

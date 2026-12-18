@@ -95,6 +95,7 @@ import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
+import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DevamsizlikEkrani } from '@/components/ekranlar/devamsizlik'
@@ -104,7 +105,7 @@ import { SiralamaEkrani } from '@/components/ekranlar/siralama'
 import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
-import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
+import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevEkle, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
 import { KonuHaritasiEkrani } from '@/components/ekranlar/konu-haritasi'
@@ -1564,6 +1565,23 @@ function RabiUygulamasi() {
                 }
                 konuBitti={bugunKonuBittiMi(konuIlerleme, bugunIso)}
                 gorevlerBitti={gorevlerBittiMi(gorevler, bugunIso)}
+                sablonlar={sablonlar}
+                onSoruEkle={
+                  anaTurda
+                    ? undefined
+                    : (sorular) => setGunlukKayitlar((o) => guneSoruEkle(o, bugun(), sorular))
+                }
+                gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
+                onGorevIsaretle={
+                  anaTurda ? undefined : (id) => setGorevler((o) => gorevIsaretle(gorevleriNormalize(o), id))
+                }
+                onGorevEkle={
+                  anaTurda
+                    ? undefined
+                    : (duzen) =>
+                        setGorevler((o) => gorevEkle(gorevleriNormalize(o), { id: yeniId(), gun: bugun(), ...duzen }) ?? o)
+                }
+                gorevIzniIste={ayarlar.gorevHatirlatma ? gorevIzniIste : undefined}
                 onDahaGit={() => setSekme('daha')}
                 onOyunlaraGit={(ders) => {
                   // Ders kutucuğu doğrudan o dersin ızgarasını açıyor; sekmenin

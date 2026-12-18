@@ -140,6 +140,9 @@
   /* Kartlar tasarımda çerçeveyle değil gölgeyle ayrılıyor: kırık beyaz
      zeminin üstünde yüzen beyaz yüzeyler. */
   --shadow-kart: 0 6px 20px rgba(90, 60, 35, 0.07);
+  /* Ana sayfanın üç kartı (telefon): ince çerçeve ve dolgun gölge. */
+  --kenar-ana-kart: #e6ded6;
+  --shadow-ana-kart: 0 4px 14px rgba(90, 60, 35, 0.1);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
@@ -550,6 +553,21 @@ body {
   --gorev-kahve: #8a5a3f;
   --gorev-gri: #5d6470;
 
+  /* Görevin dolgusu: üstünde beyaz yazı duruyor (ana sayfadaki kutucuklar).
+     Koyu temada `--gorev-*` yazı için açılıyor, dolgu iki temada da aynı. */
+  --gorev-turuncu-dolgu: #b3491f;
+  --gorev-kirmizi-dolgu: #b23b2b;
+  --gorev-gul-dolgu: #b03a5b;
+  --gorev-mor-dolgu: #6b5ca5;
+  --gorev-lacivert-dolgu: #4a5789;
+  --gorev-mavi-dolgu: #2f6291;
+  --gorev-deniz-dolgu: #3a7480;
+  --gorev-yesil-dolgu: #4f7a4a;
+  --gorev-zeytin-dolgu: #5c7c26;
+  --gorev-hardal-dolgu: #946d20;
+  --gorev-kahve-dolgu: #8a5a3f;
+  --gorev-gri-dolgu: #5d6470;
+
   /* Maskot artık bir görsel (`public/tavsan-yuz.png`); boyanacak bir çizim
      kalmadığı için maskot renk değişkenleri kaldırıldı. */
 
@@ -653,6 +671,8 @@ body {
   --kare-cizgi: rgb(255 236 214 / 0.07);
 
   --shadow-kart: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --kenar-ana-kart: #3f362e;
+  --shadow-ana-kart: 0 4px 14px rgba(0, 0, 0, 0.36);
 
   --geri-cam-zemin: rgba(45, 36, 29, 0.78);
   --geri-cam-kenar: rgba(255, 236, 216, 0.13);
@@ -3217,6 +3237,14 @@ body {
   `--ray`: rayın kapladığı genişlik (iOS'ta kapsül + kenar boşluğu, Android'de
   kenara yapışık yüzey). İçerik sağdan bu kadar içeri çekiliyor.
 */
+/* Boyu kısa telefon (iPhone SE, 360×780): ana sayfa orada da kaydırmadan sığsın. */
+@custom-variant kisa {
+  @media (max-height: 790px) {
+    &:where(:root:not([data-yerlesim='tablet']) *) {
+      @slot;
+    }
+  }
+}
 @custom-variant tablet (&:where(:root[data-yerlesim='tablet'] *));
 @custom-variant yatay (&:where(:root[data-yerlesim='tablet'][data-yon='yatay'] *));
 
@@ -3647,4 +3675,16 @@ body {
   .menu-girisi {
     animation: none;
   }
+}
+
+/*
+  Ana sayfanın telefondaki üç kartı (geri sayım, soru hedefi, görevler):
+  beyaz kart kırık beyaz zeminde gölgeyle ayrılmıyor, üçü tek kutu gibi
+  okunuyordu (kullanıcı, 2026-12-18; "Kenar çizgisi" seçildi). Tablette
+  kartlar kahramanın içinde, çerçevesiz kalır. Katmansız: `golge-kart`ın
+  gölgesini ezmesi gerekiyor.
+*/
+:root:not([data-yerlesim='tablet']) .ana-kart {
+  border: 1.5px solid var(--kenar-ana-kart);
+  box-shadow: var(--shadow-ana-kart);
 }

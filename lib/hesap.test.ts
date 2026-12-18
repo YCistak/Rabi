@@ -3,6 +3,7 @@ import {
   dersYilininKayitlari,
   devamsizlikOzeti,
   denemeOzeti,
+  dersToplamlari,
   gunOzeti,
   hedefSerisi,
   ilerlemisSinif,
@@ -470,5 +471,20 @@ describe('sayiSuz', () => {
     for (const m of ['-', '-5', '85-', '−85']) {
       expect(sayiSuz(m, NOT_EN_COK)).toBeNull()
     }
+  })
+})
+
+describe('dersToplamlari', () => {
+  it('aynı dersi toplar, çoktan aza dizer, boş dersi atar', () => {
+    const satir = (ders: string, toplam: number) => ({ ders, toplam, dogru: 0, yanlis: 0 })
+    const kayit = {
+      tarih: '2026-12-17',
+      kayitlar: [satir('Türkçe', 30), satir('Matematik', 20), satir('Fizik', 0), satir('Matematik', 25)],
+    }
+    expect(dersToplamlari(kayit)).toEqual([
+      { ders: 'Matematik', toplam: 45 },
+      { ders: 'Türkçe', toplam: 30 },
+    ])
+    expect(dersToplamlari(undefined)).toEqual([])
   })
 })
