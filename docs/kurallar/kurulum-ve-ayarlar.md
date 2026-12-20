@@ -15,7 +15,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   dokunulmuş, bölüm adımında üniversite+bölüm, notlar adımında en az bir sayı. Hedef
   ve hatırlatma varsayılanla gelir (çubuk ve saat her değerde anlamlı). Bölüm ve
   notların atlama yolu "daha sonra seçeceğim" onay kutusu (`SonraSec`); işaretlenince
-  o adımda yazılanlar temizlenir. Alan adımında hiçbir kart (Karar vermedim dahil)
+  o adımda yazılanlar temizlenir. Notlar adımında kutunun altında açıklama satırı
+  yok, yalnız "Notlarımı daha sonra gireceğim" (kullanıcı istedi, 2026-12-18). Alan adımında hiçbir kart (Karar vermedim dahil)
   seçili gelmez. Ad ipucu: boşken soluk yönerge, kısayken kırmızı uyarı.
 - **Sınıf adımında hiçbir kart seçili gelmez** (varsayılan 12, hızlı geçen 10.
   sınıfı yanlış yıla kaydediyordu). `null` yalnız kurulumun yerel state'inde;
