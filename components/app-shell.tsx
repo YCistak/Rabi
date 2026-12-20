@@ -1470,7 +1470,7 @@ function RabiUygulamasi() {
                 yanlisSorulariKaydet={yanlisSorulariKaydet}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
-                onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}
+                onYeniyeGit={(okutAc) => { if (!anaTurda) setDenemeFormu({ duzenlenen: null, okutAc }) }}
                 onDenemeAc={(baslangic) => {
                   if (!anaTurda) setDenemeFormu({ duzenlenen: null, baslangic })
                 }}
@@ -1572,7 +1572,6 @@ function RabiUygulamasi() {
                   setOdaDaveti(uid)
                   setEkran('birlikte')
                 }}
-                denemePaylas={{ acik: ayarlar.denemePaylas, degistir: (acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik })) }}
               />
             )}
           </GeriBaglami.Provider>
@@ -1688,6 +1687,8 @@ function RabiUygulamasi() {
                 onDenemeler={() => setEkran('deneme')}
                 ayarlar={ayarlar}
                 onDenemeEkle={(okutAc) => setDenemeFormu({ duzenlenen: null, okutAc })}
+                onDenemePaylas={(acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik }))}
+                onVitrin={(rozetler) => setAyarlar((o) => ({ ...o, sergilenenRozetler: rozetler }))}
                 onDenemeAc={(baslangic) => setDenemeFormu({ duzenlenen: null, baslangic })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}

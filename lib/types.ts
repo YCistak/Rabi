@@ -442,6 +442,12 @@ export type Ayarlar = {
    */
   profilResmi: string | null
   /**
+   * Sayfam'daki hesap kartında sergilenen rozetler (kullanıcı istedi,
+   * 2026-12-18): kazanılmış rozet kimlikleri, en çok `VITRIN_EN_COK`, seçim sırasıyla.
+   * Yalnız bu cihazda görünür; arkadaşlara gitmez.
+   */
+  sergilenenRozetler: string[]
+  /**
    * Davet linkinin kodu (`lib/davet-linki.ts`); ilk paylaşımda üretilir, öncesi
    * boş. Yedekle taşınır: yeni telefonda link ve sayısı aynı kalsın.
    */

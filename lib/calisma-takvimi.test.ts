@@ -57,10 +57,10 @@ describe('denemeGidisatlari', () => {
     const g = denemeGidisatlari([ayt('a', '2026-11-01', 5), ayt('b', '2026-12-01', 6, 'ayt-ea')], HAZIR_SABLONLAR)
     expect(g.map((x) => x.ad)).toEqual(['AYT Eşit Ağırlık', 'AYT Sayısal'])
   })
-  it('çizgide son altı deneme, fark son ikisi arasında', () => {
+  it('çizgide son beş deneme, fark son ikisi arasında', () => {
     const [g] = denemeGidisatlari(Array.from({ length: 9 }, (_, i) => deneme(`d${i}`, `2026-0${i + 1}-01`, 11 + i)), HAZIR_SABLONLAR)
-    expect(g!.noktalar).toHaveLength(6)
-    expect(g!.noktalar[0]!.iso).toBe('2026-04-01')
+    expect(g!.noktalar).toHaveLength(5)
+    expect(g!.noktalar[0]!.iso).toBe('2026-05-01')
     expect([g!.sonNet, g!.fark]).toEqual([18, 1])
   })
   it('toplu girilen grup nete girer', () => {
@@ -107,10 +107,10 @@ describe('arkadaşın paylaştığı netler', () => {
     ])
   })
 
-  it('boş tür atlanır, en çok son 6 nokta', () => {
+  it('boş tür atlanır, en çok son 5 nokta', () => {
     const noktalar = Array.from({ length: 8 }, (_, i) => ({ iso: `2026-11-0${i + 1}`, net: i }))
     const g = paylasilandanGidisat([{ tur: 'ayt', noktalar: [] }, { tur: 'tyt', noktalar }])
     expect(g).toHaveLength(1)
-    expect(g[0]!.noktalar.map((n) => n.net)).toEqual([2, 3, 4, 5, 6, 7])
+    expect(g[0]!.noktalar.map((n) => n.net)).toEqual([3, 4, 5, 6, 7])
   })
 })

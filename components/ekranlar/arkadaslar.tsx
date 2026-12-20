@@ -12,11 +12,11 @@
  */
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Award, Bell, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Share2, Users } from 'lucide-react'
+import { Award, Ban, Bell, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Share2, Users } from 'lucide-react'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
 import { Rabi } from '@/components/maskot/rabi'
-import { Alan, Anahtar, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segment } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segment } from '@/components/ui'
 import type { ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
@@ -47,7 +47,6 @@ const OLCULER: readonly { deger: Metrik; ad: string }[] = [
   { deger: 'soru', ad: 'Soru' },
   { deger: 'pomodoro', ad: 'Süre' },
   { deger: 'oyun', ad: 'Oyun' },
-  { deger: 'seri', ad: 'Seri' },
   { deger: 'rozet', ad: 'Rozet' },
 ]
 
@@ -112,37 +111,6 @@ function Bildiri({ ark }: { ark: ArkadasKolu }) {
   return (
     <div role="status" className="empty:hidden">
       {ark.bilgi && <Not tur={ark.bilgi.tur === 'hata' ? 'tehlike' : 'bilgi'}>{ark.bilgi.metin}</Not>}
-    </div>
-  )
-}
-
-/**
- * Kendi arkadaşlık kodum: "Arkadaş ekle"ye basmadan görünsün (kullanıcı istedi,
- * 2026-12-16). Sayfam'ın Sosyal bölümünde ve Arkadaşlar ekranında ortak.
- * Kopyalama çevrimdışıyken de çalışır (yerel pano).
- */
-export function KodKarti({ kod, className }: { kod: string | null | undefined; className?: string }) {
-  const [kopyalandi, setKopyalandi] = useState(false)
-  if (!kod) return null
-  async function kopyala() {
-    try {
-      await navigator.clipboard.writeText(kodGoster(kod!))
-      setKopyalandi(true)
-      setTimeout(() => setKopyalandi(false), 2000)
-    } catch {
-      // Pano kapalıysa kod ekranda zaten görünüyor.
-    }
-  }
-  return (
-    <div className={cn('flex items-center gap-3 border-t border-border py-3 first:border-t-0', className)}>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-bold text-muted-foreground">Arkadaşlık kodun</span>
-        <span className="rakam block text-[22px] leading-tight font-extrabold tracking-[0.08em] select-text">{kodGoster(kod)}</span>
-      </span>
-      <Buton bicim="ikincil" boy="kucuk" className="h-10 shrink-0 rounded-[14px]" onClick={() => void kopyala()}>
-        {kopyalandi ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-        <span aria-live="polite">{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</span>
-      </Buton>
     </div>
   )
 }
@@ -224,11 +192,9 @@ function BildirimIzniKarti({ cevrimici }: { cevrimici: boolean }) {
 export type ArkadasEylemleri = {
   /** Kartta "Birlikte çalış": Pomodoro'da oda kurulur, bu arkadaş davet edilir. */
   onBirlikteCalis?: (uid: string) => void
-  /** Ayarlar.denemePaylas ve değiştiricisi; verilmezse anahtar görünmez. */
-  denemePaylas?: { acik: boolean; degistir: (acik: boolean) => void }
 }
 
-export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark: ArkadasKolu } & ArkadasEylemleri) {
+export function ArkadaslarIcerigi({ ark, onBirlikteCalis }: { ark: ArkadasKolu } & ArkadasEylemleri) {
   const [alt, setAlt] = useState<'ekle' | 'engelliler' | Kisi | null>(null)
   const cevrimici = useCevrimici()
   const kapat = () => setAlt(null)
@@ -245,6 +211,23 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
       {ark.istekler.map((i) => (
         <Istek key={i.uid} ark={ark} kisi={{ uid: i.uid, ad: i.kullaniciAdi }} />
       ))}
+
+      {/*
+        Düğmeler hep listenin üstünde (kullanıcı istedi, 2026-12-18): arkadaş
+        eklendikçe aşağı kaymasınlar; "Henüz arkadaşın yok" da altlarında.
+        Kendi kodun burada ayrıca yazmıyor, "Arkadaş ekle"nin içinde var.
+        Engellediklerim kırmızı zeminli kutu: zeminsiz yazı havada kalıyordu.
+      */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <Buton className="h-12 rounded-lg" disabled={!cevrimici} onClick={() => setAlt('ekle')}>
+          <Plus size={18} aria-hidden />
+          Arkadaş ekle
+        </Buton>
+        <Buton bicim="ikincil" className="h-12 rounded-lg bg-danger-soft text-danger" onClick={() => setAlt('engelliler')}>
+          <Ban size={17} aria-hidden />
+          Engellediklerim
+        </Buton>
+      </div>
 
       {ark.arkadaslar.length > 0 ? (
         <section>
@@ -278,49 +261,11 @@ export function ArkadaslarIcerigi({ ark, onBirlikteCalis, denemePaylas }: { ark:
           </Kart>
         </section>
       ) : (
-        <p className="py-8 text-center text-[15px] font-bold text-muted-foreground">
+        <p className="py-6 text-center text-[15px] font-bold text-muted-foreground">
           {ark.yukleniyor ? 'Yükleniyor…' : 'Henüz arkadaşın yok.'}
         </p>
       )}
 
-      {denemePaylas && (
-        <Kart className="rounded-[22px] py-0">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={denemePaylas.acik}
-            disabled={ark.mesgul || !cevrimici}
-            onClick={() => {
-              denemePaylas.degistir(!denemePaylas.acik)
-              // Ayar yerele yazıldıktan sonra özet zorla yeniden yayınlansın.
-              setTimeout(() => void ark.yenile(), 0)
-            }}
-            className="flex min-h-[64px] w-full items-center gap-3 py-2.5 text-left"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15.5px] font-extrabold">Deneme netlerim</span>
-              <span className="block text-[13px] font-semibold text-muted-foreground">Arkadaşların son TYT/AYT netini ve tarihini görür</span>
-            </span>
-            <Anahtar acik={denemePaylas.acik} />
-          </button>
-        </Kart>
-      )}
-
-      {ark.profil && (
-        <Kart className="rounded-[22px] py-0">
-          <KodKarti kod={ark.profil.kod} />
-        </Kart>
-      )}
-
-      <div className="space-y-1">
-        <Buton className="h-12 w-full rounded-2xl" disabled={!cevrimici} onClick={() => setAlt('ekle')}>
-          <Plus size={18} aria-hidden />
-          Arkadaş ekle
-        </Buton>
-        <Buton bicim="hayalet" className="h-12 w-full" onClick={() => setAlt('engelliler')}>
-          Engellediklerim
-        </Buton>
-      </div>
     </div>
   )
 }
