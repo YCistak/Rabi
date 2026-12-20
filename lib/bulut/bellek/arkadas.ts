@@ -4,6 +4,7 @@ import type {
   EngelKaydi,
   GelenIstek,
   HaftalikOzet,
+  KodKarti,
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
@@ -12,9 +13,8 @@ import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-a
 import { kodNormallestir, kodUret, type RastgeleKaynagi } from '../arkadas/kod'
 import { ozetGecerliMi, ozetleriBirlestir } from '../arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi, SIKAYET_SEBEPLERI } from '../sozlesme/arkadas-yollar'
-import { davetPenceresiAcikMi } from '../../davet-odulu'
 
-type Zamanli = { kullaniciAdi: string; zaman: number; davet?: boolean }
+type Zamanli = { kullaniciAdi: string; zaman: number }
 
 export type BellekKullaniciSecenegi = {
   /** Rules `dogrulanmis()`: e-postası doğrulanmış ya da Google/Apple. */
@@ -42,6 +42,8 @@ export class BellekDunya {
   readonly profiller = new Map<string, Profil>()
   readonly adlar = new Map<string, string>()
   readonly kodlar = new Map<string, string>()
+  /** uid → kod kartındaki resim. */
+  readonly kodResimleri = new Map<string, string>()
   /** hedef → gönderen → istek. */
   readonly istekler = new Map<string, Map<string, Zamanli>>()
   readonly arkadaslar = new Map<string, Map<string, Zamanli>>()
@@ -143,8 +145,7 @@ class BellekArkadas implements ArkadasServisi {
     }
     if (mevcut) this.d.adlar.delete(mevcut.kullaniciAdi)
     this.d.adlar.set(k.ad, this.uid)
-    // Yeni profilde `olusturma` (davet penceresi); ad değişince eski alanlar korunur.
-    const profil: Profil = mevcut ? { ...mevcut, kullaniciAdi: k.ad, adDegisim: simdi } : { uid: this.uid, kullaniciAdi: k.ad, kod, adDegisim: simdi, olusturma: simdi }
+    const profil: Profil = mevcut ? { ...mevcut, kullaniciAdi: k.ad, adDegisim: simdi } : { uid: this.uid, kullaniciAdi: k.ad, kod, adDegisim: simdi }
     this.d.profiller.set(this.uid, profil)
     this.yaz(3)
     return tamam({ ...profil })
@@ -154,6 +155,18 @@ class BellekArkadas implements ArkadasServisi {
     const p = await this.profilOku()
     if (!p.tamam) return p
     return p.deger ? tamam(p.deger.kod) : basarisiz('bulunamadi', 'Önce bir kullanıcı adı seç.')
+  }
+
+  async kodKarti(kodHam: string): Promise<Sonuc<KodKarti>> {
+    const h = this.basla()
+    if (h) return h
+    const kod = kodNormallestir(kodHam)
+    this.oku()
+    const uid = kod ? this.d.kodlar.get(kod) : undefined
+    if (!uid) return basarisiz('bulunamadi', 'Bu kodla bir kullanıcı bulunamadı.')
+    const kullaniciAdi = this.d.profiller.get(uid)?.kullaniciAdi
+    const resim = this.d.kodResimleri.get(uid)
+    return tamam({ uid, ...(kullaniciAdi ? { kullaniciAdi } : {}), ...(resim ? { resim } : {}) })
   }
 
   async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
@@ -180,13 +193,7 @@ class BellekArkadas implements ArkadasServisi {
     if (this.d.istekler.get(this.uid)?.has(hedef)) {
       return basarisiz('zatenVar', 'Bu kişi sana zaten istek göndermiş. İstekler bölümünden kabul edebilirsin.')
     }
-    // Davet: yeni hesap (pencere içinde) ilk kullandığı kodun sahibini bir kez yazar.
-    const davet = !ben.davetEden && davetPenceresiAcikMi(ben.olusturma, this.d.saat())
-    if (davet) {
-      ben.davetEden = hedef
-      this.yaz()
-    }
-    this.d.alt(this.d.istekler, hedef).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman: this.d.saat(), ...(davet ? { davet: true } : {}) })
+    this.d.alt(this.d.istekler, hedef).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman: this.d.saat() })
     this.yaz()
     return tamamBos()
   }
@@ -224,9 +231,7 @@ class BellekArkadas implements ArkadasServisi {
       return basarisiz('gecersiz', `En çok ${ARKADAS_EN_COK} arkadaş ekleyebilirsin.`)
     }
     const zaman = this.d.saat()
-    // Kuralın aynısı: işaret yalnız karşı tarafın `davetEden`i bensem.
-    const davet = istek.davet === true && o.davetEden === this.uid
-    this.d.alt(this.d.arkadaslar, this.uid).set(uid, { kullaniciAdi: o.kullaniciAdi, zaman, ...(davet ? { davet: true } : {}) })
+    this.d.alt(this.d.arkadaslar, this.uid).set(uid, { kullaniciAdi: o.kullaniciAdi, zaman })
     this.d.alt(this.d.arkadaslar, uid).set(this.uid, { kullaniciAdi: ben.kullaniciAdi, zaman })
     gelen?.delete(uid)
     this.yaz(3)
@@ -302,6 +307,8 @@ class BellekArkadas implements ArkadasServisi {
     const birlesik = ozetleriBirlestir(eski, o)
     this.d.ozetler.set(anahtar, { ...birlesik, kullaniciAdi: ben.kullaniciAdi, guncelleme: this.d.saat() })
     this.yaz()
+    if (o.resim) this.d.kodResimleri.set(this.uid, o.resim)
+    else this.d.kodResimleri.delete(this.uid)
     return tamamBos()
   }
 

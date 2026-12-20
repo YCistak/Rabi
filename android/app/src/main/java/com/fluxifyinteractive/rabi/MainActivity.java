@@ -46,9 +46,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DegerlendirmeEklentisi.class);
         registerPlugin(TemaEklentisi.class);
         // Son uygulamalardan açılınca sistem eski niyeti yeniden veriyor: bildirimdeki
-        // "Ayrıl" ya da "Duraklat" ikinci kez uygulanmasın.
+        // "Ayrıl" ya da "Duraklat" ikinci kez uygulanmasın, eski arkadaş linkinin
+        // kartı yeniden açılmasın.
         if ((getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
-            && getIntent().getData() != null && "rabi".equals(getIntent().getData().getScheme())) {
+            && getIntent().getData() != null) {
             getIntent().setData(null);
         }
         SplashScreen.installSplashScreen(this);

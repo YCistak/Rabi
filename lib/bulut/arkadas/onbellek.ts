@@ -4,6 +4,7 @@ import type {
   EngelKaydi,
   GelenIstek,
   HaftalikOzet,
+  KodKarti,
   OzetGirdisi,
   Profil,
 } from '../arayuzler/arkadas'
@@ -61,6 +62,9 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   }
   kodum(): Promise<Sonuc<string>> {
     return this.ic.kodum()
+  }
+  kodKarti(kod: string): Promise<Sonuc<KodKarti>> {
+    return this.ic.kodKarti(kod)
   }
   /** Rules sayamaz; arkadaş sınırı burada (önbellekli liste, ek okuma yok). */
   private async sinirAsildiMi(): Promise<boolean> {

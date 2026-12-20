@@ -27,7 +27,7 @@ import { adSecildiIsaretle, moderasyonuAl, useModerasyon } from './moderasyon'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
 import { resimleriIsle } from '../profil-resmi-onbellek'
-import { sosyalSayaciHesapla, sosyalSayaciYaz } from '../sosyal-sayac'
+import { arkadasSayisiniYaz } from '../sosyal-sayac'
 
 export type HaftaSecimi = 'bu' | 'gecen'
 export type ArkadasBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -191,7 +191,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       const l = await s.arkadaslar(zorla)
       if (hata(l)) return
       setArkadaslar(l.deger)
-      sosyalSayaciYaz(sosyalSayaciHesapla(l.deger))
+      arkadasSayisiniYaz(l.deger.length)
       const o = await s.siralamaOku(haftaKodunuAl(h), [uid, ...l.deger.map((a) => a.uid)], zorla)
       if (hata(o)) return
       ozetHaritasi.current = new Map(o.deger.map((x) => [x.uid, x]))
@@ -286,8 +286,8 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       }
       servis.current?.listeyiYaz(l)
       setArkadaslar(l)
-      // Arkadaş ve davet başarımları (AppShell) çevrimdışıyken de son bilineni görsün.
-      sosyalSayaciYaz(sosyalSayaciHesapla(l))
+      // Arkadaş başarımları (AppShell) çevrimdışıyken de son bilineni görsün.
+      arkadasSayisiniYaz(l.length)
       setCanliListe(uidAnahtari(l.map((a) => a.uid)))
     })
       .then((b) => {

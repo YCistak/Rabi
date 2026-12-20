@@ -75,6 +75,8 @@ export function ayarlariBirlestir(yerel: unknown, bulut: unknown): unknown {
   for (const ad of CIHAZA_OZGU_AYARLAR) if (y[ad] !== undefined) sonuc[ad] = y[ad]
   // Bu cihazda kurulum bittiyse buluttaki "bitmedi" onu kuruluma geri sokmasın.
   if (y.kurulumTamamlandi === true) sonuc.kurulumTamamlandi = true
+  // Buluttaki yedek davet kodundan eski olabilir: paylaşılmış link sayısını yitirmesin.
+  if (y.davetKodu && !b.davetKodu) sonuc.davetKodu = y.davetKodu
   return sonuc
 }
 
@@ -173,7 +175,8 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
   soruSayaci: gitmez('Arkadaş özeti için bu cihazın günlük Soru Bankası sayacı; özet belgesi max ile birleşir.'),
-  sosyalSayac: gitmez('Buluttaki arkadaş listesinden türer (arkadaş ve davet sayısı); her cihaz kendi okur.'),
+  sosyalSayac: gitmez('Arkadaş listesinden ve link sitesinden okunan son sayılar; her cihaz kendi okur.'),
+  bekleyenArkadas: gitmez('Bu cihazda dokunulan arkadaş linki; kart kapanınca silinir.'),
   }
 }
 

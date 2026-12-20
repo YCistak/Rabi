@@ -57,6 +57,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!--
+              Davet (/d/) ve arkadaş (/a/) linkleri. Adres build.gradle'da
+              sunucu/davet-sitesi/yapilandirma.json dosyasından gelir; doğrulama
+              sitedeki assetlinks.json ile yapılır.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${linkSitesi}" />
+                <data android:pathPrefix="/d/" />
+                <data android:pathPrefix="/a/" />
+            </intent-filter>
+
         </activity>
 
         <!--

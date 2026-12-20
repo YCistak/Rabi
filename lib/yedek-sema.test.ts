@@ -126,7 +126,7 @@ describe('güncel tam yedeğin gidiş-dönüşü', () => {
     oyunlar: { fiiller: { enIyiDogru: 5, enIyiSeri: 3, oynananTur: 2, toplamDogru: 9, toplamYanlis: 1, hatasizTur: 1, sonTarih: '2026-12-01' } },
     oyunGecmisi: [{ tarih: '2026-12-01', oyun: 'isim-soylu', saniye: 40, dogru: 8, yanlis: 2, hatasiz: false }],
     hedef: { universite: 'ODTÜ', bolum: 'Bilgisayar', puanTuru: 'say', tabanPuan: 500.5, basariSirasi: 1200 },
-    ayarlar: { ...VARSAYILAN_AYARLAR, profilResmi: 'rabi-13', denemePaylas: false },
+    ayarlar: { ...VARSAYILAN_AYARLAR, profilResmi: 'rabi-13', davetKodu: 'ABCDEFGH23', denemePaylas: false },
   }
 
   it('yeni alanlar geri yüklemede silinmez', () => {
@@ -141,11 +141,12 @@ describe('güncel tam yedeğin gidiş-dönüşü', () => {
     expect(y.hedef).toEqual(tam.hedef)
     expect(y.ayarlar.profilResmi).toBe('rabi-13')
     expect(y.ayarlar.denemePaylas).toBe(false)
+    expect(y.ayarlar.davetKodu).toBe('ABCDEFGH23')
   })
 
   it('bu alanların hiçbiri olmayan eski sürüm yedeği de kabul edilir', () => {
     const eski = yedekOlustur(bos) as Record<string, unknown>
-    const { profilResmi: _p, denemePaylas: _d, ...eskiAyarlar } = VARSAYILAN_AYARLAR
+    const { profilResmi: _p, denemePaylas: _d, davetKodu: _k, ...eskiAyarlar } = VARSAYILAN_AYARLAR
     eski.ayarlar = eskiAyarlar
     eski.yanlisSorular = [{ id: 'e', ders: 'mat', tarih: '2026-01-01', resimId: 'r', cozuldu: false }]
     const sonuc = yedegiDogrula(JSON.stringify(eski))

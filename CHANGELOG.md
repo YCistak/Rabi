@@ -5,6 +5,7 @@ başlar, `v1.0.0` mağaza öncesi ilk kararlı sürümdür.
 
 ## Sıradaki sürüm
 
+- Davet linki: Sayfam'daki "Rabi'ye davet et" ile paylaş; linkini 5, 10 ve 15 kişi açınca başarım, 15 kişide yeni profil resmi. Arkadaş linki: "Linkimi paylaş" ile gönder, arkadaşın dokununca istek gönderme kartı açılır.
 - Ana sayfada "Bugünkü soru hedefin" kartından Rabi'ye söyle ya da yaz, soruların bugüne eklensin. Kartın altındaki haftanın günleri kaldırıldı. Bugünkü görevlerin kartı: görevi ana sayfadan ekle, bitir. Telefonda ana sayfa kaydırmadan sığıyor; Araçlar ve Oyunlar alt menüde.
 - Konu Takibi aracı kaldırıldı.
 - Hedefim yenilendi: Hedef Kartı TYT ve AYT netini kaçar artırman gerektiğini gösteriyor; üniversiteler başarı sırasına göre listeleniyor. Alanın ne olursa olsun bütün bölümler aranabiliyor.

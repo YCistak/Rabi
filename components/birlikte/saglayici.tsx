@@ -9,7 +9,6 @@
  * aynı kalıyor, yalnız bağlamı okuyanlar çiziliyor.
  */
 
-import { App as CapacitorApp } from '@capacitor/app'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IstekKarti } from '@/components/birlikte/istek-karti'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
@@ -23,6 +22,7 @@ import { useOda, type OdaKolu } from '@/lib/bulut/oda-kolu'
 import { odaKomutuCoz, type OdaKomutu } from '@/lib/bulut/oda/tur-gosterimi'
 import { useUygulamaGorunur } from '@/lib/gorunurluk'
 import type { PomodoroSeans } from '@/lib/types'
+import { linkDinle } from '@/lib/uygulama-linki'
 
 /** Kilit ekranından gelen komut bu sürede odaya ulaşamazsa düşer. */
 const KOMUT_OMRU_MS = 30_000
@@ -104,11 +104,11 @@ export function OdaSaglayici({
   // önce odaya dönülür (yukarıda), komut ondan sonra uygulanır.
   const [komut, setKomut] = useState<OdaKomutu | null>(null)
   useEffect(() => {
-    const dinleyici = CapacitorApp.addListener('appUrlOpen', ({ url }) => {
-      const k = odaKomutuCoz(url)
+    return linkDinle((adres) => {
+      const k = odaKomutuCoz(adres)
       if (k) setKomut(k)
+      return k !== null
     })
-    return () => void dinleyici.then((d) => d.remove())
   }, [])
   useEffect(() => {
     if (!komut) return

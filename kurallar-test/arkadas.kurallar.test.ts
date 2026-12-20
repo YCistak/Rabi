@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, updateDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -145,6 +145,82 @@ describe('kullanıcı adı: benzersizlik ve biçim', () => {
     await assertSucceeds(getDoc(doc(hesap('B').firestore(), 'kodlar', KOD_A)))
     await assertFails(getDocs(collection(hesap('B').firestore(), 'kodlar')))
     await assertFails(getDoc(doc(hesap('B', false).firestore(), 'kodlar', KOD_A)))
+  })
+})
+
+describe('kod kartı: ad ve resim', () => {
+  const kodRef = (c: RulesTestContext, kod = KOD_A) => doc(c.firestore(), 'kodlar', kod)
+  /** Yeni istemcinin ad değişikliği; `kartAdi` yoksa eski istemci. */
+  function adDegistir(c: RulesTestContext, kartAdi?: string) {
+    const db = c.firestore()
+    const b = writeBatch(db)
+    b.set(doc(db, 'kullanici_adlari', 'ayse2'), { uid: 'A', olusturma: serverTimestamp() })
+    b.delete(doc(db, 'kullanici_adlari', 'ayse'))
+    b.set(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse2', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+    if (kartAdi) b.update(doc(db, 'kodlar', KOD_A), { ad: kartAdi })
+    return b.commit()
+  }
+  beforeEach(async () => {
+    await tohumla('A', 'ayse', KOD_A)
+    await tohumla('B', 'berk', KOD_B)
+  })
+
+  it('profil açılırken kart yazılır; başkasının adıyla açılamaz', async () => {
+    const kur = (ad: string) => {
+      const db = hesap('C').firestore()
+      const b = writeBatch(db)
+      b.set(doc(db, 'kullanici_adlari', 'can'), { uid: 'C', olusturma: serverTimestamp() })
+      b.set(doc(db, 'kodlar', KOD_C), { uid: 'C', olusturma: serverTimestamp(), ad, resim: 'rabi-07' })
+      b.set(doc(db, 'kullanicilar', 'C'), { kullanici_adi: 'can', kod: KOD_C, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+      return b.commit()
+    }
+    await assertFails(kur('berk'))
+    await assertSucceeds(kur('can'))
+  })
+
+  it('sahibi eski kodunu tamamlar, resmini değiştirir ve kaldırır; başkası okur', async () => {
+    const c = hesap('A')
+    await assertSucceeds(updateDoc(kodRef(c), { ad: 'ayse', resim: 'rabi-07' }))
+    await assertSucceeds(updateDoc(kodRef(c), { resim: 'rabi-03' }))
+    await assertSucceeds(updateDoc(kodRef(c), { resim: deleteField() }))
+    await assertSucceeds(getDoc(kodRef(hesap('B'))))
+  })
+
+  it.each([
+    ['başkasının adı', { ad: 'berk' }],
+    ['uydurma ad', { ad: 'rabi_destek' }],
+    ['ad metin değil', { ad: 5 }],
+    ['resim adresi', { ad: 'ayse', resim: 'https://x/a.png' }],
+    ['fazla alan', { ad: 'ayse', not: 'x' }],
+    ['başka hesaba devir', { uid: 'B' }],
+    ['olusturma değişimi', { olusturma: serverTimestamp() }],
+  ])('sahibi de yazamaz: %s', async (_ad, v) => {
+    await assertFails(updateDoc(kodRef(hesap('A')), v as never))
+  })
+
+  it('başkasının kodu değiştirilemez, silinemez', async () => {
+    await assertFails(updateDoc(kodRef(hesap('B')), { ad: 'berk' }))
+    await assertFails(updateDoc(kodRef(hesap('B')), { ad: 'ayse' }))
+    await assertFails(setDoc(kodRef(hesap('B')), { uid: 'B', olusturma: serverTimestamp(), ad: 'berk' }))
+    await assertFails(deleteDoc(kodRef(hesap('B'))))
+    await assertFails(updateDoc(kodRef(hesap('A', false)), { ad: 'ayse' }))
+  })
+
+  it('ad değişince kart aynı yazımda güncellenir; eski ad yazılamaz', async () => {
+    await assertFails(adDegistir(hesap('A'), 'ayse'))
+    await assertSucceeds(adDegistir(hesap('A'), 'ayse2'))
+  })
+
+  it('eski istemci kartı bilmeden ad değiştirir, sonra yeni istemci düzeltir', async () => {
+    await assertSucceeds(updateDoc(kodRef(hesap('A')), { ad: 'ayse' }))
+    await assertSucceeds(adDegistir(hesap('A')))
+    await assertSucceeds(updateDoc(kodRef(hesap('A')), { ad: 'ayse2' }))
+  })
+
+  it('askıdaki hesabın kartını yalnız kendisi okur', async () => {
+    await ortam.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'kullanicilar', 'A', 'moderasyon', 'durum'), { askida: true }))
+    await assertFails(getDoc(kodRef(hesap('B'))))
+    await assertSucceeds(getDoc(kodRef(hesap('A'))))
   })
 })
 

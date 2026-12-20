@@ -11,6 +11,7 @@ import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
 import { VITRIN_EN_COK } from './rozet-vitrini'
+import { davetKoduGecerli } from './davet-linki'
 import type {
   Ayarlar,
   Deneme,
@@ -284,11 +285,13 @@ export const ANAHTARLAR = {
    */
   soruSayaci: 'rabi-soru-sayaci',
   /**
-   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
-   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
-   * türer; yedeğe ve buluta **girmiyor**.
+   * Arkadaş sayısı ve davet linkini açan kişi sayısı (`lib/sosyal-sayac.ts`):
+   * başarımlar çevrimdışıyken de son bilineni görsün. Arkadaş listesinden ve
+   * link sitesinden okunur; yedeğe ve buluta **girmiyor**.
    */
   sosyalSayac: 'rabi-sosyal-sayac',
+  /** Dokunulan arkadaş linki (`lib/bekleyen-arkadas.ts`); kart kapanınca silinir. */
+  bekleyenArkadas: 'rabi-bekleyen-arkadas',
 } as const
 
 /**
@@ -437,6 +440,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   denemePaylas: true,
   profilResmi: null,
   sergilenenRozetler: [],
+  davetKodu: '',
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -554,6 +558,7 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     sergilenenRozetler: Array.isArray(birlesik.sergilenenRozetler)
       ? [...new Set(birlesik.sergilenenRozetler.filter((x): x is string => typeof x === 'string'))].slice(0, VITRIN_EN_COK)
       : [],
+    davetKodu: davetKoduGecerli(birlesik.davetKodu) ? birlesik.davetKodu : '',
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,

@@ -38,11 +38,16 @@ def signingValue = { String envName, String propName ->
 }
 def storeFilePath = signingValue('KEYSTORE_FILE', 'storeFile')
 
+// Davet ve arkadaş linklerinin sitesi; site, uygulama ve manifest aynı dosyadan okur.
+def linkSitesi = new URI(new groovy.json.JsonSlurper()
+    .parse(rootProject.file('../sunucu/davet-sitesi/yapilandirma.json')).adres).host
+
 android {
     namespace = "com.fluxifyinteractive.rabi"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.fluxifyinteractive.rabi"
+        manifestPlaceholders = [linkSitesi: linkSitesi]
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // İki dal birleşti: beyaz tema (20) ile oyun modları dalı (19). Android
