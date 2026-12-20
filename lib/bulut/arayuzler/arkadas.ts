@@ -15,10 +15,6 @@ export interface Profil {
   kod: string
   /** Adın en son konduğu/değiştiği an (epoch ms). */
   adDegisim: number
-  /** Profilin açıldığı an (epoch ms); eski profillerde yok (davet edilmiş sayılamaz). */
-  olusturma?: number
-  /** Bu hesabı davet eden (kodunu kullandığı) hesabın uid'i; bir kez yazılır (`lib/davet-odulu.ts`). */
-  davetEden?: string
 }
 
 export interface ArkadasKaydi {
@@ -27,16 +23,21 @@ export interface ArkadasKaydi {
   kullaniciAdi: string
   /** Epoch ms. */
   zaman: number
-  /** Bu kişiyi ben davet ettim (kural korumalı işaret; davet sayısı bunlardan). */
-  davet?: boolean
 }
 
 export interface GelenIstek {
   uid: string
   kullaniciAdi: string
   zaman: number
-  /** Gönderen beni davet edeni olarak yazdı: kabul edersem bağ `davet` işaretli kurulur. */
-  davet?: boolean
+}
+
+/** Arkadaş kodunun sahibi, istek göndermeden önce gösterilecek kadarıyla. */
+export interface KodKarti {
+  uid: string
+  /** Eski sürümün açtığı, henüz tamamlanmamış kodda yok. */
+  kullaniciAdi?: string
+  /** Profil resmi kimliği; seçilmediyse yok. */
+  resim?: string
 }
 
 export interface EngelKaydi {
@@ -108,6 +109,10 @@ export interface ProfilServisi {
 export interface ArkadasServisi extends ProfilServisi {
   /** Arkadaş kodu: sunucuya gitmeden profilden (`profilOku`) bilinir; kolaylık işlevi. */
   kodum(): Promise<Sonuc<string>>
+  /**
+   * Kodun sahibi. `bulunamadi`: kod yok ya da hesap silinmiş; `yetki`: hesap askıda.
+   */
+  kodKarti(kod: string): Promise<Sonuc<KodKarti>>
   /** `kod` kullanıcının yazdığı HAM metindir (tire/boşluk/küçük harf olabilir). */
   kodlaIstekGonder(kod: string): Promise<Sonuc<void>>
   gelenIstekler(): Promise<Sonuc<GelenIstek[]>>
@@ -125,6 +130,7 @@ export interface ArkadasServisi extends ProfilServisi {
   /**
    * Kendi haftalık özetini yazar; buluttaki aynı haftanın özetiyle gün gün
    * `max` alınarak birleştirilir (başka cihaz/oturum düşük sayıyla ezmesin).
+   * Ardından arkadaş kodunun kartındaki ad ve resim buna eşitlenir.
    */
   ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>>
   /**

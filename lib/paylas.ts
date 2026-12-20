@@ -64,6 +64,21 @@ function base64Cevir(blob: Blob): Promise<string> {
   })
 }
 
+/** Bir linki sistem paylaşım penceresiyle gönderir; pencere olmayan tarayıcıda panoya kopyalar. */
+export async function linkiPaylas(baslik: string, metin: string, adres: string): Promise<PaylasimSonucu | 'kopyalandi'> {
+  try {
+    if (Capacitor.isNativePlatform()) await Share.share({ title: baslik, text: metin, url: adres })
+    else if (navigator.share) await navigator.share({ title: baslik, text: metin, url: adres })
+    else {
+      await navigator.clipboard.writeText(adres)
+      return 'kopyalandi'
+    }
+    return 'paylasildi'
+  } catch (hata) {
+    return iptalMi(hata) ? 'iptal' : 'hata'
+  }
+}
+
 export async function gorseliPaylas(
   blob: Blob,
   dosyaAdi: string,

@@ -12,10 +12,10 @@ export type RastgeleKaynagi = (n: number) => Uint8Array
 const varsayilanKaynak: RastgeleKaynagi = (n) => crypto.getRandomValues(new Uint8Array(n))
 
 /** Önyargısız seçim: alfabe 32 harf, bayt 256 → `% 32` düzgün dağılır. */
-export function kodUret(kaynak: RastgeleKaynagi = varsayilanKaynak): string {
-  const bayt = kaynak(KOD_UZUNLUGU)
+export function kodUret(kaynak: RastgeleKaynagi = varsayilanKaynak, uzunluk = KOD_UZUNLUGU): string {
+  const bayt = kaynak(uzunluk)
   let kod = ''
-  for (let i = 0; i < KOD_UZUNLUGU; i++) kod += KOD_ALFABESI[bayt[i] % KOD_ALFABESI.length]
+  for (let i = 0; i < uzunluk; i++) kod += KOD_ALFABESI[bayt[i] % KOD_ALFABESI.length]
   return kod
 }
 

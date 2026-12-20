@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ANAHTARLAR } from './depo'
-import { davetResmiYereldeAcikMi, sosyalSayaciCoz, sosyalSayaciHesapla, sosyalSayaciOku, sosyalSayaciYaz } from './sosyal-sayac'
-import { DAVET_ODULU, davetPenceresiAcikMi, davetResmiMi } from './davet-odulu'
+import { arkadasSayisiniYaz, davetResmiYereldeAcikMi, davetSayisiniYaz, sosyalSayaciCoz, sosyalSayaciOku } from './sosyal-sayac'
+import { davetResmiMi } from './davet-odulu'
 
 function sahteDepo(veri: Record<string, unknown> = {}) {
   const depo = new Map(Object.entries(veri).map(([k, v]) => [k, JSON.stringify(v)]))
@@ -16,32 +16,29 @@ function sahteDepo(veri: Record<string, unknown> = {}) {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('sosyal sayaç', () => {
-  it('listeden arkadaş ve davet sayısı', () => {
-    expect(sosyalSayaciHesapla([{}, { davet: true }, { davet: false }])).toEqual({ arkadas: 3, davet: 1 })
-  })
   it('bozuk kayıt sıfır', () => {
-    expect(sosyalSayaciCoz({ arkadas: -1, davet: 'x' })).toEqual({ arkadas: 0, davet: 0 })
+    expect(sosyalSayaciCoz({ arkadas: -1, linkAcilis: 'x' })).toEqual({ arkadas: 0, davet: 0 })
     expect(sosyalSayaciCoz(null)).toEqual({ arkadas: 0, davet: 0 })
   })
-  it('yazar ve okur', () => {
+  it('iki sayı birbirini ezmez', () => {
     sahteDepo()
-    sosyalSayaciYaz({ arkadas: 2, davet: 1 })
-    expect(sosyalSayaciOku()).toEqual({ arkadas: 2, davet: 1 })
+    arkadasSayisiniYaz(2)
+    davetSayisiniYaz(7)
+    arkadasSayisiniYaz(3)
+    expect(sosyalSayaciOku()).toEqual({ arkadas: 3, davet: 7 })
   })
-  it('davet resmi yalnız resmi açan rozet kazanılınca açık', () => {
-    sahteDepo({ [ANAHTARLAR.rozetler]: [{ rozetId: 'seri-3', tarih: '2026-12-01' }] })
-    expect(davetResmiYereldeAcikMi()).toBe(false)
-    sahteDepo({ [ANAHTARLAR.rozetler]: [{ rozetId: DAVET_ODULU.resmiAcanRozet, tarih: '2026-12-01' }] })
-    expect(davetResmiYereldeAcikMi()).toBe(true)
+  it('arkadaş koduyla sayılmış eski davet yeni eşiklere karışmaz', () => {
+    sahteDepo({ [ANAHTARLAR.sosyalSayac]: { arkadas: 6, davet: 5 } })
+    expect(sosyalSayaciOku()).toEqual({ arkadas: 6, davet: 0 })
+  })
+  it.each([
+    ['seri-3', false],
+    ['davet-linki-10', false],
+    ['davet-linki-15', true],
+    ['davetci-1', true],
+  ])('davet resmi: %s kazanılmışsa %s', (rozetId, acik) => {
+    sahteDepo({ [ANAHTARLAR.rozetler]: [{ rozetId, tarih: '2026-12-01' }] })
+    expect(davetResmiYereldeAcikMi()).toBe(acik)
     expect(davetResmiMi('rabi-13')).toBe(true)
-  })
-})
-
-describe('davet penceresi', () => {
-  const GUN = 86_400_000
-  it('profil açılışından itibaren 7 gün; eski profil (olusturma yok) hiç', () => {
-    expect(davetPenceresiAcikMi(1000, 1000 + 7 * GUN - 1)).toBe(true)
-    expect(davetPenceresiAcikMi(1000, 1000 + 7 * GUN)).toBe(false)
-    expect(davetPenceresiAcikMi(undefined, 0)).toBe(false)
   })
 })

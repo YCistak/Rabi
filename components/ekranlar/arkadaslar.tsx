@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { Award, Bell, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Users } from 'lucide-react'
+import { Award, Bell, Check, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Share2, Users } from 'lucide-react'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
 import { Rabi } from '@/components/maskot/rabi'
@@ -22,6 +22,8 @@ import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/ku
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
 import { kodYazarkenBicimle } from '@/lib/arkadas-kodu-yazim'
 import { useCevrimici } from '@/lib/cevrimici'
+import { arkadasLinki } from '@/lib/davet-linki'
+import { linkiPaylas } from '@/lib/paylas'
 import { haftalikToplamlar, type Metrik } from '@/lib/bulut/arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '@/lib/bulut/sozlesme/arkadas-yollar'
 import { useGeriKatmani } from '@/lib/geri'
@@ -34,7 +36,7 @@ import { adliRekorlar } from '@/lib/bulut/arkadas/rekor-adi'
 import { dakikaYaz, tamYaz } from '@/lib/ozet'
 import { bugun, cn } from '@/lib/utils'
 import { BEN, useProfilResmi } from '@/lib/profil-resmi-onbellek'
-import { profilResmiYolu } from '@/lib/profil-resmi'
+import { profilResmiGecerli, profilResmiYolu } from '@/lib/profil-resmi'
 
 const HAFTALAR = [
   { deger: 'bu', ad: 'Bu hafta' },
@@ -65,10 +67,11 @@ type Kisi = { uid: string; ad: string }
  * Profil resmi (Rabi pozu) ya da yoksa adın baş harfi; `ben` kendi satırını
  * ayırır ve kendi resmimi gösterir. Arkadaşın resmi `uid` ile, haftalık
  * özetinden öğrenilmiş önbellekten (`lib/profil-resmi-onbellek.ts`) gelir;
- * bilinmiyorsa harf.
+ * bilinmiyorsa harf. `resim`: henüz arkadaş olmayan birinin resmi (link kartı).
  */
-export function HarfDairesi({ ad, uid, ben = false, className }: { ad: string; uid?: string | null; ben?: boolean; className?: string }) {
-  const resim = useProfilResmi(ben ? BEN : uid)
+export function HarfDairesi({ ad, uid, ben = false, resim: verilen, className }: { ad: string; uid?: string | null; ben?: boolean; resim?: string; className?: string }) {
+  const bilinen = useProfilResmi(ben ? BEN : uid)
+  const resim = profilResmiGecerli(verilen) ? verilen : bilinen
   return (
     <span
       aria-hidden
@@ -357,6 +360,7 @@ function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }
   const [kod, setKod] = useState('')
   const [sonuc, setSonuc] = useState<{ tur: 'bilgi' | 'hata'; metin: string } | null>(null)
   const [kopyalandi, setKopyalandi] = useState(false)
+  const [linkDurumu, setLinkDurumu] = useState<string | null>(null)
   const cevrimici = useCevrimici()
   const gecerli = kodNormallestir(kod) !== null
   const dolu = ark.arkadaslar.length >= ARKADAS_EN_COK
@@ -383,6 +387,12 @@ function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }
     }
   }
 
+  async function linkPaylas() {
+    if (!ark.profil) return
+    const r = await linkiPaylas('Rabi’de arkadaş olalım', 'Rabi’de arkadaş olalım:', arkadasLinki(ark.profil.kod))
+    setLinkDurumu(r === 'kopyalandi' ? 'Link kopyalandı' : r === 'hata' ? 'Paylaşılamadı' : null)
+  }
+
   return (
     <AltGorunum baslik="Arkadaş ekle" onKapat={onKapat}>
       <div className="flex justify-center">
@@ -396,6 +406,10 @@ function ArkadasEkle({ ark, onKapat }: { ark: ArkadasKolu; onKapat: () => void }
         <Buton bicim="ikincil" className="mt-2.5 h-12 w-full rounded-2xl" onClick={() => void kopyala()}>
           <Copy size={17} aria-hidden />
           <span aria-live="polite">{kopyalandi ? 'Kopyalandı' : 'Kopyala'}</span>
+        </Buton>
+        <Buton bicim="ikincil" className="mt-2 h-12 w-full rounded-2xl" disabled={!ark.profil} onClick={() => void linkPaylas()}>
+          <Share2 size={17} aria-hidden />
+          <span aria-live="polite">{linkDurumu ?? 'Linkimi paylaş'}</span>
         </Buton>
       </Kart>
       <form

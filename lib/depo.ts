@@ -10,6 +10,7 @@ import { HATIRLATMA_ANAHTARI } from './odak-hatirlatma'
 import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { VARSAYILAN_TEMA, temaTercihiNormalize } from './tema'
 import { profilResmiBicimiGecerli } from './profil-resmi'
+import { davetKoduGecerli } from './davet-linki'
 import type {
   Ayarlar,
   Deneme,
@@ -283,11 +284,13 @@ export const ANAHTARLAR = {
    */
   soruSayaci: 'rabi-soru-sayaci',
   /**
-   * Arkadaş ve kabul edilmiş davet sayısı (`lib/sosyal-sayac.ts`): başarımlar
-   * çevrimdışıyken de son bilineni görsün. Buluttaki arkadaş listesinden
-   * türer; yedeğe ve buluta **girmiyor**.
+   * Arkadaş sayısı ve davet linkini açan kişi sayısı (`lib/sosyal-sayac.ts`):
+   * başarımlar çevrimdışıyken de son bilineni görsün. Arkadaş listesinden ve
+   * link sitesinden okunur; yedeğe ve buluta **girmiyor**.
    */
   sosyalSayac: 'rabi-sosyal-sayac',
+  /** Dokunulan arkadaş linki (`lib/bekleyen-arkadas.ts`); kart kapanınca silinir. */
+  bekleyenArkadas: 'rabi-bekleyen-arkadas',
 } as const
 
 /**
@@ -435,6 +438,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   gorevHatirlatma: true,
   denemePaylas: true,
   profilResmi: null,
+  davetKodu: '',
   oyunSesi: true,
   oyunMuzigi: true,
   oyunMuzikTuru: 'mod',
@@ -548,6 +552,7 @@ export function ayarlariNormalize(ham: Partial<Ayarlar> | null | undefined): Aya
     // Biçim denetleniyor, liste değil: daha yeni sürümün eklediği resim bu
     // cihazda harf dairesiyle görünür ama yedekten silinip öteki cihaza boş dönmez.
     profilResmi: profilResmiBicimiGecerli(birlesik.profilResmi) ? birlesik.profilResmi : null,
+    davetKodu: davetKoduGecerli(birlesik.davetKodu) ? birlesik.davetKodu : '',
     gunlukHedef: Number.isFinite(birlesik.gunlukHedef) && birlesik.gunlukHedef > 0
       ? birlesik.gunlukHedef
       : VARSAYILAN_AYARLAR.gunlukHedef,

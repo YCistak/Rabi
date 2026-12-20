@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROZETLER, geriDonusVarMi, hakEdilenler, hedefliHaftaSonlari, rozetDurumu, KAYNAK_EN_AZ_KONU } from './rozetler'
+import { ROZETLER, geriDonusVarMi, hakEdilenler, hedefliHaftaSonlari, rozetDurumu, rozetListesi, KAYNAK_EN_AZ_KONU } from './rozetler'
 import { DAVET_ODULU } from './davet-odulu'
 import { konuKimligi, uniteler } from './kaynak-takibi/konular'
 import type { Kaynak } from './kaynak-takibi/kaynak'
@@ -25,14 +25,23 @@ describe('yeni başarımlar', () => {
     expect(new Set(ROZETLER.map((r) => r.id)).size).toBe(ROZETLER.length)
   })
 
-  it('davet kademeleri tek yapılandırmadan gelir', () => {
-    const davet = ROZETLER.filter((r) => r.tur === 'davet')
-    expect(davet.map((r) => [r.id, r.esik])).toEqual(DAVET_ODULU.kademeler.map((k) => [k.id, k.esik]))
-    expect(idler(rozetDurumu({ ...BOS, sosyal: { arkadas: 4, davet: 3 } }))).toEqual(
-      expect.arrayContaining(['davetci-1', 'davetci-3', 'arkadas-1']),
-    )
-    expect(idler(rozetDurumu({ ...BOS, sosyal: { arkadas: 4, davet: 3 } }))).not.toContain('davetci-5')
-    expect(idler(rozetDurumu({ ...BOS, sosyal: { arkadas: 5, davet: 0 } }))).toContain('arkadas-5')
+  it('davet kademeleri 5, 10, 15 kişi; tek yapılandırmadan gelir', () => {
+    const davet = ROZETLER.filter((r) => r.tur === 'davet' && !r.gizli)
+    expect(davet.map((r) => [r.id, r.esik])).toEqual([['davet-linki-5', 5], ['davet-linki-10', 10], ['davet-linki-15', 15]])
+    const kazanilan = (davetSayisi: number) => idler(rozetDurumu({ ...BOS, sosyal: { arkadas: 0, davet: davetSayisi } })).filter((id) => id.startsWith('davet'))
+    expect(kazanilan(4)).toEqual([])
+    expect(kazanilan(10)).toEqual(['davet-linki-5', 'davet-linki-10'])
+    expect(kazanilan(100)).toEqual(['davet-linki-5', 'davet-linki-10', 'davet-linki-15'])
+    expect(idler(rozetDurumu({ ...BOS, sosyal: { arkadas: 5, davet: 0 } }))).toEqual(expect.arrayContaining(['arkadas-1', 'arkadas-5']))
+  })
+
+  it('arkadaş koduyla kazanılmış eski davet rozetleri yeniden verilmez ama kazananda görünür', () => {
+    const durum = rozetDurumu({ ...BOS, sosyal: { arkadas: 0, davet: 0 } })
+    const eski = ['davetci-1', 'davetci-3', 'davetci-5']
+    expect(DAVET_ODULU.eskiKademeler.map((k) => k.id)).toEqual(eski)
+    expect(rozetListesi(durum, []).filter((r) => eski.includes(r.rozet.id))).toEqual([])
+    const satir = rozetListesi(durum, [{ rozetId: 'davetci-1', tarih: '2026-12-01' }]).find((r) => r.rozet.id === 'davetci-1')
+    expect(satir?.kazanildi).toBe(true)
   })
 
   it('birlikte odak: yalnız en az iki kişili oda turu', () => {
