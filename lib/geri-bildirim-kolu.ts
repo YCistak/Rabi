@@ -31,8 +31,8 @@ import {
 import { geriBildirimleriGonder } from './hata-gonder'
 import { agGeriGeldiginde, GeriBildirimDenemeSaati, GeriBildirimIslemSirasi, type DenemeNedeni } from './geri-bildirim-tekrar'
 
-/** Düğmeye basınca olan şey: gitti, ya da cihazda bekliyor. */
-export type GonderimDurumu = 'gonderildi' | 'bekliyor'
+/** Gönderim sonucu; kaydedilemeyen taslak ekranda kalır. */
+export type GonderimDurumu = 'gonderildi' | 'bekliyor' | 'kaydedilemedi'
 
 export interface GeriBildirimKolu {
   /** Gönderilmeyi bekleyen kayıt sayısı — ekran bunu söylüyor. */
@@ -49,7 +49,7 @@ export interface GeriBildirimKolu {
 }
 
 export function useGeriBildirim(): GeriBildirimKolu {
-  const [liste, setListe, hazir] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
+  const [liste, setListe, hazir, kaliciGuncelle] = useYerelDepo<GeriBildirim[]>(ANAHTARLAR.geriBildirimler, [])
   const gorunur = useUygulamaGorunur()
   const bildirimGunu = useBildirimGunu(gorunur)
   const listeRef = useRef(liste)
@@ -98,7 +98,9 @@ export function useGeriBildirim(): GeriBildirimKolu {
       const hazirlanan = geriBildirimGonderimeHazirla(listeRef.current, tur, metin, new Date())
       if (!hazirlanan) return null
       const { yeni } = hazirlanan
-      listeyiYaz(hazirlanan.liste)
+      // Depo yazımı başarısızsa mesajın beklediğini söyleme veya kuyruğa gönderme.
+      if (!kaliciGuncelle(() => hazirlanan.liste)) return 'kaydedilemedi'
+      listeRef.current = hazirlanan.liste
 
       return islemSirasi.sirayaAl(async () => {
         const kayit = listeRef.current.find((b) => b.kimlik === yeni.kimlik)
@@ -114,7 +116,7 @@ export function useGeriBildirim(): GeriBildirimKolu {
         }
       })
     },
-    [hazir, listeyiYaz, islemSirasi, sonucuIsle, denemeSaati],
+    [hazir, kaliciGuncelle, islemSirasi, sonucuIsle, denemeSaati],
   )
 
   return useMemo(
