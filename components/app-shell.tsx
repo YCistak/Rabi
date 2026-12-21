@@ -525,7 +525,7 @@ function RabiUygulamasi() {
    * varış noktasındaki tavşan zıplıyormuş gibi görünüyor.
    */
   const [gecis, setGecis] = useState<'yok' | 'ortulu' | 'soluyor'>('yok')
-  const [hedef, setHedef] = useYerelDepo<Hedef | null>(ANAHTARLAR.hedef, null)
+  const [hedef, setHedef, , hedefiGuncelle] = useYerelDepo<Hedef | null>(ANAHTARLAR.hedef, null)
   const [pomodoroAyarHam, setPomodoroAyar] = useYerelDepo<PomodoroAyar>(
     ANAHTARLAR.pomodoroAyar,
     VARSAYILAN_POMODORO,
@@ -1381,7 +1381,7 @@ function RabiUygulamasi() {
             {ekran === 'hedef' && (
               <HedefEkrani
                 hedef={hedef}
-                setHedef={setHedef}
+                hedefiKaydet={(yeni) => hedefiGuncelle(() => yeni)}
                 ad={ayarlar.ad}
                 sinif={ayarlar.buYilSinif}
                 bugunIso={bugunIso}
