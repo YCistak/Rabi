@@ -13,12 +13,20 @@ describe('yilinTakvimi', () => {
     })
   })
 
-  it('ilan edilmemiş yıl için haziranın üçüncü hafta sonunu tahmin eder', () => {
-    // Haziran 2027'nin cumartesileri: 5, 12, 19, 26.
+  it('ÖSYM takvimindeki 2027 tarihlerini tahmin olarak işaretlemez', () => {
     expect(yilinTakvimi(2027)).toEqual({
       yil: 2027,
       tyt: '2027-06-19',
       ayt: '2027-06-20',
+      tahmini: false,
+    })
+  })
+
+  it('ilan edilmemiş yıl için haziranın üçüncü hafta sonunu tahmin eder', () => {
+    expect(yilinTakvimi(2030)).toEqual({
+      yil: 2030,
+      tyt: '2030-06-15',
+      ayt: '2030-06-16',
       tahmini: true,
     })
   })
@@ -65,7 +73,7 @@ describe('geriSayim', () => {
     const s = geriSayim('2026-06-22')
     expect(s.takvim.yil).toBe(2027)
     expect(s.oturum).toBe('tyt')
-    expect(s.tahmini).toBe(true)
+    expect(s.tahmini).toBe(false)
     expect(s.kalanGun).toBe(gunFarki('2026-06-22', '2027-06-19'))
   })
 
