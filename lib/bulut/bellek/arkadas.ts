@@ -7,6 +7,7 @@ import type {
   KodKarti,
   OzetGirdisi,
   Profil,
+  ProfilKarti,
 } from '../arayuzler/arkadas'
 import { basarisiz, tamam, tamamBos, type BulutHataKodu, type Sonuc } from '../hata'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
@@ -14,7 +15,7 @@ import { kodNormallestir, kodUret, type RastgeleKaynagi } from '../arkadas/kod'
 import { ozetGecerliMi, ozetleriBirlestir } from '../arkadas/ozet-hesap'
 import { ARKADAS_EN_COK, type SikayetSebebi, SIKAYET_SEBEPLERI } from '../sozlesme/arkadas-yollar'
 
-type Zamanli = { kullaniciAdi: string; zaman: number }
+type Zamanli = { kullaniciAdi: string; zaman: number; gizli?: boolean }
 
 export type BellekKullaniciSecenegi = {
   /** Rules `dogrulanmis()`: e-postası doğrulanmış ya da Google/Apple. */
@@ -44,6 +45,8 @@ export class BellekDunya {
   readonly kodlar = new Map<string, string>()
   /** uid → kod kartındaki resim. */
   readonly kodResimleri = new Map<string, string>()
+  /** uid → profil kartı. */
+  readonly kartlar = new Map<string, ProfilKarti>()
   /** hedef → gönderen → istek. */
   readonly istekler = new Map<string, Map<string, Zamanli>>()
   readonly arkadaslar = new Map<string, Map<string, Zamanli>>()
@@ -309,6 +312,7 @@ class BellekArkadas implements ArkadasServisi {
     this.yaz()
     if (o.resim) this.d.kodResimleri.set(this.uid, o.resim)
     else this.d.kodResimleri.delete(this.uid)
+    this.d.kartlar.set(this.uid, { rozetler: o.vitrin ?? [], ...(o.resim ? { resim: o.resim } : {}) })
     return tamamBos()
   }
 
@@ -320,10 +324,34 @@ class BellekArkadas implements ArkadasServisi {
       if (uid === this.uid) this.oku()
       else if (this.d.arkadaslar.get(this.uid)?.has(uid)) this.oku(2) // belge + arkadaşlık denetimi (exists)
       else continue
+      if (this.d.arkadaslar.get(uid)?.get(this.uid)?.gizli) continue
       const o = this.d.ozetler.get(`${uid}/${haftaKodu}`)
       if (o) sonuc.push({ ...o, gunler: o.gunler.map((g) => ({ ...g })), rekorlar: o.rekorlar.map((r) => ({ ...r })) })
     }
     return tamam(sonuc)
+  }
+
+  async kartlariOku(uidler: string[]): Promise<Sonuc<Map<string, ProfilKarti>>> {
+    const h = this.basla()
+    if (h) return h
+    const sonuc = new Map<string, ProfilKarti>()
+    for (const uid of uidler) {
+      if (!this.d.arkadaslar.get(this.uid)?.has(uid) && !this.d.istekler.get(this.uid)?.has(uid)) continue
+      this.oku()
+      const k = this.d.kartlar.get(uid)
+      if (k) sonuc.set(uid, { ...k, rozetler: [...k.rozetler] })
+    }
+    return tamam(sonuc)
+  }
+
+  async calismamiGizle(uid: string, gizli: boolean): Promise<Sonuc<void>> {
+    const h = this.basla()
+    if (h) return h
+    const bag = this.d.arkadaslar.get(this.uid)?.get(uid)
+    if (!bag) return basarisiz('bulunamadi', 'Bu kişi arkadaşın değil.')
+    bag.gizli = gizli
+    this.yaz()
+    return tamamBos()
   }
 
   async hesapVerisiniSil(): Promise<Sonuc<void>> {
@@ -335,6 +363,7 @@ class BellekArkadas implements ArkadasServisi {
       this.d.kodlar.delete(p.kod)
     }
     this.d.profiller.delete(this.uid)
+    this.d.kartlar.delete(this.uid)
     for (const diger of this.d.arkadaslar.get(this.uid)?.keys() ?? []) this.d.arkadaslar.get(diger)?.delete(this.uid)
     this.d.arkadaslar.delete(this.uid)
     this.d.istekler.delete(this.uid)

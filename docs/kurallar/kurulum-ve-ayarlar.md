@@ -41,7 +41,8 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     haftasına göre. Deneme günü ters renk ve netiyle; aynı gün ikiyse son girilen.
   - **Sayfam düzeni (kullanıcı istedi, 2026-12-18):**
     - Hesap kartının altında **rozet vitrini**: kazanılmış rozetlerden en çok 3'ü
-      (`Ayarlar.sergilenenRozetler`, `lib/rozet-vitrini.ts`); yalnız bu cihazda, arkadaşlara gitmez.
+      (`Ayarlar.sergilenenRozetler`, `lib/rozet-vitrini.ts`); arkadaş kartında da görünür
+      (`kartlar/{uid}`; kullanıcı istedi, 2026-12-22).
     - Denemelerim: başlıkta "+ Ekle" zeminli küçük kutu; satır etiketi "TYT ilerleyişi"
       ("Son TYT" grafiği anlatmıyordu); çizgide **son 5 deneme** (`GIDISAT_DENEMESI`).
       "Netlerim arkadaşlarıma görünsün" anahtarı (`denemePaylas`) Denemelerim kartının
@@ -69,7 +70,12 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
     tarihi; ders netleri, deneme adı, yayınevi gitmez. Arkadaşlar ekranındaki "Deneme
     netlerim" anahtarı (`Ayarlar.denemePaylas`) **varsayılan açık**: haftalık özet de
     seçeneksiz paylaşılıyor. Kapalıysa alan özete hiç yazılmaz, kartta bölüm görünmez.
-    Kural `denemeler` alanını tanımıyorsa (eski kural yayında) istemci sessizce netsiz yazar.
+    Yazım reddedilirse aynı içerik bir kez daha denenir; alan **düşürülmez** (iOS'taki geçici
+    ret arkadaşın gördüğü resmi oturum boyunca yok ediyordu, 2026-12-22).
+  - **Arkadaş bazında gizleme** (kullanıcı istedi, 2026-12-22): arkadaş kartının altındaki
+    "Çalışmamı görsün" anahtarı (varsayılan açık). Kapalıysa o arkadaş haftalık özeti (soru,
+    süre, seri, rekor, netler) okuyamaz ve sıralamasında göremez; ad, resim ve vitrin görünür.
+    `arkadaslar/{ben}/liste/{o}.gizli`, okumayı Rules keser. Karşı tarafa bildirilmez.
     Soru Bankası günlük sayacı (`lib/soru-sayaci-kolu.ts`, 42 gün tutulur) bu yüzden
     bayraktan bağımsız.
   - **Profil resmi** (kullanıcı istedi, 2026-12-10): fotoğraf yükleme **yok**; Rabi'nin 12 baş

@@ -789,3 +789,67 @@ function updateProfil(c: RulesTestContext, uid: string, alanlar: Record<string, 
   b.update(doc(c.firestore(), 'kullanicilar', uid), alanlar as Record<string, never>)
   return b.commit()
 }
+
+// --- Profil kartı ve arkadaş bazında gizleme ---------------------------------------
+
+const kartRef = (c: RulesTestContext, uid: string) => doc(c.firestore(), 'kartlar', uid)
+const kart = { resim: 'rabi-07', rozetler: ['seri-3', 'seri-7'] }
+
+describe('profil kartı', () => {
+  it('sahibi yazar; arkadaş okur, yabancı okuyamaz, kimse listeleyemez', async () => {
+    await arkadasYap()
+    await tohumla('C', 'cem', KOD_C)
+    await assertSucceeds(setDoc(kartRef(hesap('A'), 'A'), kart))
+    await assertSucceeds(setDoc(kartRef(hesap('A'), 'A'), { rozetler: [] }))
+    await assertSucceeds(getDoc(kartRef(hesap('B'), 'A')))
+    await assertFails(getDoc(kartRef(hesap('C'), 'A')))
+    await assertFails(getDocs(collection(hesap('B').firestore(), 'kartlar')))
+    await assertFails(setDoc(kartRef(hesap('B'), 'A'), kart))
+    await assertFails(deleteDoc(kartRef(hesap('B'), 'A')))
+    await assertSucceeds(deleteDoc(kartRef(hesap('A'), 'A')))
+  })
+
+  it('istek alan gönderenin kartını okur; gönderen alıcınınkini okuyamaz', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('B'), 'A', 'B', 'berk'))
+    await assertSucceeds(getDoc(kartRef(hesap('A'), 'B')))
+    await assertFails(getDoc(kartRef(hesap('B'), 'A')))
+  })
+
+  it.each([
+    ['dört rozet', { rozetler: ['a', 'b', 'c', 'd'] }],
+    ['serbest metin', { rozetler: ['Merhaba dünya'] }],
+    ['üçüncüsü bozuk', { rozetler: ['a', 'b', 3] }],
+    ['URL resim', { resim: 'https://x/y.png', rozetler: [] }],
+    ['fazla alan', { rozetler: [], not: 'x' }],
+    ['rozetsiz', { resim: 'rabi-07' }],
+  ])('geçersiz kart reddedilir: %s', async (_ad, v) => {
+    await ikiProfil()
+    await assertFails(setDoc(kartRef(hesap('A'), 'A'), v))
+  })
+})
+
+describe('çalışmayı bir arkadaştan gizleme', () => {
+  it('gizlenince o arkadaş özeti okuyamaz ama kartı okur; geri açılınca okur', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    const b = hesap('B')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet()))
+    await assertSucceeds(setDoc(kartRef(a, 'A'), kart))
+    await assertSucceeds(getDoc(ozetRef(b, 'A')))
+    await assertSucceeds(updateDoc(bagRef(a, 'A', 'B'), { gizli: true }))
+    await assertFails(getDoc(ozetRef(b, 'A')))
+    await assertSucceeds(getDoc(kartRef(b, 'A')))
+    await assertSucceeds(getDoc(ozetRef(a, 'A')))
+    await assertSucceeds(updateDoc(bagRef(a, 'A', 'B'), { gizli: false }))
+    await assertSucceeds(getDoc(ozetRef(b, 'A')))
+  })
+
+  it('gizlenen arkadaş bunu kendisi açamaz; bağın başka alanı değişmez', async () => {
+    await arkadasYap()
+    await assertSucceeds(updateDoc(bagRef(hesap('A'), 'A', 'B'), { gizli: true }))
+    await assertFails(updateDoc(bagRef(hesap('B'), 'A', 'B'), { gizli: false }))
+    await assertFails(updateDoc(bagRef(hesap('A'), 'A', 'B'), { ad: 'baska' }))
+    await assertFails(updateDoc(bagRef(hesap('A'), 'A', 'B'), { gizli: 'evet' }))
+  })
+})

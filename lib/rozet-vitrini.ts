@@ -10,8 +10,12 @@ export const VITRIN_EN_COK = 3
  */
 export function vitrinRozetleri(secili: readonly string[], kazanilmis: readonly KazanilanRozet[]): Rozet[] {
   const kazanildi = new Set(kazanilmis.map((k) => k.rozetId))
-  return secili
-    .filter((id) => kazanildi.has(id))
+  return vitrindenRozetler(secili.filter((id) => kazanildi.has(id)))
+}
+
+/** Arkadaşın kartındaki kimlikler → rozetler; bu sürümün bilmediği kimlik düşer. */
+export function vitrindenRozetler(kimlikler: readonly string[]): Rozet[] {
+  return kimlikler
     .map((id) => ROZETLER.find((r) => r.id === id))
     .filter((r): r is Rozet => !!r)
     .slice(0, VITRIN_EN_COK)

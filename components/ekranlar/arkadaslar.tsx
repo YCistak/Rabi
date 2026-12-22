@@ -15,8 +15,9 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Award, Ban, Bell, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Share2, Users } from 'lucide-react'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
+import { KADEME_SINIFI } from '@/components/rozet-renk'
 import { Rabi } from '@/components/maskot/rabi'
-import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segment } from '@/components/ui'
+import { Alan, Anahtar, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay, Segment } from '@/components/ui'
 import type { ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '@/lib/bulut/arkadas/kullanici-adi'
 import { kodGoster, kodNormallestir } from '@/lib/bulut/arkadas/kod'
@@ -37,6 +38,7 @@ import { dakikaYaz, tamYaz } from '@/lib/ozet'
 import { bugun, cn } from '@/lib/utils'
 import { BEN, useProfilResmi } from '@/lib/profil-resmi-onbellek'
 import { profilResmiGecerli, profilResmiYolu } from '@/lib/profil-resmi'
+import { vitrindenRozetler } from '@/lib/rozet-vitrini'
 
 const HAFTALAR = [
   { deger: 'bu', ad: 'Bu hafta' },
@@ -446,6 +448,8 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
   const bugunIso = bugun()
   const denemeler = ozet?.denemeler ? paylasilandanGidisat(ozet.denemeler) : []
   const rekorlar = ozet ? adliRekorlar(ozet.rekorlar) : []
+  const vitrin = vitrindenRozetler(ark.kartlar.get(kisi.uid)?.rozetler ?? [])
+  const gizli = ark.arkadaslar.find((a) => a.uid === kisi.uid)?.gizli === true
   return (
     <AltGorunum
       baslik={`@${kisi.ad}`}
@@ -468,6 +472,21 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
         <HarfDairesi ad={kisi.ad} uid={kisi.uid} className="size-[72px] border-4 border-background bg-(--karsilastirma-onun) text-[30px] text-white" />
         <h2 className="mt-2.5 max-w-full truncate text-[26px] leading-tight font-extrabold tracking-tight">@{kisi.ad}</h2>
         {ozet && <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} className="mt-1.5 justify-center text-foreground" />}
+        {vitrin.length > 0 && (
+          <ul aria-label="Sergilediği rozetler" className="mt-3.5 flex justify-center gap-3">
+            {vitrin.map((r) => (
+              <li key={r.id} className="flex w-[84px] flex-col items-center gap-1">
+                <span
+                  aria-hidden
+                  className={cn('emoji grid size-12 place-items-center rounded-[14px] border text-[24px] leading-none', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
+                >
+                  {r.ikon}
+                </span>
+                <span className="line-clamp-2 text-[12px] leading-tight font-bold">{r.ad}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {onBirlikteCalis && (
           <Buton className="mt-4 h-[52px] w-full rounded-2xl text-base" disabled={!cevrimici} onClick={() => onBirlikteCalis(kisi.uid)}>
             <Users size={19} aria-hidden />
@@ -508,6 +527,24 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
           </p>
         </div>
       )}
+      <Kart className="rounded-[22px] py-0">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!gizli}
+          disabled={ark.mesgul || !cevrimici}
+          onClick={() => void ark.calismamiGizle(kisi.uid, !gizli)}
+          className="flex min-h-[64px] w-full items-center gap-3 py-2.5 text-left disabled:opacity-45"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15.5px] font-extrabold">Çalışmamı görsün</span>
+            <span className="block text-[13px] font-semibold text-muted-foreground">
+              {gizli ? 'Sorularını, süreni, serini ve netlerini göremiyor' : 'Sorularını, süreni, serini ve netlerini görüyor'}
+            </span>
+          </span>
+          <Anahtar acik={!gizli} />
+        </button>
+      </Kart>
       <ArkadasIslemleri ark={ark} kisi={kisi} acik={menu} onKapat={() => setMenu(false)} onGitti={onKapat} />
     </AltGorunum>
   )
