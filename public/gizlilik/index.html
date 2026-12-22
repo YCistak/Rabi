@@ -113,7 +113,7 @@
 <p class="ust">
   Uygulama: <b>Rabi</b> (<code>com.fluxifyinteractive.rabi</code>) &middot;
   Geliştirici: <b>Fluxify Interactive</b><br>
-  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 13 Aralık 2026
+  Yürürlük tarihi: <b>12 Eylül 2026</b> &middot; Son güncelleme: 22 Aralık 2026
 </p>
 
 <p>
@@ -124,12 +124,12 @@
 
 <div class="kutu">
   <p><b>Kısaca:</b> Rabi'nin veri saklayan bir sunucusu yok. Denemelerin, notların, fotoğrafların, puanların ve
-  adın <b>telefonunda kalır</b>; hesap açmazsan böyle kalmaya devam eder. Hesapsız kullanımda kullanıcı seçimine bağlı dört ağ işlemi vardır:
+  adın <b>telefonunda kalır</b>; hesap açmazsan böyle kalmaya devam eder. Hesapsız kullanımda kullanıcı seçimine bağlı beş ağ işlemi vardır:
   <b>(1)</b> hatalı bir soruyu bildirmen,
   <b>(2)</b> Android'de uygulama çöktükten sonra çökme kaydını göndermeyi seçmen, <b>(3)</b> Ayarlar'daki
   &ldquo;Öneri ve hata bildir&rdquo; ekranından bize bir mesaj yazıp göndermen, <b>(4)</b> Soru Takibi'nde
   gününü sesle anlattığında konuşmanın telefonunun konuşma tanıma servisi (Google / Apple) tarafından
-  yazıya çevrilmesi (bkz. §4d). Uygulama açılırken mağazadaki güncellemeler Android'de
+  yazıya çevrilmesi (bkz. §4d), <b>(5)</b> davet linkini paylaşman (bkz. §4f). Uygulama açılırken mağazadaki güncellemeler Android'de
   Google Play, iPhone'da App Store üzerinden otomatik kontrol edilir (bkz. §4b). Üçüncü açılışta mağazanın kendi değerlendirme penceresi bir kez çıkabilir;
   verdiğin puanı Rabi görmez (bkz. §4c). Bunlara ek olarak <b>isteğe bağlı bir çevrimiçi hesap</b> açabilirsin: yedekleme, arkadaş ekleme, arkadaşlarınla haftalık özet karşılaştırması ve ortak çalışma odası için. Hesap açmadan hiçbirinin verisi gönderilmez; ayrıntı §4e'de. Reklam yok, analiz (analytics) yok.</p>
 </div>
@@ -451,12 +451,13 @@
 <ul>
   <li><b>Kullanıcı adı:</b> sen seçersin (3-20 karakter: küçük harf, rakam, <code>_</code>, <code>.</code>). Arkadaşların
       ve oda üyeleri bu adı görür; gerçek adını yazma. Yedi günde bir değiştirilebilir. Adla arama yoktur:
-      arkadaş eklemek için <b>arkadaş kodu</b> (8 karakter) gerekir; kodu bilen seni arkadaşlık isteğiyle bulabilir.</li>
+      arkadaş eklemek için <b>arkadaş kodu</b> (8 karakter) ya da arkadaş linkin gerekir. <b>Kodunu ya da linkini bilen, e-postası doğrulanmış
+      her Rabi kullanıcısı</b> kullanıcı adını ve seçtiğin Rabi profil resmini görür ve sana istek gönderebilir; bu yüzden ikisini yalnız tanıdıklarınla paylaş.</li>
+  <li><b>Profil kartı:</b> seçtiğin Rabi profil resminin kimliği ve sergilediğin en çok üç rozet. Arkadaşların ve istek gönderdiğin kişi görür.</li>
   <li><b>Arkadaşlık:</b> arkadaş listen, gönderilen/gelen istekler (gönderenin kullanıcı adı ve tarih) ve engellediklerin
       (kullanıcı adı ve tarih; yalnız sen görürsün). Serbest metin ya da sohbet yoktur.</li>
   <li><b>Moderasyon kaydı:</b> Kullanıcı Sözleşmesi'ni ihlal edersen geliştirici hesabına bir kayıt yazabilir (<code>kullanicilar/{hesap kimliğin}/moderasyon/durum</code>, Firestore). İçeriği (hepsi isteğe bağlı): uyarı metni ve tarihi, kullanıcı adını yeniden seçmen için verilen tarih, hesabın askıda olup olmadığı ve askı nedeni. Kaydı yalnız sen okuyabilirsin (uygulama uyarıyı ve askı bilgisini sana gösterir); uygulama bu kaydı yazamaz ya da silemez, geliştirici elle yazar. <b>Askıdaysa</b> arkadaşlar, arkadaşlık istekleri, haftalık özet, oda ve oda davetleri kapanır (oda kapatmayı uygulama yapar; sunucu kuralı yalnız Firestore tarafındakileri engeller). Bulut yedeği, çıkış yapma ve hesabı silme açık kalır. Kullanıcı adını yeniden seçmen istenirse yeni adı seçene kadar aynı özellikler kapalıdır; çıkış ve hesap silme yine açıktır. Kayıt için bir saklama süresi belirlenmedi.</li>
-  <li><b>Hesap oluşturma tarihi:</b> profilin açıldığı an sunucu saatiyle profil kaydına yazılır; yalnız sen okuyabilirsin. Davetin yeni hesaplarda geçerli olup olmadığı bununla anlaşılır.</li>
-  <li><b>Davet:</b> yeni hesap, profilini açtıktan sonraki 7 gün içinde birinin arkadaş koduyla arkadaşlık isteği gönderirse o kişinin hesap kimliği (<code>davet_eden</code>) kendi profil kaydına bir kez yazılır; yalnız sen okuyabilirsin. İsteği kabul eden kişi, kendi arkadaş listesindeki o kaydı &ldquo;davet&rdquo; diye işaretler; davet sayın, senin cihazında bu işaretli arkadaşların sayısıdır (ayrı bir sayaç sunucuda tutulmaz). Rozet ve profil resmi ödüllerinde kullanılır.</li>
+  <li><b>Hesap oluşturma tarihi:</b> profilin açıldığı an sunucu saatiyle profil kaydına yazılır; yalnız sen okuyabilirsin.</li>
   <li><b>Şikâyet:</b> birini şikâyet edersen şikâyet eden hesap kimliği, şikâyet edilen hesap kimliği, sabit
       seçeneklerden biri (rahatsız edici, sahte, uygunsuz ad, diğer) ve zaman kaydedilir. Bu kayıtlara yalnız geliştirici erişir
       (bkz. §8: hesap silinse de güvenlik amacıyla kalabilir).</li>
@@ -474,12 +475,16 @@
   <li><b>profil resmin:</b> yalnız Rabi'nin hazır resimlerinden seçtiğin resmin kimliği (örn. <code>rabi-03</code>). Fotoğraf
       yüklenmez, kendi fotoğrafın hiçbir yere gitmez;</li>
   <li><b>deneme netlerin:</b> son en çok 6 TYT ve 6 AYT denemenin yalnızca <b>toplam neti ve tarihi</b>. Ders netleri,
-      deneme adı ve yayınevi gitmez. Bu, Arkadaşlar ekranındaki <b>&ldquo;Deneme netlerim&rdquo;</b> anahtarıyla
+      deneme adı ve yayınevi gitmez. Bu, Sayfam'daki <b>&ldquo;Netlerim arkadaşlarıma görünsün&rdquo;</b> anahtarıyla
       kapatılır (varsayılan açıktır); kapattığında bir sonraki özet yazımında netler özetten çıkar.</li>
 </ul>
 <p>
   Bu bilgileri kabul ettiğin arkadaşların okuyabilir; arkadaşın olmayan hiçbir kullanıcı okuyamaz.
   Haftalık özet yalnız arkadaş özelliği açıkken ve uygulama çalışırken yazılır.
+</p>
+<p>
+  <b>Bir arkadaşından gizleme:</b> arkadaşının profilindeki <b>&ldquo;Çalışmamı görsün&rdquo;</b> anahtarını kapatırsan o kişi haftalık
+  özetini (sorular, süre, seri, rekorlar, netler) artık okuyamaz. Kullanıcı adın, profil resmin ve sergilediğin rozetler görünmeye devam eder.
 </p>
 
 <h3>Bulut yedeği</h3>
@@ -529,14 +534,30 @@
 
 <h3>Saklama ve silme (hesaplı kullanım)</h3>
 <ul>
-  <li><b>Hesabı sil:</b> <b>Sayfam → hesap kartı → Hesabı sil</b> yoluyla hesabını silebilirsin; uygulamaya erişemiyorsan e-postayla da isteyebilirsin (bkz. <a href="hesap-sil.html">Hesabı sil</a> sayfası). Silme uygulamada <b>hemen</b> yapılır, bekleme süresi yoktur. Silince bulut yedeğin, profilin (oluşturma tarihin ve davet eden bilgisi dahil), kullanıcı adın, arkadaş kodun,
-      haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da; davet işaretleri dahil), gelen ve gönderilen istekler, engel listen, oda ve davet
+  <li><b>Hesabı sil:</b> <b>Sayfam → hesap kartı → Hesabı sil</b> yoluyla hesabını silebilirsin; uygulamaya erişemiyorsan e-postayla da isteyebilirsin (bkz. <a href="hesap-sil.html">Hesabı sil</a> sayfası). Silme uygulamada <b>hemen</b> yapılır, bekleme süresi yoktur. Silince bulut yedeğin, profilin (oluşturma tarihin ve profil kartın dahil), kullanıcı adın, arkadaş kodun,
+      haftalık özetlerin, arkadaşlık bağların (karşı taraftaki kaydı da), gelen ve gönderilen istekler, engel listen, oda ve davet
       kayıtların, cihaz jetonun ve hesabın silinir. Apple ile girişte Apple'a erişim yetkisi de iptal edilir; bunun için yeniden giriş istenir. Bu iptal yapılamazsa hesap yine silinir ve Apple bağlantısını iPhone'da <b>Ayarlar &rsaquo; [adın] &rsaquo; Apple ile Giriş Yap &rsaquo; Rabi</b> yolundan kendin kaldırman gerekir.
       Telefondaki yerel verilerin silinmez (Ayarlar → Tüm veriyi sil ayrıdır).</li>
-  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Hakkında yazılmış bir moderasyon kaydı varsa uygulamadan hesap silmek onu <b>kendiliğinden silmez</b>; kayıt hesap kimliğinle kalabilir (uygulama bu kaydı silemez, geliştirici elle temizler). Silinmesini istersen §8'deki adrese yaz; ayrıca bir saklama süresi belirlemedik. Seni davet eden ya da senin davet ettiğin kişinin profilinde yazılı hesap kimliği, o kişi kendi hesabını silene kadar kalabilir.</li>
+  <li><b>Kalanlar:</b> senin verdiğin şikâyet kayıtları güvenlik amacıyla hesap silinse de kalabilir. Hakkında yazılmış bir moderasyon kaydı varsa uygulamadan hesap silmek onu <b>kendiliğinden silmez</b>; kayıt hesap kimliğinle kalabilir (uygulama bu kaydı silemez, geliştirici elle temizler). Silinmesini istersen §8'deki adrese yaz; ayrıca bir saklama süresi belirlemedik. Davet linkinin sayacı hesabına bağlı olmadığı için hesapla birlikte silinmez (bkz. §4f).</li>
   <li><b>Silme tamamlanmayabilir:</b> bulut yedeğin ya da profil ve arkadaşlık verilerin silinemezse (ör. bağlantı koptu) hesabın silinmez; uygulama bunu sana bildirir ve yeniden denemeni ister. Oda kayıtların ve cihaz jetonun ise en iyi çabayla silinir; silinemezse hesap yine silinir, oda kaydı en geç 12 saatte kalkar, jeton ise geçersizleşince işleyici tarafından silinir.
       Rabi'nin sunucuda otomatik bir temizlik hizmeti yoktur. Yarım kalan bir silme için §8'deki adrese yazabilirsin.</li>
   <li><b>Süreler:</b> hesap, yedek ve haftalık özetler sen silene kadar; oda verisi (oda jetonları, süre önerileri ve çıkarılan üye kaydı dahil) en çok 12 saat; arkadaşlık isteği cihaz jetonu çıkış yapana ya da hesabı silene kadar.</li>
+</ul>
+
+<h2>4f. Davet ve arkadaş linkleri</h2>
+<p>
+  Uygulamadan paylaştığın linkler <code>rabiapp.pages.dev</code> adresindeki, Cloudflare üzerinde çalışan küçük sitemize gider.
+  Rabi yüklü telefonda link doğrudan uygulamayı açar; yüklü değilse site mağaza sayfasını açar.
+</p>
+<ul>
+  <li><b>Davet linki (hesap gerekmez):</b> linkini ilk paylaştığında telefonunda rastgele 10 karakterlik bir davet kodu üretilir. Kod adını,
+      e-postanı ya da hesap kimliğini içermez. Link tarayıcıda açıldığında sitede yalnız <b>kod, açılma sayısı (en çok 100) ve son
+      açılma günü</b> saklanır. Uygulaman, kaç kişinin açtığını göstermek ve davet ödülünü vermek için bu kodu siteye gönderip sayıyı okur.</li>
+  <li><b>Çerez:</b> davet linkini açan kişinin tarayıcısına, aynı kişi iki kez sayılmasın diye tek bir teknik çerez yazılır. En çok
+      <b>1 yıl</b> durur, yalnız o linkte geçerlidir, reklam ya da izleme için kullanılmaz. Tarayıcıdan silinebilir.</li>
+  <li><b>Arkadaş linki:</b> arkadaş kodunu taşır; sayılmaz, sitede saklanmaz ve çerez yazmaz.</li>
+  <li>Linki açanın adı, IP adresi ya da cihaz bilgisi tarafımızca <b>saklanmaz</b>. Cloudflare, her ağ isteğinde olduğu gibi IP adresini görür.</li>
+  <li>Davet sayacı için bir saklama süresi belirlemedik. Silinmesini istersen davet linkinle birlikte §8'deki adrese yaz.</li>
 </ul>
 
 <h2>5. İzinler ve neden isteniyor</h2>
@@ -612,9 +633,9 @@
 </ul>
 <p>
   Giriş için Google veya Apple'ı seçersen o şirketin giriş hizmeti de devreye girer. iPhone'da anlık bildirimler Apple'ın
-  bildirim servisi (APNs) üzerinden iletilir. Ayrıca iki hizmet sağlayıcı daha vardır:
-  <b>Cloudflare</b> (e-posta alan adı denetimi için herkese açık DNS hizmeti ve ortak tur bildirimini ileten işleyici; her ikisinde de
-  yalnız §4e'de yazılanlar gider).
+  bildirim servisi (APNs) üzerinden iletilir. Ayrıca şu hizmet sağlayıcı kullanılır:
+  <b>Cloudflare</b> (e-posta alan adı denetimi için herkese açık DNS hizmeti ve ortak tur ile arkadaşlık isteği bildirimlerini ileten işleyici, davet ve
+  arkadaş linklerinin sitesi; yalnız §4e ve §4f'de yazılanlar gider).
 </p>
 <p>
   Sesli giriş özelliğinde (§4d) konuşmanın yazıya çevrilmesi için telefonundaki işletim
@@ -721,7 +742,7 @@
   silinmesini de §8'deki adresten isteyebilirsin (sesli girişte ise Rabi sunucularında hiçbir ses veya metin
   tutulmaz). Çevrimiçi hesap ve özellikleri (§4e) de hesabı açıp giriş ekranındaki kabul satırıyla devam etmen, arkadaş
   özelliklerinde ayrıca arkadaşlık isteğini kabul etmen ve odaya katılman üzerinden, aynı açık rızana dayanır; hesabını silerek
-  ya da &ldquo;Deneme netlerim&rdquo; gibi anahtarları kapatarak rızanı geri alabilirsin.
+  ya da &ldquo;Netlerim arkadaşlarıma görünsün&rdquo; ve &ldquo;Çalışmamı görsün&rdquo; gibi anahtarları kapatarak rızanı geri alabilirsin.
 </p>
 <p>
   6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) md. 11 kapsamında şu haklara
