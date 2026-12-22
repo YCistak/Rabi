@@ -23,6 +23,16 @@ export interface ArkadasKaydi {
   kullaniciAdi: string
   /** Epoch ms. */
   zaman: number
+  /** Çalışmamı (haftalık özetimi) bu arkadaşımdan gizledim. */
+  gizli?: boolean
+}
+
+/** Arkadaşın (ya da istek gönderenin) profil kartı. */
+export interface ProfilKarti {
+  /** Profil resmi kimliği; seçilmediyse yok. */
+  resim?: string
+  /** Sergilenen rozet kimlikleri, en çok üç. */
+  rozetler: string[]
 }
 
 export interface GelenIstek {
@@ -89,7 +99,10 @@ export interface HaftalikOzet {
 }
 
 /** Yazılan özet: ad ve zaman sunucuda/profilde belirlenir. */
-export type OzetGirdisi = Omit<HaftalikOzet, 'guncelleme' | 'kullaniciAdi'>
+export type OzetGirdisi = Omit<HaftalikOzet, 'guncelleme' | 'kullaniciAdi'> & {
+  /** Rozet vitrini; özet belgesine değil profil kartına yazılır. */
+  vitrin?: string[]
+}
 
 /** Profil ve kullanıcı adı işlemleri. */
 export interface ProfilServisi {
@@ -130,7 +143,8 @@ export interface ArkadasServisi extends ProfilServisi {
   /**
    * Kendi haftalık özetini yazar; buluttaki aynı haftanın özetiyle gün gün
    * `max` alınarak birleştirilir (başka cihaz/oturum düşük sayıyla ezmesin).
-   * Ardından arkadaş kodunun kartındaki ad ve resim buna eşitlenir.
+   * Ardından arkadaş kodunun kartı (ad, resim) ve profil kartı (resim, rozetler)
+   * buna eşitlenir; eşitlenemezse hata döner, sonraki yayın yeniden dener.
    */
   ozetYaz(o: OzetGirdisi): Promise<Sonuc<void>>
   /**
@@ -138,6 +152,10 @@ export interface ArkadasServisi extends ProfilServisi {
    * belgesi okunur; yoksa listede olmaz). Okuma bedeli: arkadaş sayısı.
    */
   siralamaOku(haftaKodu: string, uidler: string[]): Promise<Sonuc<HaftalikOzet[]>>
+  /** Profil kartları; kartı olmayan ya da okunamayan uid sonuçta yoktur. */
+  kartlariOku(uidler: string[]): Promise<Sonuc<Map<string, ProfilKarti>>>
+  /** Haftalık özetimi bu arkadaşımdan gizler ya da yeniden açar (Rules okumayı keser). */
+  calismamiGizle(uid: string, gizli: boolean): Promise<Sonuc<void>>
   /** Hesap silmede: profil, ad, kod, özetler, arkadaş bağları, istekler, engeller. */
   hesapVerisiniSil(): Promise<Sonuc<void>>
 }

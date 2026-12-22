@@ -15,6 +15,10 @@ export const LISTE_KOLEKSIYONU = 'liste'
 export const SIKAYETLER_KOLEKSIYONU = 'sikayetler'
 export const OZETLER_KOLEKSIYONU = 'ozetler'
 export const HAFTALAR_KOLEKSIYONU = 'haftalar'
+/** `kartlar/{uid}`: profil resmi ve rozet vitrini (arkadaş ve istek alan okur). */
+export const KARTLAR_KOLEKSIYONU = 'kartlar'
+/** Vitrindeki rozet kimliğinin biçimi; Rules aynı ifadeyi taşır. */
+export const ROZET_KIMLIGI_DESENI = '^[a-z0-9-]{1,40}$'
 
 // --- Kullanıcı adı ---------------------------------------------------------
 export const AD_EN_AZ = 3

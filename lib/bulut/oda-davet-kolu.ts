@@ -10,9 +10,10 @@ import { useEffect, useRef, useState } from 'react'
 import type { GelenIstek } from './arayuzler/arkadas'
 import type { OdaDavetiKaydi } from './arayuzler/oda'
 import { canliIstekleriYaz } from './arkadas/istek-bildirimi'
-import { istekleriDinle, kimlikSaglayiciAl, odaDavetleriniDinle } from './kablolama'
+import { arkadasServisiAl, istekleriDinle, kimlikSaglayiciAl, odaDavetleriniDinle } from './kablolama'
 import { cevrimiciKullanilabilirMi } from './kullanilabilir'
 import { rizaGecerliMi } from './riza'
+import { resimleriIsle } from '../profil-resmi-onbellek'
 import { yerelProfilIpucu } from './yerel-profil'
 import { yerelRizaDeposu } from './yerel-riza'
 
@@ -96,6 +97,12 @@ export function useGelenIstekler(uid: string | null): GelenIstek[] {
     if (!l || !uid) return
     setIstekler(l)
     canliIstekleriYaz(uid, l)
+    // Gönderen henüz arkadaş değil: resmi yalnız profil kartından öğrenilir.
+    if (l.length === 0) return
+    void arkadasServisiAl(uid, () => true)
+      .then((s) => s?.kartlariOku(l.map((i) => i.uid)))
+      .then((r) => r?.tamam && resimleriIsle([...r.deger].map(([u, k]) => [u, k.resim] as const)))
+      .catch(() => undefined)
   })
   useEffect(() => () => setIstekler([]), [uid])
   return istekler

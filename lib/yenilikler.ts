@@ -70,19 +70,6 @@ export const YENILIKLER: Yenilik[] = [
     ],
   },
   {
-    baslik: 'Rabi’yi Giydir',
-    aciklama: 'Rabi’yi istediğin gibi giydirebilirsin. Hazır görünümler de var.',
-    poz: 'alkislayan',
-    pozEtiketi: 'alkışlıyor',
-    zemin: [
-      i('tisort', 'sol', 16, 16, 34, -10), i('kurdele', 'sol', 72, 62, 24, 8), i('gozluk', 'sol', 14, 112, 32),
-      i('havuc', 'sol', 74, 144, 22, -16), i('kep', 'sag', 18, 14, 36, 10), i('tac', 'sag', 74, 58, 24, -8),
-      y('★', 'sag', 20, 108, 28), i('tisort', 'sag', 70, 140, 20, 12),
-      i('tac', 'sol', 12, 178, 22, 10), y('★', 'sol', 26, 224, 20), i('gozluk', 'sol', 110, 246, 16),
-      i('havuc', 'sag', 12, 176, 24, -20), i('kurdele', 'sag', 26, 222, 22), y('★', 'sag', 112, 248, 14),
-    ],
-  },
-  {
     baslik: 'Konu Takibi kaldırıldı',
     aciklama: 'Konularını Kaynak Takibi’nde izleyebilirsin. Harita’yı da kullanabilirsin.',
     poz: 'kucak-acan',

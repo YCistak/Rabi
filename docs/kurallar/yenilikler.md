@@ -14,6 +14,7 @@ Ayarlar → Destek → Yenilikler'den tekrar açılır; ilk kurulumda açılmaz.
 - **Üstteki "Sürüm …" yazısı elle yazılmaz:** `package.json` sürümünden gelir
   (`surumEtiketi`, sondaki `.0` düşer: 2.0.0 → "2.0"). Sürümü yalnız `npm run surum`
   yükseltir; build.gradle, package.json ve iOS aynı numarayı taşır.
+- **2.0 kartlarında "Rabi'yi Giydir" yok** (kullanıcı kaldırttı, 2026-12-22): özellik sürümde yok.
 - Sürüm yazısı sade: başta küçük nokta, rozet/emoji/çerçeve yok; altında çizgi.
 - Kart zemininde Ders Haritası'ndaki gibi soluk simgeler (`--yenilik-simge`, iki
   temada); Rabi'nin, başlığın ve açıklamanın çevresinde, yazının üstüne binmez.

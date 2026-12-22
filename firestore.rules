@@ -400,7 +400,10 @@ service cloud.firestore {
         && !engelVarMi(uid, diger)
         && !engelVarMi(diger, uid)
         && existsAfter(/databases/$(database)/documents/arkadaslar/$(diger)/liste/$(uid));
-      allow update: if false;
+      // Listenin sahibi, çalışmasını (haftalık özet) bu arkadaşından gizleyebilir.
+      allow update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gizli'])
+        && request.resource.data.gizli is bool;
       // İki taraf da bağı kesebilir (çıkar / engelle); iki belge birlikte silinir.
       allow delete: if sahibi(uid) || sahibi(diger);
     }
@@ -491,11 +494,43 @@ service cloud.firestore {
         && resimGecerli(v);
     }
 
+    // `uid`, kendi listesindeki `diger` için "çalışmamı görsün"ü kapatmış.
+    function calismasiniGizledi(uid, diger) {
+      return exists(/databases/$(database)/documents/arkadaslar/$(uid)/liste/$(diger))
+        && get(/databases/$(database)/documents/arkadaslar/$(uid)/liste/$(diger)).data.get('gizli', false) == true;
+    }
+
+    // Profil kartı: resim ve rozet vitrini. Özetten ayrı: çalışmasını gizleyen
+    // arkadaşın resmi yine görünür, istek alan da gönderenin resmini görür.
+    function vitrinGecerli(r) {
+      return r is list && r.size() <= 3
+        && (r.size() < 1 || (r[0] is string && r[0].matches('^[a-z0-9-]{1,40}$')))
+        && (r.size() < 2 || (r[1] is string && r[1].matches('^[a-z0-9-]{1,40}$')))
+        && (r.size() < 3 || (r[2] is string && r[2].matches('^[a-z0-9-]{1,40}$')));
+    }
+
+    match /kartlar/{uid} {
+      allow get: if sahibi(uid)
+        || (dogrulanmis()
+            && (exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(uid))
+                || exists(/databases/$(database)/documents/istekler/$(request.auth.uid)/gelen/$(uid)))
+            && !moderasyonEngeli(request.auth.uid) && !askida(uid));
+      allow list: if false;
+      allow create, update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
+        && !moderasyonEngeli(uid)
+        && request.resource.data.keys().hasOnly(['resim', 'rozetler'])
+        && request.resource.data.keys().hasAll(['rozetler'])
+        && resimGecerli(request.resource.data)
+        && vitrinGecerli(request.resource.data.rozetler);
+      allow delete: if sahibi(uid);
+    }
+
     match /ozetler/{uid}/haftalar/{hafta} {
       allow get: if sahibi(uid)
         || (dogrulanmis() && exists(/databases/$(database)/documents/arkadaslar/$(request.auth.uid)/liste/$(uid))
             // Askıdaki hesap arkadaşlarının özetini okuyamaz, özeti de okunmaz.
-            && !moderasyonEngeli(request.auth.uid) && !askida(uid));
+            && !moderasyonEngeli(request.auth.uid) && !askida(uid)
+            && !calismasiniGizledi(uid, request.auth.uid));
       allow list: if sahibi(uid);
       allow create, update: if sahibi(uid) && dogrulanmis() && girisYontemiGecerli()
         && !moderasyonEngeli(uid)

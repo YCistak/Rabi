@@ -182,6 +182,9 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   uid'i + kimlik jetonu gider; Worker istek belgesini gönderenin jetonuyla okur, 10 dk'dan
   eskiyse göndermez, "@ad seni arkadaş olarak eklemek istiyor" iletir. Gizlilik metni ve
   beyanlar oda bildirimiyle aynı maddede (cihaz jetonu) güncellenir.
+  **Profil kartı** (`kartlar/{uid}`, 2026-12-22): resim kimliği ve en çok üç rozet kimliği. Yalnız
+  arkadaş ve o kişiden istek almış hesap okur; özet gizlense de görünür. Hesapla birlikte silinir.
+  Gizlilik metnine eklenecek.
   **Arkadaş listesi ve haftalık özet dinleyicileri** (`firebase/arkadas-dinle.ts`): yalnız
   Arkadaşlar/Sayfam açıkken; liste + bu haftanın özet belgeleri (arkadaş sayısı + 1).
   Özet yerel veri değişince ~20 sn içinde, en sık dakikada bir yazılır (`arkadas/yayin-plani.ts`).

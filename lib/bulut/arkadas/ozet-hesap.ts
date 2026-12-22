@@ -33,6 +33,8 @@ export type YerelOzetVerisi = {
   denemePaylas: boolean
   /** Ayarlar → profil resmi; seçilmediyse `null`. */
   profilResmi?: string | null
+  /** Sergilenen rozet kimlikleri (kazanılmış olanlar). */
+  vitrin?: string[]
 }
 
 const bosGun = (): GunOzeti => ({ st: 0, sb: 0, oy: 0, pdk: 0, pad: 0, tur: 0, osn: 0 })
@@ -111,6 +113,7 @@ export function haftalikOzetHesapla(veri: YerelOzetVerisi, bugunIso: string, uid
     rekorlar,
     ...(denemeler.length > 0 ? { denemeler } : {}),
     ...(profilResmiBicimiGecerli(veri.profilResmi) ? { resim: veri.profilResmi } : {}),
+    ...(veri.vitrin && veri.vitrin.length > 0 ? { vitrin: veri.vitrin } : {}),
   }
 }
 
@@ -158,6 +161,7 @@ export function ozetImzasi(o: OzetGirdisi): string {
     o.rekorlar.map((r) => [r.oyun, r.dogru]),
     o.denemeler ?? null,
     o.resim ?? null,
+    o.vitrin ?? null,
   ])
 }
 

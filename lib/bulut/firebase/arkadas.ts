@@ -28,6 +28,7 @@ import type {
   OyunRekoru,
   OzetGirdisi,
   Profil,
+  ProfilKarti,
 } from '../arayuzler/arkadas'
 import { BulutHatasi, basarisiz, tamam, tamamBos, type Sonuc } from '../hata'
 import { adDegisimiKalanMs, kullaniciAdiniDogrula } from '../arkadas/kullanici-adi'
@@ -39,10 +40,12 @@ import {
   GELEN_KOLEKSIYONU,
   HAFTALAR_KOLEKSIYONU,
   ISTEKLER_KOLEKSIYONU,
+  KARTLAR_KOLEKSIYONU,
   KODLAR_KOLEKSIYONU,
   KULLANICI_ADLARI_KOLEKSIYONU,
   LISTE_KOLEKSIYONU,
   OZETLER_KOLEKSIYONU,
+  ROZET_KIMLIGI_DESENI,
   SIKAYETLER_KOLEKSIYONU,
   SIKAYET_SEBEPLERI,
   type SikayetSebebi,
@@ -54,6 +57,7 @@ import { firestoreAl } from './baslat'
 import { firebaseHatasiniEsle } from './hata-esle'
 import { silmeAdimi } from './silme-adimi'
 import { profilResmiBicimiGecerli } from '../../profil-resmi'
+import { VITRIN_EN_COK } from '../../rozet-vitrini'
 
 /**
  * `ArkadasServisi`nin Firestore uygulaması (Faz 2). Yollar ve alan adları
@@ -126,55 +130,30 @@ export function belgedenOzet(uid: string, haftaKodu: string, d: DocumentData, ba
   }
 }
 
-/** Bu oturumda yayındaki kuralın reddettiği isteğe bağlı özet alanları. */
-export type ReddedilenAlanlar = { denemeler: boolean; resim: boolean }
+/** Geçici ret (iOS'ta jeton yenilenirken) sonrası beklenen süre. */
+const YETKI_BEKLEME_MS = 1500
 
 /**
- * Özeti yazar; yeni bir isteğe bağlı alan (netler, resim) yayındaki eski
- * kurala takılırsa (`yetki`) o alanı düşürüp yeniden dener. Önce en yeni alan
- * (resim) düşer. Düşürülen alan YALNIZ alansız yazım başarılı olursa
- * `reddedilen`e işlenir ve bu oturumda bir daha gönderilmez: özet eskisi gibi
- * yazılmaya devam eder, seçim yalnız bu cihazda kalır.
- *
- * Alanlar düştüğü hâlde yazım yine reddedilirse sorun alanlarda değildir
- * (ör. iOS'ta jeton yenilenirken geçici ret, eski ad önbelleği, hafta penceresi);
- * o zaman hiçbir alan işaretlenmez ve ilk hata döner. Eskiden her `yetki`de
- * netler oturum boyunca işaretleniyordu: tek bir geçici ret, uygulama
- * yeniden açılana kadar arkadaşın deneme bölümünü boşaltıyordu.
+ * Yazım `yetki` ile reddedilirse aynı içerikle BİR kez daha dener. Eskiden
+ * reddedilen yazımdan önce resim, sonra netler düşürülüyor ve bu oturumda bir
+ * daha gönderilmiyordu: iOS'ta jeton yenilenirken gelen tek geçici ret,
+ * arkadaşın gördüğü profil resmini uygulama kapanana kadar yok ediyordu.
  */
-export async function alanDurerekYaz(o: OzetGirdisi, yaz: (x: OzetGirdisi) => Promise<unknown>, reddedilen: ReddedilenAlanlar): Promise<void> {
-  let gonderilen = o
-  if (reddedilen.resim) gonderilen = resimsiz(gonderilen)
-  if (reddedilen.denemeler) gonderilen = netsiz(gonderilen)
-  const dusenler: Array<keyof ReddedilenAlanlar> = []
-  let ilkHata: unknown
-  for (;;) {
-    try {
-      await yaz(gonderilen)
-      for (const a of dusenler) reddedilen[a] = true
-      return
-    } catch (hata) {
-      if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
-      if (ilkHata === undefined) ilkHata = hata
-      if (gonderilen.resim !== undefined) {
-        dusenler.push('resim')
-        gonderilen = resimsiz(gonderilen)
-      } else if (gonderilen.denemeler !== undefined) {
-        dusenler.push('denemeler')
-        gonderilen = netsiz(gonderilen)
-      } else {
-        throw ilkHata
-      }
-    }
+export async function yetkideYinele(yaz: () => Promise<unknown>, bekle = YETKI_BEKLEME_MS): Promise<void> {
+  try {
+    await yaz()
+  } catch (hata) {
+    if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+    await new Promise((coz) => setTimeout(coz, bekle))
+    await yaz()
   }
 }
 
-function resimsiz({ resim: _r, ...o }: OzetGirdisi): OzetGirdisi {
-  return o
-}
-
-function netsiz({ denemeler: _d, ...o }: OzetGirdisi): OzetGirdisi {
-  return o
+/** Profil kartı belgesi → kart; bozuk alan sessizce düşer. */
+export function kartDto(d: DocumentData): ProfilKarti {
+  const desen = new RegExp(ROZET_KIMLIGI_DESENI)
+  const rozetler = Array.isArray(d.rozetler) ? d.rozetler.filter((r): r is string => typeof r === 'string' && desen.test(r)) : []
+  return { rozetler: rozetler.slice(0, VITRIN_EN_COK), ...(profilResmiBicimiGecerli(d.resim) ? { resim: d.resim } : {}) }
 }
 
 export function belgedenOzetTam(uid: string, haftaKodu: string, d: DocumentData): HaftalikOzet | null {
@@ -198,20 +177,13 @@ export function istekDto(uid: string, d: DocumentData): GelenIstek {
 
 /** Listedeki bağ belgesi → kayıt. */
 export function arkadasDto(uid: string, d: DocumentData): ArkadasKaydi {
-  return { uid, kullaniciAdi: String(d.ad ?? ''), zaman: ms(d.olusturma) }
+  return { uid, kullaniciAdi: String(d.ad ?? ''), zaman: ms(d.olusturma), ...(d.gizli === true ? { gizli: true } : {}) }
 }
 
 // --- Servis ---------------------------------------------------------------------
 
 class FirestoreArkadas implements ArkadasServisi {
   private profilOnbellegi: Profil | null = null
-  /**
-   * Yayındaki kurallar `denemeler` alanını henüz tanımıyorsa (eski kural) bütün
-   * özet yazımı reddedilir. Bir kez reddedilince bu oturumda alan gönderilmez:
-   * haftalık özet eskisi gibi yazılmaya devam eder.
-   */
-  private readonly reddedilen: ReddedilenAlanlar = { denemeler: false, resim: false }
-
   constructor(
     private readonly uid: string,
     private readonly dogrulanmis: () => boolean,
@@ -358,28 +330,37 @@ class FirestoreArkadas implements ArkadasServisi {
     }
   }
 
-  /** Son eşitlenen kart (`ad|resim`): oturumda bir okuma yeter. */
+  /** Son eşitlenen kartlar: oturumda birer okuma yeter. */
+  private esitlenenKod: string | null = null
   private esitlenenKart: string | null = null
 
   /**
    * Arkadaş kodunun kartını (ad, resim) güncel tutar. Eski sürümün açtığı kodu
-   * tamamlar, eski sürümde değişmiş adı düzeltir. Özetten ayrı yazım: kural
-   * eskiyse ya da ağ koparsa özet etkilenmez, sonraki yayın yeniden dener.
+   * tamamlar, eski sürümde değişmiş adı düzeltir.
    */
   private async kodKartiniEsitle(p: Profil, resim: string | undefined): Promise<void> {
     const imza = `${p.kullaniciAdi}|${resim ?? ''}`
-    if (this.esitlenenKart === imza) return
-    try {
-      const s = await getDoc(this.kodRef(p.kod))
-      if (!s.exists()) return
-      const d = s.data()
-      if (d.ad !== p.kullaniciAdi || d.resim !== resim) {
-        await updateDoc(this.kodRef(p.kod), { ad: p.kullaniciAdi, resim: resim ?? deleteField() })
-      }
-      this.esitlenenKart = imza
-    } catch {
-      // Kart eksikse link kodu gösterir; kullanıcıya söylenecek bir şey yok.
+    if (this.esitlenenKod === imza) return
+    const s = await getDoc(this.kodRef(p.kod))
+    if (!s.exists()) return
+    const d = s.data()
+    if (d.ad !== p.kullaniciAdi || d.resim !== resim) {
+      await yetkideYinele(() => updateDoc(this.kodRef(p.kod), { ad: p.kullaniciAdi, resim: resim ?? deleteField() }))
     }
+    this.esitlenenKod = imza
+  }
+
+  /** Profil kartını (resim, rozet vitrini) güncel tutar. */
+  private async profilKartiniEsitle(resim: string | undefined, rozetler: string[]): Promise<void> {
+    const imza = `${resim ?? ''}|${rozetler.join(',')}`
+    if (this.esitlenenKart === imza) return
+    const ref = doc(this.db(), KARTLAR_KOLEKSIYONU, this.uid)
+    const s = await getDoc(ref)
+    const eski = s.exists() ? kartDto(s.data()) : null
+    if (!eski || `${eski.resim ?? ''}|${eski.rozetler.join(',')}` !== imza) {
+      await yetkideYinele(() => setDoc(ref, { rozetler, ...(resim ? { resim } : {}) }))
+    }
+    this.esitlenenKart = imza
   }
 
   async kodlaIstekGonder(kodHam: string): Promise<Sonuc<void>> {
@@ -542,14 +523,17 @@ class FirestoreArkadas implements ArkadasServisi {
         if (e) eski = { uid: e.uid, haftaKodu: e.haftaKodu, baslangic: e.baslangic, gunler: e.gunler, rozetSayisi: e.rozetSayisi, seri: e.seri, rekorlar: e.rekorlar }
       }
       const birlesik = ozetleriBirlestir(eski, o)
-      const yaz = (x: OzetGirdisi) =>
+      await yetkideYinele(() =>
         setDoc(ref, {
-          ...ozetBelgesi(x, ad),
+          ...ozetBelgesi(birlesik, ad),
           baslangic: Timestamp.fromMillis(o.baslangic),
           guncelleme: serverTimestamp(),
-        })
-      await alanDurerekYaz(birlesik, yaz, this.reddedilen)
-      await this.kodKartiniEsitle(profil, profilResmiBicimiGecerli(o.resim) ? o.resim : undefined)
+        }),
+      )
+      // Kartlardan biri yazılamazsa hata döner: yayıncı içeriği "gitti" saymaz, yeniden dener.
+      const resim = profilResmiBicimiGecerli(o.resim) ? o.resim : undefined
+      await this.kodKartiniEsitle(profil, resim)
+      await this.profilKartiniEsitle(resim, o.vitrin ?? [])
     }))
   }
 
@@ -571,6 +555,32 @@ class FirestoreArkadas implements ArkadasServisi {
       )
       return sonuc.filter((o): o is HaftalikOzet => o !== null)
     })
+  }
+
+  kartlariOku(uidler: string[]): Promise<Sonuc<Map<string, ProfilKarti>>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(async () => {
+      const kartlar = new Map<string, ProfilKarti>()
+      await Promise.all(
+        uidler.map(async (u) => {
+          try {
+            const s = await getDoc(doc(this.db(), KARTLAR_KOLEKSIYONU, u))
+            if (s.exists()) kartlar.set(u, kartDto(s.data()))
+          } catch (hata) {
+            // İstek geri çekilmiş, bağ kopmuş ya da hesap askıda: kart yok.
+            if (arkadasHatasiniEsle(hata).kod !== 'yetki') throw hata
+          }
+        }),
+      )
+      return kartlar
+    })
+  }
+
+  calismamiGizle(uid: string, gizli: boolean): Promise<Sonuc<void>> {
+    const kapi = this.kapi()
+    if (kapi) return Promise.resolve(kapi)
+    return sarmala(() => updateDoc(this.listeRef(ARKADASLAR_KOLEKSIYONU, this.uid, uid), { gizli }))
   }
 
   async hesapVerisiniSil(): Promise<Sonuc<void>> {
@@ -607,11 +617,12 @@ class FirestoreArkadas implements ArkadasServisi {
             // Kural/dizin henüz yok ya da çevrimdışı: giden istekler kalabilir.
           }
         }
-        const refler = [this.profilRef()]
+        const refler = [this.profilRef(), doc(db, KARTLAR_KOLEKSIYONU, this.uid)]
         if (p) refler.push(doc(db, KULLANICI_ADLARI_KOLEKSIYONU, p.kullaniciAdi), this.kodRef(p.kod))
         await sil(refler)
       }
       this.profilOnbellegi = null
+      this.esitlenenKod = this.esitlenenKart = null
     })
   }
 }
