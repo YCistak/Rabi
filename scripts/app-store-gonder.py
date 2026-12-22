@@ -4,10 +4,12 @@
 #
 # 1. Derleme App Store Connect'te işlenip VALID olana kadar bekle.
 # 2. App Store sürümünü (SURUM) bul; yoksa düzenlenebilir sürümü bu numaraya
-#    çevir, o da yoksa oluştur. Yayın türüne (elle / otomatik) dokunulmuyor.
+#    çevir, o da yoksa oluştur. ELLE_YAYIN=1 ise yayın türü "elle" yapılır,
+#    yoksa yayın türüne dokunulmuyor.
 # 3. Mevcut her dildeki "Bu sürümdeki yenilikler" alanına Play'in sürüm notunu
 #    (android/surum-notlari/whatsnew-tr-TR) yaz — iki mağaza aynı metni söylesin.
 # 4. Derlemeyi sürüme bağla ve incelemeye gönder (reviewSubmissions API'si).
+#    ELLE_YAYIN=1 ise gönderilmez: mağaza görselleri değişecek, elle gönderilir.
 #
 # Ortam: SURUM (ör. 1.0.3), DERLEME (ör. 106.42; boşsa o sürümün en yeni
 # derlemesi), ANAHTAR (.p8 içeriği), ANAHTAR_KIMLIGI, YAYINCI.
@@ -30,6 +32,7 @@ ARALIK = 60
 
 SURUM = os.environ['SURUM'].strip().lstrip('v')
 DERLEME = os.environ.get('DERLEME', '').strip()
+ELLE_YAYIN = os.environ.get('ELLE_YAYIN', '').strip() == '1'
 OZET = os.environ.get('GITHUB_STEP_SUMMARY')
 
 
@@ -170,6 +173,15 @@ if surum is None:
         print(f'Sürüm {SURUM} oluşturuldu')
 surum_id = surum['id']
 
+if ELLE_YAYIN:
+    # Onaylanınca kendiliğinden yayımlanmasın.
+    kod, yanit = istek('/appStoreVersions/' + surum_id, {'data': {
+        'type': 'appStoreVersions', 'id': surum_id,
+        'attributes': {'releaseType': 'MANUAL', 'earliestReleaseDate': None}}}, 'PATCH')
+    if kod != 200:
+        dur('Elle yayın seçme', kod, yanit)
+    print('Yayın türü: elle')
+
 # --- 3. Sürüm notu ----------------------------------------------------------
 notu = open(NOT_DOSYASI, encoding='utf-8').read().strip()
 # App Store 2.3.10: metinde başka platform/mağaza adı geçerse inceleme reddeder.
@@ -205,6 +217,10 @@ kod, yanit = istek(f'/appStoreVersions/{surum_id}/relationships/build', {'data':
 if kod != 204:
     dur('Derlemeyi sürüme bağlama', kod, yanit)
 print(f'Derleme {derleme_no} sürüm {SURUM}\'e bağlandı')
+
+if ELLE_YAYIN:
+    ozet(f'Sürüm {SURUM} ({derleme_no}) hazır; incelemeye **gönderilmedi** (elle gönderilecek, onaydan sonra elle yayımlanacak).')
+    sys.exit(0)
 
 # --- 5. İncelemeye gönder ---------------------------------------------------
 # Yarım kalmış bir gönderim (READY_FOR_REVIEW) varsa onu kullan; Apple aynı

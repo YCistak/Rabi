@@ -255,6 +255,7 @@ jobs:
           GIRDI_IZ: ${{ inputs.iz }}
           PAKET: ${{ needs.derle.outputs.paket }}
           SURUM: ${{ needs.derle.outputs.surum }}
+          ELLE_YAYIN: ${{ vars.RABI_ELLE_YAYIN }}
         run: |
           yukle=true
           if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
@@ -273,6 +274,9 @@ jobs:
           # Her izde `completed`: sürüm taslak kalmaz, otomatik yayınlanır.
           # Etiket atmak production'a canlı yayın demektir (kullanıcı kararı).
           durum=completed
+          # RABI_ELLE_YAYIN=1: production'a yalnız taslak yüklenir; mağaza görselleri
+          # güncellenip incelemeye Play Console'dan elle gönderilir.
+          if [ "$iz" = production ] && [ "$ELLE_YAYIN" = 1 ]; then durum=draft; fi
 
           if [ -f imzasiz/mapping.txt ]; then echo "mapping=imzasiz/mapping.txt" >> "$GITHUB_OUTPUT"
           else echo "mapping=" >> "$GITHUB_OUTPUT"; echo "Mapping dosyası yok, atlanıyor."; fi

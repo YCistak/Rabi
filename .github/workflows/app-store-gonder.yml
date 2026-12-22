@@ -58,6 +58,9 @@ jobs:
       - name: İncelemeye gönder
         env:
           SURUM: ${{ inputs.surum }}
+          # 1: sürüm hazırlanır, incelemeye App Store Connect'ten elle gönderilir;
+          # onaydan sonra da elle yayımlanır.
+          ELLE_YAYIN: ${{ vars.RABI_ELLE_YAYIN }}
           DERLEME: ${{ inputs.derleme }}
           ANAHTAR: ${{ secrets.APP_STORE_CONNECT_KEY }}
           ANAHTAR_KIMLIGI: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
