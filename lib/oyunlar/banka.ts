@@ -13,6 +13,7 @@
 
 import { tytKimligi, type TytOyun, type TytSoru } from './tyt-soru'
 import type { OyunId } from '../types'
+import type { KelimeSorusu } from './ingilizce/havuz'
 import { ANTLASMA_HAVUZU } from './antlasma-havuzu'
 import { ACI_KURALI_ADI, aciGecmisKimligi, type AciSorusu } from './aci'
 import type { IslemTuru } from './islem'
@@ -53,6 +54,7 @@ export const BANKA_SINIRI = 100
 import type { DilbilgisiOyunId } from './dilbilgisi-havuzu'
 
 export type BankaSorusu =
+  | { oyun: 'kelime'; kelime: KelimeSorusu }
   | {
       oyun: 'yazim'
       tyt?: TytSoru
@@ -403,6 +405,7 @@ export function trigdenBanka(soru: TrigSorusu): BankaSorusu {
  */
 export function bankaKimligi(soru: BankaSorusu): string {
   switch (soru.oyun) {
+    case 'kelime': return `kelime:${soru.kelime.kimlik}`
     case 'yazim':
       return soru.tyt ? tytKimligi(soru.oyun, soru.tyt.id) : `yazim:${soru.dogru}`
     case 'noktalama':
@@ -482,6 +485,7 @@ export function bankaKimligi(soru: BankaSorusu): string {
 /** Listede görünen soru metni. */
 export function bankaSorusuMetni(soru: BankaSorusu): string {
   switch (soru.oyun) {
+    case 'kelime': return soru.kelime.kimlik
     case 'yazim':
     case 'noktalama':
       return soru.yanlis
@@ -568,6 +572,7 @@ export function bankaSorusuMetni(soru: BankaSorusu): string {
 /** Listede görünen doğru cevap. */
 export function bankaCevabiMetni(soru: BankaSorusu): string {
   switch (soru.oyun) {
+    case 'kelime': return soru.kelime.anlam
     case 'yazim':
     case 'noktalama':
       return soru.dogru
@@ -812,6 +817,7 @@ const BOS_DAGILIM: Record<OyunId, number> = {
   formul: 0,
   tepkime: 0,
   trigonometri: 0,
+  kelime: 0,
 }
 
 export const OYUN_KIMLIKLERI = Object.keys(BOS_DAGILIM) as OyunId[]

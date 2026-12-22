@@ -55,6 +55,7 @@ const DERS_RENGI: Record<DersId, string> = {
   tarih: 'bg-konu-tarih',
   biyoloji: 'bg-konu-biyoloji',
   kimya: 'bg-konu-kimya',
+  ingilizce: 'bg-konu-ingilizce',
 }
 
 export function AnaSayfa({

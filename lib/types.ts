@@ -290,6 +290,7 @@ export type OyunId =
   | 'formul'
   | 'tepkime'
   | 'trigonometri'
+  | 'kelime'
 
 /**
  * Bir mini oyunun kalıcı istatistiği.

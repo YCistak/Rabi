@@ -66,7 +66,7 @@ export const OYUN_KIMLIKLERI_KURAL = [
   'yazim', 'noktalama', 'islem', 'edebiyat', 'ses', 'oge', 'soz', 'bolunme', 'aci', 'ucgen',
   'harita', 'iklim', 'izohips', 'antlasma', 'kavram', 'anlatim', 'koklu', 'ortak',
   'cumle-turleri', 'fiiller', 'isim-soylu',
-  'siniflandirma', 'hucre', 'sirala', 'tuzak', 'periyodik', 'formul', 'tepkime', 'trigonometri',
+  'siniflandirma', 'hucre', 'sirala', 'tuzak', 'periyodik', 'formul', 'tepkime', 'trigonometri', 'kelime',
 ] as const
 
 // --- Paylaşılan deneme netleri (isteğe bağlı, "Deneme netlerim" anahtarı) -----
