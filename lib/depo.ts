@@ -1,5 +1,7 @@
 'use client'
 
+import { KELIME_TEKRAR_ANAHTARI } from './oyunlar/ingilizce/kelime-tekrari'
+import { kelimeSorusuMu } from './oyunlar/ingilizce/havuz'
 import { mevcutSoruResimleri } from './yanlis-soru-kaynak'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -973,6 +975,7 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       if (typeof k?.id !== 'string') return false
       const s = k.soru as BankaSorusu | undefined
       if (!s) return false
+      if (s.oyun === 'kelime') return kelimeSorusuMu(s.kelime)
       if ((s.oyun === 'yazim' || s.oyun === 'noktalama') && s.tyt !== undefined) {
         return tytSorusuMu(s.tyt) && s.dogru === s.tyt.dogru && s.yanlis === s.tyt.metin
       }
@@ -1232,7 +1235,7 @@ export function veriSilmeIsleminiHazirla(
     elle eklenmezse sıfırlanan uygulama turu "görülmüş" sanıp başlatmıyordu.
   */
   const tanitimAnahtarlari = [...Object.values(TUR_ANAHTARLARI), ANA_TUR_SURUM_ANAHTARI, TANITIM_TERCIH_ANAHTARI, ANIMASYON_ANAHTARI, CEVAPSIZ_COKME_ANAHTARI, 'rabi-oda-turu', 'rabi-oda-kapanis', HATIRLATMA_ANAHTARI]
-  const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, ...tanitimAnahtarlari])
+  const anahtarlar = new Set([...Object.values(ANAHTARLAR), ...ESKI_ANAHTARLAR, KELIME_TEKRAR_ANAHTARI, ...tanitimAnahtarlari])
   for (let i = 0; i < saklama.length; i++) {
     const anahtar = saklama.key(i)
     if (anahtar !== null && ESKI_DESENLER.some((desen) => desen.test(anahtar))) anahtarlar.add(anahtar)
