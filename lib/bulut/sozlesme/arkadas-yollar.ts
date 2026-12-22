@@ -64,7 +64,7 @@ export const REKOR_EN_SAYI = 3
 /** `OyunId` listesi (rekor süzgeci); `arkadas-sozlesme.test.ts` gerçek oyun listesiyle eşler. */
 export const OYUN_KIMLIKLERI_KURAL = [
   'yazim', 'noktalama', 'islem', 'edebiyat', 'ses', 'oge', 'soz', 'bolunme', 'aci', 'ucgen',
-  'harita', 'iklim', 'izohips', 'antlasma', 'kavram', 'anlatim', 'koklu', 'ortak',
+  'harita', 'iklim', 'izohips', 'antlasma', 'kavram', 'din-dokuz', 'din-on', 'anlatim', 'koklu', 'ortak',
   'cumle-turleri', 'fiiller', 'isim-soylu',
   'siniflandirma', 'hucre', 'sirala', 'tuzak', 'periyodik', 'formul', 'tepkime', 'trigonometri',
 ] as const

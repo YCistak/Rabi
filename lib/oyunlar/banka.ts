@@ -111,7 +111,7 @@ export type BankaSorusu =
   | { oyun: 'aci'; aci: AciSorusu }
   | { oyun: 'ucgen'; ucgen: UcgenSorusu }
   | { oyun: 'antlasma'; madde: string; antlasma: string }
-  | { oyun: 'kavram'; kavram: string; tanim: string }
+  | { oyun: 'kavram' | 'din-dokuz' | 'din-on'; kavram: string; tanim: string }
   | {
       oyun: 'anlatim'
       cumle: string
@@ -330,8 +330,8 @@ export function antlasmadanBanka(es: { madde: string; antlasma: string }): Banka
   return { oyun: 'antlasma', madde: es.madde, antlasma: es.antlasma }
 }
 
-export function kavramdanBanka(es: { kavram: string; tanim: string }): BankaSorusu {
-  return { oyun: 'kavram', kavram: es.kavram, tanim: es.tanim }
+export function kavramdanBanka(es: { kavram: string; tanim: string }, oyun: 'kavram' | 'din-dokuz' | 'din-on' = 'kavram'): BankaSorusu {
+  return { oyun, kavram: es.kavram, tanim: es.tanim }
 }
 
 export function anlatimdanBanka(soru: {
@@ -442,8 +442,10 @@ export function bankaKimligi(soru: BankaSorusu): string {
     // iki farklı maddesi iki ayrı soru.
     case 'antlasma':
       return `antlasma:${soru.madde}`
+    case 'din-dokuz':
+    case 'din-on':
     case 'kavram':
-      return `kavram:${soru.kavram}`
+      return `${soru.oyun}:${soru.kavram}`
     case 'anlatim':
       return `anlatim:${soru.cumle}`
     case 'koklu':
@@ -513,6 +515,8 @@ export function bankaSorusuMetni(soru: BankaSorusu): string {
       return 'Daire içindeki yer şekli'
     case 'antlasma':
       return soru.madde
+    case 'din-dokuz':
+    case 'din-on':
     case 'kavram':
       return soru.kavram
     case 'anlatim':
@@ -611,6 +615,8 @@ export function bankaCevabiMetni(soru: BankaSorusu): string {
     // kalkmış madde kayıttaki adla gösterilir.
     case 'antlasma':
       return ANTLASMA_HAVUZU.find((e) => e.madde === soru.madde)?.antlasma ?? soru.antlasma
+    case 'din-dokuz':
+    case 'din-on':
     case 'kavram':
       return soru.tanim
     case 'anlatim':
@@ -801,6 +807,8 @@ const BOS_DAGILIM: Record<OyunId, number> = {
   ucgen: 0,
   antlasma: 0,
   kavram: 0,
+  'din-dokuz': 0,
+  'din-on': 0,
   anlatim: 0,
   koklu: 0,
   ortak: 0,

@@ -64,6 +64,7 @@ import { UcgenOyunuEkrani } from '@/components/ekranlar/oyun-ucgen'
 import { TrigonometriOyunuEkrani } from '@/components/ekranlar/oyun-trigonometri'
 import { AntlasmaOyunuEkrani } from '@/components/ekranlar/oyun-antlasma'
 import { KavramOyunuEkrani } from '@/components/ekranlar/oyun-kavram'
+import { DIN9_HAVUZU, DIN10_HAVUZU } from '@/lib/oyunlar/din-havuzu'
 import { AnlatimOyunuEkrani } from '@/components/ekranlar/oyun-anlatim'
 import { KokluOyunuEkrani } from '@/components/ekranlar/oyun-koklu'
 import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
@@ -99,6 +100,7 @@ const AILE: Record<DersId, Aile> = {
   tarih: { zemin: 'bg-konu-tarih', yazi: 'text-konu-tarih-koyu', ok: 'bg-konu-tarih-ok' },
   biyoloji: { zemin: 'bg-konu-biyoloji', yazi: 'text-konu-biyoloji-koyu', ok: 'bg-konu-biyoloji-ok' },
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu', ok: 'bg-konu-kimya-ok' },
+  din: { zemin: 'bg-konu-din', yazi: 'text-konu-din-koyu', ok: 'bg-konu-din-ok' },
 }
 
 /** Ders ızgarasındaki tek hücre: ya bir oyun ya da bir bölüm kapağı. */
@@ -126,6 +128,8 @@ const BASLIK_SATIRLARI: Record<OyunId, [string, string]> = {
   izohips: ['İzohips', 'Haritaları'],
   antlasma: ['Tarihî', 'Antlaşmalar'],
   kavram: ['Tarih', 'Kavramları'],
+  'din-dokuz': ['9. Sınıf', 'Kavramları'],
+  'din-on': ['10. Sınıf', 'Kavramları'],
   anlatim: ['Anlatım', 'Bozuklukları'],
   koklu: ['Köklü', 'Sayılar'],
   ortak: ['Canlıların', 'Ortak Özellikleri'],
@@ -733,6 +737,20 @@ export function OyunlarEkrani({
           bankaSorulari={bankaSorulari}
           onTurBitti={(ozet, cevaplar, saniye, yarim) => turBitti('kavram', ozet, cevaplar, saniye, yarim)}
           gorulenler={soruGecmisi.kavram ?? []}
+          bildir={bildir}
+          onCik={oyunuKapat}
+        />
+      )}
+      {(acikOyun === 'din-dokuz' || acikOyun === 'din-on') && (
+        <KavramOyunuEkrani
+          key={acikOyun}
+          oyunId={acikOyun}
+          havuz={acikOyun === 'din-dokuz' ? DIN9_HAVUZU : DIN10_HAVUZU}
+          istatistik={istatistikAl(kayitlar, acikOyun)}
+          sesAcik={sesAcik}
+          bankaSorulari={bankaSorulari}
+          onTurBitti={(ozet, cevaplar, saniye, yarim) => turBitti(acikOyun, ozet, cevaplar, saniye, yarim)}
+          gorulenler={soruGecmisi[acikOyun] ?? []}
           bildir={bildir}
           onCik={oyunuKapat}
         />

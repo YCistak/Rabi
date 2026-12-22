@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import type { KonuDersId } from '@/lib/konu/tip'
 
 /** Ortak oyun düğmeleri de haritadaki ders rengini kullanır. */
-export function dersVurgusu(ders: KonuDersId): CSSProperties {
+export function dersVurgusu(ders: KonuDersId | 'din'): CSSProperties {
   return {
     '--primary': `var(--konu-${ders}-koyu)`,
     '--primary-soft': `var(--konu-${ders})`,

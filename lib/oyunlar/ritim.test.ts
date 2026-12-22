@@ -103,7 +103,7 @@ describe('akisiEsle', () => {
  * veriliyor. Zaman Şeridi'nde de bir soru beş kartın yerleştirilmesi demek.
  * Üst sınırları doğal olarak yüksek.
  */
-const EL_SURELI: OyunId[] = ['edebiyat', 'antlasma', 'kavram', 'sirala', 'formul']
+const EL_SURELI: OyunId[] = ['edebiyat', 'antlasma', 'kavram', 'din-dokuz', 'din-on', 'sirala', 'formul']
 
 describe('soruSuresi', () => {
   it('her oyun için süre tanımlı ve makul', () => {

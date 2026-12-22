@@ -276,6 +276,8 @@ export type OyunId =
   | 'izohips'
   | 'antlasma'
   | 'kavram'
+  | 'din-dokuz'
+  | 'din-on'
   | 'anlatim'
   | 'cumle-turleri'
   | 'fiiller'

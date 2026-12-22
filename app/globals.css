@@ -76,6 +76,11 @@
   --color-konu-ingilizce-kenar: var(--konu-ingilizce-kenar);
   --color-konu-ingilizce-koyu: var(--konu-ingilizce-koyu);
   --color-konu-ingilizce-ok: var(--konu-ingilizce-ok);
+  --color-konu-din: var(--konu-din);
+  --color-konu-din-kenar: var(--konu-din-kenar);
+  --color-konu-din-koyu: var(--konu-din-koyu);
+  --color-konu-din-ok: var(--konu-din-ok);
+  --color-konu-din-dolgu: var(--konu-din-dolgu);
   --color-konu-matematik-dolgu: var(--konu-matematik-dolgu);
   --color-konu-turkce-dolgu: var(--konu-turkce-dolgu);
   --color-konu-fizik-dolgu: var(--konu-fizik-dolgu);
@@ -481,6 +486,11 @@ body {
   --konu-ingilizce-koyu: #2c746b;
   --konu-ingilizce-cubuk: #cde5df;
   --konu-ingilizce-ok: #4c9a8e;
+  --konu-din: #f3eafb;
+  --konu-din-kenar: #e1d0ed;
+  --konu-din-koyu: #70418b;
+  --konu-din-ok: #8554a1;
+  --konu-din-dolgu: #70418b;
   /* Ders rengi dolgu olarak (Onayla düğmesi, seçili tuş): açıkta `-koyu` ile
      aynı; koyu temada `-koyu` yazı için açılıyor, dolgu ayrı kalıyor. */
   --konu-matematik-dolgu: #275b91;
@@ -794,6 +804,12 @@ body {
   --konu-ingilizce-koyu: #93d3c7;
   --konu-ingilizce-cubuk: #2b4843;
   --konu-ingilizce-ok: #4c9a8e;
+  --konu-din: #30213c;
+  --konu-din-kenar: #513969;
+  --konu-din-koyu: #d8b5f2;
+  --konu-din-ok: #9765b5;
+  --konu-din-dolgu: #75479a;
+  --konu-din-kart: #3c2c4b;
   --konu-ingilizce-dolgu: #2f7a6f;
   --konu-matematik-kart: #253549;
   --konu-turkce-kart: #3a321b;
@@ -903,6 +919,11 @@ body {
   --card: var(--konu-cografya-kart);
   --muted: var(--konu-cografya-kenar);
   --border: var(--konu-cografya-kenar);
+}
+:root[data-tema='koyu'] .bg-konu-din {
+  --card: var(--konu-din-kart);
+  --muted: var(--konu-din-kenar);
+  --border: var(--konu-din-kenar);
 }
 :root[data-tema='koyu'] .bg-konu-ingilizce {
   --card: var(--konu-ingilizce-kart);

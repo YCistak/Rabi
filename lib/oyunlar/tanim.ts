@@ -18,7 +18,7 @@ import { istatistigiTamamla } from './tur'
  * tek bir ızgaraya sığmayacak ve hangi oyunun hangi derse çalıştığı
  * kaybolacaktı. Sınıflandırma sonradan değil, şimdi kuruluyor.
  */
-export type DersId = 'turkce' | 'matematik' | 'cografya' | 'tarih' | 'biyoloji' | 'kimya'
+export type DersId = 'turkce' | 'matematik' | 'cografya' | 'tarih' | 'biyoloji' | 'kimya' | 'din'
 /*
   Renk ayrı bir alanda tutulmuyor: ders kimliği konu haritasının ders
   kimliğiyle aynı ve renk oradan okunuyor (`--konu-<ders>-*`, `globals.css`).
@@ -76,6 +76,7 @@ export const DERSLER: DersTanimi[] = [
     aciklama: 'Periyodik tablo, formül, tepkime',
     ikon: '🧪',
   },
+  { id: 'din', ad: 'Din Kültürü', aciklama: '9 ve 10. sınıf kavramları', ikon: '📘' },
 ]
 
 /**
@@ -396,6 +397,22 @@ export const OYUNLAR: OyunTanimi[] = [
     kisaAciklama: 'Denklemin türünü bul',
     ikon: '🔥',
     ozet: `Denklemi okur, türünü dört şıktan seçersin: yanma, sentez, analiz, asit-baz, çökelme, yer değiştirme ya da redoks. Bir denklem birden çok türe girebilir; şıklarda yalnızca biri durur.`,
+  },
+  {
+    id: 'din-dokuz',
+    ders: 'din',
+    ad: '9. Sınıf Din Kültürü',
+    kisaAciklama: '9. sınıf kavramlarını tanımlarıyla eşleştir',
+    ikon: '📚',
+    ozet: 'Üç kavramı beş tanımla eşleştir. İki tanım açıkta kalır; yeni tahtalarda 9. sınıfın beş ünitesinden kavramlar gelir.',
+  },
+  {
+    id: 'din-on',
+    ders: 'din',
+    ad: '10. Sınıf Din Kültürü',
+    kisaAciklama: '10. sınıf kavramlarını tanımlarıyla eşleştir',
+    ikon: '📚',
+    ozet: 'Üç kavramı beş tanımla eşleştir. İki tanım açıkta kalır; yeni tahtalarda 10. sınıfın beş ünitesinden kavramlar gelir.',
   },
 ]
 

@@ -73,10 +73,11 @@ const BOS_SECIM: Secim = { kavram: null, tanim: null }
 function bankaEsleri(
   kayitlar: readonly BankaKaydi[],
   havuz: readonly KavramEsi[] = KAVRAM_HAVUZU,
+  oyunId: 'kavram' | 'din-dokuz' | 'din-on' = 'kavram',
 ): KavramEsi[] {
   const esler: KavramEsi[] = []
   for (const kayit of kayitlar) {
-    if (kayit.soru.oyun !== 'kavram') continue
+    if (kayit.soru.oyun !== oyunId || !('kavram' in kayit.soru)) continue
     const aranan = kayit.soru.kavram
     const es = havuz.find((h) => h.kavram === aranan)
     if (es) esler.push(es)
@@ -148,7 +149,11 @@ export function KavramOyunuEkrani({
   onCik,
   bildir,
   gorulenler = [],
+  oyunId = 'kavram',
+  havuz = KAVRAM_HAVUZU,
 }: {
+  oyunId?: 'kavram' | 'din-dokuz' | 'din-on'
+  havuz?: readonly KavramEsi[]
   istatistik: OyunIstatistigi
   sesAcik: boolean
   /** Boş değilse tahtalar önce bu sorulardan kurulur (Oyun Bankası turu). */
@@ -165,7 +170,8 @@ export function KavramOyunuEkrani({
   bildir: BildirimKolu
   gorulenler?: readonly string[]
 }) {
-  const oyun = oyunBul('kavram')
+  const oyun = oyunBul(oyunId)
+  const renk: EslestirmeRengi = oyunId === 'kavram' ? RENK : { kenar: 'border-konu-din-koyu', zemin: 'bg-konu-din', yazi: 'text-konu-din-koyu' }
 
   const [asama, setAsama] = useState<Asama>('tanitim')
   const [yardimAcik, setYardimAcik] = useState(false)
@@ -206,7 +212,7 @@ export function KavramOyunuEkrani({
     null,
   )
 
-  const bankaHavuzu = useMemo(() => bankaEsleri(bankaSorulari), [bankaSorulari])
+  const bankaHavuzu = useMemo(() => bankaEsleri(bankaSorulari, havuz, oyunId), [bankaSorulari, havuz, oyunId])
   const bankaTuru = bankaHavuzu.length > 0
   // Seçilen mod (tanıtımın ayar adımı); banka turu seçimi dinlemiyor.
   const gecerliMod = useEtkinMod(bankaTuru)
@@ -234,15 +240,15 @@ export function KavramOyunuEkrani({
    */
   const sonrakiTahta = useCallback(
     () => {
-      if (bankaTuru) return bankaTahtasiHazirla(bankaHavuzu, kullanilanRef.current)
+      if (bankaTuru) return bankaTahtasiHazirla(bankaHavuzu, kullanilanRef.current, havuz)
       const seviye = zorlukRef.current
-      const suzulmus = zorluktaSuz(KAVRAM_HAVUZU, seviye)
+      const suzulmus = zorluktaSuz(havuz, seviye)
       return (
-        tahtaHazirla(kullanilanRef.current, suzulmus, Math.random, KAVRAM_HAVUZU, gorulenler) ??
-        tahtaHazirla(kullanilanRef.current, KAVRAM_HAVUZU, Math.random, KAVRAM_HAVUZU, gorulenler)
+        tahtaHazirla(kullanilanRef.current, suzulmus, Math.random, havuz, gorulenler, oyunId) ??
+        tahtaHazirla(kullanilanRef.current, havuz, Math.random, havuz, gorulenler, oyunId)
       )
     },
-    [bankaHavuzu, bankaTuru, gorulenler, zorlukRef],
+    [bankaHavuzu, bankaTuru, gorulenler, zorlukRef, havuz, oyunId],
   )
 
   const turBaslat = useCallback(() => {
@@ -285,14 +291,14 @@ export function KavramOyunuEkrani({
       onTurBitti(
         ozet,
         verilenler.map((cevap) => ({
-          soru: kavramdanBanka(cevap.soru),
+          soru: kavramdanBanka(cevap.soru, oyunId),
           dogruMu: cevap.dogruMu,
         })),
         Math.round((Date.now() - turBasladiRef.current) / 1000),
         yarim,
       )
     },
-    [bankaTuru, gecerliMod, istatistik, onTurBitti, sesAcik],
+    [bankaTuru, gecerliMod, istatistik, onTurBitti, sesAcik, oyunId],
   )
 
   // Havuz tükenip yeni tahta kurulamazsa tur süre dolmadan biter.
@@ -382,7 +388,7 @@ export function KavramOyunuEkrani({
     yanlisSayisi: cevaplar.filter((c) => !c.dogruMu).length,
     onTurBitti: turSuresiDoldu,
     aktif: asama === 'oynaniyor' && !duraklatilan && !tahtaBekliyor && tahta !== null,
-    sure: soruSuresi('kavram'),
+    sure: soruSuresi(oyunId),
     anahtar: tahtaSayisi,
     onBitti: sureDoldu,
   })
@@ -472,7 +478,7 @@ export function KavramOyunuEkrani({
   return (
     <>
       <OyunKabugu
-        oyunId="kavram"
+        oyunId={oyunId}
         baslik={oyun.ad}
         sayac={
           asama === 'bitti'
@@ -494,6 +500,7 @@ export function KavramOyunuEkrani({
       >
         {asama === 'bitti' && sonuc ? (
           <SonucGorunumu
+            oyunId={oyunId}
             sonuc={sonuc}
             girdiler={yanlisGirdileri}
             rekor={turBasiRekor.current}
@@ -510,7 +517,7 @@ export function KavramOyunuEkrani({
             <div className="flex flex-1 flex-col gap-2 pb-1">
               {/* Tahtanın konusu: çeldiriciler de aynı konudan geldiği için
                   bunu söylemek oyuncuya haksız bir sürpriz yaşatmıyor. */}
-              <p className="mt-2.5 flex flex-none items-center justify-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wide text-konu-tarih-koyu">
+              <p className={cn("mt-2.5 flex flex-none items-center justify-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wide", renk.yazi)}>
                 <Compass size={13} aria-hidden />
                 {tahta.konu ? KAVRAM_KONU_ADI[tahta.konu] : 'Karışık konu'}
               </p>
@@ -528,7 +535,7 @@ export function KavramOyunuEkrani({
                           hatali: yanlisCift?.kavram === kavram,
                           secili: secim.kavram === kavram,
                         })}
-                        renk={RENK}
+                        renk={renk}
                         onSec={() => kavramSec(kavram)}
                         className="min-h-[50px] justify-center px-1.5 text-center text-[12px]"
                       >
@@ -559,7 +566,7 @@ export function KavramOyunuEkrani({
                             hatali: yanlisCift?.tanim === tanim,
                             secili: secim.tanim === tanim,
                           })}
-                          renk={RENK}
+                          renk={renk}
                           onSec={() => tanimSec(tanim)}
                           className={cn(
                             'min-h-[52px] items-start py-2 text-left text-[11.5px] font-bold leading-[1.35]',
@@ -599,6 +606,7 @@ export function KavramOyunuEkrani({
 }
 
 function SonucGorunumu({
+  oyunId,
   sonuc,
   girdiler,
   rekor,
@@ -609,6 +617,7 @@ function SonucGorunumu({
   onCik,
   bildir,
 }: {
+  oyunId: 'kavram' | 'din-dokuz' | 'din-on'
   sonuc: { ozet: TurOzeti<KavramEsi>; yeniRekor: boolean }
   /** Yanlışlarla aynı sıradaki tanım seçimleri. */
   girdiler: string[]
@@ -626,7 +635,7 @@ function SonucGorunumu({
 
   return (
     <TurSonu
-      oyunId="kavram"
+      oyunId={oyunId}
       dogru={ozet.dogru}
       yanlis={ozet.yanlis}
       enIyiSeri={ozet.enIyiSeri}
@@ -650,8 +659,8 @@ function SonucGorunumu({
           {gorunen.map((es, sira) => (
             <YanlisKarti
               key={`${es.kavram}-${sira}`}
-              oyunId="kavram"
-              soru={kavramdanBanka(es)}
+              oyunId={oyunId}
+              soru={kavramdanBanka(es, oyunId)}
               bildir={bildir}
             >
               <b className="block font-display text-[13.5px] font-extrabold leading-tight">

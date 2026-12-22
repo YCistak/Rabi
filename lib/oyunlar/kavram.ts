@@ -62,6 +62,7 @@ export function tahtaHazirla(
    */
   celdiriciHavuzu: readonly KavramEsi[] = havuz,
   gorulenler: readonly string[] = [],
+  oyun: 'kavram' | 'din-dokuz' | 'din-on' = 'kavram',
 ): KavramTahtasi | null {
   const kalan = havuz.filter((e) => !kullanilan.has(e.kavram))
   if (kalan.length < KAVRAM_SAYISI || celdiriciHavuzu.length < TANIM_SAYISI) return null
@@ -85,7 +86,7 @@ export function tahtaHazirla(
   // tamamı görülmemiş kavramlardan kurulabilen konular varsa seçim onlardan.
   const gorulen = new Set(gorulenler)
   const taze = uygunKonular.filter(
-    ([, esler]) => esler.filter((e) => !gorulen.has(`kavram:${e.kavram}`)).length >= KAVRAM_SAYISI,
+    ([, esler]) => esler.filter((e) => !gorulen.has(`${oyun}:${e.kavram}`)).length >= KAVRAM_SAYISI,
   )
 
   const [konu, kaynak] =
@@ -93,7 +94,7 @@ export function tahtaHazirla(
       ? sec(taze.length > 0 ? taze : uygunKonular, rastgele)
       : ([null, kalan] as [null, KavramEsi[]])
 
-  const esler = yakinlariSonaAt(karistir(kaynak, rastgele), gorulenler, (e) => `kavram:${e.kavram}`).slice(0, KAVRAM_SAYISI)
+  const esler = yakinlariSonaAt(karistir(kaynak, rastgele), gorulenler, (e) => `${oyun}:${e.kavram}`).slice(0, KAVRAM_SAYISI)
   if (esler.length < KAVRAM_SAYISI) return null
 
   // Çeldiriciler: aynı konudan, tahtadaki üç kavramın dışından. Konu tek başına

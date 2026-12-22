@@ -489,6 +489,20 @@ export const OYUN_ORNEKLERI: Record<OyunId, OyunOrnegi[]> = {
     },
   ],
 
+  'din-dokuz': [
+    {
+      baslik: 'Kavram ve tanım',
+      kural: <>Kavramı anlamıyla eşleştir. İki tanım boşta kalır.</>,
+      gorunum: <Tahta ustBaslik="Kavramlar" altBaslik="Tanımlar" ust={['Tevhit', 'Dua']} alt={['Allah’a yönelip istemek', 'Allah’ın birliği']} />,
+    },
+  ],
+  'din-on': [
+    {
+      baslik: 'Kavram ve tanım',
+      kural: <>Kavramı anlamıyla eşleştir. İki tanım boşta kalır.</>,
+      gorunum: <Tahta ustBaslik="Kavramlar" altBaslik="Tanımlar" ust={['Liyakat', 'Emanet']} alt={['Korunmak üzere verilen şey', 'Göreve uygun yeterlilik']} />,
+    },
+  ],
   kavram: [
     {
       baslik: 'Kavram eşleştirme',

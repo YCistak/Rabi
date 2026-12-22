@@ -1025,7 +1025,7 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       if (s.oyun === 'tepkime') return typeof s.denklem === 'string'
       if (s.oyun === 'antlasma')
         return typeof s.madde === 'string' && typeof s.antlasma === 'string'
-      if (s.oyun === 'kavram')
+      if (s.oyun === 'kavram' || s.oyun === 'din-dokuz' || s.oyun === 'din-on')
         return typeof s.kavram === 'string' && typeof s.tanim === 'string'
       if (s.oyun === 'anlatim')
         return (

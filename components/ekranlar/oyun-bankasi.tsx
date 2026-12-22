@@ -57,6 +57,7 @@ const DERS_AILESI: Record<DersId, { zemin: string; yazi: string }> = {
   tarih: { zemin: 'bg-konu-tarih', yazi: 'text-konu-tarih-koyu' },
   biyoloji: { zemin: 'bg-konu-biyoloji', yazi: 'text-konu-biyoloji-koyu' },
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu' },
+  din: { zemin: 'bg-konu-din', yazi: 'text-konu-din-koyu' },
 }
 
 const KISA_AD: Record<OyunId, string> = {
@@ -78,6 +79,8 @@ const KISA_AD: Record<OyunId, string> = {
   izohips: 'İzohips',
   antlasma: 'Antlaşma',
   kavram: 'Kavram',
+  'din-dokuz': 'Din 9',
+  'din-on': 'Din 10',
   anlatim: 'Anlatım',
   koklu: 'Köklü Sayı',
   ortak: 'Ortak Özellik',

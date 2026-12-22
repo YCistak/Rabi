@@ -91,6 +91,8 @@ export const SORU_SURESI: Record<OyunId, number> = {
   izohips: 22,
   antlasma: 45,
   kavram: 35,
+  'din-dokuz': 45,
+  'din-on': 45,
   // Anlatım bozukluğunda önce cümleyi okumak, sonra sebebi seçmek gerekiyor;
   // şıklar da kısa değil. Öge sorusundan iki saniye fazla.
   anlatim: 30,

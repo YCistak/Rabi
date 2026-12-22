@@ -73,6 +73,13 @@ const DERS_AILESI: Record<
     kenar: 'border-l-konu-biyoloji-koyu',
     degisken: 'var(--konu-biyoloji-koyu)',
   },
+  din: {
+    zemin: 'bg-konu-din',
+    yazi: 'text-konu-din-koyu',
+    dolgu: 'bg-konu-din-dolgu',
+    kenar: 'border-l-konu-din-koyu',
+    degisken: 'var(--konu-din-koyu)',
+  },
   kimya: {
     zemin: 'bg-konu-kimya',
     yazi: 'text-konu-kimya-koyu',

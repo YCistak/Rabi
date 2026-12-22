@@ -24,6 +24,8 @@ export type KavramKonusu =
   | 'osmanli-kurum'
   | 'degisim'
   | 'inkilap'
+  | 'din9-1' | 'din9-2' | 'din9-3' | 'din9-4' | 'din9-5'
+  | 'din10-1' | 'din10-2' | 'din10-3' | 'din10-4' | 'din10-5'
 
 export type KavramEsi = {
   kavram: string
@@ -40,6 +42,16 @@ export const KAVRAM_KONU_ADI: Record<KavramKonusu, string> = {
   'osmanli-kurum': 'Osmanlı devlet düzeni',
   degisim: 'Yenileşme dönemi',
   inkilap: 'Millî Mücadele ve Cumhuriyet',
+  'din9-1': 'Allah-İnsan İlişkisi',
+  'din9-2': 'İslam’da İnanç Esasları',
+  'din9-3': 'İslam’da İbadetler',
+  'din9-4': 'İslam’da Ahlak İlkeleri',
+  'din9-5': 'Kur’an’a Göre Hz. Muhammed',
+  'din10-1': 'İslam’da Varlık ve Bilgi',
+  'din10-2': 'Allah’ı Tanımak',
+  'din10-3': 'İslam’ın Evrensel Mesajları',
+  'din10-4': 'Din, Çevre ve Teknoloji',
+  'din10-5': 'İtikadi, Siyasi ve Fıkhi Yorumlar',
 }
 
 /**
