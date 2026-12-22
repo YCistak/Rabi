@@ -7,7 +7,7 @@ import {
   type RulesTestContext,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, writeBatch } from 'firebase/firestore'
+import { Timestamp, collection, collectionGroup, limit, orderBy, query, where, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, addDoc, updateDoc, writeBatch } from 'firebase/firestore'
 
 /**
  * Faz 2 (arkadaş, kullanıcı adı, özet, engel, şikâyet) kural testleri.
@@ -145,6 +145,82 @@ describe('kullanıcı adı: benzersizlik ve biçim', () => {
     await assertSucceeds(getDoc(doc(hesap('B').firestore(), 'kodlar', KOD_A)))
     await assertFails(getDocs(collection(hesap('B').firestore(), 'kodlar')))
     await assertFails(getDoc(doc(hesap('B', false).firestore(), 'kodlar', KOD_A)))
+  })
+})
+
+describe('kod kartı: ad ve resim', () => {
+  const kodRef = (c: RulesTestContext, kod = KOD_A) => doc(c.firestore(), 'kodlar', kod)
+  /** Yeni istemcinin ad değişikliği; `kartAdi` yoksa eski istemci. */
+  function adDegistir(c: RulesTestContext, kartAdi?: string) {
+    const db = c.firestore()
+    const b = writeBatch(db)
+    b.set(doc(db, 'kullanici_adlari', 'ayse2'), { uid: 'A', olusturma: serverTimestamp() })
+    b.delete(doc(db, 'kullanici_adlari', 'ayse'))
+    b.set(doc(db, 'kullanicilar', 'A'), { kullanici_adi: 'ayse2', kod: KOD_A, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+    if (kartAdi) b.update(doc(db, 'kodlar', KOD_A), { ad: kartAdi })
+    return b.commit()
+  }
+  beforeEach(async () => {
+    await tohumla('A', 'ayse', KOD_A)
+    await tohumla('B', 'berk', KOD_B)
+  })
+
+  it('profil açılırken kart yazılır; başkasının adıyla açılamaz', async () => {
+    const kur = (ad: string) => {
+      const db = hesap('C').firestore()
+      const b = writeBatch(db)
+      b.set(doc(db, 'kullanici_adlari', 'can'), { uid: 'C', olusturma: serverTimestamp() })
+      b.set(doc(db, 'kodlar', KOD_C), { uid: 'C', olusturma: serverTimestamp(), ad, resim: 'rabi-07' })
+      b.set(doc(db, 'kullanicilar', 'C'), { kullanici_adi: 'can', kod: KOD_C, ad_degisim: serverTimestamp(), sema_surumu: 1 })
+      return b.commit()
+    }
+    await assertFails(kur('berk'))
+    await assertSucceeds(kur('can'))
+  })
+
+  it('sahibi eski kodunu tamamlar, resmini değiştirir ve kaldırır; başkası okur', async () => {
+    const c = hesap('A')
+    await assertSucceeds(updateDoc(kodRef(c), { ad: 'ayse', resim: 'rabi-07' }))
+    await assertSucceeds(updateDoc(kodRef(c), { resim: 'rabi-03' }))
+    await assertSucceeds(updateDoc(kodRef(c), { resim: deleteField() }))
+    await assertSucceeds(getDoc(kodRef(hesap('B'))))
+  })
+
+  it.each([
+    ['başkasının adı', { ad: 'berk' }],
+    ['uydurma ad', { ad: 'rabi_destek' }],
+    ['ad metin değil', { ad: 5 }],
+    ['resim adresi', { ad: 'ayse', resim: 'https://x/a.png' }],
+    ['fazla alan', { ad: 'ayse', not: 'x' }],
+    ['başka hesaba devir', { uid: 'B' }],
+    ['olusturma değişimi', { olusturma: serverTimestamp() }],
+  ])('sahibi de yazamaz: %s', async (_ad, v) => {
+    await assertFails(updateDoc(kodRef(hesap('A')), v as never))
+  })
+
+  it('başkasının kodu değiştirilemez, silinemez', async () => {
+    await assertFails(updateDoc(kodRef(hesap('B')), { ad: 'berk' }))
+    await assertFails(updateDoc(kodRef(hesap('B')), { ad: 'ayse' }))
+    await assertFails(setDoc(kodRef(hesap('B')), { uid: 'B', olusturma: serverTimestamp(), ad: 'berk' }))
+    await assertFails(deleteDoc(kodRef(hesap('B'))))
+    await assertFails(updateDoc(kodRef(hesap('A', false)), { ad: 'ayse' }))
+  })
+
+  it('ad değişince kart aynı yazımda güncellenir; eski ad yazılamaz', async () => {
+    await assertFails(adDegistir(hesap('A'), 'ayse'))
+    await assertSucceeds(adDegistir(hesap('A'), 'ayse2'))
+  })
+
+  it('eski istemci kartı bilmeden ad değiştirir, sonra yeni istemci düzeltir', async () => {
+    await assertSucceeds(updateDoc(kodRef(hesap('A')), { ad: 'ayse' }))
+    await assertSucceeds(adDegistir(hesap('A')))
+    await assertSucceeds(updateDoc(kodRef(hesap('A')), { ad: 'ayse2' }))
+  })
+
+  it('askıdaki hesabın kartını yalnız kendisi okur', async () => {
+    await ortam.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'kullanicilar', 'A', 'moderasyon', 'durum'), { askida: true }))
+    await assertFails(getDoc(kodRef(hesap('B'))))
+    await assertSucceeds(getDoc(kodRef(hesap('A'))))
   })
 })
 
@@ -713,3 +789,67 @@ function updateProfil(c: RulesTestContext, uid: string, alanlar: Record<string, 
   b.update(doc(c.firestore(), 'kullanicilar', uid), alanlar as Record<string, never>)
   return b.commit()
 }
+
+// --- Profil kartı ve arkadaş bazında gizleme ---------------------------------------
+
+const kartRef = (c: RulesTestContext, uid: string) => doc(c.firestore(), 'kartlar', uid)
+const kart = { resim: 'rabi-07', rozetler: ['seri-3', 'seri-7'] }
+
+describe('profil kartı', () => {
+  it('sahibi yazar; arkadaş okur, yabancı okuyamaz, kimse listeleyemez', async () => {
+    await arkadasYap()
+    await tohumla('C', 'cem', KOD_C)
+    await assertSucceeds(setDoc(kartRef(hesap('A'), 'A'), kart))
+    await assertSucceeds(setDoc(kartRef(hesap('A'), 'A'), { rozetler: [] }))
+    await assertSucceeds(getDoc(kartRef(hesap('B'), 'A')))
+    await assertFails(getDoc(kartRef(hesap('C'), 'A')))
+    await assertFails(getDocs(collection(hesap('B').firestore(), 'kartlar')))
+    await assertFails(setDoc(kartRef(hesap('B'), 'A'), kart))
+    await assertFails(deleteDoc(kartRef(hesap('B'), 'A')))
+    await assertSucceeds(deleteDoc(kartRef(hesap('A'), 'A')))
+  })
+
+  it('istek alan gönderenin kartını okur; gönderen alıcınınkini okuyamaz', async () => {
+    await ikiProfil()
+    await assertSucceeds(istekGonder(hesap('B'), 'A', 'B', 'berk'))
+    await assertSucceeds(getDoc(kartRef(hesap('A'), 'B')))
+    await assertFails(getDoc(kartRef(hesap('B'), 'A')))
+  })
+
+  it.each([
+    ['dört rozet', { rozetler: ['a', 'b', 'c', 'd'] }],
+    ['serbest metin', { rozetler: ['Merhaba dünya'] }],
+    ['üçüncüsü bozuk', { rozetler: ['a', 'b', 3] }],
+    ['URL resim', { resim: 'https://x/y.png', rozetler: [] }],
+    ['fazla alan', { rozetler: [], not: 'x' }],
+    ['rozetsiz', { resim: 'rabi-07' }],
+  ])('geçersiz kart reddedilir: %s', async (_ad, v) => {
+    await ikiProfil()
+    await assertFails(setDoc(kartRef(hesap('A'), 'A'), v))
+  })
+})
+
+describe('çalışmayı bir arkadaştan gizleme', () => {
+  it('gizlenince o arkadaş özeti okuyamaz ama kartı okur; geri açılınca okur', async () => {
+    await arkadasYap()
+    const a = hesap('A')
+    const b = hesap('B')
+    await assertSucceeds(setDoc(ozetRef(a, 'A'), ozet()))
+    await assertSucceeds(setDoc(kartRef(a, 'A'), kart))
+    await assertSucceeds(getDoc(ozetRef(b, 'A')))
+    await assertSucceeds(updateDoc(bagRef(a, 'A', 'B'), { gizli: true }))
+    await assertFails(getDoc(ozetRef(b, 'A')))
+    await assertSucceeds(getDoc(kartRef(b, 'A')))
+    await assertSucceeds(getDoc(ozetRef(a, 'A')))
+    await assertSucceeds(updateDoc(bagRef(a, 'A', 'B'), { gizli: false }))
+    await assertSucceeds(getDoc(ozetRef(b, 'A')))
+  })
+
+  it('gizlenen arkadaş bunu kendisi açamaz; bağın başka alanı değişmez', async () => {
+    await arkadasYap()
+    await assertSucceeds(updateDoc(bagRef(hesap('A'), 'A', 'B'), { gizli: true }))
+    await assertFails(updateDoc(bagRef(hesap('B'), 'A', 'B'), { gizli: false }))
+    await assertFails(updateDoc(bagRef(hesap('A'), 'A', 'B'), { ad: 'baska' }))
+    await assertFails(updateDoc(bagRef(hesap('A'), 'A', 'B'), { gizli: 'evet' }))
+  })
+})

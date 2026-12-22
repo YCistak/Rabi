@@ -2,7 +2,7 @@
 
 Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md](../../AGENTS.md).
 
-## Ağa çıkan istisnalar (beş + bayrakla kapalı altıncı)
+## Ağa çıkan istisnalar (beş + bayrakla kapalı altıncı ve yedinci)
 
 **1. Hatalı soru bildirimi ve öneri/hata bildirimi.** Soru havuzları elle yazıldı;
 hataları öğrenmenin başka yolu yok.
@@ -159,6 +159,22 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   izin istenmez, Pomodoro'nun bildirim izni varsa alınır. Adres verilmeden önce gizlilik
   metinleri (cihaz jetonu, Cloudflare) ve App Privacy / Data Safety (Device ID) güncellenir.
   Kurulum: `Ai_Output/rabi/planlar/2026-12-11/ortak-tur-bildirim-kurulum.md`.
+  **Moderasyon** (sözleşme §6; `lib/bulut/moderasyon*.ts`, `components/moderasyon-katmani.tsx`):
+  ayrı yönetim paneli yok; yönetici Firebase konsolunda `kullanicilar/{uid}/moderasyon/durum`
+  belgesine alan yazar (`uyari` + `uyari_tarihi`, `ad_degistir_tarihi`, `askida` + `askida_nedeni`).
+  Kullanıcı belgeyi yalnız OKUR (açılışta bir kez, 30 dk üstü aradan dönünce yenilenir); Rules
+  istemciye yazma/silme vermez. İstemci yönetici alanını silemez: zorunlu ad değişimi
+  "profildeki `ad_degisim` < `ad_degistir_tarihi`" ile hesaplanır, yeni ad seçilince kendiliğinden
+  biter; bu durumda Rules 7 günlük ad bekleme süresini aramaz. Askıda ya da ad değişimi
+  beklerken Rules istek, arkadaşlık kabulü, haftalık özet (yazma ve arkadaşça okuma) ve oda
+  daveti yazımını reddeder; istemci arkadaş katmanını kurmaz, özet yayınlamaz, odaya girmez.
+  Çevrimdışı özellikler, kendi bulut yedeği, çıkış ve hesap silme açık kalır; hesap silinince
+  moderasyon belgesi (istemci silemez) yetim kalır, konsoldan temizlenir. Arkadaşlık isteği
+  bildiriminin cihaz jetonu askı okunduktan sonra yazılır, engelli hesapta silinir. **Sınır:** Realtime
+  Database kuralı Firestore'a bakamaz; askıdaki hesabın RTDB'de kendi odasını kurması kuralla
+  engellenmez (davet yolu kapalı olduğu için odaya kimse çağrılamaz). Yeni moderasyon alanı
+  eklenirse `lib/bulut/sozlesme/moderasyon.ts` ve `firestore.rules` birlikte değişir.
+  Bayrak kapalıyken hiçbiri çalışmaz. Yönetici kılavuzu: `Ai_Output/rabi/belgeler/2026-12-14/moderasyon-kullanimi.md`.
   **Arkadaşlık isteği anlık bildirimi** (aynı bayrak/adres; `lib/bulut/arkadas/istek-anlik.ts`):
   profili olan, doğrulanmış hesapta bildirim izni varsa FCM jetonu `cihazJetonlari/{uid}`
   (RTDB, REST; istemciler okuyamaz) yoluna yazılır, değişmedikçe yeniden yazılmaz, çıkışta
@@ -166,9 +182,29 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   uid'i + kimlik jetonu gider; Worker istek belgesini gönderenin jetonuyla okur, 10 dk'dan
   eskiyse göndermez, "@ad seni arkadaş olarak eklemek istiyor" iletir. Gizlilik metni ve
   beyanlar oda bildirimiyle aynı maddede (cihaz jetonu) güncellenir.
+  **Profil kartı** (`kartlar/{uid}`, 2026-12-22): resim kimliği ve en çok üç rozet kimliği. Yalnız
+  arkadaş ve o kişiden istek almış hesap okur; özet gizlense de görünür. Hesapla birlikte silinir.
+  Gizlilik metnine eklenecek.
   **Arkadaş listesi ve haftalık özet dinleyicileri** (`firebase/arkadas-dinle.ts`): yalnız
   Arkadaşlar/Sayfam açıkken; liste + bu haftanın özet belgeleri (arkadaş sayısı + 1).
   Özet yerel veri değişince ~20 sn içinde, en sık dakikada bir yazılır (`arkadas/yayin-plani.ts`).
+
+**7. Davet linki sayısı (link sitesi, Cloudflare).** Bayrakla kapalı (`NEXT_PUBLIC_BULUT_ACIK`).
+- Uygulamanın tek isteği `GET <site>/sayi/<davet kodu>` (`lib/davet-sayisi.ts`): yalnız davet
+  kodu gider, hesap bilgisi gitmez. Sayfam ya da Başarımlar açılınca, en çok on dakikada bir;
+  link hiç paylaşılmadıysa ve çevrimdışında istek yok, hata sessiz.
+- Davet kodu cihazda üretilir (`lib/davet-linki.ts`, 10 karakter), `Ayarlar.davetKodu`nda durur ve
+  yedekle taşınır. Arkadaş kodundan türetilmez: link, hesabı ele vermez.
+- Site `sunucu/davet-sitesi`: D1'de yalnız kod, sayı (en çok 100) ve son gün. Tarayıcıya yalnız
+  "bu link burada sayıldı" çerezi. **IP, cihaz bilgisi, parmak izi, analitik eklenmez.** GET
+  saymaz (mesaj uygulamalarının link önizlemesi); CORS yalnız uygulamanın kökenlerine açık.
+- İki link: `/d/<davet kodu>` sayılır, `/a/<arkadaş kodu>` istek kartını açar ve sayılmaz. Uygulama
+  yüklüyse ikisi de uygulamayı açar (`/d/` ek ekran açmaz). Linke dokunmak kendiliğinden istek
+  göndermez; kart `components/arkadas-linki-karti.tsx`.
+- Kart arkadaşın **kullanıcı adını ve profil resmini** gösterir: kodu (linki) bilen her doğrulanmış
+  hesap bu ikisini okur, başka profil bilgisi okumaz. Ad linkin içine yazılmaz, siteye de gitmez.
+- Adresi açan olaylar yalnız `lib/uygulama-linki.ts`ten dinlenir: iOS soğuk açılıştaki adresi ilk
+  `appUrlOpen` dinleyicisine verir, ikinci dinleyici onu kaçırır.
 
 ## Yasal metinler
 

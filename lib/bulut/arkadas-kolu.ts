@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ArkadasKaydi, EngelKaydi, GelenIstek, HaftalikOzet, Profil } from './arayuzler/arkadas'
+import type { ArkadasKaydi, EngelKaydi, GelenIstek, HaftalikOzet, Profil, ProfilKarti } from './arayuzler/arkadas'
 import type { Sonuc } from './hata'
 import type { KimlikKolu } from './kimlik-kolu'
 import { arkadasServisiAl, arkadaslariDinle, ozetleriDinle } from './kablolama'
@@ -23,10 +23,11 @@ import type { ArkadasOnbellegi } from './arkadas/onbellek'
 import { ozetiYayinla } from './arkadas/yayinci'
 import { yerelOzetVerisiniOku } from './arkadas/yerel-veri'
 import type { SikayetSebebi } from './sozlesme/arkadas-yollar'
+import { adSecildiIsaretle, moderasyonuAl, useModerasyon } from './moderasyon'
 import { yerelProfilIpucu } from './yerel-profil'
 import { bugun } from '../utils'
 import { resimleriIsle } from '../profil-resmi-onbellek'
-import { sosyalSayaciHesapla, sosyalSayaciYaz } from '../sosyal-sayac'
+import { arkadasSayisiniYaz } from '../sosyal-sayac'
 
 export type HaftaSecimi = 'bu' | 'gecen'
 export type ArkadasBilgisi = { tur: 'bilgi' | 'hata'; metin: string }
@@ -45,6 +46,8 @@ export type ArkadasKolu = {
   ozetsiz: ArkadasKaydi[]
   /** uid → o haftanın özeti (kart için). */
   ozetler: Map<string, HaftalikOzet>
+  /** uid → profil kartı (rozet vitrini); arkadaşlar ve istek gönderenler. */
+  kartlar: Map<string, ProfilKarti>
   hafta: HaftaSecimi
   metrik: Metrik
   yukleniyor: boolean
@@ -63,6 +66,8 @@ export type ArkadasKolu = {
   engelleriYukle: () => Promise<void>
   engeliKaldir: (uid: string) => Promise<void>
   sikayetEt: (uid: string, sebep: SikayetSebebi) => Promise<void>
+  /** Çalışmamı (haftalık özet) bu arkadaşımdan gizle / yeniden göster. */
+  calismamiGizle: (uid: string, gizli: boolean) => Promise<void>
 }
 
 /** Rules `dogrulanmis()` ile aynı koşul. */
@@ -72,9 +77,21 @@ export function arkadasVerilebilirMi(kimlik: Pick<KimlikKolu, 'kullanici' | 'epo
 
 /** Kullanıcı adını yazar ve yerel profil ipucunu günceller. */
 async function adiKaydet(s: ArkadasOnbellegi, uid: string, ad: string): Promise<Sonuc<Profil>> {
-  const r = await s.kullaniciAdiKoy(ad)
-  if (r.tamam) yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
+  const r = await s.kullaniciAdiKoy(ad, moderasyonuAl().adDegistirmeZorunlu)
+  if (r.tamam) {
+    yerelProfilIpucu.yaz(uid, r.deger.kullaniciAdi)
+    // Zorunlu ad değişimi biter: çevrimiçi özellikler yeniden açılır.
+    adSecildiIsaretle(r.deger.adDegisim)
+  }
   return r
+}
+
+/**
+ * Özetten öğrenilen resimler. Resimsiz özet bilinen resmi SİLMEZ: resmin
+ * kaldırıldığını profil kartı söyler, özet resimsiz yazılmış olabilir.
+ */
+function ozetResimleri(ozetler: readonly HaftalikOzet[], uid: string) {
+  return ozetler.filter((o) => o.uid !== uid && o.resim !== undefined).map((o) => [o.uid, o.resim] as const)
 }
 
 export type KullaniciAdiKolu = {
@@ -141,7 +158,10 @@ export function useKullaniciAdi(kimlik: KimlikKolu): KullaniciAdiKolu {
 export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const uid = kimlik.kullanici?.uid ?? null
   const dogrulandi = arkadasVerilebilirMi(kimlik)
-  const aktif = Boolean(uid && dogrulandi)
+  // Askıdaki ya da yeni ad seçmesi istenen hesapta arkadaş katmanı hiç kurulmaz
+  // (okuma yok, özet yayını yok); Rules ayrıca engeller.
+  const moderasyon = useModerasyon()
+  const aktif = Boolean(uid && dogrulandi && !moderasyon.cevrimiciEngelli)
 
   const servis = useRef<ArkadasOnbellegi | null>(null)
   const [kullanilabilir, setKullanilabilir] = useState(false)
@@ -150,6 +170,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   const [istekler, setIstekler] = useState<GelenIstek[]>([])
   const [engellenenler, setEngellenenler] = useState<EngelKaydi[]>([])
   const [ozetListesi, setOzetListesi] = useState<HaftalikOzet[]>([])
+  const [kartlar, setKartlar] = useState<Map<string, ProfilKarti>>(new Map())
   const [hafta, setHafta] = useState<HaftaSecimi>('bu')
   const [metrik, setMetrik] = useState<Metrik>('soru')
   const [yukleniyor, setYukleniyor] = useState(false)
@@ -161,6 +182,8 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
    */
   const canli = useRef(false)
   const ozetHaritasi = useRef(new Map<string, HaftalikOzet>())
+  /** İlk yüklemesi yapılan `uid:ad` (aynı profil için bir kez). */
+  const ilkYukleme = useRef<string | null>(null)
   /** Özete giren yerel kayıt değişince artar: kendi satırım yeniden hesaplansın. */
   const [yerelSurum, setYerelSurum] = useState(0)
 
@@ -181,17 +204,33 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       const l = await s.arkadaslar(zorla)
       if (hata(l)) return
       setArkadaslar(l.deger)
-      sosyalSayaciYaz(sosyalSayaciHesapla(l.deger))
+      arkadasSayisiniYaz(l.deger.length)
       const o = await s.siralamaOku(haftaKodunuAl(h), [uid, ...l.deger.map((a) => a.uid)], zorla)
       if (hata(o)) return
       ozetHaritasi.current = new Map(o.deger.map((x) => [x.uid, x]))
       setOzetListesi(o.deger)
       // Arkadaşların resimleri: bildirim kartı, oda halkası gibi özeti
       // okumayan yerler de bilsin. Geçen haftanın özeti eski resmi taşıyabilir.
-      if (h === 'bu') resimleriIsle(o.deger.filter((x) => x.uid !== uid).map((x) => [x.uid, x.resim] as const))
+      if (h === 'bu') resimleriIsle(ozetResimleri(o.deger, uid))
     },
     [uid, hata, haftaKodunuAl],
   )
+
+  // Profil kartları (resim, vitrin): liste ya da istekler değişince eksikler okunur.
+  const kartUidleri = uidAnahtari([...arkadaslar, ...istekler].map((x) => x.uid))
+  const kartlariYukle = async (zorla = false) => {
+    const s = servis.current
+    if (!s || !kartUidleri) return
+    const r = await s.kartlariOku(kartUidleri.split(','), zorla)
+    if (!r.tamam || servis.current !== s) return // Kart süs: hata gösterilmez, bilinen kalır.
+    setKartlar(r.deger)
+    resimleriIsle([...r.deger].map(([u, k]) => [u, k.resim] as const))
+  }
+  const kartlariYukleRef = useRef(kartlariYukle)
+  kartlariYukleRef.current = kartlariYukle
+  useEffect(() => {
+    if (kullanilabilir && profil) void kartlariYukleRef.current()
+  }, [kullanilabilir, profil, kartUidleri])
 
   const siralamayiYukleRef = useRef(siralamayiYukle)
   siralamayiYukleRef.current = siralamayiYukle
@@ -214,6 +253,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
         if (!canli.current || zorla) await siralamayiYukle(hafta, zorla)
         const g = await s.gelenIstekler()
         if (!hata(g)) setIstekler(g.deger)
+        if (zorla) await kartlariYukleRef.current(true)
       } finally {
         setYukleniyor(false)
       }
@@ -227,6 +267,14 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       servis.current = null
       setKullanilabilir(false)
       setProfil(undefined)
+      // Ekran açıkken askıya alınırsa (ya da çıkışta) eski liste ve istek rozeti
+      // kalmasın; engel kalkınca her şey yeniden yüklensin.
+      setArkadaslar([])
+      setIstekler([])
+      setOzetListesi([])
+      setKartlar(new Map())
+      ozetHaritasi.current = new Map()
+      ilkYukleme.current = null
       return
     }
     let iptal = false
@@ -269,8 +317,8 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       }
       servis.current?.listeyiYaz(l)
       setArkadaslar(l)
-      // Arkadaş ve davet başarımları (AppShell) çevrimdışıyken de son bilineni görsün.
-      sosyalSayaciYaz(sosyalSayaciHesapla(l))
+      // Arkadaş başarımları (AppShell) çevrimdışıyken de son bilineni görsün.
+      arkadasSayisiniYaz(l.length)
       setCanliListe(uidAnahtari(l.map((a) => a.uid)))
     })
       .then((b) => {
@@ -308,7 +356,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
       ozetHaritasi.current = ozetHaritasiniGuncelle(ozetHaritasi.current, u, o, gecerli)
       setOzetListesi([...ozetHaritasi.current.values()])
       // Özeti olmayan arkadaşın bilinen resmi silinmesin (eski davranış).
-      if (hafta === 'bu' && u !== uid && o) resimleriIsle([[u, o.resim]])
+      if (hafta === 'bu' && o) resimleriIsle(ozetResimleri([o], uid))
     })
       .then((b) => {
         if (!b) return
@@ -331,7 +379,6 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
   }, [kullanilabilir, uid])
 
   // Profil hazır olunca (ve hafta değişince) verileri yükle.
-  const ilkYukleme = useRef<string | null>(null)
   useEffect(() => {
     if (!kullanilabilir || !profil || !uid) return
     if (ilkYukleme.current === `${uid}:${profil.kullaniciAdi}`) return
@@ -451,6 +498,7 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     siralama,
     ozetsiz,
     ozetler,
+    kartlar,
     hafta,
     metrik,
     yukleniyor,
@@ -501,6 +549,14 @@ export function useArkadas(kimlik: KimlikKolu): ArkadasKolu {
     },
     sikayetEt: async (u, sebep) => {
       await islem((s) => s.sikayetEt(u, sebep), 'Şikâyetin alındı. Teşekkürler.')
+    },
+    calismamiGizle: async (u, gizli) => {
+      await islem(
+        (s) => s.calismamiGizle(u, gizli),
+        undefined,
+        // Canlıyken liste dinleyiciden düşer; değilken anahtar yine de hemen dönsün.
+        async () => setArkadaslar((l) => l.map((a) => (a.uid === u ? { ...a, gizli } : a))),
+      )
     },
   }
 }

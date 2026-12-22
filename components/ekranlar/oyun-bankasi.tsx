@@ -57,9 +57,11 @@ const DERS_AILESI: Record<DersId, { zemin: string; yazi: string }> = {
   tarih: { zemin: 'bg-konu-tarih', yazi: 'text-konu-tarih-koyu' },
   biyoloji: { zemin: 'bg-konu-biyoloji', yazi: 'text-konu-biyoloji-koyu' },
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu' },
+  ingilizce: { zemin: 'bg-konu-ingilizce', yazi: 'text-konu-ingilizce-koyu' },
 }
 
 const KISA_AD: Record<OyunId, string> = {
+  kelime: 'İngilizce',
   yazim: 'Yazım',
   noktalama: 'Noktalama',
   'cumle-turleri': 'Cümle Türleri',

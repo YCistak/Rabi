@@ -46,6 +46,7 @@ import { kartGirisi } from '@/components/ui'
 import type { BildirimKolu } from '@/components/hata-bildir'
 import { GenelTestSaglayici } from '@/components/genel-test-baglami'
 import { TurAyariSaglayici } from '@/components/tur-ayari-baglami'
+import { KelimeOyunuEkrani } from '@/components/ekranlar/oyun-kelime'
 import { YazimOyunuEkrani } from '@/components/ekranlar/oyun-yazim'
 import { SesOyunuEkrani } from '@/components/ekranlar/oyun-ses'
 import { OgeOyunuEkrani } from '@/components/ekranlar/oyun-oge'
@@ -99,6 +100,7 @@ const AILE: Record<DersId, Aile> = {
   tarih: { zemin: 'bg-konu-tarih', yazi: 'text-konu-tarih-koyu', ok: 'bg-konu-tarih-ok' },
   biyoloji: { zemin: 'bg-konu-biyoloji', yazi: 'text-konu-biyoloji-koyu', ok: 'bg-konu-biyoloji-ok' },
   kimya: { zemin: 'bg-konu-kimya', yazi: 'text-konu-kimya-koyu', ok: 'bg-konu-kimya-ok' },
+  ingilizce: { zemin: 'bg-konu-ingilizce', yazi: 'text-konu-ingilizce-koyu', ok: 'bg-konu-ingilizce-ok' },
 }
 
 /** Ders ızgarasındaki tek hücre: ya bir oyun ya da bir bölüm kapağı. */
@@ -108,6 +110,7 @@ type Aile = { zemin: string; yazi: string; ok: string }
 
 /** Kart başlığındaki satır kırma — iki kelimelik adlar iki satıra iniyor. */
 const BASLIK_SATIRLARI: Record<OyunId, [string, string]> = {
+  kelime: ['İngilizce', 'Kelime Testi'],
   yazim: ['Yazım', 'Kuralları'],
   noktalama: ['Noktalama', 'İşaretleri'],
   'cumle-turleri': ['Cümle', 'Türleri'],
@@ -579,6 +582,15 @@ export function OyunlarEkrani({
 
       </>}
 
+      {acikOyun === 'kelime' && (
+        <KelimeOyunuEkrani
+          sesAcik={sesAcik}
+          bankaSorulari={bankaSorulari}
+          onCevap={(cevap) => turBitti('kelime', { dogru: 0, yanlis: 0, hatasiz: false, enIyiSeri: 0 }, [cevap], 0, true)}
+          onBankaBitti={(cevaplar) => turBitti('kelime', { dogru: 0, yanlis: 0, hatasiz: false, enIyiSeri: 0 }, cevaplar, 0, false)}
+          onCik={oyunuKapat}
+        />
+      )}
       {(acikOyun === 'yazim' || acikOyun === 'noktalama') && (
         <YazimOyunuEkrani
           // İki oyun aynı ekranı paylaşıyor; `key` olmasa biri kapanıp öteki

@@ -15,7 +15,8 @@ import { gunKaydir, tariheCevir } from './utils'
  * takvimin dışında kalsa da görünmeli (kullanıcı istedi, 2026-12-10).
  */
 export const TAKVIM_HAFTASI = 5
-export const GIDISAT_DENEMESI = 6
+/** Grafikte en çok son beş deneme: çok denemede çizgi sıkışıyordu (kullanıcı istedi, 2026-12-18). */
+export const GIDISAT_DENEMESI = 5
 
 export type TakvimGunu = HaftaGunu & { iso: string; gelecek: boolean }
 

@@ -290,6 +290,7 @@ export type OyunId =
   | 'formul'
   | 'tepkime'
   | 'trigonometri'
+  | 'kelime'
 
 /**
  * Bir mini oyunun kalıcı istatistiği.
@@ -441,6 +442,17 @@ export type Ayarlar = {
    * seçilmediyse `null` (harf dairesi). Arkadaşlara haftalık özetle gider.
    */
   profilResmi: string | null
+  /**
+   * Sayfam'daki hesap kartında sergilenen rozetler (kullanıcı istedi,
+   * 2026-12-18): kazanılmış rozet kimlikleri, en çok `VITRIN_EN_COK`, seçim sırasıyla.
+   * Yalnız bu cihazda görünür; arkadaşlara gitmez.
+   */
+  sergilenenRozetler: string[]
+  /**
+   * Davet linkinin kodu (`lib/davet-linki.ts`); ilk paylaşımda üretilir, öncesi
+   * boş. Yedekle taşınır: yeni telefonda link ve sayısı aynı kalsın.
+   */
+  davetKodu: string
   /** Mini oyunlarda doğru/yanlış/bitiş ses efektleri. */
   oyunSesi: boolean
   /** Eski "Mini oyun müziği" anahtarı. Müzik kaldırıldı; alan yedek uyumluluğu için duruyor, okunmuyor. */

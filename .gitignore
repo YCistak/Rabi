@@ -37,10 +37,33 @@ android/.idea/
 # kapalı derleniyor. CI bunu `GOOGLE_SERVICES_JSON` secret'ından yazıyor.
 android/app/google-services.json
 
+# iOS Firebase yapılandırması — Android'dekiyle aynı gerekçe.
+GoogleService-Info.plist
+
 # İmza anahtarları ve şifreleri asla depoya girmemeli
 *.jks
 *.keystore
 android/keystore.properties
+# App Store Connect API anahtarı, iOS sertifikaları ve profiller (CI bunları
+# secret'tan yazıyor; makinede durabiliyorlar ve `git add .` ile kaçmasınlar).
+*.p8
+AuthKey_*
+*.p12
+*.cer
+*.mobileprovision
+*.pem
+# Google Play servis hesabı ve benzeri anahtar dosyaları
+*-service-account*.json
+service-account*.json
+
+# Ortam değişkenleri — yalnız boş şablon depoda kalır
+.env
+.env.*
+!.env.example
+
+# Python önbelleği (derlenmiş .pyc gözden geçirilemiyor)
+__pycache__/
+*.pyc
 
 # işletim sistemi / editör
 .DS_Store

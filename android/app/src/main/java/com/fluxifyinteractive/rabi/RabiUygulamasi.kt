@@ -2,6 +2,7 @@ package com.fluxifyinteractive.rabi
 
 import android.app.Application
 import com.fluxifyinteractive.rabi.cokme.CokmeRaporu
+import com.fluxifyinteractive.rabi.odak.OdakServisi
 import com.fluxifyinteractive.rabi.tema.TemaAyari
 
 /**
@@ -36,5 +37,8 @@ class RabiUygulamasi : Application() {
         // Gece modu ilk etkinlik açılmadan: açılış ekranı ve WebView zemini
         // daha ilk karede uygulamanın temasında çizilsin.
         TemaAyari.uygula(this)
+        // Önceki süreç tur ortasında öldürüldüyse telefon Rahatsız Etme'de
+        // kalmış olabilir; `onDestroy` gelmediği için burada geri alınıyor.
+        OdakServisi.artakalanSusturmayiKaldir(this)
     }
 }

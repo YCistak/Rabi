@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { OYUNLAR } from '../../oyunlar/tanim'
 import { AD_DESENI } from '../arkadas/kullanici-adi'
 import { denemelerDeseni, gunlerDeseni } from './arkadas-dto'
+import { ROZETLER } from '../../rozetler'
+import { VITRIN_EN_COK } from '../../rozet-vitrini'
 import { PROFIL_RESIMLERI, PROFIL_RESMI_DESENI } from '../../profil-resmi'
 import {
   AD_DEGISIM_BEKLEME_GUN,
@@ -15,6 +17,7 @@ import {
   GUN_TAVANLARI,
   HAFTALAR_KOLEKSIYONU,
   ISTEKLER_KOLEKSIYONU,
+  KARTLAR_KOLEKSIYONU,
   KODLAR_KOLEKSIYONU,
   KOD_ALFABESI,
   KOD_UZUNLUGU,
@@ -25,6 +28,7 @@ import {
   REKOR_EN_COK,
   REKOR_EN_SAYI,
   ROZET_EN_COK,
+  ROZET_KIMLIGI_DESENI,
   SERI_EN_COK,
   SIKAYETLER_KOLEKSIYONU,
   SIKAYET_SEBEPLERI,
@@ -47,6 +51,7 @@ describe('arkadaş kuralları sabitlerle uyumlu', () => {
       `/${ARKADASLAR_KOLEKSIYONU}/{uid}/${LISTE_KOLEKSIYONU}/{diger}`,
       `/${ENGELLER_KOLEKSIYONU}/{uid}/${LISTE_KOLEKSIYONU}/{hedef}`,
       `/${SIKAYETLER_KOLEKSIYONU}/{id}`,
+      `/${KARTLAR_KOLEKSIYONU}/{uid}`,
       `/${OZETLER_KOLEKSIYONU}/{uid}/${HAFTALAR_KOLEKSIYONU}/{hafta}`,
     ]) {
       expect(kurallar, yol).toContain(`match ${yol}`)
@@ -96,6 +101,12 @@ describe('arkadaş kuralları sabitlerle uyumlu', () => {
   it('profil resmi düzenli ifadesi lib/profil-resmi.ts ile aynı ve bütün resimler ona uyuyor', () => {
     expect(kurallar).toContain(`v.resim.matches('${PROFIL_RESMI_DESENI}')`)
     for (const r of PROFIL_RESIMLERI) expect(new RegExp(PROFIL_RESMI_DESENI).test(r.kimlik), r.kimlik).toBe(true)
+  })
+
+  it('vitrin sınırı ve rozet kimliği biçimi kuralda aynı; bütün rozetler uyuyor', () => {
+    expect(kurallar).toContain(`r is list && r.size() <= ${VITRIN_EN_COK}`)
+    expect(kurallar.split(`.matches('${ROZET_KIMLIGI_DESENI}')`)).toHaveLength(VITRIN_EN_COK + 1)
+    for (const r of ROZETLER) expect(new RegExp(ROZET_KIMLIGI_DESENI).test(r.id), r.id).toBe(true)
   })
 
   it('rozet, seri ve rekor tavanları kuralda aynı sayılar', () => {

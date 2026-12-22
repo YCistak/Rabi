@@ -17,12 +17,13 @@
 
 import { useState, type ReactNode } from 'react'
 import { Rabi } from '@/components/maskot/rabi'
-import { Cloud, LogOut, Trash2 } from 'lucide-react'
+import { Cloud, LogOut, Pencil, Trash2 } from 'lucide-react'
 import { AppleDugmesi, GoogleDugmesi } from '@/components/giris-dugmeleri'
 import { ArkadaslarIcerigi, HaftalikSiralamaIcerigi, KullaniciAdiDegistir, type ArkadasEylemleri } from '@/components/ekranlar/arkadaslar'
 import { KullaniciAdiAdimi, RabiBalonu } from '@/components/ekranlar/kullanici-adi-adimi'
 import { Alan, BaslikSatiri, Buton, Cip, Etiket, Kart, Not, Onay } from '@/components/ui'
-import { useArkadas, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
+import { useArkadas, useKullaniciAdi, type ArkadasKolu } from '@/lib/bulut/arkadas-kolu'
+import { useModerasyon } from '@/lib/bulut/moderasyon'
 import { useKimlik, type KimlikKolu } from '@/lib/bulut/kimlik-kolu'
 import { yenidenGirisAciklamasi } from '@/lib/bulut/hesap-silme'
 import { useYedekleme } from '@/lib/bulut/yedek-kolu'
@@ -49,13 +50,51 @@ function Kapi({ baslik, children }: { baslik: string; children: ReactNode }) {
  * Kapı başlığını kendi çizer, içerik de kendininkini: alt görünümler (arkadaş
  * kartı gibi) başlığı değiştiriyor.
  */
-export function GirisKapisi({ baslik, children }: { baslik: string; children: (kimlik: KimlikKolu) => ReactNode }) {
+export function GirisKapisi({ baslik, children, moderasyonlu = true }: {
+  baslik: string
+  children: (kimlik: KimlikKolu) => ReactNode
+  /**
+   * Askı ve zorunlu ad değişimi çevrimiçi özellikleri kapatır. Hesap ekranı
+   * `false` verir: askıdaki kullanıcı çıkış yapabilmeli, hesabını silebilmeli.
+   */
+  moderasyonlu?: boolean
+}) {
   const kimlik = useKimlik()
+  const moderasyon = useModerasyon()
   if (!kimlik.hazir) return <Kapi baslik={baslik}><Not>Yükleniyor…</Not></Kapi>
   if (kimlik.kullanilamiyor) return <Kapi baslik={baslik}><Not tur="uyari">Çevrimiçi özellikler şu an açılamıyor.</Not></Kapi>
   if (!kimlik.kullanici) return <Kapi baslik={baslik}><GirisKarti kimlik={kimlik} /></Kapi>
   if (!kimlik.cevrimiciKullanilabilir) return <Kapi baslik={baslik}><DogrulamaKarti kimlik={kimlik} /></Kapi>
+  if (moderasyonlu && moderasyon.askida) return <Kapi baslik={baslik}><AskidaKarti neden={moderasyon.durum.askidaNedeni} /></Kapi>
+  if (moderasyonlu && moderasyon.adDegistirmeZorunlu) return <Kapi baslik={baslik}><ZorunluAdDegistir kimlik={kimlik} /></Kapi>
   return children(kimlik)
+}
+
+/** Hesap askıdayken arkadaşlar, oda, sıralama ve haftalık özet yerine görünür. */
+export function AskidaKarti({ neden }: { neden: string | null }) {
+  return (
+    <div className="space-y-3" role="status">
+      <RabiBalonu poz="megafonlu">
+        <p className="text-[15px] leading-snug font-extrabold text-foreground">Hesabın askıda.</p>
+        <p className="mt-1 text-[13px] leading-snug font-semibold text-muted-foreground">
+          Arkadaşlar, Birlikte çalış, sıralama ve haftalık özet kapalı. Çevrimdışı özelliklerin ve bulut yedeğin çalışmaya devam ediyor.
+        </p>
+      </RabiBalonu>
+      {neden && (
+        <Kart className="space-y-1">
+          <div className="text-[12px] font-bold text-muted-foreground">Neden</div>
+          <p className="text-[14px] leading-snug font-semibold whitespace-pre-line text-foreground">{neden}</p>
+        </Kart>
+      )}
+    </div>
+  )
+}
+
+/** Yönetici yeni kullanıcı adı seçtiriyor: ad seçilene kadar çevrimiçi özellikler kapalı. */
+export function ZorunluAdDegistir({ kimlik, ad = '', onTamam }: { kimlik: KimlikKolu; ad?: string; onTamam?: () => void }) {
+  const kol = useKullaniciAdi(kimlik)
+  if (kol.profil === undefined) return <Not>Yükleniyor…</Not>
+  return <KullaniciAdiAdimi zorunlu kayitliAd={ad} mesgul={kol.mesgul} adKoy={kol.adKoy} onTamam={onTamam} />
 }
 
 /** Sayfam → hesap kartı. */
@@ -64,7 +103,7 @@ export function HesapEkrani({ ad }: {
   ad: string
 }) {
   return (
-    <GirisKapisi baslik="Hesap">
+    <GirisKapisi baslik="Hesap" moderasyonlu={false}>
       {(kimlik) => (
         <Kapi baslik="Hesap">
           <GirisliGorunum kimlik={kimlik} ad={ad} />
@@ -307,8 +346,7 @@ export function DogrulamaKarti({ kimlik, misafirDevam }: {
             Üye olmadan devam et
           </Buton>
         )}
-        <CikisDugmesi kimlik={kimlik} />
-        <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
+        <HesapDugmeleri kimlik={kimlik} saglayici={k.saglayici} />
       </div>
     </div>
   )
@@ -319,7 +357,7 @@ function CikisDugmesi({ kimlik }: { kimlik: KimlikKolu }) {
   const [onay, setOnay] = useState(false)
   return (
     <>
-      <Buton bicim="hayalet" className="w-full" disabled={kimlik.mesgul} onClick={() => setOnay(true)}>
+      <Buton bicim="ikincil" className="h-12 w-full rounded-lg" disabled={kimlik.mesgul} onClick={() => setOnay(true)}>
         <LogOut size={16} aria-hidden />
         Çıkış yap
       </Buton>
@@ -342,11 +380,23 @@ function CikisDugmesi({ kimlik }: { kimlik: KimlikKolu }) {
  */
 function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
   const ark = useArkadas(kimlik)
+  const moderasyon = useModerasyon()
   const [adDegisiyor, setAdDegisiyor] = useState(false)
   // 7 gün dolmadıysa düzenleme açılmaz; uyarı hemen, kalan gün sayısıyla gösterilir.
   const [adBeklemeUyarisi, setAdBeklemeUyarisi] = useState(false)
   const k = kimlik.kullanici
   if (!k) return null
+
+  // Zorunlu ad değişimi: arkadaş katmanı kapalı olduğundan adım kendi servisiyle çalışır.
+  // Çıkış ve hesap silme burada da açık: ad seçmek istemeyen hesabını silebilmeli.
+  if (moderasyon.adDegistirmeZorunlu && !moderasyon.askida) {
+    return (
+      <div className="space-y-3">
+        <ZorunluAdDegistir kimlik={kimlik} ad={ad} />
+        <HesapIslemleri kimlik={kimlik} saglayici={k.saglayici} />
+      </div>
+    )
+  }
 
   if (ark.kullanilabilir && ark.profil === null && !profilOkunamadi(ark)) {
     return <KullaniciAdiAdimi kayitliAd={ad} mesgul={ark.mesgul} adKoy={ark.adKoy} />
@@ -354,6 +404,7 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
 
   return (
     <div className="space-y-3">
+      {moderasyon.askida && <AskidaKarti neden={moderasyon.durum.askidaNedeni} />}
       <Kart className="space-y-3">
         <div className="flex items-center gap-3">
           <Rabi poz="el-sallayan" boyut={52} className="shrink-0" />
@@ -364,17 +415,19 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
             <div className="truncate text-[13px] font-semibold text-muted-foreground">{k.eposta ?? `${SAGLAYICI_ADI[k.saglayici]} hesabı`}</div>
           </div>
           {ark.profil && !adDegisiyor && (
+            // "Değiştir" tek başına neyin değiştiğini söylemiyordu; kutulu "Adını değiştir" (kullanıcı, 2026-12-18).
             <Buton
-              bicim="hayalet"
+              bicim="ikincil"
               boy="kucuk"
-              className="shrink-0 text-primary"
+              className="h-9 shrink-0 rounded-lg px-3 text-primary"
               onClick={() => {
                 const kalan = adDegisimiKalanMs(ark.profil?.adDegisim ?? null, Date.now())
                 if (kalan > 0) setAdBeklemeUyarisi(true)
                 else setAdDegisiyor(true)
               }}
             >
-              Değiştir
+              <Pencil size={14} aria-hidden />
+              Adını değiştir
             </Buton>
           )}
         </div>
@@ -392,13 +445,46 @@ function GirisliGorunum({ kimlik, ad }: { kimlik: KimlikKolu; ad: string }) {
         {ark.bilgi && !ark.profil && <Not tur="tehlike">{ark.bilgi.metin}</Not>}
       </Kart>
 
-      <div className="space-y-1 pt-2">
-        <div role="status">
-          <Bilgi kimlik={kimlik} />
-        </div>
-        <CikisDugmesi kimlik={kimlik} />
-        <HesapSilme kimlik={kimlik} saglayici={k.saglayici} />
+      <HesapIslemleri kimlik={kimlik} saglayici={k.saglayici} />
+    </div>
+  )
+}
+
+/** Hesap ekranının en altı: işlem iletisi, çıkış ve hesabı sil. */
+function HesapIslemleri({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
+  return (
+    <div className="space-y-1 pt-2">
+      <div role="status">
+        <Bilgi kimlik={kimlik} />
       </div>
+      <HesapDugmeleri kimlik={kimlik} saglayici={saglayici} />
+    </div>
+  )
+}
+
+/**
+ * Çıkış yap ve Hesabı sil yan yana iki dikdörtgen kutu (kullanıcı istedi,
+ * 2026-12-18): alt alta zeminsiz yazı olarak havada duruyorlardı. Hesabı sil
+ * açılınca uyarı ve onay düğmeleri kutuların altına iner.
+ */
+function HesapDugmeleri({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
+  const [silAcik, setSilAcik] = useState(false)
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2.5">
+        <CikisDugmesi kimlik={kimlik} />
+        <Buton
+          bicim="ikincil"
+          className="h-12 w-full rounded-lg bg-danger-soft text-danger"
+          disabled={kimlik.mesgul}
+          aria-expanded={silAcik}
+          onClick={() => setSilAcik((o) => !o)}
+        >
+          <Trash2 size={16} aria-hidden />
+          Hesabı sil
+        </Buton>
+      </div>
+      {silAcik && <HesapSilme kimlik={kimlik} saglayici={saglayici} onVazgec={() => setSilAcik(false)} />}
     </div>
   )
 }
@@ -440,46 +526,36 @@ function YedekDurumu({ kimlik }: { kimlik: KimlikKolu }) {
 }
 
 /** Hesabı sil: önce uyarı kartı, sonra tek bir onay penceresi (Apple/Google'da yeniden girişi de anlatır). */
-function HesapSilme({ kimlik, saglayici }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta' }) {
-  const [acik, setAcik] = useState(false)
+function HesapSilme({ kimlik, saglayici, onVazgec }: { kimlik: KimlikKolu; saglayici: 'google' | 'apple' | 'eposta'; onVazgec: () => void }) {
   const [onay, setOnay] = useState(false)
   const girisAciklamasi = yenidenGirisAciklamasi(saglayici)
 
   return (
     <div className="space-y-2">
-      {!acik ? (
-        <Buton bicim="hayalet" boy="kucuk" className="w-full text-danger/80" disabled={kimlik.mesgul} onClick={() => setAcik(true)}>
-          <Trash2 size={14} aria-hidden />
-          Hesabı sil
+      <Not tur="tehlike">
+        Çevrimiçi hesabın ve bulut yedeğin kalıcı olarak silinir, geri alınamaz. Bu telefondaki Rabi
+        verilerin (denemeler, görevler, notlar…) silinmez; onlar yerinde kalır.
+      </Not>
+      {kimlik.yenidenGirisGerek && saglayici === 'google' && (
+        <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
+          Yeniden giriş yap ve sil
         </Buton>
-      ) : (
-        <>
-          <Not tur="tehlike">
-            Çevrimiçi hesabın ve bulut yedeğin kalıcı olarak silinir, geri alınamaz. Bu telefondaki Rabi
-            verilerin (denemeler, görevler, notlar…) silinmez; onlar yerinde kalır.
-          </Not>
-          {kimlik.yenidenGirisGerek && saglayici === 'google' && (
-            <Buton bicim="ikincil" className="w-full" disabled={kimlik.mesgul} onClick={() => void kimlik.hesabiSil(true)}>
-              Yeniden giriş yap ve sil
-            </Buton>
-          )}
-          {kimlik.yenidenGirisGerek && saglayici === 'eposta' && (
-            <Not tur="uyari">Çıkış yap, e-posta ve parolanla tekrar gir, sonra hesabı silmeyi dene.</Not>
-          )}
-          <div className="flex gap-2">
-            <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={() => setAcik(false)}>
-              Vazgeç
-            </Buton>
-            <Buton
-              className="flex-1 bg-danger-dolu text-white"
-              disabled={kimlik.mesgul}
-              onClick={() => setOnay(true)}
-            >
-              {kimlik.mesgul ? 'Siliniyor…' : 'Hesabı sil'}
-            </Buton>
-          </div>
-        </>
       )}
+      {kimlik.yenidenGirisGerek && saglayici === 'eposta' && (
+        <Not tur="uyari">Çıkış yap, e-posta ve parolanla tekrar gir, sonra hesabı silmeyi dene.</Not>
+      )}
+      <div className="flex gap-2">
+        <Buton bicim="ikincil" className="flex-1" disabled={kimlik.mesgul} onClick={onVazgec}>
+          Vazgeç
+        </Buton>
+        <Buton
+          className="flex-1 bg-danger-dolu text-white"
+          disabled={kimlik.mesgul}
+          onClick={() => setOnay(true)}
+        >
+          {kimlik.mesgul ? 'Siliniyor…' : 'Hesabı sil'}
+        </Buton>
+      </div>
       <Onay
         acik={onay}
         baslik={girisAciklamasi?.baslik ?? 'Hesap kalıcı olarak silinsin mi?'}

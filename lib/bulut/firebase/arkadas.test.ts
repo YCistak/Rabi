@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { haftalikOzetHesapla } from '../arkadas/ozet-hesap'
-import { alanDurerekYaz, arkadasDto, arkadasHatasiniEsle, belgedenOzet, istekDto, ozetBelgesi, profilDto, type ReddedilenAlanlar } from './arkadas'
+import { arkadasDto, arkadasHatasiniEsle, belgedenOzet, istekDto, kartDto, ozetBelgesi, profilDto, yetkideYinele } from './arkadas'
 import type { OzetGirdisi } from '../arayuzler/arkadas'
 
 const girdi = haftalikOzetHesapla(
@@ -72,71 +72,41 @@ describe('arkadaş hata eşleme', () => {
   })
 })
 
-describe('eski kural yayındayken özet yazımı', () => {
+describe('geçici ret resmi düşürmez', () => {
   const yetkiYok = Object.assign(new Error('izin yok'), { code: 'permission-denied' })
-  /** 2026-12-10'da yayımlanan kural (fedfdcd): `denemeler` var, `resim` yok. */
-  const eskiKural = (x: OzetGirdisi) => {
-    yazilan.push(x)
-    return x.resim !== undefined ? Promise.reject(yetkiYok) : Promise.resolve()
-  }
-  let yazilan: OzetGirdisi[] = []
-  const tam: OzetGirdisi = { ...girdi, denemeler: [{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.5 }] }], resim: 'rabi-07' }
 
-  it('resim reddedilince resimsiz yeniden yazılır, netler gider; sonraki yazımlar resmi hiç denemez', async () => {
-    yazilan = []
-    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
-    await alanDurerekYaz(tam, eskiKural, r)
-    expect(yazilan).toHaveLength(2)
-    expect(yazilan[1]).not.toHaveProperty('resim')
-    expect(yazilan[1].denemeler).toEqual(tam.denemeler)
-    expect(r).toEqual({ denemeler: false, resim: true })
-    yazilan = []
-    await alanDurerekYaz(tam, eskiKural, r)
-    expect(yazilan).toHaveLength(1)
-    expect(yazilan[0]).not.toHaveProperty('resim')
+  it('tek ret sonrası aynı içerik yeniden yazılır', async () => {
+    let deneme = 0
+    await yetkideYinele(() => (++deneme === 1 ? Promise.reject(yetkiYok) : Promise.resolve()), 0)
+    expect(deneme).toBe(2)
   })
 
-  it('yeni kuralda resim gider; yetki dışı hata ve alansız ret olduğu gibi döner', async () => {
-    const yeni: OzetGirdisi[] = []
-    await alanDurerekYaz(tam, async (x) => void yeni.push(x), { denemeler: false, resim: false })
-    expect(yeni).toEqual([tam])
+  it('kalıcı ret ve yetki dışı hata çağırana döner (yayın "gitti" sayılmaz)', async () => {
+    await expect(yetkideYinele(() => Promise.reject(yetkiYok), 0)).rejects.toBe(yetkiYok)
+    let deneme = 0
     const ag = Object.assign(new Error('ağ'), { code: 'unavailable' })
-    await expect(alanDurerekYaz(tam, () => Promise.reject(ag), { denemeler: false, resim: false })).rejects.toBe(ag)
-    await expect(alanDurerekYaz(girdi, () => Promise.reject(yetkiYok), { denemeler: false, resim: false })).rejects.toBe(yetkiYok)
+    await expect(yetkideYinele(() => (deneme++, Promise.reject(ag)), 0)).rejects.toBe(ag)
+    expect(deneme).toBe(1)
   })
 })
 
-describe('geçici ret netleri oturum boyunca düşürmez', () => {
-  const yetkiYok = Object.assign(new Error('izin yok'), { code: 'permission-denied' })
-  const tam: OzetGirdisi = { ...girdi, denemeler: [{ tur: 'tyt', noktalar: [{ iso: '2026-12-06', net: 56.5 }] }], resim: 'rabi-07' }
-
-  it('alanlar düştüğü hâlde yine reddedilirse hiçbir alan işaretlenmez; sonraki yazım netleri gönderir', async () => {
-    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
-    await expect(alanDurerekYaz(tam, () => Promise.reject(yetkiYok), r)).rejects.toBe(yetkiYok)
-    expect(r).toEqual({ denemeler: false, resim: false })
-    const yazilan: OzetGirdisi[] = []
-    await alanDurerekYaz(tam, async (x) => void yazilan.push(x), r)
-    expect(yazilan).toEqual([tam])
+describe('profil kartı', () => {
+  it('vitrin özet belgesine yazılmaz; bozuk alanlar okurken düşer', () => {
+    expect(ozetBelgesi({ ...girdi, vitrin: ['seri-3'] }, 'ayse')).not.toHaveProperty('vitrin')
+    expect(kartDto({ resim: 'rabi-07', rozetler: ['seri-3', 4, 'A B', 'seri-7'] })).toEqual({ resim: 'rabi-07', rozetler: ['seri-3', 'seri-7'] })
+    expect(kartDto({ resim: 'https://x', rozetler: 'x' })).toEqual({ rozetler: [] })
   })
-
-  it('yalnız netsiz yazım geçerse netler işaretlenir', async () => {
-    const r: ReddedilenAlanlar = { denemeler: false, resim: false }
-    const kural = (x: OzetGirdisi) => (x.denemeler !== undefined ? Promise.reject(yetkiYok) : Promise.resolve())
-    await alanDurerekYaz(tam, kural, r)
-    expect(r).toEqual({ denemeler: true, resim: true })
+  it('gizli bağ okunur', () => {
+    expect(arkadasDto('n', { ad: 'nur', gizli: true }).gizli).toBe(true)
+    expect(arkadasDto('n', { ad: 'nur', gizli: false })).not.toHaveProperty('gizli')
   })
 })
 
-describe('davet alanlarının DTO\'su', () => {
+describe('eski sürümün davet alanları', () => {
   const zaman = (ms: number) => ({ toMillis: () => ms })
-  it('profil: olusturma ve davet eden varsa okunur, eski profilde yok', () => {
-    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5) })).toEqual({ uid: 'u', kullaniciAdi: 'a', kod: 'K', adDegisim: 5 })
-    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5), olusturma: zaman(3), davet_eden: 'X' })).toMatchObject({ olusturma: 3, davetEden: 'X' })
-  })
-  it('bağ ve istek: yalnız davet === true işaret sayılır', () => {
-    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
-    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: 'evet' })).not.toHaveProperty('davet')
-    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1), davet: true }).davet).toBe(true)
-    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1) })).not.toHaveProperty('davet')
+  it('okunur ama kayda geçmez (davet artık linkle sayılıyor)', () => {
+    expect(profilDto('u', { kullanici_adi: 'a', kod: 'K', ad_degisim: zaman(5), olusturma: zaman(3), davet_eden: 'X' })).toEqual({ uid: 'u', kullaniciAdi: 'a', kod: 'K', adDegisim: 5 })
+    expect(arkadasDto('n', { ad: 'nur', olusturma: zaman(1), davet: true })).toEqual({ uid: 'n', kullaniciAdi: 'nur', zaman: 1 })
+    expect(istekDto('n', { gonderen_adi: 'nur', olusturma: zaman(1), davet: true })).toEqual({ uid: 'n', kullaniciAdi: 'nur', zaman: 1 })
   })
 })

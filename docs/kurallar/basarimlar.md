@@ -24,11 +24,17 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   davet, birlikte odak, arkadaş, hafta sonu, geri dönüş, gün doğmadan, kaynak
   bitirici, dönemin çalışkanı, odak koruması, yanlışla yüzleşen. Yeni veri yalnız
   pomodoro seansında: `kisi` (oda turu biterken odadaki kişi) ve `kilitli` (odak
-  koruması açıkken biten tur); geriye dönük sayılmaz. Arkadaş ve davet sayısı
-  buluttaki listeden `rabi-sosyal-sayac`a yazılır (`lib/sosyal-sayac.ts`).
+  koruması açıkken biten tur); geriye dönük sayılmaz. Arkadaş sayısı
+  buluttaki listeden, davet sayısı link sitesinden `rabi-sosyal-sayac`a yazılır (`lib/sosyal-sayac.ts`).
 - **Davet ödülü tek dosyada:** `lib/davet-odulu.ts` (kademeler, eşikler, açılan
-  profil resmi `rabi-13`, metinler, 7 günlük pencere). Ödül değişecekse yalnız
-  orası değişir; pencere günü `firestore.rules`ta da yazılı (`davetYeni`).
+  profil resmi `rabi-13`, metinler). Ödül değişecekse yalnız orası değişir.
+- **Davet linkle sayılır, arkadaşlıkla ilgisi yok** (kullanıcı kararı, 2026-12-18): davet
+  linkini açan her tarayıcı bir kez sayılır, kurulum ya da hesap aranmaz. Kademeler 5 / 10 / 15,
+  profil resmi 15'te. Kolay şişirilebildiği bilinerek seçildi. Metinler "linkini N kişi açtı"
+  der, "katıldı" demez: kimin kurduğu bilinmiyor.
+- Arkadaş koduyla sayılan ilk düzenin rozetleri (`davetci-1/3/5`) `gizli`: yeniden verilmez,
+  kazananda durur ve `davetci-1` profil resmini açık tutar. `firestore.rules`taki davet
+  alanları eski sürümler için duruyor, istemci artık yazmıyor.
 
 ## Seviye, havuç, mağaza yok
 

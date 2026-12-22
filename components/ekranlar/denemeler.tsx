@@ -5,7 +5,6 @@ import {
   ArrowUpDown,
   Check,
   ChevronDown,
-  MessageCircle,
   ImagePlus,
   Pencil,
   Plus,
@@ -31,7 +30,8 @@ import { gecerliToplu, sablonGruplari, TOPLU_GRUP_ADI } from '@/lib/toplu-grup'
 import { cn } from '@/lib/utils'
 import type { Ayarlar, Deneme, Sablon, SablonTuru, YanlisSoru } from '@/lib/types'
 import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
-import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
+import type { DenemeBaslangici } from '@/components/sesli-giris'
+import { DenemeYoluSecici } from '@/components/deneme-yolu-secici'
 
 export function DenemelerEkrani({
   denemeler,
@@ -52,7 +52,8 @@ export function DenemelerEkrani({
   onSil: (id: string) => void
   onDuzenle: (deneme: Deneme) => void
   yanlisSorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
-  onYeniyeGit: () => void
+  /** Formu açar; `okutAc` ile kâğıt okutma penceresi de açılır. */
+  onYeniyeGit: (okutAc?: boolean) => void
   onDenemeAc?: (baslangic: DenemeBaslangici) => void
   /**
    * Ana tur: listedeki ilk (örnek) denemenin kartı tura bağlı. Dokunuş tura
@@ -63,7 +64,9 @@ export function DenemelerEkrani({
 }) {
   const [yanlisDeneme, setYanlisDeneme] = useState<Deneme | null>(null)
   const [sonSoruDenemesi, setSonSoruDenemesi] = useState<string | null>(null)
-  const [sesliAcik, setSesliAcik] = useState(false)
+  const [yolSecici, setYolSecici] = useState(false)
+  // Turda form doğrudan açılır: rehber "Deneme ekle"den sonra formu bekliyor.
+  const ekle = () => (tanitim ? onYeniyeGit() : setYolSecici(true))
   const [acikId, setAcikId] = useState<string | null>(null)
   const [silinecek, setSilinecek] = useState<Deneme | null>(null)
   const [suzgec, setSuzgec] = useState<DenemeSuzgeci>('hepsi')
@@ -88,22 +91,11 @@ export function DenemelerEkrani({
       {/* İlk kayıtta düğme boş durumun içinde, ekranın ortasında duruyor; liste
           doluyken oraya ulaşmak kaydırmak demek, o yüzden başlığın altına geçiyor. */}
       {satirlar.length > 0 && (
-        <div className="mb-3 flex gap-2.5">
-          <Buton data-tanitim="deneme-ekle" onClick={onYeniyeGit} className="flex-1">
+        <div className="mb-3">
+          <Buton data-tanitim="deneme-ekle" onClick={ekle} className="w-full">
             <Plus size={18} />
             Deneme ekle
           </Buton>
-          {!tanitim && (
-            <Buton
-              bicim="ikincil"
-              onClick={() => setSesliAcik(true)}
-              aria-label="Rabi'ye anlat"
-              className="shrink-0"
-            >
-              <MessageCircle size={18} strokeWidth={2.3} aria-hidden />
-              Rabi&apos;ye anlat
-            </Buton>
-          )}
         </div>
       )}
 
@@ -132,22 +124,10 @@ export function DenemelerEkrani({
           baslik="Kayıtlı deneme yok"
           aciklama="İlk denemeni ekle. Girdiğin doğru ve yanlışlardan netini hesaplar, sonrakilerle karşılaştırır."
           eylem={
-            <div className="flex gap-2.5">
-              <Buton data-tanitim="deneme-ekle" onClick={onYeniyeGit}>
-                <Plus size={18} />
-                Deneme ekle
-              </Buton>
-              {!tanitim && (
-                <Buton
-                  bicim="ikincil"
-                  onClick={() => setSesliAcik(true)}
-                  aria-label="Rabi'ye anlat"
-                >
-                  <MessageCircle size={18} strokeWidth={2.3} aria-hidden />
-                  Rabi&apos;ye anlat
-                </Buton>
-              )}
-            </div>
+            <Buton data-tanitim="deneme-ekle" onClick={ekle}>
+              <Plus size={18} />
+              Deneme ekle
+            </Buton>
           }
         />
       ) : (
@@ -374,16 +354,13 @@ export function DenemelerEkrani({
         />
       )}
 
-      {sesliAcik && !tanitim && (
-        <SesliGirisSayfasi
-          kip="deneme"
+      {yolSecici && (
+        <DenemeYoluSecici
           sablonlar={sablonlar}
           ayarlar={ayarlar}
-          onKapat={() => setSesliAcik(false)}
-          onDenemeAc={(baslangic) => {
-            setSesliAcik(false)
-            onDenemeAc?.(baslangic)
-          }}
+          onDenemeEkle={onYeniyeGit}
+          onDenemeAc={(baslangic) => onDenemeAc?.(baslangic)}
+          onKapat={() => setYolSecici(false)}
         />
       )}
     </div>

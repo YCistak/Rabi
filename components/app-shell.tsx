@@ -99,6 +99,8 @@ import { OdaSaglayici } from '@/components/birlikte/saglayici'
 import { SayfamEkrani } from '@/components/ekranlar/sayfam'
 import { resmimiAyarla } from '@/lib/profil-resmi-onbellek'
 import { BulutArkaPlan } from '@/components/bulut-arka-plan'
+import { ModerasyonKatmani } from '@/components/moderasyon-katmani'
+import { ArkadasLinkiKatmani } from '@/components/arkadas-linki-karti'
 import { guneSoruEkle } from '@/lib/soru-girisi'
 import { SoruTakibiEkrani } from '@/components/ekranlar/soru-takibi'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
@@ -109,6 +111,7 @@ import { HedefEkrani } from '@/components/ekranlar/hedef'
 import { YanlisBankaEkrani } from '@/components/ekranlar/yanlis-banka'
 import { RozetlerEkrani } from '@/components/ekranlar/rozetler'
 import { useSosyalSayac } from '@/lib/sosyal-sayac'
+import { davetSayisiniTazele } from '@/lib/davet-sayisi'
 import { eskiNotlariAyir, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevEkle, gorevIsaretle, type Gorev, type YapilacakKaydi } from '@/lib/yapilacaklar'
 import { OyunlarEkrani } from '@/components/ekranlar/oyunlar'
 import { OyunBankasiEkrani } from '@/components/ekranlar/oyun-bankasi'
@@ -866,6 +869,11 @@ function RabiUygulamasi() {
 
   // ---- Rozetler ----
   const sosyalSayac = useSosyalSayac()
+  // Davet linkini kaç kişi açtı: yalnız sayının göründüğü ekranlarda sorulur.
+  const davetGorunur = ekran === 'rozetler' || (ekran === null && sekme === 'sayfam')
+  useEffect(() => {
+    if (davetGorunur && !tanitim.tanitimdaMi) void davetSayisiniTazele(ayarlar.davetKodu)
+  }, [davetGorunur, tanitim.tanitimdaMi, ayarlar.davetKodu])
   const ilerleme = useMemo(
     () =>
       rozetDurumu({
@@ -1462,7 +1470,7 @@ function RabiUygulamasi() {
                 yanlisSorulariKaydet={yanlisSorulariKaydet}
                 onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
-                onYeniyeGit={() => { if (!anaTurda) setDenemeFormu({ duzenlenen: null }) }}
+                onYeniyeGit={(okutAc) => { if (!anaTurda) setDenemeFormu({ duzenlenen: null, okutAc }) }}
                 onDenemeAc={(baslangic) => {
                   if (!anaTurda) setDenemeFormu({ duzenlenen: null, baslangic })
                 }}
@@ -1564,7 +1572,6 @@ function RabiUygulamasi() {
                   setOdaDaveti(uid)
                   setEkran('birlikte')
                 }}
-                denemePaylas={{ acik: ayarlar.denemePaylas, degistir: (acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik })) }}
               />
             )}
           </GeriBaglami.Provider>
@@ -1673,12 +1680,15 @@ function RabiUygulamasi() {
                 ad={ayarlar.ad}
                 profilResmi={ayarlar.profilResmi}
                 onProfilResmi={(r) => setAyarlar((o) => ({ ...o, profilResmi: r }))}
+                onDavetKodu={(davetKodu) => setAyarlar((o) => ({ ...o, davetKodu }))}
                 bugunIso={bugunIso}
                 denemeler={denemeler}
                 sablonlar={sablonlar}
                 onDenemeler={() => setEkran('deneme')}
                 ayarlar={ayarlar}
                 onDenemeEkle={(okutAc) => setDenemeFormu({ duzenlenen: null, okutAc })}
+                onDenemePaylas={(acik) => setAyarlar((o) => ({ ...o, denemePaylas: acik }))}
+                onVitrin={(rozetler) => setAyarlar((o) => ({ ...o, sergilenenRozetler: rozetler }))}
                 onDenemeAc={(baslangic) => setDenemeFormu({ duzenlenen: null, baslangic })}
                 onAyarlar={() => setEkran('ayarlar')}
                 onHesap={() => setEkran('hesap')}
@@ -1733,6 +1743,16 @@ function RabiUygulamasi() {
     <>
       {icerik}
       {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <BulutArkaPlan kurulumTamam={ayarlarHazir && ayarlar.kurulumTamamlandi} />}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
+        <ModerasyonKatmani acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi} ad={ayarlar.ad} />
+      )}
+      {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && (
+        <ArkadasLinkiKatmani
+          acik={acilisBitti && ayarlarHazir && ayarlar.kurulumTamamlandi && !tanitim.tanitimdaMi && !tanitimSorusuAcik && genelTest === null && denemeFormu === null}
+          hesapEkraninda={ekran === 'hesap'}
+          onHesap={() => setEkran('hesap')}
+        />
+      )}
       {pomodoroKalici &&
         // Odadayken bir an bile kurulmasın: sökülürken ortak turun bildirimini iptal ederdi.
         ((ekran === 'pomodoro' && !odada) || pomodoroDurumu?.canli === true) &&

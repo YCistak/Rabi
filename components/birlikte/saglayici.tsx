@@ -9,7 +9,6 @@
  * aynı kalıyor, yalnız bağlamı okuyanlar çiziliyor.
  */
 
-import { App as CapacitorApp } from '@capacitor/app'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IstekKarti } from '@/components/birlikte/istek-karti'
 import { PomodoroSaati } from '@/components/pomodoro-saati'
@@ -18,10 +17,12 @@ import { UstKart, UstKartAlani } from '@/components/ust-kart'
 import type { OdaDavetiKaydi } from '@/lib/bulut/arayuzler/oda'
 import { davetAnahtari, gosterilecekDavet, katilmaSorusu } from '@/lib/bulut/oda/davet'
 import { useOdaDavetleri, useOdaKimligi } from '@/lib/bulut/oda-davet-kolu'
+import { useModerasyon } from '@/lib/bulut/moderasyon'
 import { useOda, type OdaKolu } from '@/lib/bulut/oda-kolu'
 import { odaKomutuCoz, type OdaKomutu } from '@/lib/bulut/oda/tur-gosterimi'
 import { useUygulamaGorunur } from '@/lib/gorunurluk'
 import type { PomodoroSeans } from '@/lib/types'
+import { linkDinle } from '@/lib/uygulama-linki'
 
 /** Kilit ekranından gelen komut bu sürede odaya ulaşamazsa düşer. */
 const KOMUT_OMRU_MS = 30_000
@@ -62,7 +63,9 @@ export function OdaSaglayici({
   children: ReactNode
 }) {
   const oda = useOda(onSeansBitti)
-  const kim = useOdaKimligi(acik)
+  // Askıdaki ya da yeni ad seçmesi istenen hesap odaya giremez; açık oda da kapanır.
+  const moderasyon = useModerasyon()
+  const kim = useOdaKimligi(acik && !moderasyon.cevrimiciEngelli)
   const odada = oda.faz !== 'kapali'
   const davetler = useOdaDavetleri(kim && !odada ? kim.uid : null)
   const [yanitlanan, setYanitlanan] = useState<ReadonlySet<string>>(new Set())
@@ -101,11 +104,11 @@ export function OdaSaglayici({
   // önce odaya dönülür (yukarıda), komut ondan sonra uygulanır.
   const [komut, setKomut] = useState<OdaKomutu | null>(null)
   useEffect(() => {
-    const dinleyici = CapacitorApp.addListener('appUrlOpen', ({ url }) => {
-      const k = odaKomutuCoz(url)
+    return linkDinle((adres) => {
+      const k = odaKomutuCoz(adres)
       if (k) setKomut(k)
+      return k !== null
     })
-    return () => void dinleyici.then((d) => d.remove())
   }, [])
   useEffect(() => {
     if (!komut) return

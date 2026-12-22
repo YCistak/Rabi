@@ -139,6 +139,7 @@ export const SORU_SURESI: Record<OyunId, number> = {
    * Üçgenler'in 22 saniyesinden kısa: şıklar hesap değil tanıma istiyor.
    */
   trigonometri: 18,
+  kelime: 15,
 }
 
 /**

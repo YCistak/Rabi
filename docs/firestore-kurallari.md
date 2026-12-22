@@ -83,18 +83,25 @@ sınar (`npm run test:kurallar`).
 | --- | --- |
 | `kullanicilar/{uid}` | profil: kullanıcı adı, kod, `ad_degisim`; yalnız sahibi okur |
 | `kullanici_adlari/{ad}` | benzersizlik = belge kimliği; **okuma kapalı** (ad → uid araması yok) |
-| `kodlar/{kod}` | arkadaş kodu → uid; tek belge `get`, liste yok |
+| `kodlar/{kod}` | arkadaş kodu → uid, isteğe bağlı `ad` ve `resim` (arkadaş linkinin kartı); tek belge `get`, liste yok; askıdaki hesabınki okunmaz |
 | `istekler/{hedef}/gelen/{gonderen}` | arkadaşlık isteği; engel ve zaten-arkadaş denetli |
 | `arkadaslar/{uid}/liste/{diger}` | iki yönlü bağ, kabulde tek yazımda; iki taraf da siler |
 | `engeller/{uid}/liste/{hedef}` | yalnız sahibi |
 | `sikayetler/{id}` | yalnız `create`, sabit sebep, serbest metin yok |
 | `ozetler/{uid}/haftalar/{pazartesi}` | haftalık özet; sahibi yazar, sahibi ve **kabul edilmiş arkadaş** okur |
+| `kullanicilar/{uid}/moderasyon/durum` | yönetici belgesi (konsoldan yazılır): `uyari`, `uyari_tarihi`, `ad_degistir_tarihi`, `askida`, `askida_nedeni`; sahibi yalnız **okur**, istemci yazamaz/silemez |
 
 Bilmen gerekenler:
 - Kural değerlendirmesi istek başına **1000 ifadeyle** sınırlı; yedi günlük özet bu yüzden
   tek dizge + tek düzenli ifade. Özet alanı eklenirse düzenli ifade (`gunlerDeseni`) ve
   `firestore.rules` birlikte güncellenir, yoksa test kırılır.
 - Ad değişimi: en az 7 gün arayla (`ad_degisim`); eski ad aynı yazımda bırakılır.
+  Moderasyon belgesinde `ad_degistir_tarihi` varsa ve `ad_degisim` ondan eskiyse 7 gün aranmaz.
+- **Kod kartı:** `ad` yalnız sahibin o yazımdan sonraki kullanıcı adı (`getAfter`), `resim` `rabi-NN`
+  biçiminde; `uid` ve `olusturma` değişmez. Eski istemci alanları yazmaz, adını değiştirince kartta
+  eski ad kalabilir: yeni istemci her oturumun ilk özet yayınında düzeltir (`kodKartiniEsitle`).
+  Kural istemciden önce yayınlanır; yayınlanmadıysa istemci ad seçimini kartsız yapar, kart kodu gösterir.
+- Askıdaki (`askida: true`) ya da yeni ad seçmesi istenen hesap istek, kabul, özet, oda daveti ve `davet_eden` yazamaz. Bu denetim her yazımda 2-3 ek belge okuması (faturalanır) getirir; RTDB (oda) için karşılığı yoktur.
 - Arkadaş özeti okuması `exists()` yüzünden **2 okuma** faturalanır (Spark 50 bin/gün).
   İstemci önbelleği 5 dakika (`ArkadasOnbellegi`); arkadaş sayısı en çok 50 (istemci).
 - Şikâyet kayıtları hesap silinse de kalır (güvenlik kaydı); konsoldan okunur.

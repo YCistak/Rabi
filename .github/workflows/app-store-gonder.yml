@@ -34,15 +34,26 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 jobs:
   gonder:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # Anahtar `yayin` ortamının secret'larında; bkz. ios-testflight.yml.
+    environment: yayin
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+
+      # Bağımlılıklar secret'lar ortama girmeden önce, sabit sürümlerle.
+      - name: Python araçlarını kur
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q pyjwt==2.15.1 cryptography==51.0.1
 
       - name: İncelemeye gönder
         env:
@@ -55,6 +66,4 @@ jobs:
           for ad in ANAHTAR ANAHTAR_KIMLIGI YAYINCI; do
             if [ -z "${!ad}" ]; then echo "::error::$ad secret'ı eksik"; exit 1; fi
           done
-          python3 -m venv "$RUNNER_TEMP/py"
-          "$RUNNER_TEMP/py/bin/pip" install -q pyjwt cryptography
           "$RUNNER_TEMP/py/bin/python" -I scripts/app-store-gonder.py
