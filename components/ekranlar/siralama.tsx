@@ -84,7 +84,7 @@ export function SiralamaEkrani({
         <BosDurum
           simge={<Rabi durum="normal" poz="abakuslu" boyut={96} />}
           baslik="Önce bir deneme ekle"
-          aciklama="Sıralama tahmini için en az bir TYT ve bir AYT denemesi gerekiyor. Deneme sekmesinden ekleyebilirsin."
+          aciklama={`Sıralama tahmini için bir TYT veya ${tur === 'dil' ? 'YDT' : 'AYT'} denemesi yeterli. İki oturumu da eklersen eksik oturum varsayılmaz. Deneme sekmesinden ekleyebilirsin.`}
         />
       </div>
     )
