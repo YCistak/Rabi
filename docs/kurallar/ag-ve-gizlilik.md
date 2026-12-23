@@ -215,6 +215,9 @@ Plan: kullanıcının `Ai_Output/rabi/planlar/2026-12-07/rabi-cevrimici-plan-v3.
   tutulmaz.
 - **Gizlilik adresi değişmez** (`YASAL_SITE` Play Console'da kayıtlı); `index.html`
   yerinden oynamaz.
+- **İndirme sayfası** `public/gizlilik/indir/` → `https://ycistak.github.io/Rabi/indir/`: karekodlar buraya
+  gider, adresi değişmez. Mağazayı kullanıcı seçer (kendiliğinden yönlendirme yok, Emre istedi); betik,
+  çerez, sayım eklenmez.
 - Bağlantılar düz `<a target="_blank">` (Capacitor sistem tarayıcısına verir).
 
 ## Çevrimdışı davranışı (2026-12-16)
