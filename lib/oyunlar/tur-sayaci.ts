@@ -92,13 +92,15 @@ export function useTurSayaci({
   turBittiRef.current = onTurBitti
 
   // Yeni tur ya da yeni soru: hedef zaman baştan kuruluyor.
+  // Soru saatinde ilk soruda yanlış cevap verilip tekrar oynandığında
+  // soru sırası değişmez; tur kimliği yine de sayacı sıfırlamalı.
   useEffect(() => {
     kalanRef.current = toplam
     bitisRef.current = Date.now() + toplam * 1000
     haberVerildi.current = false
     cezaliRef.current = 0
     setKalan(toplam)
-  }, [sifirlama, toplam])
+  }, [sifirlama, toplam, turNo])
 
   /*
     Yanlışın bedeli.
@@ -158,7 +160,7 @@ export function useTurSayaci({
     // `yanlisSayisi` bilerek dışarıda: her yanlışta sayacı yeniden kurmak,
     // cezayı ikinci kez uygulamak olurdu. Ceza yukarıdaki efektin işi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aktif, sifirlama, toplam, turSaati])
+  }, [aktif, sifirlama, toplam, turSaati, turNo])
 
   return { kalan, toplam }
 }
