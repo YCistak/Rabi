@@ -165,6 +165,28 @@ describe('banka kaydı', () => {
     )
   })
 
+  it('eski kromozom kaydı türü yalnız sayıdan belirlemeyi öğretmiyor', () => {
+    const kayit = { organel: 'Kromozom', aciklama: 'sayı türü belirler, birey farkını değil.' }
+    const soru = kayittanSoru(kayit)!
+    expect(soru.aciklama).toContain('Farklı türlerde kromozom sayısı aynı olabilir')
+    expect(bankaKimligi(hucredenBanka(soru))).toBe('hucre:Kromozom')
+  })
+
+  it('eski mezozom kaydı ders kitabı terimini bilimsel açıklamadan ayırıyor', () => {
+    const kayit = {
+      organel: 'Mezozom',
+      soru: 'Bakteride hücre zarının içe kıvrılmasıyla oluşan, solunum enzimlerini taşıyan yapı hangisidir?',
+      aciklama: 'Bakterinin mitokondrisi.',
+    }
+    const banka = { oyun: 'hucre' as const, hucre: kayit }
+    const soru = kayittanSoru(kayit)!
+    expect(bankaSorusuMetni(banka)).toContain('Eski ders kaynaklarında')
+    expect(soru.aciklama).toContain('örnek hazırlanırken')
+    expect(soru.aciklama).toContain('ETS hücre zarında')
+    expect(bankaKimligi(banka)).toBe(bankaKimligi(hucredenBanka(soru)))
+    expect(siklariKur(soru).filter((s) => s.dogruMu).map((s) => s.deger)).toEqual(['Mezozom'])
+  })
+
   it('havuzdan düşmüş, sorusu olmayan kayıt sorulmuyor ama listede ipucuyla duruyor', () => {
     const kayip = { ...eskiKayit, organel: 'Olmayan yapı' }
     expect(kayittanSoru(kayip)).toBeUndefined()
