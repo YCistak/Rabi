@@ -86,7 +86,7 @@ export function yenidenGirisAciklamasi(saglayici: 'google' | 'apple' | 'eposta')
   const ad = saglayici === 'apple' ? 'Apple' : 'Google'
   return {
     baslik: 'Hesap silinsin mi?',
-    aciklama: `Hesabın ve tüm verilerin kalıcı olarak hemen silinecek. Bunun sen olduğunu doğrulamak için ${ad} ile bir kez daha giriş yapacaksın.`,
+    aciklama: `Çevrimiçi hesabın silinecek. Bu telefondaki Rabi verilerin silinmez. Bunun sen olduğunu doğrulamak için ${ad} ile bir kez daha giriş yapacaksın.`,
     onayMetni: 'Sil',
   }
 }

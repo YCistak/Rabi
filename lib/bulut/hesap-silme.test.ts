@@ -157,7 +157,7 @@ describe('yeniden giriş açıklaması', () => {
     const a = yenidenGirisAciklamasi('apple')
     const g = yenidenGirisAciklamasi('google')
     expect(a?.baslik).toBe('Hesap silinsin mi?')
-    expect(a?.aciklama).toBe('Hesabın ve tüm verilerin kalıcı olarak hemen silinecek. Bunun sen olduğunu doğrulamak için Apple ile bir kez daha giriş yapacaksın.')
+    expect(a?.aciklama).toBe('Çevrimiçi hesabın silinecek. Bu telefondaki Rabi verilerin silinmez. Bunun sen olduğunu doğrulamak için Apple ile bir kez daha giriş yapacaksın.')
     expect(g?.aciklama).toBe(a?.aciklama.replace('Apple', 'Google'))
     expect(a?.onayMetni).toBe('Sil')
   })
