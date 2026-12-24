@@ -10,6 +10,7 @@ import {
   netYaz,
   NOT_EN_COK,
   obpSonucu,
+  obpTahmini,
   ORTAOGRETIM_YIL_SAYISI,
   sayiSuz,
   yilNotuSonrasiElleObp,
@@ -45,6 +46,8 @@ export function OkulEkrani({
     () => obpSonucu(yillar, ayarlar.elleObp),
     [yillar, ayarlar.elleObp],
   )
+  // Bildirilen OBP, yıl sonu notlarının girildiği anlamına gelmez.
+  const notlardanObp = useMemo(() => obpTahmini(yillar), [yillar])
   const elleGirildi = ayarlar.elleObp !== null
   const elleKilitli = elleObpKilitliMi(yillar, ayarlar.elleObp)
 
@@ -140,8 +143,8 @@ export function OkulEkrani({
         />
         <Deger
           etiket="Girilen yıl"
-          deger={`${obp ? obp.girilenYil : 0} / ${ORTAOGRETIM_YIL_SAYISI}`}
-          altNot={yilAltNotu(obp)}
+          deger={`${notlardanObp?.girilenYil ?? 0} / ${ORTAOGRETIM_YIL_SAYISI}`}
+          altNot={yilAltNotu(notlardanObp, elleGirildi)}
         />
       </div>
 
@@ -171,8 +174,10 @@ function aciklama(girilen: number): string {
 }
 
 /** "Girilen yıl" kutusunun alt notu. */
-function yilAltNotu(obp: ObpSonucu | null): string {
-  if (!obp || obp.tamMi) return 'dört yıl tamam'
+function yilAltNotu(obp: ObpSonucu | null, elleGirildi: boolean): string {
+  if (obp?.tamMi) return 'dört yıl tamam'
+  if (elleGirildi) return 'OBP doğrudan girildi'
+  if (!obp) return 'henüz not girilmedi'
   return 'eksik yıllar tahmin edilir'
 }
 
