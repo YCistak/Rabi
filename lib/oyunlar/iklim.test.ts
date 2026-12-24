@@ -84,6 +84,13 @@ describe('havuz', () => {
     }
   })
 
+  it('Hollanda açıklaması ılık kışları don olayı görülmemesiyle karıştırmıyor', () => {
+    const soru = iklimBul('Hollanda')
+    expect(soru?.iklim).toBe('okyanusal')
+    expect(soru?.aciklama).toContain('don olayları da görülür')
+    expect(soru?.aciklama).not.toContain('donsuz')
+  })
+
   it('açıklamalar dolu', () => {
     for (const soru of IKLIM_HAVUZU) {
       expect(soru.aciklama.length).toBeGreaterThan(30)

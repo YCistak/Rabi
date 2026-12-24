@@ -393,7 +393,9 @@ export const IKLIM_HAVUZU: IklimSorusu[] = [
     'okyanusal',
     'NLD',
     [5.5, 52],
-    'Kuzey Denizi kıyısında, 50° kuzeyde: yıl boyu yağışlı, kışları donsuz geçen ılıman kıyı iklimi.',
+    // KNMI 1991–2020 normali: De Bilt'te kış başına ortalama 35 donlu gün.
+    // https://www.knmi.nl/nederland-nu/klimatologie/maand-en-seizoensoverzichten/2023/winter
+    'Kuzey Denizi kıyısında: yıl boyu yağışlı, kışları genellikle ılık olsa da don olayları da görülür.',
   ),
   s(
     'orta',
