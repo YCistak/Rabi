@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ChevronRight, List, Plus, Timer } from 'lucide-react'
 import { Rabi } from '@/components/maskot/rabi'
 import { Buton, Kart } from '@/components/ui'
@@ -164,11 +164,14 @@ export function Denemelerim({
   bugunIso,
   onAc,
   onEkle,
+  alt,
 }: {
   gidisatlar: readonly DenemeGidisati[]
   bugunIso: string
   onAc: () => void
   onEkle: () => void
+  /** Kartın altına giren ek (Sayfam'da paylaşım anahtarı); boşken gösterilmez. */
+  alt?: ReactNode
 }) {
   const bos = gidisatlar.length === 0
   return (
@@ -180,9 +183,10 @@ export function Denemelerim({
             type="button"
             onClick={onEkle}
             aria-label="Deneme ekle"
-            className="-my-3 -mr-1 flex items-center gap-1 px-1 py-3 text-sm font-extrabold text-primary active:opacity-70"
+            // Zeminli küçük kutu: zeminsiz "+ Ekle" başlığın yanında havada kalıyordu (kullanıcı, 2026-12-18).
+            className="-my-1 flex h-8 items-center gap-1 rounded-lg bg-primary-soft px-3 text-sm font-extrabold text-primary transition active:scale-95"
           >
-            <Plus size={16} strokeWidth={2.6} aria-hidden />
+            <Plus size={15} strokeWidth={2.8} aria-hidden />
             Ekle
           </button>
         )}
@@ -201,7 +205,10 @@ export function Denemelerim({
           </div>
         </Kart>
       ) : (
-        <GidisatKarti gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onAc} />
+        <>
+          <GidisatKarti gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onAc} />
+          {alt}
+        </>
       )}
     </section>
   )
@@ -229,7 +236,7 @@ function GidisatSatiri({ g, bugunIso, onAc }: { g: DenemeGidisati; bugunIso: str
   const ic = (
     <>
       <span className="min-w-0">
-        <span className="block truncate text-[13.5px] leading-[18px] font-extrabold text-muted-foreground">Son {g.ad}</span>
+        <span className="block truncate text-[13.5px] leading-[18px] font-extrabold text-muted-foreground">{g.ad} ilerleyişi</span>
         <span className="rakam mt-0.5 flex items-baseline gap-[5px] whitespace-nowrap">
           <span className="text-[30px] leading-[34px] font-extrabold tracking-tight">{netKisa(g.sonNet)}</span>
           <span className="text-[15px] font-extrabold text-muted-foreground">net</span>

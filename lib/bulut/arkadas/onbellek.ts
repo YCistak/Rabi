@@ -4,8 +4,10 @@ import type {
   EngelKaydi,
   GelenIstek,
   HaftalikOzet,
+  KodKarti,
   OzetGirdisi,
   Profil,
+  ProfilKarti,
 } from '../arayuzler/arkadas'
 import { basarisiz, type Sonuc } from '../hata'
 import { ARKADAS_EN_COK, type SikayetSebebi } from '../sozlesme/arkadas-yollar'
@@ -24,6 +26,8 @@ type Girdi<T> = { deger: T; zaman: number }
 export class ArkadasOnbellegi implements ArkadasServisi {
   private liste: Girdi<ArkadasKaydi[]> | null = null
   private sira = new Map<string, Girdi<HaftalikOzet[]>>()
+  /** `null`: kart yok (yeniden sorulmasın). */
+  private kartlar = new Map<string, Girdi<ProfilKarti | null>>()
 
   constructor(
     private readonly ic: ArkadasServisi,
@@ -61,6 +65,9 @@ export class ArkadasOnbellegi implements ArkadasServisi {
   }
   kodum(): Promise<Sonuc<string>> {
     return this.ic.kodum()
+  }
+  kodKarti(kod: string): Promise<Sonuc<KodKarti>> {
+    return this.ic.kodKarti(kod)
   }
   /** Rules sayamaz; arkadaş sınırı burada (önbellekli liste, ek okuma yok). */
   private async sinirAsildiMi(): Promise<boolean> {
@@ -114,9 +121,28 @@ export class ArkadasOnbellegi implements ArkadasServisi {
     if (s.tamam) this.sira.set(anahtar, { deger: s.deger, zaman: this.simdi() })
     return s
   }
+  /** Yalnız bilinmeyen ya da eskimiş kartlar okunur. */
+  async kartlariOku(uidler: string[], zorla = false): Promise<Sonuc<Map<string, ProfilKarti>>> {
+    const eksik = uidler.filter((u) => zorla || !this.taze(this.kartlar.get(u)))
+    if (eksik.length > 0) {
+      const s = await this.ic.kartlariOku(eksik)
+      if (!s.tamam) return s
+      for (const u of eksik) this.kartlar.set(u, { deger: s.deger.get(u) ?? null, zaman: this.simdi() })
+    }
+    const sonuc = new Map<string, ProfilKarti>()
+    for (const u of uidler) {
+      const k = this.kartlar.get(u)?.deger
+      if (k) sonuc.set(u, k)
+    }
+    return { tamam: true, deger: sonuc }
+  }
+  calismamiGizle(uid: string, gizli: boolean): Promise<Sonuc<void>> {
+    return this.sonra(this.ic.calismamiGizle(uid, gizli))
+  }
   async hesapVerisiniSil(): Promise<Sonuc<void>> {
     const s = await this.ic.hesapVerisiniSil()
     this.temizle()
+    this.kartlar.clear()
     return s
   }
 }

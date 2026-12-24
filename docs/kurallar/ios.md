@@ -82,6 +82,11 @@ reddedildi.
 - **Yayın:** `v*` etiketi Play'e (varsayılan kapalı test) otomatik yükler (kurulum ve
   akış `RELEASE.md` › "Otomatik yayın") ve `ios-testflight.yml` ile TestFlight'a; sürüm `android/app/build.gradle`dan
   (`versionName`, `versionCode` + çalıştırma sayısı). Yüklemeden sonra
-  `app-store-gonder.yml` derlemeyi App Store incelemesine gönderir; "yenilikler"
+  `app-store-gonder.yml` derlemeyi App Store incelemesine gönderir. Depo değişkeni
+  `RABI_ELLE_YAYIN=1` iken ikisi de yalnız hazırlanır (Play taslak, App Store elle yayın), incelemeye elle gönderilir; "yenilikler"
   metni Play'inkiyle aynı dosyadan (`android/surum-notlari/whatsnew-tr-TR`) gelir,
   o yüzden notta başka platform/mağaza adı geçmez.
+- **Linkler (Universal Links):** `App.entitlements` içindeki `applinks:` adresi
+  `sunucu/davet-sitesi/yapilandirma.json` ile aynı olmalı (`lib/davet-linki.test.ts`). App ID'de
+  Associated Domains yeteneği açık olmalı; site `apple-app-site-association` dosyasını Team ID
+  `yapilandirma.json`a yazılınca verir.

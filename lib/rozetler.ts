@@ -196,6 +196,7 @@ export const ROZETLER: Rozet[] = [
   // --- 2026-12-16 eklenenler (Ai_Output/rabi/planlar/2026-12-16/basarim-onerisi.md) ---
   // Davet: kademeler, metinler ve açılan profil resmi tek yerde (`lib/davet-odulu.ts`).
   ...DAVET_ODULU.kademeler.map((k): Rozet => ({ ...k, tur: 'davet' })),
+  ...DAVET_ODULU.eskiKademeler.map((k): Rozet => ({ ...k, tur: 'davet', gizli: true })),
   // Birlikte çalış odasında, en az bir kişiyle birlikte sonuna kadar biten çalışma turu.
   { id: 'birlikte-1', tur: 'birlikte-odak', esik: 1, kademe: 'gumus', ikon: '🤝', ad: 'Birlikte odak', aciklama: 'Odada bir arkadaşınla bir turu sonuna kadar çalıştın' },
   { id: 'birlikte-10', tur: 'birlikte-odak', esik: 10, kademe: 'altin', ikon: '👯', ad: 'On ortak tur', aciklama: 'Odada arkadaşlarınla on turu sonuna kadar çalıştın' },
@@ -262,7 +263,7 @@ export const SABAH_ARALIGI = { bas: 5, bit: 8, enAzDakika: 25 } as const
 /** Geri dönüş: kırılan seri en az bu kadar sürmüş, ara en az bu kadar, yeni seri en az bu kadar gün. */
 export const GERI_DONUS = { oncekiSeri: 3, ara: 3, yeniSeri: 7 } as const
 
-/** Arkadaş listesinden türeyen sayılar (`lib/sosyal-sayac.ts`; çevrimdışıyken son bilinen). */
+/** Arkadaş sayısı ve davet linkini açan kişi sayısı (`lib/sosyal-sayac.ts`; çevrimdışıyken son bilinen). */
 export type SosyalSayac = { arkadas: number; davet: number }
 
 /**

@@ -18,7 +18,7 @@ import { istatistigiTamamla } from './tur'
  * tek bir ızgaraya sığmayacak ve hangi oyunun hangi derse çalıştığı
  * kaybolacaktı. Sınıflandırma sonradan değil, şimdi kuruluyor.
  */
-export type DersId = 'turkce' | 'matematik' | 'cografya' | 'tarih' | 'biyoloji' | 'kimya'
+export type DersId = 'turkce' | 'matematik' | 'cografya' | 'tarih' | 'biyoloji' | 'kimya' | 'ingilizce'
 /*
   Renk ayrı bir alanda tutulmuyor: ders kimliği konu haritasının ders
   kimliğiyle aynı ve renk oradan okunuyor (`--konu-<ders>-*`, `globals.css`).
@@ -76,6 +76,7 @@ export const DERSLER: DersTanimi[] = [
     aciklama: 'Periyodik tablo, formül, tepkime',
     ikon: '🧪',
   },
+  { id: 'ingilizce', ad: 'İngilizce', aciklama: 'Kelime bilgisi', ikon: '💬' },
 ]
 
 /**
@@ -396,6 +397,11 @@ export const OYUNLAR: OyunTanimi[] = [
     kisaAciklama: 'Denklemin türünü bul',
     ikon: '🔥',
     ozet: `Denklemi okur, türünü dört şıktan seçersin: yanma, sentez, analiz, asit-baz, çökelme, yer değiştirme ya da redoks. Bir denklem birden çok türe girebilir; şıklarda yalnızca biri durur.`,
+  },
+  {
+    id: 'kelime', ders: 'ingilizce', ad: 'İngilizce Kelime Testi',
+    kisaAciklama: 'Türkçe karşılığını seç', ikon: '🔤',
+    ozet: 'İngilizce kelimenin Türkçe karşılığına dokun. Sıradaki soru otomatik gelir; yanlışlar aralıklı tekrar edilir. Süre ve soru sınırı yok.',
   },
 ]
 

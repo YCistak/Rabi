@@ -28,6 +28,13 @@ describe('ayarlariBirlestir (cihaza özgü ayarlar)', () => {
     expect((ayarlariBirlestir({ ...yerel, kurulumTamamlandi: false }, bulut) as Record<string, unknown>).kurulumTamamlandi).toBe(true)
   })
 
+  it('davet kodu: bulutta varsa o, yoksa cihazdaki kalır', () => {
+    const kod = (y: object, b: object) => (ayarlariBirlestir({ ...yerel, ...y }, { ...bulut, ...b }) as Record<string, unknown>).davetKodu
+    expect(kod({ davetKodu: 'ABCDEFGH23' }, {})).toBe('ABCDEFGH23')
+    expect(kod({ davetKodu: 'ABCDEFGH23' }, { davetKodu: '' })).toBe('ABCDEFGH23')
+    expect(kod({ davetKodu: 'ABCDEFGH23' }, { davetKodu: 'KLMNPQRS45' })).toBe('KLMNPQRS45')
+  })
+
   it('girdileri değiştirmez', () => {
     const kopya = structuredClone(bulut)
     ayarlariBirlestir(yerel, bulut)

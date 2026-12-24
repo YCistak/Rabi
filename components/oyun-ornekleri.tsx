@@ -199,6 +199,7 @@ function Tahta({
    -------------------------------------------------------------------------- */
 
 export const OYUN_ORNEKLERI: Record<OyunId, OyunOrnegi[]> = {
+  kelime: [],
   yazim: [
     {
       baslik: 'Bağlamda yazım',

@@ -73,3 +73,34 @@ describe('arkadaş sınırı', () => {
     expect(!ret.tamam && ret.hata.kod).toBe('bulunamadi')
   })
 })
+
+describe('profil kartı ve gizleme', () => {
+  it('kart önbellekten gelir; gizlenen arkadaş özeti göremez, vitrini görür', async () => {
+    const d = new BellekDunya()
+    const a = d.servis('A')
+    const b = new ArkadasOnbellegi(d.servis('B'))
+    await a.kullaniciAdiKoy('ayse')
+    await b.kullaniciAdiKoy('berk')
+    const kod = await a.kodum()
+    if (!kod.tamam) throw new Error('kod yok')
+    await b.kodlaIstekGonder(kod.deger)
+    await a.istegiYanitla('B', true)
+    const ozet = haftalikOzetHesapla(
+      { gunlukKayitlar: [], soruSayaci: {}, oyunGecmisi: [], pomodoroGecmis: [], oyunlar: {}, rozetSayisi: 1, gunlukHedef: 0, denemeler: [], sablonlar: [], denemePaylas: false, profilResmi: 'rabi-07', vitrin: ['seri-3'] },
+      '2026-12-09',
+      'A',
+    )
+    await a.ozetYaz(ozet)
+    expect(await b.kartlariOku(['A'])).toEqual({ tamam: true, deger: new Map([['A', { resim: 'rabi-07', rozetler: ['seri-3'] }]]) })
+    const okuma = d.okumaSayisi
+    await b.kartlariOku(['A'])
+    expect(d.okumaSayisi).toBe(okuma)
+
+    await a.calismamiGizle('B', true)
+    expect(await b.siralamaOku(ozet.haftaKodu, ['A'], true)).toEqual({ tamam: true, deger: [] })
+    expect((await b.kartlariOku(['A'], true)).tamam).toBe(true)
+    await a.calismamiGizle('B', false)
+    const s = await b.siralamaOku(ozet.haftaKodu, ['A'], true)
+    expect(s.tamam && s.deger).toHaveLength(1)
+  })
+})

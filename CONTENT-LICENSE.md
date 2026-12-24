@@ -27,3 +27,7 @@ veya yeniden yayımlanması için Fluxify Interactive’in yazılı izni gerekir
 Bu bildirim, üçüncü taraflara ait veya ayrı lisansla belirtilmiş içerikler
 üzerinde hak iddia etmez. Bu içeriklerde ilgili hak sahibinin koşulları
 geçerlidir. Daha önce geçerli bir lisansla verilmiş haklar geri alınmaz.
+
+İngilizce Kelime Testi’nin 10.000 kelimelik veri seti ayrı olarak CC BY-SA 4.0
+altında lisanslanır; kaynaklar, katkılar ve lisans bilgisi
+[kelime havuzunun README dosyasında](lib/oyunlar/ingilizce/veri/README.md).

@@ -11,12 +11,18 @@
  */
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { ChartNoAxesColumn, Check, ChevronRight, Lock, MessageCircle, Pencil, PenLine, ScanLine, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
-import { AltPencere, KodKarti, SeriRozet } from '@/components/ekranlar/arkadaslar'
-import { SesliGirisSayfasi, type DenemeBaslangici } from '@/components/sesli-giris'
+import { ChartNoAxesColumn, Check, ChevronRight, Gift, Lock, Pencil, Plus, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
+import { AltPencere, SeriRozet } from '@/components/ekranlar/arkadaslar'
+import type { DenemeBaslangici } from '@/components/sesli-giris'
+import { DenemeYoluSecici } from '@/components/deneme-yolu-secici'
+import { KADEME_SINIFI } from '@/components/rozet-renk'
 import { CalismaTakvimi, Denemelerim } from '@/components/calisma-takvimi'
 import { Rabi } from '@/components/maskot/rabi'
-import { Kart } from '@/components/ui'
+import { Anahtar, Kart } from '@/components/ui'
+import { ANAHTARLAR, depo } from '@/lib/depo'
+import { ROZETLER, type Rozet } from '@/lib/rozetler'
+import { VITRIN_EN_COK, vitrinDegistir, vitrinRozetleri } from '@/lib/rozet-vitrini'
+import type { KazanilanRozet } from '@/lib/types'
 import { useArkadas } from '@/lib/bulut/arkadas-kolu'
 import type { OzetGirdisi } from '@/lib/bulut/arayuzler/arkadas'
 import { haftalikOzetHesapla, ozetleriBirlestir } from '@/lib/bulut/arkadas/ozet-hesap'
@@ -33,7 +39,9 @@ import type { Ayarlar, Deneme, Sablon } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { PROFIL_RESIMLERI, profilResmiGecerli, profilResmiYolu, type ProfilResmi } from '@/lib/profil-resmi'
 import { DAVET_ODULU, davetResmiMi } from '@/lib/davet-odulu'
-import { davetResmiYereldeAcikMi } from '@/lib/sosyal-sayac'
+import { davetKoduUret, davetLinki } from '@/lib/davet-linki'
+import { linkiPaylas } from '@/lib/paylas'
+import { davetResmiYereldeAcikMi, useSosyalSayac } from '@/lib/sosyal-sayac'
 
 type Girdi = {
   /** Ayarlar'daki ad; hesap yokken kartta bu yazar. */
@@ -41,6 +49,7 @@ type Girdi = {
   /** Seçili profil resmi (`Ayarlar.profilResmi`); `null` = Rabi'nin kafası. */
   profilResmi: string | null
   onProfilResmi: (r: string | null) => void
+  onDavetKodu: (kod: string) => void
   bugunIso: string
   denemeler: Deneme[]
   sablonlar: Sablon[]
@@ -51,6 +60,10 @@ type Girdi = {
   onDenemeEkle: (okutAc?: boolean) => void
   /** "Rabi'ye anlat"tan çıkan taslakla formu açar. */
   onDenemeAc: (baslangic: DenemeBaslangici) => void
+  /** Denemelerim'in altındaki "arkadaşlarım görsün" anahtarı (`Ayarlar.denemePaylas`). */
+  onDenemePaylas: (acik: boolean) => void
+  /** Hesap kartındaki rozet vitrini (`Ayarlar.sergilenenRozetler`). */
+  onVitrin: (rozetler: string[]) => void
   onAyarlar: () => void
   onHesap: () => void
   onArkadaslar: () => void
@@ -89,6 +102,19 @@ function HesapliSayfam(p: Girdi) {
     <Govde
       {...p}
       buluttaki={uid ? ark.ozetler.get(uid) : undefined}
+      paylasim={
+        cevrimici && (
+          <DenemePaylasAnahtari
+            acik={p.ayarlar.denemePaylas}
+            pasif={ark.mesgul}
+            onDegis={(acik) => {
+              p.onDenemePaylas(acik)
+              // Ayar yerele yazıldıktan sonra özet zorla yeniden yayınlansın.
+              setTimeout(() => void ark.yenile(), 0)
+            }}
+          />
+        )
+      }
       hesap={(cipler) => {
         if (ad !== null) return <HesapKarti baslik={`@${ad}`} alt={cipler} onClick={p.onHesap} />
         if (!kimlik.hazir) return <HesapKarti baslik="Hesabın" alt={cipler} onClick={p.onHesap} />
@@ -106,7 +132,6 @@ function HesapliSayfam(p: Girdi) {
           <section>
             <h2 className="mb-2.5 px-1 text-[17px] font-extrabold">Sosyal</h2>
             <Kart className="rounded-[22px] py-0">
-              <KodKarti kod={ark.profil?.kod} />
               <Satir
                 Simge={Users}
                 ad="Arkadaşlar"
@@ -148,12 +173,17 @@ function Govde({
   onDenemeEkle,
   onDenemeAc,
   onAyarlar,
+  onVitrin,
+  onDavetKodu,
   hesap,
   arkadaslar,
+  paylasim,
   buluttaki,
 }: Girdi & {
   hesap: (cipler: ReactNode) => ReactNode
   arkadaslar?: ReactNode
+  /** Denemelerim kartının altına giren paylaşım anahtarı; hesap yoksa yok. */
+  paylasim?: ReactNode
   /** Kendi yayınlanmış özetim: başka telefondaki sayılar da sayılsın, sıralamayla tutsun. */
   buluttaki?: OzetGirdisi
 }) {
@@ -167,10 +197,10 @@ function Govde({
   const gidisatlar = useMemo(() => denemeGidisatlari(denemeler, sablonlar), [denemeler, sablonlar])
   const cevrimici = useCevrimici()
   const [tumZamanlar, setTumZamanlar] = useState(false)
-  const [denemeYolu, setDenemeYolu] = useState<'sec' | 'anlat' | null>(null)
+  const [denemeYolu, setDenemeYolu] = useState(false)
 
   return (
-    <ResimBaglami.Provider value={{ resim: profilResmi, degistir: onProfilResmi }}>
+    <ResimBaglami.Provider value={{ resim: profilResmi, degistir: onProfilResmi, vitrin: ayarlar.sergilenenRozetler, vitrinDegistir: onVitrin }}>
       <div className="space-y-5">
         <header className="px-1 pt-1">
           <p className="text-[11px] font-black tracking-[0.2em] text-ikincil">RABİ</p>
@@ -187,36 +217,21 @@ function Govde({
           <SeriRozet seri={ozet.seri} rozet={ozet.rozetSayisi} />,
         )}
         <CalismaTakvimi key={bugunIso} gunler={gunler} bugunIso={bugunIso} denemeler={denemeGunu} onTumZamanlar={() => setTumZamanlar(true)} />
-        <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={() => setDenemeYolu('sec')} />
+        <Denemelerim gidisatlar={gidisatlar} bugunIso={bugunIso} onAc={onDenemeler} onEkle={() => setDenemeYolu(true)} alt={paylasim} />
         {arkadaslar}
         <Kart className="rounded-[22px] py-0">
+          {process.env.NEXT_PUBLIC_BULUT_ACIK === '1' && <DavetSatiri kod={ayarlar.davetKodu} onKod={onDavetKodu} />}
           <Satir Simge={SlidersHorizontal} ad="Ayarlar" onClick={onAyarlar} />
         </Kart>
       </div>
       {tumZamanlar && <TumZamanlarPenceresi veri={yerel.veri} bugunIso={bugunIso} onKapat={() => setTumZamanlar(false)} />}
-      {denemeYolu === 'sec' && (
+      {denemeYolu && (
         <DenemeYoluSecici
-          onSec={(yol) => {
-            if (yol === 'anlat') {
-              setDenemeYolu('anlat')
-              return
-            }
-            setDenemeYolu(null)
-            onDenemeEkle(yol === 'okut')
-          }}
-          onKapat={() => setDenemeYolu(null)}
-        />
-      )}
-      {denemeYolu === 'anlat' && (
-        <SesliGirisSayfasi
-          kip="deneme"
           sablonlar={sablonlar}
           ayarlar={ayarlar}
-          onKapat={() => setDenemeYolu(null)}
-          onDenemeAc={(baslangic) => {
-            setDenemeYolu(null)
-            onDenemeAc(baslangic)
-          }}
+          onDenemeEkle={onDenemeEkle}
+          onDenemeAc={onDenemeAc}
+          onKapat={() => setDenemeYolu(false)}
         />
       )}
     </ResimBaglami.Provider>
@@ -224,39 +239,28 @@ function Govde({
 }
 
 /**
- * "Deneme ekle" üç yol: Rabi'ye anlat (sesli giriş), Okut (kâğıt fotoğrafı),
- * Elle gir (form). Üçü de uygulamada zaten vardı; burada yalnız bağlandı.
+ * Deneme netlerini arkadaşlara açma anahtarı. Eskiden Arkadaşlar ekranındaydı;
+ * netlerin hemen altında ne paylaşıldığı daha açık (kullanıcı istedi, 2026-12-18).
  */
-function DenemeYoluSecici({ onSec, onKapat }: { onSec: (yol: 'anlat' | 'okut' | 'elle') => void; onKapat: () => void }) {
-  const yollar: { yol: 'anlat' | 'okut' | 'elle'; ad: string; alt: string; Simge: LucideIcon }[] = [
-    { yol: 'anlat', ad: "Rabi'ye anlat", alt: 'Netlerini konuşarak söyle', Simge: MessageCircle },
-    { yol: 'okut', ad: 'Okut', alt: 'Sonuç kâğıdının fotoğrafını çek', Simge: ScanLine },
-    { yol: 'elle', ad: 'Elle gir', alt: 'Doğru ve yanlışları yaz', Simge: PenLine },
-  ]
+function DenemePaylasAnahtari({ acik, pasif, onDegis }: { acik: boolean; pasif: boolean; onDegis: (acik: boolean) => void }) {
+  const cevrimici = useCevrimici()
   return (
-    <AltPencere etiket="Deneme ekle" onKapat={onKapat}>
-      <h2 className="px-2 pb-3 text-[19px] font-extrabold">Deneme ekle</h2>
-      <ul className="space-y-1">
-        {yollar.map(({ yol, ad, alt, Simge }) => (
-          <li key={yol}>
-            <button
-              type="button"
-              onClick={() => onSec(yol)}
-              className="flex min-h-[64px] w-full items-center gap-3.5 rounded-2xl px-3 text-left transition active:bg-muted"
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-                <Simge size={21} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-extrabold">{ad}</span>
-                <span className="block text-[13px] font-semibold text-muted-foreground">{alt}</span>
-              </span>
-              <ChevronRight size={18} className="shrink-0 text-muted-foreground" aria-hidden />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </AltPencere>
+    <Kart className="mt-2.5 rounded-[22px] py-0">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={acik}
+        disabled={pasif || !cevrimici}
+        onClick={() => onDegis(!acik)}
+        className="flex min-h-[64px] w-full items-center gap-3 py-2.5 text-left"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15.5px] font-extrabold">Netlerim arkadaşlarıma görünsün</span>
+          <span className="block text-[13px] font-semibold text-muted-foreground">Son TYT/AYT netin ve tarihi, ders netleri gitmez</span>
+        </span>
+        <Anahtar acik={acik} />
+      </button>
+    </Kart>
   )
 }
 
@@ -310,9 +314,16 @@ function GirisDaveti({ onClick }: { onClick: () => void }) {
 }
 
 /** Kendi resmim: Govde verir, hesap kartı okur (kart `hesap` işleviyle dışarıda kuruluyor). */
-const ResimBaglami = createContext<{ resim: string | null; degistir: (r: string | null) => void }>({
+const ResimBaglami = createContext<{
+  resim: string | null
+  degistir: (r: string | null) => void
+  vitrin: string[]
+  vitrinDegistir: (rozetler: string[]) => void
+}>({
   resim: null,
   degistir: () => {},
+  vitrin: [],
+  vitrinDegistir: () => {},
 })
 
 /**
@@ -320,8 +331,12 @@ const ResimBaglami = createContext<{ resim: string | null; degistir: (r: string 
  * de, resim yerelde). Kartın geri kalanı hesap ekranına gider.
  */
 function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; onClick?: () => void }) {
-  const { resim: secili, degistir } = useContext(ResimBaglami)
+  const { resim: secili, degistir, vitrin, vitrinDegistir: vitrinKaydet } = useContext(ResimBaglami)
   const [secici, setSecici] = useState(false)
+  const [vitrinSecici, setVitrinSecici] = useState(false)
+  // Kazanılanlar her açılışta depodan: rozet ekranı da öyle okuyor, ayrı prop yok.
+  const [kazanilmis, setKazanilmis] = useState<KazanilanRozet[]>(() => depo.oku<KazanilanRozet[]>(ANAHTARLAR.rozetler, []))
+  const sergilenen = vitrinRozetleri(vitrin, kazanilmis)
   const resim = profilResmiGecerli(secili) ? secili : null
   const metin = (
     <span className="min-w-0 flex-1">
@@ -330,7 +345,8 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
     </span>
   )
   return (
-    <div className="golge-kart flex w-full items-center gap-3.5 rounded-[22px] bg-card p-4">
+    <div className="golge-kart rounded-[22px] bg-card p-4">
+    <div className="flex w-full items-center gap-3.5">
       <button
         type="button"
         onClick={() => setSecici(true)}
@@ -357,6 +373,22 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
       ) : (
         metin
       )}
+    </div>
+      <RozetVitrini
+        rozetler={sergilenen}
+        onDuzenle={() => {
+          setKazanilmis(depo.oku<KazanilanRozet[]>(ANAHTARLAR.rozetler, []))
+          setVitrinSecici(true)
+        }}
+      />
+      {vitrinSecici && (
+        <VitrinSecici
+          kazanilmis={kazanilmis}
+          secili={sergilenen.map((r) => r.id)}
+          onDegis={vitrinKaydet}
+          onKapat={() => setVitrinSecici(false)}
+        />
+      )}
       {secici && (
         <ProfilResmiSecici
           secili={resim}
@@ -366,6 +398,99 @@ function HesapKarti({ baslik, alt, onClick }: { baslik: string; alt: ReactNode; 
         />
       )}
     </div>
+  )
+}
+
+/**
+ * Rozet vitrini (kullanıcı istedi, 2026-12-18): hesap kartının altında seçilen
+ * en çok üç rozet; boş yuvalar kesik çizgili "+" — dokununca seçici açılır.
+ */
+function RozetVitrini({ rozetler, onDuzenle }: { rozetler: Rozet[]; onDuzenle: () => void }) {
+  const bos = VITRIN_EN_COK - rozetler.length
+  return (
+    <button
+      type="button"
+      onClick={onDuzenle}
+      aria-label={rozetler.length ? `Rozet vitrini: ${rozetler.map((r) => r.ad).join(', ')}. Düzenle` : 'Rozet vitrinine rozet ekle'}
+      className="mt-3.5 flex w-full items-center gap-2 border-t border-border pt-3.5 text-left transition active:opacity-70"
+    >
+      <span className="flex flex-1 gap-2">
+        {rozetler.map((r) => (
+          <span
+            key={r.id}
+            className={cn('emoji grid size-11 shrink-0 place-items-center rounded-[14px] border text-[22px] leading-none', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
+            aria-hidden
+          >
+            {r.ikon}
+          </span>
+        ))}
+        {Array.from({ length: bos }, (_, i) => (
+          <span key={i} className="grid size-11 shrink-0 place-items-center rounded-[14px] border-2 border-dashed border-border text-muted-foreground" aria-hidden>
+            <Plus size={17} strokeWidth={2.6} />
+          </span>
+        ))}
+      </span>
+      <span className="shrink-0 text-[13px] font-extrabold text-primary">{rozetler.length ? 'Vitrini düzenle' : 'Rozet sergile'}</span>
+    </button>
+  )
+}
+
+/** Kazanılan rozetlerden vitrine seçim: dokunuş ekler/çıkarır, en çok `VITRIN_EN_COK`. */
+function VitrinSecici({ kazanilmis, secili, onDegis, onKapat }: { kazanilmis: KazanilanRozet[]; secili: string[]; onDegis: (r: string[]) => void; onKapat: () => void }) {
+  const kazanildi = new Set(kazanilmis.map((k) => k.rozetId))
+  const liste = ROZETLER.filter((r) => kazanildi.has(r.id))
+  const dolu = secili.length >= VITRIN_EN_COK
+  return (
+    <AltPencere etiket="Rozet vitrini" onKapat={onKapat}>
+      <h2 className="px-2 pb-1 text-[19px] font-extrabold">Rozet vitrini</h2>
+      <p className="px-2 pb-4 text-[13.5px] font-semibold text-muted-foreground">
+        {liste.length ? `Profilinde sergilemek için en çok ${VITRIN_EN_COK} rozet seç.` : 'Henüz rozet kazanmadın. Kazandıkların burada seçilebilir.'}
+      </p>
+      {liste.length > 0 && (
+        <ul className="grid max-h-[50vh] grid-cols-4 gap-3 overflow-y-auto px-2 pb-1">
+          {liste.map((r) => {
+            const sec = secili.includes(r.id)
+            const kilit = dolu && !sec
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  aria-label={r.ad}
+                  aria-pressed={sec}
+                  aria-disabled={kilit || undefined}
+                  onClick={() => !kilit && onDegis(vitrinDegistir(secili, r.id))}
+                  className={cn('flex w-full flex-col items-center gap-1 transition active:scale-95', kilit && 'opacity-45')}
+                >
+                  <span
+                    className={cn(
+                      'emoji relative grid size-14 place-items-center rounded-[16px] border text-[26px] leading-none',
+                      KADEME_SINIFI[r.kademe].kenar,
+                      KADEME_SINIFI[r.kademe].zemin,
+                      sec && 'ring-[3px] ring-primary ring-offset-2 ring-offset-card',
+                    )}
+                  >
+                    {r.ikon}
+                    {sec && (
+                      <span className="absolute -right-1.5 -bottom-1.5 grid size-6 place-items-center rounded-full border-2 border-card bg-primary-dolu text-white" aria-hidden>
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="line-clamp-2 text-center text-[11px] leading-tight font-bold text-muted-foreground">{r.ad}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <button
+        type="button"
+        onClick={onKapat}
+        className="mt-4 h-12 w-full rounded-2xl bg-primary-soft text-[15px] font-extrabold text-primary transition active:scale-[0.98]"
+      >
+        Kapat
+      </button>
+    </AltPencere>
   )
 }
 
@@ -437,6 +562,32 @@ function ProfilResmiSecici({ secili, onSec, onKapat }: { secili: ProfilResmi | n
         Kapat
       </button>
     </AltPencere>
+  )
+}
+
+/** Davet linkini paylaşır; kod ilk dokunuşta üretilir. Hesap gerekmez. */
+function DavetSatiri({ kod, onKod }: { kod: string; onKod: (kod: string) => void }) {
+  const { davet } = useSosyalSayac()
+  const [bildiri, setBildiri] = useState<string | null>(null)
+  async function paylas() {
+    const k = kod || davetKoduUret()
+    if (!kod) onKod(k)
+    const r = await linkiPaylas('Rabi’ye davet', 'YKS’ye Rabi ile çalışıyorum, sen de dene:', davetLinki(k))
+    setBildiri(r === 'kopyalandi' ? 'Link kopyalandı' : r === 'hata' ? 'Paylaşılamadı' : null)
+  }
+  return (
+    <Satir
+      Simge={Gift}
+      ad="Rabi’ye davet et"
+      onClick={() => void paylas()}
+      sag={
+        (bildiri || davet > 0) && (
+          <span role="status" className="rakam shrink-0 text-[13px] font-extrabold text-muted-foreground">
+            {bildiri ?? `${davet} kişi açtı`}
+          </span>
+        )
+      }
+    />
   )
 }
 
