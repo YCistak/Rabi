@@ -36,7 +36,7 @@ import {
   useSoruCizimi,
 } from '@/components/soru-cizimi'
 import { YanlisSoruEklemeKatmani } from '@/components/yanlis-soru-ekle'
-import { kaynaklaSuz, kayitliSoruDenemesi, soruDenemesi, soruResimAnahtarlari, type SoruDenemesi, type SoruKaynagi } from '@/lib/yanlis-soru-kaynak'
+import { kaynaklaSuz, kayitliSoruDenemesi, soruDenemesi, soruResimAnahtarlari, soruSilmeSonrasiResimler, type SoruDenemesi, type SoruKaynagi } from '@/lib/yanlis-soru-kaynak'
 import { useGeriKatmani } from '@/lib/geri'
 import { tarihYaz } from '@/lib/hesap'
 import { bugun, cn } from '@/lib/utils'
@@ -139,13 +139,12 @@ export function YanlisBankaEkrani({
   }, [])
 
   const sil = (soru: YanlisSoru) => {
-    setSorular((onceki) => onceki.filter((s) => s.id !== soru.id))
-    const digerAnahtarlar = new Set(sorular.filter((s) => s.id !== soru.id).flatMap(soruResimAnahtarlari))
-    for (const id of soruResimAnahtarlari(soru)) {
-      if (!digerAnahtarlar.has(id)) void resimSil(id)
-    }
+    const anahtarlar = soruSilmeSonrasiResimler(soru.id, sorulariKaydet)
+    if (anahtarlar === null) return false
+    for (const id of anahtarlar) void resimSil(id)
     if (tekrar) tekrarIlerle()
     else setAcikId(null)
+    return true
   }
 
   const cozulduDegistir = (soru: YanlisSoru) => {
@@ -544,12 +543,13 @@ function Goruntuleyici({
   onKapat: () => void
   onGec: () => void
   onCozuldu: () => void
-  onSil: () => void
+  onSil: () => boolean
 }) {
   const [cozumAcik, setCozumAcik] = useState(false)
   const resimId = cozumAcik && soru.cozumResimId ? soru.cozumResimId : soru.resimId
   const url = useResimUrl(resimId)
   const [silmeAcik, setSilmeAcik] = useState(false)
+  const [silmeHatasi, setSilmeHatasi] = useState(false)
   const cizim = useSoruCizimi(resimId, onCizimKaydedildi)
   // Geri tuşu çizimi kaydedip çizimden çıkıyor, atmıyor: yanlışlıkla
   // basılan geri, çizilen her şeyi sessizce silerdi. Atmak için "Vazgeç" var.
@@ -694,9 +694,14 @@ function Goruntuleyici({
       <Onay
         acik={silmeAcik}
         baslik="Soru silinsin mi?"
-        aciklama="Fotoğraflar ve not kalıcı olarak silinir."
-        onOnayla={onSil}
-        onIptal={() => setSilmeAcik(false)}
+        aciklama={silmeHatasi ? "Soru silinemedi. Lütfen yeniden dene." : "Fotoğraflar ve not kalıcı olarak silinir."}
+        onOnayla={() => {
+          if (!onSil()) setSilmeHatasi(true)
+        }}
+        onIptal={() => {
+          setSilmeHatasi(false)
+          setSilmeAcik(false)
+        }}
       />
     </div>
   )

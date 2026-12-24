@@ -47,3 +47,20 @@ export function mevcutSoruResimleri(soru: SoruResimleri, varMi: (id: string) => 
     ? soruResimleriniBelirle(undefined, birincil ?? ikincil)
     : soruResimleriniBelirle(birincil, ikincil)
 }
+
+/** Fotoğrafları ancak soru kaydı kalıcı olarak silindiyse temizlemeye aday göster. */
+export function soruSilmeSonrasiResimler(
+  soruId: string,
+  kaydet: (guncelle: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean,
+): string[] | null {
+  let anahtarlar: string[] = []
+  const kaydedildi = kaydet((onceki) => {
+    const silinenler = onceki.filter((s) => s.id === soruId)
+    if (!silinenler.length) return onceki
+    const kalan = onceki.filter((s) => s.id !== soruId)
+    const kullanilan = new Set(kalan.flatMap(soruResimAnahtarlari))
+    anahtarlar = [...new Set(silinenler.flatMap(soruResimAnahtarlari))].filter((id) => !kullanilan.has(id))
+    return kalan
+  })
+  return kaydedildi ? anahtarlar : null
+}

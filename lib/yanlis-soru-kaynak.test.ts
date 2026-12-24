@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kaynaklaSuz, mevcutSoruResimleri, soruDenemesi, soruResimAnahtarlari, soruResimleriniBelirle } from './yanlis-soru-kaynak'
+import { kaynaklaSuz, mevcutSoruResimleri, soruDenemesi, soruResimAnahtarlari, soruResimleriniBelirle, soruSilmeSonrasiResimler } from './yanlis-soru-kaynak'
 import type { YanlisSoru } from './types'
 
 const deneme = { id: 'd1', ad: 'TYT 1', tarih: '2026-12-17' }
@@ -40,5 +40,26 @@ describe('yanlış soru kaynakları', () => {
     expect(soruDenemesi(ikiFotograf, [baska, yeni])).toEqual(yeni)
     expect(soruDenemesi(ikiFotograf, [baska])).toEqual(deneme)
     expect(soruDenemesi(soru, [deneme])).toBeUndefined()
+  })
+})
+
+describe('yanlış soru silme', () => {
+  it('kalıcı yazım başarısızsa fotoğraf silinmesine izin vermez', () => {
+    let yazilmakIstenen: YanlisSoru[] | undefined
+    const silinecek = soruSilmeSonrasiResimler(soru.id, (guncelle) => {
+      yazilmakIstenen = guncelle([ikiFotograf])
+      return false
+    })
+    expect(yazilmakIstenen).toEqual([])
+    expect(silinecek).toBeNull()
+  })
+
+  it('yalnız başarılı yazımdan sonra başka kartın kullanmadığı fotoğraf ve çizimi verir', () => {
+    const baska = { ...soru, id: 's2' }
+    const silinecek = soruSilmeSonrasiResimler(soru.id, (guncelle) => {
+      expect(guncelle([ikiFotograf, baska])).toEqual([baska])
+      return true
+    })
+    expect(silinecek).toEqual(['cozum', 'cozum-cizim'])
   })
 })
