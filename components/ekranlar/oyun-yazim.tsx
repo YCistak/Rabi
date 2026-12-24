@@ -410,7 +410,8 @@ export function YazimOyunuEkrani({
     onCik()
   }
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

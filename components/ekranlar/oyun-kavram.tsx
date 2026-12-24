@@ -221,8 +221,6 @@ export function KavramOyunuEkrani({
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   /**
    * Sıradaki tahta: banka turunda banka öncelikli, normal turda seçilen
    * zorluktan.
@@ -375,6 +373,9 @@ export function KavramOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

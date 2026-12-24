@@ -41,7 +41,9 @@ Rabi proje kurallarının bir parçası — dizin ve genel kurallar: [AGENTS.md]
   [hareket-ve-gecisler.md](hareket-ve-gecisler.md) → "Çarpı önce soruyor".
 - **Yarıda çıkılan tur da bitirilir:** tur sonu çıkar, yanlışlar bankaya düşer. `yarim`
   bayrağı (`onTurBitti` 4. parametre) ile rekora, istatistiğe, geçmişe yazılmaz
-  (`oyunlar.tsx` → `turBitti`); rekor rozeti kutlamaz.
+  (`oyunlar.tsx` → `turBitti`); rekor rozeti kutlamaz. Donanım geri tuşu da turdaki
+  `turdanCik` işleyicisini çağırır; oyun/sonuç aşamaları ayrı geri katmanlarıdır
+  (geri yığını katmanı çağırmadan önce çıkarır).
 
 ## Pas (`lib/oyunlar/tur.ts` → `PAS_HAKKI`)
 

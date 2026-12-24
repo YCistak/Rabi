@@ -232,8 +232,6 @@ export function FormulOyunuEkrani({
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   const sonrakiEl = useCallback(
     () => {
       if (bankaTuru) return bankaEliHazirla(bankaHavuzu, kullanilanRef.current)
@@ -360,6 +358,9 @@ export function FormulOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

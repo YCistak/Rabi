@@ -228,8 +228,6 @@ export function AntlasmaOyunuEkrani({
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   /** Sıradaki el: banka turunda banka öncelikli, normal turda seçilen zorluktan. */
   const sonrakiEl = useCallback(
     () => {
@@ -376,6 +374,9 @@ export function AntlasmaOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
