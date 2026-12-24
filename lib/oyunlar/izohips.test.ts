@@ -158,6 +158,35 @@ describe('harita', () => {
     }
   }, HARITA_SURESI)
 
+  // Çapraz köşeleri eşik üstünde olan hücrede orta nokta bağlantının
+  // yönünü belirler. Bunlar gerçek soru tohumlarıyla oluşan 900 m eyerleri.
+  function baglantiVarMi(yollar: string[], bir: string, iki: string): boolean {
+    return yollar.some((yol) => {
+      const noktalar = yol.split(' ').filter((p) => p !== 'Z').map((p) => p.slice(1))
+      return noktalar.some((p, i) =>
+        (p === bir && noktalar[i + 1] === iki) ||
+        (p === iki && noktalar[i + 1] === bir),
+      )
+    })
+  }
+
+  it('merkezi eşik üstündeki eyerin alçak köşelerini ayırıyor', () => {
+    const harita = haritaCiz({ tohum: 21, zorluk: 'zor', sekil: 'tepe' })
+    const yollar = harita.egriler.filter((e) => e.yukselti === 900).map((e) => e.yol)
+    // Hücre: sütun 29, satır 61. Sol üst ve sağ alt 900 m altında.
+    expect(baglantiVarMi(yollar, '116.0,246.0', '117.1,244.0')).toBe(true)
+    expect(baglantiVarMi(yollar, '120.0,247.4', '118.8,248.0')).toBe(true)
+    expect(baglantiVarMi(yollar, '116.0,246.0', '118.8,248.0')).toBe(false)
+  })
+
+  it('merkezi eşik altındaki eyerin yüksek köşelerini ayırıyor', () => {
+    const harita = haritaCiz({ tohum: 65, zorluk: 'zor', sekil: 'boyun' })
+    const yollar = harita.egriler.filter((e) => e.yukselti === 900).map((e) => e.yol)
+    // Hücre: sütun 31, satır 23. Sağ alt köşe 900 m üstünde.
+    expect(baglantiVarMi(yollar, '126.7,96.0', '128.0,92.9')).toBe(true)
+    expect(baglantiVarMi(yollar, '126.7,92.0', '128.0,92.9')).toBe(false)
+  })
+
   it('deniz yalnızca kıyı şekillerinde çiziliyor', () => {
     for (const sekil of TUM_SEKILLER) {
       const harita = haritaCiz({ tohum: 42, zorluk: 'zor', sekil })
