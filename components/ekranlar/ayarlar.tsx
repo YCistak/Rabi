@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -378,10 +379,10 @@ export function AyarlarEkrani({
             sekmeye başlığın bittiği yeri kaydırıyor, sağ üstteki kutu ise üç
             sekmede de aynı noktada duruyor. */}
         <span
-          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-[21px] leading-none emoji"
+          className="grid size-11 shrink-0 place-items-center rounded-[15px] bg-yzm-kart text-yzm-koyu"
           aria-hidden
         >
-          ⚙️
+          <KatalogSimgesi anahtar="⚙️" boyut={24} />
         </span>
       </header>
 

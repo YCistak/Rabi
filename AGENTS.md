@@ -122,8 +122,8 @@ paralel ajanlara dağıtılır. Kullanıcı başka bir şey söylemedikçe:
 - **Yazı seçimi ve `touch-callout` kapalı** (`globals.css`): uzun basış oyunda
   "Kopyala" çubuğu açıp turu kesiyordu. Tek istisna giriş alanları (`input`,
   `textarea`, `contenteditable`).
-- Çizgi ikon lucide; hizalanan kardeşleri olan yerde emoji kullanma (telefondan
-  telefona başka çiziliyor).
+- Arayüz simgeleri özgün çizim veya Lucide; emoji yalnız ana sayfada ismin
+  yanındaki selamda kullanılır (telefondan telefona değişen hizayı önler).
 
 ## Android uçtan uca ekran
 

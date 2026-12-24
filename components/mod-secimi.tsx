@@ -4,17 +4,16 @@
  * Oyun modu penceresindeki dört mod: 2×2 ayrı kartlar
  * (`tasarim/oyun-modu-penceresi.html`).
  *
- * Kartta emoji, ad ve tek satırlık özet var; uzun kural yok (kullanıcı
+ * Kartta simge, ad ve tek satırlık özet var; uzun kural yok (kullanıcı
  * kaldırttı — kartın altındaki açıklama pencereyi uzatıyordu, özet yetiyor).
  * Seçili kart **modun kendi rengine** boyanıyor, oyunun dersine değil: dört
  * mod dört ayrı şey ve ders rengi her oyunda dördünü de aynı kahverengiye
  * ya da maviye çeviriyordu.
  *
- * Simge emoji (kullanıcı istedi). Bir süre lucide çizgi ikondu — emoji
- * telefondan telefona başka çiziliyor ve hizalanan kardeşleri olan yerde
- * kural çizgi ikon diyor; burada istisna, karar kullanıcının.
+ * Mod simgesi, kart ile tur içi rozetinde aynı kaynaktan gelir.
  */
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { MODLAR, MOD_SIRASI, oyunaOzelTurSuresi, type OyunModu } from '@/lib/oyunlar/mod'
 import { soruSuresi } from '@/lib/oyunlar/ritim'
 import { dilbilgisiOyunuMu } from '@/lib/oyunlar/dilbilgisi-havuzu'
@@ -68,9 +67,7 @@ export function ModSecimi({
                 : 'golge-kart border-foreground/15 bg-card text-foreground',
             )}
           >
-            <span aria-hidden className="emoji text-[40px] leading-none">
-              {tanim.simge}
-            </span>
+            <KatalogSimgesi anahtar={tanim.simge} boyut={40} />
             <span className="mt-2.5 whitespace-nowrap text-[15px] font-extrabold leading-tight">
               {tanim.ad}
             </span>

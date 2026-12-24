@@ -13,6 +13,7 @@
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Award, Ban, Bell, ChevronRight, Copy, Ellipsis, Flame, Plus, RefreshCw, Share2, Users } from 'lucide-react'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { GidisatKarti } from '@/components/calisma-takvimi'
 import { KarsilastirmaKarti } from '@/components/hafta-karti'
 import { KADEME_SINIFI } from '@/components/rozet-renk'
@@ -478,9 +479,9 @@ function ArkadasKarti({ ark, kisi, onKapat, onBirlikteCalis }: { ark: ArkadasKol
               <li key={r.id} className="flex w-[84px] flex-col items-center gap-1">
                 <span
                   aria-hidden
-                  className={cn('emoji grid size-12 place-items-center rounded-[14px] border text-[24px] leading-none', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
+                  className={cn('grid size-12 place-items-center rounded-[14px] border', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
                 >
-                  {r.ikon}
+                  <KatalogSimgesi anahtar={r.ikon} boyut={26} />
                 </span>
                 <span className="line-clamp-2 text-[12px] leading-tight font-bold">{r.ad}</span>
               </li>

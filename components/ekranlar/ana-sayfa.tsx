@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useMemo, useState } from 'react'
 import { ChevronRight, Target } from 'lucide-react'
 import type { Ayarlar, GunlukKayit, Hedef, Sablon, SoruKaydi } from '@/lib/types'
@@ -256,9 +257,8 @@ export function AnaSayfa({
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-extrabold tracking-wide text-ikincil">Rabi</p>
           <h1 className="mt-px font-display text-[22px] leading-[1.15] font-extrabold tracking-tight text-balance tablet:text-[25px]">
-            {/* Ad kurulumda boş bırakılmış olabilir; o zaman selamlama adsız
-                kalıyor, "Merhaba  👋" gibi çift boşluk oluşmuyor. */}
-            {ayarlar.ad ? `Merhaba ${ayarlar.ad} 👋` : 'Merhaba 👋'}
+            {/* El sallama yalnızca adın yanında kullanılır; adsız selamlama sade kalır. */}
+            {ayarlar.ad ? `Merhaba ${ayarlar.ad} 👋` : 'Merhaba'}
           </h1>
           {/* Günün hâli tek cümle; tavşanla aynı karardan (`lib/ana-baslik.ts`). Bir süre hedef
               kartının altında kendi kartıydı — maskot, "BUGÜN" etiketi,
@@ -406,7 +406,7 @@ export function AnaSayfa({
           gösteriyor: adları kısa, dokunuşun karşılığı da tam olarak o dersin
           ızgarası (bkz. `DERS_RENGI`). */}
       <div className="hidden tablet:contents">
-        <Bolum baslik="Araçlar 🧰" tumuEtiketi="Bütün araçlar" onTumu={onDahaGit}>
+        <Bolum baslik="Araçlar" simge="🧰" tumuEtiketi="Bütün araçlar" onTumu={onDahaGit}>
           {gosterilenAraclar.map(({ id, ad, ikon, renk }, sira) => (
             <Kutucuk
               key={id}
@@ -419,7 +419,7 @@ export function AnaSayfa({
           ))}
         </Bolum>
 
-        <Bolum baslik="Oyunlar 🎮" tumuEtiketi="Bütün oyunlar" onTumu={() => onOyunlaraGit()}>
+        <Bolum baslik="Oyunlar" simge="🎮" tumuEtiketi="Bütün oyunlar" onTumu={() => onOyunlaraGit()}>
           {gosterilenDersler.map((ders, sira) => (
             <Kutucuk
               key={ders.id}
@@ -490,11 +490,13 @@ export function AnaSayfa({
  */
 function Bolum({
   baslik,
+  simge,
   tumuEtiketi,
   onTumu,
   children,
 }: {
   baslik: string
+  simge: string
   /** Okun ekran okuyucudaki adı. */
   tumuEtiketi: string
   onTumu: () => void
@@ -506,8 +508,9 @@ function Bolum({
           et"); kaldırıldı. Ana sayfada üst üste üç bölüm var ve her birinin
           altındaki ikinci satır, kutucukların kendisini aşağı itiyordu —
           asıl okunacak şey kutucuklar. */}
-      <h2 className="mb-1.5 px-1 font-display text-base font-extrabold tracking-tight whitespace-nowrap tablet:mb-2">
+      <h2 className="mb-1.5 flex items-center gap-1.5 px-1 font-display text-base font-extrabold tracking-tight whitespace-nowrap tablet:mb-2">
         {baslik}
+        <KatalogSimgesi anahtar={simge} boyut={20} />
       </h2>
       {/* Kutucukları kullanıcının seçtiği bir "Düzenle" penceresi vardı; kalıcı
           olarak kaldırıldı (`kisayol-duzenle.tsx` silindi). Kutucuklar yalnızca
@@ -536,7 +539,7 @@ function Bolum({
 }
 
 /**
- * Pastel yuvarlak kare içinde emoji, altında ad. Araçlar ve Oyunlar aynı
+ * Pastel yuvarlak kare içinde simge, altında ad. Araçlar ve Oyunlar aynı
  * kutucuğu kullanır.
  *
  * Daireydi ve dört daire yan yana dizildiğinde satır bir simge şeridi gibi
@@ -580,9 +583,7 @@ function Kutucuk({
       <span
         className={cn('grid aspect-square w-full max-w-[54px] place-items-center rounded-[17px] tablet:max-w-[64px] tablet:rounded-[18px]', renk)}
       >
-        <span className="emoji text-[26px] leading-none" aria-hidden>
-          {ikon}
-        </span>
+        <KatalogSimgesi anahtar={ikon} boyut={30} />
       </span>
       <span className="text-[11px] leading-tight font-bold text-balance text-muted-foreground max-[359px]:text-[9.5px] tablet:text-[12.5px]">
         {ad}

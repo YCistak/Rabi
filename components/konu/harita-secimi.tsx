@@ -14,7 +14,7 @@ import {
 } from '@/lib/konu/sinif-sekmesi'
 import { useGeriKatmani } from '@/lib/geri'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { cn } from '@/lib/utils'
 
 /*
@@ -66,7 +66,7 @@ export function SecimKarti({
         style={{ background: bicim.zemin }}
         aria-hidden
       >
-        <OlcekliEmoji emoji={ders.ikon} boyut={22} />
+        <KatalogSimgesi anahtar={ders.ikon} boyut={22} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-display text-[16px] font-extrabold tracking-tight">
@@ -266,7 +266,7 @@ export function SecimPenceresi({
                     style={{ background: db.zemin }}
                     aria-hidden
                   >
-                    <OlcekliEmoji emoji={d.ikon} boyut={18} />
+                    <KatalogSimgesi anahtar={d.ikon} boyut={18} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span

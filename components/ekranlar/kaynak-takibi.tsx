@@ -35,7 +35,7 @@ import { bugun, cn, yeniId } from '@/lib/utils'
 import { useGeriKatmani } from '@/lib/geri'
 import { useAsagiKaydirKapat } from '@/lib/asagi-kaydir'
 import { dersVurgusu } from '@/components/ders-renkleri'
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { AlanBasligi, SecimDugmesi } from '@/components/ekranlar/yapilacaklar'
 import { BaslikSatiri, Buton, Kart, Onay, SuzgecKutusu, kartGirisi, useKapatmaOnayi } from '@/components/ui'
 
@@ -201,7 +201,7 @@ export function KaynakTakibiEkrani({
                       onClick={() => setDersSuzgeci(g.ders)}
                       className="gap-1.5 pl-2"
                     >
-                      <OlcekliEmoji emoji={dersIkonu(g.ders)} boyut={16} />
+                      <KatalogSimgesi anahtar={dersIkonu(g.ders)} boyut={16} />
                       {dersAdi(g.ders)}
                       <span className="rakam text-[11.5px] opacity-70">{g.kaynaklar.length}</span>
                     </SuzgecKutusu>
@@ -237,7 +237,7 @@ export function KaynakTakibiEkrani({
                         style={{ background: renkler(grup.ders).zemin }}
                         aria-hidden
                       >
-                        <OlcekliEmoji emoji={dersIkonu(grup.ders)} boyut={14} />
+                        <KatalogSimgesi anahtar={dersIkonu(grup.ders)} boyut={14} />
                       </span>
                       <h3
                         className="text-[12px] font-extrabold tracking-[0.07em] uppercase"
@@ -377,7 +377,7 @@ function KaynakKarti({ kaynak, sira, onAc }: { kaynak: Kaynak; sira: number; onA
         style={{ background: r.zemin, borderColor: r.kenar }}
         aria-hidden
       >
-        <OlcekliEmoji emoji={dersIkonu(kaynak.ders)} boyut={24} />
+        <KatalogSimgesi anahtar={dersIkonu(kaynak.ders)} boyut={24} />
         {bitti && (
           <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border-2 border-card bg-success-dolu text-white">
             <Check size={11} strokeWidth={3.4} />
@@ -438,7 +438,7 @@ function KaynakIci({
             style={{ borderColor: r.kenar }}
             aria-hidden
           >
-            <OlcekliEmoji emoji={dersIkonu(kaynak.ders)} boyut={27} />
+            <KatalogSimgesi anahtar={dersIkonu(kaynak.ders)} boyut={27} />
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
             <h1 className="font-display text-[21px] leading-tight font-extrabold tracking-tight break-words">{kaynak.ad}</h1>
@@ -881,7 +881,7 @@ function KaynakSayfasi({
                       style={{ background: secili ? 'var(--card)' : r.zemin }}
                       aria-hidden
                     >
-                      <OlcekliEmoji emoji={d.ikon} boyut={18} />
+                      <KatalogSimgesi anahtar={d.ikon} boyut={18} />
                     </span>
                     <span className="min-w-0 flex-1 truncate">{d.ad}</span>
                     {secili && <Check size={16} strokeWidth={3} className="shrink-0" aria-hidden />}

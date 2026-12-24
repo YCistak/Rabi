@@ -2,7 +2,7 @@
 
 import { Check, Play, RotateCcw, Timer } from 'lucide-react'
 import { useState } from 'react'
-import { OlcekliEmoji } from '@/components/olcekli-emoji'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { Anahtar } from '@/components/ui'
 import { dersBul } from '@/lib/konu'
 import { dersAdi, programDersi, type BankaDersi } from '@/lib/soru-bankasi/ders'
@@ -63,7 +63,7 @@ export function BaslatPenceresi({
           <div className="mt-1 rounded-[22px] border-[1.5px] border-[color:var(--d-kenar)] bg-[color:var(--d)] px-4 pt-4 pb-[18px]">
             <span className="inline-flex items-center gap-[7px] text-[12.5px] font-black text-[color:var(--d-koyu)]">
               <i className="grid size-[26px] place-items-center rounded-[9px] bg-card/70 not-italic">
-                <OlcekliEmoji emoji={dersBul(program).ikon} boyut={15} />
+                <KatalogSimgesi anahtar={dersBul(program).ikon} boyut={15} />
               </i>
               {dersAdi(veri.ders)}
               {veri.sinif ? ` · ${veri.sinif}. sınıf` : ''}

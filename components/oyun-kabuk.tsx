@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useEffect, useRef, useState } from 'react'
 import { Check, HelpCircle, SkipForward, Trophy, X } from 'lucide-react'
 import { sureUyarisi } from '@/lib/oyunlar/oyun-sesi'
@@ -365,9 +366,7 @@ function ModSeridi({ mod }: { mod: OyunModu }) {
   const tanim = MODLAR[mod]
   return (
     <div className="mt-4 flex flex-none items-center gap-2 rounded-2xl bg-foreground/[0.06] px-3 py-2">
-      <span aria-hidden className="emoji text-base">
-        {tanim.simge}
-      </span>
+      <KatalogSimgesi anahtar={tanim.simge} boyut={18} />
       <span className="min-w-0 text-[11.5px] font-bold leading-snug text-foreground/70">
         <b className="font-extrabold">{tanim.ad} tur</b> · {tanim.ozet.toLocaleLowerCase('tr')},
         yanlış turu bitirmez
@@ -381,7 +380,7 @@ function ModSeridi({ mod }: { mod: OyunModu }) {
 function ModRozeti({ mod }: { mod: OyunModu }) {
   return (
     <span className="flex h-[26px] shrink-0 items-center gap-1 rounded-full bg-foreground/[0.07] px-2 text-[11px] font-extrabold text-foreground/70">
-      <span aria-hidden>{MODLAR[mod].simge}</span>
+      <KatalogSimgesi anahtar={MODLAR[mod].simge} boyut={15} />
       {MODLAR[mod].ad}
     </span>
   )
@@ -541,7 +540,7 @@ function SeriRozeti({ seri, gorunur }: { seri: number; gorunur: boolean }) {
         yaniyor ? 'bg-ikincil-dolu text-white' : 'bg-foreground/[0.07] text-muted-foreground',
       )}
     >
-      <span aria-hidden>🔥</span>
+      <KatalogSimgesi anahtar="ates" boyut={16} />
       {seri}
     </span>
   )

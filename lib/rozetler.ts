@@ -121,7 +121,7 @@ export const ROZETLER: Rozet[] = [
   { id: 'seri-3', tur: 'seri', esik: 3, kademe: 'bronz', ikon: '🌱', ad: 'Üç gün üst üste', aciklama: 'Günlük hedefini üç gün arka arkaya tutturdun' },
   { id: 'seri-7', tur: 'seri', esik: 7, kademe: 'gumus', ikon: '📅', ad: 'Tam bir hafta', aciklama: 'Yedi gün boyunca hedefini hiç kaçırmadın' },
   { id: 'seri-14', tur: 'seri', esik: 14, kademe: 'gumus', ikon: '🗓️', ad: 'İki hafta', aciklama: 'On dört gün arka arkaya hedefindesin' },
-  { id: 'seri-30', tur: 'seri', esik: 30, kademe: 'altin', ikon: '🔥', ad: 'Bir ay kesintisiz', aciklama: 'Otuz gün boyunca hedefini hiç kaçırmadın' },
+  { id: 'seri-30', tur: 'seri', esik: 30, kademe: 'altin', ikon: 'ates', ad: 'Bir ay kesintisiz', aciklama: 'Otuz gün boyunca hedefini hiç kaçırmadın' },
   { id: 'seri-60', tur: 'seri', esik: 60, kademe: 'efsane', ikon: '💫', ad: 'İki ay kesintisiz', aciklama: 'Altmış gün arka arkaya hedefini tutturdun' },
 
   // --- Pomodoro ---

@@ -16,6 +16,7 @@
  * Her oyunun bir ya da iki kutusu var; ikiden fazlası ekrana sığmıyor.
  */
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { OyunId } from '@/lib/types'
@@ -463,7 +464,7 @@ export const OYUN_ORNEKLERI: Record<OyunId, OyunOrnegi[]> = {
         <div className="flex items-center gap-3">
           <Metin className="flex-1 text-center font-display font-extrabold">Ankara</Metin>
           <div className="flex size-12 flex-none items-center justify-center rounded-xl border-2 border-dashed border-border text-xl">
-            📍
+            <KatalogSimgesi anahtar="📍" boyut={22} />
           </div>
         </div>
       ),

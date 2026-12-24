@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useMemo, useState } from 'react'
 import type { KazanilanRozet } from '@/lib/types'
 import {
@@ -266,14 +267,14 @@ function RozetSatiri({ satir }: { satir: RozetIlerlemesi }) {
     <div className="golge-kart flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
       <span
         className={cn(
-          'emoji flex size-11 flex-none items-center justify-center rounded-[14px] border text-[22px] leading-none',
+          'grid size-11 flex-none place-items-center rounded-[14px] border',
           kazanildi
             ? cn(renk.kenar, renk.zemin)
             : 'border-border bg-muted opacity-45 grayscale',
         )}
         aria-hidden
       >
-        {rozet.ikon}
+        <KatalogSimgesi anahtar={rozet.ikon} boyut={24} />
       </span>
 
       <div className="min-w-0 flex-1">

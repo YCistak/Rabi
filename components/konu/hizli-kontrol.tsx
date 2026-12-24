@@ -1,5 +1,6 @@
 'use client'
 
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { useState } from 'react'
 import { Check, ChevronRight, RotateCcw, X } from 'lucide-react'
 import type { HizliKontrol } from '@/lib/konu'
@@ -88,9 +89,7 @@ export function HizliKontrolEkrani({
           onKapat={onKapat}
           sag={
             <DesteRozeti bicim={bicim}>
-              <span aria-hidden className="text-[12px]">
-                🧠
-              </span>
+              <KatalogSimgesi anahtar="🧠" boyut={14} />
               Hızlı kontrol
             </DesteRozeti>
           }
@@ -126,9 +125,9 @@ export function HizliKontrolEkrani({
             </div>
             <span
               aria-hidden
-              className="golge-kart absolute top-1.5 -right-1.5 grid size-11 place-items-center rounded-[15px] bg-card emoji text-[21px] leading-none"
+              className="golge-kart absolute top-1.5 -right-1.5 grid size-11 place-items-center rounded-[15px] bg-card"
             >
-              💭
+              <KatalogSimgesi anahtar="💬" boyut={24} />
             </span>
           </div>
           )}
@@ -203,11 +202,11 @@ export function HizliKontrolEkrani({
               <span
                 aria-hidden
                 className={cn(
-                  'emoji grid size-12 shrink-0 place-items-center rounded-[17px] text-[25px] leading-none',
-                  dogru ? 'bg-success-soft' : 'bg-danger-soft',
+                  'grid size-12 shrink-0 place-items-center rounded-[17px]',
+                  dogru ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
                 )}
               >
-                {dogru ? '🎉' : '💡'}
+                <KatalogSimgesi anahtar={dogru ? '🎉' : '💡'} boyut={25} />
               </span>
               <div className="min-w-0 flex-1">
                 <p
@@ -270,9 +269,9 @@ export function HizliKontrolEkrani({
           >
             <span
               aria-hidden
-              className="mx-auto grid size-14 place-items-center rounded-[19px] bg-warning-soft text-[27px] leading-none emoji"
+              className="mx-auto grid size-14 place-items-center rounded-[19px] bg-warning-soft text-warning"
             >
-              ⚠️
+              <KatalogSimgesi anahtar="⚠️" boyut={27} />
             </span>
             <p
               id="kontrol-uyari-baslik"
