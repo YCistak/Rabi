@@ -998,8 +998,10 @@ function seviyeEgrileri(izgara: number[][], seviye: number): Egri[] {
         case 5:
         case 10: {
           const orta = (a + b + c + d) / 4
-          const ayni = orta > seviye === (durum !== 5)
-          if (ayni) {
+          // Orta noktayla aynı taraftaki köşeler birleşir; eğriler öteki
+          // iki köşeyi ayırır. 5'te sağ üst ve sol alt eşik üstündedir.
+          const solUst = (orta > seviye) === (durum === 5)
+          if (solUst) {
             parcalar.push([sol(), ust()])
             parcalar.push([altKenar(), sag()])
           } else {
