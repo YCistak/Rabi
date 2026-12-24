@@ -84,3 +84,11 @@ describe.each(havuzlar)('%s havuzu', (_ad, havuz) => {
     }
   })
 })
+
+// MEB 9. sınıf Defterim Biyoloji, s. 171: bitkilerin çoğu fotosentez yapar; tam parazitler istisnadır.
+it('bitkilerin tamamını ototrof sayan bir sınıflandırma sorusu yok', () => {
+  expect(SINIFLANDIRMA_HAVUZU.some((s) => s.soru === 'Aşağıdaki âlemlerden hangisinin bütün üyeleri ototroftur?')).toBe(false)
+  const soru = SINIFLANDIRMA_HAVUZU.find((s) => s.dogru === 'Bitkiler' && s.aciklama.includes('tam parazit'))
+  expect(soru).toBeDefined()
+  expect(siklariKur(soru!).filter((s) => s.dogruMu)).toHaveLength(1)
+})

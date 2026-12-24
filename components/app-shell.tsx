@@ -28,7 +28,7 @@ import {
   usePaylasilanYerelDepo,
   useYerelDepo,
 } from '@/lib/depo'
-import { eskiNoktalamayiTasi, testiIsle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
+import { bankadakiSorulariGuncelle, testiIsle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
 import {
   genelTestBittiMi,
   genelTestIlerlet,
@@ -344,13 +344,12 @@ function RabiUygulamasi() {
     [],
   )
   /*
-    Noktalama Yazım Ustası'ndan ayrıldı; eski kayıtlar bir kez taşınıp
-    yazılıyor. Hazır bayrağı şart: ilk okuma bitmeden yazmak kaydı boş
-    varsayılanla ezerdi.
+    Eski banka kayıtları taşınıyor ve düzeltilmiş soru içerikleri yenileniyor.
+    Hazır bayrağı şart: ilk okuma bitmeden yazmak kaydı boş varsayılanla ezerdi.
   */
   useEffect(() => {
     if (!oyunBankasiHazir) return
-    const tasinan = eskiNoktalamayiTasi(oyunBankasi)
+    const tasinan = bankadakiSorulariGuncelle(oyunBankasi)
     if (tasinan !== oyunBankasi) setOyunBankasi(tasinan)
   }, [oyunBankasi, oyunBankasiHazir, setOyunBankasi])
   // Kendi profil resmim harf dairelerinde (`ben`) görünsün: Ayarlar'dan önbelleğe.
