@@ -585,7 +585,7 @@ function ElementHucresi({
  * altı zıplasaydı dokunma hedefi kayardı. "Bul" sorusunda burada şık yok,
  * yerinde ne yapılacağını söyleyen bir satır duruyor.
  */
-function CevapAlani({
+export function CevapAlani({
   soru,
   geriBildirim,
   onSec,
@@ -600,7 +600,7 @@ function CevapAlani({
         <p className="text-center text-[12.5px] font-semibold text-muted-foreground">
           Tabloda dokun — yanlış hücre de bir cevaptır.
           <br />
-          <span className="text-[11.5px]">Boş kutularda element yok.</span>
+          <span className="text-[11.5px]">Sembolsüz kutular bu oyunda seçilmez.</span>
         </p>
         {/* Buradaki sınırsız "Bilmiyorum, pas geç" düğmesi kaldırıldı: pas
             artık bütün oyunlarda sayaç şeridinde, turda 5 hakla ve bedelsiz. */}
