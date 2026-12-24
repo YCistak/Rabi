@@ -22,7 +22,7 @@ const BILDIRIM_SURESI = 2400
  */
 export function HedefEkrani({
   hedef,
-  setHedef,
+  hedefiKaydet,
   ad,
   sinif,
   bugunIso,
@@ -31,7 +31,7 @@ export function HedefEkrani({
   onDenemeEkle,
 }: {
   hedef: Hedef | null
-  setHedef: (hedef: Hedef | null) => void
+  hedefiKaydet: (hedef: Hedef | null) => boolean
   ad: string
   sinif: number
   bugunIso: string
@@ -46,6 +46,7 @@ export function HedefEkrani({
   const [degistiriliyor, setDegistiriliyor] = useState(false)
   const [elle, setElle] = useState(false)
   const [silmeAcik, setSilmeAcik] = useState(false)
+  const [silmeHatasi, setSilmeHatasi] = useState(false)
   const [bilgiAcik, setBilgiAcik] = useState(false)
   const seciliyor = hedef === null || degistiriliyor
 
@@ -59,6 +60,7 @@ export function HedefEkrani({
     şerit yeniden başlasın.
   */
   const [kayitBildirimi, setKayitBildirimi] = useState(0)
+  const [kayitHatasi, setKayitHatasi] = useState(false)
   useEffect(() => {
     if (kayitBildirimi === 0) return
     const zamanlayici = window.setTimeout(() => setKayitBildirimi(0), BILDIRIM_SURESI)
@@ -73,7 +75,12 @@ export function HedefEkrani({
   }, [seciliyor, elle])
 
   const kaydet = (yeni: Hedef) => {
-    setHedef(yeni)
+    if (!hedefiKaydet(yeni)) {
+      setKayitBildirimi(0)
+      setKayitHatasi(true)
+      return
+    }
+    setKayitHatasi(false)
     setKayitBildirimi((n) => n + 1)
     setElle(false)
     setDegistiriliyor(false)
@@ -99,7 +106,10 @@ export function HedefEkrani({
             <Buton
               bicim="tehlike"
               boy="simge"
-              onClick={() => setSilmeAcik(true)}
+              onClick={() => {
+                setSilmeHatasi(false)
+                setSilmeAcik(true)
+              }}
               aria-label="Hedefi sil"
             >
               <Trash2 size={18} aria-hidden />
@@ -108,6 +118,7 @@ export function HedefEkrani({
               bicim="ikincil"
               className="flex-1"
               onClick={() => {
+                setKayitHatasi(false)
                 setElle(katalogDisi)
                 setDegistiriliyor(true)
               }}
@@ -135,16 +146,16 @@ export function HedefEkrani({
       )}
 
       {/* Kayıt bildirimi — Yapılacaklar'daki toast'ın kalıbı, alt menünün üstünde. */}
-      {kayitBildirimi > 0 && (
+      {((kayitHatasi && seciliyor) || kayitBildirimi > 0) && (
         <div
           key={kayitBildirimi}
           className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+var(--guvenli-alt))] z-40 flex justify-center px-6 tablet:right-[var(--ray)] tablet:bottom-[calc(1.5rem+var(--guvenli-alt))]"
         >
           <p
-            role="status"
+            role={kayitHatasi ? 'alert' : 'status'}
             className="acilir-giris max-w-md rounded-2xl bg-ters px-4 py-3 text-center text-[13.5px] font-bold text-ters-yazi shadow-kart"
           >
-            Hedefin kaydedildi.
+            {kayitHatasi ? 'Hedef kaydedilemedi. Tekrar deneyebilirsin.' : 'Hedefin kaydedildi.'}
           </p>
         </div>
       )}
@@ -154,9 +165,14 @@ export function HedefEkrani({
       <Onay
         acik={silmeAcik}
         baslik="Hedef silinsin mi?"
-        aciklama="Kaydettiğin bölüm ve sıralama bilgisi silinecek."
+        aciklama={silmeHatasi
+          ? 'Hedef silinemedi. Tekrar deneyebilirsin.'
+          : 'Kaydettiğin bölüm ve sıralama bilgisi silinecek.'}
         onOnayla={() => {
-          setHedef(null)
+          if (!hedefiKaydet(null)) {
+            setSilmeHatasi(true)
+            return
+          }
           setSilmeAcik(false)
         }}
         onIptal={() => setSilmeAcik(false)}
