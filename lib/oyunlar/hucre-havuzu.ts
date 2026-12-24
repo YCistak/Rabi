@@ -237,7 +237,7 @@ export const HUCRE_HAVUZU: readonly OrganelSorusu[] = [
     soru: 'Bölünme sırasında kısalıp kalınlaşarak görünür hâle gelen, iki kardeş kromatidi sentromerle bağlı yapı hangisidir?',
     karistirilan: ['Kromatin', 'Sentriyol', 'Plazmit', 'Çekirdekçik'],
     aciklama:
-      'Genleri taşır. İnsanın vücut hücrelerinde 46, üreme hücrelerinde 23 tanedir; sayı türü belirler, birey farkını değil.',
+      'Genleri taşır. İnsanın normal vücut hücrelerinde 46, üreme hücrelerinde 23 tanedir. Farklı türlerde kromozom sayısı aynı olabilir; sayı tek başına türü belirlemez.',
     zorluk: 'kolay',
   },
   {
@@ -378,10 +378,10 @@ export const HUCRE_HAVUZU: readonly OrganelSorusu[] = [
   },
   {
     organel: 'Mezozom',
-    soru: 'Bakteride hücre zarının içe kıvrılmasıyla oluşan, solunum enzimlerini taşıyan yapı hangisidir?',
+    soru: 'Eski ders kaynaklarında bakterilerin solunumuyla ilişkilendirilen zar kıvrımlarına verilen ad hangisidir?',
     karistirilan: ['Nükleoid', 'Plazmit', 'Kapsül', 'Krista'],
     aciklama:
-      'Ders kitaplarında bakterinin solunum ve bölünme yeri olarak anlatılır; bu yüzden “bakterinin mitokondrisi” de denir.',
+      'Elektron mikroskobu için örnek hazırlanırken oluşabilen bu kıvrımlar ayrı bir solunum organeli değildir. Solunum yapan bakterilerde ETS hücre zarında bulunur.',
     zorluk: 'zor',
   },
   {
