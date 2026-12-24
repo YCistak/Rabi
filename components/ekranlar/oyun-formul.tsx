@@ -231,6 +231,8 @@ export function FormulOyunuEkrani({
   /** Tur boyunca sorulmuş formüller — aynı bileşik iki kez gelmesin. */
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
+  // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
+  const cevapKilitliRef = useRef(false)
 
   useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
@@ -249,6 +251,7 @@ export function FormulOyunuEkrani({
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    cevapKilitliRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
     kullanilanRef.current = new Set()
     setEl(sonrakiEl())
@@ -270,6 +273,8 @@ export function FormulOyunuEkrani({
     (verilenler: Cevap<FormulEsi>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      cevapKilitliRef.current = true
+      if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -316,6 +321,9 @@ export function FormulOyunuEkrani({
   const elDagit = () => {
     for (const e of el?.esler ?? []) kullanilanRef.current.add(e.formul)
     setEl(sonrakiEl())
+    cevapKilitliRef.current = false
+    setSecim(BOS_SECIM)
+    setYanlisCift(null)
     setEslesenler([])
     setElBekliyor(false)
     setElSayisi((n) => n + 1)
@@ -328,7 +336,10 @@ export function FormulOyunuEkrani({
    * Banka turunda eleme yok: yeni el dağıtılıyor.
    */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || !el) return
+    if (asama !== 'oynaniyor' || !el || cevapKilitliRef.current || bittiRef.current) return
+    cevapKilitliRef.current = true
+    setElBekliyor(true)
+    setSecim(BOS_SECIM)
     const kalanEsler = el.esler.filter((e) => !eslesenler.some((s) => s.formul === e.formul))
     setCevaplar((onceki) => [...onceki, ...kalanEsler.map((soru) => ({ soru, dogruMu: false }))])
     setYanlisGirdileri((onceki) => [...onceki, ...kalanEsler.map(() => 'süre doldu')])
@@ -366,7 +377,7 @@ export function FormulOyunuEkrani({
     turNo,
     yanlisSayisi: cevaplar.filter((c) => !c.dogruMu).length,
     onTurBitti: turSuresiDoldu,
-    aktif: asama === 'oynaniyor' && !duraklatilan && !elBekliyor && el !== null,
+    aktif: asama === 'oynaniyor' && !duraklatilan && yanlisCift === null && !elBekliyor && el !== null,
     sure: soruSuresi('formul'),
     anahtar: elSayisi,
     onBitti: sureDoldu,
@@ -376,7 +387,7 @@ export function FormulOyunuEkrani({
   const eslesenAdlar = new Set(eslesenler.map((e) => e.ad))
 
   const denetle = (formul: string, ad: string) => {
-    if (!el) return
+    if (!el || cevapKilitliRef.current || bittiRef.current) return
 
     const dogruMu = eslesiyorMu(el, formul, ad)
     const es = el.esler.find((e) => e.formul === formul)
@@ -387,6 +398,7 @@ export function FormulOyunuEkrani({
     zorlukKaydet(dogruMu)
 
     if (!dogruMu) {
+      cevapKilitliRef.current = true
       setYanlisGirdileri((onceki) => [...onceki, ad])
       setYanlisCift({ formul, ad })
       zamanlayiciRef.current = setTimeout(() => {
@@ -395,6 +407,8 @@ export function FormulOyunuEkrani({
         if (elerMi(false, bankaTuru, gecerliMod)) {
           setElendi('yanlis')
           turBitir(cevaplarRef.current)
+        } else {
+          cevapKilitliRef.current = false
         }
       }, CEVAP_BEKLEMESI)
       return
@@ -412,6 +426,7 @@ export function FormulOyunuEkrani({
     }
 
     setEslesenler(yeniEslesenler)
+    cevapKilitliRef.current = true
     setElBekliyor(true)
     zamanlayiciRef.current = setTimeout(elDagit, CEVAP_BEKLEMESI)
   }
@@ -419,6 +434,7 @@ export function FormulOyunuEkrani({
   const formulSec = (formul: string) => {
     if (
       asama !== 'oynaniyor' ||
+      cevapKilitliRef.current ||
       yanlisCift !== null ||
       elBekliyor ||
       eslesenFormuller.has(formul)
@@ -431,7 +447,7 @@ export function FormulOyunuEkrani({
   }
 
   const adSec = (ad: string) => {
-    if (asama !== 'oynaniyor' || yanlisCift !== null || elBekliyor || eslesenAdlar.has(ad)) return
+    if (asama !== 'oynaniyor' || cevapKilitliRef.current || yanlisCift !== null || elBekliyor || eslesenAdlar.has(ad)) return
     if (secim.ad === ad) return setSecim({ ...secim, ad: null })
     if (secim.formul) return denetle(secim.formul, ad)
     setSecim({ ...secim, ad })

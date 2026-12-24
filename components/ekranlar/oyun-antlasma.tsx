@@ -227,6 +227,8 @@ export function AntlasmaOyunuEkrani({
   /** Tur boyunca sorulmuş maddeler — aynı madde iki kez gelmesin. */
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
+  // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
+  const cevapKilitliRef = useRef(false)
 
   useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
@@ -248,6 +250,7 @@ export function AntlasmaOyunuEkrani({
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    cevapKilitliRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
     kullanilanRef.current = new Set()
     setEl(sonrakiEl())
@@ -269,6 +272,8 @@ export function AntlasmaOyunuEkrani({
     (verilenler: Cevap<AntlasmaMaddesi>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      cevapKilitliRef.current = true
+      if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -325,6 +330,9 @@ export function AntlasmaOyunuEkrani({
   const elDagit = () => {
     for (const e of el?.esler ?? []) kullanilanRef.current.add(e.madde)
     setEl(sonrakiEl())
+    cevapKilitliRef.current = false
+    setSecim(BOS_SECIM)
+    setYanlisCift(null)
     setEslesenler([])
     setElBekliyor(false)
     setElSayisi((n) => n + 1)
@@ -337,7 +345,10 @@ export function AntlasmaOyunuEkrani({
    * aynı, dolayısıyla tur da orada bitiyor. Banka turunda eleme yok.
    */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || !el) return
+    if (asama !== 'oynaniyor' || !el || cevapKilitliRef.current || bittiRef.current) return
+    cevapKilitliRef.current = true
+    setElBekliyor(true)
+    setSecim(BOS_SECIM)
     const kalanEsler = el.esler.filter((e) => !eslesenler.some((s) => s.madde === e.madde))
     setCevaplar((onceki) => [...onceki, ...kalanEsler.map((soru) => ({ soru, dogruMu: false }))])
     setYanlisGirdileri((onceki) => [...onceki, ...kalanEsler.map(() => 'süre doldu')])
@@ -382,7 +393,7 @@ export function AntlasmaOyunuEkrani({
     turNo,
     yanlisSayisi: cevaplar.filter((c) => !c.dogruMu).length,
     onTurBitti: turSuresiDoldu,
-    aktif: asama === 'oynaniyor' && !duraklatilan && !elBekliyor && el !== null,
+    aktif: asama === 'oynaniyor' && !duraklatilan && yanlisCift === null && !elBekliyor && el !== null,
     sure: soruSuresi('antlasma'),
     anahtar: elSayisi,
     onBitti: sureDoldu,
@@ -392,7 +403,7 @@ export function AntlasmaOyunuEkrani({
   const eslesenAntlasmalar = new Set(eslesenler.map((e) => e.antlasma))
 
   const denetle = (madde: string, antlasma: string) => {
-    if (!el) return
+    if (!el || cevapKilitliRef.current || bittiRef.current) return
 
     const dogruMu = eslesiyorMu(el, madde, antlasma)
     const es = el.esler.find((e) => e.madde === madde)
@@ -403,6 +414,7 @@ export function AntlasmaOyunuEkrani({
     zorlukKaydet(dogruMu)
 
     if (!dogruMu) {
+      cevapKilitliRef.current = true
       setYanlisGirdileri((onceki) => [...onceki, antlasma])
       setYanlisCift({ madde, antlasma })
       zamanlayiciRef.current = setTimeout(() => {
@@ -412,6 +424,8 @@ export function AntlasmaOyunuEkrani({
         if (elerMi(false, bankaTuru, gecerliMod)) {
           setElendi('yanlis')
           turBitir(cevaplarRef.current)
+        } else {
+          cevapKilitliRef.current = false
         }
       }, CEVAP_BEKLEMESI)
       return
@@ -428,12 +442,13 @@ export function AntlasmaOyunuEkrani({
     }
 
     setEslesenler(yeniEslesenler)
+    cevapKilitliRef.current = true
     setElBekliyor(true)
     zamanlayiciRef.current = setTimeout(elDagit, CEVAP_BEKLEMESI)
   }
 
   const maddeSec = (madde: string) => {
-    if (asama !== 'oynaniyor' || yanlisCift !== null || elBekliyor || eslesenMaddeler.has(madde))
+    if (asama !== 'oynaniyor' || cevapKilitliRef.current || yanlisCift !== null || elBekliyor || eslesenMaddeler.has(madde))
       return
     // Aynı kutuya ikinci dokunuş seçimi geri alır; yanlış dokunan kilitlenmesin.
     if (secim.madde === madde) return setSecim({ ...secim, madde: null })
@@ -444,6 +459,7 @@ export function AntlasmaOyunuEkrani({
   const antlasmaSec = (antlasma: string) => {
     if (
       asama !== 'oynaniyor' ||
+      cevapKilitliRef.current ||
       yanlisCift !== null ||
       elBekliyor ||
       eslesenAntlasmalar.has(antlasma)
