@@ -59,6 +59,11 @@ describe('hazirKutulari', () => {
     expect(satir({ bildirimAcik: false }, 'hatirlatma').satir).toBe("Ayarlar'dan açabilirsin")
   })
 
+  it('2027 için ÖSYM tarihini, 2028 için tahmini tarihi gösterir', () => {
+    expect(satir({ sinif: 12 }, 'geri-sayim').satir).toBe('Geri sayım başladı')
+    expect(satir({}, 'geri-sayim').satir).toBe('Tahmini tarihe göre')
+  })
+
   it('geri sayım sınıfın kendi sınavına', () => {
     const kalan = geriSayim(BUGUN, 11).kalanGun
     expect(satir({}, 'geri-sayim').ad).toBe(`YKS'ye ${kalan} gün`)

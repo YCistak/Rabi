@@ -30,6 +30,7 @@ export type YksTakvimi = {
 const BILINEN_TAKVIM: Record<number, { tyt: string; ayt: string }> = {
   2025: { tyt: '2025-06-21', ayt: '2025-06-22' },
   2026: { tyt: '2026-06-20', ayt: '2026-06-21' },
+  2027: { tyt: '2027-06-19', ayt: '2027-06-20' },
 }
 
 /** Haziranın üçüncü cumartesi — ilan edilmemiş yıllar için tahmin. */
