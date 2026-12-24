@@ -1,9 +1,9 @@
 import { createElement } from 'react'
 import {
   ShoppingBasket, BicepsFlexed, Bird, Brain, Camera, Carrot, Check, TriangleAlert,
-  Coffee, Crown, Dices, Flame, Gem, Handshake, Hourglass, Lightbulb,
+  Coffee, Crown, Dices, Flame, Gem, Handshake, Hourglass, Lightbulb, Link2,
   Lock, Magnet, Mail, MapPin, Megaphone, Mountain, PartyPopper, Pin,
-  Repeat2, Rocket, Settings, Shield, Sparkles, Star, Sun, Sunrise,
+  Repeat2, Rocket, Send, Settings, Shield, Sparkles, Star, Sun, Sunrise,
   Umbrella, UserRoundPlus, Users, Zap, type LucideIcon,
 } from 'lucide-react'
 
@@ -77,7 +77,7 @@ const cizgiSimgeleri = new Map<string, LucideIcon>([
   ['🧹', Sparkles], ['🎈', PartyPopper], ['🧺', ShoppingBasket], ['🎲', Dices], ['💎', Gem],
   ['☄️', Rocket], ['🤝', Handshake], ['👯', Users], ['👋', UserRoundPlus], ['🫂', Users],
   ['🏖️', Umbrella], ['🛡️', Shield], ['🌅', Sunrise], ['🐓', Bird], ['🔒', Lock],
-  ['🥊', BicepsFlexed], ['💌', Mail], ['📣', Megaphone],
+  ['🥊', BicepsFlexed], ['💌', Mail], ['📣', Megaphone], ['🔗', Link2], ['📨', Send], ['🎊', PartyPopper],
 ])
 
 export function KatalogSimgesi({

@@ -12,6 +12,7 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { ChartNoAxesColumn, Check, ChevronRight, Gift, Lock, Pencil, Plus, SlidersHorizontal, Users, WifiOff, type LucideIcon } from 'lucide-react'
+import { KatalogSimgesi } from '@/components/katalog-simgesi'
 import { AltPencere, SeriRozet } from '@/components/ekranlar/arkadaslar'
 import type { DenemeBaslangici } from '@/components/sesli-giris'
 import { DenemeYoluSecici } from '@/components/deneme-yolu-secici'
@@ -418,10 +419,10 @@ function RozetVitrini({ rozetler, onDuzenle }: { rozetler: Rozet[]; onDuzenle: (
         {rozetler.map((r) => (
           <span
             key={r.id}
-            className={cn('emoji grid size-11 shrink-0 place-items-center rounded-[14px] border text-[22px] leading-none', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
+            className={cn('grid size-11 shrink-0 place-items-center rounded-[14px] border', KADEME_SINIFI[r.kademe].kenar, KADEME_SINIFI[r.kademe].zemin)}
             aria-hidden
           >
-            {r.ikon}
+            <KatalogSimgesi anahtar={r.ikon} boyut={24} />
           </span>
         ))}
         {Array.from({ length: bos }, (_, i) => (
@@ -463,13 +464,13 @@ function VitrinSecici({ kazanilmis, secili, onDegis, onKapat }: { kazanilmis: Ka
                 >
                   <span
                     className={cn(
-                      'emoji relative grid size-14 place-items-center rounded-[16px] border text-[26px] leading-none',
+                      'relative grid size-14 place-items-center rounded-[16px] border',
                       KADEME_SINIFI[r.kademe].kenar,
                       KADEME_SINIFI[r.kademe].zemin,
                       sec && 'ring-[3px] ring-primary ring-offset-2 ring-offset-card',
                     )}
                   >
-                    {r.ikon}
+                    <KatalogSimgesi anahtar={r.ikon} boyut={28} />
                     {sec && (
                       <span className="absolute -right-1.5 -bottom-1.5 grid size-6 place-items-center rounded-full border-2 border-card bg-primary-dolu text-white" aria-hidden>
                         <Check size={13} strokeWidth={3} />

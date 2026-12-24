@@ -69,4 +69,12 @@ describe('KatalogSimgesi', () => {
       expect(uzunKenar).toBeLessThanOrEqual(96)
     },
   )
+
+  it('rozet simgesi hiçbir ekranda düz yazı olarak basılmaz', () => {
+    const ekranlar = readdirSync(join(process.cwd(), 'components'), { recursive: true, encoding: 'utf8' })
+      .filter((dosya) => dosya.endsWith('.tsx'))
+    const hamlar = ekranlar.filter((dosya) =>
+      /^\s*\{(?:r|rozet)\.ikon\}/m.test(readFileSync(join(process.cwd(), 'components', dosya), 'utf8')))
+    expect(hamlar).toEqual([])
+  })
 })
