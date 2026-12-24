@@ -242,6 +242,8 @@ export function EdebiyatOyunuEkrani({
   /** Tur boyunca sorulmuş eserler — aynı eser iki kez gelmesin. */
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
+  // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
+  const cevapKilitliRef = useRef(false)
 
   useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
@@ -265,6 +267,7 @@ export function EdebiyatOyunuEkrani({
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    cevapKilitliRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
     kullanilanRef.current = new Set()
     setEl(sonrakiEl())
@@ -288,6 +291,8 @@ export function EdebiyatOyunuEkrani({
     (verilenler: Cevap<EdebiyatEsi>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      cevapKilitliRef.current = true
+      if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -344,6 +349,9 @@ export function EdebiyatOyunuEkrani({
   const elDagit = () => {
     for (const e of el?.esler ?? []) kullanilanRef.current.add(e.eser)
     setEl(sonrakiEl())
+    cevapKilitliRef.current = false
+    setSecim(BOS_SECIM)
+    setYanlisCift(null)
     setEslesenler([])
     setElBekliyor(false)
     setElSayisi((n) => n + 1)
@@ -356,7 +364,10 @@ export function EdebiyatOyunuEkrani({
    * dolayısıyla tur da orada bitiyor. Banka turunda eleme yok: yeni el dağıtılıyor.
    */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || !el) return
+    if (asama !== 'oynaniyor' || !el || cevapKilitliRef.current || bittiRef.current) return
+    cevapKilitliRef.current = true
+    setElBekliyor(true)
+    setSecim(BOS_SECIM)
     const kalanEsler = el.esler.filter((e) => !eslesenler.some((s) => s.eser === e.eser))
     setCevaplar((onceki) => [...onceki, ...kalanEsler.map((soru) => ({ soru, dogruMu: false }))])
     setYanlisGirdileri((onceki) => [...onceki, ...kalanEsler.map(() => 'süre doldu')])
@@ -402,7 +413,7 @@ export function EdebiyatOyunuEkrani({
     turNo,
     yanlisSayisi: cevaplar.filter((c) => !c.dogruMu).length,
     onTurBitti: turSuresiDoldu,
-    aktif: asama === 'oynaniyor' && !duraklatilan && !elBekliyor && el !== null,
+    aktif: asama === 'oynaniyor' && !duraklatilan && yanlisCift === null && !elBekliyor && el !== null,
     sure: soruSuresi('edebiyat'),
     anahtar: elSayisi,
     onBitti: sureDoldu,
@@ -413,7 +424,7 @@ export function EdebiyatOyunuEkrani({
   const eslesenYazarlar = new Set(eslesenler.map((e) => e.yazar))
 
   const denetle = (eser: string, yazar: string) => {
-    if (!el) return
+    if (!el || cevapKilitliRef.current || bittiRef.current) return
 
     const dogruMu = eslesiyorMu(el, eser, yazar)
     const es = el.esler.find((e) => e.eser === eser)
@@ -424,6 +435,7 @@ export function EdebiyatOyunuEkrani({
     zorlukKaydet(dogruMu)
 
     if (!dogruMu) {
+      cevapKilitliRef.current = true
       setYanlisGirdileri((onceki) => [...onceki, yazar])
       setYanlisCift({ eser, yazar })
       zamanlayiciRef.current = setTimeout(() => {
@@ -433,6 +445,8 @@ export function EdebiyatOyunuEkrani({
         if (elerMi(false, bankaTuru, gecerliMod)) {
           setElendi('yanlis')
           turBitir(cevaplarRef.current)
+        } else {
+          cevapKilitliRef.current = false
         }
       }, CEVAP_BEKLEMESI)
       return
@@ -452,12 +466,13 @@ export function EdebiyatOyunuEkrani({
     // El bitti. Altıncı çift önce yeşile dönsün, sonra yenisi dağıtılsın —
     // arada bir "devam" ekranı yok, yalnızca okunacak kadar bir duraklama.
     setEslesenler(yeniEslesenler)
+    cevapKilitliRef.current = true
     setElBekliyor(true)
     zamanlayiciRef.current = setTimeout(elDagit, CEVAP_BEKLEMESI)
   }
 
   const eserSec = (eser: string) => {
-    if (asama !== 'oynaniyor' || yanlisCift !== null || elBekliyor || eslesenEserler.has(eser)) return
+    if (asama !== 'oynaniyor' || cevapKilitliRef.current || yanlisCift !== null || elBekliyor || eslesenEserler.has(eser)) return
     // Aynı kutuya ikinci dokunuş seçimi geri alır; yanlış dokunan kilitlenmesin.
     if (secim.eser === eser) return setSecim({ ...secim, eser: null })
     if (secim.yazar) return denetle(eser, secim.yazar)
@@ -465,7 +480,7 @@ export function EdebiyatOyunuEkrani({
   }
 
   const yazarSec = (yazar: string) => {
-    if (asama !== 'oynaniyor' || yanlisCift !== null || elBekliyor || eslesenYazarlar.has(yazar)) return
+    if (asama !== 'oynaniyor' || cevapKilitliRef.current || yanlisCift !== null || elBekliyor || eslesenYazarlar.has(yazar)) return
     if (secim.yazar === yazar) return setSecim({ ...secim, yazar: null })
     if (secim.eser) return denetle(secim.eser, yazar)
     setSecim({ ...secim, yazar })

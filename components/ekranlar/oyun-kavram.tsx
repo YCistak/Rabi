@@ -220,6 +220,8 @@ export function KavramOyunuEkrani({
   /** Tur boyunca sorulmuş kavramlar — aynı kavram iki kez gelmesin. */
   const kullanilanRef = useRef<Set<string>>(new Set())
   const bittiRef = useRef(false)
+  // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
+  const cevapKilitliRef = useRef(false)
 
   useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
 
@@ -250,6 +252,7 @@ export function KavramOyunuEkrani({
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    cevapKilitliRef.current = false
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
     kullanilanRef.current = new Set()
     setTahta(sonrakiTahta())
@@ -271,6 +274,8 @@ export function KavramOyunuEkrani({
     (verilenler: Cevap<KavramEsi>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      cevapKilitliRef.current = true
+      if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -324,6 +329,9 @@ export function KavramOyunuEkrani({
   const tahtaDagit = () => {
     for (const e of tahta?.esler ?? []) kullanilanRef.current.add(e.kavram)
     setTahta(sonrakiTahta())
+    cevapKilitliRef.current = false
+    setSecim(BOS_SECIM)
+    setYanlisCift(null)
     setEslesenler([])
     setTahtaBekliyor(false)
     setTahtaSayisi((n) => n + 1)
@@ -336,7 +344,10 @@ export function KavramOyunuEkrani({
    * aynı, dolayısıyla tur da orada bitiyor. Banka turunda eleme yok.
    */
   const sureDoldu = useCallback(() => {
-    if (asama !== 'oynaniyor' || !tahta) return
+    if (asama !== 'oynaniyor' || !tahta || cevapKilitliRef.current || bittiRef.current) return
+    cevapKilitliRef.current = true
+    setTahtaBekliyor(true)
+    setSecim(BOS_SECIM)
     const kalanEsler = tahta.esler.filter((e) => !eslesenler.some((s) => s.kavram === e.kavram))
     setCevaplar((onceki) => [...onceki, ...kalanEsler.map((soru) => ({ soru, dogruMu: false }))])
     setYanlisGirdileri((onceki) => [...onceki, ...kalanEsler.map(() => 'süre doldu')])
@@ -381,7 +392,7 @@ export function KavramOyunuEkrani({
     turNo,
     yanlisSayisi: cevaplar.filter((c) => !c.dogruMu).length,
     onTurBitti: turSuresiDoldu,
-    aktif: asama === 'oynaniyor' && !duraklatilan && !tahtaBekliyor && tahta !== null,
+    aktif: asama === 'oynaniyor' && !duraklatilan && yanlisCift === null && !tahtaBekliyor && tahta !== null,
     sure: soruSuresi('kavram'),
     anahtar: tahtaSayisi,
     onBitti: sureDoldu,
@@ -391,7 +402,7 @@ export function KavramOyunuEkrani({
   const eslesenTanimlar = new Set(eslesenler.map((e) => e.tanim))
 
   const denetle = (kavram: string, tanim: string) => {
-    if (!tahta) return
+    if (!tahta || cevapKilitliRef.current || bittiRef.current) return
 
     const dogruMu = eslesiyorMu(tahta, kavram, tanim)
     const es = tahta.esler.find((e) => e.kavram === kavram)
@@ -402,6 +413,7 @@ export function KavramOyunuEkrani({
     zorlukKaydet(dogruMu)
 
     if (!dogruMu) {
+      cevapKilitliRef.current = true
       setYanlisGirdileri((onceki) => [...onceki, tanim])
       setYanlisCift({ kavram, tanim })
       zamanlayiciRef.current = setTimeout(() => {
@@ -411,6 +423,8 @@ export function KavramOyunuEkrani({
         if (elerMi(false, bankaTuru, gecerliMod)) {
           setElendi('yanlis')
           turBitir(cevaplarRef.current)
+        } else {
+          cevapKilitliRef.current = false
         }
       }, CEVAP_BEKLEMESI)
       return
@@ -427,6 +441,7 @@ export function KavramOyunuEkrani({
     // Tahta bitti. Son çift önce yeşile dönsün, açıkta kalan iki tanım da
     // görülsün; sonra yenisi geliyor.
     setEslesenler(yeniEslesenler)
+    cevapKilitliRef.current = true
     setTahtaBekliyor(true)
     zamanlayiciRef.current = setTimeout(tahtaDagit, CEVAP_BEKLEMESI)
   }
@@ -434,6 +449,7 @@ export function KavramOyunuEkrani({
   const kavramSec = (kavram: string) => {
     if (
       asama !== 'oynaniyor' ||
+      cevapKilitliRef.current ||
       yanlisCift !== null ||
       tahtaBekliyor ||
       eslesenKavramlar.has(kavram)
@@ -447,6 +463,7 @@ export function KavramOyunuEkrani({
   const tanimSec = (tanim: string) => {
     if (
       asama !== 'oynaniyor' ||
+      cevapKilitliRef.current ||
       yanlisCift !== null ||
       tahtaBekliyor ||
       eslesenTanimlar.has(tanim)
