@@ -36,6 +36,7 @@ const YER_TUTUCU: Record<Exclude<GeriBildirimTuru, 'baska'>, string> = {
 const DURUM_METNI: Record<GonderimDurumu, string> = {
   gonderildi: 'Gönderildi, teşekkürler. Her mesaj okunuyor.',
   bekliyor: 'Kaydedildi; bağlantı geri geldiğinde yeniden denenecek.',
+  kaydedilemedi: 'Mesaj cihazına kaydedilemedi. Yazdığın metin duruyor, tekrar deneyebilirsin.',
 }
 
 export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
@@ -57,7 +58,7 @@ export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
       const durum = await kol.onGonder(tur, metin)
       if (durum === null) return
       setSonDurum(durum)
-      setMetin('')
+      if (durum !== 'kaydedilemedi') setMetin((taslak) => (taslak === metin ? '' : taslak))
     } finally {
       setGonderiliyor(false)
     }
@@ -120,7 +121,9 @@ export function GeriBildirimEkrani({ kol }: { kol: GeriBildirimKolu }) {
           </Buton>
         )}
 
-        {sonDurum && <Not>{DURUM_METNI[sonDurum]}</Not>}
+        {sonDurum && (
+          <Not tur={sonDurum === 'kaydedilemedi' ? 'uyari' : undefined}>{DURUM_METNI[sonDurum]}</Not>
+        )}
         {kol.bekleyen > 0 && sonDurum !== 'bekliyor' && (
           <Not>
             {kol.bekleyen} bildirim bekliyor. Bağlantı geri geldiğinde gönderim yeniden denenir.
