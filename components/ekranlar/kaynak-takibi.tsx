@@ -57,10 +57,12 @@ const MESAJ_SURESI = 2400
 export function KaynakTakibiEkrani({
   kaynaklar,
   setKaynaklar,
+  kaynakEkleKaydet,
   sinif,
 }: {
   kaynaklar: Kaynak[]
   setKaynaklar: (guncelleyici: (onceki: Kaynak[]) => Kaynak[]) => void
+  kaynakEkleKaydet: (ekle: (onceki: Kaynak[]) => Kaynak[] | null) => boolean
   /** Öğrencinin kayıtlı sınıfı: ekleme formu bu sınıfla açılıyor. */
   sinif: number
 }) {
@@ -117,11 +119,11 @@ export function KaynakTakibiEkrani({
     const id = yeniId()
     const yeni = { id, ad, sinif: kaynakSinifi, ders, eklenme: bugun() }
     if (!kaynakEkle(kaynaklar, yeni)) {
-      soyle(kaynaklar.length >= EN_COK_KAYNAK ? `En çok ${EN_COK_KAYNAK} kaynak eklenebilir.` : 'Kaynak eklenemedi.')
-      return
+      return kaynaklar.length >= EN_COK_KAYNAK ? `En çok ${EN_COK_KAYNAK} kaynak eklenebilir.` : 'Kaynak eklenemedi.'
     }
-    // Güncelleyici en son listeden hesaplıyor: arada gelen bir değişiklik ezilmesin.
-    setKaynaklar((o) => kaynakEkle(o, yeni) ?? o)
+    if (!kaynakEkleKaydet((o) => kaynakEkle(o, yeni))) {
+      return 'Kaynak kaydedilemedi. Tekrar dene.'
+    }
     setSayfa(null)
     /*
       Eklenen kaynak açılmıyor, listede kalıyor (kullanıcı istedi, 2026-10):
@@ -133,6 +135,7 @@ export function KaynakTakibiEkrani({
     if (dersSuzgeci !== null && dersSuzgeci !== ders) setDersSuzgeci(null)
     window.scrollTo(0, 0)
     soyle('Kaynak eklendi. Konuları için üstüne dokun.')
+    return null
   }
 
   const isaretle = (kaynak: Kaynak, konuId: string) => {
@@ -690,13 +693,14 @@ function KaynakSayfasi({
   /** Kayıtlı kaynaklar: adı yazılırken eski adlar öneriliyor (`gecmisOneriler`). */
   oncekiler: Kaynak[]
   onKapat: () => void
-  onEkle: (ad: string, sinif: KaynakSinifi, ders: KonuDersId) => void
+  onEkle: (ad: string, sinif: KaynakSinifi, ders: KonuDersId) => string | null
   onAdlandir: (ad: string) => void
 }) {
   const [ad, setAd] = useState(duzenlenen?.ad ?? '')
   const [sinif, setSinif] = useState<KaynakSinifi>(varsayilanSinif)
   const [ders, setDers] = useState<KonuDersId | null>(varsayilanDers)
   const [hata, setHata] = useState(false)
+  const [kayitHatasi, setKayitHatasi] = useState<string | null>(null)
   const adKutusu = useRef<HTMLInputElement>(null)
   /** Ad kutusu odakta mı: öneri listesi yalnız yazarken açık (Hedefim'deki arama gibi). */
   const [odakta, setOdakta] = useState(false)
@@ -750,7 +754,7 @@ function KaynakSayfasi({
       return
     }
     if (duzenlenen) onAdlandir(temizAd)
-    else if (ders) onEkle(temizAd, sinif, ders)
+    else if (ders) setKayitHatasi(onEkle(temizAd, sinif, ders))
   }
 
   return (
@@ -898,6 +902,7 @@ function KaynakSayfasi({
           </>
         )}
 
+        {kayitHatasi && <p role="alert" className="mt-3 text-sm font-bold text-danger">{kayitHatasi}</p>}
         <Buton
           onClick={gonder}
           aria-disabled={!gecerli}
