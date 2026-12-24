@@ -17,6 +17,7 @@ import { CEVAPSIZ_COKME_ANAHTARI } from './cokme-karari'
 import { ANIMASYON_ANAHTARI } from './tanitim-animasyonu'
 import { yedekResimleriniAyir } from './yedek-icerigi'
 import type { Yedek } from './types'
+import { BITKI_BESLENME_SORUSU, ESKI_BITKI_BESLENME_METNI } from './oyunlar/siniflandirma-havuzu'
 import { eskiNotlariAyir, gorevEkle, gorevleriNormalize, gorevleriNotlariKoruyarakGuncelle, gorevleriTarihtenItibaren, gorevSil, type EskiNot, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 
 const bos: Omit<Yedek, 'uygulama' | 'surum' | 'tarih'> = {
@@ -62,6 +63,20 @@ function coz(veri: unknown) {
 }
 
 describe('yedegiDogrula', () => {
+  it('eski oyun bankası yedeğindeki bitki sorusunu kimliğiyle birlikte koruyup düzeltir', () => {
+    const kayit = {
+      id: `siniflandirma:${ESKI_BITKI_BESLENME_METNI}`,
+      soru: { oyun: 'siniflandirma', biyoloji: {
+        ...BITKI_BESLENME_SORUSU, soru: ESKI_BITKI_BESLENME_METNI,
+        aciklama: 'Bitkilerin hepsi klorofil taşır ve fotosentez yapar.',
+      } },
+      kacKez: 2, eklenme: '2026-09-01', sonYanlis: '2026-09-02',
+    }
+    expect(coz({ ...yedekOlustur(bos), oyunBankasi: [kayit] }).oyunBankasi).toEqual([
+      { ...kayit, soru: { oyun: 'siniflandirma', biyoloji: BITKI_BESLENME_SORUSU } },
+    ])
+  })
+
   it('Soru Bankası kaydındaki bozuk dizileri atar', () => {
     expect(coz({ ...yedekOlustur(bos), soruBankasi: { iyi: 'dy-', bozuk: 'dx' } }).soruBankasi).toEqual({ iyi: 'dy-' })
   })

@@ -13,9 +13,12 @@ import {
   sestenBanka,
   bolunmedenBanka,
   eskiNoktalamayiTasi,
+  bankadakiSorulariGuncelle,
+  biyolojidenBanka,
   type BankaKaydi,
   type BankaSorusu,
 } from './banka'
+import { BITKI_BESLENME_SORUSU, ESKI_BITKI_BESLENME_METNI } from './siniflandirma-havuzu'
 
 const yazim = (dogru: string): BankaSorusu => ({
   oyun: 'yazim',
@@ -284,4 +287,39 @@ it('son sorusu silinen oyun filtresini tümüne döndürür', () => {
   expect(etkinBankaSuzgeci('islem', { islem: 1, yazim: 1 })).toBe('islem')
   expect(etkinBankaSuzgeci('islem', { islem: 0, yazim: 1 })).toBe('tumu')
   expect(etkinBankaSuzgeci('tumu', {})).toBe('tumu')
+})
+
+
+describe('bankadakiSorulariGuncelle', () => {
+  const eskiSoru = biyolojidenBanka('siniflandirma', {
+    ...BITKI_BESLENME_SORUSU,
+    soru: ESKI_BITKI_BESLENME_METNI,
+    aciklama: 'Bitkilerin hepsi klorofil taşır ve fotosentez yapar.',
+  })
+  const yeniSoru = biyolojidenBanka('siniflandirma', BITKI_BESLENME_SORUSU)
+  const eski: BankaKaydi = {
+    id: `siniflandirma:${ESKI_BITKI_BESLENME_METNI}`,
+    soru: eskiSoru, kacKez: 3, eklenme: '2026-09-01', sonYanlis: '2026-09-10',
+  }
+
+  it('eski kayıt düzeltilirken kimlik, sayaç ve tarihler korunur', () => {
+    const [yeni] = bankadakiSorulariGuncelle([eski])
+    expect(yeni).toEqual({ ...eski, soru: yeniSoru })
+    expect(eski.soru).toBe(eskiSoru)
+    expect(bankaKimligi(yeni.soru)).toBe(eski.id)
+    expect(bankaSorusuMetni(yeni.soru)).toBe(BITKI_BESLENME_SORUSU.soru)
+    expect(bankaCevabiMetni(yeni.soru)).toBe('Bitkiler')
+  })
+
+  it('yeni yanlış aynı eski kimliğe eklenir, ikinci kayıt açılmaz', () => {
+    const banka = bankadakiSorulariGuncelle([eski])
+    const sonuc = bankayiGuncelle(banka, [{ soru: yeniSoru, dogruMu: false }], '2026-09-11')
+    expect(sonuc).toEqual([{ ...eski, soru: yeniSoru, kacKez: 4, sonYanlis: '2026-09-11' }])
+    expect(testiIsle(sonuc, [eski.id])).toEqual([])
+  })
+
+  it('güncel kayıtlar tekrar yazılmaz', () => {
+    const banka = bankadakiSorulariGuncelle([eski])
+    expect(bankadakiSorulariGuncelle(banka)).toBe(banka)
+  })
 })

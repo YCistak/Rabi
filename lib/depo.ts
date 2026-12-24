@@ -36,7 +36,7 @@ import type {
 import {
   BANKA_SINIRI,
   OYUN_KIMLIKLERI,
-  eskiNoktalamayiTasi,
+  bankadakiSorulariGuncelle,
   type BankaKaydi,
   type BankaSorusu,
 } from './oyunlar/banka'
@@ -1081,7 +1081,7 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
       eklenme: typeof k.eklenme === 'string' ? k.eklenme : '',
       sonYanlis: typeof k.sonYanlis === 'string' ? k.sonYanlis : '',
     }))
-  return eskiNoktalamayiTasi(suzulen).slice(-BANKA_SINIRI)
+  return bankadakiSorulariGuncelle(suzulen).slice(-BANKA_SINIRI)
 }
 
 function sayi(deger: unknown): number {

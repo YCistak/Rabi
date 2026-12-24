@@ -13,6 +13,19 @@
 
 import { soruKur as s, type BiyolojiSorusu } from './biyoloji'
 
+/** Soru metni değişse de eski banka ve yakın geçmiş kimliği korunur. */
+export const ESKI_BITKI_BESLENME_METNI = 'Aşağıdaki âlemlerden hangisinin bütün üyeleri ototroftur?'
+
+// MEB Defterim Biyoloji 9, s. 171: tam parazit bitkiler istisnadır.
+// https://ogmmateryal.eba.gov.tr/panel/upload/etkilesimli/kitap/defterim/9/biyoloji/files/basic-html/page171.html
+export const BITKI_BESLENME_SORUSU = s(
+  'kolay',
+  'Çoğunluğu fotosentezle besin üreten, selüloz çeperli çok hücreli ökaryotlar hangi âlemdedir?',
+  'Bitkiler',
+  ['Mantarlar', 'Hayvanlar', 'Protistler'],
+  'Bitkilerin çoğu fotosentezle besin üretir. Canavar otu gibi tam parazit bitkiler ise fotosentez yapamaz ve hazır besin alır.',
+)
+
 export const SINIFLANDIRMA_HAVUZU: readonly BiyolojiSorusu[] = [
   s(
     'kolay',
@@ -184,13 +197,7 @@ export const SINIFLANDIRMA_HAVUZU: readonly BiyolojiSorusu[] = [
     ['Selüloz', 'Kitin', 'Nişasta'],
     'Gram boyama, hücre duvarındaki peptidoglikan kalınlığına göre bakterileri iki gruba ayırır.',
   ),
-  s(
-    'kolay',
-    'Aşağıdaki âlemlerden hangisinin bütün üyeleri ototroftur?',
-    'Bitkiler',
-    ['Mantarlar', 'Hayvanlar', 'Protistler'],
-    'Bitkilerin hepsi klorofil taşır ve fotosentez yapar; protistlerde hem ototrof hem heterotrof üyeler vardır.',
-  ),
+  BITKI_BESLENME_SORUSU,
   s(
     'orta',
     'Virüslerle ilgili hangisi doğrudur?',

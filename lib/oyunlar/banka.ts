@@ -31,6 +31,7 @@ import { trigCevabi, trigKimligi, trigMetni, type TrigSorusu } from './trigonome
 import { BOZUKLUK_ADI, type BozuklukTuru } from './anlatim-havuzu'
 import { altSinir, ustSinir, type KokluSorusu } from './koklu'
 import type { BiyolojiSorusu } from './biyoloji'
+import { BITKI_BESLENME_SORUSU, ESKI_BITKI_BESLENME_METNI } from './siniflandirma-havuzu'
 import type { HucreKaydi, OrganelSorusu } from './hucre-havuzu'
 import { kayittanSoru } from './hucre'
 import type { SiraliOlay } from './sirala-havuzu'
@@ -454,8 +455,9 @@ export function bankaKimligi(soru: BankaSorusu): string {
     // İki biyoloji oyunu tek dalda; kimlik oyun adıyla başlıyor ki aynı soru
     // metni iki oyunda da geçse kayıtlar karışmasın.
     case 'ortak':
-    case 'siniflandirma':
       return `${soru.oyun}:${soru.biyoloji.soru}`
+    case 'siniflandirma':
+      return `${soru.oyun}:${soru.biyoloji.soru === BITKI_BESLENME_SORUSU.soru ? ESKI_BITKI_BESLENME_METNI : soru.biyoloji.soru}`
     case 'cumle-turleri':
     case 'fiiller':
     case 'isim-soylu':
@@ -756,6 +758,18 @@ export function eskiNoktalamayiTasi(banka: BankaKaydi[]): BankaKaydi[] {
     )
   }
   return [...harita.values()]
+}
+
+/** Kayıtta tüm soru saklandığı için düzeltilen metin eski yedeklerde de yenilenir. */
+export function bankadakiSorulariGuncelle(banka: BankaKaydi[]): BankaKaydi[] {
+  const tasinan = eskiNoktalamayiTasi(banka)
+  const eskiBitkiSorusuMu = (kayit: BankaKaydi) =>
+    kayit.soru.oyun === 'siniflandirma' && kayit.soru.biyoloji?.soru === ESKI_BITKI_BESLENME_METNI
+  if (!tasinan.some(eskiBitkiSorusuMu)) return tasinan
+  // Kimlik, tarihler ve yanlış sayısı aynen kalır; yalnız hatalı soru içeriği yenilenir.
+  return tasinan.map((kayit) => eskiBitkiSorusuMu(kayit)
+    ? { ...kayit, soru: biyolojidenBanka('siniflandirma', BITKI_BESLENME_SORUSU) }
+    : kayit)
 }
 
 /**
