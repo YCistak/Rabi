@@ -183,7 +183,7 @@ export function IslemOyunuEkrani({
   const [girilen, setGirilen] = useState('')
   const [cevaplar, setCevaplar] = useState<Cevap<IslemSorusu>[]>([])
   /** Yanlış cevaplarda oyuncunun yazdığı sayı, yanlışlarla aynı sırada.
-   *  Tur sonunda "sen 16 yazdın" demek için tutuluyor; pas geçildiyse boş. */
+   *  Tur sonunda "sen 16 yazdın" demek için tutuluyor; pas ve süre dolduğunda boş. */
   const [yanlisGirdileri, setYanlisGirdileri] = useState<string[]>([])
   const [geriBildirim, setGeriBildirim] = useState<GeriBildirim | null>(null)
 
@@ -199,7 +199,7 @@ export function IslemOyunuEkrani({
    */
   const [turNo, setTurNo] = useState(0)
 
-  const [sonuc, setSonuc] = useState<{ ozet: TurOzeti<IslemSorusu>; yeniRekor: boolean } | null>(
+  const [sonuc, setSonuc] = useState<{ ozet: TurOzeti<IslemSorusu>; paslar: boolean[]; yeniRekor: boolean } | null>(
     null,
   )
 
@@ -253,6 +253,8 @@ export function IslemOyunuEkrani({
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
+        // Pas ile süre dolması boş girdi üretir; gerçek cevap kaydı ayrımı korur.
+        paslar: verilenler.filter((c) => !c.dogruMu).map((c) => c.pas === true),
         yeniRekor:
           !yarim &&
           !bankaTuru &&
@@ -548,7 +550,7 @@ export function IslemOyunuEkrani({
 }
 
 
-function SonucGorunumu({
+export function SonucGorunumu({
   tanitimHedefi,
   sonuc,
   girdiler,
@@ -562,8 +564,8 @@ function SonucGorunumu({
   bildir,
 }: {
   tanitimHedefi?: string
-  sonuc: { ozet: TurOzeti<IslemSorusu>; yeniRekor: boolean }
-  /** Yanlışlarla aynı sıradaki girdiler; boş dize pas geçildiğini gösterir. */
+  sonuc: { ozet: TurOzeti<IslemSorusu>; paslar: boolean[]; yeniRekor: boolean }
+  /** Yanlışlarla aynı sıradaki girdiler; pas ve süre dolduğunda boş. */
   girdiler: string[]
   turler: IslemTuru[]
   rekor: number
@@ -653,7 +655,7 @@ function SonucGorunumu({
                     Sen <s className="rakam text-ikincil">{girdiler[sira]}</s> yazdın
                   </>
                 ) : (
-                  'Pas geçtin'
+                  sonuc.paslar[sira] ? 'Pas geçtin' : 'Süre doldu'
                 )}
               </span>
             </YanlisKarti>

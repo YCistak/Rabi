@@ -115,7 +115,7 @@ export function AciOyunuEkrani({
   const [sira, setSira] = useState(0)
   const [girilen, setGirilen] = useState('')
   const [cevaplar, setCevaplar] = useState<Cevap<AciSorusu>[]>([])
-  /** Yanlışlarla aynı sıradaki girdiler; boş dize pas geçildiğini gösterir. */
+  /** Yanlışlarla aynı sıradaki girdiler; pas ve süre dolduğunda boş. */
   const [yanlisGirdileri, setYanlisGirdileri] = useState<string[]>([])
   const [geriBildirim, setGeriBildirim] = useState<GeriBildirim | null>(null)
 
@@ -131,7 +131,7 @@ export function AciOyunuEkrani({
    */
   const [turNo, setTurNo] = useState(0)
 
-  const [sonuc, setSonuc] = useState<{ ozet: TurOzeti<AciSorusu>; yeniRekor: boolean } | null>(
+  const [sonuc, setSonuc] = useState<{ ozet: TurOzeti<AciSorusu>; paslar: boolean[]; yeniRekor: boolean } | null>(
     null,
   )
 
@@ -181,6 +181,8 @@ export function AciOyunuEkrani({
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
+        // Pas ile süre dolması boş girdi üretir; gerçek cevap kaydı ayrımı korur.
+        paslar: verilenler.filter((c) => !c.dogruMu).map((c) => c.pas === true),
         yeniRekor:
           !yarim &&
           !bankaTuru &&
@@ -456,7 +458,7 @@ export function AciOyunuEkrani({
   )
 }
 
-function SonucGorunumu({
+export function SonucGorunumu({
   sonuc,
   girdiler,
   rekor,
@@ -467,8 +469,8 @@ function SonucGorunumu({
   onCik,
   bildir,
 }: {
-  sonuc: { ozet: TurOzeti<AciSorusu>; yeniRekor: boolean }
-  /** Yanlışlarla aynı sıradaki girdiler; boş dize pas geçildiğini gösterir. */
+  sonuc: { ozet: TurOzeti<AciSorusu>; paslar: boolean[]; yeniRekor: boolean }
+  /** Yanlışlarla aynı sıradaki girdiler; pas ve süre dolduğunda boş. */
   girdiler: string[]
   rekor: number
   bankaTuru: boolean
@@ -522,7 +524,7 @@ function SonucGorunumu({
                     Sen <s className="rakam text-ikincil">{girdiler[sira]}°</s> yazdın
                   </>
                 ) : (
-                  'Pas geçtin'
+                  sonuc.paslar[sira] ? 'Pas geçtin' : 'Süre doldu'
                 )}
               </span>
               <span className="mt-1.5 block border-t border-border pt-1.5 text-[11px] font-semibold leading-snug text-muted-foreground">
