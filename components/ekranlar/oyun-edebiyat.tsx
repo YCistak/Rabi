@@ -245,8 +245,6 @@ export function EdebiyatOyunuEkrani({
   // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
   const cevapKilitliRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   /** Sıradaki el: banka turunda banka öncelikli, normal turda havuzdan. */
   const sonrakiEl = useCallback(
     () => {
@@ -406,6 +404,9 @@ export function EdebiyatOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

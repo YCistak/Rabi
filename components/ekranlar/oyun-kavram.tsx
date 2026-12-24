@@ -223,8 +223,6 @@ export function KavramOyunuEkrani({
   // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
   const cevapKilitliRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   /**
    * Sıradaki tahta: banka turunda banka öncelikli, normal turda seçilen
    * zorluktan.
@@ -386,6 +384,9 @@ export function KavramOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

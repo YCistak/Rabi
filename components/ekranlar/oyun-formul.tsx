@@ -234,8 +234,6 @@ export function FormulOyunuEkrani({
   // Sayaç ve dokunuş aynı render aralığına düşerse state henüz güncellenmemiş olabilir.
   const cevapKilitliRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   const sonrakiEl = useCallback(
     () => {
       if (bankaTuru) return bankaEliHazirla(bankaHavuzu, kullanilanRef.current)
@@ -371,6 +369,9 @@ export function FormulOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,

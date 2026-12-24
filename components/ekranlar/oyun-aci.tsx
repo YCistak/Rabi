@@ -154,8 +154,6 @@ export function AciOyunuEkrani({
   cevaplarRef.current = cevaplar
   const bittiRef = useRef(false)
 
-  useGeriKatmani(asama !== 'tanitim' && !yardimAcik, onCik)
-
   const turBaslat = useCallback(() => {
     turBasiRekor.current = istatistik.enIyiDogru
     setTurNo((n) => n + 1)
@@ -299,6 +297,9 @@ export function AciOyunuEkrani({
     }
     onCik()
   }
+
+  useGeriKatmani(asama === 'oynaniyor' && !yardimAcik, turdanCik)
+  useGeriKatmani(asama === 'bitti' && !yardimAcik, onCik)
 
   const { kalan, toplam } = useTurSayaci({
     mod: gecerliMod,
