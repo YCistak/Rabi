@@ -91,6 +91,7 @@ type GeriBildirim = {
  * `pas`: soru pas geçildi, `dizilim` bir cevap değil.
  */
 type Yanlis = { soru: SiralamaSorusu; dizilim: SiraliOlay[]; pas?: boolean }
+type DizilimKaydi = { soru: SiralamaSorusu; dizilim: SiraliOlay[] }
 
 /** Banka kayıtlarından tur soruları; kayıt olayların tamamını taşıyor. */
 function bankaHavuzu(kayitlar: readonly BankaKaydi[]): SiraliOlay[][] {
@@ -146,7 +147,8 @@ export function SiralaOyunuEkrani({
    * düzen ise her sürüklemede değişiyor. İkisi tek yerde olsaydı bankaya
    * oyuncunun karıştırdığı hâli yazılırdı.
    */
-  const [dizilim, setDizilim] = useState<SiraliOlay[]>([])
+  const [dizilimKaydi, setDizilimKaydi] = useState<DizilimKaydi | null>(null)
+  const dizilimKaydiRef = useRef<DizilimKaydi | null>(null)
 
   /** Yardım açıkken sayaç duruyor. */
   const [duraklatilan, setDuraklatilan] = useState(false)
@@ -180,16 +182,21 @@ export function SiralaOyunuEkrani({
   const turBasladiRef = useRef(0)
   const zamanlayiciRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cevaplarRef = useRef<Cevap<Yanlis>[]>([])
-  cevaplarRef.current = cevaplar
   const puanRef = useRef(0)
-  puanRef.current = puan
   const bittiRef = useRef(false)
+  // Onay, pas ve süre aynı render içinde gelirse state kilidi henüz görünmez.
+  const cevaplananRef = useRef<SiralamaSorusu | null>(null)
 
   const turBaslat = useCallback(() => {
     turBasiRekor.current = istatistik.enIyiDogru
     setTurNo((n) => n + 1)
     turBasladiRef.current = Date.now()
     bittiRef.current = false
+    cevaplananRef.current = null
+    dizilimKaydiRef.current = null
+    setDizilimKaydi(null)
+    cevaplarRef.current = []
+    puanRef.current = 0
     if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
 
     setSorular(
@@ -212,6 +219,8 @@ export function SiralaOyunuEkrani({
     (verilenler: Cevap<Yanlis>[], yarim = false) => {
       if (bittiRef.current) return
       bittiRef.current = true
+      if (zamanlayiciRef.current) clearTimeout(zamanlayiciRef.current)
+      zamanlayiciRef.current = null
       const ozet = turOzeti(verilenler)
       setSonuc({
         ozet,
@@ -264,19 +273,21 @@ export function SiralaOyunuEkrani({
 
   const soru = sorular[zorluk][sira]
 
-  /*
-    Kartların açılış düzeni sorunun kendi karışık sırası.
-
-    Eskiden `setDizilim` iki yerde elle çağrılıyordu: tur başlarken ve bir
-    sonraki soruya geçerken. Sıradaki sorunun hangi zorluk şeridinden geleceği
-    artık ancak uyum işledikten sonra belli oluyor (`lib/oyunlar/uyum.ts`), o
-    yüzden düzen sorudan türetiliyor: soru değişince kartlar da yeniden
-    diziliyor. Sürükleme yalnızca `dizilim`i değiştiriyor, `soru` sabit —
-    yani bu etki oyuncunun düzenini bozmuyor.
-  */
-  useEffect(() => {
-    setDizilim(soru?.olaylar ?? [])
-  }, [soru])
+  // Yeni soruda ilk çizimden itibaren o sorunun kartlarını kullan. Bir efektle
+  // sonradan kopyalamak eski kartların (ilk soruda boş listenin) onaylanmasına
+  // yol açıyordu. Ref ise son taşıma ile onay aynı render'da gelirse güncel kalır.
+  const dizilim = dizilimKaydi && dizilimKaydi.soru === soru
+    ? dizilimKaydi.dizilim : soru?.olaylar ?? []
+  const guncelDizilim = () => {
+    const kayit = dizilimKaydiRef.current
+    return kayit && kayit.soru === soru ? kayit.dizilim : soru?.olaylar ?? []
+  }
+  const dizilimiDegistir = (yeni: SiraliOlay[]) => {
+    if (!soru || bittiRef.current || cevaplananRef.current === soru) return
+    const kayit = { soru, dizilim: yeni }
+    dizilimKaydiRef.current = kayit
+    setDizilimKaydi(kayit)
+  }
 
   /**
    * Cevabı işler.
@@ -285,13 +296,20 @@ export function SiralaOyunuEkrani({
    * "Cevap vermedin" diye ayrı bir durum yok, çünkü oyuncu her an bir düzen
    * bırakmış oluyor — boş bırakılabilecek bir alan yok.
    */
-  const onayla = (verilen: SiraliOlay[]) => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+  const onayla = () => {
+    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru ||
+        bittiRef.current || cevaplananRef.current === soru) return
 
+    const verilen = guncelDizilim()
+    if (verilen.length !== soru.olaylar.length) return
+    cevaplananRef.current = soru
     const dogruMu = siraDogruMu(verilen)
     const kazanilan = soruPuani(verilen)
-    setCevaplar((onceki) => [...onceki, { soru: { soru, dizilim: verilen }, dogruMu }])
-    setPuan((onceki) => onceki + kazanilan)
+    // Tur bitişi veya geri tuşu bir sonraki render'ı beklemeyebilir.
+    cevaplarRef.current = [...cevaplarRef.current, { soru: { soru, dizilim: verilen }, dogruMu }]
+    puanRef.current += kazanilan
+    setCevaplar(cevaplarRef.current)
+    setPuan(puanRef.current)
     setGeriBildirim({ dogruMu, pas: false, soru, dizilim: verilen, puan: kazanilan })
     geriBildir(dogruMu)
 
@@ -314,25 +332,21 @@ export function SiralaOyunuEkrani({
    * turu bitirmiyor. Kartlar doğru sırayla açılıyor.
    */
   const pasGec = () => {
-    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru) return
+    if (asama !== 'oynaniyor' || geriBildirim !== null || !soru ||
+        bittiRef.current || cevaplananRef.current === soru) return
     if (kalanPas(cevaplarRef.current) <= 0) return
-    setCevaplar((onceki) => [
-      ...onceki,
-      { soru: { soru, dizilim, pas: true }, dogruMu: false, pas: true },
-    ])
+    cevaplananRef.current = soru
+    cevaplarRef.current = [
+      ...cevaplarRef.current,
+      { soru: { soru, dizilim: guncelDizilim(), pas: true }, dogruMu: false, pas: true },
+    ]
+    setCevaplar(cevaplarRef.current)
     setGeriBildirim({ dogruMu: false, pas: true, soru, dizilim: dogruSira(soru), puan: 0 })
     zamanlayiciRef.current = setTimeout(() => {
       setGeriBildirim(null)
       setSira((s) => s + 1)
     }, CEVAP_BEKLEMESI)
   }
-
-  const sureDoldu = useCallback(() => {
-    onayla(dizilim)
-    // `onayla` her renderda yeniden kuruluyor; sayaç yalnızca güncel olanı
-    // çağırsın diye bağımlılıklar bilerek dar tutuldu.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asama, geriBildirim, soru, dizilim])
 
   /** Tur saati bitti: yanlış değil, tur biter. */
   const turSuresiDoldu = () => {
@@ -370,7 +384,7 @@ export function SiralaOyunuEkrani({
     aktif: asama === 'oynaniyor' && geriBildirim === null && !duraklatilan && soru !== undefined,
     sure: soruSuresi('sirala'),
     anahtar: sira,
-    onBitti: sureDoldu,
+    onBitti: onayla,
   })
 
   const yardimAc = () => {
@@ -463,12 +477,12 @@ export function SiralaOyunuEkrani({
                   dizilim={kilitli ? geriBildirim.dizilim : dizilim}
                   kilitli={kilitli}
                   dogrusu={kilitli ? dogruSira(geriBildirim.soru) : undefined}
-                  onDegis={setDizilim}
+                  onDegis={dizilimiDegistir}
                 />
 
                 <button
                   type="button"
-                  onClick={() => onayla(dizilim)}
+                  onClick={onayla}
                   disabled={kilitli}
                   className={cn(
                     'grid h-12 flex-none place-items-center rounded-[17px] font-display text-[15px] font-extrabold text-white transition',
