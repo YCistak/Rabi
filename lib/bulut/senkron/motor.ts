@@ -169,21 +169,23 @@ export class SenkronMotoru {
     }
 
     const tavan = d.ilkYedekGunu === bugun ? Math.max(this.ilkYedekTavani, this.gunlukTavan) : this.gunlukTavan
-    const kalan = tavan - d.yazilan
-    if (kalan <= 0) {
+    const kalan = Math.floor(tavan - d.yazilan)
+    if (!(kalan > 0)) {
       this.kaydet(d)
       return { tur: 'tavan', yazilan: 0, bekleyen: adaylar.length }
     }
-    const secilen = adaylar.slice(0, kalan)
-    const bekleyen = adaylar.length - secilen.length
-
     const hazir: HazirYazim[] = []
-    for (const aday of secilen) {
+    let siradaki = 0
+    // Boyut sınırını aşan veya bulutta zaten bulunan belge yazma hakkı
+    // tüketmez; aksi halde öndeki atlanan belge küçük kayıtları bekletirdi.
+    for (; siradaki < adaylar.length && hazir.length < kalan; siradaki++) {
+      const aday = adaylar[siradaki]
       const h = await this.yazimHazirla(d, aday, null)
       if (h === 'atla') continue
       if ('hata' in h) return this.hatayiIsle(d, h.hata)
       hazir.push(h)
     }
+    const bekleyen = adaylar.length - siradaki
 
     let sonuc = await this.yaz(d, hazir)
     if (sonuc === 'cakisma') {
