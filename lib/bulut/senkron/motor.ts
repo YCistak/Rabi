@@ -116,6 +116,14 @@ export class SenkronMotoru {
   }
 
   private kaydet(d: KaliciDurum): void {
+    // Ağ işlemi beklerken degisti() yeni damgalar yazabilir. İşlem başındaki
+    // durumla bunları ezmek sonraki çakışmada yeni yerel veriyi eski sanırdı.
+    const guncel = this.b.durumDeposu.oku()
+    if (guncel?.uid === d.uid) {
+      for (const [anahtar, zaman] of Object.entries(guncel.degisim)) {
+        d.degisim[anahtar] = Math.max(d.degisim[anahtar] ?? 0, zaman)
+      }
+    }
     this.b.durumDeposu.yaz(d)
   }
 
@@ -125,7 +133,7 @@ export class SenkronMotoru {
     if (!anahtar) return false
     const d = this.durum()
     d.degisim[anahtar] = this.saat()
-    this.kaydet(d)
+    this.b.durumDeposu.yaz(d)
     return true
   }
 
