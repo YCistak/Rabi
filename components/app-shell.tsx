@@ -754,12 +754,15 @@ function RabiUygulamasi() {
   // Yeni kullanıcıya ana turdan önce "Tanıtım ister misin?" (`lib/tanitim-tercih.ts`).
   // Tur ile aynı anda çıkabileceği koşullarda: kurulum ve açılış bitti, çökme sorusu yok.
   const tanitimSorusuAcik = ayarlarHazir && ayarlar.kurulumTamamlandi && acilisBitti && gecis === 'yok' && turBaslayabilir && tanitim.baslangic === 'sor' && !tanitim.tanitimdaMi
-  // Bulut birleştirmesinin sayfa yenilemesi kurulum, açılış ve tanıtım bitene kadar bekler
-  // (`lib/bulut/senkron/yenileme-kapisi.ts`); yoksa tur ortasında açılış yeniden oynuyordu.
+  // Bulut birleşimi ve yenileme yalnız boş ana sayfada yapılır. Açık form,
+  // oyun, alt ekran veya arkada süren çalışma varsa eski React state’iyle
+  // yeni depoyu kullanmaya devam etmek yerine birleşimin kendisi bekler.
   const yenilemeMesgul = !ayarlarHazir || !ayarlar.kurulumTamamlandi || !acilisBitti || gecis !== 'yok'
     || tanitim.tanitimdaMi || tanitim.kapanisSuruyor || tanitim.baslangic === null
     || tanitim.baslangic === 'ana-tur' || tanitim.baslangic === 'sor'
-  useEffect(() => {
+    || sekme !== 'ana' || ekran !== null || denemeFormu !== null || genelTest !== null
+    || pomodoroDurumu?.canli === true || odada || ozetAcik !== null || yeniliklerAcik || !turBaslayabilir
+  useYerlesimEtkisi(() => {
     yenilemeKapisi.mesguliyet(yenilemeMesgul)
   }, [yenilemeMesgul])
 

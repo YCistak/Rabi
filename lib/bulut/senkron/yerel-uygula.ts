@@ -4,6 +4,7 @@ import { yedegiDenetimliUygula, yedegiDogrula } from '../../depo'
 import type { YanlisSoru } from '../../types'
 import { giderAnahtarlar } from '../sozlesme/kayit-defteri'
 import type { GeriYuklemeUygulayici } from './motor'
+import { GeriYuklemeErtelendi } from './yenileme-kapisi'
 
 /**
  * Geri yüklemenin yerel tarafı: birleşmiş değerleri **mevcut yedek yolundan**
@@ -31,6 +32,7 @@ export type YerelUygulamaBagimliliklari = {
   saklama: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
   oncekiniSakla: (kayit: { tarih: string; degerler: Record<string, string | null> }) => Promise<void>
   resimVarMi: (id: string) => Promise<boolean>
+  uygunMu?: () => boolean
 }
 
 function ayristir(ham: string | null): unknown {
@@ -75,6 +77,9 @@ export function yerelUygulayiciOlustur(b: YerelUygulamaBagimliliklari): GeriYukl
     const sorular: YanlisSoru[] = yedek.yanlisSorular
     const idler = [...new Set(sorular.flatMap((s) => s ? soruFotografKimlikleri(s) : []))]
     const mevcut = new Set((await Promise.all(idler.map(async (id) => (await b.resimVarMi(id)) ? id : null))).filter((id) => id !== null))
+    // Asenkron hazırlık sırasında yeni bir form veya tur açılmış olabilir.
+    // Birleşmiş veriyi yazmadan önce son kez denetle; bundan sonra bekleme yok.
+    if (b.uygunMu?.() === false) throw new GeriYuklemeErtelendi()
     // Yalnız cihazda bulunan fotoğrafların anahtarları; görüntü değeri yazılmaz.
     yedek.resimler = Object.fromEntries([...mevcut].map((id) => [id, 'data:,']))
     yedegiDenetimliUygula(yedek, b.saklama)
@@ -83,10 +88,11 @@ export function yerelUygulayiciOlustur(b: YerelUygulamaBagimliliklari): GeriYukl
 }
 
 /** Üretim bağımlılıkları (tarayıcı/WebView). */
-export async function varsayilanYerelUygulayici(): Promise<GeriYuklemeUygulayici> {
+export async function varsayilanYerelUygulayici(uygunMu?: () => boolean): Promise<GeriYuklemeUygulayici> {
   const { resimOku } = await import('../../resim-depo')
   return yerelUygulayiciOlustur({
     saklama: localStorage,
+    uygunMu,
     oncekiniSakla: (kayit) => set(ONCEKI_YEDEK_ANAHTARI, kayit, oncekiDepo()),
     resimVarMi: async (id) => (await resimOku(id)) !== undefined,
   })
