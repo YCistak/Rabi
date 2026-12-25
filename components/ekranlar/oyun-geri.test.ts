@@ -1,4 +1,4 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { isValidElement, type ReactElement, type ReactNode, type ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OyunIstatistigi } from '@/lib/types'
 import type { BildirimKolu } from '@/components/hata-bildir'
@@ -10,7 +10,7 @@ const durum = vi.hoisted(() => ({
   etkiler: new Map<number, { bagimliliklar?: readonly unknown[]; temizle?: () => void }>(),
   bekleyen: [] as (() => void)[],
   sira: 0,
-  sayac: null as null | { aktif: boolean; onBitti: () => void },
+  sayac: null as null | { aktif: boolean; onBitti: () => void; onTurBitti: () => void },
 }))
 
 // Ekranların gerçek olay işleyicileri ve geri yığını çalışır. Yalnız React'ın
@@ -69,6 +69,9 @@ vi.mock('@/lib/depo', async (orijinal) => ({
 
 import { ustKatmaniKapat, katmanVarMi } from '@/lib/geri'
 import { OyunTanitim } from '@/components/oyun-tanitim'
+import { SurukleSirala } from '@/components/oyun-surukle-sirala'
+import { OyunKabugu } from '@/components/oyun-kabuk'
+import { KART_SAYISI, TAM_BONUS } from '@/lib/oyunlar/sirala'
 import { AciOyunuEkrani } from './oyun-aci'
 import { AnlatimOyunuEkrani } from './oyun-anlatim'
 import { AntlasmaOyunuEkrani } from './oyun-antlasma'
@@ -228,4 +231,86 @@ it('banka turunda geri tuşu o ana kadar doğru bilinen soruyu da teslim eder', 
   expect(onTurBitti).toHaveBeenCalledTimes(1)
   expect(onTurBitti.mock.calls[0][1]).toEqual([{ soru, dogruMu: true }])
   expect(onTurBitti.mock.calls[0][3]).toBe(true)
+})
+
+describe('Zaman Şeridi cevap ve süre olayları', () => {
+  function bul<P>(agac: ReactNode, uyar: (e: ReactElement<{ children?: ReactNode }>) => boolean): ReactElement<P> | undefined {
+    if (Array.isArray(agac)) return agac.map((e) => bul<P>(e, uyar)).find(Boolean)
+    if (!isValidElement<{ children?: ReactNode }>(agac)) return undefined
+    return uyar(agac) ? agac as ReactElement<P> : bul<P>(agac.props.children, uyar)
+  }
+  function kur() {
+    const onTurBitti = vi.fn<OrtakProplar['onTurBitti']>()
+    const onCik = vi.fn()
+    const ciz = (etkileriCalistir = true) => {
+      durum.sira = 0
+      const agac = SiralaOyunuEkrani({ istatistik, sesAcik: false, bankaSorulari: [], onTurBitti, onCik, bildir, gorulenler: [] })
+      if (etkileriCalistir) for (const etki of durum.bekleyen.splice(0)) etki()
+      return agac
+    }
+    const kartlar = (agac: ReactNode) => bul<ComponentProps<typeof SurukleSirala>>(agac, (e) => e.type === SurukleSirala)!.props
+    const onay = (agac: ReactNode) => bul<{ onClick: () => void }>(agac, (e) => e.type === 'button' && e.props.children === 'Onayla')!.props.onClick
+    const kabuk = (agac: ReactNode) => bul<ComponentProps<typeof OyunKabugu>>(agac, (e) => e.type === OyunKabugu)!.props
+    tanitim(ciz())!.props.onBasla()
+    return { ciz, kartlar, onay, kabuk, onTurBitti, onCik }
+  }
+
+  it('ilk çizimde, etkiler çalışmadan beş gerçek kartı gösterir ve boş cevaba puan vermez', () => {
+    const { ciz, kartlar, onay, onTurBitti } = kur()
+    const agac = ciz(false)
+    expect(kartlar(agac).dizilim).toHaveLength(KART_SAYISI)
+    onay(agac)()
+    for (const etki of durum.bekleyen.splice(0)) etki()
+    ciz()
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(onTurBitti.mock.calls[0][1]).toEqual([expect.objectContaining({ dogruMu: false })])
+  })
+
+  it('süre bitişi ile onay aynı çizimde gelirse yalnız bir cevap işler', () => {
+    const { ciz, onay, onTurBitti } = kur()
+    ciz()
+    const agac = ciz()
+    durum.sayac!.onBitti()
+    onay(agac)()
+    ciz()
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(onTurBitti.mock.calls[0][1]).toHaveLength(1)
+    expect(onTurBitti.mock.calls[0][0]).toMatchObject({ dogru: 0, yanlis: 1, pas: 0 })
+  })
+
+  it('onay ardından pas aynı çizimde gelirse ikinci kayıt açmaz', () => {
+    const { ciz, onay, kabuk, onTurBitti } = kur()
+    ciz()
+    const agac = ciz()
+    onay(agac)()
+    kabuk(agac).pas!.onPas()
+    ciz()
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(onTurBitti.mock.calls[0][1]).toHaveLength(1)
+    expect(onTurBitti.mock.calls[0][0]).toMatchObject({ dogru: 0, yanlis: 1, pas: 0 })
+  })
+
+  it('son kart hareketini aynı çizimde onaylarsa güncel dizilim değerlendirilir', () => {
+    const { ciz, kartlar, onay, kabuk, onTurBitti } = kur()
+    ciz()
+    const agac = ciz()
+    const k = kartlar(agac)
+    k.onDegis([...k.dizilim].sort((a, b) => a.yil - b.yil))
+    onay(agac)()
+    const sonraki = ciz()
+    expect(kabuk(sonraki).sayac).toMatchObject({ dogru: 1, puan: KART_SAYISI - 1 + TAM_BONUS })
+    expect(ustKatmaniKapat()).toBe(true)
+    expect(onTurBitti.mock.calls[0][1]).toEqual([expect.objectContaining({ dogruMu: true })])
+  })
+
+  it('onay ile tur süresinin bitişi aynı çizimde gelirse son cevabı kaybetmez', () => {
+    const { ciz, onay, onTurBitti } = kur()
+    ciz()
+    const agac = ciz()
+    onay(agac)()
+    durum.sayac!.onTurBitti()
+    expect(onTurBitti).toHaveBeenCalledTimes(1)
+    expect(onTurBitti.mock.calls[0][1]).toHaveLength(1)
+    expect(onTurBitti.mock.calls[0][0]).toMatchObject({ dogru: 0, yanlis: 1, pas: 0 })
+  })
 })
