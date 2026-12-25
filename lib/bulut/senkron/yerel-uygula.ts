@@ -3,6 +3,7 @@ import { createStore, set, type UseStore } from 'idb-keyval'
 import { yedegiDenetimliUygula, yedegiDogrula } from '../../depo'
 import type { YanlisSoru } from '../../types'
 import { giderAnahtarlar } from '../sozlesme/kayit-defteri'
+import { BulutHatasi } from '../hata'
 import type { GeriYuklemeUygulayici } from './motor'
 
 /**
@@ -77,6 +78,11 @@ export function yerelUygulayiciOlustur(b: YerelUygulamaBagimliliklari): GeriYukl
     const mevcut = new Set((await Promise.all(idler.map(async (id) => (await b.resimVarMi(id)) ? id : null))).filter((id) => id !== null))
     // Yalnız cihazda bulunan fotoğrafların anahtarları; görüntü değeri yazılmaz.
     yedek.resimler = Object.fromEntries([...mevcut].map((id) => [id, 'data:,']))
+    // IndexedDB beklenirken kullanıcı yeni bir kayıt eklemiş/silmiş olabilir.
+    // Eski görüntüyü uygulamak yerine güncel verilerle yeniden birleştirilsin.
+    if (Object.entries(onceki).some(([anahtar, ham]) => b.saklama.getItem(anahtar) !== ham)) {
+      throw new BulutHatasi('cakisma', 'Yerel kayıtlar değişti; yedek biraz sonra yeniden birleştirilecek.')
+    }
     yedegiDenetimliUygula(yedek, b.saklama)
     return { elenenYanlisSoru: sorular.filter((s) => !s || !mevcutSoruResimleri(s, (id) => mevcut.has(id))).length }
   }

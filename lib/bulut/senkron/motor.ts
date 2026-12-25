@@ -1,5 +1,5 @@
 import type { BelgeYazimi, BelgeZarfi, BulutDepo } from '../arayuzler/depo'
-import type { BulutHatasi } from '../hata'
+import { BulutHatasi } from '../hata'
 import { icerigiGocEt } from '../sozlesme/goc'
 import { defterKaydi, giderAnahtarlar, type Gider } from '../sozlesme/kayit-defteri'
 import { BELGE_EN_COK, BELGE_UYARI, baytBoyu, belgeKimligi } from '../sozlesme/yollar'
@@ -425,7 +425,15 @@ export class SenkronMotoru {
         }
         degerler[ga.anahtar] = yerel === null ? bulut : g.kayit.geriYuklemedeBirlestir(yerel, bulut)
       }
-      const { elenenYanlisSoru } = await uygula(degerler)
+      let elenenYanlisSoru: number
+      try {
+        ({ elenenYanlisSoru } = await uygula(degerler))
+      } catch (hata) {
+        if (hata instanceof BulutHatasi && hata.kod === 'cakisma') {
+          return { tur: 'hata', kod: hata.kod, mesaj: hata.message }
+        }
+        throw hata
+      }
 
       const simdi = this.saat()
       for (const z of r.deger) {
