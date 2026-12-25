@@ -54,15 +54,13 @@ uyguluyorsan madde numarasını veya kaynağı yorumda belirt (`lib/hesap.ts` ö
 *Bu bölüm Claude Code'a özeldir; alt ajan aracı olmayan araçlar (ör. Antigravity)
 yok sayar. Antigravity'nin giriş kuralı: `.agents/rules/rabi.md`.*
 
-Görevlerde **alt ajanları olabildiğince kullan** (kullanıcı istedi, 2026-10):
-bağımsız parçalar (arama, ayrı dosyalar, taslak seçenekleri, gözden geçirme)
-paralel ajanlara dağıtılır. Kullanıcı başka bir şey söylemedikçe:
+Kullanıcı aksini söylemedikçe işi alt ajanlar yapar; basit ve küçük işi ana ajan
+kendisi yapabilir (kullanıcı istedi, 2026-12-25). Model ve efor seçimi genel
+talimatlardadır (`~/AGENTS.md`, `~/.claude/CLAUDE.md`). Rabi'ye özel iş bölümü:
 
-- **Model:** yalnızca **Opus 5.5** ya da **Sonnet 5.5**. Sonnet: arama, mekanik
-  düzenleme, test çalıştırma, belge özetleme, kuralı net taslaklar. Opus: tasarım
-  kararı, çok dosyalı mantık, hata ayıklama, inceleme, Türkçe içerik/kart yazımı.
-- **Efor:** en çok **high** (`xhigh`/`max` yok). Varsayılan **medium**, arama ve
-  mekanik işte **low**, **high** yalnız zor hata ayıklama, mimari karar, incelemede.
+- **Sonnet:** arama, mekanik düzenleme, test çalıştırma, belge özetleme, kuralı net taslaklar.
+- **Opus:** tasarım kararı, çok dosyalı mantık, hata ayıklama, inceleme, Türkçe içerik/kart yazımı.
+- **Efor:** en çok **high**, o da yalnız Opus'ta ve zor işte (`xhigh`/`max` yok).
 
 ## Mimari
 
@@ -143,7 +141,8 @@ kullanıcı istedi, 2026-12-16); sayıların etiketi "tahmini" demeyi sürdürü
 ## Derleme
 
 APK için **JDK 21 şart** — sistem varsayılanı JDK 25, Gradle 8.14.3 desteklemiyor.
-`JAVA_HOME=/usr/lib/jvm/java-21-openjdk npm run apk`.
+`JAVA_HOME=/usr/lib/jvm/java-21-openjdk npm run apk` yalnız yerel deneme (debug) APK'sı
+içindir; sürüm `v*` etiketi gönderilince GitHub Actions'ta derlenir.
 
 Değişiklikten sonra en az `npm run typecheck`, saf mantığa dokunduysan `npm run test`.
 
