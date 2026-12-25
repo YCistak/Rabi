@@ -28,7 +28,7 @@ import { SEKIL_ADI, type IzohipsSorusu } from './izohips'
 import type { SozKonusu, SozTuru } from './soz-havuzu'
 import { ucgenCevabi, ucgenKimligi, ucgenOzeti, kenarMetni, type UcgenSorusu } from './ucgen'
 import { trigCevabi, trigKimligi, trigMetni, type TrigSorusu } from './trigonometri'
-import { BOZUKLUK_ADI, type BozuklukTuru } from './anlatim-havuzu'
+import { BOZUKLUK_ADI, IPTAL_ANLATIM_CUMLELERI, type BozuklukTuru } from './anlatim-havuzu'
 import { altSinir, ustSinir, type KokluSorusu } from './koklu'
 import type { BiyolojiSorusu } from './biyoloji'
 import { BITKI_BESLENME_SORUSU, ESKI_BITKI_BESLENME_METNI } from './siniflandirma-havuzu'
@@ -762,7 +762,13 @@ export function eskiNoktalamayiTasi(banka: BankaKaydi[]): BankaKaydi[] {
 
 /** Kayıtta tüm soru saklandığı için düzeltilen metin eski yedeklerde de yenilenir. */
 export function bankadakiSorulariGuncelle(banka: BankaKaydi[]): BankaKaydi[] {
-  const tasinan = eskiNoktalamayiTasi(banka)
+  const noktalamasiTasinan = eskiNoktalamayiTasi(banka)
+  const iptalAnlatimMu = (kayit: BankaKaydi) =>
+    kayit.soru.oyun === 'anlatim' && IPTAL_ANLATIM_CUMLELERI.has(kayit.soru.cumle)
+  // Geçersiz sorular kazanılmış sayılmaz; yalnız bu iki kaydı çıkar.
+  const tasinan = noktalamasiTasinan.some(iptalAnlatimMu)
+    ? noktalamasiTasinan.filter((kayit) => !iptalAnlatimMu(kayit))
+    : noktalamasiTasinan
   const eskiBitkiSorusuMu = (kayit: BankaKaydi) =>
     kayit.soru.oyun === 'siniflandirma' && kayit.soru.biyoloji?.soru === ESKI_BITKI_BESLENME_METNI
   if (!tasinan.some(eskiBitkiSorusuMu)) return tasinan
