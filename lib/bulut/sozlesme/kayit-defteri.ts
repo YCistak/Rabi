@@ -32,6 +32,8 @@ export type Gider = {
   semaSurumu: number
   /** Liste mi (dizi), harita mı (nesne), tekil değer mi. */
   bicim: 'liste' | 'harita' | 'tekil'
+  /** Yerel kaydı değiştirmeden buluta gidecek alanları seçer; geçersizse undefined. */
+  bulutaHazirla?: (deger: unknown) => unknown
   /**
    * Yıla bölünen listelerde kaydın tarih dizgisi ('YYYY-…'); ilk dört hane yıl
    * olur. Okunamazsa kayıt 0 yılı (tarihsiz) belgesine gider (plan §3.3).
@@ -64,6 +66,14 @@ const bulutKazanir = (yerel: unknown, bulut: unknown) => (bulut === null || bulu
  * Yerelde alan yoksa buluttaki kalır.
  */
 export const CIHAZA_OZGU_AYARLAR = ['tema', 'bildirimAcik', 'oyunSesi', 'oyunMuzigi', 'oyunMuzikTuru'] as const
+
+/** Cihaz tercihleri yedek içeriğine ve değişim karmasına hiç girmemeli. */
+function ayarlariBulutaHazirla(deger: unknown): unknown {
+  if (typeof deger !== 'object' || deger === null || Array.isArray(deger)) return undefined
+  const sonuc = { ...deger } as Record<string, unknown>
+  for (const ad of CIHAZA_OZGU_AYARLAR) delete sonuc[ad]
+  return sonuc
+}
 
 export function ayarlariBirlestir(yerel: unknown, bulut: unknown): unknown {
   const nesne = (d: unknown) => (typeof d === 'object' && d !== null && !Array.isArray(d) ? (d as Record<string, unknown>) : null)
@@ -171,7 +181,7 @@ function defterOlustur(): Record<AnahtarAdi, DefterKaydi> {
   tanitimGizli: gitmez(CIHAZA_OZGU),
   oyunModu: gitmez(CIHAZA_OZGU),
   dilbilgisiTurboKayitlari: gitmez(CIHAZA_OZGU),
-  ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', geriYuklemedeBirlestir: ayarlariBirlestir },
+  ayarlar: { bulutaGider: true, semaSurumu: 1, bicim: 'tekil', bulutaHazirla: ayarlariBulutaHazirla, geriYuklemedeBirlestir: ayarlariBirlestir },
   sonBildirim: gitmez('Bildirim zamanlamasının bu cihazdaki son kaydı.'),
   bulutSenkron: gitmez('Senkron kuyruğunun kendi durumu.'),
   soruSayaci: gitmez('Arkadaş özeti için bu cihazın günlük Soru Bankası sayacı; özet belgesi max ile birleşir.'),
