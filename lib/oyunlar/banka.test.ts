@@ -323,3 +323,20 @@ describe('bankadakiSorulariGuncelle', () => {
     expect(bankadakiSorulariGuncelle(banka)).toBe(banka)
   })
 })
+
+describe('geçersiz anlatım sorularının temizlenmesi', () => {
+  it('yalnız iki iptal edilen soruyu çıkarır, diğer kayıtları değiştirmez', () => {
+    const eski: BankaSorusu[] = [
+      { oyun: 'anlatim', cumle: 'Bu davranışı hepimizi çok üzdü.', duzeltme: 'Bu davranış hepimizi çok üzdü.', bozuklukTuru: 'ek' },
+      { oyun: 'anlatim', cumle: 'Yaralılar, ilk tedavileri yapıldıktan sonra hastaneye kaldırıldı.', duzeltme: 'Yaralılar hastaneye kaldırıldı, ilk tedavileri orada yapıldı.', bozuklukTuru: 'mantik' },
+    ]
+    const gecerli: BankaSorusu = { oyun: 'anlatim', cumle: 'Ben ve kardeşim sinemaya gittiler.', duzeltme: 'Ben ve kardeşim sinemaya gittik.', bozuklukTuru: 'uyum' }
+    const banka = bankayiGuncelle([], [...eski, gecerli, islem].map((soru) => ({ soru, dogruMu: false })), '2026-12-01')
+    const kalan = banka.filter((k) => k.soru === gecerli || k.soru === islem)
+    expect(kalan).toHaveLength(2)
+    const sonuc = bankadakiSorulariGuncelle(banka)
+    expect(sonuc).toEqual(kalan)
+    expect(bankadakiSorulariGuncelle(sonuc)).toBe(sonuc)
+    expect(banka).toHaveLength(4)
+  })
+})

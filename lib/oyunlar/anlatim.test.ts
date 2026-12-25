@@ -91,3 +91,25 @@ describe('havuz', () => {
     }
   })
 })
+
+describe('doğru cümleleri yanlış sayan eski sorular', () => {
+  it('iyelik ekli ve olay yerinde müdahaleyi anlatan doğru cümleleri sormaz', () => {
+    const cumleler = ANLATIM_HAVUZU.map((s) => s.cumle)
+    expect(cumleler).not.toContain('Bu davranışı hepimizi çok üzdü.')
+    expect(cumleler).not.toContain('Yaralılar, ilk tedavileri yapıldıktan sonra hastaneye kaldırıldı.')
+  })
+  it('aynı iki türde açık ek hatası ve çelişkiyi sorar', () => {
+    expect(ANLATIM_HAVUZU).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        cumle: 'Onun bu davranışını hepimizi çok üzdü.',
+        duzeltme: 'Onun bu davranışı hepimizi çok üzdü.',
+        tur: 'ek',
+      }),
+      expect.objectContaining({
+        cumle: 'Bu sınavda bütün soruları doğru yanıtladım ama iki soruyu yanlış yanıtladım.',
+        duzeltme: 'Bu sınavda iki soruyu yanlış yanıtladım.',
+        tur: 'mantik',
+      }),
+    ]))
+  })
+})
