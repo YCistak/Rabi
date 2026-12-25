@@ -1,4 +1,5 @@
 import { depoDinleyicisiKur } from './olay'
+import { GeriYuklemeErtelendi } from './yenileme-kapisi'
 import type { GeriYuklemeSonucu, GeriYuklemeUygulayici, GonderimSonucu, SenkronMotoru } from './motor'
 
 /**
@@ -6,6 +7,8 @@ import type { GeriYuklemeSonucu, GeriYuklemeUygulayici, GonderimSonucu, SenkronM
  * yok). Verilmezse yönetici eski davranışta kalır: bekler (testler).
  */
 export type OtomatikBirlestirme = {
+  /** Ekranı ve yerel veriyi değiştirmek için güvenli an. */
+  uygunMu?: () => boolean
   /** Birleşmiş değerleri yerel depoya yazan işlev (üretimde `varsayilanYerelUygulayici`). */
   uygulayici: () => Promise<GeriYuklemeUygulayici>
   /** Birleştirme yerel depoya yazıldı: ekranlar yeni veriyi okusun (üretimde sayfa yenilenir). */
@@ -213,9 +216,18 @@ export class SenkronYoneticisi {
       // anahtarlarda gönderilmemiş yerel değişiklik ezilirdi.
       const bulutYeni = basarili && this.ilkCalisma && r.bekleyen === 0 && this.son.bulutDahaYeni
       if (basarili) this.ilkCalisma = false
-      if (r.tur === 'geriYuklemeBekliyor' || bulutYeni) await this.otomatikBirlestir()
+      if (r.tur === 'geriYuklemeBekliyor' || bulutYeni) {
+        if (this.oto.uygunMu?.() === false) this.birlesmeyiErtele()
+        else await this.otomatikBirlestir()
+      }
     }
     return r
+  }
+
+  private birlesmeyiErtele(): void {
+    this.ilkCalisma = true
+    this.guncelle({ tur: 'geriYuklemeBekliyor', mesaj: 'Ana sayfa boşalınca yedek birleştirilecek.' })
+    this.planla(DEGISIKLIK_GECIKMESI)
   }
 
   private async otomatikBirlestir(): Promise<void> {
@@ -244,6 +256,10 @@ export class SenkronYoneticisi {
     try {
       r = await motor.geriYukle(uygula)
     } catch (hata) {
+      if (hata instanceof GeriYuklemeErtelendi) {
+        if (this.motor === motor) this.birlesmeyiErtele()
+        return { tur: 'mesgul' }
+      }
       r = { tur: 'hata', kod: 'bilinmeyen', mesaj: hata instanceof Error ? hata.message : 'Geri yükleme yapılamadı.' }
     }
     if (this.motor !== motor) return r

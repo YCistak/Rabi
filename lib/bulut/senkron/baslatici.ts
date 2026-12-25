@@ -1,3 +1,4 @@
+import { katmanVarMi } from '../../geri'
 import type { KimlikSaglayici } from '../arayuzler/kimlik'
 import { bulutDepoAl } from '../kablolama'
 import { cevrimiciKullanilabilirMi } from '../kullanilabilir'
@@ -37,12 +38,19 @@ export function izinVarMi(kimlik: KimlikSaglayici, uid: string): boolean {
 
 /**
  * Buluttaki yedek kendiliğinden birleşir; ekranlar veriyi açılışta okuduğu
- * için sonra sayfa yenilenir (dosyadan yedek geri yüklemedeki gibi). Kurulum,
- * açılış animasyonu ya da tanıtım sürerken yenileme bitene kadar beklenir
- * (`yenilemeKapisi`); yoksa kullanıcı turun ortasında başa atılıyordu.
+ * için sonra sayfa yenilenir (dosyadan yedek geri yüklemedeki gibi). Uygulama
+ * meşgulken yalnız yenileme değil, yerel yazım da ertelenir; yoksa eski
+ * ekrandaki veriler son birleşimi yeniden ezebilir.
  */
+function birlesmeyeUygunMu(): boolean {
+  // Ana sayfanın kendi alt pencereleri AppShell state'inden bağımsızdır.
+  return yenilemeKapisi.uygunMu() && !katmanVarMi()
+    && !document.querySelector('.katman-zemin, [role="dialog"], [role="alertdialog"]')
+}
+
 const OTOMATIK_BIRLESTIRME: OtomatikBirlestirme = {
-  uygulayici: async () => (await import('./yerel-uygula')).varsayilanYerelUygulayici(),
+  uygunMu: birlesmeyeUygunMu,
+  uygulayici: async () => (await import('./yerel-uygula')).varsayilanYerelUygulayici(birlesmeyeUygunMu),
   birlesti: () => yenilemeKapisi.iste(() => window.location.reload()),
 }
 

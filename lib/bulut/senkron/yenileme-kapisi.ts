@@ -1,6 +1,6 @@
 /**
  * Bulut birleştirmesinden sonra sayfanın yeniden yüklenmesini, uygulama
- * meşgulken (kurulum, açılış animasyonu, tanıtım) erteler.
+ * meşgulken (kurulum, açılış, tanıtım veya çalışma) erteler.
  *
  * Birleştirme yerel depoya yazılınca ekranlar yeni veriyi okusun diye sayfa
  * yenileniyordu; ama tanıtım sürerken yenilemek kullanıcıyı turun ortasında
@@ -11,7 +11,7 @@ export class YenilemeKapisi {
   private mesgul = false
   private bekleyen: (() => void) | null = null
 
-  /** Uygulama kurulum/açılış/tanıtımdaysa `true`; boşalınca bekleyen yenileme çalışır. */
+  /** Uygulama güvenli ana sayfada değilse `true`; boşalınca bekleyen yenileme çalışır. */
   mesguliyet(mesgul: boolean): void {
     this.mesgul = mesgul
     if (!mesgul) this.calistir()
@@ -23,6 +23,10 @@ export class YenilemeKapisi {
     if (!this.mesgul) this.calistir()
   }
 
+  uygunMu(): boolean {
+    return !this.mesgul
+  }
+
   bekliyorMu(): boolean {
     return this.bekleyen !== null
   }
@@ -31,6 +35,14 @@ export class YenilemeKapisi {
     const yenile = this.bekleyen
     this.bekleyen = null
     yenile?.()
+  }
+}
+
+/** Yerel yazımdan önce ekran meşgul oldu; hazırlanmış görüntüyü kullanma. */
+export class GeriYuklemeErtelendi extends Error {
+  constructor() {
+    super('Ana sayfa boşalınca yedek birleştirilecek.')
+    this.name = 'GeriYuklemeErtelendi'
   }
 }
 
