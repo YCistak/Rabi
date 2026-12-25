@@ -8,6 +8,7 @@ import type { OyunIstatistigi } from '@/lib/types'
 import type { AntlasmaMaddesi } from '@/lib/oyunlar/antlasma-havuzu'
 import {
   ANTLASMA_HAVUZU,
+  antlasmaMaddesiniGuncelle,
   TARIH_DONEM_ADI,
   sutunBasligi,
 } from '@/lib/oyunlar/antlasma-havuzu'
@@ -84,7 +85,7 @@ function bankaEsleri(
   const esler: AntlasmaMaddesi[] = []
   for (const kayit of kayitlar) {
     if (kayit.soru.oyun !== 'antlasma') continue
-    const aranan = kayit.soru.madde
+    const aranan = antlasmaMaddesiniGuncelle(kayit.soru.madde)
     const es = havuz.find((h) => h.madde === aranan)
     if (es) esler.push(es)
   }

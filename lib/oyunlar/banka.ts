@@ -14,7 +14,7 @@
 import { tytKimligi, type TytOyun, type TytSoru } from './tyt-soru'
 import type { OyunId } from '../types'
 import type { KelimeSorusu } from './ingilizce/havuz'
-import { ANTLASMA_HAVUZU } from './antlasma-havuzu'
+import { ANTLASMA_HAVUZU, antlasmaMaddeKimligi, antlasmaMaddesiniGuncelle } from './antlasma-havuzu'
 import { ACI_KURALI_ADI, aciGecmisKimligi, type AciSorusu } from './aci'
 import type { IslemTuru } from './islem'
 import type { NoktalamaIsareti, NoktalamaSorusu } from './noktalama-havuzu'
@@ -445,7 +445,7 @@ export function bankaKimligi(soru: BankaSorusu): string {
     // Eşleştirme oyunlarında kimlik sorulan taraftan geliyor: aynı antlaşmanın
     // iki farklı maddesi iki ayrı soru.
     case 'antlasma':
-      return `antlasma:${soru.madde}`
+      return antlasmaMaddeKimligi(soru.madde)
     case 'kavram':
       return `kavram:${soru.kavram}`
     case 'anlatim':
@@ -518,7 +518,7 @@ export function bankaSorusuMetni(soru: BankaSorusu): string {
     case 'izohips':
       return 'Daire içindeki yer şekli'
     case 'antlasma':
-      return soru.madde
+      return antlasmaMaddesiniGuncelle(soru.madde)
     case 'kavram':
       return soru.kavram
     case 'anlatim':
@@ -617,7 +617,7 @@ export function bankaCevabiMetni(soru: BankaSorusu): string {
     // gösterilen ad güncel havuzdan, madde metniyle bulunuyor. Havuzdan
     // kalkmış madde kayıttaki adla gösterilir.
     case 'antlasma':
-      return ANTLASMA_HAVUZU.find((e) => e.madde === soru.madde)?.antlasma ?? soru.antlasma
+      return ANTLASMA_HAVUZU.find((e) => e.madde === antlasmaMaddesiniGuncelle(soru.madde))?.antlasma ?? soru.antlasma
     case 'kavram':
       return soru.tanim
     case 'anlatim':
@@ -765,11 +765,17 @@ export function bankadakiSorulariGuncelle(banka: BankaKaydi[]): BankaKaydi[] {
   const tasinan = eskiNoktalamayiTasi(banka)
   const eskiBitkiSorusuMu = (kayit: BankaKaydi) =>
     kayit.soru.oyun === 'siniflandirma' && kayit.soru.biyoloji?.soru === ESKI_BITKI_BESLENME_METNI
-  if (!tasinan.some(eskiBitkiSorusuMu)) return tasinan
+  const eskiAntlasmaSorusuMu = (kayit: BankaKaydi) =>
+    kayit.soru.oyun === 'antlasma' && antlasmaMaddesiniGuncelle(kayit.soru.madde) !== kayit.soru.madde
+  if (!tasinan.some((kayit) => eskiBitkiSorusuMu(kayit) || eskiAntlasmaSorusuMu(kayit))) return tasinan
   // Kimlik, tarihler ve yanlış sayısı aynen kalır; yalnız hatalı soru içeriği yenilenir.
-  return tasinan.map((kayit) => eskiBitkiSorusuMu(kayit)
-    ? { ...kayit, soru: biyolojidenBanka('siniflandirma', BITKI_BESLENME_SORUSU) }
-    : kayit)
+  return tasinan.map((kayit) => {
+    if (eskiBitkiSorusuMu(kayit))
+      return { ...kayit, soru: biyolojidenBanka('siniflandirma', BITKI_BESLENME_SORUSU) }
+    if (kayit.soru.oyun === 'antlasma' && eskiAntlasmaSorusuMu(kayit))
+      return { ...kayit, soru: { ...kayit.soru, madde: antlasmaMaddesiniGuncelle(kayit.soru.madde) } }
+    return kayit
+  })
 }
 
 /**
