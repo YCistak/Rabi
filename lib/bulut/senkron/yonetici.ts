@@ -220,6 +220,7 @@ export class SenkronYoneticisi {
 
   private async otomatikBirlestir(): Promise<void> {
     const oto = this.oto
+    const motor = this.motor
     if (!oto) return
     let uygula: GeriYuklemeUygulayici
     try {
@@ -231,7 +232,13 @@ export class SenkronYoneticisi {
     if (!r) return
     if (r.tur === 'tamam') oto.birlesti(r)
     else if (r.tur === 'bos') this.planla(ACILIS_GECIKMESI)
-    // Yalnız bağlantı sorununda yeniden denenir; şema/izin hatası bir sonraki açılışa kalır (okuma bütçesi).
+    // Yerel düzenleme nedeniyle uygulanmadıysa normal değişiklik aralığında
+    // yeni görüntüyle yeniden dene; ilk açılışın birleşme fırsatını tüketme.
+    else if (r.tur === 'hata' && r.kod === 'cakisma' && this.motor === motor) {
+      this.ilkCalisma = true
+      this.planla(DEGISIKLIK_GECIKMESI)
+    }
+    // Bağlantı sorununda geri çekil; şema/izin hatası bir sonraki açılışa kalır (okuma bütçesi).
     else if (r.tur === 'hata' && r.kod === 'cevrimdisi') this.geriCek()
   }
 
@@ -247,7 +254,9 @@ export class SenkronYoneticisi {
       r = { tur: 'hata', kod: 'bilinmeyen', mesaj: hata instanceof Error ? hata.message : 'Geri yükleme yapılamadı.' }
     }
     if (this.motor !== motor) return r
-    this.guncelle(r.tur === 'hata' ? { tur: 'hata', mesaj: r.mesaj } : { tur: 'acik' })
+    this.guncelle(r.tur === 'hata'
+      ? { tur: r.kod === 'cakisma' ? 'geriYuklemeBekliyor' : 'hata', mesaj: r.mesaj }
+      : { tur: 'acik' })
     // Birleşmiş hâl buluta da çıksın.
     if (r.tur === 'tamam') this.planla(ACILIS_GECIKMESI)
     return r

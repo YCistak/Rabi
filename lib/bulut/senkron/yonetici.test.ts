@@ -4,6 +4,7 @@ import { BellekDepo } from '../bellek/depo'
 import { bellekDurumDeposu } from './durum'
 import { SenkronMotoru } from './motor'
 import { depoDegisti } from './olay'
+import { yerelUygulayiciOlustur } from './yerel-uygula'
 import type { GeriYuklemeUygulayici } from './motor'
 import { ACILIS_GECIKMESI, DEGISIKLIK_GECIKMESI, SenkronYoneticisi, type OtomatikBirlestirme, type Zamanlayici } from './yonetici'
 
@@ -160,5 +161,45 @@ describe('senkron yöneticisi (zamanlama)', () => {
     await y.calistir()
     expect(birlesenler).toEqual([1])
     y.durdur()
+  })
+})
+
+
+describe('otomatik geri yükleme sırasında yerel değişim', () => {
+  it.each([false, true])('ilk eşleşme yapılmış=%s: eski görüntü uygulanmaz, yeni kaydı içeren birleşim denenir', async (ilkEslesme) => {
+    vi.stubEnv('NEXT_PUBLIC_BULUT_ACIK', '1')
+    const { z, depo, motor, y, harita, durumDeposu } = kur()
+    const eski = { id: 'eski', sablonId: 'tyt', ad: 'Eski', tarih: '2026-01-01', sonuclar: [] }
+    const yeni = { id: 'yeni', sablonId: 'tyt', ad: 'Yeni', tarih: '2026-01-02', sonuclar: [] }
+    harita.set(ANAHTARLAR.denemeler, JSON.stringify([eski]))
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ad: 'Bulut' }))
+    if (ilkEslesme) durumDeposu.yaz({ ...motor.durum(), ilkEslesme: true, degisim: { ayarlar: z.simdi() - 60_000 } })
+    let yedekSayisi = 0
+    let birlesmeSayisi = 0
+    const uygula = yerelUygulayiciOlustur({
+      saklama: { getItem: (k) => harita.get(k) ?? null, setItem: (k, v) => void harita.set(k, v), removeItem: (k) => void harita.delete(k) },
+      oncekiniSakla: async () => {
+        if (++yedekSayisi !== 1) return
+        harita.set(ANAHTARLAR.denemeler, JSON.stringify([eski, yeni]))
+        depoDegisti(ANAHTARLAR.denemeler)
+      },
+      resimVarMi: async () => true,
+    })
+    y.baslat(motor, 'u1', { uygulayici: async () => uygula, birlesti: () => { birlesmeSayisi++ } })
+    try {
+      await z.ilerle(ACILIS_GECIKMESI)
+      expect(birlesmeSayisi).toBe(0)
+      expect(JSON.parse(harita.get(ANAHTARLAR.denemeler)!)).toEqual([eski, yeni])
+      expect(JSON.parse(harita.get(ANAHTARLAR.ayarlar)!)).toEqual({ ad: 'A' })
+      expect(motor.durum().ilkEslesme).toBe(ilkEslesme)
+      expect(z.bekleyen()).toEqual([DEGISIKLIK_GECIKMESI])
+      await z.ilerle(DEGISIKLIK_GECIKMESI)
+      expect(yedekSayisi).toBe(2)
+      expect(birlesmeSayisi).toBe(1)
+      expect(JSON.parse(harita.get(ANAHTARLAR.denemeler)!).map((d: { id: string }) => d.id)).toEqual(['eski', 'yeni'])
+      expect(JSON.parse(harita.get(ANAHTARLAR.ayarlar)!).ad).toBe('Bulut')
+    } finally {
+      y.durdur()
+    }
   })
 })
