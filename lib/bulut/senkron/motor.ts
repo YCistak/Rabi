@@ -253,14 +253,21 @@ export class SenkronMotoru {
       const bulutVeri = this.coz(bulut)
       if ('hata' in bulutVeri) return bulutVeri
       if (aday.kayit.yuklemedeBirlestir) {
-        const birlesik = aday.kayit.yuklemedeBirlestir(aday.veri, bulutVeri.veri)
+        // Ağ okunurken yeni bir seans/tur kaydedilmiş olabilir. Eski adayla
+        // birleştirmek o kaydı yerelden de silerdi; yeniden denemede de günceli oku.
+        const parcalar = this.yerelParcalar(aday.kayit, aday.yerelAnahtar)
+        if (!parcalar) return 'atla'
+        const parca = parcalar.find((p) => p.yil === aday.yil)
+        const yerelVeri = parca ? parca.veri : []
+        const birlesik = aday.kayit.yuklemedeBirlestir(yerelVeri, bulutVeri.veri)
         icerik = JSON.stringify(birlesik)
-        if (icerik !== aday.icerik) {
+        if (icerik !== JSON.stringify(yerelVeri)) {
           // Öbür cihazın kayıtları bu cihaza da yazılır (yalnız ekleme; silme yok).
           this.yerelParcayiGuncelle(aday, birlesik)
-          aday.icerik = icerik
-          aday.karma = karma(icerik)
         }
+        aday.veri = birlesik
+        aday.icerik = icerik
+        aday.karma = karma(icerik)
       } else if (karma(bulut.icerik) !== aday.karma) {
         const yerelZaman = d.degisim[aday.anahtar] ?? 0
         if (yerelZaman < bulut.guncelleme) {
