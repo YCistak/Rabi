@@ -81,6 +81,32 @@ function donem(
   return ciftler.map(([madde, antlasma]) => ({ madde, antlasma, donem, zorluk }))
 }
 
+// Kaynaklar: MEB 11. sınıf Tarih çalışma defteri, s. 15; 430 sayılı
+// Kanun md. 1–2; 2525 sayılı Kanun md. 1–2 ve 2590 sayılı Kanun md. 1.
+// Madde metni değişince eski Oyun Bankası ve yakın soru geçmişi kimlikleri
+// öksüz kalmasın diye eski metinleri yalnız kimlik ve geçiş için tutuyoruz.
+const BELGRAD_MADDESI = {
+  eski: 'Belgrad ve Azak Kalesi geri alındı; Rusya Karadeniz’de savaş ve ticaret gemisi bulunduramayacaktı.',
+  yeni: 'Belgrad geri alındı; Azak, kalesi yıkılmak üzere Rusya’ya bırakıldı; Karadeniz Rus gemilerine kapalı kaldı.',
+}
+const TEVHID_MADDESI = {
+  eski: 'Ülkedeki bütün okullar Maarif Vekâleti’ne bağlandı, medreseler kapatıldı.',
+  yeni: 'Tüm eğitim kurumları, medreseler dâhil, Maarif Vekâleti’ne bağlandı.',
+}
+const SOYADI_MADDESI = {
+  eski: 'Her vatandaş öz adından başka bir soyadı taşıyacak; ağa, hacı, paşa gibi unvanlar kullanılmayacaktı.',
+  yeni: 'Her Türk vatandaşı soyadı taşıyacaktı; yazışmalarda önce öz ad, sonra soyadı kullanılacaktı.',
+}
+const MADDE_DUZELTMELERI = [BELGRAD_MADDESI, TEVHID_MADDESI, SOYADI_MADDESI]
+
+export function antlasmaMaddesiniGuncelle(madde: string): string {
+  return MADDE_DUZELTMELERI.find((d) => d.eski === madde)?.yeni ?? madde
+}
+
+export function antlasmaMaddeKimligi(madde: string): string {
+  return `antlasma:${MADDE_DUZELTMELERI.find((d) => d.yeni === madde)?.eski ?? madde}`
+}
+
 export const ANTLASMA_HAVUZU: AntlasmaMaddesi[] = [
   // Zor: klasik dönemin Doğu ve Orta Avrupa antlaşmaları — adları birbirine en
   // çok karışanlar.
@@ -249,7 +275,7 @@ export const ANTLASMA_HAVUZU: AntlasmaMaddesi[] = [
       'Pasarofça Antlaşması (1718)',
     ],
     [
-      'Belgrad ve Azak Kalesi geri alındı; Rusya Karadeniz’de savaş ve ticaret gemisi bulunduramayacaktı.',
+      BELGRAD_MADDESI.yeni,
       'Belgrad Antlaşması (1739)',
     ],
     [
@@ -532,7 +558,7 @@ export const ANTLASMA_HAVUZU: AntlasmaMaddesi[] = [
 
   ...donem('inkilap', 'kolay', [
     [
-      'Ülkedeki bütün okullar Maarif Vekâleti’ne bağlandı, medreseler kapatıldı.',
+      TEVHID_MADDESI.yeni,
       'Tevhid-i Tedrisat Kanunu (1924)',
     ],
     [
@@ -552,7 +578,7 @@ export const ANTLASMA_HAVUZU: AntlasmaMaddesi[] = [
       'Takrir-i Sükûn Kanunu (1925)',
     ],
     [
-      'Her vatandaş öz adından başka bir soyadı taşıyacak; ağa, hacı, paşa gibi unvanlar kullanılmayacaktı.',
+      SOYADI_MADDESI.yeni,
       'Soyadı Kanunu (1934)',
     ],
     [

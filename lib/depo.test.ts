@@ -789,3 +789,14 @@ it('yanlış sorunun iki fotoğrafını, çizimlerini ve deneme bağlantısını
   expect(tasinan.yanlisSorular).toEqual([{ ...soru, resimId: 'yeni-0', cozumResimId: 'yeni-1' }])
   expect(tasinan.resimler).toEqual({ 'yeni-0': 'S', 'yeni-1': 'Ç', 'yeni-0-cizim': 'SC', 'yeni-1-cizim': 'ÇC' })
 })
+
+it('antlaşma sorusunun eski yedeğini güncel maddeyle ve aynı kimlikle yükler', () => {
+  const kayit = {
+    id: 'antlasma:Belgrad ve Azak Kalesi geri alındı; Rusya Karadeniz’de savaş ve ticaret gemisi bulunduramayacaktı.',
+    soru: { oyun: 'antlasma', madde: 'Belgrad ve Azak Kalesi geri alındı; Rusya Karadeniz’de savaş ve ticaret gemisi bulunduramayacaktı.', antlasma: 'Belgrad Antlaşması (1739)' },
+    kacKez: 2, eklenme: '2026-09-01', sonYanlis: '2026-09-02',
+  }
+  expect(coz({ ...yedekOlustur(bos), oyunBankasi: [kayit] }).oyunBankasi).toEqual([
+    { ...kayit, soru: { ...kayit.soru, madde: 'Belgrad geri alındı; Azak, kalesi yıkılmak üzere Rusya’ya bırakıldı; Karadeniz Rus gemilerine kapalı kaldı.' } },
+  ])
+})
