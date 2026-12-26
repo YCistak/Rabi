@@ -345,10 +345,24 @@ export type ObpSonucu = {
   tamMi: boolean
 }
 
+/**
+ * Bulut birleşiminde aynı sınıfın farklı kimlikli kayıtları bulunabilir.
+ * Ekrandaki ilk geçerli notu sınıf başına bir kez kullan; ham kayıtları silme.
+ */
+function sinifBasinaTekNot(yillar: OkulYili[]): OkulYili[] {
+  const gorulen = new Set<number>()
+  return (Array.isArray(yillar) ? yillar : []).filter((yil) => {
+    if (!yil || !SINIFLAR.includes(yil.sinif) || !Number.isFinite(yil.ortalama)
+      || yil.ortalama < 0 || yil.ortalama > NOT_EN_COK || gorulen.has(yil.sinif)) return false
+    gorulen.add(yil.sinif)
+    return true
+  })
+}
+
 /** Geçici sınıf düzeltmesi kayıtları silmez, yalnızca hesap kapsamını değiştirir. */
 export function okunanSiniflarinNotlari(yillar: OkulYili[], sinif: number): OkulYili[] {
   const son = Math.max(ILK_SINIF, Math.min(sinif, SON_SINIF))
-  return yillar.filter((yil) => yil.sinif >= ILK_SINIF && yil.sinif <= son)
+  return sinifBasinaTekNot(yillar).filter((yil) => yil.sinif <= son)
 }
 
 /**
@@ -365,7 +379,7 @@ export function okunanSiniflarinNotlari(yillar: OkulYili[], sinif: number): Okul
  * öğrenciye açıklanması gereken ikinci bir kavram getiriyordu.
  */
 export function obpTahmini(yillar: OkulYili[]): ObpSonucu | null {
-  const gecerli = yillar.filter((y) => Number.isFinite(y.ortalama))
+  const gecerli = sinifBasinaTekNot(yillar)
   if (gecerli.length === 0) return null
 
   const toplam = gecerli.reduce((a, y) => a + y.ortalama, 0)
@@ -427,7 +441,7 @@ export function obpSonucu(yillar: OkulYili[], elleGirilen: number | null): ObpSo
  * çıkmaza sokardı.
  */
 export function elleObpKilitliMi(yillar: OkulYili[], elleGirilen: number | null): boolean {
-  return elleGirilen === null && yillar.some((y) => Number.isFinite(y.ortalama))
+  return elleGirilen === null && sinifBasinaTekNot(yillar).length > 0
 }
 
 /**
