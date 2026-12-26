@@ -382,15 +382,11 @@ function RabiUygulamasi() {
     { ders: 'matematik', sinif: 9 },
   )
   /* Kaynak Takibi: depodan geleni her okumada `kaynaklariCoz` süzüyor. */
-  const [kaynaklarHam, setKaynaklarHam, , kaliciKaynakGuncelle] = useYerelDepo<Kaynak[]>(ANAHTARLAR.kaynakTakibi, [])
+  const [kaynaklarHam, , , kaliciKaynakGuncelle] = useYerelDepo<Kaynak[]>(ANAHTARLAR.kaynakTakibi, [])
   const kaynaklar = useMemo(() => kaynaklariCoz(kaynaklarHam), [kaynaklarHam])
-  const setKaynaklar = useCallback(
-    (guncelle: (onceki: Kaynak[]) => Kaynak[]) => setKaynaklarHam((onceki) => guncelle(kaynaklariCoz(onceki))),
-    [setKaynaklarHam],
-  )
-  const kaynakEkleKaydet = useCallback(
-    (ekle: (onceki: Kaynak[]) => Kaynak[] | null) =>
-      kaliciKaynakGuncelle((ham) => ekle(kaynaklariCoz(ham)) ?? ham),
+  const kaynakKaydet = useCallback(
+    (guncelle: (onceki: Kaynak[]) => Kaynak[] | null) =>
+      kaliciKaynakGuncelle((ham) => guncelle(kaynaklariCoz(ham)) ?? ham),
     [kaliciKaynakGuncelle],
   )
   const [soruBankasiHam, setSoruBankasiHam, soruBankasiHazir] = useYerelDepo<SoruBankasiKaydi>(ANAHTARLAR.soruBankasi, {})
@@ -1496,7 +1492,7 @@ function RabiUygulamasi() {
               />
             )}
             {ekran === 'kaynak-takibi' && (
-              <KaynakTakibiEkrani kaynaklar={kaynaklar} setKaynaklar={setKaynaklar} kaynakEkleKaydet={kaynakEkleKaydet} sinif={ayarlar.buYilSinif} />
+              <KaynakTakibiEkrani kaynaklar={kaynaklar} kaynakKaydet={kaynakKaydet} sinif={ayarlar.buYilSinif} />
             )}
             {ekran === 'soru-bankasi' && (
               <SoruBankasiEkrani
