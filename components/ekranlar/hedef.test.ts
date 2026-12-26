@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps } from 'react'
+import { createElement, isValidElement, type ComponentProps, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Hedef } from '@/lib/types'
@@ -41,18 +41,31 @@ vi.mock('@/components/hedef/secim', () => ({
     return 'Hedef seçimi'
   },
 }))
-vi.mock('@/components/ui', () => ({
+vi.mock('@/components/ui', async (asli) => {
+  const gercek = await asli<typeof import('@/components/ui')>()
+  return {
+  ...gercek,
   BaslikSatiri: () => null,
   Buton: (p: { 'aria-label'?: string; onClick: () => void }) => {
     if (p['aria-label'] === 'Hedefi sil') deneme.sil.mockImplementation(p.onClick)
     return null
   },
-  Onay: ({ acik, aciklama, onOnayla }: { acik: boolean; aciklama: string; onOnayla: () => void }) => {
-    if (!acik) return null
-    deneme.onayla.mockImplementation(onOnayla)
-    return aciklama
+  Onay: (p: ComponentProps<typeof gercek.Onay>) => {
+    const agac = gercek.Onay(p)
+    // Gerçek ortak pencerenin düğmesine bas: yalnız onOnayla'yı taklit etmek
+    // otomatik kapanmayı sınamaz ve depolama hatasını gözden kaçırır.
+    const tikla = (dugum: ReactNode): (() => void) | undefined => {
+      if (Array.isArray(dugum)) return dugum.map(tikla).find(Boolean)
+      if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(dugum)) return undefined
+      if (dugum.props.children === 'Sil') return dugum.props.onClick
+      return tikla(dugum.props.children)
+    }
+    const sil = tikla(agac)
+    if (sil) deneme.onayla.mockImplementation(sil)
+    return agac
   },
-}))
+  }
+})
 
 const hedef: Hedef = {
   universite: 'Örnek Üniversitesi', bolum: 'Matematik', puanTuru: 'say',

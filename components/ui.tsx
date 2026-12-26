@@ -463,6 +463,7 @@ export function Onay({
   onayMetni = 'Sil',
   tehlikeli = true,
   yalnizOnay = false,
+  onaydanSonraKapat = true,
   onOnayla,
   onIptal,
 }: {
@@ -478,6 +479,8 @@ export function Onay({
   tehlikeli?: boolean
   /** Yalnız bilgi penceresi: "Vazgeç" yok, tek "Tamam" benzeri düğme. */
   yalnizOnay?: boolean
+  /** Kalıcı yazımın sonucuna göre kapanan pencerede kapatmayı çağıran yönetir. */
+  onaydanSonraKapat?: boolean
   onOnayla: () => void
   onIptal: () => void
 }) {
@@ -608,7 +611,7 @@ export function Onay({
             className={cn('flex-1', tehlikeli && 'bg-danger-dolu text-white')}
             onClick={() => {
               onOnayla()
-              onIptal()
+              if (onaydanSonraKapat) onIptal()
             }}
           >
             {onayMetni}

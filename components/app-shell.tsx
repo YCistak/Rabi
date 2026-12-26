@@ -1472,7 +1472,13 @@ function RabiUygulamasi() {
                 ayarlar={ayarlar}
                 hazir={anaTurda || denemelerHazir}
                 yanlisSorulariKaydet={yanlisSorulariKaydet}
-                onSil={(id) => (anaTurda ? tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id)) : setDenemeler((onceki) => onceki.filter((d) => d.id !== id)))}
+                onSil={(id) => {
+                  if (anaTurda) {
+                    tanitim.demoGuncelle('denemeler', (o) => o.filter((d) => d.id !== id))
+                    return true
+                  }
+                  return kaliciDenemeGuncelle((onceki) => onceki.filter((d) => d.id !== id))
+                }}
                 onDuzenle={(deneme) => { if (!anaTurda) setDenemeFormu({ duzenlenen: deneme }) }}
                 onYeniyeGit={(okutAc) => { if (!anaTurda) setDenemeFormu({ duzenlenen: null, okutAc }) }}
                 onDenemeAc={(baslangic) => {

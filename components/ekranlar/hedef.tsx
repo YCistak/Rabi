@@ -165,6 +165,7 @@ export function HedefEkrani({
       <Onay
         acik={silmeAcik}
         baslik="Hedef silinsin mi?"
+        onaydanSonraKapat={false}
         aciklama={silmeHatasi
           ? 'Hedef silinemedi. Tekrar deneyebilirsin.'
           : 'Kaydettiğin bölüm ve sıralama bilgisi silinecek.'}
