@@ -24,7 +24,7 @@
  */
 
 import type { OyunId } from '../types'
-import { bankaKimligi, type BankaCevabi, type BankaKaydi } from './banka'
+import { bankaKimligi, testiIsle, type BankaCevabi, type BankaKaydi } from './banka'
 import { karistir } from './tur'
 
 export type GenelTest = {
@@ -87,4 +87,22 @@ export function genelTestIlerlet(test: GenelTest, yeniDogrular: readonly string[
 /** Doğru bilinen cevapların banka kimlikleri. */
 export function dogruKimlikler(cevaplar: readonly BankaCevabi[]): string[] {
   return cevaplar.filter((cevap) => cevap.dogruMu).map((cevap) => bankaKimligi(cevap.soru))
+}
+
+/**
+ * Rozet sayacına yalnızca gerçekten silinebilen banka kayıtları girer.
+ * Eşleştirme elleri havuzdan tamamlanabildiğinden her doğru cevap bankada
+ * olmayabilir. Aynı sonuç tekrar işlenirse silinmiş kayıtlar da sayılmaz.
+ */
+export function genelTestDogrulariniKaydet(
+  dogruIdler: readonly string[],
+  bankayiKaydet: (islem: (onceki: BankaKaydi[]) => BankaKaydi[]) => boolean,
+): number {
+  let dusen = 0
+  const kaydedildi = bankayiKaydet((onceki) => {
+    const sonraki = testiIsle(onceki, dogruIdler)
+    dusen = onceki.length - sonraki.length
+    return dusen > 0 ? sonraki : onceki
+  })
+  return kaydedildi ? dusen : 0
 }

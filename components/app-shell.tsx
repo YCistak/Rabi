@@ -28,9 +28,10 @@ import {
   usePaylasilanYerelDepo,
   useYerelDepo,
 } from '@/lib/depo'
-import { bankadakiSorulariGuncelle, testiIsle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
+import { bankadakiSorulariGuncelle, type BankaKaydi, type BankaTuru } from '@/lib/oyunlar/banka'
 import {
   genelTestBittiMi,
+  genelTestDogrulariniKaydet,
   genelTestIlerlet,
   genelTestKur,
   genelTestOyunu,
@@ -339,7 +340,7 @@ function RabiUygulamasi() {
   )
   /** Katmanda açık olan ay; kapalıyken null. */
   const [ozetAcik, setOzetAcik] = useState<string | null>(null)
-  const [oyunBankasi, setOyunBankasi, oyunBankasiHazir] = useYerelDepo<BankaKaydi[]>(
+  const [oyunBankasi, setOyunBankasi, oyunBankasiHazir, kaliciBankaGuncelle] = useYerelDepo<BankaKaydi[]>(
     ANAHTARLAR.oyunBankasi,
     [],
   )
@@ -935,10 +936,10 @@ function RabiUygulamasi() {
     (test: GenelTest | null) => {
       setGenelTest(null)
       if (test === null || test.dogruIdler.length === 0) return
-      setOyunBankasi((o) => testiIsle(o, test.dogruIdler))
-      bankadanDustu(test.dogruIdler.length)
+      const dusen = genelTestDogrulariniKaydet(test.dogruIdler, kaliciBankaGuncelle)
+      if (dusen > 0) bankadanDustu(dusen)
     },
-    [bankadanDustu, setOyunBankasi],
+    [bankadanDustu, kaliciBankaGuncelle],
   )
 
   // Kayıt yazılmadan önce hepsinin okunmuş olması şart. `useYerelDepo` bir kez
