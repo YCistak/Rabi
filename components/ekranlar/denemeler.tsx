@@ -49,7 +49,7 @@ export function DenemelerEkrani({
   sablonlar: Sablon[]
   ayarlar: Ayarlar
   hazir: boolean
-  onSil: (id: string) => void
+  onSil: (id: string) => boolean
   onDuzenle: (deneme: Deneme) => void
   yanlisSorulariKaydet: (guncelleyici: (onceki: YanlisSoru[]) => YanlisSoru[]) => boolean
   /** Formu açar; `okutAc` ile kâğıt okutma penceresi de açılır. */
@@ -69,6 +69,7 @@ export function DenemelerEkrani({
   const ekle = () => (tanitim ? onYeniyeGit() : setYolSecici(true))
   const [acikId, setAcikId] = useState<string | null>(null)
   const [silinecek, setSilinecek] = useState<Deneme | null>(null)
+  const [silmeHatasi, setSilmeHatasi] = useState(false)
   const [suzgec, setSuzgec] = useState<DenemeSuzgeci>('hepsi')
   const [sira, setSira] = useState<DenemeSiralamasi>('yeni')
 
@@ -321,7 +322,10 @@ export function DenemelerEkrani({
                           <Buton
                             bicim="tehlike"
                             className="h-[42px] flex-1 rounded-xl bg-danger-soft text-sm font-extrabold active:brightness-95"
-                            onClick={() => setSilinecek(deneme)}
+                            onClick={() => {
+                              setSilmeHatasi(false)
+                              setSilinecek(deneme)
+                            }}
                           >
                             <Trash2 size={15} />
                             Sil
@@ -340,9 +344,24 @@ export function DenemelerEkrani({
       <Onay
         acik={silinecek !== null}
         baslik="Deneme silinsin mi?"
-        aciklama={`"${silinecek?.ad}" kaydı ve netleri kalıcı olarak silinecek.`}
-        onOnayla={() => silinecek && onSil(silinecek.id)}
-        onIptal={() => setSilinecek(null)}
+        aciklama={silmeHatasi
+          ? 'Deneme silinemedi. Tekrar deneyebilirsin.'
+          : `"${silinecek?.ad}" kaydı ve netleri kalıcı olarak silinecek.`}
+        onaydanSonraKapat={false}
+        onOnayla={() => {
+          if (!silinecek) return
+          if (!onSil(silinecek.id)) {
+            setSilmeHatasi(true)
+            return
+          }
+          setAcikId(null)
+          setSilinecek(null)
+          setSilmeHatasi(false)
+        }}
+        onIptal={() => {
+          setSilinecek(null)
+          setSilmeHatasi(false)
+        }}
       />
 
       {yanlisDeneme && (

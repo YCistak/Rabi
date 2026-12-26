@@ -694,9 +694,11 @@ function Goruntuleyici({
       <Onay
         acik={silmeAcik}
         baslik="Soru silinsin mi?"
+        onaydanSonraKapat={false}
         aciklama={silmeHatasi ? "Soru silinemedi. Lütfen yeniden dene." : "Fotoğraflar ve not kalıcı olarak silinir."}
         onOnayla={() => {
           if (!onSil()) setSilmeHatasi(true)
+          else setSilmeAcik(false)
         }}
         onIptal={() => {
           setSilmeHatasi(false)
