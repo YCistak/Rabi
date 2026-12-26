@@ -18,7 +18,7 @@ import {
   type ObpSonucu,
 } from '@/lib/hesap'
 import { cn, yeniId } from '@/lib/utils'
-import { Alan, BaslikSatiri, Deger, Kart, Not } from '@/components/ui'
+import { Alan, BaslikSatiri, Buton, Deger, Kart, Not } from '@/components/ui'
 
 /**
  * Okul notları.
@@ -36,9 +36,9 @@ export function OkulEkrani({
   hazir,
 }: {
   yillar: OkulYili[]
-  setYillar: (guncelleyici: OkulYili[] | ((onceki: OkulYili[]) => OkulYili[])) => void
+  setYillar: (guncelleyici: (onceki: OkulYili[]) => OkulYili[]) => boolean | void
   ayarlar: Ayarlar
-  setAyarlar: (guncelleyici: Ayarlar | ((onceki: Ayarlar) => Ayarlar)) => void
+  setAyarlar: (guncelleyici: (onceki: Ayarlar) => Ayarlar) => boolean | void
   hazir: boolean
 }) {
   const mezun = mezunMu(ayarlar.buYilSinif)
@@ -60,21 +60,15 @@ export function OkulEkrani({
 
   const yilBul = (sinif: number) => yillar.find((y) => y.sinif === sinif)
 
-  const notuYaz = (sinif: number, metin: string) => {
+  const notuYaz = (sinif: number, metin: string): boolean => {
     const temiz = metin.replace(',', '.').trim()
-
-    // Not girilmeye başlandı: eski elle OBP'yi bırak, hesap notlardan gelsin.
     const girilen = temiz === '' ? null : Number(temiz)
-    if (ayarlar.elleObp !== null && yilNotuSonrasiElleObp(ayarlar.elleObp, girilen) === null) {
-      setAyarlar((onceki) => ({ ...onceki, elleObp: null }))
-    }
+    // Ondalık ayıracı tek başına geçici metindir, depoya yazılmaz.
+    if (girilen !== null && !Number.isFinite(girilen)) return true
 
-    setYillar((onceki) => {
+    const kaydedildi = setYillar((onceki) => {
       const kalan = onceki.filter((y) => y.sinif !== sinif)
-      if (temiz === '') return kalan
-
-      const sayi = Number(temiz)
-      if (!Number.isFinite(sayi)) return onceki
+      if (girilen === null) return kalan
 
       const mevcut = onceki.find((y) => y.sinif === sinif)
       return [
@@ -82,10 +76,18 @@ export function OkulEkrani({
         {
           id: mevcut?.id ?? yeniId(),
           sinif,
-          ortalama: Math.min(100, Math.max(0, sayi)),
+          ortalama: Math.min(NOT_EN_COK, Math.max(0, girilen)),
         },
       ].sort((a, b) => a.sinif - b.sinif)
     })
+    if (kaydedildi === false) return false
+
+    // Not gerçekten yazılmadan eski elle OBP silinirse iki değer de
+    // kaybolabilir. İkinci yazım da başarılı olana dek hata görünür kalsın.
+    if (ayarlar.elleObp !== null && yilNotuSonrasiElleObp(ayarlar.elleObp, girilen) === null) {
+      return setAyarlar((onceki) => ({ ...onceki, elleObp: null })) !== false
+    }
+    return true
   }
 
   if (!hazir) return <div className="h-40 animate-pulse rounded-2xl bg-muted" />
@@ -131,7 +133,7 @@ export function OkulEkrani({
           key={elleKilitli ? 'kilitli' : 'acik'}
           kilitli={elleKilitli}
           deger={ayarlar.elleObp}
-          onDegis={(yeni) => setAyarlar((onceki) => ({ ...onceki, elleObp: yeni }))}
+          onDegis={(yeni) => setAyarlar((onceki) => ({ ...onceki, elleObp: yeni })) !== false}
         />
       )}
 
@@ -188,55 +190,73 @@ function YilSatiri({
 }: {
   sinif: number
   yil: OkulYili | undefined
-  onDegis: (metin: string) => void
+  onDegis: (metin: string) => boolean
 }) {
   // Yazarken serbest bırakmak için yerel metin; boş bırakılabilsin diye
   // doğrudan sayıya bağlanmıyor ("9" yazarken 9'a kırpılmasın).
   const [metin, setMetin] = useState(yil ? String(yil.ortalama) : '')
+  const [kayitHatasi, setKayitHatasi] = useState(false)
+  const yaz = (yeni: string) => {
+    setMetin(yeni)
+    setKayitHatasi(!onDegis(yeni))
+  }
 
   const dolu = metin.trim() !== ''
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-3 rounded-2xl border p-3',
-        dolu ? 'border-primary/40 bg-primary/8' : 'border-border bg-card',
-      )}
-    >
-      <div className="min-w-0 flex-1">
-        <p className="font-medium">{sinif}. sınıf</p>
-        <p className="text-xs text-muted-foreground">yıl sonu notun</p>
-      </div>
+    <>
+      <div
+        className={cn(
+          'flex items-center gap-3 rounded-2xl border p-3',
+          dolu ? 'border-primary/40 bg-primary/8' : 'border-border bg-card',
+        )}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="font-medium">{sinif}. sınıf</p>
+          <p className="text-xs text-muted-foreground">yıl sonu notun</p>
+        </div>
 
-      <Alan
-        inputMode="decimal"
-        value={metin}
-        onChange={(e) => {
-          // Sınırı aşan tuş yok sayılıyor: kayıt 100'e kırpılırken ekranda 105
-          // kalması, hesapta kullanılmayan bir sayıyı gösteriyordu.
-          const temiz = sayiSuz(e.target.value, NOT_EN_COK)
-          if (temiz === null) return
-          setMetin(temiz)
-          onDegis(temiz)
-        }}
-        placeholder="—"
-        aria-label={`${sinif}. sınıf yıl sonu notu`}
-        className="rakam h-11 w-24 shrink-0 text-center text-lg font-semibold focus:placeholder:text-transparent"
-      />
-
-      {dolu && (
-        <button
-          type="button"
-          onClick={() => {
-            setMetin('')
-            onDegis('')
+        <Alan
+          inputMode="decimal"
+          value={metin}
+          onChange={(e) => {
+            // Sınırı aşan tuş yok sayılıyor: kayıt 100'e kırpılırken ekranda 105
+            // kalması, hesapta kullanılmayan bir sayıyı gösteriyordu.
+            const temiz = sayiSuz(e.target.value, NOT_EN_COK)
+            if (temiz === null) return
+            yaz(temiz)
           }}
-          aria-label={`${sinif}. sınıf notunu sil`}
-          className="-ml-1 shrink-0 rounded-full p-1.5 text-muted-foreground active:bg-muted"
-        >
-          <X size={16} aria-hidden />
-        </button>
+          placeholder="—"
+          aria-label={`${sinif}. sınıf yıl sonu notu`}
+          className="rakam h-11 w-24 shrink-0 text-center text-lg font-semibold focus:placeholder:text-transparent"
+        />
+
+        {dolu && (
+          <button
+            type="button"
+            onClick={() => yaz('')}
+            aria-label={`${sinif}. sınıf notunu sil`}
+            className="-ml-1 shrink-0 rounded-full p-1.5 text-muted-foreground active:bg-muted"
+          >
+            <X size={16} aria-hidden />
+          </button>
+        )}
+      </div>
+      {kayitHatasi && (
+        <KayitHatasi etiket={`${sinif}. sınıf notunu tekrar kaydet`} onTekrar={() => yaz(metin)} />
       )}
+    </>
+  )
+}
+
+/** Kaydedilemeyen metin alanda kalır, yeniden yazmak gerekmesin. */
+function KayitHatasi({ etiket, onTekrar }: { etiket: string; onTekrar: () => void }) {
+  return (
+    <div className="mt-2 flex items-center justify-between gap-2">
+      <p role="alert" className="text-sm text-danger">Değişiklik kaydedilemedi.</p>
+      <Buton type="button" bicim="ikincil" boy="kucuk" aria-label={etiket} onClick={onTekrar}>
+        Tekrar dene
+      </Buton>
     </div>
   )
 }
@@ -256,19 +276,20 @@ function ElleObpKarti({
 }: {
   kilitli: boolean
   deger: number | null
-  onDegis: (yeni: number | null) => void
+  onDegis: (yeni: number | null) => boolean
 }) {
   const [metin, setMetin] = useState(deger === null ? '' : String(deger))
+  const [kayitHatasi, setKayitHatasi] = useState(false)
 
   const yaz = (ham: string) => {
     const temiz = ham.replace(',', '.').replace(/[^0-9.]/g, '').slice(0, 6)
     setMetin(temiz)
     if (temiz === '') {
-      onDegis(null)
+      setKayitHatasi(!onDegis(null))
       return
     }
     const sayi = Number(temiz)
-    if (Number.isFinite(sayi)) onDegis(sayi)
+    setKayitHatasi(Number.isFinite(sayi) && !onDegis(sayi))
   }
 
   const sayi = Number(metin)
@@ -308,7 +329,8 @@ function ElleObpKarti({
         )}
       </div>
 
-      {aralikDisi && (
+      {kayitHatasi && <KayitHatasi etiket="OBP değerini tekrar kaydet" onTekrar={() => yaz(metin)} />}
+      {aralikDisi && !kayitHatasi && (
         <Not className="mt-3">OBP 250 ile 500 arasında olur; girdiğin sayı bu aralığa çekildi.</Not>
       )}
     </Kart>

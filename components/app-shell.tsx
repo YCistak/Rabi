@@ -281,7 +281,7 @@ function RabiUygulamasi() {
     [setSonOyunlar],
   )
 
-  const [ayarlarHam, setAyarlar, ayarlarHazir] = useYerelDepo<Ayarlar>(
+  const [ayarlarHam, setAyarlar, ayarlarHazir, kaliciAyarGuncelle] = useYerelDepo<Ayarlar>(
     ANAHTARLAR.ayarlar,
     VARSAYILAN_AYARLAR,
   )
@@ -293,7 +293,7 @@ function RabiUygulamasi() {
     [],
   )
   const [kayitliSablonlar, setSablonlar] = useYerelDepo<Sablon[]>(ANAHTARLAR.sablonlar, [])
-  const [okulYillari, setOkulYillari, okulHazir] = useYerelDepo<OkulYili[]>(
+  const [okulYillari, setOkulYillari, okulHazir, kaliciOkulGuncelle] = useYerelDepo<OkulYili[]>(
     ANAHTARLAR.okulYillari,
     [],
   )
@@ -1368,8 +1368,8 @@ function RabiUygulamasi() {
             {ekran === 'okul' && (
               <OkulEkrani
                 yillar={obpYillari}
-                setYillar={setOkulYillari}
-                setAyarlar={setAyarlar}
+                setYillar={kaliciOkulGuncelle}
+                setAyarlar={kaliciAyarGuncelle}
                 ayarlar={ayarlar}
                 hazir={okulHazir}
               />
