@@ -610,6 +610,24 @@ export function bildirilecekler(yeniler: Rozet[]): Rozet[] {
   return [...enIyi.values()].sort((a, b) => KADEME_SIRASI[b.kademe] - KADEME_SIRASI[a.kademe])
 }
 
+/** Kutlama yalnızca cihazda gerçekten yeni kaydedilen kazanımlar içindir. */
+export function rozetleriKaydet(
+  adaylar: Rozet[],
+  tarih: string,
+  guncelle: (islem: (onceki: KazanilanRozet[]) => KazanilanRozet[]) => boolean,
+): Rozet[] {
+  if (adaylar.length === 0) return []
+  let yeniler: Rozet[] = []
+  // Depoda arada bir başka kayıt belirdiyse eski görünümünden tekrar kazanma.
+  const kaydedildi = guncelle((onceki) => {
+    const varOlan = new Set(onceki.map((r) => r.rozetId))
+    yeniler = adaylar.filter((r) => !varOlan.has(r.id))
+    if (yeniler.length === 0) return onceki
+    return [...onceki, ...yeniler.map((r) => ({ rozetId: r.id, tarih }))]
+  })
+  return kaydedildi ? bildirilecekler(yeniler) : []
+}
+
 export type RozetIlerlemesi = {
   rozet: Rozet
   kazanildi: boolean

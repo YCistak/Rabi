@@ -44,7 +44,7 @@ import { guncelTahmin, obpHesapla } from '@/lib/tahmin'
 import { egitimYili, gunlukToplam, sinifYiliGuncelle, okunanSiniflarinNotlari } from '@/lib/hesap'
 import { androidMu, iosMu } from '@/lib/platform'
 import { ekranGoruntusuKaydet, geriGecisi, useGeriKaydirma } from '@/lib/geri-kaydirma'
-import { bildirilecekler, rozetDurumu, yeniRozetler, type Rozet } from '@/lib/rozetler'
+import { rozetleriKaydet, rozetDurumu, yeniRozetler, type Rozet } from '@/lib/rozetler'
 import {
   bildirimDokunusunuDinle,
   gorevBildirimleriniEsitle,
@@ -310,7 +310,7 @@ function RabiUygulamasi() {
     ANAHTARLAR.yanlisSorular,
     [],
   )
-  const [rozetler, setRozetler, rozetlerHazir] = useYerelDepo<KazanilanRozet[]>(
+  const [rozetler, , rozetlerHazir, kaliciRozetGuncelle] = useYerelDepo<KazanilanRozet[]>(
     ANAHTARLAR.rozetler,
     [],
   )
@@ -960,18 +960,16 @@ function RabiUygulamasi() {
     // doldurulmadan ekranı kapatırdı. Yazma durunca bir kez çalışıyor.
     const zamanlayici = setTimeout(() => {
       const yeniler = yeniRozetler(ilerleme, rozetler)
-      if (yeniler.length > 0) {
-        const tarih = bugun()
-        // Kazanılan **hepsi** kayda giriyor; kuyruğa yalnızca her türün en
-        // değerlisi düşüyor (`bildirilecekler`). 97 diploma notu yazan öğrenci
-        // üç diploma rozetini birden kazanıyor ama tek bildirim görüyor.
-        setRozetler((onceki) => [...onceki, ...yeniler.map((r) => ({ rozetId: r.id, tarih }))])
-        setBildirimKuyrugu((onceki) => [...onceki, ...bildirilecekler(yeniler)])
+      // Kota hatasında kazanılmış gibi gösterme; sonraki ilerleme kontrolü
+      // tekrar deneyebilir. Aynı türün yalnız en değerlisi kutlanır.
+      const bildirilecek = rozetleriKaydet(yeniler, bugun(), kaliciRozetGuncelle)
+      if (bildirilecek.length > 0) {
+        setBildirimKuyrugu((onceki) => [...onceki, ...bildirilecek])
       }
     }, ROZET_BEKLEME)
 
     return () => clearTimeout(zamanlayici)
-  }, [ilerlemeHazir, ilerleme, rozetler, setRozetler])
+  }, [ilerlemeHazir, ilerleme, rozetler, kaliciRozetGuncelle])
 
   const uygulamaGorunur = useUygulamaGorunur()
   useGunlukHatirlatma({
