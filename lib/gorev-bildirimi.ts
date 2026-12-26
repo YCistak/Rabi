@@ -38,6 +38,13 @@ const GOREV_BILDIRIM_ARALIK = 1_000_000_000
  */
 export const GOREV_BILDIRIM_EN_COK = 48
 
+/** AppShell yalnızca bildirimi etkileyen değişikliklerde eşitleme başlatır. */
+export function gorevBildirimImzasi(gorevler: readonly Gorev[]): string {
+  return JSON.stringify(
+    gorevler.map((g) => [g.id, g.gun, g.saat, g.bitti, g.metin, g.pomodoro === true, gorevBildirimMetni(g).metin]),
+  )
+}
+
 /** Bu kimlik bir görev bildirimine mi ait — eşitleme yalnızca bunları siler. */
 export function gorevBildirimiMi(id: number): boolean {
   return id >= GOREV_BILDIRIM_ILK_ID && id < GOREV_BILDIRIM_ILK_ID + GOREV_BILDIRIM_ARALIK
