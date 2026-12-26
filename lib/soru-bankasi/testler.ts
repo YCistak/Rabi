@@ -53,3 +53,16 @@ export function testSonucuYaz(
 ): SoruBankasiTestleri {
   return { ...testler, [konu]: { ...testler[konu], [String(test + 1)]: sonuc } }
 }
+
+/** Yarım oturumu ve çizimleri ancak sonuç kalıcı olarak yazıldıktan sonra kaldırır. */
+export function testSonucunuKaydet(
+  yaz: (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => boolean,
+  konu: string,
+  test: number,
+  sonuc: TestSonucKaydi,
+  tamamla: () => void,
+): boolean {
+  if (!yaz((eski) => testSonucuYaz(eski, konu, test, sonuc))) return false
+  tamamla()
+  return true
+}

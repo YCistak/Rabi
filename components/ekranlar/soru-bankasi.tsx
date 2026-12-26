@@ -21,7 +21,7 @@ import type { BankaSorusu, SoruBankasiKaydi, SoruBankasiTestleri, TestSorusu } f
 import { yildizlariCoz, yildizliMi, yildizSiralari, type SoruBankasiYildizlari } from '@/lib/soru-bankasi/yildiz'
 
 type KayitYaz = (guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => void
-type TestlerYaz = (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => void
+type TestlerYaz = (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => boolean
 
 /**
  * Bu cihazdaki tercih (yedeğe girmez): sayacın gizliliği, girişte seçili

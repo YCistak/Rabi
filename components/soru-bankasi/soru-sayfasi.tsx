@@ -49,7 +49,7 @@ import {
   toplamSure,
   type SureSayaci,
 } from '@/lib/soru-bankasi/sure'
-import { testSonucuYaz } from '@/lib/soru-bankasi/testler'
+import { testSonucunuKaydet } from '@/lib/soru-bankasi/testler'
 import type { SoruBankasiKaydi, SoruBankasiTestleri, TestSorusu } from '@/lib/soru-bankasi/tip'
 import { yildizDegistir, yildizliMi, type SoruBankasiYildizlari } from '@/lib/soru-bankasi/yildiz'
 import { cn } from '@/lib/utils'
@@ -63,7 +63,7 @@ import { CozumKarti, SoruKagidi, type CevapBandi } from './soru-kagidi'
 import { TestSonu } from './test-sonu'
 
 type KayitYaz = (guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => void
-type TestlerYaz = (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => void
+type TestlerYaz = (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => boolean
 type YildizYaz = (guncelle: (onceki: SoruBankasiYildizlari) => SoruBankasiYildizlari) => void
 
 /** Konu testi kaydedilir (yarım kalır, sonucu yazılır); serbest test (karışık, liste, tekrar) kaydedilmez. */
@@ -245,6 +245,7 @@ export function TestOturumu({
   const [menuAcik, setMenuAcik] = useState(false)
   const [kagitAcik, setKagitAcik] = useState(false)
   const [bitirOnayi, setBitirOnayi] = useState(false)
+  const [bitirisHatasi, setBitirisHatasi] = useState(false)
   const [bastanOnayi, setBastanOnayi] = useState(false)
   const [temizleOnayi, setTemizleOnayi] = useState(false)
   const [bildirimAcik, setBildirimAcik] = useState(false)
@@ -388,27 +389,40 @@ export function TestOturumu({
   const bitir = () => {
     if (bitti) return
     setBitirOnayi(false)
-    sayac.current = sayacDuraklat(sayac.current, simdi())
-    setDuraklatildi(false)
-    const sureler = anlikSoruSureleri(sayac.current, simdi()).map((ms) => ms / 1000)
-    setSoruSureleri(sureler)
+    // Başarısız yazımda sayaç ve oturum olduğu gibi kalmalı.
+    const bitisAni = simdi()
+    const bitisSayaci = sayacDuraklat(sayac.current, bitisAni)
+    const sureler = anlikSoruSureleri(bitisSayaci, bitisAni).map((ms) => ms / 1000)
+    const tamamla = () => {
+      sayac.current = bitisSayaci
+      setDuraklatildi(false)
+      setSoruSureleri(sureler)
+      setBitirisHatasi(false)
+      kayitKapali.current = true
+      cizimYazimi.iptal()
+      if (kalici) {
+        onOturumSil()
+        if (cizimAnahtari) void testCizimleriniSil(cizimAnahtari).catch(() => {})
+      }
+      onYarimSureSil()
+      setBitti(true)
+      setMenuAcik(false)
+      setGorunum('sonuc')
+    }
     if (tanim.tur === 'konu' && kalici) {
       const { dogru, yanlis, bos } = degerlendirme
       const toplam = sureler.reduce((a, b) => a + b, 0)
-      setTestler((eski) =>
-        testSonucuYaz(eski, tanim.konu.id, tanim.test, { sure: Math.round(toplam), dogru, yanlis, bos, tarih: new Date().toISOString() }),
+      const kaydedildi = testSonucunuKaydet(
+        setTestler,
+        tanim.konu.id,
+        tanim.test,
+        { sure: Math.round(toplam), dogru, yanlis, bos, tarih: new Date().toISOString() },
+        tamamla,
       )
+      if (!kaydedildi) setBitirisHatasi(true)
+      return
     }
-    kayitKapali.current = true
-    cizimYazimi.iptal()
-    if (kalici) {
-      onOturumSil()
-      if (cizimAnahtari) void testCizimleriniSil(cizimAnahtari).catch(() => {})
-    }
-    onYarimSureSil()
-    setBitti(true)
-    setMenuAcik(false)
-    setGorunum('sonuc')
+    tamamla()
   }
   const bitirIste = () => {
     if (degerlendirme.bos > 0) setBitirOnayi(true)
@@ -820,6 +834,11 @@ export function TestOturumu({
                   />
                 )}
               </div>
+            )}
+            {bitirisHatasi && (
+              <p role="alert" className="mb-2 text-center text-sm font-bold text-danger">
+                Test sonucu kaydedilemedi. Cevapların ve karalamaların duruyor; tekrar Bitir'e basabilirsin.
+              </p>
             )}
             <div className="flex items-center gap-2">
               <button
