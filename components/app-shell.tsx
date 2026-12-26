@@ -51,6 +51,7 @@ import {
   gorevIzniIste,
   pomodoroIptal,
 } from '@/lib/bildirim'
+import { gorevBildirimImzasi } from '@/lib/gorev-bildirimi'
 import { useGunlukHatirlatma } from '@/lib/gunluk-hatirlatma-kolu'
 import { odakKilidiniBitir } from '@/lib/odak-kilidi'
 import { turKayitlari } from '@/lib/bulut/oda/tur-kaydi'
@@ -1000,15 +1001,13 @@ function RabiUygulamasi() {
     gelişte de eşitleniyor — izni telefonun ayarlarından verip dönen
     kullanıcının bildirimleri o an kuruluyor.
   */
-  const gorevBildirimImzasi = JSON.stringify(
-    gorevler.map((g) => [g.id, g.gun, g.saat, g.bitti, g.metin, g.pomodoro === true]),
-  )
+  const gorevBildirimAnahtari = gorevBildirimImzasi(gorevler)
   useEffect(() => {
     if (!ayarlarHazir || !gorevlerHazir || !ayarlar.kurulumTamamlandi || !uygulamaGorunur) return
     void gorevBildirimleriniEsitle(gorevler, ayarlar.gorevHatirlatma)
     // `gorevler` imzayla birlikte değişiyor; imza aynıyken bildirimi
     // ilgilendiren bir şey değişmemiş demek.
-  }, [ayarlarHazir, gorevlerHazir, ayarlar.kurulumTamamlandi, ayarlar.gorevHatirlatma, uygulamaGorunur, gorevBildirimImzasi])
+  }, [ayarlarHazir, gorevlerHazir, ayarlar.kurulumTamamlandi, ayarlar.gorevHatirlatma, uygulamaGorunur, gorevBildirimAnahtari])
 
   /*
     Görev bildirimine dokunuş. Pomodoro işaretli ve bitmemiş görevde
