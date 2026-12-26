@@ -247,6 +247,7 @@ export function bildirimDestekleniyor(): boolean {
  * yenisinin üstüne yazılıp silinmiş bir görevi hatırlatabilirdi.
  */
 let gorevSirasi: Promise<void> = Promise.resolve()
+let gorevSurumu = 0
 
 export function gorevBildirimleriniEsitle(
   gorevler: readonly Gorev[],
@@ -254,13 +255,18 @@ export function gorevBildirimleriniEsitle(
   simdi: () => Date = () => new Date(),
 ): Promise<void> {
   if (!eklentiVar()) return Promise.resolve()
-  gorevSirasi = gorevSirasi.then(() => gorevleriEsitle(gorevler, acik, simdi()))
+  const surum = ++gorevSurumu
+  gorevSirasi = gorevSirasi.then(() => gorevleriEsitle(gorevler, acik, simdi, surum))
   return gorevSirasi
 }
 
-async function gorevleriEsitle(gorevler: readonly Gorev[], acik: boolean, simdi: Date) {
+async function gorevleriEsitle(
+  gorevler: readonly Gorev[], acik: boolean, simdi: () => Date, surum: number,
+) {
   try {
+    if (surum !== gorevSurumu) return
     const bekleyen = await LocalNotifications.getPending()
+    if (surum !== gorevSurumu) return
     const eskiler = bekleyen.notifications
       .map((b) => Number(b.id))
       .filter(gorevBildirimiMi)
@@ -269,8 +275,11 @@ async function gorevleriEsitle(gorevler: readonly Gorev[], acik: boolean, simdi:
 
     // İzin yoksa sistem penceresi burada açılmıyor: izin, saat girilen
     // görevde soruluyor (`gorevIzniIste`), arka planda değil.
-    if (!acik || !(await izinVarMi())) return
-    const planlar = gorevBildirimPlanlari(gorevler, simdi)
+    if (surum !== gorevSurumu || !acik || !(await izinVarMi())) return
+    // Native çağrılar beklenirken görev silinebilir veya bildirim anı geçebilir.
+    // Eski planı hiç yazma; zamanı yazımdan hemen önce oku.
+    if (surum !== gorevSurumu) return
+    const planlar = gorevBildirimPlanlari(gorevler, simdi())
     if (planlar.length === 0) return
     await LocalNotifications.schedule({
       notifications: planlar.map(({ id, gorevId, zaman, baslik, metin }) => ({
