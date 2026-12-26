@@ -56,13 +56,11 @@ const MESAJ_SURESI = 2400
 
 export function KaynakTakibiEkrani({
   kaynaklar,
-  setKaynaklar,
-  kaynakEkleKaydet,
+  kaynakKaydet,
   sinif,
 }: {
   kaynaklar: Kaynak[]
-  setKaynaklar: (guncelleyici: (onceki: Kaynak[]) => Kaynak[]) => void
-  kaynakEkleKaydet: (ekle: (onceki: Kaynak[]) => Kaynak[] | null) => boolean
+  kaynakKaydet: (guncelle: (onceki: Kaynak[]) => Kaynak[] | null) => boolean
   /** Öğrencinin kayıtlı sınıfı: ekleme formu bu sınıfla açılıyor. */
   sinif: number
 }) {
@@ -74,6 +72,7 @@ export function KaynakTakibiEkrani({
   const [suzgec, setSuzgec] = useState<KaynakSinifi | null>(null)
   const [dersSuzgeci, setDersSuzgeci] = useState<KonuDersId | null>(null)
   const [mesaj, setMesaj] = useState<string | null>(null)
+  const [silmeHatasi, setSilmeHatasi] = useState(false)
 
   const acik = kaynaklar.find((k) => k.id === acikId) ?? null
   useGeriKatmani(acik !== null, () => setAcikId(null))
@@ -121,7 +120,7 @@ export function KaynakTakibiEkrani({
     if (!kaynakEkle(kaynaklar, yeni)) {
       return kaynaklar.length >= EN_COK_KAYNAK ? `En çok ${EN_COK_KAYNAK} kaynak eklenebilir.` : 'Kaynak eklenemedi.'
     }
-    if (!kaynakEkleKaydet((o) => kaynakEkle(o, yeni))) {
+    if (!kaynakKaydet((o) => kaynakEkle(o, yeni))) {
       return 'Kaynak kaydedilemedi. Tekrar dene.'
     }
     setSayfa(null)
@@ -138,19 +137,27 @@ export function KaynakTakibiEkrani({
     return null
   }
 
-  const isaretle = (kaynak: Kaynak, konuId: string) => {
-    const onceBitti = kaynakBittiMi(kaynak)
-    const yeni = konuIsaretle([kaynak], kaynak.id, konuId)[0]
-    setKaynaklar((o) => konuIsaretle(o, kaynak.id, konuId))
-    if (!onceBitti && kaynakBittiMi(yeni)) soyle('Tebrikler, bu kaynağı bitirdin!')
+  const ilerlemeyiKaydet = (id: string, islem: (o: Kaynak[]) => Kaynak[]) => {
+    let tamamlandi = false
+    // Kutlama son saklanan kitap üzerinden hesaplanır; yazım başarısızsa
+    // tik değişmemeli ve sonraki açılışta kaybolacak bir bitiş bildirilmemeli.
+    const basarili = kaynakKaydet((o) => {
+      const onceki = o.find((k) => k.id === id)
+      if (!onceki) return null
+      const sonraki = islem(o)
+      const yeni = sonraki.find((k) => k.id === id)
+      tamamlandi = !kaynakBittiMi(onceki) && !!yeni && kaynakBittiMi(yeni)
+      return sonraki
+    })
+    if (!basarili) soyle('Kaynak kaydedilemedi. Tekrar dene.')
+    else if (tamamlandi) soyle('Tebrikler, bu kaynağı bitirdin!')
   }
 
-  const uniteyiIsaretle = (kaynak: Kaynak, unite: Unite) => {
-    const onceBitti = kaynakBittiMi(kaynak)
-    const yeni = uniteIsaretle([kaynak], kaynak.id, unite)[0]
-    setKaynaklar((o) => uniteIsaretle(o, kaynak.id, unite))
-    if (!onceBitti && kaynakBittiMi(yeni)) soyle('Tebrikler, bu kaynağı bitirdin!')
-  }
+  const isaretle = (kaynak: Kaynak, konuId: string) =>
+    ilerlemeyiKaydet(kaynak.id, (o) => konuIsaretle(o, kaynak.id, konuId))
+
+  const uniteyiIsaretle = (kaynak: Kaynak, unite: Unite) =>
+    ilerlemeyiKaydet(kaynak.id, (o) => uniteIsaretle(o, kaynak.id, unite))
 
   return (
     <div>
@@ -272,7 +279,7 @@ export function KaynakTakibiEkrani({
 
       {mesaj !== null && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+var(--guvenli-alt))] z-40 flex justify-center px-6 tablet:right-[var(--ray)] tablet:bottom-[calc(1.5rem+var(--guvenli-alt))]">
-          <p className="acilir-giris max-w-md rounded-2xl bg-ters px-4 py-3 text-center text-[13.5px] font-bold text-ters-yazi shadow-kart">
+          <p role={mesaj === 'Kaynak kaydedilemedi. Tekrar dene.' ? 'alert' : 'status'} className="acilir-giris max-w-md rounded-2xl bg-ters px-4 py-3 text-center text-[13.5px] font-bold text-ters-yazi shadow-kart">
             {mesaj}
           </p>
         </div>
@@ -288,10 +295,16 @@ export function KaynakTakibiEkrani({
           onEkle={ekle}
           onAdlandir={(ad) => {
             const eski = sayfa.kaynak
+            if (!eski || eski.ad === ad) {
+              setSayfa(null)
+              return null
+            }
+            if (!kaynakKaydet((o) => o.some((k) => k.id === eski.id) ? kaynakAdlandir(o, eski.id, ad) : null)) {
+              return 'Kaynak kaydedilemedi. Tekrar dene.'
+            }
             setSayfa(null)
-            if (!eski || eski.ad === ad) return
-            setKaynaklar((o) => kaynakAdlandir(o, eski.id, ad))
             soyle('Kaynağın adı değişti.')
+            return null
           }}
         />
       )}
@@ -301,17 +314,20 @@ export function KaynakTakibiEkrani({
           kaynak={eylemli}
           onKapat={() => setEylemli(null)}
           onAdlandir={() => setSayfa({ kaynak: eylemli })}
-          onSil={() => setSilinecek(eylemli)}
+          onSil={() => { setSilmeHatasi(false); setSilinecek(eylemli) }}
         />
       )}
 
       <Onay
         acik={silinecek !== null}
         baslik="Kaynak silinsin mi?"
-        aciklama={silinecek ? `"${silinecek.ad}" ve işaretlediğin konular silinecek.` : ''}
+        aciklama={silmeHatasi ? 'Kaynak silinemedi. Tekrar dene.' : silinecek ? `"${silinecek.ad}" ve işaretlediğin konular silinecek.` : ''}
         onOnayla={() => {
           if (!silinecek) return
-          setKaynaklar((o) => kaynakSil(o, silinecek.id))
+          if (!kaynakKaydet((o) => o.some((k) => k.id === silinecek.id) ? kaynakSil(o, silinecek.id) : null)) {
+            setSilmeHatasi(true)
+            return
+          }
           setAcikId(null)
           setSilinecek(null)
           soyle('Kaynak silindi.')
@@ -694,7 +710,7 @@ function KaynakSayfasi({
   oncekiler: Kaynak[]
   onKapat: () => void
   onEkle: (ad: string, sinif: KaynakSinifi, ders: KonuDersId) => string | null
-  onAdlandir: (ad: string) => void
+  onAdlandir: (ad: string) => string | null
 }) {
   const [ad, setAd] = useState(duzenlenen?.ad ?? '')
   const [sinif, setSinif] = useState<KaynakSinifi>(varsayilanSinif)
@@ -753,7 +769,7 @@ function KaynakSayfasi({
       setHata(true)
       return
     }
-    if (duzenlenen) onAdlandir(temizAd)
+    if (duzenlenen) setKayitHatasi(onAdlandir(temizAd))
     else if (ders) setKayitHatasi(onEkle(temizAd, sinif, ders))
   }
 
