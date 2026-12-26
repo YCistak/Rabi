@@ -397,11 +397,12 @@ function RabiUygulamasi() {
   const soruBankasi = useMemo(() => kaydiCoz(soruBankasiHam), [soruBankasiHam])
   useSoruSayaci(soruBankasiHam, soruBankasiHazir)
   const setSoruBankasi = useCallback((guncelle: (onceki: SoruBankasiKaydi) => SoruBankasiKaydi) => setSoruBankasiHam((onceki) => guncelle(kaydiCoz(onceki))), [setSoruBankasiHam])
-  const [soruBankasiTestleriHam, setSoruBankasiTestleriHam] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
+  const [soruBankasiTestleriHam, , , kaliciSoruBankasiTestleriGuncelle] = useYerelDepo<SoruBankasiTestleri>(ANAHTARLAR.soruBankasiTestleri, {})
   const soruBankasiTestleri = useMemo(() => testleriCoz(soruBankasiTestleriHam), [soruBankasiTestleriHam])
   const setSoruBankasiTestleri = useCallback(
-    (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) => setSoruBankasiTestleriHam((onceki) => guncelle(testleriCoz(onceki))),
-    [setSoruBankasiTestleriHam],
+    (guncelle: (onceki: SoruBankasiTestleri) => SoruBankasiTestleri) =>
+      kaliciSoruBankasiTestleriGuncelle((onceki) => guncelle(testleriCoz(onceki))),
+    [kaliciSoruBankasiTestleriGuncelle],
   )
   /*
     Tanıtım turu Harita'nın yeşil ve turuncu kitabını gösteriyor. Kartı
