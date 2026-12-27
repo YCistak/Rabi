@@ -73,12 +73,17 @@ export async function oksuzResimleriSil(kullanilanIdler: string[]): Promise<numb
   } catch {
     return 0
   }
+  const simdi = Date.now()
   const oksuz = mevcut.filter((k): k is string => {
     if (typeof k !== 'string' || kullanilan.has(k)) return false
-    // Başka bir sekme yedeği hazırlarken henüz hiçbir soru bu anahtara
-    // bağlanmamış olabilir. Yarım kalmış hazırlıklar sonra temizlenebilir.
-    const hazirlik = /^yedek-(\d+)-/.exec(k)
-    return !hazirlik || Date.now() - Number(hazirlik[1]) >= 10 * 60_000
+    // Yedek ve yeni soru fotoğrafları önce IndexedDB'ye, sonra yerel
+    // listeye yazılır. Bu arada başka sekme bankayı açarsa fotoğraf henüz
+    // bir soruya bağlı olmayabilir. Eski `yeniId()` kimliği zamanı 36'lık
+    // tabanda taşır; kayıt biçimini değiştirmeden aynı hazırlık payını ver.
+    const yedek = /^yedek-(\d+)-/.exec(k)
+    const soru = /^([1-9a-z][0-9a-z]*)-[0-9a-z]{0,6}(?:-cizim)?$/.exec(k)
+    const zaman = yedek ? Number(yedek[1]) : soru ? parseInt(soru[1], 36) : NaN
+    return !Number.isSafeInteger(zaman) || simdi - zaman >= 10 * 60_000
   })
   await Promise.all(oksuz.map((k) => del(k, depo())))
   return oksuz.length
