@@ -104,6 +104,7 @@ export function YapilacaklarEkrani({
   /** "⋯" ile açılan işlem sayfasının görevi. */
   const [eylemli, setEylemli] = useState<Gorev | null>(null)
   const [mesaj, setMesaj] = useState<string | null>(null)
+  const [formHatasi, setFormHatasi] = useState('')
   /**
    * Turda eklenen görevin kimliği: turun sonraki adımları (Pomodoro düğmesi,
    * ⋯ menüsü) bu görevin satırını aydınlatıyor. Gün doluysa ekleme olmuyor;
@@ -144,14 +145,22 @@ export function YapilacaklarEkrani({
   }
 
   const kaydet = (duzen: GorevDuzeni, duzenlenen?: Gorev) => {
+    // Form gece yarısından önce açılmış olabilir; eski render gününe yazma.
+    if ((duzenlenen?.gun ?? secili) < bugun()) {
+      setFormHatasi('Bu gün artık düzenlenemiyor. Değişiklikler kaydedilmedi.')
+      return
+    }
     if (duzenlenen) {
       const kaydedildi = setGorevler((ham) =>
-        gorevDuzenle(gorevleriNormalize(ham), duzenlenen.id, duzen) ?? ham,
+        ham.some((g) => g.id === duzenlenen.id && g.gun === duzenlenen.gun && g.gun >= bugun() && !g.bitti)
+          ? gorevDuzenle(ham, duzenlenen.id, duzen) ?? ham
+          : ham,
       )
       if (!kaydedildi) {
-        soyle('Görev güncellenemedi. Listeyi kontrol edip tekrar dene.')
+        setFormHatasi('Görev güncellenemedi. Listeyi kontrol edip tekrar dene.')
         return
       }
+      setFormHatasi('')
       setSayfa(null)
       soyle('Görev güncellendi.')
       return
@@ -162,11 +171,15 @@ export function YapilacaklarEkrani({
       ? false
       : setGorevler((ham) => gorevEkle(gorevleriNormalize(ham), yeni) ?? ham)
     if (!eklendi) {
-      soyle('Görev eklenemedi. Liste dolu olabilir veya kayıt yapılamadı.')
+      const hata = 'Görev eklenemedi. Liste dolu olabilir veya kayıt yapılamadı.'
       // Turda dolu gün kilitlemesin: tur listedeki ilk görevle sürüyor.
-      if (tanitim) tanitim.gorevKaydedildi()
+      if (tanitim) {
+        soyle(hata)
+        tanitim.gorevKaydedildi()
+      } else setFormHatasi(hata)
       return
     }
+    setFormHatasi('')
     setSayfa(null)
     soyle('Listeye eklendi.')
     if (tanitim) {
@@ -177,6 +190,7 @@ export function YapilacaklarEkrani({
 
   /** Ekleme sayfası; turda yalnızca tura bildiriliyor, sayfayı adım açıyor. */
   const sayfaAc = () => {
+    setFormHatasi('')
     if (tanitim) tanitim.formuAc()
     else setSayfa({})
   }
@@ -318,7 +332,12 @@ export function YapilacaklarEkrani({
         <EklemeSayfasi
           duzenlenen={tanitim ? undefined : sayfa?.gorev}
           gunEtiketi={gunEtiketi}
-          onKapat={() => (tanitim ? tanitim.formuKapat() : setSayfa(null))}
+          onKapat={() => {
+            setFormHatasi('')
+            if (tanitim) tanitim.formuKapat()
+            else setSayfa(null)
+          }}
+          kayitHatasi={formHatasi}
           onKaydet={(duzen) => kaydet(duzen, tanitim ? undefined : sayfa?.gorev)}
           gorevIzniIste={gorevIzniIste}
           turda={!!tanitim}
@@ -329,7 +348,7 @@ export function YapilacaklarEkrani({
         <GorevEylemleri
           gorev={menuGorevi}
           onKapat={() => (tanitim ? tanitim.menuyuKapat() : setEylemli(null))}
-          onDuzenle={() => setSayfa({ gorev: menuGorevi })}
+          onDuzenle={() => { setFormHatasi(''); setSayfa({ gorev: menuGorevi }) }}
           onErtele={() => setErtelenecek(menuGorevi)}
           onSil={() => setSilinecek(menuGorevi)}
         />
@@ -638,6 +657,7 @@ export function EklemeSayfasi({
   onKapat,
   onKaydet,
   gorevIzniIste,
+  kayitHatasi,
   turda = false,
 }: {
   /** Verilirse sayfa bu görevi düzenliyor, alanlar onun değerleriyle açılıyor. */
@@ -645,6 +665,7 @@ export function EklemeSayfasi({
   gunEtiketi: string
   onKapat: () => void
   onKaydet: (duzen: GorevDuzeni) => void
+  kayitHatasi?: string
   gorevIzniIste?: () => Promise<boolean | null>
   /** Yapılacaklar turunda açıldı: Pomodoro anahtarı açık başlıyor, sayfa balona yer bırakıyor. */
   turda?: boolean
@@ -988,6 +1009,7 @@ export function EklemeSayfasi({
           kullanıcıya sebebini hiç söylemezdi (AGENTS.md, "Boş kutuyla
           ilerlenmiyor": pasif düğmenin yanında sebep yazmalı).
         */}
+        {kayitHatasi && <p role="alert" className="mt-3 text-sm font-bold text-danger">{kayitHatasi}</p>}
         <Buton
           onClick={gonder}
           aria-disabled={!gecerli}
