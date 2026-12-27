@@ -74,6 +74,7 @@ export function KartDestesi({
   dersAdi,
   bicim,
   sesAcik,
+  ilkOkunan = 0,
   onKapat,
 }: {
   konu: Konu
@@ -88,6 +89,8 @@ export function KartDestesi({
    */
   bicim: HaritaTemasi
   sesAcik: boolean
+  /** Yarıda kalan destede gidilen en ileri kart; sıfırsa baştan açılır. */
+  ilkOkunan?: number
   onKapat: (sonuc: DesteSonucu) => void
 }) {
   /*
@@ -100,9 +103,16 @@ export function KartDestesi({
   const [molaSecimi_] = useState(() => molaSecimi())
   const [pozlar] = useState(() => kartPozlari(konu.kartlar.length))
 
-  const [adim, setAdim] = useState(0)
+  // Kayıt kart sayısıdır, akış dizini değil: mola ve kontroller araya girebilir.
+  // Son görülen karttan aç, kullanıcının henüz okumamış olabileceği kartı atlama.
+  const baslangicKarti = Number.isFinite(ilkOkunan)
+    ? Math.max(1, Math.min(konu.kartlar.length, Math.floor(ilkOkunan)))
+    : 1
+  const [adim, setAdim] = useState(() => Math.max(0,
+    akis.findIndex((a) => a.tur === 'kart' && a.sira === baslangicKarti - 1),
+  ))
   /** Gidilen en ileri kart sayısı; geri dönüp yeniden ilerlemek sayıyı büyütmüyor. */
-  const [enIleri, setEnIleri] = useState(1)
+  const [enIleri, setEnIleri] = useState(baslangicKarti)
   /** Süzülme yönü: ileri 1, geri −1. Kartın giriş animasyonunu bu belirliyor. */
   const [yon, setYon] = useState(1)
 

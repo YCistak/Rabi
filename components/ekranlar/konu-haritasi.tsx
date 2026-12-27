@@ -493,6 +493,9 @@ export function KonuHaritasiEkrani({
     return (
       <KartDestesi
         konu={acikKonu.konu}
+        ilkOkunan={konuBitti(ilerlemeler, acikKonu.konu.id)
+          ? 0
+          : ilerlemeler[acikKonu.konu.id]?.okunan ?? 0}
         temaAdi={acikKonu.temaAdi}
         dersAdi={dersAdi}
         bicim={bicim}
