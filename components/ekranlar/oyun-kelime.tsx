@@ -18,7 +18,7 @@ export function KelimeOyunuEkrani({ sesAcik, bankaSorulari, onCevap, onBankaBitt
   sesAcik: boolean
   bankaSorulari: BankaKaydi[]
   onCevap: (cevap: BankaCevabi) => void
-  onBankaBitti: (cevaplar: BankaCevabi[]) => void
+  onBankaBitti: (cevaplar: BankaCevabi[], yarim: boolean) => void
   onCik: () => void
 }) {
   // Genel testte kayıtların sabit bir anlık görüntüsü kullanılır.
@@ -35,8 +35,6 @@ export function KelimeOyunuEkrani({ sesAcik, bankaSorulari, onCevap, onBankaBitt
   const bankaBitti = useRef(false)
   const bankaBittiRef = useRef(onBankaBitti)
   bankaBittiRef.current = onBankaBitti
-
-  useGeriKatmani(yardim, () => setYardim(false))
 
   useEffect(() => {
     if (asama !== 'yukleniyor') return
@@ -57,13 +55,17 @@ export function KelimeOyunuEkrani({ sesAcik, bankaSorulari, onCevap, onBankaBitt
     return () => { iptal = true }
   }, [asama])
 
+  const bankaTurunuBitir = useCallback((yarim: boolean) => {
+    if (bankaBitti.current) return
+    bankaBitti.current = true
+    bankaBittiRef.current(cevaplar.current, yarim)
+  }, [])
+
   const ilerle = useCallback(() => {
     if (bankaTuru) {
+      if (bankaBitti.current) return
       if (sira + 1 === banka.length) {
-        if (!bankaBitti.current) {
-          bankaBitti.current = true
-          bankaBittiRef.current(cevaplar.current)
-        }
+        bankaTurunuBitir(false)
         return
       }
       setSoru(banka[sira + 1])
@@ -73,10 +75,10 @@ export function KelimeOyunuEkrani({ sesAcik, bankaSorulari, onCevap, onBankaBitt
       setSoru(yeni)
     }
     setSira(s => s + 1)
-  }, [banka, bankaTuru, sira])
+  }, [banka, bankaTuru, bankaTurunuBitir, sira])
 
   const cevapla = (dogru: boolean) => {
-    if (!soru) return
+    if (!soru || bankaBitti.current) return
     const cevap: BankaCevabi = { soru: { oyun: 'kelime', kelime: soru }, dogruMu: dogru }
     if (bankaTuru) cevaplar.current.push(cevap)
     else {
@@ -95,12 +97,27 @@ export function KelimeOyunuEkrani({ sesAcik, bankaSorulari, onCevap, onBankaBitt
   }
 
   const oynuyor = asama === 'oyun' && soru !== null
+  const turdanCik = () => {
+    // Genel testte yarıda çıkılsa da o ana kadar bilinen kelimeler sayılır.
+    // Son kartın zamanlayıcısı ve çıkış aynı anda çalışsa bile tur tek kez biter.
+    if (bankaTuru) {
+      if (bankaBitti.current) return
+      if (cevaplar.current.length > 0) {
+        bankaTurunuBitir(true)
+        return
+      }
+      bankaBitti.current = true
+    }
+    onCik()
+  }
+  useGeriKatmani(oynuyor && !yardim, turdanCik)
+  useGeriKatmani(yardim, () => setYardim(false))
   return (
     <OyunKabugu
       oyunId="kelime"
       baslik={BASLIK}
       sayac={oynuyor ? { kalan: 0, toplam: 0, mod: 'rahat', sira: sira + 1, rekor: 0, ...istatistik } : null}
-      onCik={onCik}
+      onCik={turdanCik}
       onYardim={() => setYardim(true)}
     >
       {oynuyor && soru ? (

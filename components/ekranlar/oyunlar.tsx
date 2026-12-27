@@ -587,7 +587,7 @@ export function OyunlarEkrani({
           sesAcik={sesAcik}
           bankaSorulari={bankaSorulari}
           onCevap={(cevap) => turBitti('kelime', { dogru: 0, yanlis: 0, hatasiz: false, enIyiSeri: 0 }, [cevap], 0, true)}
-          onBankaBitti={(cevaplar) => turBitti('kelime', { dogru: 0, yanlis: 0, hatasiz: false, enIyiSeri: 0 }, cevaplar, 0, false)}
+          onBankaBitti={(cevaplar, yarim) => turBitti('kelime', { dogru: 0, yanlis: 0, hatasiz: false, enIyiSeri: 0 }, cevaplar, 0, yarim)}
           onCik={oyunuKapat}
         />
       )}
