@@ -6,7 +6,7 @@ import {
   type AntlasmaMaddesi,
 } from './antlasma-havuzu'
 import { EL_BOYUTU, antlasmasiniBul, elHazirla, eslesiyorMu } from './antlasma'
-import { bankaCevabiMetni, bankaKimligi } from './banka'
+import { bankaCevabiMetni, bankaKimligi, bankaSorusuMetni, bankadakiSorulariGuncelle, bankayiGuncelle, testiIsle, type BankaKaydi } from './banka'
 import { ZORLUKLAR, zorluktaSuz } from './ritim'
 
 /** Sabit sıra üreten sahte rastgele — testler tekrarlanabilir olsun. */
@@ -269,5 +269,53 @@ describe('elHazirla + geçmiş', () => {
       const el = elHazirla(new Set(), havuz, Math.random, gorulen)!
       expect(el.donem).toBe('gerileme')
     }
+  })
+})
+
+describe('tarihsel bilgi düzeltmeleri', () => {
+  const ornekler = [
+    ['Belgrad ve Azak Kalesi geri alındı; Rusya Karadeniz’de savaş ve ticaret gemisi bulunduramayacaktı.',
+      'Belgrad geri alındı; Azak, kalesi yıkılmak üzere Rusya’ya bırakıldı; Karadeniz Rus gemilerine kapalı kaldı.',
+      'Belgrad Antlaşması (1739)'],
+    ['Ülkedeki bütün okullar Maarif Vekâleti’ne bağlandı, medreseler kapatıldı.',
+      'Tüm eğitim kurumları, medreseler dâhil, Maarif Vekâleti’ne bağlandı.',
+      'Tevhid-i Tedrisat Kanunu (1924)'],
+    ['Her vatandaş öz adından başka bir soyadı taşıyacak; ağa, hacı, paşa gibi unvanlar kullanılmayacaktı.',
+      'Her Türk vatandaşı soyadı taşıyacaktı; yazışmalarda önce öz ad, sonra soyadı kullanılacaktı.',
+      'Soyadı Kanunu (1934)'],
+  ] as const
+
+  it.each(ornekler)('eski maddeyi havuzdan kaldırır: %s', (eski, yeni, antlasma) => {
+    expect(ANTLASMA_HAVUZU.some((e) => e.madde === eski)).toBe(false)
+    expect(ANTLASMA_HAVUZU).toContainEqual(expect.objectContaining({ madde: yeni, antlasma }))
+  })
+
+  it.each(ornekler)('eski banka kaydının metnini korunan kimlikle günceller: %s', (eski, yeni, antlasma) => {
+    const kayit: BankaKaydi = {
+      id: `antlasma:${eski}`, soru: { oyun: 'antlasma', madde: eski, antlasma },
+      kacKez: 3, eklenme: '2026-10-01', sonYanlis: '2026-10-02',
+    }
+    const yeniSoru = { oyun: 'antlasma', madde: yeni, antlasma } as const
+    expect(bankaSorusuMetni(kayit.soru)).toBe(yeni)
+    const banka = bankadakiSorulariGuncelle([kayit])
+    expect(banka).toEqual([{ ...kayit, soru: yeniSoru }])
+    expect(bankadakiSorulariGuncelle(banka)).toBe(banka)
+    expect(bankaKimligi(yeniSoru)).toBe(kayit.id)
+    const sonuc = bankayiGuncelle(banka, [{ soru: yeniSoru, dogruMu: false }], '2026-10-03')
+    expect(sonuc).toEqual([{ ...kayit, soru: yeniSoru, kacKez: 4, sonYanlis: '2026-10-03' }])
+    expect(testiIsle(sonuc, [kayit.id])).toEqual([])
+  })
+
+  it('geçmişteki eski madde kimliğiyle yeni metni sona atar', () => {
+    const [eski, yeni, antlasma] = ornekler[0]
+    const havuz: AntlasmaMaddesi[] = [
+      { madde: yeni, antlasma, donem: 'gerileme', zorluk: 'zor' },
+      ...Array.from({ length: 4 }, (_, i) => ({
+        madde: `başka madde ${i}`, antlasma: `başka antlaşma ${i}`, donem: 'gerileme' as const, zorluk: 'zor' as const,
+      })),
+    ]
+    const el = elHazirla(new Set(), havuz, sahteRastgele([0.999]), [`antlasma:${eski}`])!
+    expect(el.esler).toHaveLength(4)
+    expect(el.esler.map((e) => e.madde)).not.toContain(yeni)
   })
 })

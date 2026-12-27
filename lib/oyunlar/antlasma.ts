@@ -1,5 +1,5 @@
 import type { AntlasmaMaddesi, TarihDonemi } from './antlasma-havuzu'
-import { ANTLASMA_HAVUZU } from './antlasma-havuzu'
+import { ANTLASMA_HAVUZU, antlasmaMaddeKimligi } from './antlasma-havuzu'
 import { karistir, sec } from './tur'
 import { yakinlariSonaAt } from './gecmis'
 
@@ -46,7 +46,7 @@ function tekAntlasmaylaSec(
   const secilen: AntlasmaMaddesi[] = []
   const antlasmalar = new Set<string>()
 
-  for (const es of yakinlariSonaAt(karistir(esler, rastgele), gorulenler, (e) => `antlasma:${e.madde}`)) {
+  for (const es of yakinlariSonaAt(karistir(esler, rastgele), gorulenler, (e) => antlasmaMaddeKimligi(e.madde))) {
     if (secilen.length >= adet) break
     if (antlasmalar.has(es.antlasma)) continue
     antlasmalar.add(es.antlasma)
@@ -86,7 +86,7 @@ export function elHazirla(
   // tamamı görülmemiş maddelerden kurulabilen dönemler varsa seçim onlardan.
   const gorulen = new Set(gorulenler)
   const taze = uygunDonemler.filter(
-    ([, esler]) => farkliAntlasma(esler.filter((e) => !gorulen.has(`antlasma:${e.madde}`))) >= EL_BOYUTU,
+    ([, esler]) => farkliAntlasma(esler.filter((e) => !gorulen.has(antlasmaMaddeKimligi(e.madde)))) >= EL_BOYUTU,
   )
 
   const [donem, kaynak] =
