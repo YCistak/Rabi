@@ -363,6 +363,27 @@ describe('tepkimeBul ve aciklama', () => {
     )
   })
 
+  it.each([
+    'NH3(g) + HCl(g) → NH4Cl(k)',
+    'HNO3(suda) + NH3(suda) → NH4NO3(suda)',
+    'H2SO4(suda) + 2NH3(suda) → (NH4)2SO4(suda)',
+  ])('su ürünü olmayan amonyak tepkimesini doğru açıklar: %s', (denklem) => {
+    const kayit = tepkimeBul(denklem)!
+    expect(kayit.tur).toBe('asitBaz')
+    expect(denklemCoz(denklem).urunler.some(t => t.formul === 'H2O')).toBe(false)
+    const metin = aciklama(kayit)
+    expect(metin).toContain('su oluşmadan')
+    expect(metin).toContain('amonyum tuzu')
+    expect(metin).toContain('Ayrıca sentez.')
+  })
+
+  it('hidroksitli bazla su oluşumunu korur ama bunu bütün asit-baz tepkimelerine genellemez', () => {
+    const kayit = tepkimeBul('HCl(suda) + NaOH(suda) → NaCl(suda) + H2O(s)')!
+    expect(denklemCoz(kayit.denklem).urunler.some(t => t.formul === 'H2O')).toBe(true)
+    expect(aciklama(kayit)).toContain('tuz ve su oluşur')
+    expect(aciklama(kayit)).toContain('su her zaman şart değildir')
+  })
+
   it('notu kuralın önüne alıyor', () => {
     expect(aciklama({ ...soru('sentez'), not: 'Azot yanmaz.' })).toBe('Azot yanmaz.')
   })
