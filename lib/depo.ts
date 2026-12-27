@@ -46,6 +46,11 @@ import { VARSAYILAN_OZEL_PROVA, ozelProvaSuresi } from './sinav-provasi'
 import { egitimYili } from './hesap'
 import { dakikayiKirp, saatiKirp } from './hatirlatma'
 import { tytSorusuMu } from './oyunlar/tyt-soru'
+import { SEKIL_ADI } from './oyunlar/izohips'
+import { KART_SAYISI } from './oyunlar/sirala'
+import { SIRA_DONEM_ADI } from './oyunlar/sirala-havuzu'
+import { TUZAK_KONU_ADI } from './oyunlar/tuzak-havuzu'
+import { ZORLUKLAR } from './oyunlar/ritim'
 import { yeniId } from './utils'
 import { eskiNotMu, eskiNotlariAyir, gorevleriNormalize, type Gorev, type YapilacakKaydi } from './yapilacaklar'
 import type { BilinmeyenKart, KonuIlerlemeleri } from './konu/ilerleme'
@@ -970,6 +975,7 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
 
   // Noktalama Yazım Ustası'ndan ayrılmadan alınmış yedeklerde o kayıtlar
   // `yazim` kimliğiyle duruyor.
+  const dolu = (deger: unknown) => typeof deger === 'string' && deger.trim().length > 0
   const suzulen = (ham as Partial<BankaKaydi>[])
     .filter((k): k is BankaKaydi => {
       if (typeof k?.id !== 'string') return false
@@ -1025,6 +1031,37 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
           typeof s.aci?.a === 'number' &&
           typeof s.aci?.cevap === 'number'
         )
+      // Havuz kimlikleri zamanla değişebilir; eski kayıtlar listede güvenle
+      // gösteriliyor, artık sorulamayanlar tur hazırlanırken eleniyor.
+      if (s.oyun === 'iklim') return dolu(s.bolge)
+      if (s.oyun === 'periyodik')
+        return dolu(s.sembol) && ['bul', 'sec', 'sinif'].includes(s.periyodikTipi)
+      if (s.oyun === 'formul') return dolu(s.formul) && dolu(s.ad)
+      // İzohips şekli ve şıkları tohumdan yeniden kuruluyor; geçersiz
+      // zorluk veya şekil, çizim sırasında tanımsız bir ayara eriştirirdi.
+      if (s.oyun === 'izohips') {
+        const soru = s.izohips
+        return !!soru && Number.isInteger(soru.tohum) &&
+          soru.tohum >= 0 && soru.tohum <= 0xffffffff &&
+          ZORLUKLAR.includes(soru.zorluk) &&
+          typeof soru.sekil === 'string' && Object.prototype.hasOwnProperty.call(SEKIL_ADI, soru.sekil)
+      }
+      // Kronoloji kaydı doğru sırada beş farklı yılı ve kartı taşır.
+      if (s.oyun === 'sirala') {
+        const olaylar = s.olaylar
+        return Array.isArray(olaylar) && olaylar.length === KART_SAYISI &&
+          olaylar.every((o, i) => !!o && dolu(o.olay) && Number.isSafeInteger(o.yil) &&
+            typeof o.donem === 'string' && Object.prototype.hasOwnProperty.call(SIRA_DONEM_ADI, o.donem) &&
+            ZORLUKLAR.includes(o.zorluk) && (i === 0 || olaylar[i - 1].yil < o.yil)) &&
+          new Set(olaylar.map((o) => o.olay)).size === olaylar.length
+      }
+      if (s.oyun === 'tuzak') {
+        const kural = s.kural
+        return !!kural && [kural.dogru, kural.yanlis, kural.aciklama].every(dolu) &&
+          kural.dogru !== kural.yanlis &&
+          typeof kural.konu === 'string' && Object.prototype.hasOwnProperty.call(TUZAK_KONU_ADI, kural.konu) &&
+          ZORLUKLAR.includes(kural.zorluk)
+      }
       if (s.oyun === 'tepkime') return typeof s.denklem === 'string'
       if (s.oyun === 'antlasma')
         return typeof s.madde === 'string' && typeof s.antlasma === 'string'
@@ -1045,7 +1082,6 @@ function bankayiCoz(ham: unknown): BankaKaydi[] {
         )
       if (s.oyun === 'cumle-turleri' || s.oyun === 'fiiller' || s.oyun === 'isim-soylu') {
         const soru = s.dilbilgisi
-        const dolu = (deger: unknown) => typeof deger === 'string' && deger.trim().length > 0
         return !!soru && [soru.soru, soru.dogru, soru.aciklama].every(dolu) &&
           (soru.zorluk === 'kolay' || soru.zorluk === 'orta' || soru.zorluk === 'zor') &&
           Array.isArray(soru.celdiriciler) && soru.celdiriciler.length === 3 &&
