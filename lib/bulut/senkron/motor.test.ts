@@ -67,6 +67,43 @@ describe('senkron motoru', () => {
     expect(depo.yazmaSayisi).toBe(once)
   })
 
+  it('cihaza özgü tercihler buluta yazılmaz ve yerel ayarlar değişmez', async () => {
+    const ortak = { ad: 'Öğrenci', gunlukHedef: 120, davetKodu: 'ABCDEFGH23' }
+    const ayarlar = { ...ortak, tema: 'koyu', bildirimAcik: false, oyunSesi: false, oyunMuzigi: true, oyunMuzikTuru: 'mod' }
+    const { motor, depo, yerel } = kurulum({ yerel: { [ANAHTARLAR.ayarlar]: ayarlar } })
+    expect((await motor.gonder()).tur).toBe('tamam')
+    expect(icerik(depo, 'ayarlar')).toEqual(ortak)
+    expect(yerel.deger(ANAHTARLAR.ayarlar)).toEqual(ayarlar)
+
+    const once = depo.yazmaSayisi
+    yerel.ayarla(ANAHTARLAR.ayarlar, { ...ayarlar, tema: 'acik', bildirimAcik: true, oyunSesi: true })
+    motor.degisti(ANAHTARLAR.ayarlar)
+    expect((await motor.gonder()).tur).toBe('degisiklikYok')
+    expect(depo.yazmaSayisi).toBe(once)
+
+    yerel.ayarla(ANAHTARLAR.ayarlar, { ...ayarlar, gunlukHedef: 250 })
+    motor.degisti(ANAHTARLAR.ayarlar)
+    expect((await motor.gonder()).tur).toBe('tamam')
+    expect(icerik(depo, 'ayarlar')).toEqual({ ...ortak, gunlukHedef: 250 })
+  })
+
+  it('eski bulut ayarları geri yüklenince cihazın tercihleri kalır ve sonraki yedekten çıkar', async () => {
+    const depo = new BellekDepo(() => Date.parse('2026-06-01T00:00:00'))
+    const ortak = { ad: 'Öğrenci', gunlukHedef: 120, davetKodu: 'ABCDEFGH23' }
+    depo.disaridanYaz('ayarlar', JSON.stringify({ ...ortak, tema: 'acik', bildirimAcik: true, oyunSesi: true, oyunMuzigi: false, oyunMuzikTuru: 'lofi' }))
+    const cihaz = { tema: 'koyu', bildirimAcik: false, oyunSesi: false, oyunMuzigi: true, oyunMuzikTuru: 'mod' }
+    const { motor, yerel } = kurulum({ depo, yerel: { [ANAHTARLAR.ayarlar]: { ad: 'Yerel', ...cihaz } } })
+    expect((await motor.gonder()).tur).toBe('geriYuklemeBekliyor')
+    expect((await motor.geriYukle(async (degerler) => {
+      yerel.ayarla(ANAHTARLAR.ayarlar, degerler.ayarlar)
+      return { elenenYanlisSoru: 0 }
+    })).tur).toBe('tamam')
+    expect(yerel.deger(ANAHTARLAR.ayarlar)).toEqual({ ...ortak, ...cihaz })
+    expect((await motor.gonder()).tur).toBe('tamam')
+    expect(icerik(depo, 'ayarlar')).toEqual(ortak)
+    expect(yerel.deger(ANAHTARLAR.ayarlar)).toEqual({ ...ortak, ...cihaz })
+  })
+
   it('bulutta silinmiş belgeyi yeniden oluşturur (hesap silmede `silme-kapisi.ts` bu yüzden var)', async () => {
     const { motor, depo, yerel } = kurulum({ yerel: { [ANAHTARLAR.ayarlar]: { ad: 'A' } } })
     await motor.gonder()

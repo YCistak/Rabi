@@ -320,7 +320,7 @@ export class SenkronMotoru {
   private adaylar(d: KaliciDurum): Aday[] {
     const sonuc: Aday[] = []
     for (const g of giderAnahtarlar()) {
-      const parcalar = this.yerelParcalar(g.kayit, g.yerelAnahtar)
+      const parcalar = this.yerelParcalar(g.kayit, g.yerelAnahtar, true)
       if (!parcalar) continue
       const gorulen = new Set<string>()
       const ekle = (p: Parca) => {
@@ -346,7 +346,7 @@ export class SenkronMotoru {
   }
 
   /** Yerel değerin parçaları; anahtar hiç yazılmamışsa ya da bozuksa `null` (gönderilmez). */
-  private yerelParcalar(kayit: Gider, yerelAnahtar: string): Parca[] | null {
+  private yerelParcalar(kayit: Gider, yerelAnahtar: string, gonderim = false): Parca[] | null {
     const ham = this.b.yerel.oku(yerelAnahtar)
     if (ham === null) return null
     let veri: unknown
@@ -354,6 +354,12 @@ export class SenkronMotoru {
       veri = JSON.parse(ham)
     } catch {
       return null
+    }
+    // Defterin gönderim seçimi karma hesabından önce yapılmalı; yalnız cihaza
+    // özgü bir tercih değişince aynı bulut belgesi tekrar yazılmasın.
+    if (gonderim && kayit.bulutaHazirla) {
+      veri = kayit.bulutaHazirla(veri)
+      if (veri === undefined) return null
     }
     return parcalara(kayit, veri)
   }
