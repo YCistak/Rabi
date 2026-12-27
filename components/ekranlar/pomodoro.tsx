@@ -310,13 +310,14 @@ export function PomodoroEkrani({
     }
   }, [bitisZamani, asamayiBitir, calarAl])
 
-  const baslat = () => turuBaslat(kalan, asama, prova)
+  const baslat = () => turuBaslat(kalan, toplamDakika * 60, asama, prova)
 
   /**
-   * Turu başlatır. Aşama ve prova parametre: görevden gelen istek aşamayı
-   * aynı karede çalışmaya çeviriyor ve state henüz yenilenmemiş oluyor.
+   * Turu başlatır. Aşama, prova ve tam süre parametre: görevden gelen istek
+   * bunları aynı karede değiştiriyor ve state henüz yenilenmemiş oluyor.
+   * Devam ederken de kilit ekranının çubuğu turun ilk süresini korumalı.
    */
-  const turuBaslat = (saniye: number, asama: Asama, prova: Prova | null) => {
+  const turuBaslat = (saniye: number, tamSureSaniye: number, asama: Asama, prova: Prova | null) => {
     if (demoVeri) return
     setKirilanKilit(false)
     setBitenProva(null)
@@ -374,7 +375,7 @@ export function PomodoroEkrani({
       // iOS'ta seçim yerli tarafta durduğu için paket listesi boş; kilidin
       // istenip istenmediği ayrıca söyleniyor.
       kilitIstendi,
-      toplamDakika * 60,
+      tamSureSaniye,
       asama !== 'calisma',
     ).then((kilitlendi) => {
       if (kilitIstendi && !kilitlendi && deneme === kilitDenemesi.current) kilitliTurRef.current = false
@@ -638,7 +639,7 @@ export function PomodoroEkrani({
     setAsama('calisma')
     setGorevDakikasi(baslatIstegi.dakika)
     setKalan(dakika * 60)
-    turuBaslat(dakika * 60, 'calisma', null)
+    turuBaslat(dakika * 60, dakika * 60, 'calisma', null)
     // Yalnızca yeni istek geldiğinde; sayaç ve ayar değişimi isteği yeniden işletmemeli.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baslatIstegi, demoVeri, kurulumBekliyor])
