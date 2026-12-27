@@ -47,7 +47,6 @@ export function sayiya(ham: string): string {
  */
 export function SoruTakibiEkrani({
   kayitlar,
-  setKayitlar,
   kaydiKalicilastir,
   ayarlar,
   sablonlar = HAZIR_SABLONLAR,
@@ -55,7 +54,6 @@ export function SoruTakibiEkrani({
   tanitim,
 }: {
   kayitlar: GunlukKayit[]
-  setKayitlar: (guncelleyici: GunlukKayit[] | ((onceki: GunlukKayit[]) => GunlukKayit[])) => void
   kaydiKalicilastir: (guncelleyici: (onceki: GunlukKayit[]) => GunlukKayit[]) => boolean
   ayarlar: Ayarlar
   sablonlar?: Sablon[]
@@ -135,17 +133,18 @@ export function SoruTakibiEkrani({
     if (hedefGun !== guncelGun && hedefGun !== gunKaydir(guncelGun, -1)) return 'tarih' as const
     const guncelle = (onceki: GunlukKayit[]) => {
       const mevcut = onceki.find((k) => k.tarih === hedefGun)
-      const yeniSatirlar = degistir(mevcut?.kayitlar ?? [])
+      const eskiSatirlar = mevcut?.kayitlar ?? []
+      const yeniSatirlar = degistir(eskiSatirlar)
+      if (yeniSatirlar === eskiSatirlar) return onceki
       const digerleri = onceki.filter((k) => k.tarih !== hedefGun)
       if (yeniSatirlar.length === 0) return digerleri
       return [...digerleri, { tarih: hedefGun, kayitlar: yeniSatirlar }].sort((a, b) =>
         a.tarih.localeCompare(b.tarih),
       )
     }
-    // Yeni girişin formunu ancak yazma başarıyla tamamlandığında kapat.
-    if (yeniGiris) return kaydiKalicilastir(guncelle) ? 'tamam' as const : 'depo' as const
-    setKayitlar(guncelle)
-    return 'tamam' as const
+    // Satır işlemleri de başka sekmede yazılmış en yeni kayda uygulanmalı;
+    // başarısız yazım ekranda kaydedilmiş gibi görünmemeli.
+    return kaydiKalicilastir(guncelle) ? 'tamam' as const : 'depo' as const
   }
 
   const girisHatasi = (neden: 'tarih' | 'depo') => setKayitHatasi(
@@ -188,9 +187,21 @@ export function SoruTakibiEkrani({
     return true
   }
 
-  const satirGuncelle = (indeks: number, alan: keyof Omit<SoruKaydi, 'ders'>, ham: string) => {
+  const satirIsle = (ders: string, degistir: (satirlar: SoruKaydi[], indeks: number) => SoruKaydi[]) => {
+    const sonuc = gunuGuncelle((satirlar) => {
+      // Görünen sıra, aynı günün başka sekmede düzenlenen sırası olmayabilir.
+      const indeks = satirlar.findIndex((s) => s.ders === ders)
+      return indeks === -1 ? satirlar : degistir(satirlar, indeks)
+    })
+    if (sonuc !== 'tamam') soyle(sonuc === 'tarih'
+      ? 'Bu tarih artık düzenlenemiyor.'
+      : 'Değişiklik kaydedilemedi. Listeyi kontrol edip tekrar dene.')
+    else setMesaj(null)
+  }
+
+  const satirGuncelle = (ders: string, alan: keyof Omit<SoruKaydi, 'ders'>, ham: string) => {
     const sayi = Number(sayiya(ham)) || 0
-    gunuGuncelle((satirlar) => satirlar.map((s, i) => (i === indeks ? { ...s, [alan]: sayi } : s)))
+    satirIsle(ders, (satirlar, indeks) => satirlar.map((s, i) => i === indeks ? { ...s, [alan]: sayi } : s))
   }
 
   const satirlar = seciliKayit?.kayitlar ?? []
@@ -382,13 +393,13 @@ export function SoruTakibiEkrani({
           </div>
         ) : (
           <div data-tanitim="soru-listesi" className="flex flex-col gap-2.5 tablet:@min-[42rem]:col-start-1">
-            {satirlar.map((satir, indeks) => (
+            {satirlar.map((satir) => (
               <DersSatiri
                 key={satir.ders}
                 satir={satir}
                 okunur={!duzenlenebilir}
-                onDegis={(alan, ham) => satirGuncelle(indeks, alan, ham)}
-                onSil={() => gunuGuncelle((l) => l.filter((_, i) => i !== indeks))}
+                onDegis={(alan, ham) => satirGuncelle(satir.ders, alan, ham)}
+                onSil={() => satirIsle(satir.ders, (l, indeks) => l.filter((_, i) => i !== indeks))}
               />
             ))}
           </div>

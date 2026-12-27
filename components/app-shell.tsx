@@ -1455,7 +1455,6 @@ function RabiUygulamasi() {
             {ekran === 'soru' && (
               <SoruTakibiEkrani
                 kayitlar={anaTurda ? tanitim.demo.soruKayitlari : gunlukKayitlar}
-                setKayitlar={anaTurda ? (g) => tanitim.demoGuncelle('soruKayitlari', g, 'soru') : setGunlukKayitlar}
                 kaydiKalicilastir={anaTurda ? (g) => {
                   tanitim.demoGuncelle('soruKayitlari', g, 'soru')
                   return true
