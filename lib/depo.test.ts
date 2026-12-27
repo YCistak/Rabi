@@ -63,6 +63,19 @@ function coz(veri: unknown) {
 }
 
 describe('yedegiDogrula', () => {
+  it('eski yedekteki iptal edilen anlatım sorularını geri getirmez', () => {
+    const kayit = {
+      id: 'anlatim:Bu davranışı hepimizi çok üzdü.',
+      soru: { oyun: 'anlatim', cumle: 'Bu davranışı hepimizi çok üzdü.', duzeltme: 'Bu davranış hepimizi çok üzdü.', bozuklukTuru: 'ek' },
+      kacKez: 2, eklenme: '2026-09-01', sonYanlis: '2026-09-02',
+    }
+    const gecerli = {
+      ...kayit, id: 'anlatim:Ben ve kardeşim sinemaya gittiler.',
+      soru: { oyun: 'anlatim', cumle: 'Ben ve kardeşim sinemaya gittiler.', duzeltme: 'Ben ve kardeşim sinemaya gittik.', bozuklukTuru: 'uyum' },
+    }
+    expect(coz({ ...yedekOlustur(bos), oyunBankasi: [kayit, gecerli] }).oyunBankasi).toEqual([gecerli])
+  })
+
   it('eski oyun bankası yedeğindeki bitki sorusunu kimliğiyle birlikte koruyup düzeltir', () => {
     const kayit = {
       id: `siniflandirma:${ESKI_BITKI_BESLENME_METNI}`,

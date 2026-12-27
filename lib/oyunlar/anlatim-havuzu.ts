@@ -111,6 +111,15 @@ function grup(
   }))
 }
 
+// Bu iki cümle bağlam verilmeden bozuk sayılamaz. Eski banka kayıtları da
+// iptal edilir; öğrenciye daha önce yanlış öğretilen cevabı tekrar sormayalım.
+// MEB Defterim TDE 9, s. 87: 3. tekil iyelik eki belirtme hâliyle karıştırılmaz.
+// Konya İl Ambulans Servisi, 112 sistemi: ilk müdahale olay yerinde yapılabilir.
+export const IPTAL_ANLATIM_CUMLELERI: ReadonlySet<string> = new Set([
+  'Bu davranışı hepimizi çok üzdü.',
+  'Yaralılar, ilk tedavileri yapıldıktan sonra hastaneye kaldırıldı.',
+])
+
 export const ANLATIM_HAVUZU: readonly AnlatimSorusu[] = [
   ...grup('gereksizSozcuk', 'kolay', [
     ['Yaklaşık iki saat kadar yolda bekledik.', 'İki saat kadar yolda bekledik.'],
@@ -167,8 +176,8 @@ export const ANLATIM_HAVUZU: readonly AnlatimSorusu[] = [
 
   ...grup('mantik', 'orta', [
     [
-      'Yaralılar, ilk tedavileri yapıldıktan sonra hastaneye kaldırıldı.',
-      'Yaralılar hastaneye kaldırıldı, ilk tedavileri orada yapıldı.',
+      'Bu sınavda bütün soruları doğru yanıtladım ama iki soruyu yanlış yanıtladım.',
+      'Bu sınavda iki soruyu yanlış yanıtladım.',
     ],
     ['Kesinlikle sanırım yarın gelir.', 'Sanırım yarın gelir.', 'kolay'],
     ['Hiç kuşkusuz belki de en iyi çözüm budur.', 'Belki de en iyi çözüm budur.', 'kolay'],
@@ -262,7 +271,7 @@ export const ANLATIM_HAVUZU: readonly AnlatimSorusu[] = [
   ]),
 
   ...grup('ek', 'zor', [
-    ['Bu davranışı hepimizi çok üzdü.', 'Bu davranış hepimizi çok üzdü.'],
+    ['Onun bu davranışını hepimizi çok üzdü.', 'Onun bu davranışı hepimizi çok üzdü.'],
     [
       'Onun ne kadar çalıştığı ve ne kadar yorulduğu hepimiz biliyoruz.',
       'Onun ne kadar çalıştığını ve ne kadar yorulduğunu hepimiz biliyoruz.',
