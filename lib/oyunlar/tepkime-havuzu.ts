@@ -68,7 +68,9 @@ export const TUR_KURALI: Record<TepkimeTuru, string> = {
   yanma: 'Madde oksijenle birleşir; ısı ve ışık açığa çıkar.',
   sentez: 'Birden çok madde birleşip tek ürün verir.',
   analiz: 'Tek madde parçalanıp birden çok ürün verir.',
-  asitBaz: 'Asit ile baz birleşip tuz ve su verir.',
+  // Su oluşumu hidroksitle nötrleşmenin örneğidir; amonyak gibi bazlar
+  // asitten H⁺ alırken su ürün olmak zorunda değildir (OpenStax Kimya 2e, 4.2).
+  asitBaz: 'Asit ile baz tepkimeye girer. Hidroksitli bazlarla tuz ve su oluşur; su her zaman şart değildir.',
   cokelme: 'İki çözelti karışır, suda çözünmeyen bir katı oluşur.',
   yerDegistirme: 'Aktif element, bileşikteki daha az aktif elementin yerini alır.',
   redoks: 'Elektron alışverişi var: biri yükseltgenir, öteki indirgenir.',
@@ -196,9 +198,9 @@ export const TEPKIME_HAVUZU: TepkimeSorusu[] = [
     ['CH3COOH(suda) + NaOH(suda) → CH3COONa(suda) + H2O(s)', 'orta', [], 'Sirkedeki asit de bazla tuz ve su verir.'],
     ['H3PO4(suda) + 3NaOH(suda) → Na3PO4(suda) + 3H2O(s)', 'orta'],
     ['2HNO3(suda) + Ca(OH)2(suda) → Ca(NO3)2(suda) + 2H2O(s)', 'orta'],
-    ['NH3(g) + HCl(g) → NH4Cl(k)', 'orta', ['sentez'], 'Su çıkmıyor ama amonyak bir baz: iki gaz beyaz duman olur.'],
-    ['HNO3(suda) + NH3(suda) → NH4NO3(suda)', 'orta', ['sentez'], 'Amonyum nitrat: gübre.'],
-    ['H2SO4(suda) + 2NH3(suda) → (NH4)2SO4(suda)', 'orta', ['sentez']],
+    ['NH3(g) + HCl(g) → NH4Cl(k)', 'orta', ['sentez'], 'Amonyak asitten H⁺ alır; su oluşmadan beyaz duman hâlinde amonyum tuzu meydana gelir.'],
+    ['HNO3(suda) + NH3(suda) → NH4NO3(suda)', 'orta', ['sentez'], 'Amonyak asitten H⁺ alır; su oluşmadan amonyum tuzu meydana gelir. Amonyum nitrat gübre olarak kullanılır.'],
+    ['H2SO4(suda) + 2NH3(suda) → (NH4)2SO4(suda)', 'orta', ['sentez'], 'Amonyak asitten H⁺ alır; su oluşmadan amonyum tuzu meydana gelir.'],
     ['HF(suda) + KOH(suda) → KF(suda) + H2O(s)', 'orta'],
     ['Zn(OH)2(k) + 2HCl(suda) → ZnCl2(suda) + 2H2O(s)', 'orta'],
     ['H2SO4(suda) + Ba(OH)2(suda) → BaSO4(k) + 2H2O(s)', 'zor', ['cokelme']],
