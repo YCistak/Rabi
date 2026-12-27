@@ -137,8 +137,8 @@ export function AnaSayfa({
   onOyunlaraGit: (ders?: DersId) => void
   /** Sohbetin çözücüsü deneme adlarını tanısın diye. */
   sablonlar: Sablon[]
-  /** Sohbette onaylanan soruları bugüne ekler; tanıtım turunda yok, kart açılmaz. */
-  onSoruEkle?: (sorular: SoruKaydi[]) => void
+  /** Sohbette onaylanan soruları bugüne ekler; yalnız kalıcı yazım başarılıysa true. */
+  onSoruEkle?: (sorular: SoruKaydi[]) => boolean
   gorevler: Gorev[]
   /** Tanıtım turunda yok. */
   onGorevIsaretle?: (id: string) => void
@@ -150,8 +150,11 @@ export function AnaSayfa({
   const tarih = bugun()
 
   const [sohbet, setSohbet] = useState<'yaz' | 'konus' | null>(null)
+  const [sohbetKayitHatasi, setSohbetKayitHatasi] = useState('')
   const sohbetAc = (kip: 'yaz' | 'konus') => {
-    if (onSoruEkle) setSohbet(kip)
+    if (!onSoruEkle) return
+    setSohbetKayitHatasi('')
+    setSohbet(kip)
   }
 
   const [gorevFormu, setGorevFormu] = useState(false)
@@ -470,11 +473,17 @@ export function AnaSayfa({
           hedefeKalan={
             ayarlar.gunlukHedef > 0 ? Math.max(0, ayarlar.gunlukHedef - bugunku.toplam) : null
           }
-          onKapat={() => setSohbet(null)}
+          kayitHatasi={sohbetKayitHatasi}
+          onKapat={() => {
+            setSohbet(null)
+            setSohbetKayitHatasi('')
+          }}
           onSorulariKaydet={(sorular) => {
             if (sorular.length === 0) return false
-            onSoruEkle(sorular)
-            return true
+            const kaydedildi = onSoruEkle(sorular)
+            // Yazım hatasında sohbetin birikimi silinmemeli: tekrar Kaydet denebilir.
+            setSohbetKayitHatasi(kaydedildi ? '' : 'Girdiğin sayılar bu cihaza kaydedilemedi. Tekrar dene.')
+            return kaydedildi
           }}
         />
       )}

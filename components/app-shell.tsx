@@ -1610,7 +1610,7 @@ function RabiUygulamasi() {
                 onSoruEkle={
                   anaTurda
                     ? undefined
-                    : (sorular) => setGunlukKayitlar((o) => guneSoruEkle(o, bugun(), sorular))
+                    : (sorular) => gunlukKaydiKalicilastir((o) => guneSoruEkle(o, bugun(), sorular))
                 }
                 gorevler={anaTurda ? tanitim.demo.gorevler : gorevler}
                 onGorevIsaretle={
